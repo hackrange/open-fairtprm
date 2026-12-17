@@ -348,3 +348,26 @@ if (!function_exists('shadowSaasRowToggleJs')) {
 JS;
     }
 }
+
+if (!function_exists('shadowSaasNoteCount')) {
+    /**
+     * How many review notes a Shadow SaaS app has (the Notes button label).
+     * Counts for every app are read once per request; 0 when the notes table
+     * does not exist yet.
+     */
+    function shadowSaasNoteCount(int $shadowSaasId): int
+    {
+        static $counts = null;
+        if ($counts === null) {
+            $counts = [];
+            try {
+                foreach (Database::getInstance()->fetchAll('SELECT shadow_saas_id, COUNT(*) AS n FROM shadow_saas_notes GROUP BY shadow_saas_id') as $r) {
+                    $counts[(int)$r['shadow_saas_id']] = (int)$r['n'];
+                }
+            } catch (Throwable $e) {
+                // Table not created yet: no notes.
+            }
+        }
+        return $counts[$shadowSaasId] ?? 0;
+    }
+}

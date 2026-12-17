@@ -136,6 +136,12 @@ $sdAiLevel      = shadowSaasAiLevel($entry);
                                     </div>
                                     <?php endif; ?>
                                     <?php endif; ?>
+                                    <?php if (!empty($entry['id'])): $sdNotes = shadowSaasNoteCount((int)$entry['id']); ?>
+                                    <div class="detail-item">
+                                        <span class="detail-label"><?php echo e(t('shadow-saas.notes_label')); ?></span>
+                                        <span class="detail-value"><button type="button" class="ss-notes-btn" data-ss-id="<?php echo (int)$entry['id']; ?>" data-ss-name="<?php echo e($entry['vendor_name']); ?>" data-count="<?php echo $sdNotes; ?>" style="background: none; border: none; padding: 0; cursor: pointer; color: #2563eb; font-weight: 600; font-size: 13px;"><?php echo e(t('shadow-saas.notes_btn', $sdNotes)); ?></button></span>
+                                    </div>
+                                    <?php endif; ?>
                                     <?php if (!empty($canManage) && !empty($entry['id']) && ShadowSaasRequestService::usesFairTprm()): ?>
                                     <div class="detail-item">
                                         <span class="detail-label"><?php echo e(t('shadow-saas.detail_request')); ?></span>

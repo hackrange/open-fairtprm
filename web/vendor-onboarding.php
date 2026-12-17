@@ -373,6 +373,32 @@ if ($editMode && $requestId) {
     }
 }
 
+// Copy link / Email on each open assessment, and when (and to whom) each was
+// last emailed. The Email button posts to api/send-assessment-email.php, which
+// re-checks the same rule per assessment (VendorAssessmentService::canSendAssessment).
+// Auditors are read-only on assessments.
+$vaSendOutcomes = [];
+$vaEmailEnabled = false;
+$vaCanSendVendor = false;
+$vaViewerId = (int)($user['id'] ?? 0);
+$vaMayUseSend = false;
+$vaDefaultRecipient = '';
+if ($linkedAssessments) {
+    require_once __DIR__ . '/includes/classes/VendorAssessmentService.php';
+    $vaSendOutcomes = VendorAssessmentService::lastSendOutcomes($db, array_column($linkedAssessments, 'id'));
+    $vaIsReviewer = $isAdmin || $isCyberTPRM || $isProcurement;
+    $vaMayUseSend = !$acl->hasGroup('auditor') && ($vaIsReviewer || $isStakeholderGroup);
+    $vaCanSendVendor = $vaMayUseSend && ($vaIsReviewer || $isOwner || $isStakeholder);
+    try {
+        $vaEmailRow = $db->fetchOne("SELECT config_value FROM app_config WHERE config_key = 'email_enabled'");
+        $vaEmailEnabled = ($vaEmailRow && $vaEmailRow['config_value'] === '1');
+    } catch (Exception $e) {
+        $vaEmailEnabled = false;
+    }
+    $vaRcpt = VendorAssessmentService::assessmentRecipientFor($db, $request);
+    $vaDefaultRecipient = filter_var($vaRcpt['email'] ?? '', FILTER_VALIDATE_EMAIL) ? (string)$vaRcpt['email'] : '';
+}
+
 // Viewer role context for onboarding role-based field visibility (section + question
 // gates). Empty group list + non-super (e.g. the vendor) only sees unrestricted items.
 $viewerGroups = $acl->getUserGroups();
@@ -4916,7 +4942,7 @@ function getFieldValue($request, $field, $default = '') {
                                 ?>
                                 <div style="border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;">
                                     <div class="assessment-collapse-header" data-target="assessmentBody_<?php echo $assessId; ?>" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f8f9fa; cursor: pointer; user-select: none;">
-                                        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
+                                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; flex: 1; min-width: 0;">
                                             <span class="assessment-chevron" style="font-size: 11px; color: #999; transition: transform 0.2s;">&#9654;</span>
                                             <span style="font-weight: 500; color: #333; font-size: 13px;">
                                                 <?php echo e($assessment['template_name']); ?>
@@ -4934,12 +4960,38 @@ function getFieldValue($request, $field, $default = '') {
                                             <?php if ($assessment['expires_at']): ?>
                                             <span style="color: #666; font-size: 12px;"><?php echo e(t('vendor-onboarding.expires_prefix')); ?> <?php echo date('M j, Y', strtotime($assessment['expires_at'])); ?></span>
                                             <?php endif; ?>
+                                            <?php
+                                            $vaOpen = $assessment['status'] !== 'completed' && !$isExpired && !empty($assessment['uuid']);
+                                            $vaOutcome = $vaSendOutcomes[$assessId] ?? null;
+                                            if ($vaOpen):
+                                                if ($vaOutcome && $vaOutcome['ok']):
+                                                    try {
+                                                        $vaAt = (new DateTime($vaOutcome['at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('M j, Y g:i A');
+                                                    } catch (Exception $e) { $vaAt = $vaOutcome['at']; } ?>
+                                            <span class="va-send-status" style="color: #166534; font-size: 12px;"><?php echo e(t('vendor-onboarding.assessment_emailed', $vaAt, $vaOutcome['to'])); ?></span>
+                                                <?php elseif ($vaOutcome): ?>
+                                            <span class="va-send-status" style="color: #991b1b; font-size: 12px;"><?php echo e(t('vendor-onboarding.assessment_email_failed', (string)$vaOutcome['error'])); ?></span>
+                                                <?php else: ?>
+                                            <span class="va-send-status" style="color: #92400e; font-size: 12px;"><?php echo e(t('vendor-onboarding.assessment_not_emailed')); ?></span>
+                                                <?php endif;
+                                            endif; ?>
                                         </div>
-                                        <div style="display: flex; gap: 10px; align-items: center;" data-stop-propagation>
+                                        <div style="display: flex; gap: 10px; align-items: center;">
+                                            <?php if ($vaOpen && $vaMayUseSend && ($vaCanSendVendor || (int)($assessment['created_by'] ?? 0) === $vaViewerId)):
+                                                $vaLink = baseUrl('vendor-assessment.php?token=' . rawurlencode((string)$assessment['uuid'])); ?>
+                                            <span class="va-actions" style="display: contents;">
+                                            <button type="button" class="va-copy-link" data-clipboard="<?php echo e($vaLink); ?>" style="background: none; border: none; padding: 0; cursor: pointer; color: #2563eb; font-weight: 500; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_copy_link')); ?></button>
+                                            <?php if ($vaEmailEnabled): ?>
+                                            <button type="button" class="va-email-btn" data-uuid="<?php echo e($assessment['uuid']); ?>" data-recipient="<?php echo e(($assessment['vendor_contact_email'] ?? '') ?: $vaDefaultRecipient); ?>" data-title="<?php echo e($assessment['template_name']); ?>" style="background: none; border: none; padding: 0; cursor: pointer; color: #059669; font-weight: 500; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_email_assessment')); ?></button>
+                                            <?php endif; ?>
+                                            </span>
+                                            <?php endif; ?>
+                                            <span style="display: contents;" data-stop-propagation>
                                             <a href="vendor-assessment-view.php?id=<?php echo $assessId; ?>" style="color: var(--theme-header-color); text-decoration: none; font-weight: 500; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_view')); ?></a>
                                             <?php if (!empty($assessment['uuid'])): ?>
                                             <a href="vendor-assessment.php?token=<?php echo urlencode($assessment['uuid']); ?>&edit=1" style="color: #f59e0b; text-decoration: none; font-weight: 500; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_edit')); ?></a>
                                             <?php endif; ?>
+                                            </span>
                                         </div>
                                     </div>
                                     <div id="assessmentBody_<?php echo $assessId; ?>" style="display: none;">
@@ -4972,6 +5024,22 @@ function getFieldValue($request, $field, $default = '') {
                                 </div>
                                 <?php endforeach; ?>
                         </div>
+                        <?php if ($vaMayUseSend && $vaEmailEnabled): ?>
+                        <div id="vaEmailModal" role="dialog" aria-modal="true" aria-labelledby="vaEmailTitle" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; padding: 16px;">
+                            <div style="background: white; border-radius: 8px; padding: 24px; width: 100%; max-width: 460px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                                <h3 id="vaEmailTitle" style="margin: 0 0 4px; font-size: 18px; color: #333;"><?php echo e(t('vendor-onboarding.email_modal_title')); ?></h3>
+                                <div id="vaEmailSubtitle" style="font-size: 13px; color: #666; margin-bottom: 16px;"></div>
+                                <label for="vaEmailTo" style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.email_modal_to')); ?></label>
+                                <input type="text" id="vaEmailTo" autocomplete="off" style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;"><?php echo e(t('vendor-onboarding.email_modal_to_hint')); ?></div>
+                                <div id="vaEmailStatus" role="status" style="display: none; font-size: 13px; margin-top: 12px;"></div>
+                                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                                    <button type="button" id="vaEmailCancel" style="padding: 10px 20px; background: #6b7280; color: white; border: none; border-radius: 6px; font-size: 14px; cursor: pointer;"><?php echo e(t('vendor-onboarding.btn_cancel')); ?></button>
+                                    <button type="button" id="vaEmailSend" style="padding: 10px 20px; background: var(--theme-button-color); color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer;"><?php echo e(t('vendor-onboarding.email_modal_send')); ?></button>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
                         <?php else: ?>
                             <p style="color: #999; text-align: center; padding: 30px 0;"><?php echo e(t('vendor-onboarding.no_assessments_linked')); ?></p>
                         <?php endif; ?>
@@ -7208,7 +7276,9 @@ function getFieldValue($request, $field, $default = '') {
 
         // Assessment collapsible cards
         document.querySelectorAll('.assessment-collapse-header').forEach(function(header) {
-            header.addEventListener('click', function() {
+            header.addEventListener('click', function(e) {
+                // Clicks on the header's own links and buttons do not toggle it.
+                if (e.target.closest('[data-stop-propagation], .va-actions')) return;
                 var body = document.getElementById(this.dataset.target);
                 var chevron = this.querySelector('.assessment-chevron');
                 if (body.style.display === 'none') {
@@ -7220,6 +7290,93 @@ function getFieldValue($request, $field, $default = '') {
                 }
             });
         });
+
+        // Assessments tab: Email an open assessment (Copy link uses data-clipboard).
+        // Each address is a separate request so each uses the fresh single-use
+        // CSRF token the previous answer returned. The modal closes only with
+        // Cancel or Escape, never on a click outside it.
+        (function() {
+            var modal = document.getElementById('vaEmailModal');
+            if (!modal) return;
+            var toInput = document.getElementById('vaEmailTo');
+            var statusEl = document.getElementById('vaEmailStatus');
+            var sendBtn = document.getElementById('vaEmailSend');
+            var subtitle = document.getElementById('vaEmailSubtitle');
+            var current = null;
+            var i18n = <?php echo json_encode([
+                'sending' => t('vendor-onboarding.js_email_sending'),
+                'sent'    => t('vendor-onboarding.js_email_sent_to'),
+                'failed'  => t('vendor-onboarding.js_email_failed'),
+                'invalid' => t('vendor-onboarding.js_email_invalid'),
+                'send'    => t('vendor-onboarding.email_modal_send'),
+                'network' => t('vendor-onboarding.js_email_network'),
+            ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+
+            function setStatus(text, color) {
+                statusEl.textContent = text;
+                statusEl.style.color = color;
+                statusEl.style.display = text ? 'block' : 'none';
+            }
+            function close() { modal.style.display = 'none'; current = null; }
+            function open(btn) {
+                current = btn;
+                subtitle.textContent = btn.getAttribute('data-title') || '';
+                toInput.value = btn.getAttribute('data-recipient') || '';
+                setStatus('', '');
+                sendBtn.disabled = false;
+                sendBtn.textContent = i18n.send;
+                modal.style.display = 'flex';
+                toInput.focus();
+            }
+            document.querySelectorAll('.va-email-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() { open(btn); });
+            });
+            document.getElementById('vaEmailCancel').addEventListener('click', close);
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display !== 'none') close();
+            });
+            toInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); sendBtn.click(); }
+            });
+            sendBtn.addEventListener('click', function() {
+                if (!current) return;
+                var list = toInput.value.split(/[,;\s]+/).filter(function(a) { return a.length > 0; });
+                var bad = list.filter(function(a) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a); });
+                if (!list.length || bad.length) {
+                    setStatus(i18n.invalid + (bad.length ? ' ' + bad.join(', ') : ''), '#b91c1c');
+                    return;
+                }
+                var uuid = current.getAttribute('data-uuid');
+                var ok = [], failed = [];
+                sendBtn.disabled = true;
+                sendBtn.textContent = i18n.sending;
+                setStatus(i18n.sending, '#666');
+                (function next(i) {
+                    if (i >= list.length) {
+                        sendBtn.disabled = false;
+                        sendBtn.textContent = i18n.send;
+                        var msg = ok.length ? i18n.sent + ok.join(', ') : '';
+                        if (failed.length) msg += (msg ? '. ' : '') + i18n.failed + failed.join('; ');
+                        setStatus(msg, failed.length ? '#b91c1c' : '#166534');
+                        if (!failed.length) setTimeout(function() { window.location.reload(); }, 1200);
+                        return;
+                    }
+                    fetch('api/send-assessment-email.php', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ csrf_token: csrfToken, uuid: uuid, vendor_email: list[i] })
+                    })
+                    .then(function(r) { return r.json(); })
+                    .then(function(d) {
+                        if (d.csrf_token) updateAllCsrfTokens(d.csrf_token);
+                        if (d.success) ok.push(list[i]); else failed.push(list[i] + ': ' + (d.message || ''));
+                    })
+                    .catch(function() { failed.push(list[i] + ': ' + i18n.network); })
+                    .finally(function() { next(i + 1); });
+                })(0);
+            });
+        })();
 
         // Tab switching for vendor detail tabs
         function showVendorTab(section) {

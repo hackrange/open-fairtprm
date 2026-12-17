@@ -1408,75 +1408,223 @@ class VendorAssessmentService {
         $source = $ctx['triggered_by_assessment_id'] ? ('assessment ' . (int)$ctx['triggered_by_assessment_id']) : ('approval of vendor ' . (int)$vendorRequestId);
         error_log("Workflow rule #{$ruleId} created assessment {$triggeredId} (template {$targetTemplateId}) from {$source}, assign_to '{$assignTo}'");
 
-        // Send email notification based on the rule's assign_to setting
+        $this->sendTriggeredAssessment($rule, (int)$triggeredId, $uuid, $targetTemplateId, $expiresAt, $ctx);
+
+        return (int)$triggeredId;
+    }
+
+    /**
+     * Email a rule-created assessment the way a manual send does. It goes to
+     * the rule's recipient (vendor contact, stakeholder or creator), and the
+     * vendor's stakeholder gets their own copy marked as sent by the workflow.
+     * The New Assessment form copies the stakeholder by default, so before this
+     * a workflow send told nobody inside the company.
+     *
+     * When the email cannot reach the recipient (no contact email on file, an
+     * invalid address, or a failed send), the stakeholder gets the link and the
+     * reason, so someone can pass it on. Every outcome is audited, including
+     * email being turned off. A successful send is recorded as the initial send,
+     * so the reminders cron does not email it a second time. Never throws.
+     */
+    private function sendTriggeredAssessment(array $rule, int $assessmentId, string $uuid, int $templateId, string $expiresAt, array $ctx): void
+    {
+        $ruleId = (int)$rule['id'];
+        $assignTo = $rule['assign_to'] ?? 'vendor';
+        $vendorRequestId = (int)($ctx['vendor_request_id'] ?? 0);
+        $vendorName = (string)($ctx['vendor_name'] ?? '');
+        $audit = [
+            'trigger'          => 'workflow_rule',
+            'workflow_rule_id' => $ruleId,
+            'workflow_event'   => $rule['trigger_event'] ?? self::RULE_EVENT_ASSESSMENT_COMPLETED,
+        ];
+
         try {
             $assessmentUrl = baseUrl('vendor-assessment.php?token=' . $uuid);
-            $recipientEmail = null;
+            $recipientEmail = '';
             $recipientName = null;
 
             if ($assignTo === 'stakeholder' && $vendorRequestId) {
-                $stakeholder = self::stakeholderFor($this->db, (int)$vendorRequestId);
+                $stakeholder = self::stakeholderFor($this->db, $vendorRequestId);
                 if ($stakeholder) {
                     $recipientEmail = $stakeholder['email'];
                     $recipientName = $stakeholder['name'];
                 }
-            } elseif ($assignTo === 'creator' && $ctx['created_by']) {
+            } elseif ($assignTo === 'creator' && !empty($ctx['created_by'])) {
                 $creator = $this->db->fetchOne(
                     "SELECT email, full_name FROM users WHERE id = :id",
-                    [':id' => $ctx['created_by']]
+                    [':id' => (int)$ctx['created_by']]
                 );
                 if ($creator) {
-                    $recipientEmail = $creator['email'];
+                    $recipientEmail = (string)$creator['email'];
                     $recipientName = $creator['full_name'];
                 }
             }
-
             // Default: the vendor contact (resolved by the caller, preferring the
             // onboarding request's respondent / primary contact).
-            if (empty($recipientEmail)) {
-                $recipientEmail = $ctx['vendor_contact_email'] ?: $ctx['vendor_email'];
-                $recipientName = $ctx['vendor_contact_name'];
+            if (trim($recipientEmail) === '') {
+                $recipientEmail = (string)(($ctx['vendor_contact_email'] ?? '') ?: ($ctx['vendor_email'] ?? ''));
+                $recipientName = $ctx['vendor_contact_name'] ?? null;
+            }
+            $recipientEmail = strtolower(trim($recipientEmail));
+            $audit['recipient_email'] = $recipientEmail;
+            $audit['recipient_name'] = $recipientName;
+
+            require_once __DIR__ . '/EmailService.php';
+            $emailService = new EmailService($this->db, new Encryption());
+            if (!$emailService->isEnabled()) {
+                self::auditEvent($this->db, 'assessment_send_failed', $assessmentId, $audit + ['error' => 'Email notifications are disabled.']);
+                return;
             }
 
-            if (!empty($recipientEmail) && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
-                require_once __DIR__ . '/EmailService.php';
-                $encryption = new Encryption();
-                $emailService = new EmailService($this->db, $encryption);
-
-                if ($emailService->isEnabled()) {
-                    $fullName = $recipientName;
-                    if (!$fullName && $vendorRequestId) {
-                        $onboardingRecord = $this->db->fetchOne(
-                            "SELECT primary_contact_details FROM vendor_onboarding_requests WHERE id = ?",
-                            [$vendorRequestId]
-                        );
-                        $fullName = !empty($onboardingRecord['primary_contact_details']) ? $onboardingRecord['primary_contact_details'] : null;
-                    }
-
-                    $sent = $emailService->sendAssessmentEmail(
-                        $recipientEmail,
-                        $ctx['vendor_name'],
-                        $assessmentUrl,
-                        $recipientName,
-                        $targetTemplateId,
-                        $fullName,
-                        $expiresAt
-                    );
-                    self::auditEvent($this->db, !empty($sent['success']) ? 'assessment_sent' : 'assessment_send_failed', (int)$triggeredId, [
-                        'recipient_email' => $recipientEmail,
-                        'recipient_name'  => $recipientName,
-                        'trigger'         => 'workflow_rule',
-                        'workflow_rule_id' => (int)$ruleId,
-                        'workflow_event'  => $rule['trigger_event'] ?? self::RULE_EVENT_ASSESSMENT_COMPLETED,
-                        'error'           => !empty($sent['success']) ? null : ($sent['message'] ?? null),
-                    ]);
-                }
+            $fullName = $recipientName;
+            if (!$fullName && $vendorRequestId) {
+                $onboardingRecord = $this->db->fetchOne(
+                    "SELECT primary_contact_details FROM vendor_onboarding_requests WHERE id = ?",
+                    [$vendorRequestId]
+                );
+                $fullName = !empty($onboardingRecord['primary_contact_details']) ? $onboardingRecord['primary_contact_details'] : null;
             }
-        } catch (Exception $emailEx) {
-            error_log('Workflow rule email failed: ' . $emailEx->getMessage());
+            $ruleLabel = trim((string)($rule['name'] ?? '')) !== '' ? trim((string)$rule['name']) : ('#' . $ruleId);
+
+            if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+                $error = $recipientEmail === ''
+                    ? 'No recipient email: the vendor has no contact email on file.'
+                    : 'Invalid recipient email address.';
+                self::auditEvent($this->db, 'assessment_send_failed', $assessmentId, $audit + ['error' => $error]
+                    + $this->tellStakeholderUndelivered($emailService, $vendorRequestId, $recipientEmail, $ruleLabel, $error, $vendorName, $assessmentUrl, $templateId, $fullName, $expiresAt));
+                return;
+            }
+
+            if ($vendorRequestId > 0) {
+                $note = 'Sent automatically by the workflow rule "' . $ruleLabel . '" to {vendor_contact_email}. '
+                      . 'If it does not reach them, copy the link or email it again from the Assessments tab of {vendor_name}.';
+                $sent = self::sendAssessmentWithStakeholder(
+                    $emailService, $this->db, $vendorRequestId, true, $note,
+                    $recipientEmail, $vendorName, $assessmentUrl, $recipientName, $templateId, $fullName, $expiresAt
+                );
+            } else {
+                $sent = $emailService->sendAssessmentEmail(
+                    $recipientEmail, $vendorName, $assessmentUrl, $recipientName, $templateId, $fullName, $expiresAt
+                );
+            }
+
+            if (!empty($sent['success'])) {
+                self::recordInitialSend($this->db, $assessmentId, $recipientEmail, $expiresAt);
+                $delivery = $sent['stakeholder'] ?? null;
+                self::auditEvent($this->db, 'assessment_sent', $assessmentId, $audit + [
+                    'stakeholder_email'    => in_array($delivery, ['cc', 'copy'], true) ? ($sent['stakeholder_email'] ?? null) : null,
+                    'stakeholder_delivery' => $delivery,
+                ]);
+                return;
+            }
+
+            $error = (string)($sent['message'] ?? 'The email could not be sent.');
+            self::auditEvent($this->db, 'assessment_send_failed', $assessmentId, $audit + ['error' => $error]
+                + $this->tellStakeholderUndelivered($emailService, $vendorRequestId, $recipientEmail, $ruleLabel, $error, $vendorName, $assessmentUrl, $templateId, $fullName, $expiresAt));
+        } catch (Throwable $e) {
+            error_log('Workflow rule email failed for assessment ' . $assessmentId . ': ' . $e->getMessage());
+            self::auditEvent($this->db, 'assessment_send_failed', $assessmentId, $audit + ['error' => 'The email could not be sent.']);
         }
+    }
 
-        return (int)$triggeredId;
+    /**
+     * A workflow could not email its assessment: send the vendor's stakeholder
+     * the link and the reason, unless the stakeholder was the one it failed to
+     * reach. Returns audit fields describing what happened.
+     */
+    private function tellStakeholderUndelivered(EmailService $emailService, int $vendorRequestId, string $failedEmail, string $ruleLabel, string $reason,
+                                                string $vendorName, string $assessmentUrl, int $templateId, ?string $fullName, string $expiresAt): array
+    {
+        $stakeholder = $vendorRequestId > 0 ? self::stakeholderFor($this->db, $vendorRequestId) : null;
+        if (!$stakeholder || $stakeholder['email'] === $failedEmail) {
+            return [];
+        }
+        $note = 'The workflow rule "' . $ruleLabel . '" created this assessment for ' . $vendorName
+              . ' but could not email it. ' . $reason . ' '
+              . 'Send the vendor the link below, or add their contact email and use Email on the vendor\'s Assessments tab.';
+        $r = $emailService->sendAssessmentEmail(
+            $stakeholder['email'], $vendorName, $assessmentUrl, null, $templateId, $fullName, $expiresAt, null,
+            ['stakeholder_note' => $note, 'to_name' => $stakeholder['name'] ?? '']
+        );
+        return [
+            'stakeholder_email'    => $stakeholder['email'],
+            'stakeholder_delivery' => !empty($r['success']) ? 'notified_undelivered' : 'copy_failed',
+        ];
+    }
+
+    /**
+     * Record that an assessment's first email went out, so the reminders cron
+     * (phase 1, initial send) does not send it again.
+     */
+    public static function recordInitialSend(Database $db, int $assessmentId, string $email, ?string $expiresAt): void
+    {
+        try {
+            $expiresDate = $expiresAt ? date('Y-m-d', strtotime($expiresAt)) : date('Y-m-d', strtotime('+30 days'));
+            $db->query(
+                "INSERT INTO vendor_assessment_reminders (assessment_id, reminder_type, expires_at, sent_at, email_sent_to, status)
+                 VALUES (?, 'initial', ?, NOW(), ?, 'sent')
+                 ON DUPLICATE KEY UPDATE status = 'sent', sent_at = NOW(), email_sent_to = VALUES(email_sent_to)",
+                [$assessmentId, $expiresDate, $email]
+            );
+        } catch (Throwable $e) {
+            error_log('Assessment reminder tracking insert failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * May this user send or resend this assessment? Org-wide reviewers (admin,
+     * cyber_tprm, procurement) may; anyone else only when they created the
+     * assessment, created its vendor, or are linked to the vendor as stakeholder
+     * or alternate (the scope vendor-assessments.php lists for them). Callers
+     * refuse auditors before asking: they are read-only on assessments.
+     */
+    public static function canSendAssessment(Database $db, array $assessment, int $userId, bool $isReviewer): bool
+    {
+        if ($isReviewer) return true;
+        if ($userId <= 0) return false;
+        if ((int)($assessment['created_by'] ?? 0) === $userId) return true;
+        $vrid = (int)($assessment['vendor_request_id'] ?? 0);
+        if ($vrid <= 0) return false;
+        return !empty($db->fetchOne(
+            'SELECT 1 AS x FROM vendor_onboarding_requests r
+             WHERE r.id = :rid AND (r.created_by = :uid
+               OR EXISTS (SELECT 1 FROM vendor_onboarding_stakeholders s WHERE s.request_id = r.id AND s.user_id = :uid2))',
+            [':rid' => $vrid, ':uid' => $userId, ':uid2' => $userId]
+        ));
+    }
+
+    /**
+     * The latest email outcome of each assessment, from the audit log:
+     * [assessment_id => ['ok' => bool, 'at' => UTC 'Y-m-d H:i:s', 'to' => email, 'error' => ?string]].
+     * Assessments never emailed are absent.
+     */
+    public static function lastSendOutcomes(Database $db, array $assessmentIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $assessmentIds), fn($i) => $i > 0)));
+        if (!$ids) return [];
+        $out = [];
+        try {
+            $rows = $db->fetchAll(
+                "SELECT record_id, action, new_values, created_at FROM audit_log
+                 WHERE table_name = 'vendor_assessments'
+                   AND action IN ('assessment_sent', 'assessment_send_failed')
+                   AND record_id IN (" . implode(',', $ids) . ")
+                 ORDER BY id"
+            );
+        } catch (Throwable $e) {
+            error_log('lastSendOutcomes lookup failed: ' . $e->getMessage());
+            return [];
+        }
+        foreach ($rows as $r) {
+            $v = json_decode((string)$r['new_values'], true) ?: [];
+            $out[(int)$r['record_id']] = [
+                'ok'    => $r['action'] === 'assessment_sent',
+                'at'    => (string)$r['created_at'],
+                'to'    => (string)($v['recipient_email'] ?? ''),
+                'error' => isset($v['error']) ? (string)$v['error'] : null,
+            ];
+        }
+        return $out;
     }
 
     /**

@@ -8,12 +8,14 @@
  * Sends a vendor security assessment request email via the configured SMTP
  * server instead of relying on mailto: links. This endpoint is called by the
  * "Email" button on the vendor assessments page when email notifications are
- * enabled in Admin > Email Settings. Returns JSON with success/failure status
+ * enabled in Admin > Email Settings, and by the Email button on a vendor's
+ * Assessments tab. Returns JSON with success/failure status
  * so the frontend can show appropriate feedback.
  */
 
 header('Content-Type: application/json');
 require_once '../includes/init.php';
+require_once __DIR__ . '/../includes/classes/VendorAssessmentService.php';
 
 requireAuth();
 
@@ -21,12 +23,17 @@ $auth = Auth::getInstance();
 $session = Session::getInstance();
 $security = Security::getInstance();
 
-// Same permission check as vendor-assessments.php
+// Same roles as vendor-assessments.php. Reviewers (admin, cyber_tprm,
+// procurement) may email any assessment; a stakeholder only the assessments
+// of vendors they own or are linked to (checked per assessment below).
+// Auditors are read-only on assessments.
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
 $isProcurement = hasGroup('procurement');
+$isStakeholder = hasGroup('stakeholder');
+$isReviewer = $isAdmin || $isCyberTPRM || $isProcurement;
 
-if (!$isAdmin && !$isCyberTPRM && !$isProcurement) {
+if ((!$isReviewer && !$isStakeholder) || hasGroup('auditor')) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Access denied.']);
     exit;
@@ -54,29 +61,28 @@ if (!$security->validateCSRFToken($csrfToken)) {
     exit;
 }
 
-$uuid = trim($input['uuid'] ?? '');
-$vendorName = trim($input['vendor_name'] ?? '');
-$vendorEmail = trim($input['vendor_email'] ?? '');
+$uuid = trim((string)($input['uuid'] ?? ''));
+$vendorEmail = trim((string)($input['vendor_email'] ?? ''));
 
-if (empty($uuid) || empty($vendorName) || empty($vendorEmail)) {
+if ($uuid === '' || $vendorEmail === '') {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Missing required fields.']);
+    echo json_encode(['success' => false, 'message' => 'Missing required fields.', 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
 if (!filter_var($vendorEmail, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Invalid email address.']);
+    echo json_encode(['success' => false, 'message' => 'Invalid email address.', 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
-// Build the assessment URL from the UUID
-$assessmentUrl = baseUrl("vendor-assessment.php?token={$uuid}");
-
-// Look up contact name, template ID, and vendor full name from the assessment + onboarding records
+// Load the assessment by its token and check this user may send it. A missing
+// assessment and one the user may not send get the same answer. The vendor
+// name in the email comes from the record, never from the request.
 $db = Database::getInstance();
 $assessment = $db->fetchOne(
-    "SELECT va.id as assessment_id, va.vendor_contact_name, va.template_id, va.vendor_request_id, va.expires_at,
+    "SELECT va.id as assessment_id, va.uuid, va.vendor_name, va.vendor_contact_name, va.template_id, va.vendor_request_id,
+            va.created_by, va.status, va.expires_at,
             vor.primary_contact_details as full_name,
             at.name as assessment_name
      FROM vendor_assessments va
@@ -85,6 +91,20 @@ $assessment = $db->fetchOne(
      WHERE va.uuid = ?",
     [$uuid]
 );
+$user = $auth->getUser();
+if (!$assessment || !VendorAssessmentService::canSendAssessment($db, $assessment, (int)($user['id'] ?? 0), $isReviewer)) {
+    http_response_code(404);
+    echo json_encode(['success' => false, 'message' => 'Assessment not found.', 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
+if (($assessment['status'] ?? '') === 'completed') {
+    http_response_code(409);
+    echo json_encode(['success' => false, 'message' => 'This assessment is already completed.', 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
+
+$assessmentUrl = baseUrl('vendor-assessment.php?token=' . rawurlencode((string)$assessment['uuid']));
+$vendorName = (string)$assessment['vendor_name'];
 $contactName = !empty($assessment['vendor_contact_name']) ? $assessment['vendor_contact_name'] : null;
 $templateId = !empty($assessment['template_id']) ? (int)$assessment['template_id'] : null;
 $fullName = !empty($assessment['full_name']) ? $assessment['full_name'] : null;
@@ -97,37 +117,23 @@ try {
     $emailService = new EmailService($db, $encryption);
 
     if (!$emailService->isEnabled()) {
-        echo json_encode(['success' => false, 'message' => 'Email notifications are not enabled.']);
+        echo json_encode(['success' => false, 'message' => 'Email notifications are not enabled.', 'csrf_token' => $security->getCSRFToken()]);
         exit;
     }
 
     $result = $emailService->sendAssessmentEmail($vendorEmail, $vendorName, $assessmentUrl, $contactName, $templateId, $fullName, $expiresAt, $assessmentName);
+    $result = ['success' => !empty($result['success']), 'message' => (string)($result['message'] ?? '')];
 
+    $assessmentId = (int)$assessment['assessment_id'];
+    VendorAssessmentService::auditEvent($db, !empty($result['success']) ? 'assessment_sent' : 'assessment_send_failed', $assessmentId, [
+        'recipient_email' => $vendorEmail,
+        'recipient_name'  => $contactName,
+        'trigger'         => 'manual',
+        'error'           => !empty($result['success']) ? null : ($result['message'] ?? null),
+    ], (int)$user['id']);
     if (!empty($result['success'])) {
-        $user = $auth->getUser();
-        $assessmentId = !empty($assessment['assessment_id']) ? (int)$assessment['assessment_id'] : null;
-        if ($assessmentId) {
-            VendorAssessmentService::auditEvent($db, 'assessment_sent', $assessmentId, [
-                'recipient_email' => $vendorEmail,
-                'recipient_name'  => $contactName,
-                'trigger'         => 'manual',
-            ], (int)$user['id']);
-        }
-
         // Record in tracking table so cron won't re-send
-        if (!empty($assessment['assessment_id'])) {
-            try {
-                $expiresDate = $expiresAt ? date('Y-m-d', strtotime($expiresAt)) : date('Y-m-d', strtotime('+30 days'));
-                $db->query(
-                    "INSERT INTO vendor_assessment_reminders (assessment_id, reminder_type, expires_at, sent_at, email_sent_to, status)
-                     VALUES (?, 'initial', ?, NOW(), ?, 'sent')
-                     ON DUPLICATE KEY UPDATE status = 'sent', sent_at = NOW(), email_sent_to = VALUES(email_sent_to)",
-                    [$assessment['assessment_id'], $expiresDate, $vendorEmail]
-                );
-            } catch (Exception $trackEx) {
-                error_log('Assessment reminder tracking insert failed: ' . $trackEx->getMessage());
-            }
-        }
+        VendorAssessmentService::recordInitialSend($db, $assessmentId, $vendorEmail, $expiresAt);
     }
 
     // Include refreshed CSRF token so the caller can update its state

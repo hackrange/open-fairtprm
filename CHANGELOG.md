@@ -16,6 +16,23 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Shadow SaaS app notes.** Each app's details (Applications and New tabs)
+  now have a **Notes** button that opens a review log for that app, for
+  example why it was approved or where communication with its users stands.
+  Notes are append-only, show who wrote them and when, and are audited.
+  Administrators and Cyber TPRM can add notes; auditors can read them. The
+  modal does not close on a click outside it, and Escape closes it only when
+  nothing is typed, so a half-written note is not lost.
+- **Build date on Admin > Version.** The installed version now shows the
+  date and time its image was built, in smaller text under the version
+  number. The build writes it to `includes/build-info.php`, which reveals
+  nothing over the web, and an in-app upgrade carries the new date.
+- **Copy link and Email on a vendor's Assessments tab.** Every open
+  assessment on the vendor page now has **Copy link** (to send the link by
+  hand, for example in a Teams chat) and **Email** (send or resend it to any
+  address). Each card also shows when and to whom it was last emailed, or why
+  it was not.
+
 - **Vendor score history in the REST API.** New read-only
   `GET /api/v2/vendors/score-history` lets open-ctem work out each vendor's
   combined security score percentage as of any date (for example, the
@@ -992,6 +1009,29 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+
+- **Assessments created by a workflow rule now notify like manual ones.**
+  A manual send copies the vendor's stakeholder by default, but a
+  workflow-created assessment emailed only its recipient, so nobody inside the
+  company heard about it. The stakeholder now gets their own copy, marked as
+  sent by the workflow. When the email cannot go out (no contact email on
+  file, an invalid address, a failed send, or email turned off), the attempt
+  is audited with the reason and the stakeholder is sent the link to pass on.
+  Previously nothing was sent and nothing was logged. A workflow send is also
+  recorded as the initial send, so the daily reminders job no longer emails
+  it a second time.
+- **Image builds failed on PHPMailer security advisories.** Composer
+  refuses every PHPMailer release before 7.4.0 because of the advisories
+  published on 2026-12-04 (header, address and MIME injection, STARTTLS
+  buffering, ReDoS in `html2text()`), so the image no longer built. It now
+  installs PHPMailer 7.4 or later (7.5.0 at this build). The only breaking
+  change in 7.x is a static `setLanguage()` for subclasses, which the app
+  does not use.
+- **Assessment Email button: checked per assessment.** The send endpoint
+  now checks that the user may act on that assessment's vendor. Scoped
+  stakeholders can email their own vendors' assessments; auditors cannot email
+  any. The vendor name in the email comes from the record, not the request,
+  and completed assessments are refused.
 
 - **REST API v2: control writes are validated and limited.** `POST` and
   `PUT /api/v2/grc/controls` now need a token user who may edit controls

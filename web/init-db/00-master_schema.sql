@@ -1756,6 +1756,24 @@ CREATE TABLE IF NOT EXISTS shadow_saas (
     INDEX idx_rescore_status (rescore_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- -----------------------------------------------------------------------------
+-- Shadow SaaS app notes (2026-12-17): an append-only review log per app, kept
+-- in the Notes modal of the app's details. author_name is a snapshot so the
+-- log stays readable after a user is removed. created_at is UTC.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `shadow_saas_notes` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `shadow_saas_id` int(10) unsigned NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `author_name` varchar(255) NOT NULL DEFAULT '',
+  `note` text NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_ssn_app` (`shadow_saas_id`, `id`),
+  CONSTRAINT `fk_ssn_shadow_saas` FOREIGN KEY (`shadow_saas_id`) REFERENCES `shadow_saas` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Review notes on a Shadow SaaS app (append-only): why it was approved, status of communication with its users';
+
 -- =============================================================================
 -- POST-INSTALL SECURITY NOTES
 -- =============================================================================

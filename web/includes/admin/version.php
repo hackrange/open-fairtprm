@@ -272,6 +272,26 @@ function parseDockerTagVersion(string $tag): ?string {
  * Filter Docker tags to only those newer than the current version.
  * Returns sorted array (newest first). Never includes current or older versions.
  */
+/**
+ * When the running image was built, formatted in the app's time zone, or ''
+ * when unknown (an image built before includes/build-info.php existed). The
+ * Dockerfile writes that file with the UTC build time.
+ */
+function getAppBuildDateLabel(): string {
+    $f = dirname(__DIR__) . '/build-info.php';
+    if (!is_file($f)) return '';
+    $info = @include $f;
+    $raw = is_array($info) ? (string)($info['build_date'] ?? '') : '';
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $raw)) return '';
+    try {
+        return (new DateTime($raw, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone(date_default_timezone_get()))
+            ->format('M j, Y g:i A T');
+    } catch (Exception $e) {
+        return '';
+    }
+}
+
 function getNewerDockerVersions(array $tags, string $currentVersion): array {
     $currentClean = ltrim($currentVersion, 'v');
     $newer = [];
@@ -1021,6 +1041,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div style="font-size: 16px; font-weight: 600;">
                 <span style="display: inline-block; padding: 2px 10px; background: #dbeafe; color: #1e40af; border-radius: 4px; font-size: 14px;"><?php echo e($currentVersion); ?></span>
             </div>
+            <?php $vBuilt = getAppBuildDateLabel(); if ($vBuilt !== ''): ?>
+            <div class="app-build-date" style="font-size: 12px; color: #6b7280; margin-top: 4px;"><?php echo e(t('admin_version.build_date', $vBuilt)); ?></div>
+            <?php endif; ?>
         </div>
         <div>
             <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;"><?php echo e(t('admin_version.environment_label')); ?></div>
@@ -1832,6 +1855,9 @@ if (file_exists($logFile)) {
             <div style="font-size: 16px; font-weight: 600; color: #333;">
                 <span style="display: inline-block; padding: 2px 10px; background: #dbeafe; color: #1e40af; border-radius: 4px; font-size: 14px;"><?php echo e($currentVersion); ?></span>
             </div>
+            <?php $vBuilt = getAppBuildDateLabel(); if ($vBuilt !== ''): ?>
+            <div class="app-build-date" style="font-size: 12px; color: #6b7280; margin-top: 4px;"><?php echo e(t('admin_version.build_date', $vBuilt)); ?></div>
+            <?php endif; ?>
         </div>
         <div>
             <div style="font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;"><?php echo e(t('admin_version.latest_available_label')); ?></div>

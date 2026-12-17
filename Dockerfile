@@ -184,7 +184,10 @@ RUN set -e; \
     # RCE, GHSA-5f37-gxvh-23v6, on CISA KEV) with the Composer-managed 6.x line, and
     # delete the old bundled copy so the vulnerable code no longer ships at all.
     # EmailService only uses the SMTP transport, so this is a drop-in for its API.
-    composer require phpmailer/phpmailer:^6.9 --no-interaction --no-progress \
+    # ^7.4: every release before 7.4.0 carries the 2026-12-04 advisories (header,
+    # address and MIME injection, STARTTLS buffer, ReDoS), and Composer refuses
+    # them. 7.0's only BC break is a static setLanguage() for subclasses.
+    composer require phpmailer/phpmailer:^7.4 --no-interaction --no-progress \
         --working-dir=/var/www/html; \
     rm -rf /var/www/html/app/template/site/bat/phpmailer; \
     \
@@ -212,6 +215,10 @@ RUN set -e; \
     cp -p  $pp/LICENSE.md /var/www/html/LICENSE.md; \
     \
     echo 'v2.6.2' > /var/www/html/VERSION; \
+    # Build time for Admin > Version. A PHP file under includes/ rather than a
+    # plain file at the web root, so it is never served; the in-app upgrader
+    # extracts /var/www/html, so an in-place upgrade carries the new date too.
+    printf "<?php\n// Written at image build time; read by Admin > Version.\nreturn ['build_date' => '%s'];\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /var/www/html/includes/build-info.php; \
     mkdir -p /usr/local/share/fairtprm; \
     { echo "php $(php -r 'echo PHP_VERSION;')"; \
       dpkg-query -W -f='${Package} ${Version}\n' 'php*-cli' apache2 openssl libssl3 mariadb-server libc6 curl | awk 'NF == 2'; \
@@ -292,6 +299,8 @@ RUN set -e; \
         /var/www/html/includes/partials/vendor-tasks-data.php \
         /var/www/html/includes/partials/shadow-saas-detail.php \
         /var/www/html/includes/partials/shadow-saas-helpers.php \
+        /var/www/html/includes/partials/shadow-saas-notes-modal.php \
+        /var/www/html/api/shadow-saas-notes.php \
         /var/www/html/vendor/onelogin/php-saml/src/Saml2/Response.php \
         /var/www/html/config/config.sample.php \
         /var/www/html/api/ai-job-status.php \
@@ -439,6 +448,7 @@ RUN set -e; \
         /etc/modsecurity/grc-assessment-rules.conf \
         /etc/cron.d/open-tprm \
         /var/www/html/VERSION \
+        /var/www/html/includes/build-info.php \
         /var/www/html/LICENSE.md \
     ; do \
         if [ ! -f "$f" ]; then echo "MANIFEST FAIL: missing $f"; exit 1; fi; \
