@@ -32,7 +32,7 @@ $analysisId = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $acl = ACL::getInstance();
 $isAdmin = $acl->hasGroup('administrator');
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
-$isProcurement = $acl->hasGroup('procurement');
+$isProcurement = $acl->hasGroup(['procurement', 'legal']);
 $isAuditor = $acl->hasGroup('auditor');
 
 // SECURITY (IDOR): FAIR analyses are per-user owned -- the list page (fair_results.php)

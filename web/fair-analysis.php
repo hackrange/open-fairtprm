@@ -837,7 +837,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !empty($success)) {
 $acl = ACL::getInstance();
 $isAdmin = (Session::getInstance()->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator'));
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 ?>
 <!DOCTYPE html>
 <html lang="en">

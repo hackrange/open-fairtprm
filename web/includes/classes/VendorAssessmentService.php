@@ -27,7 +27,7 @@ class VendorAssessmentService {
      * ONBOARDING templates. 'super_admin' is the is_super_admin flag (not an ACL
      * group). Empty selection on a section/question = visible to everyone.
      */
-    const VISIBILITY_ROLES = ['stakeholder', 'cyber_tprm', 'administrator', 'auditor', 'procurement', 'super_admin'];
+    const VISIBILITY_ROLES = ['stakeholder', 'cyber_tprm', 'administrator', 'auditor', 'procurement', 'legal', 'super_admin'];
 
     public function __construct() {
         $this->db = Database::getInstance();
@@ -211,6 +211,11 @@ class VendorAssessmentService {
 
         if ($activeOnly) {
             $where[] = 't.is_active = 1';
+            // Templates of an optional module that is off cannot be used.
+            $offModules = array_values(array_filter(['ccpa', 'clm'], fn($m) => !self::moduleEnabled($m)));
+            if ($offModules) {
+                $where[] = "(t.module IS NULL OR t.module = '' OR t.module NOT IN ('" . implode("','", $offModules) . "'))";
+            }
         }
         if ($category) {
             $where[] = 't.category = :category';
@@ -242,11 +247,28 @@ class VendorAssessmentService {
      * Sections are like chapters in the assessment book -- "Company Info",
      * "Security Controls", "Data Handling", etc.
      */
-    public function getSections($templateId) {
-        return $this->db->fetchAll(
+    public function getSections($templateId, bool $includeModulesOff = false) {
+        $rows = $this->db->fetchAll(
             'SELECT * FROM assessment_sections WHERE template_id = :template_id ORDER BY sort_order',
             [':template_id' => $templateId]
         );
+        if ($includeModulesOff) return $rows;
+        // A section tagged with an optional module (Admin > Features) is left out
+        // everywhere (form, completion, submit, exports) while that module is off.
+        return array_values(array_filter($rows, function ($sec) {
+            return self::moduleEnabled($sec['module'] ?? null);
+        }));
+    }
+
+    /**
+     * Whether an optional module is on (Admin > Features). No module = always on.
+     * Known modules: ccpa, clm (app_config <module>_module_enabled = '1').
+     */
+    public static function moduleEnabled(?string $module): bool {
+        $module = strtolower(trim((string)$module));
+        if ($module === '') return true;
+        if (!in_array($module, ['ccpa', 'clm'], true)) return false;
+        return (string)getAppConfig($module . '_module_enabled', '0') === '1';
     }
 
     /**
@@ -336,7 +358,8 @@ class VendorAssessmentService {
         if (!$template) return null;
 
         $template['sections'] = [];
-        $sections = $this->getSections($templateId);
+        // The builder shows every section, including those of a module that is off.
+        $sections = $this->getSections($templateId, true);
         foreach ($sections as $section) {
             $section['questions'] = $this->getQuestions($section['id']);
             $template['sections'][] = $section;
@@ -408,6 +431,16 @@ class VendorAssessmentService {
             'certificate_upload_prompt' => $data['certificate_upload_prompt'] ?? null,
             'updated_at' => date('Y-m-d H:i:s'),
         ];
+        // Who may send it (ACL group names; empty = the default rules) and an
+        // extra statement the submitter attests to. Only when the form sent them.
+        if (array_key_exists('send_groups', $data)) {
+            $groups = self::templateSendGroups(is_array($data['send_groups']) ? $data['send_groups'] : []);
+            $update['send_groups'] = $groups ? json_encode($groups) : null;
+        }
+        if (array_key_exists('attestation_statement', $data)) {
+            $st = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)$data['attestation_statement']));
+            $update['attestation_statement'] = $st === '' ? null : mb_substr($st, 0, 2000);
+        }
         return $this->db->update('assessment_templates', $update, 'id = :id', [':id' => $templateId]);
     }
 
@@ -515,6 +548,10 @@ class VendorAssessmentService {
                     // depends_on fields will be remapped after all questions are created
                     'depends_on_question_id' => null,
                     'depends_on_value' => $q['depends_on_value'] ?? null,
+                    'compliant_values' => $q['compliant_values'] ?? null,
+                    'gap_if_unanswered' => (int)($q['gap_if_unanswered'] ?? 0),
+                    'gap_severity' => $q['gap_severity'] ?? null,
+                    'gap_guidance' => $q['gap_guidance'] ?? null,
                 ]);
                 $questionIdMap[$q['id']] = $newQuestionId;
             }
@@ -633,7 +670,37 @@ class VendorAssessmentService {
             'depends_on_value' => $data['depends_on_value'] ?? null,
             'visible_roles' => array_key_exists('visible_roles', $data) ? $data['visible_roles'] : null,
             'editable_roles' => array_key_exists('editable_roles', $data) ? $data['editable_roles'] : null,
-        ]);
+        ] + self::gapRuleColumns($data));
+    }
+
+    /**
+     * Internal gap rule of a question (never shown to the vendor): which answers
+     * are compliant, whether no answer is a gap, a severity and reviewer guidance.
+     * Only the keys present in $data are returned, so callers that do not send a
+     * gap rule leave the stored one untouched.
+     */
+    public static function gapRuleColumns(array $data): array {
+        $out = [];
+        if (array_key_exists('compliant_values', $data)) {
+            $vals = $data['compliant_values'];
+            if (!is_array($vals)) $vals = self::dependsValues((string)$vals);
+            $vals = array_values(array_unique(array_filter(array_map(function ($v) {
+                return is_scalar($v) ? mb_substr(trim((string)$v), 0, 500) : '';
+            }, $vals), 'strlen')));
+            $out['compliant_values'] = $vals ? json_encode($vals, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+        }
+        if (array_key_exists('gap_if_unanswered', $data)) {
+            $out['gap_if_unanswered'] = !empty($data['gap_if_unanswered']) && (string)$data['gap_if_unanswered'] !== '0' ? 1 : 0;
+        }
+        if (array_key_exists('gap_severity', $data)) {
+            $sev = strtolower(trim((string)$data['gap_severity']));
+            $out['gap_severity'] = in_array($sev, ['high', 'medium', 'low'], true) ? $sev : null;
+        }
+        if (array_key_exists('gap_guidance', $data)) {
+            $g = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)$data['gap_guidance']));
+            $out['gap_guidance'] = $g === '' ? null : mb_substr($g, 0, 4000);
+        }
+        return $out;
     }
 
     /**
@@ -656,6 +723,7 @@ class VendorAssessmentService {
         if (array_key_exists('editable_roles', $data)) {
             $update['editable_roles'] = $data['editable_roles'];
         }
+        $update += self::gapRuleColumns($data);
         return $this->db->update('assessment_questions', $update, 'id = :id', [':id' => $questionId]);
     }
 
@@ -714,24 +782,131 @@ class VendorAssessmentService {
      * Check if a question's conditional dependency is met given the current responses.
      * Returns true if the question should be visible (no dependency or dependency is met).
      */
-    public function isQuestionVisible($question, $responses) {
+    /**
+     * The values a conditional question waits for. depends_on_value holds either
+     * one value (the original format) or a JSON array meaning "any of these".
+     * An empty list means "shown once the parent has any answer".
+     */
+    public static function dependsValues($raw): array {
+        $raw = trim((string)$raw);
+        if ($raw === '') return [];
+        if ($raw[0] === '[') {
+            $list = json_decode($raw, true);
+            if (is_array($list)) {
+                $out = [];
+                foreach ($list as $v) {
+                    if (is_scalar($v) && trim((string)$v) !== '') $out[] = trim((string)$v);
+                }
+                return array_values(array_unique($out));
+            }
+        }
+        return [$raw];
+    }
+
+    /**
+     * Question help text as safe HTML for the "?" panel. Help is plain text:
+     * every line is escaped; blank lines separate paragraphs; lines starting
+     * with "- " become a bullet list; a leading "Example:"/"Examples:" style
+     * label (word + colon) is bolded. No markup from the text is ever kept.
+     */
+    public static function renderHelpHtml(string $text): string {
+        $text = str_replace(["\r\n", "\r"], "\n", trim($text));
+        if ($text === '') return '';
+        $out = '';
+        $para = [];
+        $list = [];
+        $flushPara = function () use (&$para, &$out) {
+            if ($para) { $out .= '<p>' . implode('<br>', $para) . '</p>'; $para = []; }
+        };
+        $flushList = function () use (&$list, &$out) {
+            if ($list) { $out .= '<ul><li>' . implode('</li><li>', $list) . '</li></ul>'; $list = []; }
+        };
+        foreach (explode("\n", $text) as $line) {
+            $line = trim($line);
+            if ($line === '') { $flushPara(); $flushList(); continue; }
+            if (strpos($line, '- ') === 0) {
+                $flushPara();
+                $list[] = htmlspecialchars(substr($line, 2), ENT_QUOTES, 'UTF-8');
+                continue;
+            }
+            $flushList();
+            $safe = htmlspecialchars($line, ENT_QUOTES, 'UTF-8');
+            if (preg_match('/^([A-Z][A-Za-z ]{1,30}:)(.*)$/u', $safe, $m)) {
+                $safe = '<span class="qhelp-lead">' . $m[1] . '</span>' . $m[2];
+            }
+            $para[] = $safe;
+        }
+        $flushPara();
+        $flushList();
+        return $out;
+    }
+
+    /** Store-ready form of a list of condition values: '' / one value / JSON array. */
+    public static function encodeDependsValues(array $values): ?string {
+        $clean = [];
+        foreach ($values as $v) {
+            $v = trim((string)$v);
+            if ($v !== '' && !in_array($v, $clean, true)) $clean[] = $v;
+        }
+        if (!$clean) return null;
+        if (count($clean) === 1 && $clean[0][0] !== '[') return $clean[0];
+        return json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** True when a saved answer (plain or JSON array) matches any wanted value. */
+    public static function answerMatches($answer, array $wanted): bool {
+        $answer = (string)$answer;
+        if ($answer === '') return false;
+        if (!$wanted) return true;
+        $given = [$answer];
+        $decoded = json_decode($answer, true);
+        if (is_array($decoded)) {
+            $given = array_map(function ($v) { return is_scalar($v) ? (string)$v : ''; }, $decoded);
+        }
+        foreach ($given as $g) {
+            if (in_array(trim($g), $wanted, true)) return true;
+        }
+        return false;
+    }
+
+    /** depends_on_* of one question, cached per request (for walking chains). */
+    private $dependsCache = [];
+    private function questionDepends(int $qid): ?array {
+        if (!array_key_exists($qid, $this->dependsCache)) {
+            $row = $this->db->fetchOne(
+                'SELECT id, depends_on_question_id, depends_on_value FROM assessment_questions WHERE id = :id',
+                ['id' => $qid]
+            );
+            $this->dependsCache[$qid] = $row ?: null;
+        }
+        return $this->dependsCache[$qid];
+    }
+
+    /**
+     * Whether a question applies, given the saved answers. A conditional question
+     * applies only when its parent's answer is one of the wanted values AND the
+     * parent itself applies, so a chain collapses when an earlier answer changes
+     * (a stale answer on a hidden parent no longer keeps its children open).
+     */
+    public function isQuestionVisible($question, $responses, int $depth = 0) {
         if (empty($question['depends_on_question_id'])) {
             return true;
         }
-        $parentId = $question['depends_on_question_id'];
-        $requiredValue = $question['depends_on_value'] ?? '';
+        if ($depth > 25) return false; // cycle guard
+        $parentId = (int)$question['depends_on_question_id'];
+        $wanted = self::dependsValues($question['depends_on_value'] ?? '');
 
-        if (!isset($responses[$parentId]) || empty($responses[$parentId]['response_value'])) {
+        if (!isset($responses[$parentId]) || (string)($responses[$parentId]['response_value'] ?? '') === '') {
             return false;
         }
-
-        $parentValue = $responses[$parentId]['response_value'];
-        // Handle JSON array values (checkboxes)
-        $decoded = json_decode($parentValue, true);
-        if (is_array($decoded)) {
-            return in_array($requiredValue, $decoded);
+        if (!self::answerMatches($responses[$parentId]['response_value'], $wanted)) {
+            return false;
         }
-        return $parentValue === $requiredValue;
+        $parent = $this->questionDepends($parentId);
+        if ($parent && !empty($parent['depends_on_question_id'])) {
+            return $this->isQuestionVisible($parent, $responses, $depth + 1);
+        }
+        return true;
     }
 
     /**
@@ -747,6 +922,11 @@ class VendorAssessmentService {
      * Returns the new assessment ID, UUID, and expiry date.
      */
     public function createAssessment($templateId, $vendorName, $vendorEmail, $vendorContactName = null, $vendorContactEmail = null, $vendorRequestId = null, $createdBy = null, $expiresInDays = 30, $prefillFromPrior = false) {
+        // A template of an optional module that is off (Admin > Features) cannot be sent.
+        $modRow = $this->db->fetchOne('SELECT module FROM assessment_templates WHERE id = :id', [':id' => (int)$templateId]);
+        if ($modRow && !self::moduleEnabled($modRow['module'] ?? null)) {
+            throw new RuntimeException('This assessment template belongs to a module that is turned off.');
+        }
         $uuid = $this->generateUUID();
         $expiresAt = date('Y-m-d H:i:s', strtotime("+{$expiresInDays} days"));
 
@@ -1365,10 +1545,10 @@ class VendorAssessmentService {
         $targetTemplateId = (int)$targetTemplateId;
 
         $targetTemplate = $this->db->fetchOne(
-            "SELECT id FROM assessment_templates WHERE id = :id AND is_active = 1",
+            "SELECT id, module FROM assessment_templates WHERE id = :id AND is_active = 1",
             [':id' => $targetTemplateId]
         );
-        if (!$targetTemplate) return 0;
+        if (!$targetTemplate || !self::moduleEnabled($targetTemplate['module'] ?? null)) return 0;
 
         $uuid = $this->generateUUID();
         $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
@@ -1572,15 +1752,80 @@ class VendorAssessmentService {
     }
 
     /**
+     * The signed-in user's standing for sending assessments:
+     *   full        admin, super admin or cyber_tprm: may send any template
+     *   groups      their active ACL group names (lowercase)
+     *   assigned    holds assessment.send_assigned (send templates listing a group of theirs)
+     *   all_vendors may act on every vendor (onboarding.read or an org-wide group)
+     */
+    public static function sendContext(): array
+    {
+        $session = Session::getInstance();
+        $auth = Auth::getInstance();
+        $acl = ACL::getInstance();
+        $full = (bool)$session->get('is_super_admin') || $auth->isAdmin()
+            || $acl->hasGroup(['administrator', 'cyber_tprm']);
+        return [
+            'full'        => $full,
+            'groups'      => array_map('strtolower', $acl->getUserGroups()),
+            'assigned'    => $acl->hasPermission('assessment.send_assigned'),
+            'all_vendors' => $full || $acl->hasPermission('onboarding.read')
+                || $acl->hasGroup(['procurement', 'legal']),
+        ];
+    }
+
+    /** The ACL group names a template's send_groups lists (sanitized, lowercase). */
+    public static function templateSendGroups($raw): array
+    {
+        $list = is_array($raw) ? $raw : json_decode((string)$raw, true);
+        if (!is_array($list)) return [];
+        $out = [];
+        foreach ($list as $g) {
+            $g = strtolower(trim((string)$g));
+            if ($g !== '' && preg_match('/^[a-z0-9_]{1,64}$/', $g) && !in_array($g, $out, true)) $out[] = $g;
+        }
+        return $out;
+    }
+
+    /**
+     * How a user may send one template:
+     *   full     admin / cyber_tprm: any template, any vendor
+     *   assigned the template lists one of the user's groups and they hold
+     *            assessment.send_assigned
+     *   deny     the template lists groups and none applies to the user
+     *   default  the template lists no groups: the page's usual rules apply
+     */
+    public static function templateSendAccess(array $template, array $ctx): string
+    {
+        // A template of a module that is off (Admin > Features) cannot be sent.
+        if (!self::moduleEnabled($template['module'] ?? null)) return 'deny';
+        if (!empty($ctx['full'])) return 'full';
+        $groups = self::templateSendGroups($template['send_groups'] ?? null);
+        if (!$groups) return 'default';
+        if (!empty($ctx['assigned']) && array_intersect($groups, $ctx['groups'] ?? [])) return 'assigned';
+        return 'deny';
+    }
+
+    /**
      * May this user send or resend this assessment? Org-wide reviewers (admin,
      * cyber_tprm, procurement) may; anyone else only when they created the
      * assessment, created its vendor, or are linked to the vendor as stakeholder
      * or alternate (the scope vendor-assessments.php lists for them). Callers
      * refuse auditors before asking: they are read-only on assessments.
      */
-    public static function canSendAssessment(Database $db, array $assessment, int $userId, bool $isReviewer): bool
+    public static function canSendAssessment(Database $db, array $assessment, int $userId, bool $isReviewer, ?array $ctx = null): bool
     {
-        if ($isReviewer) return true;
+        // A template can name the groups allowed to send it (send_groups). That
+        // restriction wins over the reviewer shortcut: only admin, cyber_tprm and
+        // members of a listed group holding assessment.send_assigned may send it.
+        $ctx = $ctx ?? self::sendContext();
+        $tpl = $db->fetchOne('SELECT id, send_groups, module FROM assessment_templates WHERE id = :id',
+            [':id' => (int)($assessment['template_id'] ?? 0)]) ?: [];
+        $access = self::templateSendAccess($tpl, $ctx);
+        if ($access === 'full') return true;
+        if ($access === 'deny') return false;
+        if ($access === 'assigned' && !empty($ctx['all_vendors'])) return true;
+        if ($access === 'default' && $isReviewer) return true;
         if ($userId <= 0) return false;
         if ((int)($assessment['created_by'] ?? 0) === $userId) return true;
         $vrid = (int)($assessment['vendor_request_id'] ?? 0);
@@ -1696,6 +1941,11 @@ class VendorAssessmentService {
                 'business_impact', 'additional_information',
                 'cost_center', 'project',
             ];
+            // CCPA scoping answers come only from the internal onboarding request,
+            // never from a questionnaire the vendor fills in.
+            if ($template['category'] === 'onboarding') {
+                $allowedFields = array_merge($allowedFields, self::CCPA_SCOPING_FIELDS);
+            }
 
             // Fields that use ENUM('yes','no','') -- need lowercase normalization
             $yesNoFields = [
@@ -1704,6 +1954,7 @@ class VendorAssessmentService {
                 'offsite_data_hosting', 'remote_network_access',
                 'source_code_access', 'critical_business_function', 'is_saas', 'vendor_use_ai',
             ];
+            $yesNoFields = array_merge($yesNoFields, self::CCPA_SCOPING_FIELDS);
 
             // Fields that use ENUM('yes','no','unknown','')
             $yesNoUnknownFields = ['saml_sso_support'];
@@ -1785,9 +2036,208 @@ class VendorAssessmentService {
                     [':id' => $assessment['vendor_request_id']]
                 );
             }
+            if ($template['category'] === 'onboarding') {
+                self::recomputeCcpaFlag($this->db, (int)$assessment['vendor_request_id'], null);
+            }
         } catch (Exception $e) {
             error_log('Failed to sync assessment to vendor record: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Gaps in one assessment: every visible question with a gap rule whose answer
+     * is not a compliant one (or that is unanswered, when the rule says so).
+     * Gap rules are internal (compliant_values, gap_severity, gap_guidance) and
+     * never shown to the vendor. Each gap carries the reviewer's disposition
+     * from assessment_gap_reviews, defaulting to open.
+     *
+     * @return array<int, array> ordered by section, then question
+     */
+    public function evaluateGaps(int $assessmentId): array {
+        $assessment = $this->db->fetchOne('SELECT id, template_id FROM vendor_assessments WHERE id = :id', [':id' => $assessmentId]);
+        if (!$assessment) return [];
+        $responses = $this->getResponses($assessmentId);
+        $reviews = [];
+        try {
+            foreach ($this->db->fetchAll('SELECT * FROM assessment_gap_reviews WHERE assessment_id = :id', [':id' => $assessmentId]) as $r) {
+                $reviews[(int)$r['question_id']] = $r;
+            }
+        } catch (Exception $e) { /* table missing before the schema update */ }
+        $gaps = [];
+        foreach ($this->getSections((int)$assessment['template_id']) as $sec) {
+            foreach ($this->getQuestions($sec['id']) as $qq) {
+                $compliant = self::dependsValues($qq['compliant_values'] ?? '');
+                $ifUnanswered = !empty($qq['gap_if_unanswered']);
+                if (!$compliant && !$ifUnanswered) continue;
+                if (!$this->isQuestionVisible($qq, $responses)) continue;
+                $answer = (string)($responses[$qq['id']]['response_value'] ?? '');
+                $isGap = false;
+                if ($answer === '') {
+                    $isGap = $ifUnanswered || false;
+                } elseif ($compliant) {
+                    $given = json_decode($answer, true);
+                    $given = is_array($given) ? array_map('strval', $given) : [$answer];
+                    foreach ($given as $g) {
+                        if (!in_array(trim($g), $compliant, true)) { $isGap = true; break; }
+                    }
+                }
+                if (!$isGap) continue;
+                $rev = $reviews[(int)$qq['id']] ?? null;
+                $gaps[] = [
+                    'question_id' => (int)$qq['id'],
+                    'section' => $sec['name'],
+                    'question' => $qq['question_text'],
+                    'answer' => $answer,
+                    'compliant' => $compliant,
+                    'severity' => in_array($qq['gap_severity'] ?? '', ['high', 'medium', 'low'], true) ? $qq['gap_severity'] : 'medium',
+                    'guidance' => (string)($qq['gap_guidance'] ?? ''),
+                    'status' => $rev['status'] ?? 'open',
+                    'note' => $rev['note'] ?? '',
+                    'action_id' => isset($rev['action_id']) ? (int)$rev['action_id'] : null,
+                    'updated_by_name' => $rev['updated_by_name'] ?? '',
+                    'updated_at' => $rev['updated_at'] ?? null,
+                ];
+            }
+        }
+        return $gaps;
+    }
+
+    /** Gap counts of one assessment: open (open + remediating) and total, by severity. */
+    public function gapSummary(int $assessmentId): array {
+        $sum = ['total' => 0, 'open' => 0, 'high_open' => 0];
+        foreach ($this->evaluateGaps($assessmentId) as $g) {
+            $sum['total']++;
+            if (in_array($g['status'], ['open', 'remediating'], true)) {
+                $sum['open']++;
+                if ($g['severity'] === 'high') $sum['high_open']++;
+            }
+        }
+        return $sum;
+    }
+
+    /** Record a reviewer's disposition of one gap (upsert). */
+    public function saveGapReview(int $assessmentId, int $questionId, string $status, string $note, ?int $actionId, array $user): void {
+        if (!in_array($status, ['open', 'remediating', 'accepted', 'resolved', 'not_applicable'], true)) {
+            throw new InvalidArgumentException('Invalid gap status');
+        }
+        $note = mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $note)), 0, 4000);
+        $name = (string)($user['full_name'] ?? $user['username'] ?? '');
+        $this->db->query(
+            'INSERT INTO assessment_gap_reviews (assessment_id, question_id, status, note, action_id, updated_by, updated_by_name, updated_at)
+             VALUES (:a, :q, :s, :n, :act, :u, :un, UTC_TIMESTAMP())
+             ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note),
+                 action_id = COALESCE(VALUES(action_id), action_id), updated_by = VALUES(updated_by),
+                 updated_by_name = VALUES(updated_by_name), updated_at = VALUES(updated_at)',
+            [':a' => $assessmentId, ':q' => $questionId, ':s' => $status, ':n' => $note === '' ? null : $note,
+             ':act' => $actionId, ':u' => (int)($user['id'] ?? 0) ?: null, ':un' => $name]
+        );
+    }
+
+    /** Onboarding columns holding the five CCPA scoping answers. */
+    const CCPA_SCOPING_FIELDS = [
+        'ccpa_q_personal_info', 'ccpa_q_adtech', 'ccpa_q_sensitive', 'ccpa_q_data_source', 'ccpa_q_high_risk',
+    ];
+
+    /**
+     * CCPA scope from the scoping answers (Cal. Civ. Code 1798.100 et seq.):
+     *   in scope   the vendor processes personal info of California residents
+     *              for us, receives it as a sale/share (tracking, ad targeting,
+     *              its own use), or supplies it to us / brokers it.
+     *   high risk  sale/share, sensitive personal info, data sourcing, minors
+     *              or automated significant decisions (each a risk-assessment
+     *              trigger under 11 CCR 7150(b)).
+     * in_scope is '' until at least one answer is given; roles are provisional
+     * (service_provider, third_party, data_source) until the vendor answers.
+     */
+    public static function ccpaScopeFromAnswers(array $row): array {
+        $yes = function ($k) use ($row) { return strtolower((string)($row[$k] ?? '')) === 'yes'; };
+        $answered = false;
+        foreach (self::CCPA_SCOPING_FIELDS as $f) {
+            if ((string)($row[$f] ?? '') !== '') { $answered = true; break; }
+        }
+        if (!$answered) return ['in_scope' => '', 'risk' => null, 'roles' => []];
+        $inScope = $yes('ccpa_q_personal_info') || $yes('ccpa_q_adtech') || $yes('ccpa_q_data_source');
+        $high = $yes('ccpa_q_adtech') || $yes('ccpa_q_sensitive') || $yes('ccpa_q_data_source') || $yes('ccpa_q_high_risk');
+        $roles = [];
+        if ($yes('ccpa_q_adtech')) $roles[] = 'third_party';
+        if ($yes('ccpa_q_personal_info') && !$yes('ccpa_q_adtech')) $roles[] = 'service_provider';
+        if ($yes('ccpa_q_data_source')) $roles[] = 'data_source';
+        return ['in_scope' => $inScope ? 'yes' : 'no', 'risk' => $inScope ? ($high ? 'high' : 'standard') : null, 'roles' => $roles];
+    }
+
+    /**
+     * Re-derive a vendor's CCPA flag from its scoping answers, unless the CCPA
+     * module is off or an admin / cyber_tprm user set the flag by hand
+     * (ccpa_flag_source = manual). A change is audited; a vendor newly in scope
+     * is announced to the legal group.
+     */
+    public static function recomputeCcpaFlag(Database $db, int $requestId, ?int $userId): void {
+        try {
+            if (!self::moduleEnabled('ccpa')) return;
+            $row = $db->fetchOne(
+                'SELECT id, vendor_name, ccpa_in_scope, ccpa_risk, ccpa_flag_source, '
+                . implode(', ', self::CCPA_SCOPING_FIELDS)
+                . ' FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
+            if (!$row || ($row['ccpa_flag_source'] ?? '') === 'manual') return;
+            $scope = self::ccpaScopeFromAnswers($row);
+            if ($scope['in_scope'] === (string)$row['ccpa_in_scope'] && $scope['risk'] === $row['ccpa_risk']) return;
+            $db->update('vendor_onboarding_requests', [
+                'ccpa_in_scope' => $scope['in_scope'],
+                'ccpa_risk' => $scope['risk'],
+                'ccpa_flag_source' => $scope['in_scope'] === '' ? null : 'onboarding',
+                'ccpa_flag_updated_by' => $userId,
+                'ccpa_flag_updated_at' => gmdate('Y-m-d H:i:s'),
+            ], 'id = :id', [':id' => $requestId]);
+            Auth::recordEvent($userId, 'vendor_ccpa_flag_update', 'vendor_onboarding_requests', $requestId, [
+                'old' => ['ccpa_in_scope' => $row['ccpa_in_scope'], 'ccpa_risk' => $row['ccpa_risk']],
+                'new' => ['ccpa_in_scope' => $scope['in_scope'], 'ccpa_risk' => $scope['risk'], 'source' => 'onboarding'],
+            ]);
+            if ($scope['in_scope'] === 'yes' && $row['ccpa_in_scope'] !== 'yes') {
+                self::notifyLegalCcpaInScope($db, $row, $scope);
+            }
+        } catch (Throwable $e) {
+            error_log('CCPA flag recompute failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Email the active members of the legal group that a vendor is in CCPA
+     * scope, with a link to its Assessments tab. Returns the number sent.
+     */
+    public static function notifyLegalCcpaInScope(Database $db, array $vendor, array $scope): int {
+        $sent = 0;
+        try {
+            $members = $db->fetchAll(
+                "SELECT DISTINCT u.email FROM users u
+                   JOIN user_acl_groups ug ON ug.user_id = u.id
+                   JOIN acl_groups g ON g.id = ug.group_id
+                  WHERE g.group_name = 'legal' AND g.is_active = 1 AND u.is_active = 1 AND u.email <> ''");
+            if (!$members) return 0;
+            require_once __DIR__ . '/Encryption.php';
+            require_once __DIR__ . '/EmailService.php';
+            $mailer = new EmailService($db, new Encryption());
+            if (!$mailer->isEnabled()) return 0;
+            $roleNames = [
+                'service_provider' => t('ccpa.role_service_provider'),
+                'third_party' => t('ccpa.role_third_party'),
+                'data_source' => t('ccpa.role_data_source'),
+            ];
+            $plain = [
+                'vendor_name' => (string)($vendor['vendor_name'] ?: ('#' . (int)$vendor['id'])),
+                'risk' => ($scope['risk'] ?? '') === 'high' ? t('ccpa.risk_high') : t('ccpa.risk_standard'),
+                'roles' => implode(', ', array_map(fn($r) => $roleNames[$r] ?? $r, $scope['roles'] ?? [])) ?: t('ccpa.role_unknown'),
+                'vendor_url' => baseUrl('vendor-onboarding.php?id=' . (int)$vendor['id'] . '&tab=assessments'),
+            ];
+            foreach ($members as $m) {
+                if (!filter_var($m['email'], FILTER_VALIDATE_EMAIL)) continue;
+                $r = $mailer->sendLegalCcpaInScope($plain, $m['email']);
+                if (!empty($r['success'])) $sent++;
+            }
+            Auth::recordEvent(null, 'ccpa_legal_notified', 'vendor_onboarding_requests', (int)$vendor['id'], ['recipients' => $sent]);
+        } catch (Throwable $e) {
+            error_log('CCPA legal notification failed: ' . $e->getMessage());
+        }
+        return $sent;
     }
 
     /**
@@ -1837,10 +2287,16 @@ class VendorAssessmentService {
                 'business_impact', 'additional_information',
                 'cost_center', 'project',
             ];
+            // CCPA scoping answers come only from the internal onboarding request,
+            // never from a questionnaire the vendor fills in.
+            if ($template['category'] === 'onboarding') {
+                $allowedFields = array_merge($allowedFields, self::CCPA_SCOPING_FIELDS);
+            }
             if (!in_array($field, $allowedFields, true)) return;
 
             // Normalize value based on field type
             $yesNoFields = ['nda_in_place', 'vsu_onboarded', 'confidential_info_shared', 'cross_border_transfer', 'offsite_data_hosting', 'remote_network_access', 'source_code_access', 'critical_business_function', 'is_saas', 'vendor_use_ai'];
+            $yesNoFields = array_merge($yesNoFields, self::CCPA_SCOPING_FIELDS);
             $yesNoUnknownFields = ['saml_sso_support'];
             $impactFields = ['unauthorized_disclosure_impact', 'unauthorized_modification_impact', 'disruption_impact'];
             $intFields = ['pii_record_count', 'spii_record_count', 'sox_record_count', 'cost_center'];
@@ -2057,6 +2513,17 @@ class VendorAssessmentService {
         }
         if (!empty($row['submitter_attested'])) {
             $row['attested_at'] = date('Y-m-d H:i:s');
+            // Keep the exact extra statement the submitter accepted (the
+            // template's, as shown on the form), so later template edits do not
+            // change what this attestation says.
+            try {
+                $st = $this->db->fetchOne(
+                    'SELECT t.attestation_statement FROM vendor_assessments a
+                       JOIN assessment_templates t ON t.id = a.template_id WHERE a.id = :id',
+                    [':id' => $assessmentId]);
+                $row['attestation_statement'] = ($st && trim((string)$st['attestation_statement']) !== '')
+                    ? $st['attestation_statement'] : null;
+            } catch (Throwable $e) { /* column missing on an old schema: skip */ }
         }
         $row['updated_at'] = date('Y-m-d H:i:s');
         return $this->db->update('vendor_assessments', $row, 'id = :id', [':id' => $assessmentId]);

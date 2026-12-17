@@ -44,7 +44,7 @@ $canCreate = $acl->hasPermission('annual_review.create');
 // a simplified sidebar, while admins get the full enchilada
 $session = Session::getInstance();
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || $acl->hasGroup('administrator');
-$isProcurement = $acl->hasGroup('procurement');
+$isProcurement = $acl->hasGroup(['procurement', 'legal']);
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isStakeholderGroup = $acl->hasGroup('stakeholder');
 $isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM;

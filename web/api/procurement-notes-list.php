@@ -49,7 +49,7 @@ if ($requestId <= 0) {
 }
 
 // Visibility check — identical scoping to vendor-onboarding-list.php.
-$canReadAll = $acl->hasPermission('onboarding.read') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement']);
+$canReadAll = $acl->hasPermission('onboarding.read') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal']);
 if ($canReadAll) {
     $visible = (bool)$db->fetchOne('SELECT id FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
 } else {

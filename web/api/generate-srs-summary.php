@@ -62,7 +62,7 @@ if (!$vendor) {
 // to this specific vendor.
 $acl = ACL::getInstance();
 $canView = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm')
-        || $acl->hasGroup('auditor') || $acl->hasGroup('procurement')
+        || $acl->hasGroup('auditor') || $acl->hasGroup(['procurement', 'legal'])
         || Session::getInstance()->get('is_super_admin');
 if (!$canView && $acl->hasGroup('stakeholder')) {
     $st = $db->fetchOne(

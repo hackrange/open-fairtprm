@@ -38,10 +38,10 @@ $srsService = new SRSService();
 //   read_assigned = see vendors you're a stakeholder on
 // Also check create, export/import, and approve permissions.
 // ============================================================================
-$canReadAll = $acl->hasPermission('onboarding.read') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement']);
-$canReadOwn = $acl->hasPermission('onboarding.read_own') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'stakeholder']);
+$canReadAll = $acl->hasPermission('onboarding.read') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal']);
+$canReadOwn = $acl->hasPermission('onboarding.read_own') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal', 'stakeholder']);
 $canReadAssigned = $acl->hasPermission('onboarding.read_assigned') || $acl->hasGroup(['stakeholder']);
-$canCreate = $acl->hasPermission('onboarding.create') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'stakeholder']);
+$canCreate = $acl->hasPermission('onboarding.create') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal', 'stakeholder']);
 $canExportImport = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 $canApprove = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 
@@ -282,6 +282,13 @@ if (!empty($searchQuery)) {
     $params[':search5'] = '%' . $searchQuery . '%';
 }
 
+// CCPA filter (CCPA module on): ?ccpa=1 lists only vendors in CCPA scope.
+$ccpaModuleOn = VendorAssessmentService::moduleEnabled('ccpa');
+$ccpaFilter = $ccpaModuleOn && ($_GET['ccpa'] ?? '') === '1';
+if ($ccpaFilter) {
+    $whereConditions[] = "r.ccpa_in_scope = 'yes'";
+}
+
 $whereClause = !empty($whereConditions) ? 'WHERE ' . implode(' AND ', $whereConditions) : '';
 
 // Count query for pagination
@@ -422,7 +429,7 @@ function calculateAnnualReviewStatus($vendor) {
 // ============================================================================
 $session = Session::getInstance();
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isCyberTPRM = hasGroup('cyber_tprm');
 $isStakeholderGroup = hasGroup('stakeholder');
 $isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM;
@@ -1292,7 +1299,7 @@ function _ensureContractCase($db, int $documentId, $auth = null, $userId = 0): i
                         $count = $statusCounts[$key] ?? 0;
                         if ($count > 0 || $statusFilter === $key):
                     ?>
-                        <a href="vendor-onboarding-list.php?status=<?php echo $key; ?><?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?>"
+                        <a href="vendor-onboarding-list.php?status=<?php echo $key; ?><?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?><?php echo $ccpaFilter ? '&ccpa=1' : ''; ?>"
                            class="status-tab <?php echo $statusFilter === $key ? 'active' : ''; ?>">
                             <?php echo e($label); ?> <span class="count"><?php echo $count; ?></span>
                         </a>
@@ -1419,7 +1426,7 @@ function _ensureContractCase($db, int $documentId, $auth = null, $userId = 0): i
                     // Pre-fetch assign-to users once (fix: use group_name not name)
                     $assignUsers = [];
                     try {
-                        $assignUsers = $db->fetchAll("SELECT DISTINCT u.id, u.full_name FROM users u JOIN user_acl_groups uag ON u.id = uag.user_id JOIN acl_groups ag ON uag.group_id = ag.id WHERE ag.group_name IN ('procurement','administrator','cyber_tprm') AND u.is_active = 1 ORDER BY u.full_name");
+                        $assignUsers = $db->fetchAll("SELECT DISTINCT u.id, u.full_name FROM users u JOIN user_acl_groups uag ON u.id = uag.user_id JOIN acl_groups ag ON uag.group_id = ag.id WHERE ag.group_name IN ('procurement','legal','administrator','cyber_tprm') AND u.is_active = 1 ORDER BY u.full_name");
                     } catch (Exception $e) {}
 
                     // Calculate stats from document data
@@ -1561,10 +1568,15 @@ function _ensureContractCase($db, int $documentId, $auth = null, $userId = 0): i
                     <?php if (!empty($statusFilter)): ?>
                         <input type="hidden" name="status" value="<?php echo e($statusFilter); ?>">
                     <?php endif; ?>
+                    <?php if ($ccpaModuleOn): ?>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;">
+                            <input type="checkbox" name="ccpa" value="1" <?php echo $ccpaFilter ? 'checked' : ''; ?>> <?php echo e(t('ccpa.filter_in_scope')); ?>
+                        </label>
+                    <?php endif; ?>
                     <input type="text" name="search" placeholder="<?php echo e(t('vendor-onboarding-list.search_placeholder')); ?>"
                            value="<?php echo e($searchQuery); ?>">
                     <button type="submit" class="btn btn-outline"><?php echo e(t('vendor-onboarding-list.search')); ?></button>
-                    <?php if (!empty($searchQuery) || !empty($statusFilter)): ?>
+                    <?php if (!empty($searchQuery) || !empty($statusFilter) || $ccpaFilter): ?>
                         <a href="vendor-onboarding-list.php" class="btn btn-outline"><?php echo e(t('vendor-onboarding-list.clear')); ?></a>
                     <?php endif; ?>
                 </form>
@@ -1648,6 +1660,9 @@ function _ensureContractCase($db, int $documentId, $auth = null, $userId = 0): i
                                         <span class="status-badge status-<?php echo $req['status']; ?>">
                                             <?php echo e($statusLabels[$req['status']] ?? ucfirst(str_replace('_', ' ', $req['status']))); ?>
                                         </span>
+                                        <?php if ($ccpaModuleOn && ($req['ccpa_in_scope'] ?? '') === 'yes'): ?>
+                                            <span title="<?php echo e(t('ccpa.badge_in_scope') . (($req['ccpa_risk'] ?? '') === 'high' ? ' - ' . t('ccpa.risk_high') : '')); ?>" style="display:inline-block;margin-left:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;background:#ede9fe;color:#5b21b6;"><?php echo e(t('ccpa.badge_short')); ?><?php echo ($req['ccpa_risk'] ?? '') === 'high' ? ' !' : ''; ?></span>
+                                        <?php endif; ?>
                                     </td>
                                     <?php if ($canExportImport): ?>
                                     <td>

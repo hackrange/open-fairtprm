@@ -34,7 +34,7 @@ class ACL {
     // would be a privilege-escalation path. Kept lowercase for case-insensitive checks.
     const RESERVED_GROUP_NAMES = [
         'administrator', 'cyber_tprm', 'procurement', 'stakeholder',
-        'auditor', 'cyber_grc', 'grc_contributors',
+        'auditor', 'cyber_grc', 'grc_contributors', 'legal', 'posture_management',
         'super_admin', 'superadmin', 'admin', 'root',
     ];
 

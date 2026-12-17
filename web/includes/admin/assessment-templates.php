@@ -18,6 +18,16 @@ $assessmentService->initializeTables();
 $action = $_GET['action'] ?? 'list';
 $templateId = isset($_GET['template_id']) ? intval($_GET['template_id']) : 0;
 
+// Groups a template can be restricted to ("Who can send"). Admin and
+// cyber_tprm always may send any template, so they are not offered.
+$sendGroupChoices = [];
+try {
+    $sendGroupChoices = $db->fetchAll(
+        "SELECT group_name, display_name FROM acl_groups
+          WHERE is_active = 1 AND group_name NOT IN ('administrator', 'cyber_tprm')
+          ORDER BY display_name");
+} catch (Exception $e) { $sendGroupChoices = []; }
+
 // ============================================================
 // POST HANDLERS
 // ============================================================
@@ -50,13 +60,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = t('admin_assessment-templates.id_name_required');
         } else {
             try {
+                $beforeTpl = $assessmentService->getTemplate($tid) ?: [];
                 $assessmentService->updateTemplate($tid, [
                     'name' => $name,
                     'description' => trim($_POST['description'] ?? ''),
                     'category' => $_POST['category'] ?? 'vendor_assessment',
                     'certificate_upload_mode' => $_POST['certificate_upload_mode'] ?? 'none',
                     'certificate_upload_prompt' => trim($_POST['certificate_upload_prompt'] ?? ''),
-                ]);
+                ] + (!empty($_POST['send_settings_submitted']) ? [
+                    // Only real, active ACL groups; admin and cyber_tprm always may send.
+                    'send_groups' => array_values(array_intersect(
+                        array_map('strtolower', (array)($_POST['send_groups'] ?? [])),
+                        array_column($sendGroupChoices, 'group_name'))),
+                    'attestation_statement' => (string)($_POST['attestation_statement'] ?? ''),
+                ] : []));
+                if (!empty($_POST['send_settings_submitted'])) {
+                    $afterTpl = $assessmentService->getTemplate($tid);
+                    if (($beforeTpl['send_groups'] ?? null) !== ($afterTpl['send_groups'] ?? null)
+                        || ($beforeTpl['attestation_statement'] ?? null) !== ($afterTpl['attestation_statement'] ?? null)) {
+                        $auth->audit($user['id'] ?? null, 'assessment_template_send_settings_update', 'assessment_templates', $tid, [
+                            'old' => ['send_groups' => $beforeTpl['send_groups'] ?? null, 'attestation_statement' => $beforeTpl['attestation_statement'] ?? null],
+                            'new' => ['send_groups' => $afterTpl['send_groups'] ?? null, 'attestation_statement' => $afterTpl['attestation_statement'] ?? null],
+                        ]);
+                    }
+                }
                 // Persist the minimal-set question selection whenever the picker was
                 // part of the submitted form (it is always present in the edit view,
                 // just hidden unless minimal mode is selected).
@@ -442,6 +469,31 @@ foreach ($editTemplate['sections'] as $sec) {
                 <label><?php echo e(t('admin_assessment-templates.label_cert_instructions')); ?></label>
                 <textarea name="certificate_upload_prompt" class="form-control" rows="3" placeholder="<?php echo e(t('admin_assessment-templates.placeholder_cert_instructions')); ?>"><?php echo e($editTemplate['certificate_upload_prompt'] ?? ''); ?></textarea>
             </div>
+            <?php
+            $editSendGroups = VendorAssessmentService::templateSendGroups($editTemplate['send_groups'] ?? null);
+            if (($editTemplate['category'] ?? '') === 'vendor_assessment'):
+            ?>
+            <input type="hidden" name="send_settings_submitted" value="1">
+            <div class="form-group">
+                <label><?php echo e(t('admin_assessment-templates.label_send_groups')); ?></label>
+                <div style="display:flex; flex-wrap:wrap; gap:14px;">
+                    <?php foreach ($sendGroupChoices as $sg): ?>
+                    <label style="display:flex; align-items:center; gap:5px; font-weight:normal; font-size:13px; cursor:pointer;">
+                        <input type="checkbox" name="send_groups[]" value="<?php echo e($sg['group_name']); ?>"
+                               <?php echo in_array(strtolower($sg['group_name']), $editSendGroups, true) ? 'checked' : ''; ?>>
+                        <?php echo e($sg['display_name'] ?: $sg['group_name']); ?>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+                <small style="color:#666; display:block; margin-top:4px;"><?php echo e(t('admin_assessment-templates.send_groups_help')); ?></small>
+            </div>
+            <div class="form-group">
+                <label><?php echo e(t('admin_assessment-templates.label_attestation_statement')); ?></label>
+                <textarea name="attestation_statement" class="form-control" rows="3" maxlength="2000"
+                          placeholder="<?php echo e(t('admin_assessment-templates.placeholder_attestation_statement')); ?>"><?php echo e($editTemplate['attestation_statement'] ?? ''); ?></textarea>
+                <small style="color:#666; display:block; margin-top:4px;"><?php echo e(t('admin_assessment-templates.attestation_statement_help')); ?></small>
+            </div>
+            <?php endif; ?>
             <div class="form-group" id="editMinimalGroup" style="<?php echo $editCertMode === 'minimal' ? '' : 'display:none;'; ?>">
                 <button type="button" class="btn btn-secondary" data-toggle="minimalQuestionsModal"><?php echo e(t('admin_assessment-templates.minimal_pick_btn')); ?></button>
                 <span id="minimalCountLabel" style="margin-left:10px; color:#666;"
@@ -564,6 +616,7 @@ $visibilityRoles = [
     'administrator' => t('admin_assessment-templates.role_administrator'),
     'auditor'       => t('admin_assessment-templates.role_auditor'),
     'procurement'   => t('admin_assessment-templates.role_procurement'),
+    'legal'         => t('admin_assessment-templates.role_legal'),
     'super_admin'   => t('admin_assessment-templates.role_super_admin'),
 ];
 ?>
@@ -655,7 +708,8 @@ $visibilityRoles = [
         </div>
         <div class="form-group">
             <label><?php echo e(t('admin_assessment-templates.label_help_text')); ?></label>
-            <input type="text" id="qModalHelp" class="form-control" placeholder="<?php echo e(t('admin_assessment-templates.placeholder_help_text')); ?>">
+            <textarea id="qModalHelp" class="form-control" rows="4" placeholder="<?php echo e(t('admin_assessment-templates.placeholder_help_text')); ?>"></textarea>
+            <small style="color:#666; display:block; margin-top:4px;"><?php echo e(t('admin_assessment-templates.help_text_hint')); ?></small>
         </div>
         <div class="form-group">
             <label><?php echo e(t('admin_assessment-templates.label_field_name')); ?> <small style="color:#666;"><?php echo e(t('admin_assessment-templates.field_name_hint')); ?></small>
@@ -697,11 +751,40 @@ $visibilityRoles = [
                     </select>
                 </div>
                 <div class="form-group">
-                    <label><?php echo e(t('admin_assessment-templates.label_equals_value')); ?></label>
-                    <select id="qModalDependsValue" class="form-control">
-                        <option value="">--</option>
+                    <label><?php echo e(t('admin_assessment-templates.label_equals_any_value')); ?></label>
+                    <div id="qModalDependsValues" class="qb-choice-list" style="display:flex; flex-direction:column; gap:4px; max-height:160px; overflow:auto;"></div>
+                    <input type="text" id="qModalDependsText" class="form-control" style="display:none;" placeholder="<?php echo e(t('admin_assessment-templates.placeholder_depends_text')); ?>">
+                    <small style="color:#666; display:block; margin-top:4px;"><?php echo e(t('admin_assessment-templates.depends_any_hint')); ?></small>
+                </div>
+            </div>
+        </div>
+        <div style="border-top:1px solid #e5e7eb; padding-top:15px; margin-top:15px;">
+            <label style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;"><?php echo e(t('admin_assessment-templates.gap_rule_heading')); ?></label>
+            <small style="color:#666; display:block; margin-bottom:10px;"><?php echo e(t('admin_assessment-templates.gap_rule_hint')); ?></small>
+            <div class="form-group" id="qModalCompliantGroup">
+                <label><?php echo e(t('admin_assessment-templates.label_compliant_values')); ?></label>
+                <div id="qModalCompliantValues" class="qb-choice-list" style="display:flex; flex-direction:column; gap:4px; max-height:160px; overflow:auto;"></div>
+                <small id="qModalCompliantEmpty" style="color:#666;"><?php echo e(t('admin_assessment-templates.compliant_values_needs_options')); ?></small>
+            </div>
+            <div class="form-group">
+                <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                    <input type="checkbox" id="qModalGapUnanswered"> <?php echo e(t('admin_assessment-templates.label_gap_if_unanswered')); ?>
+                </label>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><?php echo e(t('admin_assessment-templates.label_gap_severity')); ?></label>
+                    <select id="qModalGapSeverity" class="form-control">
+                        <option value=""><?php echo e(t('admin_assessment-templates.opt_none')); ?></option>
+                        <option value="high"><?php echo e(t('assessment-gaps.severity_high')); ?></option>
+                        <option value="medium"><?php echo e(t('assessment-gaps.severity_medium')); ?></option>
+                        <option value="low"><?php echo e(t('assessment-gaps.severity_low')); ?></option>
                     </select>
                 </div>
+            </div>
+            <div class="form-group">
+                <label><?php echo e(t('admin_assessment-templates.label_gap_guidance')); ?></label>
+                <textarea id="qModalGapGuidance" class="form-control" rows="3" placeholder="<?php echo e(t('admin_assessment-templates.placeholder_gap_guidance')); ?>"></textarea>
             </div>
         </div>
         <?php if ($templateCategory === 'onboarding'): ?>

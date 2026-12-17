@@ -65,9 +65,15 @@ $data = [
     'options' => $options ?: null,
     'field_name' => $fieldName ?: null,
     'depends_on_question_id' => $dependsOnQuestionId ?: null,
-    'depends_on_value' => $dependsOnValue ?: null,
+    // One value, or a JSON list meaning "any of"; normalized either way.
+    'depends_on_value' => $dependsOnQuestionId ? VendorAssessmentService::encodeDependsValues(VendorAssessmentService::dependsValues($dependsOnValue)) : null,
     'visible_roles' => $visibleRoles,
     'editable_roles' => $editableRoles,
+    // Internal gap rule (compliant answers, severity, guidance).
+    'compliant_values' => $_POST['compliant_values'] ?? '',
+    'gap_if_unanswered' => $_POST['gap_if_unanswered'] ?? '0',
+    'gap_severity' => $_POST['gap_severity'] ?? '',
+    'gap_guidance' => $_POST['gap_guidance'] ?? '',
 ];
 
 try {

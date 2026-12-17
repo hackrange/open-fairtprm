@@ -829,6 +829,50 @@ View case: {{case_url}}
 This is an automated notification from {{system_title}}. Please do not reply to this email.',
                 ],
             ],
+            'legal' => [
+                'ccpa_vendor_in_scope' => [
+                    'subject' => 'CCPA review needed: {{vendor_name}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">A vendor is in scope for CCPA</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">The onboarding request for <strong>{{vendor_name}}</strong> shows that the vendor will handle personal information of California residents, so it is in scope for the California Consumer Privacy Act.</p>
+                    <table width="100%" style="margin-bottom: 20px; font-size: 14px;">
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Vendor:</strong></td><td style="padding: 6px 0; color: #333;">{{vendor_name}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>CCPA risk:</strong></td><td style="padding: 6px 0; color: #333;">{{risk}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Likely role:</strong></td><td style="padding: 6px 0; color: #333;">{{roles}}</td></tr>
+                    </table>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Next step: send the vendor the CCPA questionnaire from the vendor&#39;s Assessments tab, and confirm the contract has the required CCPA terms.</p>
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{vendor_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Open Vendor</a></td></tr></table>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated notification from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'A vendor is in scope for CCPA
+
+The onboarding request for {{vendor_name}} shows that the vendor will handle personal information of California residents, so it is in scope for the California Consumer Privacy Act.
+
+Vendor: {{vendor_name}}
+CCPA risk: {{risk}}
+Likely role: {{roles}}
+
+Next step: send the vendor the CCPA questionnaire from the vendor\'s Assessments tab, and confirm the contract has the required CCPA terms.
+
+Open the vendor: {{vendor_url}}
+
+==========================================
+This is an automated notification from {{system_title}}. Please do not reply to this email.',
+                ],
+            ],
             'shadow_saas' => [
                 'privacy_risk_increase' => [
                     'subject' => 'Shadow SaaS privacy risk increased: {{change_count}} vendor(s)',
@@ -2736,6 +2780,37 @@ TEXT;
             return ['success' => true];
         } catch (Exception $e) {
             error_log('Posture waiver email error: ' . $e->getMessage());
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Tell a legal group member that a vendor is in CCPA scope (template
+     * legal / ccpa_vendor_in_scope; a customized copy in email_templates wins).
+     * $plain values are escaped into the HTML.
+     */
+    public function sendLegalCcpaInScope(array $plain, string $recipientEmail): array
+    {
+        if (!$this->isEnabled()) return ['success' => false, 'error' => 'Email is disabled.'];
+        try {
+            $tpl = $this->getTemplateFromDb('legal', 'ccpa_vendor_in_scope') ?: (function () {
+                $d = self::getDefaultTemplateContent('legal', 'ccpa_vendor_in_scope');
+                return $d ? ['email_subject' => $d['subject'], 'email_body_html' => $d['html'], 'email_body_text' => $d['text']] : null;
+            })();
+            if (!$tpl) throw new Exception('Email template legal/ccpa_vendor_in_scope not found.');
+            $esc = [];
+            foreach ($plain as $k => $v) $esc[$k] = nl2br(htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'));
+            $esc['vendor_url'] = htmlspecialchars((string)($plain['vendor_url'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $subjectVars = array_map(fn($v) => preg_replace('/[\r\n]+/', ' ', (string)$v), $plain);
+            $mail = $this->createMailer();
+            $mail->addAddress($recipientEmail);
+            $mail->Subject = preg_replace('/[\r\n]+/', ' ', $this->renderWithBranding((string)$tpl['email_subject'], $subjectVars));
+            $mail->Body    = $this->renderWithBranding((string)$tpl['email_body_html'], $esc);
+            $mail->AltBody = $this->renderWithBranding((string)($tpl['email_body_text'] ?? ''), $plain);
+            $this->sendEmail($mail);
+            return ['success' => true];
+        } catch (Exception $e) {
+            error_log('CCPA legal email error: ' . $e->getMessage());
             return ['success' => false, 'error' => $e->getMessage()];
         }
     }

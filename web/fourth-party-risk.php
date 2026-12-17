@@ -183,7 +183,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $bulkAssessmentError = t('fourth-party-risk.no_vendors_selected_error');
         } elseif (!$templateId) {
             $bulkAssessmentError = t('fourth-party-risk.select_template_error');
-        } elseif (!$assessmentService->getTemplate($templateId)) {
+        } elseif (!($bulkTpl = $assessmentService->getTemplate($templateId))
+                  || empty($bulkTpl['is_active']) || ($bulkTpl['category'] ?? '') !== 'vendor_assessment') {
+            // Only active vendor assessment templates (the list offers no others).
             $bulkAssessmentError = t('fourth-party-risk.invalid_template_error');
         } else {
             $created = 0;
@@ -351,7 +353,7 @@ $csrfToken = $security->generateCSRFToken();
 
 // Load assessment templates for bulk assign modal
 $assessmentService = isset($assessmentService) ? $assessmentService : new VendorAssessmentService();
-$assessmentTemplates = $assessmentService->getTemplates(true);
+$assessmentTemplates = $assessmentService->getTemplates(true, 'vendor_assessment');
 
 // Determine search mode and execute
 $searchMode = isset($_GET['mode']) ? $_GET['mode'] : '';

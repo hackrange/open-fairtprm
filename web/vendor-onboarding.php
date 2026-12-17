@@ -55,7 +55,7 @@ $shodanService = new ShodanService();
 // It's like an onion -- layers upon layers, and it might make you cry.
 // ============================================================
 $acl = ACL::getInstance();
-$canCreate = $acl->hasPermission('onboarding.create') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'stakeholder']);
+$canCreate = $acl->hasPermission('onboarding.create') || $acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal', 'stakeholder']);
 $canUpdateOwn = $acl->hasPermission('onboarding.update_own');
 $canUpdateAssigned = $acl->hasPermission('onboarding.update_assigned');
 $canUpdateAll = $acl->hasPermission('onboarding.update');
@@ -82,11 +82,14 @@ try {
 
 // Figure out what kind of power user we're dealing with
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || $acl->hasGroup('administrator');
-$isProcurement = $acl->hasGroup('procurement');
+$isProcurement = $acl->hasGroup(['procurement', 'legal']);
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isStakeholderGroup = $acl->hasGroup('stakeholder');
 $isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM;
 $isProcurementOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
+// Legal (and any group granted assessment.send_assigned) sends the templates
+// assigned to it, so it keeps the Assessments tab that procurement-only lacks.
+$canSeeAssessmentsTab = !$isProcurementOnly || $acl->hasPermission('assessment.send_assigned');
 
 // Sidebar navigation permission flags (same as index.php)
 $showOnboarding = $acl->hasPermission('onboarding.create') ||
@@ -387,8 +390,17 @@ if ($linkedAssessments) {
     require_once __DIR__ . '/includes/classes/VendorAssessmentService.php';
     $vaSendOutcomes = VendorAssessmentService::lastSendOutcomes($db, array_column($linkedAssessments, 'id'));
     $vaIsReviewer = $isAdmin || $isCyberTPRM || $isProcurement;
-    $vaMayUseSend = !$acl->hasGroup('auditor') && ($vaIsReviewer || $isStakeholderGroup);
+    $vaMayUseSend = !$acl->hasGroup('auditor')
+        && ($vaIsReviewer || $isStakeholderGroup || $acl->hasPermission('assessment.send_assigned'));
     $vaCanSendVendor = $vaMayUseSend && ($vaIsReviewer || $isOwner || $isStakeholder);
+    // Per assessment, the same rule the send API applies (template send groups
+    // included), so a button is never offered that the server would refuse.
+    $vaSendCtx = VendorAssessmentService::sendContext();
+    $vaSendable = [];
+    foreach ($linkedAssessments as $vaA) {
+        $vaSendable[(int)$vaA['id']] = $vaMayUseSend
+            && VendorAssessmentService::canSendAssessment($db, $vaA, $vaViewerId, $vaIsReviewer, $vaSendCtx);
+    }
     try {
         $vaEmailRow = $db->fetchOne("SELECT config_value FROM app_config WHERE config_key = 'email_enabled'");
         $vaEmailEnabled = ($vaEmailRow && $vaEmailRow['config_value'] === '1');
@@ -2033,6 +2045,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_tier']) && $ca
     }
 }
 
+// CCPA status set by hand (admin / cyber_tprm only, CCPA module on). A manual
+// setting overrides the onboarding scoping answers until it is reset to
+// "Use onboarding answers". Audited; a vendor newly in scope is announced to legal.
+$ccpaModuleOn = VendorAssessmentService::moduleEnabled('ccpa');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_ccpa_flag']) && $canEditTier && $ccpaModuleOn && $editMode && $requestId > 0) {
+    if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
+        $error = t('vendor-onboarding.err_csrf_retry');
+    } else {
+        $ccpaChoice = (string)($_POST['ccpa_flag'] ?? '');
+        $ccpaRiskIn = (string)($_POST['ccpa_risk'] ?? '');
+        $ccpaReason = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)($_POST['ccpa_reason'] ?? '')));
+        if (!in_array($ccpaChoice, ['yes', 'no', 'auto'], true) || ($ccpaChoice === 'yes' && !in_array($ccpaRiskIn, ['high', 'standard'], true))) {
+            $error = t('ccpa.err_invalid_choice');
+        } elseif ($ccpaReason === '') {
+            $error = t('ccpa.err_reason_required');
+        } else {
+            try {
+                $ccpaOld = [
+                    'ccpa_in_scope' => $request['ccpa_in_scope'] ?? '',
+                    'ccpa_risk' => $request['ccpa_risk'] ?? null,
+                    'ccpa_flag_source' => $request['ccpa_flag_source'] ?? null,
+                ];
+                if ($ccpaChoice === 'auto') {
+                    $ccpaScope = VendorAssessmentService::ccpaScopeFromAnswers($request);
+                    $ccpaNew = [
+                        'ccpa_in_scope' => $ccpaScope['in_scope'],
+                        'ccpa_risk' => $ccpaScope['risk'],
+                        'ccpa_flag_source' => $ccpaScope['in_scope'] === '' ? null : 'onboarding',
+                    ];
+                } else {
+                    $ccpaScope = VendorAssessmentService::ccpaScopeFromAnswers($request);
+                    $ccpaNew = [
+                        'ccpa_in_scope' => $ccpaChoice,
+                        'ccpa_risk' => $ccpaChoice === 'yes' ? $ccpaRiskIn : null,
+                        'ccpa_flag_source' => 'manual',
+                    ];
+                }
+                $db->update('vendor_onboarding_requests', $ccpaNew + [
+                    'ccpa_flag_updated_by' => (int)$user['id'],
+                    'ccpa_flag_updated_at' => gmdate('Y-m-d H:i:s'),
+                ], 'id = :id', [':id' => $requestId]);
+                $auth->audit($user['id'], 'vendor_ccpa_update', 'vendor_onboarding_requests', $requestId, [
+                    'old' => $ccpaOld,
+                    'new' => $ccpaNew + ['reason' => mb_substr($ccpaReason, 0, 1000)],
+                ]);
+                if ($ccpaNew['ccpa_in_scope'] === 'yes' && $ccpaOld['ccpa_in_scope'] !== 'yes') {
+                    VendorAssessmentService::notifyLegalCcpaInScope($db, $request,
+                        ['risk' => $ccpaNew['ccpa_risk'], 'roles' => $ccpaScope['roles'] ?? []]);
+                }
+                $success = t('ccpa.ok_updated');
+                $request = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
+            } catch (Exception $e) {
+                error_log('CCPA flag update error: ' . $e->getMessage());
+                $error = t('ccpa.err_update_failed');
+            }
+        }
+    }
+}
+
 // Handle rescore from Risks tab
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['rescore']) || isset($_POST['rescore_upguard']) || isset($_POST['rescore_shodan'])) && $editMode && $requestId > 0 && ($isAdmin || $isCyberTPRM)) {
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
@@ -2116,6 +2187,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_template_onboar
         $error = t('vendor-onboarding.err_invalid_request_retry');
     } else {
         $selectedTemplateId = intval($_POST['template_id'] ?? 0);
+        // Only an active onboarding template can start a new vendor here.
+        $startTpl = $selectedTemplateId > 0 ? $db->fetchOne(
+            "SELECT id FROM assessment_templates WHERE id = :id AND category = 'onboarding' AND is_active = 1",
+            [':id' => $selectedTemplateId]) : null;
+        if (!$startTpl) {
+            $selectedTemplateId = 0;
+            $error = t('vendor-onboarding.err_invalid_request_retry');
+        }
         if ($selectedTemplateId > 0) {
             // Create draft vendor record
             $newRequestId = $db->insert('vendor_onboarding_requests', [
@@ -2147,7 +2226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_template_onboar
 
 // Administrative action handlers -- delete, deactivate, status transitions
 $canProcessForm = $canEdit || $canDeactivate || $canDelete;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['update_tier'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['update_tier']) && !isset($_POST['update_ccpa_flag'])) {
     // CSRF check first -- always. No token, no service.
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('vendor-onboarding.err_csrf_retry');
@@ -2406,6 +2485,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['u
                     'primary_contact_title', 'primary_contact_phone'];
             }
 
+            // CCPA scoping answers are editable here like any other vendor field
+            // while the CCPA module is on (never by procurement-only users).
+            if ($ccpaModuleOn && $canEdit) {
+                $allowedFields = array_merge($allowedFields, VendorAssessmentService::CCPA_SCOPING_FIELDS);
+            }
+
             // Tier Justification (additional_information) is only editable by admin/cyber_tprm
             if (!$canEditTier) {
                 $allowedFields = array_diff($allowedFields, ['additional_information']);
@@ -2448,6 +2533,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['u
                         $val = phone_normalize_e164($val);
                     }
 
+                    if (in_array($field, VendorAssessmentService::CCPA_SCOPING_FIELDS, true)) {
+                        $val = strtolower($val);
+                        if (!in_array($val, ['', 'yes', 'no'], true)) {
+                            $validationErrors[] = "$label must be Yes or No.";
+                            continue;
+                        }
+                    }
+
                     // Canonicalise the VAT number (uppercase, punctuation stripped).
                     // VIES validity is advisory and handled in the UI; we never block.
                     if ($field === 'vat_number') {
@@ -2485,6 +2578,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['u
                     $auth->audit($user['id'], 'vendor_fields_update', 'vendor_onboarding_requests', $requestId, [
                         'fields' => array_keys($updateData)
                     ]);
+                    if (array_intersect(array_keys($updateData), VendorAssessmentService::CCPA_SCOPING_FIELDS)) {
+                        VendorAssessmentService::recomputeCcpaFlag($db, $requestId, (int)$user['id']);
+                    }
                     $success = t('vendor-onboarding.ok_vendor_updated');
                     $request = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
                 } catch (Exception $e) {
@@ -2917,6 +3013,11 @@ function getFieldValue($request, $field, $default = '') {
             border-radius: 8px;
             overflow: hidden;
         }
+        .ccpa-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:600; margin-right:4px; }
+        .ccpa-badge-in { background:#ede9fe; color:#5b21b6; }
+        .ccpa-badge-out { background:#f3f4f6; color:#4b5563; }
+        .ccpa-badge-high { background:#fef2f2; color:#991b1b; }
+        .ccpa-badge-std { background:#fef3c7; color:#92400e; }
         .vendor-card-full {
             grid-column: 1 / -1;
         }
@@ -3400,7 +3501,7 @@ function getFieldValue($request, $field, $default = '') {
                     $activeTab = 'vendor';
                 }
                 // Procurement-only users cannot access FAIR or Assessments tabs
-                if ($isProcurementOnly && in_array($activeTab, ['fair', 'assessments'])) {
+                if (($isProcurementOnly && $activeTab === 'fair') || ($activeTab === 'assessments' && !$canSeeAssessmentsTab)) {
                     $activeTab = 'vendor';
                 }
                 // SECURITY (OPE-037): stakeholder-only users cannot access the FAIR tab
@@ -3458,7 +3559,7 @@ function getFieldValue($request, $field, $default = '') {
                         <?php endif; ?>
                     </button>
                     <?php endif; ?>
-                    <?php if (!$isStakeholderOnly && !$isProcurementOnly): ?>
+                    <?php if (!$isStakeholderOnly && $canSeeAssessmentsTab): ?>
                     <button type="button" data-action="showVendorTab" data-arg="assessments" id="vendorTab_assessments" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'assessments' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'assessments' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'assessments' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_assessments')); ?>
@@ -3817,6 +3918,79 @@ function getFieldValue($request, $field, $default = '') {
                         </div>
                     </div>
 
+                    <?php if (!empty($ccpaModuleOn)):
+                        $ccpaIn = (string)($request['ccpa_in_scope'] ?? '');
+                        $ccpaRisk = (string)($request['ccpa_risk'] ?? '');
+                        $ccpaSrc = (string)($request['ccpa_flag_source'] ?? '');
+                        $ccpaScopeView = VendorAssessmentService::ccpaScopeFromAnswers($request);
+                        $ccpaRoleNames = ['service_provider' => t('ccpa.role_service_provider'), 'third_party' => t('ccpa.role_third_party'), 'data_source' => t('ccpa.role_data_source')];
+                        $ccpaBy = '';
+                        if (!empty($request['ccpa_flag_updated_by'])) {
+                            $ccpaByRow = $db->fetchOne('SELECT full_name, username FROM users WHERE id = :id', [':id' => (int)$request['ccpa_flag_updated_by']]);
+                            $ccpaBy = $ccpaByRow ? ($ccpaByRow['full_name'] ?: $ccpaByRow['username']) : '';
+                        }
+                    ?>
+                    <!-- California Privacy (CCPA) Card (full-width) -->
+                    <div class="vendor-card vendor-card-full" id="ccpaCard">
+                        <div class="vendor-card-header"><?php echo e(t('ccpa.card_title')); ?></div>
+                        <div class="vendor-card-body">
+                            <div class="vendor-field-row">
+                                <span class="vendor-field-label"><?php echo e(t('ccpa.label_status')); ?></span>
+                                <span class="vendor-field-value">
+                                    <?php if ($ccpaIn === 'yes'): ?>
+                                        <span class="ccpa-badge ccpa-badge-in"><?php echo e(t('ccpa.badge_in_scope')); ?></span>
+                                        <?php if ($ccpaRisk === 'high'): ?><span class="ccpa-badge ccpa-badge-high"><?php echo e(t('ccpa.risk_high')); ?></span><?php elseif ($ccpaRisk === 'standard'): ?><span class="ccpa-badge ccpa-badge-std"><?php echo e(t('ccpa.risk_standard')); ?></span><?php endif; ?>
+                                    <?php elseif ($ccpaIn === 'no'): ?>
+                                        <span class="ccpa-badge ccpa-badge-out"><?php echo e(t('ccpa.badge_not_in_scope')); ?></span>
+                                    <?php else: ?>
+                                        <span class="vendor-field-value empty"><?php echo e(t('ccpa.badge_not_assessed')); ?></span>
+                                    <?php endif; ?>
+                                    <span style="display:block;font-size:12px;color:#6b7280;margin-top:4px;">
+                                        <?php echo e($ccpaSrc === 'manual' ? t('ccpa.source_manual') : ($ccpaSrc === 'onboarding' ? t('ccpa.source_onboarding') : t('ccpa.source_none'))); ?>
+                                        <?php if ($ccpaBy !== '' || !empty($request['ccpa_flag_updated_at'])): ?>
+                                            &middot; <?php echo e(trim($ccpaBy . ' ' . (!empty($request['ccpa_flag_updated_at']) ? date('m/d/Y', strtotime($request['ccpa_flag_updated_at'] . ' UTC')) : ''))); ?>
+                                        <?php endif; ?>
+                                    </span>
+                                </span>
+                            </div>
+                            <?php if (!empty($ccpaScopeView['roles'])): ?>
+                            <div class="vendor-field-row">
+                                <span class="vendor-field-label"><?php echo e(t('ccpa.label_provisional_role')); ?></span>
+                                <span class="vendor-field-value"><?php echo e(implode(', ', array_map(fn($r) => $ccpaRoleNames[$r] ?? $r, $ccpaScopeView['roles']))); ?></span>
+                            </div>
+                            <?php endif; ?>
+                            <?php dualField($request, 'ccpa_q_personal_info', t('ccpa.field_personal_info'), 'yes_no'); ?>
+                            <?php dualField($request, 'ccpa_q_adtech', t('ccpa.field_adtech'), 'yes_no'); ?>
+                            <?php dualField($request, 'ccpa_q_sensitive', t('ccpa.field_sensitive'), 'yes_no'); ?>
+                            <?php dualField($request, 'ccpa_q_data_source', t('ccpa.field_data_source'), 'yes_no'); ?>
+                            <?php dualField($request, 'ccpa_q_high_risk', t('ccpa.field_high_risk'), 'yes_no'); ?>
+                            <?php if ($canEditTier && $editMode): ?>
+                            <details class="ccpa-override" style="margin-top:10px;">
+                                <summary style="cursor:pointer;color:#4f46e5;font-size:13px;font-weight:600;"><?php echo e(t('ccpa.btn_set_manually')); ?></summary>
+                                <div style="padding:10px 0 4px; display:grid; gap:8px; max-width:560px;">
+                                    <p style="margin:0;font-size:12px;color:#6b7280;"><?php echo e(t('ccpa.manual_help')); ?></p>
+                                    <label style="font-size:13px;"><?php echo e(t('ccpa.label_status')); ?>
+                                        <select name="ccpa_flag" form="ccpaFlagForm" style="margin-left:6px;padding:4px 8px;border:1px solid #ddd;border-radius:4px;">
+                                            <option value="yes"<?php echo $ccpaIn === 'yes' && $ccpaSrc === 'manual' ? ' selected' : ''; ?>><?php echo e(t('ccpa.badge_in_scope')); ?></option>
+                                            <option value="no"<?php echo $ccpaIn === 'no' && $ccpaSrc === 'manual' ? ' selected' : ''; ?>><?php echo e(t('ccpa.badge_not_in_scope')); ?></option>
+                                            <option value="auto"<?php echo $ccpaSrc !== 'manual' ? ' selected' : ''; ?>><?php echo e(t('ccpa.opt_use_answers')); ?></option>
+                                        </select>
+                                    </label>
+                                    <label style="font-size:13px;"><?php echo e(t('ccpa.risk_label')); ?>
+                                        <select name="ccpa_risk" form="ccpaFlagForm" style="margin-left:6px;padding:4px 8px;border:1px solid #ddd;border-radius:4px;">
+                                            <option value="high"<?php echo $ccpaRisk === 'high' ? ' selected' : ''; ?>><?php echo e(t('ccpa.risk_high')); ?></option>
+                                            <option value="standard"<?php echo $ccpaRisk !== 'high' ? ' selected' : ''; ?>><?php echo e(t('ccpa.risk_standard')); ?></option>
+                                        </select>
+                                    </label>
+                                    <textarea name="ccpa_reason" form="ccpaFlagForm" rows="2" maxlength="1000" required placeholder="<?php echo e(t('ccpa.placeholder_reason')); ?>" style="width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;font-family:inherit;"></textarea>
+                                    <div><button type="submit" form="ccpaFlagForm" class="btn" style="background: var(--theme-header-color); color: white; padding: 6px 16px;"><?php echo e(t('ccpa.btn_save_status')); ?></button></div>
+                                </div>
+                            </details>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
                     <!-- Tier Justification Card (full-width) -->
                     <div class="vendor-card vendor-card-full">
                         <div class="vendor-card-header"><?php echo e(t('vendor-onboarding.card_tier_justification')); ?></div>
@@ -3843,6 +4017,13 @@ function getFieldValue($request, $field, $default = '') {
                     <button type="submit" class="btn" style="background: var(--theme-header-color); color: white; padding: 8px 20px;" id="saveFieldsBtn"><?php echo e(t('vendor-onboarding.btn_save_changes')); ?></button>
                     <button type="button" class="btn btn-outline" style="padding: 8px 20px;" id="cancelEditBtn"><?php echo e(t('vendor-onboarding.btn_cancel')); ?></button>
                 </div>
+                </form>
+                <?php endif; ?>
+
+                <?php if (!empty($ccpaModuleOn) && $canEditTier && $editMode): ?>
+                <form id="ccpaFlagForm" method="POST" action="vendor-onboarding.php?id=<?php echo (int)$requestId; ?>&amp;tab=vendor" style="display:none;">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                    <input type="hidden" name="update_ccpa_flag" value="1">
                 </form>
                 <?php endif; ?>
 
@@ -4918,7 +5099,7 @@ function getFieldValue($request, $field, $default = '') {
                 <?php endif; ?>
 
                 <!-- Tab: Assessments -->
-                <?php if (!$isProcurementOnly): ?>
+                <?php if ($canSeeAssessmentsTab): ?>
                 <div id="vendorTabContent_assessments" style="<?php echo $activeTab !== 'assessments' ? 'display: none;' : ''; ?>">
                     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -4977,7 +5158,7 @@ function getFieldValue($request, $field, $default = '') {
                                             endif; ?>
                                         </div>
                                         <div style="display: flex; gap: 10px; align-items: center;">
-                                            <?php if ($vaOpen && $vaMayUseSend && ($vaCanSendVendor || (int)($assessment['created_by'] ?? 0) === $vaViewerId)):
+                                            <?php if ($vaOpen && !empty($vaSendable[(int)$assessment['id']])):
                                                 $vaLink = baseUrl('vendor-assessment.php?token=' . rawurlencode((string)$assessment['uuid'])); ?>
                                             <span class="va-actions" style="display: contents;">
                                             <button type="button" class="va-copy-link" data-clipboard="<?php echo e($vaLink); ?>" style="background: none; border: none; padding: 0; cursor: pointer; color: #2563eb; font-weight: 500; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_copy_link')); ?></button>

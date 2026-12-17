@@ -1081,9 +1081,12 @@ class CyberTodoService
         require_once __DIR__ . '/Encryption.php';
 
         $template = $this->db->fetchOne(
-            "SELECT id, name FROM assessment_templates WHERE id = :id AND category = 'vendor_assessment' AND is_active = 1",
+            "SELECT id, name, module FROM assessment_templates WHERE id = :id AND category = 'vendor_assessment' AND is_active = 1",
             [':id' => $templateId]
         );
+        if ($template && !VendorAssessmentService::moduleEnabled($template['module'] ?? null)) {
+            return ['error' => 'Assessment template belongs to a module that is turned off (id ' . $templateId . ')'];
+        }
         if (!$template) {
             return ['error' => 'Assessment template unavailable (id ' . $templateId . ')'];
         }

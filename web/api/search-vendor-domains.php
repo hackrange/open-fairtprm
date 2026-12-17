@@ -79,7 +79,7 @@ try {
     $ownerScope = '';
     $scopeParams = [];
     if (!$acl->hasPermission('onboarding.read')
-        && !$acl->hasGroup(['administrator', 'cyber_tprm', 'procurement'])
+        && !$acl->hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal'])
         && !Session::getInstance()->get('is_super_admin')) {
         $ownerScope = " AND (created_by = :scope_uid
             OR EXISTS (SELECT 1 FROM vendor_onboarding_stakeholders s

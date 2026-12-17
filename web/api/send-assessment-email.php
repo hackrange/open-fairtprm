@@ -24,16 +24,19 @@ $session = Session::getInstance();
 $security = Security::getInstance();
 
 // Same roles as vendor-assessments.php. Reviewers (admin, cyber_tprm,
-// procurement) may email any assessment; a stakeholder only the assessments
-// of vendors they own or are linked to (checked per assessment below).
-// Auditors are read-only on assessments.
+// procurement, legal) may email any assessment whose template lists no send
+// groups; a stakeholder only the assessments of vendors they own or are linked
+// to. A template that lists send groups can be sent only by admin, cyber_tprm
+// and members of those groups with assessment.send_assigned (all checked per
+// assessment below). Auditors are read-only on assessments.
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isStakeholder = hasGroup('stakeholder');
 $isReviewer = $isAdmin || $isCyberTPRM || $isProcurement;
+$canSendAssigned = hasPermission('assessment.send_assigned');
 
-if ((!$isReviewer && !$isStakeholder) || hasGroup('auditor')) {
+if ((!$isReviewer && !$isStakeholder && !$canSendAssigned) || hasGroup('auditor')) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Access denied.']);
     exit;

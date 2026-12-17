@@ -312,7 +312,7 @@ function dashboardAccessibleModules(): array
     if (!$auth->isAuthenticated()) return [];
     $isAdmin = Session::getInstance()->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
     $isCyberTPRM = hasGroup('cyber_tprm');
-    $isProcurement = hasGroup('procurement');
+    $isProcurement = hasGroup(['procurement', 'legal']);
     $isAuditor = hasGroup('auditor');
     $isCyberGRC = hasGroup('cyber_grc');
     $isStakeholderOnly = hasGroup('stakeholder') && !$isAdmin && !$isProcurement && !$isCyberTPRM && !$isAuditor && !$isCyberGRC;

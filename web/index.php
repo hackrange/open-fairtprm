@@ -32,7 +32,7 @@ $acl = ACL::getInstance();
 // This is basically the bouncer logic for every section on the dashboard.
 // ============================================================================
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isCyberTPRM = hasGroup('cyber_tprm');
 $isAuditor = hasGroup('auditor');
 $isStakeholderGroup = hasGroup('stakeholder');
@@ -58,7 +58,7 @@ $showOnboarding = hasPermission('onboarding.create') ||
                   hasPermission('onboarding.read') ||
                   hasPermission('onboarding.read_own') ||
                   hasPermission('onboarding.read_assigned') ||
-                  hasGroup('stakeholder') || hasGroup('procurement');
+                  hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
 
 $showFairModule = (hasPermission('analysis.create') ||
                   hasPermission('analysis.read') ||
@@ -246,7 +246,7 @@ if ($showOnboarding) {
     }
 
     $canReadAll = hasPermission('onboarding.read') || hasGroup('administrator') || hasGroup('cyber_tprm');
-    $canReadOwn = hasPermission('onboarding.read_own') || hasGroup('stakeholder') || hasGroup('procurement');
+    $canReadOwn = hasPermission('onboarding.read_own') || hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
     $canReadAssigned = hasPermission('onboarding.read_assigned') || hasGroup('stakeholder');
     $vendorTaskCount = $dashboardData->getVendorTaskCount($user['id'], $canReadAll, $canReadOwn, $canReadAssigned);
 }

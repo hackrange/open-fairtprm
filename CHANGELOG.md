@@ -16,6 +16,61 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Admin > Features.** Optional modules an administrator turns on or off:
+  **CCPA Module** and **Contract Lifecycle Management (CLM)**, both off by
+  default. A module that is off hides its pages, templates and questions, and
+  its templates cannot be sent by anyone (workflows and scheduled actions
+  included). Data is kept while a module is off. Every change is audited.
+- **CCPA module.** California Consumer Privacy Act support for third-party
+  risk:
+  - A **California Privacy (CCPA)** section on the Vendor Onboarding Request:
+    five yes/no scoping questions (personal information of California
+    residents, tracking or own use of our data, sensitive personal
+    information, data sourcing or brokering, minors or automated significant
+    decisions), each with help and examples.
+  - The answers flag the vendor **in CCPA scope** with a high or standard risk
+    tier and a provisional role (service provider/contractor, third party,
+    data source). The legal group is emailed when a vendor comes into scope;
+    the questionnaire is sent manually.
+  - A **California Privacy (CCPA)** card on the vendor record. Administrators
+    and Cyber TPRM can set the status by hand with a required reason; a manual
+    status is never overwritten by the answers. Audited with old and new
+    values. The vendor list gains a **CCPA only** filter and a CCPA badge.
+  - A **CCPA Vendor Privacy Assessment** questionnaire (60 questions in 10
+    sections) based on the statute and the regulations effective January 1,
+    2026: role and data, contract terms, consumer requests, tracking and
+    opt-outs, subprocessors, security and breach notice, retention, audit and
+    risk-assessment cooperation, automated decisions, deidentified data, and
+    data brokers. Questions follow the vendor's role, follow-ups appear only
+    when relevant, and each has a **?** with plain-language help, examples and
+    the legal citation.
+  - **Legal > CCPA Vendors**: in-scope vendors with risk, likely role, how the
+    flag was set, questionnaire status and open gaps.
+- **Legal group.** A new system ACL group with procurement's permissions plus
+  `assessment.send_assigned`, the right to send the assessments assigned to
+  it to any vendor.
+- **Per-template send rights.** An assessment template can list the groups
+  allowed to send it (Admin > Assessment Templates). Administrators and Cyber
+  TPRM can always send; templates with no groups keep the previous behavior.
+- **Assessment gaps.** Questions can carry an internal gap rule (compliant
+  answers, "blank is a gap", severity, reviewer guidance). The assessment view
+  lists the gaps of visible questions; administrators, Cyber TPRM and legal
+  record a decision (open, remediating, risk accepted, resolved, not
+  applicable) with a note, and administrators and Cyber TPRM can add a gap to
+  the vendor's Action Plan. Respondents never see gap rules.
+- **Smarter assessment forms.** A condition can match any of several answers,
+  and a question is hidden when the question it depends on is hidden. Help
+  text is shown behind a **?** button next to each question (keyboard
+  accessible, Escape closes it). The fillable PDF and Excel exports follow the
+  same rules.
+- **Assessment PDF report.** **Download PDF** on the assessment view prints
+  every answered, visible question with the attestation (name, title, email,
+  phone, IP address, time and the exact statement accepted); the staff copy
+  adds the gaps. Respondents can save a copy while the form is open and for 30
+  minutes after submitting.
+- **Template attestation statement.** A template can add its own statement to
+  the attestation; the exact text accepted is stored with the submission.
+
 - **Shadow SaaS app notes.** Each app's details (Applications and New tabs)
   now have a **Notes** button that opens a review log for that app, for
   example why it was approved or where communication with its users stands.
@@ -1009,6 +1064,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+
+- **Permissions by code.** Fresh installs granted auditors
+  `annual_review.create` and `assessment.create`, procurement
+  `assessment.create`, and stakeholders `assessment.read` and
+  `assessment.update`, because grants were seeded by numeric permission id.
+  Grants are now set by permission code and the extra grants removed.
+- **API v2 `GET /vendors/{id}/assessments`** always failed (it queried a
+  `vendor_id` column that does not exist); it now lists the vendor's
+  assessments.
+- **API v2 `PUT /vendors/{id}`** let any write token change `vendor_tier` and
+  `additional_information` without an audit entry. Those fields now require
+  the administrator or Cyber TPRM role, and every API vendor change is
+  audited with old and new values.
+- Hidden conditional questions are no longer listed as unanswered on the
+  internal assessment view.
 
 - **Assessments created by a workflow rule now notify like manual ones.**
   A manual send copies the vendor's stakeholder by default, but a

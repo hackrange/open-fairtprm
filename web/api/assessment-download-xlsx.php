@@ -47,7 +47,7 @@ $user = $auth->getUser();
 
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isStakeholder = hasGroup('stakeholder');
 $isAuditor = hasGroup('auditor');
 
@@ -197,7 +197,7 @@ foreach ($sections as $section) {
                 'qid'    => $qid,
                 'row'    => $row,
                 'parent' => (int)$q['depends_on_question_id'],
-                'value'  => (string)($q['depends_on_value'] ?? ''),
+                'values' => VendorAssessmentService::dependsValues($q['depends_on_value'] ?? ''),
             ];
         }
     }
@@ -211,14 +211,18 @@ foreach ($condMeta as $cm) {
     $parentRow = $qidRow[$cm['parent']] ?? null;
     if ($parentRow === null) continue; // parent not on the sheet -- leave normal
     $childRow = $cm['row'];
-    $expected = trim($cm['value']);
-
     // SEARCH is a case-insensitive substring test, so it also works against a
     // multi-select parent's comma-separated answer (e.g. "OpenAI, Others").
+    // Several wanted values mean "any of": the row is active if any matches.
     $pcell = '$B$' . $parentRow;
-    $formula = ($expected === '')
-        ? 'LEN(' . $pcell . ')=0'
-        : 'NOT(ISNUMBER(SEARCH("' . str_replace('"', '""', $expected) . '",' . $pcell . ')))';
+    if (!$cm['values']) {
+        $formula = 'LEN(' . $pcell . ')=0';
+    } else {
+        $terms = array_map(function ($v) use ($pcell) {
+            return 'ISNUMBER(SEARCH("' . str_replace('"', '""', $v) . '",' . $pcell . '))';
+        }, $cm['values']);
+        $formula = 'NOT(OR(' . implode(',', $terms) . '))';
+    }
     $xlsx->addConditionalFormat('A' . $childRow . ':B' . $childRow, $formula);
 }
 

@@ -36,7 +36,7 @@ $user = $auth->getUser();
 
 // Page-level gate mirrors procurement-cyber-status.php (admin/procurement/cyber_tprm).
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
-if (!$isAdmin && !hasGroup('procurement') && !hasGroup('cyber_tprm')) {
+if (!$isAdmin && !hasGroup(['procurement', 'legal']) && !hasGroup('cyber_tprm')) {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Access denied.']);
     exit;

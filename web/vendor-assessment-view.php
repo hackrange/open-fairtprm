@@ -32,7 +32,7 @@ $theme = getUserTheme();
 // ============================================================================
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isAuditor = hasGroup('auditor');
 
 if (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isAuditor) {
@@ -83,6 +83,73 @@ $isExpired = $assessment['expires_at'] && strtotime($assessment['expires_at']) <
 $assessmentName = $assessment['vendor_name'] . ' - ' . date('M j, Y', strtotime($assessment['created_at']));
 
 // CSRF token in case we need it for any actions
+// Gap review: admin, cyber_tprm and legal record a disposition for each gap;
+// admin and cyber_tprm can also push a gap to the vendor's Action Plan.
+$canReviewGaps = $isAdmin || $isCyberTPRM || hasGroup('legal');
+$canGapAction = ($isAdmin || $isCyberTPRM) && (int)($assessment['vendor_request_id'] ?? 0) > 0;
+$gapFlash = '';
+$gapError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['gap_op']) && $canReviewGaps) {
+    if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
+        $gapError = t('assessment-gaps.err_csrf');
+    } else {
+        $gapQid = (int)($_POST['question_id'] ?? 0);
+        $gapRow = null;
+        foreach ($assessmentService->evaluateGaps((int)$assessment['id']) as $g) {
+            if ($g['question_id'] === $gapQid) { $gapRow = $g; break; }
+        }
+        if (!$gapRow) {
+            $gapError = t('assessment-gaps.err_not_a_gap');
+        } elseif ($_POST['gap_op'] === 'review') {
+            $gapStatus = (string)($_POST['gap_status'] ?? '');
+            $gapNote = (string)($_POST['gap_note'] ?? '');
+            try {
+                $assessmentService->saveGapReview((int)$assessment['id'], $gapQid, $gapStatus, $gapNote, null, $user);
+                $auth->audit($user['id'], 'assessment_gap_review', 'vendor_assessments', (int)$assessment['id'], [
+                    'old' => ['question_id' => $gapQid, 'status' => $gapRow['status'], 'note' => $gapRow['note']],
+                    'new' => ['question_id' => $gapQid, 'status' => $gapStatus, 'note' => mb_substr(trim($gapNote), 0, 4000)],
+                ]);
+                $gapFlash = t('assessment-gaps.ok_saved');
+            } catch (InvalidArgumentException $e) {
+                $gapError = t('assessment-gaps.err_invalid_status');
+            } catch (Exception $e) {
+                error_log('Gap review save failed: ' . $e->getMessage());
+                $gapError = t('assessment-gaps.err_save_failed');
+            }
+        } elseif ($_POST['gap_op'] === 'action' && $canGapAction) {
+            if (!empty($gapRow['action_id'])) {
+                $gapError = t('assessment-gaps.err_action_exists');
+            } else {
+                try {
+                    $days = ['high' => 14, 'medium' => 30, 'low' => 60][$gapRow['severity']] ?? 30;
+                    $desc = t('assessment-gaps.action_description', $assessment['template_name'], $gapRow['question'],
+                        $gapRow['answer'] === '' ? t('assessment-report.no_answer') : implode(', ', (array)(json_decode($gapRow['answer'], true) ?: [$gapRow['answer']])),
+                        $gapRow['guidance']);
+                    $actionId = (int)$db->insert('vendor_scheduled_actions', [
+                        'request_id' => (int)$assessment['vendor_request_id'],
+                        'action' => 'contact_vendor',
+                        'scheduled_date' => date('Y-m-d', strtotime('+' . $days . ' days')),
+                        'description' => mb_substr($desc, 0, 60000),
+                        'status' => 'pending',
+                        'created_by' => (int)$user['id'],
+                    ]);
+                    $assessmentService->saveGapReview((int)$assessment['id'], $gapQid,
+                        $gapRow['status'] === 'open' ? 'remediating' : $gapRow['status'], (string)$gapRow['note'], $actionId ?: null, $user);
+                    $auth->audit($user['id'], 'scheduled_action_create', 'vendor_scheduled_actions', (int)$assessment['vendor_request_id'], [
+                        'new' => ['action' => 'contact_vendor', 'source' => 'assessment_gap', 'assessment_id' => (int)$assessment['id'], 'question_id' => $gapQid, 'action_id' => $actionId],
+                    ]);
+                    $gapFlash = t('assessment-gaps.ok_action_created');
+                } catch (Exception $e) {
+                    error_log('Gap action create failed: ' . $e->getMessage());
+                    $gapError = t('assessment-gaps.err_save_failed');
+                }
+            }
+        }
+    }
+}
+$gaps = $assessmentService->evaluateGaps((int)$assessment['id']);
+$gapOpenCount = count(array_filter($gaps, fn($g) => in_array($g['status'], ['open', 'remediating'], true)));
+
 $csrfToken = $security->generateCSRFToken();
 ?>
 <!DOCTYPE html>
@@ -280,6 +347,28 @@ $csrfToken = $security->generateCSRFToken();
             .header { flex-direction: column; align-items: flex-start; }
             .summary-cards { grid-template-columns: 1fr 1fr; }
         }
+        .pdf-report-btn { display:inline-block; padding:7px 14px; border:1px solid var(--theme-header-color); color: var(--theme-header-color); border-radius:6px; text-decoration:none; font-size:13px; font-weight:500; background:#fff; }
+        .pdf-report-btn:hover { background:#f3f4f6; }
+        .gap-flash { padding:10px 14px; border-radius:6px; margin:0 0 14px; font-size:14px; }
+        .gap-flash-ok { background:#dcfce7; color:#166534; } .gap-flash-err { background:#fef2f2; color:#991b1b; }
+        .gaps-card { border-left:4px solid #dc2626; }
+        .gap-intro { margin:0 0 12px; color:#4b5563; font-size:13px; }
+        .gap-item { border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#fff; }
+        .gap-top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px; font-size:12px; }
+        .gap-sev { font-weight:700; padding:2px 8px; border-radius:10px; }
+        .gap-sev-high .gap-sev { background:#fef2f2; color:#991b1b; } .gap-sev-medium .gap-sev { background:#fef3c7; color:#92400e; } .gap-sev-low .gap-sev { background:#f3f4f6; color:#374151; }
+        .gap-status { padding:2px 8px; border-radius:10px; background:#eef2ff; color:#3730a3; }
+        .gap-status-resolved, .gap-status-not_applicable { background:#dcfce7; color:#166534; } .gap-status-accepted { background:#f3f4f6; color:#374151; }
+        .gap-section { color:#6b7280; }
+        .gap-answer, .gap-expected { font-size:13px; margin-top:4px; } .gap-expected { color:#166534; }
+        .gap-guidance { font-size:13px; color:#374151; background:#f9fafb; border-left:3px solid #9ca3af; padding:6px 10px; margin-top:6px; }
+        .gap-note { font-size:13px; margin-top:6px; color:#1f2937; } .gap-by { display:block; color:#6b7280; font-size:12px; }
+        .gap-action-link { font-size:13px; margin-top:6px; }
+        .gap-form { display:inline-flex; gap:6px; align-items:center; margin:8px 8px 0 0; flex-wrap:wrap; }
+        .gap-form select, .gap-form input[type=text] { padding:5px 8px; border:1px solid #d1d5db; border-radius:4px; font-size:13px; }
+        .gap-form input[type=text] { min-width:260px; }
+        .gap-btn { padding:5px 12px; border-radius:4px; border:1px solid var(--theme-header-color); background: var(--theme-header-color); color:#fff; font-size:13px; cursor:pointer; }
+        .gap-btn-outline { background:#fff; color: var(--theme-header-color); }
     </style>
 </head>
 <body>
@@ -300,7 +389,8 @@ $csrfToken = $security->generateCSRFToken();
                 <?php endif; ?>
             </div>
         </div>
-        <div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <a href="api/assessment-report-pdf.php?assessment_id=<?php echo (int)$assessment['id']; ?>" class="pdf-report-btn"><?php echo e(t('assessment-report.btn_download')); ?></a>
             <span class="badge badge-<?php echo $isExpired ? 'expired' : $assessment['status']; ?>">
                 <?php echo ucfirst(str_replace('_', ' ', $isExpired ? 'expired' : $assessment['status'])); ?>
             </span>
@@ -483,6 +573,69 @@ $csrfToken = $security->generateCSRFToken();
         </div>
         <?php endif; ?>
 
+        <?php if ($gapFlash !== ''): ?><div class="gap-flash gap-flash-ok"><?php echo e($gapFlash); ?></div><?php endif; ?>
+        <?php if ($gapError !== ''): ?><div class="gap-flash gap-flash-err"><?php echo e($gapError); ?></div><?php endif; ?>
+        <?php if ($gaps): ?>
+        <!-- Gaps: answers that miss a requirement (internal; never shown to the vendor) -->
+        <div class="section-card gaps-card" id="gaps">
+            <div class="section-header">
+                <h3><?php echo e(t('assessment-gaps.heading')); ?></h3>
+                <span class="section-status <?php echo $gapOpenCount ? 'section-incomplete' : 'section-complete'; ?>"><?php echo e(t('assessment-gaps.open_count', $gapOpenCount, count($gaps))); ?></span>
+            </div>
+            <div class="section-body">
+                <p class="gap-intro"><?php echo e($assessment['status'] === 'completed' ? t('assessment-gaps.intro') : t('assessment-gaps.intro_preliminary')); ?></p>
+                <?php
+                $gapSevLabel = ['high' => t('assessment-gaps.severity_high'), 'medium' => t('assessment-gaps.severity_medium'), 'low' => t('assessment-gaps.severity_low')];
+                $gapStatusLabel = ['open' => t('assessment-gaps.status_open'), 'remediating' => t('assessment-gaps.status_remediating'), 'accepted' => t('assessment-gaps.status_accepted'), 'resolved' => t('assessment-gaps.status_resolved'), 'not_applicable' => t('assessment-gaps.status_not_applicable')];
+                foreach ($gaps as $g):
+                    $gAns = $g['answer'] === '' ? t('assessment-report.no_answer') : implode(', ', (array)(json_decode($g['answer'], true) ?: [$g['answer']]));
+                ?>
+                <div class="gap-item gap-sev-<?php echo e($g['severity']); ?>">
+                    <div class="gap-top">
+                        <span class="gap-sev"><?php echo e($gapSevLabel[$g['severity']] ?? $g['severity']); ?></span>
+                        <span class="gap-status gap-status-<?php echo e($g['status']); ?>"><?php echo e($gapStatusLabel[$g['status']] ?? $g['status']); ?></span>
+                        <span class="gap-section"><?php echo e($g['section']); ?></span>
+                    </div>
+                    <div class="question-text"><?php echo e($g['question']); ?></div>
+                    <div class="gap-answer"><strong><?php echo e(t('assessment-gaps.vendor_answered')); ?></strong> <?php echo e($gAns); ?></div>
+                    <?php if ($g['compliant']): ?><div class="gap-expected"><strong><?php echo e(t('assessment-gaps.expected')); ?></strong> <?php echo e(implode(' / ', $g['compliant'])); ?></div><?php endif; ?>
+                    <?php if ($g['guidance'] !== ''): ?><div class="gap-guidance"><?php echo e($g['guidance']); ?></div><?php endif; ?>
+                    <?php if ($g['note'] !== '' || $g['updated_by_name'] !== ''): ?>
+                    <div class="gap-note"><?php echo $g['note'] !== '' ? nl2br(e($g['note'])) : ''; ?>
+                        <?php if ($g['updated_by_name'] !== ''): ?><span class="gap-by"><?php echo e($g['updated_by_name'] . ($g['updated_at'] ? ' - ' . date('M j, Y', strtotime($g['updated_at'])) : '')); ?></span><?php endif; ?>
+                    </div>
+                    <?php endif; ?>
+                    <?php if (!empty($g['action_id'])): ?>
+                    <div class="gap-action-link"><a href="vendor-onboarding.php?id=<?php echo (int)$assessment['vendor_request_id']; ?>&amp;tab=action_plan"><?php echo e(t('assessment-gaps.on_action_plan')); ?></a></div>
+                    <?php endif; ?>
+                    <?php if ($canReviewGaps): ?>
+                    <form method="POST" class="gap-form">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="gap_op" value="review">
+                        <input type="hidden" name="question_id" value="<?php echo (int)$g['question_id']; ?>">
+                        <select name="gap_status" aria-label="<?php echo e(t('assessment-gaps.label_status')); ?>">
+                            <?php foreach ($gapStatusLabel as $sk => $sl): ?>
+                            <option value="<?php echo e($sk); ?>"<?php echo $g['status'] === $sk ? ' selected' : ''; ?>><?php echo e($sl); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <input type="text" name="gap_note" maxlength="4000" value="<?php echo e($g['note']); ?>" placeholder="<?php echo e(t('assessment-gaps.placeholder_note')); ?>">
+                        <button type="submit" class="gap-btn"><?php echo e(t('assessment-gaps.btn_save')); ?></button>
+                    </form>
+                    <?php if ($canGapAction && empty($g['action_id'])): ?>
+                    <form method="POST" class="gap-form">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="gap_op" value="action">
+                        <input type="hidden" name="question_id" value="<?php echo (int)$g['question_id']; ?>">
+                        <button type="submit" class="gap-btn gap-btn-outline"><?php echo e(t('assessment-gaps.btn_add_action')); ?></button>
+                    </form>
+                    <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- Sections and Responses -- the meat of the assessment view -->
         <?php foreach ($sections as $section): ?>
         <?php
@@ -492,6 +645,11 @@ $csrfToken = $security->generateCSRFToken();
             $questions = array_values(array_filter($questions, function($q) use ($avViewerGroups, $avViewerSuper, $avCustomMaps) {
                 return VendorAssessmentService::roleCanSee($q['visible_roles'] ?? null, $q['editable_roles'] ?? null, $avViewerGroups, $avViewerSuper, isset($avCustomMaps['questions'][(int)$q['id']]));
             }));
+            // Questions hidden by conditional logic were never shown to the respondent.
+            $questions = array_values(array_filter($questions, function($q) use ($assessmentService, $responses) {
+                return $assessmentService->isQuestionVisible($q, $responses);
+            }));
+            if (!$questions) continue;
             $sectionStatus = $completionStatus['sections'][$section['id']] ?? ['complete' => false];
         ?>
         <div class="section-card">

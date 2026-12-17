@@ -40,7 +40,7 @@ $user = $auth->getUser();
 
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isStakeholder = hasGroup('stakeholder');
 $isAuditor = hasGroup('auditor');
 
@@ -245,6 +245,7 @@ class AssessmentPdfBuilder {
     // An empty expected value means "any non-empty answer on the parent shows
     // the dependent question" (matches the web form semantics).
     private $dependencies = [];
+    private $parentOf = [];      // child qid => parent qid (chains collapse with their parent)
     // Map of controlling question IDs => controller combo-box field name
     private $controllerFields = [];
     // Map of controlling multi-select (checkbox) question IDs => list of
@@ -329,9 +330,11 @@ class AssessmentPdfBuilder {
                 $parent = !empty($q['depends_on_question_id']) ? (int)$q['depends_on_question_id'] : 0;
                 if ($parent > 0) {
                     $this->dependencies[$parent][] = [
-                        'qid'   => $qid,
-                        'value' => (string)($q['depends_on_value'] ?? ''),
+                        'qid'    => $qid,
+                        // One value, or several meaning "any of" (JSON array).
+                        'values' => VendorAssessmentService::dependsValues($q['depends_on_value'] ?? ''),
                     ];
+                    $this->parentOf[$qid] = $parent;
                     $this->hasDependents[$parent] = true;
                 }
             }
@@ -497,9 +500,9 @@ public function drawSectionHeader($num, $name, $description = '') {
         if ($isConditional) {
             $parentQid = (int)$q['depends_on_question_id'];
             $parentSummary = $this->questionSummaries[$parentQid] ?? 'the previous question';
-            $condVal = (string)($q['depends_on_value'] ?? '');
-            $condHint = $condVal !== ''
-                ? sprintf('Only applies when "%s" is answered "%s".', $parentSummary, $condVal)
+            $condVals = VendorAssessmentService::dependsValues($q['depends_on_value'] ?? '');
+            $condHint = $condVals
+                ? sprintf('Only applies when "%s" is answered "%s".', $parentSummary, implode('" or "', $condVals))
                 : sprintf('Only applies when "%s" is answered.', $parentSummary);
         }
         $condLines = $condHint ? $this->wrapText($condHint, $this->contentW, $this->fontItalic, 8) : [];
@@ -1027,28 +1030,28 @@ public function drawSectionHeader($num, $name, $description = '') {
             foreach ($dependents as $dep) {
                 $depQid = (int)$dep['qid'];
                 if (!isset($this->questionWidgets[$depQid])) continue;
-                $expected = (string)$dep['value'];
+                $wanted = array_map('strtolower', $dep['values']);
                 if ($isCombo) {
                     $questionRules[$depQid] = [
                         'kind'       => 'combo',
                         'controller' => $this->controllerFields[$parentQid]['name'],
-                        'value'      => $expected,
+                        'values'     => $wanted,
+                        'parent'     => (int)$parentQid,
                     ];
                     continue;
                 }
                 $optsMap  = $this->checkboxControllers[$parentQid];
                 $allNames = array_values(array_map(function ($o) { return $o['name']; }, $optsMap));
-                if ($expected === '') {
-                    $questionRules[$depQid] = ['kind' => 'cbany', 'fields' => $allNames];
-                } else {
-                    $field = null;
-                    foreach ($optsMap as $o) {
-                        if (strcasecmp(trim((string)$o['value']), $expected) === 0) { $field = $o['name']; break; }
-                    }
-                    $questionRules[$depQid] = ($field !== null)
-                        ? ['kind' => 'cb', 'field' => $field]
-                        : ['kind' => 'cbany', 'fields' => $allNames];
+                $fields = [];
+                foreach ($optsMap as $o) {
+                    if (in_array(strtolower(trim((string)$o['value'])), $wanted, true)) $fields[] = $o['name'];
                 }
+                // No wanted value, or none of them is an option: any checked box.
+                $questionRules[$depQid] = [
+                    'kind'   => 'cbany',
+                    'fields' => ($wanted && $fields) ? $fields : $allNames,
+                    'parent' => (int)$parentQid,
+                ];
             }
         }
 
@@ -1083,14 +1086,20 @@ public function drawSectionHeader($num, $name, $description = '') {
         // Compute visibility per question
         $js .= "  var vis = {};\n";
         $js .= "  for (var qid in _DEP.widgets) vis[qid] = true;\n";
+        // Own match first, then AND with the parent's visibility, repeated so a
+        // chain collapses when an earlier answer changes (as on the web form).
+        $js .= "  var own = {};\n";
         $js .= "  for (var qid in _DEP.rules) {\n";
         $js .= "    var r = _DEP.rules[qid]; var show = false; var v;\n";
         $js .= "    if (r.kind === 'combo') { v=''; try { v = this.getField(r.controller).value || ''; } catch(e) {}\n";
-        $js .= "      show = (r.value === '') ? (v !== '' && v !== 'Off') : (String(v).toLowerCase() === String(r.value).toLowerCase()); }\n";
-        $js .= "    else if (r.kind === 'cb') { v='Off'; try { v = this.getField(r.field).value; } catch(e) {} show = (v !== 'Off' && v !== '' && v != null); }\n";
+        $js .= "      v = String(v); show = (v !== '' && v !== 'Off') && (r.values.length === 0 || r.values.indexOf(v.toLowerCase()) !== -1); }\n";
         $js .= "    else if (r.kind === 'cbany') { for (var k=0;k<r.fields.length;k++){ var vv='Off'; try { vv = this.getField(r.fields[k]).value; } catch(e) {} if (vv !== 'Off' && vv !== '' && vv != null) { show = true; break; } } }\n";
-        $js .= "    vis[qid] = show;\n";
+        $js .= "    own[qid] = show; vis[qid] = show;\n";
         $js .= "  }\n";
+        $js .= "  for (var pass=0; pass<25; pass++) { var ch=false;\n";
+        $js .= "    for (var qid in _DEP.rules) { var p = _DEP.rules[qid].parent; var nv = own[qid] && (vis[p] !== false);\n";
+        $js .= "      if (nv !== vis[qid]) { vis[qid] = nv; ch = true; } }\n";
+        $js .= "    if (!ch) break; }\n";
         // Apply widget visibility
         $js .= "  for (var qid in _DEP.widgets) _dset(_DEP.widgets[qid], vis[qid]);\n";
         // Section visibility: visible if any contained question is visible OR

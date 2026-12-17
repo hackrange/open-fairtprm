@@ -31,7 +31,7 @@ $db = Database::getInstance();
 // Unauthorized callers fall through to the generic placeholder (instead of a 403),
 // so the response cannot be used to enumerate which vendor IDs exist / have a logo.
 $acl = ACL::getInstance();
-$canView = $acl->hasGroup(['administrator', 'cyber_tprm', 'auditor', 'procurement'])
+$canView = $acl->hasGroup(['administrator', 'cyber_tprm', 'auditor', 'procurement', 'legal'])
         || Session::getInstance()->get('is_super_admin');
 if (!$canView && $acl->hasGroup('stakeholder')) {
     $st = $db->fetchOne(

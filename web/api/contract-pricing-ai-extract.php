@@ -40,7 +40,7 @@ $newCsrfToken = $security->getCSRFToken();
 
 // Permission check: admin, procurement, or cyber_tprm
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isCyberTPRM = hasGroup('cyber_tprm');
 if (!$isAdmin && !$isProcurement && !$isCyberTPRM) {
     http_response_code(403);

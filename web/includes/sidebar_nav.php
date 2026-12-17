@@ -30,7 +30,7 @@ $db = Database::getInstance();
 
 // Role checks
 if (!isset($isAdmin)) $isAdmin = (Session::getInstance()->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator'));
-if (!isset($isProcurement)) $isProcurement = hasGroup('procurement');
+if (!isset($isProcurement)) $isProcurement = hasGroup(['procurement', 'legal']);
 if (!isset($isCyberTPRM)) $isCyberTPRM = hasGroup('cyber_tprm');
 if (!isset($isAuditor)) $isAuditor = hasGroup('auditor');
 if (!isset($isCyberGRC)) $isCyberGRC = hasGroup('cyber_grc');
@@ -52,7 +52,7 @@ if (!isset($showOnboarding)) {
                       hasPermission('onboarding.read') ||
                       hasPermission('onboarding.read_own') ||
                       hasPermission('onboarding.read_assigned') ||
-                      hasGroup('stakeholder') || hasGroup('procurement');
+                      hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
 }
 if (!isset($showFairModule)) {
     $showFairModule = (hasPermission('analysis.create') ||
@@ -141,7 +141,7 @@ if (!isset($_sidebarDataLoaded)) {
             $counts = $dashboardData->getRequestCounts($user['id']);
             $pendingRequestCount = $counts['pending'];
             $canReadAll = hasPermission('onboarding.read') || hasGroup('administrator') || hasGroup('cyber_tprm');
-            $canReadOwn = hasPermission('onboarding.read_own') || hasGroup('stakeholder') || hasGroup('procurement');
+            $canReadOwn = hasPermission('onboarding.read_own') || hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
             $canReadAssigned = hasPermission('onboarding.read_assigned') || hasGroup('stakeholder');
             $vendorTaskCount = $dashboardData->getVendorTaskCount($user['id'], $canReadAll, $canReadOwn, $canReadAssigned);
         }
@@ -703,6 +703,29 @@ $_isActive = function($page) use ($currentPage) {
     <?php endif; ?>
 
     <?php
+        // Legal: admin, cyber_tprm and the legal group, while an optional legal
+        // module (Admin > Features) is on. CCPA Vendors needs the CCPA module;
+        // Contracts (CLM) will join it when that module ships.
+        $_legalCcpaOn = class_exists('VendorAssessmentService') && VendorAssessmentService::moduleEnabled('ccpa');
+        $_legalNav = ($isAdmin || $isCyberTPRM || hasGroup('legal')) && $_legalCcpaOn;
+    ?>
+    <?php if ($_legalNav): ?>
+    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa']) ? ' open' : ''; ?>>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?></summary>
+        <ul class="sidebar-nav">
+            <?php if ($_legalCcpaOn): ?>
+            <li>
+                <a href="legal-ccpa-vendors.php"<?php echo $_isActive('legal_ccpa') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/file-shield-02.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('nav.ccpa_vendors')); ?></span>
+                </a>
+            </li>
+            <?php endif; ?>
+        </ul>
+    </details>
+    <?php endif; ?>
+
+    <?php
         // Tenant-scoped posture users (posture.view: the Posture Management group
         // or a custom group given it) get just the Posture Management and ITDR
         // links, and only while Grip is enabled.
@@ -861,7 +884,7 @@ $_isActive = function($page) use ($currentPage) {
     </details>
     <?php endif; ?>
 
-    <?php if ($isAdmin || $isCyberTPRM || $isAuditor || (!$isProcurementOnly && $isProcurement) || $isStakeholderGroup): ?>
+    <?php if ($isAdmin || $isCyberTPRM || $isAuditor || (!$isProcurementOnly && $isProcurement) || $isStakeholderGroup || hasPermission('assessment.send_assigned')): ?>
     <details class="sidebar-section"<?php echo $_isActive(['assessments', 'assessments_pending', 'assessments_in_progress', 'assessments_completed']) ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.vendor_assessments')); ?></summary>
         <ul class="sidebar-nav">

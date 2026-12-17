@@ -22,7 +22,7 @@ $session = Session::getInstance();
 
 // Permission gate: admin, procurement, cyber_tprm only
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isCyberTPRM = hasGroup('cyber_tprm');
 $isAuditor = hasGroup('auditor');
 $isStakeholderGroup = hasGroup('stakeholder');
@@ -44,7 +44,7 @@ $showOnboarding = hasPermission('onboarding.create') ||
                   hasPermission('onboarding.read') ||
                   hasPermission('onboarding.read_own') ||
                   hasPermission('onboarding.read_assigned') ||
-                  hasGroup('stakeholder') || hasGroup('procurement');
+                  hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
 $showFairModule = (hasPermission('analysis.create') ||
                   hasPermission('analysis.read') ||
                   $isCyberTPRM ||

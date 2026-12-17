@@ -157,7 +157,7 @@ try {
                    JOIN user_acl_groups ug ON g.id = ug.group_id
                   WHERE ug.user_id = :uid AND g.is_active = 1', [':uid' => $tokenUserId]), 'group_name');
             $tokenIsSuperAdmin = !empty($db->fetchOne('SELECT 1 AS x FROM users WHERE id = :id AND is_super_admin = 1', [':id' => $tokenUserId]));
-            $tokenCanReadAllVendors = $tokenIsSuperAdmin || (bool)array_intersect($tokenGroups, ['administrator', 'cyber_tprm', 'procurement', 'auditor']);
+            $tokenCanReadAllVendors = $tokenIsSuperAdmin || (bool)array_intersect($tokenGroups, ['administrator', 'cyber_tprm', 'procurement', 'legal', 'auditor']);
             $tokenCanApproveVendors = $tokenIsSuperAdmin || (bool)array_intersect($tokenGroups, ['administrator', 'cyber_tprm']);
             $tokenCanAccessVendor = function ($vid) use ($db, $tokenUserId, $tokenCanReadAllVendors) {
                 if ($tokenCanReadAllVendors) return true;
@@ -241,12 +241,14 @@ try {
                 apiSuccess(['data' => $scores]);
             } elseif ($method === 'GET' && $resourceId !== null && $subResource === 'assessments') {
                 if (!$tokenCanAccessVendor($resourceId)) apiError(404, 'Vendor not found');
-                $assessments = $db->fetchAll('SELECT id, vendor_id, template_id, status, created_at, completed_at FROM vendor_assessments WHERE vendor_id = :id ORDER BY created_at DESC', [':id' => $resourceId]);
+                // vendor_assessments links to the vendor through vendor_request_id
+                // (there is no vendor_id column); keep the vendor_id key in the output.
+                $assessments = $db->fetchAll('SELECT id, vendor_request_id AS vendor_id, template_id, status, created_at, completed_at FROM vendor_assessments WHERE vendor_request_id = :id ORDER BY created_at DESC', [':id' => $resourceId]);
                 apiSuccess(['data' => $assessments]);
             } elseif ($method === 'PUT' && $resourceId !== null && $subResource === null) {
                 if (!$apiService->hasWriteAccess($token)) apiError(403, 'Write access required');
                 if (!$tokenCanAccessVendor($resourceId)) apiError(404, 'Vendor not found');
-                $vendor = $db->fetchOne('SELECT id FROM vendor_onboarding_requests WHERE id = :id', [':id' => $resourceId]);
+                $vendor = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $resourceId]);
                 if (!$vendor) apiError(404, 'Vendor not found');
                 $input = json_decode(file_get_contents('php://input'), true);
                 if (!$input) apiError(400, 'Request body required');
@@ -263,6 +265,10 @@ try {
                 if (isset($input['vendor_tier']) && !in_array($input['vendor_tier'], ['1', '2', '3'], true)) {
                     apiError(400, 'Invalid vendor_tier. Allowed: 1, 2, 3');
                 }
+                // Tier and its justification log are admin / cyber_tprm only, as in the UI.
+                if ((array_key_exists('vendor_tier', $input) || array_key_exists('additional_information', $input)) && !$tokenCanApproveVendors) {
+                    apiError(403, 'Changing vendor_tier or additional_information requires the administrator or cyber_tprm role');
+                }
 
                 $allowed = ['vendor_name', 'vendor_domain', 'status', 'vendor_tier', 'vendor_type',
                             'relationship_manager', 'product_service_description', 'primary_contact_email',
@@ -275,6 +281,24 @@ try {
                 if (empty($update)) apiError(400, 'No valid fields to update');
                 $update['updated_at'] = date('Y-m-d H:i:s');
                 $db->update('vendor_onboarding_requests', $update, 'id = :id', [':id' => $resourceId]);
+                // Audit every API vendor change with old and new values; a tier
+                // change gets the same vendor_tier_update event the UI writes.
+                $auditOld = [];
+                $auditNew = [];
+                foreach ($update as $f => $v) {
+                    if ($f === 'updated_at') continue;
+                    if ((string)($vendor[$f] ?? '') === (string)$v) continue;
+                    $auditOld[$f] = $vendor[$f] ?? null;
+                    $auditNew[$f] = $v;
+                }
+                if ($auditNew) {
+                    Auth::recordEvent($tokenUserId ?: null, 'api_vendor_update', 'vendor_onboarding_requests', (int)$resourceId,
+                        ['old' => $auditOld, 'new' => $auditNew, 'via' => 'api_v2', 'token_id' => (int)($token['id'] ?? 0)]);
+                    if (array_key_exists('vendor_tier', $auditNew)) {
+                        Auth::recordEvent($tokenUserId ?: null, 'vendor_tier_update', 'vendor_onboarding_requests', (int)$resourceId,
+                            ['old' => ['vendor_tier' => $auditOld['vendor_tier']], 'new' => ['vendor_tier' => $auditNew['vendor_tier'], 'via' => 'api_v2']]);
+                    }
+                }
                 $updated = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $resourceId]);
                 unset($updated['vendor_favicon']);
                 apiSuccess(['data' => $updated]);

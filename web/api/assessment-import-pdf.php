@@ -36,7 +36,7 @@ $user = $auth->getUser();
 
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isAuditor = hasGroup('auditor');
 
 // Auditors are read-only so they can't write responses

@@ -23,7 +23,7 @@ $session = Session::getInstance();
 
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 
 if (!$isAdmin && !$isCyberTPRM && !$isProcurement) {
     http_response_code(403);

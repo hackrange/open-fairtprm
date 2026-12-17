@@ -78,7 +78,7 @@ $showOnboarding = hasPermission('onboarding.create') ||
                   hasPermission('onboarding.read_assigned');
 
 // Procurement-only users should not access the FAIR module at all
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isCyberTPRM = hasGroup('cyber_tprm');
 $isProcurementOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
 if ($isProcurementOnly) {

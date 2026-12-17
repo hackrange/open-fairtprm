@@ -38,7 +38,7 @@ if (!Auth::getInstance()->isAuthenticated()) {
 // Require a function-level SRS capability: an org-wide reviewer role, an explicit
 // srs.view permission, or analysis.read (the FAIR-analysis autofill caller).
 $acl = ACL::getInstance();
-$canViewSrs = $acl->hasGroup(['administrator', 'cyber_tprm', 'auditor', 'procurement'])
+$canViewSrs = $acl->hasGroup(['administrator', 'cyber_tprm', 'auditor', 'procurement', 'legal'])
            || $acl->hasPermission('srs.view')
            || $acl->hasPermission('analysis.read')
            || Session::getInstance()->get('is_super_admin');

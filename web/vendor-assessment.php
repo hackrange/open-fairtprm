@@ -23,6 +23,14 @@ $db = Database::getInstance();
 
 // Fire up the assessment service and make sure the tables exist
 require_once __DIR__ . '/includes/classes/VendorAssessmentService.php';
+
+/** Escaped HTML for a question's "?" help panel (see VendorAssessmentService::renderHelpHtml). */
+/** Extra statement the template asks the submitter to attest to ('' if none). Set after the template loads. */
+$attestationExtra = '';
+
+function renderQuestionHelp(string $text): string {
+    return VendorAssessmentService::renderHelpHtml($text);
+}
 $assessmentService = new VendorAssessmentService();
 $assessmentService->initializeTables();
 
@@ -101,6 +109,9 @@ if ($assessment['status'] === 'completed' && !$forceEdit) {
 
 // Load up the sections, figure out how far along the vendor is, and grab existing responses
 $sections = $assessmentService->getSections($assessment['template_id']);
+$attestationTpl = $db->fetchOne('SELECT attestation_statement FROM assessment_templates WHERE id = :id',
+    [':id' => (int)$assessment['template_id']]);
+$attestationExtra = trim((string)($attestationTpl['attestation_statement'] ?? ''));
 
 // Onboarding role visibility: hide role-restricted sections from this viewer. The
 // public vendor (no login) has no role, so any restricted section/question is
@@ -480,6 +491,25 @@ $csrfToken = $security->generateCSRFToken();
             margin-bottom: 8px;
             font-style: italic;
         }
+        .question-label-row { display: flex; align-items: flex-start; gap: 8px; }
+        .question-label-row .question-label { flex: 1 1 auto; }
+        .qhelp-btn {
+            flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+            border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8;
+            font-size: 13px; font-weight: 700; line-height: 20px; padding: 0;
+            cursor: pointer; margin-top: -1px;
+        }
+        .qhelp-btn:hover, .qhelp-btn[aria-expanded="true"] { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+        .qhelp-btn:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+        .qhelp-panel {
+            font-style: normal; font-size: 13px; color: #1f2937; line-height: 1.5;
+            background: #f0f7ff; border: 1px solid #bfdbfe; border-left: 4px solid #3b82f6;
+            border-radius: 6px; padding: 10px 14px; margin: 0 0 10px 0;
+        }
+        .qhelp-panel p { margin: 0 0 6px 0; }
+        .qhelp-panel p:last-child { margin-bottom: 0; }
+        .qhelp-panel ul { margin: 2px 0 6px 18px; padding: 0; }
+        .qhelp-panel .qhelp-lead { font-weight: 600; }
 
         /* Form inputs -- text, email, tel, number, date, textarea, select */
         input[type="text"],
@@ -944,6 +974,9 @@ $csrfToken = $security->generateCSRFToken();
             <div class="progress-bar">
                 <div class="progress-fill" style="width: <?php echo $completionStatus['percentage']; ?>%"></div>
             </div>
+            <div style="margin-top:8px;text-align:right;font-size:13px;">
+                <a href="api/assessment-report-pdf.php?token=<?php echo e(rawurlencode($assessment['uuid'])); ?>"><?php echo e(t('vendor-assessment.download_copy_pdf')); ?></a>
+            </div>
         </div>
 
         <!-- Section navigation -- jump between sections without losing your place -->
@@ -1040,7 +1073,7 @@ $csrfToken = $security->generateCSRFToken();
                     </div>
                     <label style="display:flex; align-items:flex-start; gap:8px; margin-top:16px; text-align:left; font-size:14px; line-height:1.4;">
                         <input type="checkbox" name="submitter_attested" value="1" required style="margin-top:3px; flex-shrink:0;">
-                        <span><?php echo e(t('vendor-assessment.attestation_certify')); ?></span>
+                        <span><?php echo e(t('vendor-assessment.attestation_certify')); ?><?php if ($attestationExtra !== ''): ?><span class="attestation-extra" style="display:block; margin-top:6px;"><?php echo nl2br(e($attestationExtra)); ?></span><?php endif; ?></span>
                     </label>
                     <?php endif; ?>
 
@@ -1104,15 +1137,22 @@ $csrfToken = $security->generateCSRFToken();
                     $isVisible = !$isConditional || $assessmentService->isQuestionVisible($q, $responses);
                 ?>
                 <div class="question<?php echo $isAnswered ? ' answered' : ''; ?><?php echo ($isConditional && !$isVisible) ? ' conditional-hidden' : ''; ?>" data-question-id="<?php echo $q['id']; ?>"<?php if ($isConditional): ?> data-depends-on="<?php echo (int)$q['depends_on_question_id']; ?>" data-depends-value="<?php echo htmlspecialchars($q['depends_on_value'] ?? ''); ?>"<?php endif; ?> style="<?php echo ($isConditional && !$isVisible) ? 'display:none;' : ''; ?>">
+                    <?php $qHelp = trim((string)($q['help_text'] ?? '')); ?>
+                    <div class="question-label-row">
                     <label class="question-label" for="<?php echo $questionId; ?>">
                         <?php echo htmlspecialchars($q['question_text']); ?>
                         <?php if ($q['is_required']): ?>
                         <span class="required">*</span>
                         <?php endif; ?>
                     </label>
+                    <?php if ($qHelp !== ''): ?>
+                    <button type="button" class="qhelp-btn" aria-expanded="false" aria-controls="qhelp_<?php echo (int)$q['id']; ?>"
+                            title="<?php echo e(t('vendor-assessment.help_button_title')); ?>" aria-label="<?php echo e(t('vendor-assessment.help_button_title')); ?>">?</button>
+                    <?php endif; ?>
+                    </div>
 
-                    <?php if ($q['help_text']): ?>
-                    <div class="question-help"><?php echo htmlspecialchars($q['help_text']); ?></div>
+                    <?php if ($qHelp !== ''): ?>
+                    <div class="question-help qhelp-panel" id="qhelp_<?php echo (int)$q['id']; ?>" role="note" hidden><?php echo renderQuestionHelp($qHelp); ?></div>
                     <?php endif; ?>
 
                     <!-- Render the right input type based on question_type -->
@@ -1399,7 +1439,7 @@ $csrfToken = $security->generateCSRFToken();
                     </div>
                     <label style="display:flex; align-items:flex-start; gap:8px; margin-bottom:15px; text-align:left; font-size:14px; line-height:1.4;">
                         <input type="checkbox" name="submitter_attested" value="1" required style="margin-top:3px; flex-shrink:0;">
-                        <span><?php echo e(t('vendor-assessment.attestation_certify')); ?></span>
+                        <span><?php echo e(t('vendor-assessment.attestation_certify')); ?><?php if ($attestationExtra !== ''): ?><span class="attestation-extra" style="display:block; margin-top:6px;"><?php echo nl2br(e($attestationExtra)); ?></span><?php endif; ?></span>
                     </label>
 
                     <button type="submit" class="btn btn-success" style="width: 100%;"><?php echo e(t('vendor-assessment.upload_certificate')); ?></button>
@@ -1464,7 +1504,7 @@ $csrfToken = $security->generateCSRFToken();
                 </div>
                 <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.4;">
                     <input type="checkbox" id="att_agree" style="margin-top:3px; flex-shrink:0;">
-                    <span><?php echo e(t('vendor-assessment.attestation_certify_assessment')); ?></span>
+                    <span><?php echo e(t('vendor-assessment.attestation_certify_assessment')); ?><?php if ($attestationExtra !== ''): ?><span class="attestation-extra" style="display:block; margin-top:6px;"><?php echo nl2br(e($attestationExtra)); ?></span><?php endif; ?></span>
                 </label>
             <?php endif; ?>
                 <div id="attError" style="display:none; color:#ef4444; font-size:13px;"></div>
@@ -2089,6 +2129,10 @@ $csrfToken = $security->generateCSRFToken();
                 + '<p style="margin-top:10px;"><a href="' + certUrl + '" class="btn btn-secondary" style="display:inline-block;" target="_blank">'
                 + <?php echo json_encode(t('vendor-assessment.download_certificate')); ?> + '</a></p>';
         }
+        const reportUrl = 'api/assessment-report-pdf.php?token=' + encodeURIComponent(assessmentUUID);
+        html += '<p style="margin-top:15px;"><a href="' + reportUrl + '" class="btn btn-secondary" style="display:inline-block;">'
+            + <?php echo json_encode(t('vendor-assessment.download_copy_pdf')); ?> + '</a></p>'
+            + '<p style="font-size:12px;color:#6b7280;">' + <?php echo json_encode(t('vendor-assessment.download_copy_note')); ?> + '</p>';
         html += '</div></div>';
         container.innerHTML = html;
         window.scrollTo(0, 0);
@@ -2336,55 +2380,77 @@ $csrfToken = $security->generateCSRFToken();
     // CONDITIONAL LOGIC
     // Show/hide questions based on parent question values.
     // ========================================================================
-    function evaluateConditionalQuestions() {
-        document.querySelectorAll('.question[data-depends-on]').forEach(function(el) {
-            var parentId = el.dataset.dependsOn;
-            var requiredValue = el.dataset.dependsValue || '';
-            var parentQuestion = document.querySelector('.question[data-question-id="' + parentId + '"]');
-            var parentValue = '';
-
-            if (!parentQuestion) {
-                // Parent is on a different section -- trust the server-side
-                // rendering which already checked the saved response in the DB
-                return;
-            }
-            if (parentQuestion) {
-                // Get the current value of the parent question
-                var radio = parentQuestion.querySelector('input[type="radio"]:checked');
-                if (radio) {
-                    parentValue = radio.value;
-                } else {
-                    var select = parentQuestion.querySelector('select.autosave-input');
-                    if (select) {
-                        parentValue = select.value;
-                    } else {
-                        var textInput = parentQuestion.querySelector('input[type="text"].autosave-input, input[type="number"].autosave-input, input[type="date"].autosave-input, input[type="email"].autosave-input, textarea.autosave-input');
-                        if (textInput) {
-                            parentValue = textInput.value;
-                        } else {
-                            // Check checkboxes
-                            var checked = parentQuestion.querySelectorAll('input[type="checkbox"]:checked');
-                            if (checked.length > 0) {
-                                var vals = [];
-                                checked.forEach(function(cb) { vals.push(cb.value); });
-                                // For checkboxes, check if required value is among checked values
-                                if (vals.indexOf(requiredValue) !== -1) {
-                                    parentValue = requiredValue;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            var shouldShow = (parentValue === requiredValue);
-            el.style.display = shouldShow ? '' : 'none';
-            if (shouldShow) {
-                el.classList.remove('conditional-hidden');
-            } else {
-                el.classList.add('conditional-hidden');
+    // A condition value is one answer or a JSON array meaning "any of these";
+    // empty means "once the parent has any answer". A question shows only when
+    // its parent matches AND the parent is itself showing, so changing an early
+    // answer closes the whole chain below it (mirrors isQuestionVisible()).
+    // "?" help: click (or Enter/Space) toggles the explanation under the
+    // question; Escape closes it. Plain toggle, so it works on touch screens.
+    document.querySelectorAll('.qhelp-btn').forEach(function(btn) {
+        var panel = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!panel) return;
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var open = panel.hasAttribute('hidden');
+            if (open) { panel.removeAttribute('hidden'); } else { panel.setAttribute('hidden', ''); }
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        btn.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !panel.hasAttribute('hidden')) {
+                panel.setAttribute('hidden', '');
+                btn.setAttribute('aria-expanded', 'false');
             }
         });
+    });
+
+    function conditionValues(raw) {
+        raw = (raw || '').trim();
+        if (raw === '') return [];
+        if (raw.charAt(0) === '[') {
+            try {
+                var list = JSON.parse(raw);
+                if (Array.isArray(list)) {
+                    return list.map(function(v) { return String(v).trim(); }).filter(function(v) { return v !== ''; });
+                }
+            } catch (e) { /* not JSON: treat as a single value */ }
+        }
+        return [raw];
+    }
+    function currentAnswers(q) {
+        var out = [];
+        q.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach(function(i) {
+            if (i.value !== '') out.push(i.value.trim());
+        });
+        if (out.length) return out;
+        var field = q.querySelector('select.autosave-input, input[type="text"].autosave-input, input[type="number"].autosave-input, input[type="date"].autosave-input, input[type="email"].autosave-input, input[type="tel"].autosave-input, textarea.autosave-input');
+        if (field && field.value.trim() !== '') out.push(field.value.trim());
+        return out;
+    }
+    function evaluateConditionalQuestions() {
+        var items = Array.prototype.slice.call(document.querySelectorAll('.question[data-depends-on]'));
+        // Repeat until stable so chains settle in any order (bounded by depth).
+        for (var pass = 0; pass < 25; pass++) {
+            var changed = false;
+            items.forEach(function(el) {
+                var parentQuestion = document.querySelector('.question[data-question-id="' + el.dataset.dependsOn + '"]');
+                if (!parentQuestion) {
+                    // Parent is on another section: the server already decided.
+                    return;
+                }
+                var wanted = conditionValues(el.dataset.dependsValue);
+                var answers = currentAnswers(parentQuestion);
+                var matches = answers.length > 0 && (wanted.length === 0 || answers.some(function(a) { return wanted.indexOf(a) !== -1; }));
+                var parentShown = !parentQuestion.classList.contains('conditional-hidden');
+                var shouldShow = matches && parentShown;
+                var isShown = !el.classList.contains('conditional-hidden');
+                if (shouldShow !== isShown) {
+                    changed = true;
+                    el.style.display = shouldShow ? '' : 'none';
+                    el.classList.toggle('conditional-hidden', !shouldShow);
+                }
+            });
+            if (!changed) break;
+        }
     }
 
     // Evaluate on page load

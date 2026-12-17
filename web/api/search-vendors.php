@@ -31,7 +31,7 @@ $acl = ACL::getInstance();
 // ---------------------------------------------------------------
 $isAdmin = $acl->hasGroup('administrator');
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
-$isProcurement = $acl->hasGroup('procurement');
+$isProcurement = $acl->hasGroup(['procurement', 'legal']);
 $isAuditor = $acl->hasGroup('auditor');
 
 if (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isAuditor) {

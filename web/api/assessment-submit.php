@@ -290,9 +290,17 @@ try {
         'status'           => 'completed',
     ]);
 
+    // Let this browser download its own copy of the answers (PDF) for 30
+    // minutes; after that the answers are no longer public.
+    $reportGrants = Session::getInstance()->get('assessment_report_grants') ?: [];
+    $reportGrants = array_filter($reportGrants, fn($exp) => (int)$exp > time());
+    $reportGrants[(string)$assessment['uuid']] = time() + 1800;
+    Session::getInstance()->set('assessment_report_grants', array_slice($reportGrants, -20, null, true));
+
     echo json_encode([
         'success' => true,
         'message' => 'Assessment submitted successfully',
+        'report_url' => 'api/assessment-report-pdf.php?token=' . rawurlencode((string)$assessment['uuid']),
         'csrf_token' => $security->getCSRFToken()
     ]);
 } catch (\Throwable $e) {

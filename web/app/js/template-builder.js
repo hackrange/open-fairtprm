@@ -174,7 +174,8 @@ function addQuestion(sectionId) {
     if (document.getElementById('qModalFieldName')) document.getElementById('qModalFieldName').value = '';
     document.getElementById('qModalOptions').value = '';
     document.getElementById('qModalDependsOn').value = '';
-    document.getElementById('qModalDependsValue').innerHTML = '<option value="">--</option>';
+    loadDependsOnValues([]);
+    setGapRule({});
     setRoleCheckboxes('.q-visible-role', []);
     setRoleCheckboxes('.q-editable-role', []);
     // A new question is an addition => custom => allow role controls.
@@ -211,15 +212,10 @@ function editQuestion(questionId) {
         document.getElementById('qModalOptions').value = '';
     }
 
-    // Set conditional logic
+    // Set conditional logic (one value or a JSON list meaning "any of")
     document.getElementById('qModalDependsOn').value = q.depends_on_question_id || '';
-    loadDependsOnValues();
-    if (q.depends_on_value) {
-        // Wait for options to be populated then set value
-        setTimeout(function() {
-            document.getElementById('qModalDependsValue').value = q.depends_on_value;
-        }, 50);
-    }
+    loadDependsOnValues(parseValueList(q.depends_on_value));
+    setGapRule(q);
 
     setRoleCheckboxes('.q-visible-role', q.visible_roles);
     setRoleCheckboxes('.q-editable-role', q.editable_roles);
@@ -245,45 +241,91 @@ function toggleOptionsEditor() {
     }
 }
 
-function loadDependsOnValues() {
-    var sel = document.getElementById('qModalDependsOn');
-    var valueSel = document.getElementById('qModalDependsValue');
-    valueSel.innerHTML = '<option value="">--</option>';
+// A stored condition / compliant-answer list: '' , one value, or a JSON array.
+function parseValueList(raw) {
+    if (raw === null || raw === undefined) return [];
+    if (Array.isArray(raw)) return raw.map(String);
+    raw = String(raw).trim();
+    if (raw === '') return [];
+    if (raw.charAt(0) === '[') {
+        try { var l = JSON.parse(raw); if (Array.isArray(l)) return l.map(String); } catch (e) {}
+    }
+    return [raw];
+}
 
+// Build a list of checkboxes (textContent only) into a container.
+function renderChoiceList(container, values, selected, cls) {
+    container.innerHTML = '';
+    values.forEach(function(v) {
+        var label = document.createElement('label');
+        label.style.cssText = 'display:flex; align-items:center; gap:6px; font-weight:normal; font-size:13px; cursor:pointer;';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = cls;
+        cb.value = v;
+        cb.checked = selected.indexOf(v) !== -1;
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(v));
+        container.appendChild(label);
+    });
+}
+
+function checkedValues(cls) {
+    return Array.prototype.slice.call(document.querySelectorAll('.' + cls + ':checked')).map(function(cb) { return cb.value; });
+}
+
+function loadDependsOnValues(selected) {
+    if (!Array.isArray(selected)) selected = checkedValues('qb-depends-value');
+    var sel = document.getElementById('qModalDependsOn');
+    var box = document.getElementById('qModalDependsValues');
+    var text = document.getElementById('qModalDependsText');
+    box.innerHTML = '';
+    text.style.display = 'none';
+    text.value = '';
     if (!sel.value) return;
 
     var opt = sel.options[sel.selectedIndex];
-    var type = opt.dataset.type || '';
     var options = [];
-
-    try {
-        options = JSON.parse(opt.dataset.options || '[]');
-    } catch(e) {}
+    try { options = JSON.parse(opt.dataset.options || '[]'); } catch (e) {}
 
     if (Array.isArray(options) && options.length > 0) {
-        options.forEach(function(o) {
-            var el = document.createElement('option');
-            el.value = o;
-            el.textContent = o;
-            valueSel.appendChild(el);
-        });
+        // Any of the checked answers shows this question.
+        renderChoiceList(box, options.map(String), selected, 'qb-depends-value');
     } else {
-        // For text/textarea, allow free-text entry
-        var el = document.createElement('option');
-        el.value = '';
-        el.textContent = '(Enter value below)';
-        valueSel.appendChild(el);
-        // Convert to text input
-        var textInput = document.createElement('input');
-        textInput.type = 'text';
-        textInput.id = 'qModalDependsValue';
-        textInput.className = 'form-control';
-        textInput.style.marginTop = '5px';
-        textInput.placeholder = 'Enter the required value...';
-        valueSel.parentNode.appendChild(textInput);
-        valueSel.style.display = 'none';
+        // Free-text parent: one exact value (or leave empty for "any answer").
+        text.style.display = '';
+        text.value = selected.length ? selected[0] : '';
     }
 }
+
+function currentOptionLines() {
+    return document.getElementById('qModalOptions').value.split('\n')
+        .map(function(l) { return l.trim(); }).filter(function(l) { return l; });
+}
+
+// Compliant answers are picked from this question's own options.
+function renderCompliantChoices(selected) {
+    if (!Array.isArray(selected)) selected = checkedValues('qb-compliant-value');
+    var type = document.getElementById('qModalType').value;
+    var hasOptions = ['select', 'radio', 'checkbox', 'button_group', 'button_group_multi'].indexOf(type) !== -1;
+    var lines = hasOptions ? currentOptionLines() : [];
+    renderChoiceList(document.getElementById('qModalCompliantValues'), lines, selected, 'qb-compliant-value');
+    document.getElementById('qModalCompliantEmpty').style.display = lines.length ? 'none' : '';
+}
+
+function setGapRule(q) {
+    renderCompliantChoices(parseValueList(q.compliant_values));
+    document.getElementById('qModalGapUnanswered').checked = String(q.gap_if_unanswered || '0') === '1';
+    document.getElementById('qModalGapSeverity').value = q.gap_severity || '';
+    document.getElementById('qModalGapGuidance').value = q.gap_guidance || '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var opts = document.getElementById('qModalOptions');
+    if (opts) opts.addEventListener('input', function() { renderCompliantChoices(); });
+    var type = document.getElementById('qModalType');
+    if (type) type.addEventListener('change', function() { renderCompliantChoices(); });
+});
 
 function saveQuestion() {
     var questionId = document.getElementById('qModalId').value;
@@ -295,9 +337,13 @@ function saveQuestion() {
     var optionsRaw = document.getElementById('qModalOptions').value.trim();
     var dependsOn = document.getElementById('qModalDependsOn').value;
 
-    // Get depends value from either select or text input
-    var dependsValueEl = document.getElementById('qModalDependsValue');
-    var dependsValue = dependsValueEl ? dependsValueEl.value : '';
+    // Condition: checked answers ("any of"), or one free-text value.
+    var dependsList = checkedValues('qb-depends-value');
+    var dependsTextEl = document.getElementById('qModalDependsText');
+    if (!dependsList.length && dependsTextEl && dependsTextEl.style.display !== 'none' && dependsTextEl.value.trim() !== '') {
+        dependsList = [dependsTextEl.value.trim()];
+    }
+    var dependsValue = dependsList.length === 0 ? '' : (dependsList.length === 1 ? dependsList[0] : JSON.stringify(dependsList));
 
     if (!text) { alert('Question text is required.'); return; }
 
@@ -325,6 +371,10 @@ function saveQuestion() {
         field_name: fieldName,
         depends_on_question_id: dependsOn || '',
         depends_on_value: dependsValue || '',
+        compliant_values: JSON.stringify(checkedValues('qb-compliant-value')),
+        gap_if_unanswered: document.getElementById('qModalGapUnanswered').checked ? '1' : '0',
+        gap_severity: document.getElementById('qModalGapSeverity').value,
+        gap_guidance: document.getElementById('qModalGapGuidance').value.trim(),
         visible_roles: JSON.stringify(getRoleCheckboxes('.q-visible-role')),
         editable_roles: JSON.stringify(getRoleCheckboxes('.q-editable-role'))
     };

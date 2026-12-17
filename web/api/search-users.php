@@ -47,7 +47,7 @@ $user = $auth->getUser();
 // Basically, if you have a legit reason to reassign someone, you're in.
 // ---------------------------------------------------------------
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || $acl->hasGroup('administrator');
-$isProcurement = $acl->hasGroup('procurement');
+$isProcurement = $acl->hasGroup(['procurement', 'legal']);
 // SECURITY: a bare 'stakeholder' must NOT be able to enumerate the full user directory.
 // Only roles that legitimately assign stakeholders (admin / procurement / explicit
 // onboarding.assign_stakeholder permission) get unscoped search. A stakeholder who needs

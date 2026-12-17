@@ -34,12 +34,13 @@ $theme = getUserTheme();
 // and Procurement are the folks who actually sign the checks.
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberTPRM = hasGroup('cyber_tprm');
-$isProcurement = hasGroup('procurement');
+$isProcurement = hasGroup(['procurement', 'legal']);
 $isStakeholder = hasGroup('stakeholder');
 $isAuditor = hasGroup('auditor');
 
 // If you're none of the above, sorry buddy -- you're not on the guest list
-if (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isStakeholder && !$isAuditor) {
+if (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isStakeholder && !$isAuditor
+    && !hasPermission('assessment.send_assigned')) {
     http_response_code(403);
     die('Access denied. You do not have permission to manage vendor assessments.');
 }
@@ -57,9 +58,18 @@ $assessmentService->initializeTables();
 // but manage none: the POST handler below refuses them before this is reached.
 if (!function_exists('assessmentManageable')) {
     function assessmentManageable($assessmentId, $isAdmin, $isCyberTPRM, $isProcurement, $assessmentService, $user) {
-        if ($isAdmin || $isCyberTPRM || $isProcurement) return true;
+        if ($isAdmin || $isCyberTPRM) return true;
         $a = $assessmentService->getAssessmentById((int)$assessmentId);
         if (!$a) return false;
+        // A template restricted to send groups is managed (resent, deleted) only
+        // by admin, cyber_tprm and members of those groups.
+        $ctx = VendorAssessmentService::sendContext();
+        $tpl = Database::getInstance()->fetchOne('SELECT id, send_groups, module FROM assessment_templates WHERE id = :id',
+            [':id' => (int)($a['template_id'] ?? 0)]) ?: [];
+        $access = VendorAssessmentService::templateSendAccess($tpl, $ctx);
+        if ($access === 'deny') return false;
+        if ($access === 'assigned' && !empty($ctx['all_vendors'])) return true;
+        if ($isProcurement) return true;
         if ((int)($a['created_by'] ?? 0) === (int)$user['id']) return true;
         $vrid = (int)($a['vendor_request_id'] ?? 0);
         if (!$vrid) return false;
@@ -115,12 +125,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // logic so the two buttons can't drift.
         $pdfDownloadMode = !empty($_POST['download_pdf']);
 
-        // Procurement cannot create assessments -- read-only access for them
-        if ($isProcurement && !$isAdmin && !$isCyberTPRM) {
-            $error = t('vendor-assessments.procurement_cannot_create');
-        }
         // Pull all the form data out and sanitize it. Trust no one, not even Karen from Procurement.
         $templateId = intval($_POST['template_id'] ?? 0);
+
+        // Who may send this template: a template that lists send groups is sent
+        // only by admin, cyber_tprm and members of those groups holding
+        // assessment.send_assigned (legal sends the CCPA questionnaire this way).
+        // Otherwise the usual rules: procurement and legal cannot create.
+        $sendCtx = VendorAssessmentService::sendContext();
+        $sendTpl = $templateId ? $db->fetchOne(
+            "SELECT id, category, is_active, send_groups, module FROM assessment_templates WHERE id = :id",
+            [':id' => $templateId]) : null;
+        $sendAccess = $sendTpl ? VendorAssessmentService::templateSendAccess($sendTpl, $sendCtx) : 'default';
+        if ($templateId && (!$sendTpl || empty($sendTpl['is_active'])
+                || !in_array($sendTpl['category'], ['vendor_assessment', 'onboarding'], true))) {
+            // Only active vendor assessment / onboarding templates can be sent from here.
+            $error = t('vendor-assessments.template_not_allowed');
+        } elseif ($sendAccess === 'deny') {
+            $error = t('vendor-assessments.template_not_allowed');
+        } elseif ($sendAccess === 'default' && $isProcurement && !$isAdmin && !$isCyberTPRM) {
+            // Procurement cannot create assessments -- read-only access for them
+            $error = t('vendor-assessments.procurement_cannot_create');
+        }
         $vendorName = trim($_POST['vendor_name'] ?? '');
         $vendorEmail = trim($_POST['vendor_email'] ?? '');
         $vendorContact = trim($_POST['vendor_contact'] ?? '');
@@ -180,7 +206,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = t('vendor-assessments.select_valid_vendor_existing');
         } elseif (!$isOnboardingTemplate && !$db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = :id AND status IN ('submitted', 'in_review', 'ai_review', 'approved')", [':id' => $vendorRequestId])) {
             $error = t('vendor-assessments.vendor_not_valid');
-        } elseif (!$isAdmin && !$isCyberTPRM && !vendorRequestOwnedBy($db, $vendorRequestId, $user['id'])) {
+        } elseif (!$isAdmin && !$isCyberTPRM && !vendorRequestOwnedBy($db, $vendorRequestId, $user['id'])
+                  && !($sendAccess === 'assigned' && !empty($sendCtx['all_vendors']))) {
+            // (A template assigned to the user's group, e.g. legal's CCPA
+            // questionnaire, may be sent to any vendor: that exemption is last.)
             // BOLA fix (OPE-036): block creation against a vendor the caller neither
             // created nor is a linked stakeholder for. Applies to both onboarding and
             // non-onboarding templates. A stakeholder creating a brand-new vendor via
@@ -362,6 +391,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // slice and dice them however they want. It's like a data buffet.
 // ============================================================
 $templates = $assessmentService->getTemplates(true, 'vendor_assessment');
+// Offer only the templates this user may send (same rule as the POST handler):
+// a template restricted to send groups for admin, cyber_tprm and its groups;
+// an unrestricted one for everyone but procurement and legal.
+$listSendCtx = VendorAssessmentService::sendContext();
+$templates = array_values(array_filter($templates, function ($t) use ($listSendCtx, $isProcurement, $isAdmin, $isCyberTPRM) {
+    $access = VendorAssessmentService::templateSendAccess($t, $listSendCtx);
+    if ($access === 'deny') return false;
+    if ($access === 'default' && $isProcurement && !$isAdmin && !$isCyberTPRM) return false;
+    return true;
+}));
+$canStartAssessment = !$isAuditor && !empty($templates);
 
 // Search, filter, sort, and pagination parameters -- the holy quartet of list pages
 $statusFilter = $_GET['status'] ?? '';
@@ -861,7 +901,7 @@ try {
                 <div class="page-header">
                     <div>
                         <h1><?php echo e(t('vendor-assessments.heading')); ?></h1>
-                        <?php if ((!$isProcurement || $isAdmin || $isCyberTPRM) && !$isAuditor): ?>
+                        <?php if ($canStartAssessment): ?>
                         <button class="btn btn-primary" style="margin-top: 10px;" data-toggle="createModal">
                             + <?php echo ($isStakeholder && !$isAdmin && !$isCyberTPRM) ? e(t('vendor-assessments.new_vendor_request')) : e(t('vendor-assessments.new_assessment')); ?>
                         </button>
@@ -1098,7 +1138,7 @@ try {
     </div>
 
     <!-- Create Assessment Modal -->
-    <?php if (!$isProcurement || $isAdmin || $isCyberTPRM): ?>
+    <?php if ($canStartAssessment): ?>
     <div id="createModal" class="modal">
         <div class="modal-content">
             <span class="close" data-close="createModal">&times;</span>

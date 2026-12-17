@@ -7362,6 +7362,627 @@ CREATE TABLE IF NOT EXISTS `shadow_saas_notes` (
   CONSTRAINT `fk_ssn_shadow_saas` FOREIGN KEY (`shadow_saas_id`) REFERENCES `shadow_saas` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Review notes on a Shadow SaaS app (append-only): why it was approved, status of communication with its users';
+
+-- -----------------------------------------------------------------------------
+-- Assessment gaps, CCPA scoping, legal group, per-template send rights
+-- (2026-12-17). All idempotent.
+-- -----------------------------------------------------------------------------
+
+-- Gap rule of a question (internal, never shown to the vendor): the compliant
+-- answers, whether leaving it unanswered is a gap, a severity and reviewer
+-- guidance (the requirement and its citation).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_questions' AND column_name = 'compliant_values') = 0,
+  'ALTER TABLE `assessment_questions` ADD COLUMN `compliant_values` TEXT DEFAULT NULL COMMENT ''JSON list of compliant answers; any other answer is a gap''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_questions' AND column_name = 'gap_if_unanswered') = 0,
+  'ALTER TABLE `assessment_questions` ADD COLUMN `gap_if_unanswered` TINYINT(1) NOT NULL DEFAULT 0 COMMENT ''1 = no answer on an applicable question is a gap''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_questions' AND column_name = 'gap_severity') = 0,
+  'ALTER TABLE `assessment_questions` ADD COLUMN `gap_severity` VARCHAR(10) DEFAULT NULL COMMENT ''high, medium or low''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_questions' AND column_name = 'gap_guidance') = 0,
+  'ALTER TABLE `assessment_questions` ADD COLUMN `gap_guidance` TEXT DEFAULT NULL COMMENT ''What is required and why (citation); shown to reviewers with the gap''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Who may send a template (JSON list of ACL group names). Empty: today's rules
+-- (reviewers, and stakeholders for their own vendors). Set: only admin,
+-- cyber_tprm and members of the listed groups. Optional extra attestation
+-- statement the submitter must also accept; the text accepted is kept on the
+-- assessment as evidence.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_templates' AND column_name = 'send_groups') = 0,
+  'ALTER TABLE `assessment_templates` ADD COLUMN `send_groups` TEXT DEFAULT NULL COMMENT ''JSON list of ACL groups allowed to send; empty = default rules''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_templates' AND column_name = 'attestation_statement') = 0,
+  'ALTER TABLE `assessment_templates` ADD COLUMN `attestation_statement` TEXT DEFAULT NULL COMMENT ''Extra statement the submitter attests to''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_assessments' AND column_name = 'attestation_statement') = 0,
+  'ALTER TABLE `vendor_assessments` ADD COLUMN `attestation_statement` TEXT DEFAULT NULL COMMENT ''Exact extra statement the submitter attested to''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Optional modules (Admin > Features), off until an admin turns them on:
+-- ccpa (CCPA scoping, questionnaire, legal CCPA list) and clm (contracts).
+-- A template or section tagged with a module is hidden, and cannot be sent,
+-- while that module is off.
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`) VALUES
+('ccpa_module_enabled', '0', 'CCPA module: onboarding CCPA scoping, CCPA questionnaire, Legal > CCPA Vendors (Admin > Features)'),
+('clm_module_enabled', '0', 'Contract lifecycle management module: Legal > Contracts (Admin > Features)');
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_templates' AND column_name = 'module') = 0,
+  'ALTER TABLE `assessment_templates` ADD COLUMN `module` VARCHAR(20) DEFAULT NULL COMMENT ''Optional module this template belongs to (ccpa); hidden while it is off''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'assessment_sections' AND column_name = 'module') = 0,
+  'ALTER TABLE `assessment_sections` ADD COLUMN `module` VARCHAR(20) DEFAULT NULL COMMENT ''Optional module this section belongs to (ccpa); hidden while it is off''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Reviewer disposition of each gap found in a submitted assessment.
+CREATE TABLE IF NOT EXISTS `assessment_gap_reviews` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `assessment_id` int(11) NOT NULL,
+  `question_id` int(11) NOT NULL,
+  `status` enum('open','remediating','accepted','resolved','not_applicable') NOT NULL DEFAULT 'open',
+  `note` text DEFAULT NULL,
+  `action_id` int(10) unsigned DEFAULT NULL COMMENT 'vendor_scheduled_actions.id when pushed to the Action Plan',
+  `updated_by` int(10) unsigned DEFAULT NULL,
+  `updated_by_name` varchar(255) NOT NULL DEFAULT '',
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_agr_assessment_question` (`assessment_id`, `question_id`),
+  CONSTRAINT `fk_agr_assessment` FOREIGN KEY (`assessment_id`) REFERENCES `vendor_assessments` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_agr_question` FOREIGN KEY (`question_id`) REFERENCES `assessment_questions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Reviewer status and note for each gap in an assessment';
+
+-- CCPA scoping on the vendor. The five ccpa_q_* answers come from the
+-- onboarding request; ccpa_in_scope is derived from them unless an admin or
+-- cyber_tprm user set it by hand (ccpa_flag_source = manual).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_q_personal_info') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_q_personal_info` ENUM(''yes'',''no'','''') DEFAULT '''' COMMENT ''CCPA scoping: processes personal info of California residents''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_q_adtech') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_q_adtech` ENUM(''yes'',''no'','''') DEFAULT '''' COMMENT ''CCPA scoping: tracking tech, ad targeting or own use of our data (sale/share)''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_q_sensitive') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_q_sensitive` ENUM(''yes'',''no'','''') DEFAULT '''' COMMENT ''CCPA scoping: sensitive personal information''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_q_data_source') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_q_data_source` ENUM(''yes'',''no'','''') DEFAULT '''' COMMENT ''CCPA scoping: supplies personal info to us or sells personal data''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_q_high_risk') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_q_high_risk` ENUM(''yes'',''no'','''') DEFAULT '''' COMMENT ''CCPA scoping: minors under 16 or automated significant decisions''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_in_scope') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_in_scope` ENUM(''yes'',''no'','''') NOT NULL DEFAULT '''' COMMENT ''CCPA in scope (derived from scoping answers or set manually)''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_risk') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_risk` VARCHAR(10) DEFAULT NULL COMMENT ''high or standard, when in scope''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_flag_source') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_flag_source` VARCHAR(20) DEFAULT NULL COMMENT ''onboarding or manual''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_flag_updated_by') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_flag_updated_by` INT(10) UNSIGNED DEFAULT NULL', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'ccpa_flag_updated_at') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `ccpa_flag_updated_at` DATETIME DEFAULT NULL COMMENT ''UTC''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Legal: a system ACL group with procurement's permissions plus sending the
+-- assessment templates that list it (for example the CCPA questionnaire).
+INSERT IGNORE INTO `acl_groups` (`group_name`, `display_name`, `description`, `is_active`)
+VALUES ('legal', 'Legal',
+        'Procurement access to vendors, plus sending legal assessments (templates that list Legal) and reviewing their gaps', 1);
+UPDATE `acl_groups` SET `is_system` = 1 WHERE `group_name` = 'legal';
+INSERT IGNORE INTO `acl_permissions` (`permission_code`, `name`, `module`, `resource`, `action`, `description`) VALUES
+('assessment.send_assigned', 'Send assessments assigned to the group', 'assessment', 'vendor', 'send_assigned',
+ 'Send the assessment templates whose "Who can send" list includes one of the user''s groups, to any vendor, and review their gaps');
+-- Permissions are granted by code, never by numeric id: fresh installs
+-- number acl_permissions differently from upgraded ones.
+INSERT IGNORE INTO `acl_group_permissions` (`group_id`, `permission_id`)
+SELECT g.id, p.id FROM `acl_groups` g JOIN `acl_permissions` p
+ WHERE (g.group_name = 'legal' AND p.permission_code IN (
+          'onboarding.create', 'onboarding.read', 'onboarding.update_own', 'onboarding.assign_stakeholder',
+          'analysis.read', 'assessment.read', 'srs.view', 'annual_review.read', 'annual_review.create',
+          'assessment.send_assigned'))
+    OR (g.group_name IN ('administrator', 'cyber_tprm') AND p.permission_code = 'assessment.send_assigned');
+
+-- Permission drift fix: the id-based grant list earlier in this file assumed
+-- the upgrade numbering of the first 21 permissions; on installs seeded by the
+-- master schema those ids name other permissions, so procurement, stakeholder
+-- and auditor held permissions they were never meant to have (auditor:
+-- annual_review.create) and lacked some they were. System groups' permissions
+-- cannot be edited in the UI, so the intended sets below are authoritative for
+-- these 21 base codes; other codes (grc.*, posture.*) are not touched.
+DELETE gp FROM `acl_group_permissions` gp
+  JOIN `acl_groups` g ON g.id = gp.group_id
+  JOIN `acl_permissions` p ON p.id = gp.permission_id
+ WHERE p.permission_code IN (
+        'onboarding.create', 'onboarding.read', 'onboarding.read_own', 'onboarding.read_assigned',
+        'onboarding.update', 'onboarding.update_own', 'onboarding.update_assigned', 'onboarding.deactivate',
+        'onboarding.delete', 'onboarding.assign_stakeholder', 'analysis.create', 'analysis.read',
+        'annual_review.read', 'annual_review.create', 'annual_review.read_assigned',
+        'assessment.create', 'assessment.read', 'assessment.update', 'assessment.delete',
+        'srs.view', 'srs.rescore')
+   AND (   (g.group_name IN ('procurement', 'legal') AND p.permission_code NOT IN (
+              'onboarding.create', 'onboarding.read', 'onboarding.update_own', 'onboarding.assign_stakeholder',
+              'analysis.read', 'assessment.read', 'srs.view', 'annual_review.read', 'annual_review.create'))
+        OR (g.group_name = 'stakeholder' AND p.permission_code NOT IN (
+              'onboarding.create', 'onboarding.read_own', 'onboarding.read_assigned', 'onboarding.update_own',
+              'onboarding.update_assigned', 'annual_review.read_assigned', 'annual_review.create'))
+        OR (g.group_name = 'auditor' AND p.permission_code NOT IN (
+              'onboarding.read', 'analysis.read', 'annual_review.read', 'assessment.read', 'srs.view')));
+INSERT IGNORE INTO `acl_group_permissions` (`group_id`, `permission_id`)
+SELECT g.id, p.id FROM `acl_groups` g JOIN `acl_permissions` p
+ WHERE (g.group_name = 'procurement' AND p.permission_code IN (
+          'onboarding.create', 'onboarding.read', 'onboarding.update_own', 'onboarding.assign_stakeholder',
+          'analysis.read', 'assessment.read', 'srs.view', 'annual_review.read', 'annual_review.create'))
+    OR (g.group_name = 'stakeholder' AND p.permission_code IN (
+          'onboarding.create', 'onboarding.read_own', 'onboarding.read_assigned', 'onboarding.update_own',
+          'onboarding.update_assigned', 'annual_review.read_assigned', 'annual_review.create'))
+    OR (g.group_name = 'auditor' AND p.permission_code IN (
+          'onboarding.read', 'analysis.read', 'annual_review.read', 'assessment.read', 'srs.view'));
+
+-- BEGIN CCPA SEED (generated by .claude/ccpa/gen_ccpa_seed.py; edit the generator, not this block)
+-- Seeds only when absent, so an admin's later edits are never undone. Both
+-- belong to the ccpa module (Admin > Features) and stay hidden until it is on.
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'assessment_questions' AND column_name = 'depends_on_value' AND CHARACTER_MAXIMUM_LENGTH < 2000) = 1,
+  'ALTER TABLE `assessment_questions` MODIFY COLUMN `depends_on_value` VARCHAR(2000) DEFAULT NULL', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Onboarding request: "California Privacy (CCPA)" scoping section.
+SET @ccpa_onb_tpl = (SELECT id FROM assessment_templates WHERE slug = 'vendor-onboarding' LIMIT 1);
+SET @ccpa_onb_new = (SELECT COUNT(*) = 0 FROM assessment_sections WHERE template_id = @ccpa_onb_tpl AND (module = 'ccpa' OR name = 'California Privacy (CCPA)'));
+SET @ccpa_onb_sort = (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM assessment_sections WHERE template_id = @ccpa_onb_tpl);
+INSERT INTO assessment_sections (template_id, name, description, sort_order, module)
+SELECT @ccpa_onb_tpl, 'California Privacy (CCPA)', 'A few yes/no questions that tell the legal team whether the California Consumer Privacy Act applies to this vendor. Answer for the service you are requesting. Use the ? next to each question for examples.', @ccpa_onb_sort, 'ccpa' FROM DUAL WHERE @ccpa_onb_tpl IS NOT NULL AND @ccpa_onb_new = 1;
+SET @ccpa_onb_sec = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_onb_tpl AND module = 'ccpa' AND name = 'California Privacy (CCPA)' LIMIT 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, field_name)
+SELECT @ccpa_onb_sec, 'Will this vendor receive, collect, store, view or otherwise access information about individual people who may be California residents?', 'button_group', '["Yes", "No"]', 1, 'Personal information is anything that identifies or could reasonably be linked to a person or household.
+
+Answer Yes if the vendor will handle information about any of:
+- customers or end users (names, emails, account IDs, order history)
+- website or app visitors (IP addresses, cookie IDs, device IDs)
+- employees, job applicants or contractors (HR, payroll, benefits data)
+- business contacts (names and work emails of people at other companies)
+
+Example: Yes. A help desk tool that stores customer tickets, or a support vendor who can log in to our systems to troubleshoot.
+Example: No. A vendor that only receives anonymous, aggregated sales totals.
+
+Law: Cal. Civ. Code 1798.140(v) and (f): "collecting" includes receiving or accessing.', 1, NULL, NULL, 'ccpa_q_personal_info'
+FROM DUAL WHERE @ccpa_onb_new = 1 AND @ccpa_onb_sec IS NOT NULL;
+SET @ccpa_onb_pi = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_onb_sec AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, field_name)
+SELECT @ccpa_onb_sec, 'Will we place this vendor''s tracking technology on our sites, apps or emails, share customer lists with it for advertising, or may the vendor use our data for its own purposes?', 'button_group', '["Yes", "No"]', 1, 'Answer Yes if any of these apply:
+- a pixel, tag, SDK, cookie or script from the vendor runs on our website, app or emails
+- we upload customer lists or identifiers for ad targeting, audience matching or retargeting
+- the vendor may use our data for itself: improving products for other customers, training AI models, building profiles or reselling
+
+Example: Yes. An advertising pixel on our checkout page, or a data enrichment service that keeps what we send it.
+Example: No. A payroll provider that uses employee data only to run our payroll.
+
+Why it matters: these disclosures are usually a "sale" or "sharing" under the CCPA, which brings opt-out rights and stricter contract terms.
+Law: Civ. Code 1798.140(ad), (ah); CCPA Regs 7050(b).', 2, NULL, NULL, 'ccpa_q_adtech'
+FROM DUAL WHERE @ccpa_onb_new = 1 AND @ccpa_onb_sec IS NOT NULL;
+SET @ccpa_onb_adtech = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_onb_sec AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, field_name)
+SELECT @ccpa_onb_sec, 'Will the data include sensitive personal information?', 'button_group', '["Yes", "No"]', 1, 'Sensitive personal information includes:
+- Social Security, driver''s license, state ID or passport numbers
+- account logins, or financial account or card numbers together with the code or password
+- precise geolocation (within about 1,850 feet)
+- racial or ethnic origin, citizenship or immigration status, religious beliefs, union membership
+- contents of mail, email or text messages (unless we are the intended recipient)
+- genetic, biometric or neural data, health information, sex life or sexual orientation
+
+Example: Yes. A background check vendor that receives SSNs, or a benefits platform that holds health plan details.
+
+Law: Civ. Code 1798.140(ae); processing it triggers a privacy risk assessment (CCPA Regs 7150(b)(2)).', 3, @ccpa_onb_pi, 'Yes', 'ccpa_q_sensitive'
+FROM DUAL WHERE @ccpa_onb_new = 1 AND @ccpa_onb_sec IS NOT NULL;
+SET @ccpa_onb_spi = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_onb_sec AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, field_name)
+SELECT @ccpa_onb_sec, 'Will we buy, license or receive information about people from this vendor that we did not collect ourselves, or does the vendor sell personal data as part of its business?', 'button_group', '["Yes", "No"]', 1, 'Answer Yes if the vendor supplies personal information to us, for example:
+- lead or prospect lists
+- data enrichment (adding job titles, phone numbers or demographics to our records)
+- background, identity or credit data
+
+Also answer Yes if the vendor is a data broker (it sells data about people it has no direct relationship with).
+
+Law: Civ. Code 1798.99.80 (data brokers); from January 1, 2027 deletion requests also cover data we received "about" a person (SB 923).', 4, NULL, NULL, 'ccpa_q_data_source'
+FROM DUAL WHERE @ccpa_onb_new = 1 AND @ccpa_onb_sec IS NOT NULL;
+SET @ccpa_onb_source = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_onb_sec AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, field_name)
+SELECT @ccpa_onb_sec, 'Will the service involve data about people known to be under 16, or use automated or AI tools to make decisions about people''s jobs, pay, lending, housing, education or healthcare?', 'button_group', '["Yes", "No"]', 1, 'Answer Yes if either applies:
+- the data includes children or teens under 16 (for example a youth program or a consumer app used by teens)
+- the vendor''s automated or AI tools make, or substantially make, a significant decision about a person: hiring, firing, pay, work assignments, lending, housing, education admission or healthcare
+
+Example: Yes. An AI resume-screening tool that ranks applicants.
+Example: No. An AI writing assistant used by staff that makes no decisions about people.
+
+Law: Civ. Code 1798.120(c) (minors); CCPA Regs 7001 and 7200 (automated decisionmaking technology).', 5, @ccpa_onb_pi, 'Yes', 'ccpa_q_high_risk'
+FROM DUAL WHERE @ccpa_onb_new = 1 AND @ccpa_onb_sec IS NOT NULL;
+SET @ccpa_onb_highrisk = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_onb_sec AND sort_order = 5);
+
+INSERT IGNORE INTO `field_references` (`field_name`, `column_type`, `section`, `category`, `description`, `is_builtin`) VALUES
+  ('ccpa_q_personal_info', 'ENUM(''yes'',''no'','''')', 'California Privacy (CCPA)', 'onboarding', 'CCPA scoping: Will this vendor receive, collect, store, view or otherwise access information about individual people who may be California residents?', 1),
+  ('ccpa_q_adtech', 'ENUM(''yes'',''no'','''')', 'California Privacy (CCPA)', 'onboarding', 'CCPA scoping: Will we place this vendor''s tracking technology on our sites, apps or emails, share customer lists with it for advertising, or may the vendor use our data for its own purposes?', 1),
+  ('ccpa_q_sensitive', 'ENUM(''yes'',''no'','''')', 'California Privacy (CCPA)', 'onboarding', 'CCPA scoping: Will the data include sensitive personal information?', 1),
+  ('ccpa_q_data_source', 'ENUM(''yes'',''no'','''')', 'California Privacy (CCPA)', 'onboarding', 'CCPA scoping: Will we buy, license or receive information about people from this vendor that we did not collect ourselves, or does the vendor sell personal data as part of its business?', 1),
+  ('ccpa_q_high_risk', 'ENUM(''yes'',''no'','''')', 'California Privacy (CCPA)', 'onboarding', 'CCPA scoping: Will the service involve data about people known to be under 16, or use automated or AI tools to make decisions about people''s jobs, pay, lending, housing, education or healthcare?', 1),
+  ('ccpa_in_scope', 'ENUM(''yes'',''no'','''')', 'California Privacy (CCPA)', 'onboarding', 'CCPA in scope: derived from the scoping answers, or set by hand by an admin or cyber_tprm user', 1),
+  ('ccpa_risk', 'VARCHAR(10)', 'California Privacy (CCPA)', 'onboarding', 'CCPA risk tier when in scope: high or standard', 1);
+
+-- "CCPA Vendor Privacy Assessment" questionnaire (category vendor_assessment).
+SET @ccpa_new = (SELECT COUNT(*) = 0 FROM assessment_templates WHERE slug = 'ccpa-vendor-privacy');
+INSERT INTO assessment_templates (name, slug, description, category, allow_certificate_upload, is_active, send_groups, attestation_statement, module)
+SELECT 'CCPA Vendor Privacy Assessment', 'ccpa-vendor-privacy', 'California Consumer Privacy Act (CCPA, as amended by the CPRA) assessment for vendors in CCPA scope. Confirms the vendor''s role (service provider, contractor, third party or data source) and the contract terms, consumer-request support, opt-out handling, security, retention and cooperation the CCPA and its regulations require. Non-compliant answers are recorded as gaps for review.', 'vendor_assessment', 0, 1, '["legal"]', 'I am authorized to answer for the vendor, and the answers above accurately describe how the vendor handles personal information for this customer. The vendor will notify the customer if it can no longer meet these commitments (Cal. Civ. Code 1798.100(d)).', 'ccpa' FROM DUAL WHERE @ccpa_new = 1;
+SET @ccpa_tpl = (SELECT id FROM assessment_templates WHERE slug = 'ccpa-vendor-privacy');
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Your Role and the Data', 'How you will handle personal information for us. Your answers here decide which later questions you see.', 1 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s1 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s1, 'Which of these describe how you will handle personal information for us? Select all that apply.', 'checkbox', '["Service provider", "Contractor", "Third party", "Data source or data broker", "None of these"]', 1, 'Service provider: you process personal information only to provide services to us, under our instructions.
+Example: a cloud host, payroll processor or customer support platform.
+
+Contractor: we make personal information available to you and you perform work for us.
+Example: a consulting firm, auditor or law firm reviewing our records.
+
+Third party: you use personal information we provide, or let you collect, for your own purposes.
+Example: an ad network pixel, cross-client analytics, or using our data to train AI for other customers.
+
+Data source or data broker: you provide us personal information you collected elsewhere.
+Example: lead lists, data enrichment, background checks.
+
+None of these: you will not receive, access or provide any information about individual people.
+
+Law: Civ. Code 1798.140(ag), (j), (ai); CCPA Regs 7050.', 1, NULL, NULL, NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s1 IS NOT NULL;
+SET @ccpa_q_role = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s1 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s1, 'Which categories of personal information will you collect, receive or access?', 'checkbox', '["Identifiers (name, email, account ID, IP address, device ID)", "Customer records (address, phone, payment details)", "Commercial information (purchases, order history)", "Internet or app activity (browsing, clicks, usage)", "Geolocation", "Biometric information", "Audio, video or images", "Professional or employment information", "Education information", "Inferences or profiles", "Other"]', 1, 'Select every category you will see, even briefly (for example while troubleshooting).
+
+Example: a CRM vendor would usually select Identifiers, Customer records and Commercial information.
+
+Law: Civ. Code 1798.140(v)(1).', 2, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s1 IS NOT NULL;
+SET @ccpa_q_cats = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s1 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s1, 'Describe the other personal information.', 'textarea', NULL, 1, NULL, 3, @ccpa_q_cats, 'Other', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s1 IS NOT NULL;
+SET @ccpa_q_cats_other = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s1 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s1, 'Whose information will you process?', 'checkbox', '["Our customers or users", "Website or app visitors", "Our employees", "Job applicants", "Contractors", "Business contacts", "Children or teens under 16"]', 1, 'Employee, applicant and business-contact data has been fully covered by the CCPA since January 1, 2023.
+
+Select "Children or teens under 16" if you know or should know the data includes them.', 4, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s1 IS NOT NULL;
+SET @ccpa_q_whose = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s1 AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s1, 'Which sensitive personal information will you process, if any?', 'checkbox', '["None", "Government ID numbers (SSN, driver''s license, passport, state ID)", "Account logins or financial account numbers with access codes", "Precise geolocation", "Racial or ethnic origin, citizenship or immigration status", "Religious beliefs or union membership", "Contents of mail, email or texts", "Genetic, biometric or neural data", "Health information", "Sex life or sexual orientation"]', 1, 'Select "None" if you will not process any of these.
+
+Example: a background check vendor selects Government ID numbers; a benefits platform selects Health information.
+
+Law: Civ. Code 1798.140(ae); CCPA Regs 7150(b)(2) (risk assessment trigger).', 5, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s1 IS NOT NULL;
+SET @ccpa_q_spi = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s1 AND sort_order = 5);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s1, 'Describe each specific purpose for which you will process our personal information.', 'textarea', NULL, 1, 'List concrete purposes, not "to perform the agreement".
+
+Example: "Host and back up the customer database; send transactional emails we trigger; provide 24x7 support with read-only access to tickets."
+
+Law: CCPA Regs 7051(a)(2), 7053(a)(1); Civ. Code 1798.100(d)(1).', 6, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 1, 'medium', 'The contract must list specific, limited business purposes (CCPA Regs 7051(a)(2), 7053(a)(1)). Obtain a specific purpose list before signing.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s1 IS NOT NULL;
+SET @ccpa_q_purpose = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s1 AND sort_order = 6);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Contract Terms and Use Limits', 'The commitments the CCPA requires in our contract with you.', 2 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s2 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Will you sign (or have you signed) a data processing agreement with all CCPA service provider and contractor terms, using the regulation numbering effective January 1, 2026?', 'button_group', '["Yes", "No"]', 1, 'The terms are listed in CCPA Regs 7051(a)(1) through (9), for example: no selling or sharing, use only for the listed purposes, same level of privacy protection, our right to audit and to stop unauthorized use, and notice if you can no longer comply.
+
+Without these terms you are not a service provider, and our disclosure to you may count as a "sale" (CCPA Regs 7050(e)).', 1, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'high', 'No CCPA-compliant service provider/contractor contract: the vendor is not a service provider and the disclosure may be a sale (CCPA Regs 7050(e), 7051(a)). Execute a DPA with all 7051(a) terms before sharing data.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_dpa = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Upload the executed data processing agreement (or your standard DPA).', 'file', NULL, 1, 'A PDF or Word copy of the signed DPA, or your standard DPA if it is not signed yet.', 2, @ccpa_q_dpa, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_dpa_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 3, @ccpa_q_dpa, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_dpa_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Do you agree not to sell or share our personal information, and not to use it for cross-context behavioral advertising?', 'button_group', '["Yes", "No"]', 1, '"Sharing" means disclosing personal information for ads targeted on activity across other businesses'' sites and apps.
+
+Law: Civ. Code 1798.140(ag)(1)(A); CCPA Regs 7051(a)(1), 7050(b).', 4, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'high', 'A service provider or contractor may not sell or share the business''s personal information (Civ. Code 1798.140(ag)(1)(A); CCPA Regs 7051(a)(1)). Treat the vendor as a third party and apply opt-out handling, or obtain the commitment.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_nosell = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 5, @ccpa_q_nosell, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_nosell_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 5);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Do you agree not to retain, use or disclose our personal information for any purpose other than the listed purposes, or outside your direct relationship with us?', 'button_group', '["Yes", "No"]', 1, 'Law: Civ. Code 1798.140(ag)(1)(B)-(C); CCPA Regs 7051(a)(3)-(4).', 6, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'high', 'Use must be limited to the specified business purposes (CCPA Regs 7051(a)(3)-(4)). Obtain the contractual restriction.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_limituse = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 6);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 7, @ccpa_q_limituse, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_limituse_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 7);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Do you combine our personal information with data from other clients, other sources or your own consumer interactions?', 'button_group', '["Yes", "No"]', 1, 'Answer No if you only combine it as the regulations allow (for example to detect fraud or security incidents).
+
+Law: Civ. Code 1798.140(ag)(1)(D); CCPA Regs 7051(a)(4).', 8, @ccpa_q_role, '["Service provider", "Contractor"]', '["No"]', 0, 'medium', 'Combining the business''s personal information with other data is prohibited except for permitted business purposes (Civ. Code 1798.140(ag)(1)(D)). Review the use and limit it contractually.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_combine = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 8);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Describe what you combine it with and why.', 'textarea', NULL, 1, NULL, 9, @ccpa_q_combine, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_combine_desc = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 9);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Do you use our personal information to build or improve your services, including training AI models, for other customers?', 'radio', '["No", "Only to improve the services you provide to us", "Yes, for services to other customers"]', 1, 'Improving your service is allowed, but using our data to perform services for someone else is not.
+
+Example: training a shared AI model on our support tickets and offering it to other customers is "Yes, for services to other customers".
+
+Law: CCPA Regs 7050(a)(3); AI models can contain personal information (Civ. Code 1798.140(v)(4)).', 10, @ccpa_q_role, '["Service provider", "Contractor"]', '["No", "Only to improve the services you provide to us"]', 0, 'high', 'Using the business''s personal information to provide services to others falls outside the service provider role (CCPA Regs 7050(a)(3)). Require an opt-out from cross-customer training or treat the vendor as a third party.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_aitrain = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 10);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Contractors: will you certify in writing that you understand and will comply with the CCPA restrictions on your use of our personal information?', 'button_group', '["Yes", "No"]', 1, 'Contractors must sign this certification (Civ. Code 1798.140(j)(1)(B)). Many companies include it in the DPA.', 11, @ccpa_q_role, 'Contractor', '["Yes"]', 0, 'high', 'A contractor must certify that it understands and will comply with the CCPA restrictions (Civ. Code 1798.140(j)(1)(B)). Obtain the signed certification.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_cert = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 11);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Upload the signed certification (optional if it is in the DPA).', 'file', NULL, 0, NULL, 12, @ccpa_q_cert, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_cert_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 12);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Will you notify us if you determine you can no longer meet your CCPA obligations?', 'button_group', '["Yes", "No"]', 1, 'Law: Civ. Code 1798.100(d)(4); CCPA Regs 7051(a)(7), 7053(a)(6).', 13, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', '["Yes"]', 0, 'medium', 'The contract must require the vendor to notify the business if it can no longer meet its CCPA obligations (Civ. Code 1798.100(d)(4)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_notify = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 13);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Within how many business days will you notify us?', 'number', NULL, 1, 'We recommend 5 business days or less. The regulations require notice but set no fixed deadline.', 14, @ccpa_q_notify, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_notify_days = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 14);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Do you grant us the right to verify that you use our personal information as agreed (assessments, audits or testing at least once every 12 months), and to stop and fix unauthorized use after notice?', 'button_group', '["Yes", "No"]', 1, 'Example of reasonable steps: this questionnaire, a review of your SOC 2 report, or a scan.
+
+Law: Civ. Code 1798.100(d)(3), (5); CCPA Regs 7051(a)(6), (8), 7053(a)(4)-(5).', 15, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', '["Yes"]', 0, 'high', 'The business must have the right to take reasonable steps to ensure compliant use and to stop and remediate unauthorized use (Civ. Code 1798.100(d)(3), (5)). Add audit and remediation rights to the contract.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_audit = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 15);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s2, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 16, @ccpa_q_audit, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s2 IS NOT NULL;
+SET @ccpa_q_audit_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s2 AND sort_order = 16);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Consumer Privacy Requests', 'How you help us respond when a person asks to delete, access or correct their information.', 3 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s3 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'Can you delete, or let us delete, a specific person''s information after our instruction, including copies held by your subprocessors, and confirm in writing?', 'button_group', '["Yes", "No"]', 1, 'We must answer a deletion request within 45 days, so we need you to act well within that.
+
+Law: Civ. Code 1798.105; CCPA Regs 7022(c), 7051(a)(8)-(9).', 1, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'high', 'The vendor must be able to delete on instruction and pass the instruction to its subprocessors (CCPA Regs 7022(c)). Without it the business cannot meet its 45-day response window.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_delete = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'Within how many business days of our instruction?', 'number', NULL, 1, 'We recommend 10 business days or less.', 2, @ccpa_q_delete, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_delete_days = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 3, @ccpa_q_delete, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_delete_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'How do you handle deletion in backups and archives?', 'textarea', NULL, 1, 'Example of a compliant answer: "Backups expire after 35 days. If a backup is restored, deleted records are removed again before use, and backups are never used for any other purpose."
+
+Law: CCPA Regs 7022(d).', 4, @ccpa_q_role, '["Service provider", "Contractor"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_backups = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'Can you export a specific person''s information to us when they ask to know or access it?', 'button_group', '["Yes", "No"]', 1, 'Law: CCPA Regs 7024(i), 7222(i).', 5, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'medium', 'The vendor must help the business respond to requests to know (CCPA Regs 7024(i)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_export = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 5);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'Can you correct a specific person''s information and make sure it stays corrected?', 'button_group', '["Yes", "No"]', 1, '"Stays corrected" means a later sync or import does not overwrite the fix.
+
+Law: CCPA Regs 7023(c).', 6, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'medium', 'The vendor must help the business correct inaccurate information so it stays corrected (CCPA Regs 7023(c)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_correct = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 6);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'If a person sends a privacy request directly to you, what do you do?', 'radio', '["Forward it to you and act on your instructions", "Tell the person to contact you directly", "Other"]', 1, 'Law: CCPA Regs 7050(c).', 7, @ccpa_q_role, '["Service provider", "Contractor"]', '["Forward it to you and act on your instructions", "Tell the person to contact you directly"]', 0, 'low', 'A service provider may act on a request only as the business directs; it should forward the request or tell the person to contact the business (CCPA Regs 7050(c)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_direct = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 7);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'Describe what you do.', 'textarea', NULL, 1, NULL, 8, @ccpa_q_direct, 'Other', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_direct_other = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 8);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s3, 'If we ask, will you stop using sensitive personal information for purposes other than providing the service?', 'button_group', '["Yes", "No", "Not applicable"]', 1, 'People may tell us to limit our use of their sensitive personal information; we pass that instruction to you.
+
+Law: Civ. Code 1798.121(c); CCPA Regs 7027.', 9, @ccpa_q_spi, '["Government ID numbers (SSN, driver''s license, passport, state ID)", "Account logins or financial account numbers with access codes", "Precise geolocation", "Racial or ethnic origin, citizenship or immigration status", "Religious beliefs or union membership", "Contents of mail, email or texts", "Genetic, biometric or neural data", "Health information", "Sex life or sexual orientation"]', '["Yes", "Not applicable"]', 0, 'high', 'Service providers must honor the business''s instruction to limit the use of sensitive personal information (Civ. Code 1798.121(c); CCPA Regs 7027).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s3 IS NOT NULL;
+SET @ccpa_q_limit = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s3 AND sort_order = 9);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Tracking, Sale and Sharing, and Opt-outs', 'Pixels, tags and SDKs, and how you honor people''s choice to opt out.', 4 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s4 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Do you place pixels, tags, SDKs, cookies or similar technology on our websites, apps or emails, or receive identifiers from them?', 'button_group', '["Yes", "No"]', 1, 'Example: a marketing pixel, analytics SDK, chat widget or session-replay script.
+
+Every tracker needs a known role and a contract (Tractor Supply and PlayOn enforcement actions).
+Law: Civ. Code 1798.140(ah), (k); CCPA Regs 7050(b).', 1, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_trackers = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'List each one and its purpose.', 'textarea', NULL, 1, 'Example: "Pixel XYZ on product pages: conversion measurement; SDK ABC in the mobile app: crash reporting."', 2, @ccpa_q_trackers, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_trackers_list = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Does your technology detect and honor Global Privacy Control and other opt-out preference signals, or support our consent tool turning your tags off when a signal is present?', 'button_group', '["Yes", "No", "Not applicable"]', 1, 'Global Privacy Control (GPC) is a browser setting that tells sites "do not sell or share my data". Businesses must treat it as an opt-out.
+
+Law: CCPA Regs 7025; Civ. Code 1798.135(e); enforcement against FedEx, Hertz, Ford and PlayOn.', 3, @ccpa_q_trackers, 'Yes', '["Yes", "Not applicable"]', 0, 'high', 'Opt-out preference signals such as GPC must be honored for tracking technology (CCPA Regs 7025). Configure the tag or CMP to suppress the vendor when a signal is present.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_gpc = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Will you sign a contract with all CCPA third-party terms, or are you a verified signatory of an industry framework that contains them?', 'radio', '["Yes, a direct contract", "Yes, through an industry framework (for example the IAB MSPA)", "No"]', 1, 'Third-party terms: specific limited purposes, use only for those purposes, the same level of privacy protection, our audit or attestation rights, the right to stop and fix unauthorized use, and notice if you cannot comply.
+
+A framework only counts if we can verify that you signed it (Healthline enforcement action).
+Law: Civ. Code 1798.100(d); CCPA Regs 7053(a)(1)-(6).', 4, @ccpa_q_role, 'Third party', '["Yes, a direct contract", "Yes, through an industry framework (for example the IAB MSPA)"]', 0, 'high', 'Selling or sharing personal information requires a contract with every CCPA Regs 7053(a) term (or a verified framework signature). Without it, the business may not sell or share to this vendor.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_tpcontract = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Upload the contract, or evidence of your framework signature.', 'file', NULL, 1, NULL, 5, @ccpa_q_tpcontract, '["Yes, a direct contract", "Yes, through an industry framework (for example the IAB MSPA)"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_tpcontract_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 5);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Will you honor opt-out requests we forward, stop processing within 15 business days (sooner for real-time data), and pass the opt-out to anyone you gave the data to?', 'button_group', '["Yes", "No"]', 1, 'Law: Civ. Code 1798.135(f); CCPA Regs 7026(f), 7053(a)(3).', 6, @ccpa_q_role, 'Third party', '["Yes"]', 0, 'high', 'Third parties must honor forwarded opt-outs and pass them downstream (CCPA Regs 7026(f)). Obtain the commitment or stop selling or sharing to this vendor.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_optout = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 6);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 7, @ccpa_q_optout, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_optout_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 7);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s4, 'Do you knowingly receive data about people under 16? If so, can you stop selling or sharing it unless we confirm opt-in consent?', 'radio', '["No, we do not receive data about people under 16", "Yes, and we can suppress it until opt-in is confirmed", "Yes, but we cannot suppress it"]', 1, 'People 13 to 15 must opt in themselves; under 13 a parent or guardian must opt in.
+
+Law: Civ. Code 1798.120(c); CCPA Regs 7070-7072.', 8, @ccpa_q_role, 'Third party', '["No, we do not receive data about people under 16", "Yes, and we can suppress it until opt-in is confirmed"]', 0, 'high', 'Selling or sharing data of consumers under 16 requires opt-in consent (Civ. Code 1798.120(c)); violations carry the higher penalty tier.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s4 IS NOT NULL;
+SET @ccpa_q_minors = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s4 AND sort_order = 8);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Subprocessors', 'Other companies you use that can access our personal information.', 5 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s5 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 5);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s5, 'List every subprocessor that will access our personal information, with its location and function.', 'textarea', NULL, 1, 'Example: "Cloud Host Inc., US (Oregon), infrastructure hosting; MailCo, US, email delivery." You can also upload a list below.', 1, @ccpa_q_role, '["Service provider", "Contractor"]', NULL, 1, 'medium', 'The business needs to know who can access its data (Civ. Code 1798.140(ag)(2)). Obtain a complete subprocessor list.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s5 IS NOT NULL;
+SET @ccpa_q_subs = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s5 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s5, 'Upload your subprocessor list (optional).', 'file', NULL, 0, NULL, 2, @ccpa_q_role, '["Service provider", "Contractor"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s5 IS NOT NULL;
+SET @ccpa_q_subs_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s5 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s5, 'Will you notify us before adding or replacing a subprocessor?', 'button_group', '["Yes", "No"]', 1, 'Example: 30 days'' notice by email or on a subscription page, with a chance to object.', 3, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'medium', 'Advance notice of new subprocessors lets the business review and object (Civ. Code 1798.140(ag)(2)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s5 IS NOT NULL;
+SET @ccpa_q_subs_notice = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s5 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s5, 'Are all your subprocessors bound by written contracts with the same CCPA restrictions?', 'button_group', '["Yes", "No"]', 1, 'Law: CCPA Regs 7051(b), 7050(a)(2).', 4, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'high', 'Subprocessors must be bound by the same CCPA restrictions in writing (CCPA Regs 7051(b)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s5 IS NOT NULL;
+SET @ccpa_q_subs_flowdown = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s5 AND sort_order = 4);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Security and Breach Notification', 'How you protect our personal information and tell us about incidents.', 6 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s6 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 6);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s6, 'Do you maintain a written information security program with reasonable safeguards (MFA, encryption in transit and at rest, least-privilege access) and a current third-party attestation?', 'button_group', '["Yes", "No"]', 1, 'Example of an attestation: a SOC 2 Type II report or ISO 27001 certificate issued in the last 12 months.
+
+Law: Civ. Code 1798.100(e), 1798.81.5; CCPA Regs 7051(a)(5).', 1, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', '["Yes"]', 0, 'high', 'The CCPA requires reasonable security for personal information and a private right of action follows a breach caused by its absence (Civ. Code 1798.100(e), 1798.150).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s6 IS NOT NULL;
+SET @ccpa_q_secprog = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s6 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s6, 'Upload your SOC 2 Type II report, ISO 27001 certificate or equivalent.', 'file', NULL, 1, NULL, 2, @ccpa_q_secprog, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s6 IS NOT NULL;
+SET @ccpa_q_secprog_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s6 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s6, 'Explain, and describe any compensating measures or the date you expect to meet this.', 'textarea', NULL, 1, 'Your answer is reviewed by our legal team. Be specific; "will discuss" is not enough.', 3, @ccpa_q_secprog, 'No', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s6 IS NOT NULL;
+SET @ccpa_q_secprog_why = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s6 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s6, 'How quickly will you notify us after discovering a security incident involving our personal information?', 'radio', '["Within 24 hours", "Within 48 hours", "Within 72 hours", "More than 72 hours"]', 1, 'We have 30 days to notify affected California residents, so we need to hear from you quickly.
+
+Law: Civ. Code 1798.82(b) ("immediately following discovery") and (a) as amended by SB 446.', 4, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', '["Within 24 hours", "Within 48 hours", "Within 72 hours"]', 0, 'high', 'A vendor that maintains personal information must notify the owner immediately after discovering a breach (Civ. Code 1798.82(b)). Require 72 hours or less in the contract.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s6 IS NOT NULL;
+SET @ccpa_q_breach = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s6 AND sort_order = 4);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Retention and Return of Data', 'How long you keep our personal information and what happens when the contract ends.', 7 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s7 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 7);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s7, 'What is your retention period for our personal information?', 'textarea', NULL, 1, 'Example: "Production data is kept for the contract term plus 30 days; backups expire after 35 days; logs after 90 days."
+
+Law: Civ. Code 1798.100(a)(3); CCPA Regs 7002.', 1, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 1, 'medium', 'Personal information may be kept no longer than reasonably necessary for the disclosed purpose (Civ. Code 1798.100(a)(3)). Obtain a defined retention period.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s7 IS NOT NULL;
+SET @ccpa_q_retention = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s7 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s7, 'At the end of the contract, will you return or delete our personal information and certify it in writing?', 'button_group', '["Yes", "No"]', 1, 'Law: Civ. Code 1798.100(a)(3), (c); General Motors settlement (2026).', 2, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', '["Yes"]', 0, 'medium', 'Require return or deletion with written certification at contract end (Civ. Code 1798.100(c)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s7 IS NOT NULL;
+SET @ccpa_q_return = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s7 AND sort_order = 2);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Audits, Risk Assessments and Automated Decisions', 'Your cooperation with our CCPA cybersecurity audits and privacy risk assessments, and any automated decisionmaking.', 8 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s8 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 8);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s8, 'Will you give our cybersecurity auditor all relevant information you hold, and not misrepresent any facts?', 'button_group', '["Yes", "No"]', 1, 'Businesses with significant risk must complete annual CCPA cybersecurity audits starting in 2028; service providers must cooperate.
+
+Law: CCPA Regs 7050(h)(1), 7051(a)(5), 7122.', 1, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'medium', 'Service providers must cooperate with the business''s cybersecurity audit (CCPA Regs 7050(h)(1)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s8 IS NOT NULL;
+SET @ccpa_q_coop_audit = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s8 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s8, 'Will you give us the facts we need to complete and update our privacy risk assessments, including within 45 days of a material change?', 'button_group', '["Yes", "No"]', 1, 'Law: CCPA Regs 7050(h)(2), 7153, 7155(a)(3).', 2, @ccpa_q_role, '["Service provider", "Contractor"]', '["Yes"]', 0, 'medium', 'Service providers must provide the information the business needs for its risk assessments (CCPA Regs 7050(h)(2), 7153).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s8 IS NOT NULL;
+SET @ccpa_q_coop_ra = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s8 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s8, 'Does your service use automated decisionmaking technology to make, or substantially make, decisions about hiring, pay, work assignments, lending, housing, education or healthcare?', 'button_group', '["Yes", "No", "Not applicable"]', 1, 'Example: Yes. A tool that scores job applicants and screens out low scores without human review.
+Example: No. A scheduling tool that suggests shifts a manager approves.
+
+Law: CCPA Regs 7001, 7200 (compliance by January 1, 2027).', 3, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s8 IS NOT NULL;
+SET @ccpa_q_admt = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s8 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s8, 'Can you support pre-use notices, opt-out or human appeal, and access requests about the decisions, and give us documentation of the logic and risks?', 'button_group', '["Yes", "No"]', 1, 'Law: CCPA Regs 7220-7222, 7153.', 4, @ccpa_q_admt, 'Yes', '["Yes"]', 0, 'high', 'Businesses using ADMT for significant decisions must give pre-use notices, offer opt-out or appeal, and answer access requests by January 1, 2027 (CCPA Regs 7220-7222). The vendor must supply the needed information.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s8 IS NOT NULL;
+SET @ccpa_q_admt_support = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s8 AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s8, 'Upload documentation of the decision logic and risk testing.', 'file', NULL, 0, NULL, 5, @ccpa_q_admt_support, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s8 IS NOT NULL;
+SET @ccpa_q_admt_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s8 AND sort_order = 5);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Deidentified Data', 'Data you create from ours that no longer identifies anyone.', 9 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s9 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 9);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s9, 'If you receive or create deidentified data from our information, do you commit, publicly and by contract, not to reidentify it, and to bind any recipients to the same terms?', 'button_group', '["Yes", "No", "Not applicable"]', 1, 'Select "Not applicable" if you do not receive or create deidentified data from our information.
+
+Law: Civ. Code 1798.140(m), 1798.148.', 1, @ccpa_q_role, '["Service provider", "Contractor", "Third party", "Data source or data broker"]', '["Yes", "Not applicable"]', 0, 'medium', 'Deidentified data must carry a public commitment and contractual ban on reidentification (Civ. Code 1798.140(m)).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s9 IS NOT NULL;
+SET @ccpa_q_deid = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s9 AND sort_order = 1);
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @ccpa_tpl, 'Data Source and Data Broker', 'Only for vendors that supply personal information to us.', 10 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_tpl IS NOT NULL;
+SET @ccpa_s10 = (SELECT id FROM assessment_sections WHERE template_id = @ccpa_tpl AND sort_order = 10);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s10, 'Are you registered with the California Privacy Protection Agency (CalPrivacy) as a data broker?', 'button_group', '["Yes", "No, we are not a data broker", "No, but we should be"]', 1, 'A data broker sells personal information about people it has no direct relationship with. We check the public registry.
+
+Law: Civ. Code 1798.99.80, 1798.99.82.', 1, @ccpa_q_role, 'Data source or data broker', '["Yes", "No, we are not a data broker"]', 0, 'high', 'Data brokers must register with CalPrivacy (Civ. Code 1798.99.82); unregistered brokers face daily fines. Do not buy data from an unregistered broker.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s10 IS NOT NULL;
+SET @ccpa_q_broker = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s10 AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s10, 'Name under which you are registered.', 'text', NULL, 1, NULL, 2, @ccpa_q_broker, 'Yes', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s10 IS NOT NULL;
+SET @ccpa_q_broker_name = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s10 AND sort_order = 2);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s10, 'Do you process deletion requests from the state deletion platform (DROP) on schedule, and honor our deletion and suppression instructions so deleted people are not delivered to us again?', 'button_group', '["Yes", "No"]', 1, 'Brokers must process DROP requests at least every 45 days from August 1, 2026, and every 30 days from January 1, 2027 (AB 883).
+
+Law: Civ. Code 1798.99.86; 1798.105(a), (d)(2) as amended by SB 923.', 3, @ccpa_q_role, 'Data source or data broker', '["Yes"]', 0, 'high', 'Brokers must process DROP deletions on the statutory cadence and keep deleted consumers suppressed (Civ. Code 1798.99.86; SB 923).'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s10 IS NOT NULL;
+SET @ccpa_q_drop = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s10 AND sort_order = 3);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s10, 'How did you obtain the personal information you provide to us, what notice did people receive, and how do you honor opt-outs?', 'textarea', NULL, 1, 'Example: "Collected from public business websites and opt-in event registrations; our notice at collection is at ...; opt-outs via our web form within 15 days."
+
+Law: Civ. Code 1798.100(a)-(b), 1798.115(d).', 4, @ccpa_q_role, 'Data source or data broker', NULL, 1, 'high', 'A business may not sell personal information it bought unless the consumer received explicit notice and an opportunity to opt out (Civ. Code 1798.115(d)). Obtain documented provenance.'
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s10 IS NOT NULL;
+SET @ccpa_q_provenance = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s10 AND sort_order = 4);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, depends_on_question_id, depends_on_value, compliant_values, gap_if_unanswered, gap_severity, gap_guidance)
+SELECT @ccpa_s10, 'Upload supporting documentation (optional).', 'file', NULL, 0, NULL, 5, @ccpa_q_role, 'Data source or data broker', NULL, 0, NULL, NULL
+FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s10 IS NOT NULL;
+SET @ccpa_q_provenance_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s10 AND sort_order = 5);
+-- END CCPA SEED
+
 -- =============================================================================
 -- FairTPRM v2.6.2 schema and seed data complete
 -- =============================================================================
