@@ -28,11 +28,26 @@ class LockdownService
     private const PERSISTENT_GRC_ASSESS = '/persistent/modsecurity/grc-assessment-rules.conf';
     private const AUDIT_LOG = '/persistent/modsecurity/audit_log/modsec_audit.json';
 
-    /** Rule ID range for generated whitelist rules */
-    private const RULE_ID_START = 500000;
-    private const RULE_ID_DENY  = 599999;
+    /**
+     * Rule IDs. Stored rules (generated, learned, manual, imported) use
+     * 500000-597999 but never 501000-501999, which grc-assessment-rules.conf
+     * owns (a duplicate ID stops Apache from starting). The built-in list is
+     * written from code into 598000-598999 every time the file is written, so
+     * stale stored rules (e.g. after an in-place upgrade) never block a page
+     * the current code ships. 599999 is the final deny.
+     */
+    private const RULE_ID_START   = 500000;
+    private const RULE_ID_GRC_LO  = 501000;
+    private const RULE_ID_GRC_HI  = 501999;
+    private const RULE_ID_BUILTIN = 598000;
+    private const RULE_ID_DENY    = 599999;
 
-    /** Paths always whitelisted — every legitimate PHP endpoint in the app */
+    /**
+     * Paths always whitelisted: every legitimate PHP endpoint in the app.
+     * Allow rules match REQUEST_FILENAME (the path only). REQUEST_URI carries
+     * the query string, so "@streq /page.php" against it never matched
+     * /page.php?id=1 and enforcement blocked every page opened with parameters.
+     */
     private const SAFE_PATHS = [
         // Core pages
         '/',
@@ -72,6 +87,42 @@ class LockdownService
         '/shadow-saas-request.php',
         '/procurement-contracts.php',
         '/procurement-cyber-status.php',
+        // Legal: CCPA and Contract Lifecycle Management (the contract portal is public, token + emailed code)
+        '/legal-ccpa-vendors.php',
+        '/legal-contracts.php',
+        '/legal-contract.php',
+        '/legal-contract-playbook.php',
+        '/contract-portal.php',
+        '/contract-sign.php',
+        '/api/contract-file.php',
+        // Pages and endpoints added in 2.6.x that the list had missed
+        '/breach-alerts.php',
+        '/documentation.php',
+        '/reference-doc.php',
+        '/embed-auth.php',
+        '/view-result.php',
+        '/grip-saas-users.php',
+        '/grc-audit-report.php',
+        '/grc-framework-report.php',
+        '/vendor-srs-compliance-report.php',
+        '/shadow-saas-new.php',
+        '/shadow-saas-posture.php',
+        '/shadow-saas-itdr.php',
+        '/shadow-saas-compliance.php',
+        '/shadow-saas-ai-apps.php',
+        '/shadow-saas-ai-agents.php',
+        '/shadow-saas-ai-dashboard.php',
+        '/api-breach-scan-status.php',
+        '/api-rescore-status.php',
+        '/api/assessment-batch-save.php',
+        '/api/assessment-download-pdf.php',
+        '/api/assessment-download-xlsx.php',
+        '/api/assessment-import-pdf.php',
+        '/api/assessment-import.php',
+        '/api/assessment-report-pdf.php',
+        '/api/procurement-note-manage.php',
+        '/api/shadow-saas-notes.php',
+        '/api/vat-validate.php',
         '/reports.php',
         '/download-pdf.php',
         '/admin-users-import.php',
@@ -172,6 +223,10 @@ class LockdownService
         '/app/icons/',
         '/app/images/',
         '/app/fonts/',
+        '/app/flags/',
+        '/app/docs/',
+        '/app/vendor/tinymce/',
+        '/errors/',
         '/app/template/',
     ];
 
@@ -523,7 +578,7 @@ class LockdownService
             }
             $seenPaths[$path . '|*'] = true;
             $ruleText = sprintf(
-                'SecRule REQUEST_URI "@streq %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"',
+                'SecRule REQUEST_FILENAME "@streq %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"',
                 $path,
                 $ruleId
             );
@@ -535,7 +590,7 @@ class LockdownService
                 'description' => "Safe path: {$path}",
                 'is_auto'     => 1,
             ];
-            $ruleId++;
+            $ruleId = self::nextRuleId($ruleId);
         }
 
         // 2. Hardcoded safe path prefixes (deduplicated)
@@ -546,7 +601,7 @@ class LockdownService
             }
             $seenPaths[$key] = true;
             $ruleText = sprintf(
-                'SecRule REQUEST_URI "@beginsWith %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"',
+                'SecRule REQUEST_FILENAME "@beginsWith %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"',
                 $prefix,
                 $ruleId
             );
@@ -558,7 +613,7 @@ class LockdownService
                 'description' => "Safe prefix: {$prefix}",
                 'is_auto'     => 1,
             ];
-            $ruleId++;
+            $ruleId = self::nextRuleId($ruleId);
         }
 
         // 3. Learned patterns from traffic observation
@@ -595,7 +650,7 @@ class LockdownService
 
             // Build chained rule: URI match + method match
             $ruleText = sprintf(
-                'SecRule REQUEST_URI "@streq %s" "id:%d,phase:1,pass,nolog,chain,setvar:TX.lockdown_allowed=1"' . "\n" .
+                'SecRule REQUEST_FILENAME "@streq %s" "id:%d,phase:1,pass,nolog,chain,setvar:TX.lockdown_allowed=1"' . "\n" .
                 '    SecRule REQUEST_METHOD "@streq %s" ""',
                 $uri,
                 $ruleId,
@@ -610,10 +665,10 @@ class LockdownService
                 'description' => "Learned: {$method} {$uri} (freq: {$pattern['frequency']})",
                 'is_auto'     => 1,
             ];
-            $ruleId++;
+            $ruleId = self::nextRuleId($ruleId);
 
             // Stay within the rule ID range
-            if ($ruleId >= self::RULE_ID_DENY - 1) {
+            if ($ruleId >= self::RULE_ID_BUILTIN) {
                 break;
             }
         }
@@ -1129,16 +1184,16 @@ class LockdownService
         // Find the next available rule ID for manual rules (start after auto-generated)
         $nextId = self::RULE_ID_START;
         try {
-            $row = $this->db->fetchOne("SELECT MAX(rule_id) AS max_id FROM waf_whitelist_rules");
-            $nextId = max(self::RULE_ID_START, (int)($row['max_id'] ?? 0) + 1);
+            $row = $this->db->fetchOne("SELECT MAX(rule_id) AS max_id FROM waf_whitelist_rules WHERE rule_id < :b", [':b' => self::RULE_ID_BUILTIN]);
+            $nextId = self::nextRuleId(max(self::RULE_ID_START - 1, (int)($row['max_id'] ?? 0)));
         } catch (\Exception $e) {}
 
-        if ($nextId >= self::RULE_ID_DENY) {
+        if ($nextId >= self::RULE_ID_BUILTIN) {
             return false; // No room for more rules
         }
 
         $ruleText = sprintf(
-            'SecRule REQUEST_URI "@streq %s" "id:%d,phase:1,pass,nolog,chain,setvar:TX.lockdown_allowed=1"' . "\n" .
+            'SecRule REQUEST_FILENAME "@streq %s" "id:%d,phase:1,pass,nolog,chain,setvar:TX.lockdown_allowed=1"' . "\n" .
             '    SecRule REQUEST_METHOD "@streq %s" ""',
             $uri,
             $nextId,
@@ -1275,7 +1330,8 @@ class LockdownService
 
         foreach ($importRules as $rule) {
             $ruleId = (int)($rule['rule_id'] ?? 0);
-            if ($ruleId < self::RULE_ID_START || $ruleId >= self::RULE_ID_DENY) {
+            if ($ruleId < self::RULE_ID_START || $ruleId >= self::RULE_ID_BUILTIN
+                || ($ruleId >= self::RULE_ID_GRC_LO && $ruleId <= self::RULE_ID_GRC_HI)) {
                 continue;
             }
 
@@ -1292,12 +1348,12 @@ class LockdownService
             $uriOp = $isPrefix ? '@beginsWith' : '@streq';
             if ($methodPattern === '*') {
                 $ruleText = sprintf(
-                    'SecRule REQUEST_URI "%s %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"',
+                    'SecRule REQUEST_FILENAME "%s %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"',
                     $uriOp, $matchUri, $ruleId
                 );
             } else {
                 $ruleText = sprintf(
-                    'SecRule REQUEST_URI "%s %s" "id:%d,phase:1,pass,nolog,chain,setvar:TX.lockdown_allowed=1"' . "\n" .
+                    'SecRule REQUEST_FILENAME "%s %s" "id:%d,phase:1,pass,nolog,chain,setvar:TX.lockdown_allowed=1"' . "\n" .
                     '    SecRule REQUEST_METHOD "@streq %s" ""',
                     $uriOp, $matchUri, $ruleId, $methodPattern
                 );
@@ -1710,6 +1766,61 @@ CONF;
     // Private helpers
     // =========================================================================
 
+    /**
+     * Allow rules generated before 2.6.2 matched REQUEST_URI (path + query
+     * string); rewrite them to REQUEST_FILENAME so they match with parameters.
+     */
+    public static function pathRuleText(string $ruleText): string
+    {
+        return (string)preg_replace('/^SecRule REQUEST_URI "(@streq|@beginsWith) /', 'SecRule REQUEST_FILENAME "$1 ', $ruleText);
+    }
+
+    /** The final deny rule (see writeWhitelistConf). */
+    public static function denyRuleText(): string
+    {
+        return sprintf(
+            'SecRule &TX:lockdown_allowed "@eq 0" "id:%d,phase:2,deny,status:403,log,msg:\'Lockdown: request not in whitelist\'"',
+            self::RULE_ID_DENY
+        );
+    }
+
+    /** Next stored-rule ID after $id, skipping the GRC assessment block. */
+    private static function nextRuleId(int $id): int
+    {
+        $id++;
+        if ($id >= self::RULE_ID_GRC_LO && $id <= self::RULE_ID_GRC_HI) {
+            $id = self::RULE_ID_GRC_HI + 1;
+        }
+        return $id;
+    }
+
+    /**
+     * Allow rules for the built-in pages and asset folders of this version.
+     * Each page is also allowed without ".php": .htaccess serves /page as
+     * /page.php, and ModSecurity sees the path before that rewrite.
+     *
+     * @return string[]
+     */
+    private function builtinRuleTexts(): array
+    {
+        $paths = [];
+        foreach (self::SAFE_PATHS as $p) {
+            $paths[$p] = true;
+            if (str_ends_with($p, '.php')) {
+                $paths[substr($p, 0, -4)] = true;
+            }
+        }
+        $out = [];
+        $id = self::RULE_ID_BUILTIN;
+        foreach (array_keys($paths) as $p) {
+            $out[] = sprintf('SecRule REQUEST_FILENAME "@streq %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"', $p, $id++);
+        }
+        foreach (array_unique(self::SAFE_PREFIXES) as $p) {
+            $out[] = sprintf('SecRule REQUEST_FILENAME "@beginsWith %s" "id:%d,phase:1,pass,nolog,setvar:TX.lockdown_allowed=1"', $p, $id++);
+        }
+        return $id < self::RULE_ID_DENY ? $out : [];
+    }
+
     private function isSafePath(string $uri): bool
     {
         foreach (self::SAFE_PATHS as $path) {
@@ -1783,37 +1894,7 @@ CONF;
      */
     private function writeWhitelistConf(): bool
     {
-        $lines = [];
-        $lines[] = '# =============================================================================';
-        $lines[] = '# Open TPRM - Lockdown Whitelist Rules';
-        $lines[] = '# Auto-generated: ' . $this->timestamp();
-        $lines[] = '# =============================================================================';
-        $lines[] = '';
-
-        try {
-            $rules = $this->db->fetchAll(
-                "SELECT rule_id, rule_text FROM waf_whitelist_rules WHERE is_active = 1 ORDER BY rule_id ASC"
-            );
-        } catch (\Exception $e) {
-            $rules = [];
-        }
-
-        if (!empty($rules)) {
-            foreach ($rules as $rule) {
-                $lines[] = $rule['rule_text'];
-                $lines[] = '';
-            }
-
-            // Final deny rule: block anything not explicitly allowed
-            $lines[] = '# --- Final deny rule: block if not whitelisted ---';
-            $lines[] = sprintf(
-                'SecRule TX:lockdown_allowed "!@eq 1" "id:%d,phase:2,deny,status:403,log,msg:\'Lockdown: request not in whitelist\'"',
-                self::RULE_ID_DENY
-            );
-            $lines[] = '';
-        }
-
-        $content = implode("\n", $lines);
+        $content = $this->buildWhitelistConf();
 
         // Write to both active and persistent locations
         $ok1 = $this->writeFileViaSudo(self::WHITELIST_CONF, $content);
@@ -1823,12 +1904,62 @@ CONF;
     }
 
     /**
+     * Build lockdown-whitelist.conf from the current code and DB. Public so
+     * the entrypoint can rewrite the file on every start (see entrypoint.sh).
+     */
+    public function buildWhitelistConf(): string
+    {
+        $lines = [];
+        $lines[] = '# =============================================================================';
+        $lines[] = '# Open TPRM - Lockdown Whitelist Rules';
+        $lines[] = '# Auto-generated: ' . $this->timestamp();
+        $lines[] = '# =============================================================================';
+        $lines[] = '';
+
+        try {
+            $rules = $this->db->fetchAll(
+                "SELECT rule_id, rule_text FROM waf_whitelist_rules
+                  WHERE is_active = 1 AND rule_id < :b AND (rule_id < :glo OR rule_id > :ghi)
+                  ORDER BY rule_id ASC",
+                [':b' => self::RULE_ID_BUILTIN, ':glo' => self::RULE_ID_GRC_LO, ':ghi' => self::RULE_ID_GRC_HI]
+            );
+        } catch (\Exception $e) {
+            $rules = [];
+        }
+
+        // Lockdown starts once rules have been generated (Admin > Lockdown).
+        if (!empty($rules)) {
+            $lines[] = '# --- Built-in pages and assets of this version (from code) ---';
+            foreach ($this->builtinRuleTexts() as $text) {
+                $lines[] = $text;
+            }
+            $lines[] = '';
+            $lines[] = '# --- Generated, learned and manual rules ---';
+            foreach ($rules as $rule) {
+                $lines[] = self::pathRuleText((string)$rule['rule_text']);
+                $lines[] = '';
+            }
+
+            // Final deny: block anything no rule allowed. Test the COUNT of
+            // the variable: an unset TX variable gives "TX:x !@eq 1" no
+            // target, so that older form never matched and blocked nothing.
+            $lines[] = '# --- Final deny rule: block if not whitelisted ---';
+            $lines[] = self::denyRuleText();
+            $lines[] = '';
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
      * Write a file using proc_open + sudo tee (popen is disabled).
      */
     private function writeFileViaSudo(string $path, string $content): bool
     {
         $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-        $proc = proc_open('sudo /usr/bin/tee ' . escapeshellarg($path), $descriptors, $pipes);
+        // tee echoes its input; discard it in the shell. Reading it back only
+        // after writing deadlocks once the file passes the 64 KB pipe buffer.
+        $proc = proc_open('sudo /usr/bin/tee ' . escapeshellarg($path) . ' >/dev/null', $descriptors, $pipes);
         if (!is_resource($proc)) {
             return false;
         }

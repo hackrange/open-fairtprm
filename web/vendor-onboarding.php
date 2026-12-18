@@ -2823,7 +2823,7 @@ function getFieldValue($request, $field, $default = '') {
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" href="app/images/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900">
+    <link rel="stylesheet" type="text/css" href="app/fonts/roboto/roboto.css">
     <link rel="stylesheet" href="app/css/bootstrap.css">
     <link rel="stylesheet" href="app/css/fonts.css">
     <link rel="stylesheet" href="app/css/mobile-responsive.css">
@@ -7012,6 +7012,13 @@ function getFieldValue($request, $field, $default = '') {
                                     <option value="Privacy"><?php echo e(t('vendor-onboarding.opt_privacy')); ?></option>
                                     <option value="Order Form"><?php echo e(t('vendor-onboarding.opt_order_form')); ?></option>
                                     <option value="PO"><?php echo e(t('vendor-onboarding.opt_po')); ?></option>
+                                    <option value="Professional Services Agreement"><?php echo e(t('contracts.type_psa')); ?></option>
+                                    <option value="Statement of Work"><?php echo e(t('contracts.type_sow')); ?></option>
+                                    <option value="Business Associate Agreement"><?php echo e(t('contracts.type_baa')); ?></option>
+                                    <option value="Amendment"><?php echo e(t('contracts.type_amendment')); ?></option>
+                                    <option value="Renewal"><?php echo e(t('contracts.type_renewal')); ?></option>
+                                    <option value="License Agreement"><?php echo e(t('contracts.type_license')); ?></option>
+                                    <option value="Other"><?php echo e(t('contracts.type_other')); ?></option>
                                 </select>
                             </div>
                             <div style="display: flex; gap: 12px; margin-bottom: 12px;">
@@ -7222,6 +7229,13 @@ function getFieldValue($request, $field, $default = '') {
                                     <option value="Privacy"><?php echo e(t('vendor-onboarding.opt_privacy')); ?></option>
                                     <option value="Order Form"><?php echo e(t('vendor-onboarding.opt_order_form')); ?></option>
                                     <option value="PO"><?php echo e(t('vendor-onboarding.opt_po')); ?></option>
+                                    <option value="Professional Services Agreement"><?php echo e(t('contracts.type_psa')); ?></option>
+                                    <option value="Statement of Work"><?php echo e(t('contracts.type_sow')); ?></option>
+                                    <option value="Business Associate Agreement"><?php echo e(t('contracts.type_baa')); ?></option>
+                                    <option value="Amendment"><?php echo e(t('contracts.type_amendment')); ?></option>
+                                    <option value="Renewal"><?php echo e(t('contracts.type_renewal')); ?></option>
+                                    <option value="License Agreement"><?php echo e(t('contracts.type_license')); ?></option>
+                                    <option value="Other"><?php echo e(t('contracts.type_other')); ?></option>
                                 </select>
                             </div>
                             <div style="display: flex; gap: 12px; margin-bottom: 12px;">

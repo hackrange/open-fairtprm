@@ -166,6 +166,10 @@
         <tr><td><strong><a href="#shadow-saas-requests">Shadow SaaS 请求</a></strong></td><td>在 FairTPRM 内直接提交忽略理由；管理员批准/拒绝/否决，决定自动同步回 Grip。</td><td>管理员、所有用户</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Shadow SaaS 隐私警报</a></strong></td><td>当应用的 AI 评估隐私风险等级上升时，向指定收件人发送电子邮件通知——可配置为任何上升或仅升至高风险时触发。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#dashboard-modules">仪表板模块</a></strong></td><td>每位用户最多可选择 10 个仪表板模块并自定义排序——风险概览、供应商摘要、评估状态等。更改按用户生效。</td><td>所有用户</td></tr>
+        <tr><td><strong><a href="#legal-ccpa">CCPA 供应商</a></strong></td><td>找出属于《加州消费者隐私法》(CCPA) 范围的供应商，向法务组发送邮件，发送 CCPA 问卷并跟踪差距。</td><td>Legal、Cyber TPRM、管理员</td></tr>
+        <tr><td><strong><a href="#legal-contracts">合同 (CLM)</a></strong></td><td>从“受理”到“已签署”的合同状态，每个版本原样保存，Word 修订对比稿，检测未使用修订模式所做的更改，批准或驳回合同相对方的修改，内部批注，可选的 AI 审查，以及防篡改日志。</td><td>Legal、Procurement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">供合同相对方使用的安全链接</a></strong></td><td>通过受邮件验证码保护且会过期的链接共享合同版本；对方可以下载、上传回复、给您发消息或确认同意。</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">电子签名</a></strong></td><td>将锁定的版本发送签署：邮件验证码、同意、打开 PDF、输入姓名；系统会添加完成证书并为 PDF 加盖印章，还可选择添加可信时间戳。</td><td>Legal</td></tr>
         <tr><td><strong><a href="#admin-super-admin">超级管理员层级</a></strong></td><td>独立的超级管理员层级；只有超级管理员可以创建、编辑或删除其他管理员账户，从而防止权限提升。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">AI 使用与成本</a></strong></td><td>按平台追踪令牌使用量，输入每千令牌费率，设置月度 USD 预算限额——达到限额时自动暂停 AI 功能。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#admin-acl-groups">自定义访问控制群组</a></strong></td><td>创建您自己的 ACL 群组，从现有群组克隆权限，并按模块设置只读或读/写权限。随附的群组受到保护。</td><td>管理员</td></tr>
@@ -1377,6 +1381,94 @@
 <!-- ================================================================
      ADMIN PORTAL
      ================================================================ -->
+<div class="doc-section" id="legal-ccpa">
+    <h2>法务：CCPA 供应商 <span class="new-badge">2.6.2 新功能</span></h2>
+    <p>可选的 <strong>CCPA 模块</strong>帮助法务团队找出并评估根据《加州消费者隐私法》(CCPA) 处理加州居民个人信息的供应商。管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> 中启用该模块。</p>
+    <ul>
+        <li><strong>入驻时界定范围：</strong>供应商入驻申请中会增加一个简短的 <span class="field-label">加州隐私 (CCPA)</span> 部分。当回答表明供应商属于范围内时，该供应商会获得 CCPA 标记，并向 <strong>Legal</strong> 组的所有成员发送邮件。</li>
+        <li><strong>CCPA 供应商列表：</strong><span class="menu-label">法务</span> &rarr; <span class="menu-label">CCPA 供应商</span> 显示属于范围内、不属于范围内或尚未评估的供应商，以及其风险层级、可能的角色（服务提供商、承包商或第三方）和问卷进度。</li>
+        <li><strong>问卷与差距：</strong>Legal、Cyber TPRM 和管理员从供应商的评估选项卡发送 <span class="field-label">CCPA 供应商隐私评估</span>。每个不符合要求的回答都会作为差距列出，并附带法律条文引用和严重程度。</li>
+        <li><strong>手动覆盖：</strong>管理员和 Cyber TPRM 用户可以在供应商记录上设置或清除 CCPA 标记。该更改会被审计记录。</li>
+    </ul>
+</div>
+
+<div class="doc-section" id="legal-contracts">
+    <h2>法务：合同 (CLM) <span class="new-badge">2.6.2 新功能</span></h2>
+    <p><strong>合同生命周期管理</strong>将每份合同、它的每个版本以及发生在它身上的一切集中保存在一处。管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> 中启用该功能；从 <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span> 打开。管理员、Cyber TPRM、Legal 和 Procurement 可以查看合同。</p>
+
+    <h3>状态以及谁可以编辑</h3>
+    <p>合同依次经历 <strong>受理、起草、法务审查、谈判、审批、待签署、已签署</strong>（或 <strong>已到期</strong> / <strong>已终止</strong>）。采购人员提交申请，并可在“受理”和“起草”阶段编辑，然后将其送交法务审查。从“法务审查”到“审批”期间，采购人员只能查看合同，除非法务用户在 <span class="field-label">采购编辑权限</span> 卡片中为指定人员授予该合同的编辑权限。<strong>待签署</strong> 会锁定一个最终版本（其中不能留有修订或批注）：在法务将合同移回之前，无法上传任何新内容。</p>
+
+    <h3>版本、比较以及对每个文件的审查</h3>
+    <ul>
+        <li><strong>上传</strong>来自您方或合同相对方的 Word (.docx) 或 PDF 文件。每个文件都按上传时的原样保存，附带其 SHA-256 指纹，并进行恶意软件扫描。</li>
+        <li>每个版本都会自动审查：修订、批注、隐藏文本、宏或外部链接等有风险的内容，以及与其所基于版本相比<strong>未使用修订模式所做的更改</strong>。</li>
+        <li><strong>比较</strong>任意两个版本，并下载带有真实修订的 Word 修订对比稿或 PDF 副本。Word 格式会被保留。</li>
+        <li><strong>恢复</strong>较早的版本：它会作为新版本再次添加，因此不会丢失任何内容。</li>
+    </ul>
+
+    <h3>处理合同相对方的更改</h3>
+    <ol class="steps">
+        <li>在 <span class="field-label">批注</span> 卡片中，使用 <span class="btn-label">下载 vN 供合同相对方使用</span>，或发送下文所述的安全链接。内部批注不会包含在内，文件中带有指向您所发送版本的隐藏引用。</li>
+        <li>当对方的副本返回时，上传该文件并将 <span class="field-label">基于</span> 保持为自动。它会与您发送的版本匹配，即使您此后又创建了更新的版本。</li>
+        <li>在 <span class="field-label">批准或驳回</span> 卡片中，接受或拒绝每一处修订，对于对方未使用修订模式所做的更改勾选 <span class="field-label">恢复我方措辞</span>，或一次性接受或拒绝其余全部更改。您的决定会保存为新版本；对方的文件按收到时的原样保留。</li>
+    </ol>
+
+    <h3>批注与备注</h3>
+    <p>版本中的 Word 批注会被标记为 <strong>内部</strong> 或 <strong>共享</strong>。只有共享批注会进入提供给合同相对方的副本。您还可以向文档添加批注，或添加一条永远不会写入任何文件的内部备注。</p>
+
+    <h3>AI 审查与提问（可选）</h3>
+    <p>当管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> 中启用 <span class="field-label">合同 AI 审查</span> 后，法务人员可以对照合同 <span class="field-label">手册</span> 检查某个版本，获取版本之间更改的解释，并提出诸如 &quot;本合同是否允许供应商对我们的数据使用 AI？&quot; 之类的问题。回答会引用合同原文，建议的措辞可以作为修订应用到文档中。合同文本会发送到在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI 集成</span> 中配置的 AI 平台。</p>
+
+    <h3>活动日志</h3>
+    <p>每次上传、下载、状态更改、决定和门户操作都会记录在防篡改日志中：每条记录都与前一条记录链接成链，页面会显示该链是否完整。</p>
+</div>
+
+<div class="doc-section" id="legal-contract-portal">
+    <h2>与合同相对方共享合同（安全链接） <span class="new-badge">2.6.2 新功能</span></h2>
+    <p>法务无需来回发送邮件附件，而是可以向合同相对方的法务团队发送一个<strong>安全链接</strong>。通过该链接，对方可以下载您选择的版本、上传回复、给您发送消息或确认同意。</p>
+    <ol class="steps">
+        <li>在合同页面上，打开 <span class="field-label">与合同相对方共享</span> 和 <span class="field-label">发送安全链接</span>。</li>
+        <li>输入对方的邮箱（和姓名），选择要共享的版本、链接有效天数（1 到 60，默认 14）、是否允许对方上传回复，以及可选的留言。</li>
+        <li>点击 <span class="btn-label">创建链接</span>。链接会通过邮件发送给对方，并仅向您显示<strong>一次</strong>以供复制。FairTPRM 只存储链接的指纹，因此无法再次显示。</li>
+    </ol>
+    <p><strong>合同相对方看到的内容：</strong>每次对方在新的浏览器中打开链接时，我们都会通过邮件向其发送一个 6 位验证码，因此转发出去的链接对其他人毫无用处。输入验证码后，对方可以下载共享的版本（不含内部批注）、上传 Word 或 PDF 文件、发送消息，并勾选复选框以确认同意所共享的版本。对方上传的文件会成为来自合同相对方的新版本，与您共享的版本匹配，并接受所有常规检查。</p>
+    <p><strong>您看到的内容：</strong>卡片列出每个链接及其状态（有效、已过期、已撤回、已替换、已锁定）和打开次数，并显示对方的消息和同意记录。每当对方上传、留言或表示同意时，都会向合同的法务负责人（如无负责人，则向 Legal 组）发送邮件。</p>
+    <div class="callout callout-info">
+        <strong>内置保护：</strong>验证码 10 分钟后过期，每小时最多 5 个；输错 20 次验证码会锁定链接。向同一人发送新链接会替换旧链接。您可以随时撤回链接。合同一旦进入“待签署”状态即停止接收上传，合同已签署、已到期或已终止时，所有链接都会失效。
+    </div>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>电子签名 <span class="new-badge">2.6.2 新功能</span></h2>
+    <p>当合同处于<strong>待签署</strong>状态时，法务可以将锁定的版本发送给所有签署人，包括我方和合同相对方的签署人。签署人无需账户。最后一人签署后，FairTPRM 会添加完成证书、为 PDF 加盖印章，并将合同转为<strong>已签署</strong>。</p>
+    <ol class="steps">
+        <li>将合同移至 <span class="field-label">待签署</span>。这会锁定待签署的版本（该版本不得包含修订、批注或隐藏文本）。</li>
+        <li>在 <span class="field-label">签名</span> 卡片中添加每位签署人：姓名、邮箱，以及可选的职务、公司和所属方（我方或对方）。最多 10 位签署人。</li>
+        <li>选择签署人是按所列顺序<strong>依次</strong>签署还是同时签署；请求有效天数（1 到 60，默认 30）；以及可选的消息。</li>
+        <li>点击 <span class="btn-label">发送签署</span>。轮到签署的每位签署人都会收到一封包含其专属链接的邮件。这些链接也会向您显示<strong>一次</strong>，以便在邮件未送达时复制。</li>
+    </ol>
+    <h3>签署人需要做什么</h3>
+    <ol class="steps">
+        <li><strong>确认身份：</strong>打开链接后需输入 6 位验证码，验证码会通过邮件发送给签署人。如果无法访问其邮箱，转发出去的链接毫无用处。</li>
+        <li><strong>同意以电子方式签署：</strong>签署人阅读一份简短的同意告知（电子记录和电子签名、可应要求提供纸质副本、如何撤回同意），并勾选复选框。</li>
+        <li><strong>打开文档：</strong>待签署的 PDF 会在新标签页中打开。签署人必须先打开文档才能签署。</li>
+        <li><strong>签署：</strong>签署人输入全名（以及可选的职务），并勾选复选框，确认有意签署这份以其指纹标识的文档。签署人也可以<strong>拒绝</strong>签署并说明原因。</li>
+    </ol>
+    <p>所有人签署的是同一份 PDF。发送请求时会记录其 SHA-256 指纹，并由每位签署人确认，因此任何人都无法签署其他文件。</p>
+    <h3>已签署副本</h3>
+    <p>最后一人签署后，FairTPRM 会附加一份<strong>完成证书</strong>，列出每位签署人、其邮箱、完成验证、同意、打开文档和签署的时间、所输入的姓名、IP 地址和浏览器，以及文档指纹。随后会使用数字签名为 PDF 加盖印章：之后的任何更改都会在 Adobe Acrobat 或其他 PDF 阅读器的签名面板中显示为无效。系统会通过邮件向签署人和法务发送已签署副本的链接，法务还可以从签名卡片下载已签署副本以及当初发送的 PDF。</p>
+    <p><strong>可选的可信时间戳：</strong>管理员可以在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> &rarr; <span class="field-label">合同生命周期管理 (CLM)</span> 中设置时间戳服务器（RFC 3161）。之后，每份已签署副本还会带有该服务器提供的时间戳，从而独立于本系统证明签署时间。如果无法连接该服务器，签名仍然有效，法务可以从签名卡片重新尝试加盖印章。</p>
+    <h3>跟踪与更改</h3>
+    <p>签名卡片显示每位签署人所处的步骤（已邀请、已打开链接、已验证、已同意、已打开文档、已签署、已拒绝、已锁定）。每当有人签署、拒绝或锁定其链接时，都会通过邮件通知法务。法务可以向签署人发送新链接（旧链接随即失效，已锁定的链接会被解锁），也可以说明原因后撤回整个请求。将合同移出“待签署”状态会自动撤回尚未结束的请求。已拒绝、已撤回或已过期的请求可以用新请求替代。</p>
+    <div class="callout callout-info">
+        <strong>内置保护：</strong>只有法务可以发送、重新发送或撤回请求。链接仅以指纹形式存储。验证码 10 分钟后过期，每小时最多 5 个；输错 20 次验证码会锁定链接。每个步骤（发送、申请验证码、验证、同意、打开文档、签署、拒绝、撤回、完成、下载）都会记录在合同的防篡改活动日志中。
+    </div>
+    <div class="callout callout-warning">
+        <strong>关于法律效力：</strong>这是一种简单电子签名，受美国 ESIGN Act 和 UETA 以及欧盟 eIDAS 认可。某些文档（例如某些房地产、家庭或经公证的文档，或要求使用合格电子签名的合同）不能以这种方式签署。如有疑问，请咨询您的法律顾问。
+    </div>
+</div>
+
 <div class="doc-section" id="dashboard-modules">
     <h2>仪表板模块选择 <span class="new-badge">New in 2.6.2</span></h2>
     <p>每位用户可以选择在其仪表板上显示哪些模块。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profile</span> &rarr; <span class="menu-label">Dashboard Modules</span>（或您的个人主页），最多选择 10 个模块。</p>

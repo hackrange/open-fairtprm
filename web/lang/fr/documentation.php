@@ -172,6 +172,10 @@
         <tr><td><strong><a href="#shadow-saas-requests">Demandes Shadow SaaS</a></strong></td><td>Activez la méthode de demande FairTPRM pour gérer les justifications de rejet d'applications Shadow SaaS directement dans la plateforme, avec un flux d'approbation/rejet/refus synchronisé avec Grip.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Alertes de confidentialité Shadow SaaS</a></strong></td><td>Configurez des alertes par e-mail pour être notifié lorsque la note de risque de confidentialité d'une application Shadow SaaS augmente.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#dashboard-modules">Modules du tableau de bord</a></strong></td><td>Chaque utilisateur peut choisir jusqu'à 10 tuiles à afficher sur son tableau de bord et les réorganiser par glisser-déposer.</td><td>Tout le monde</td></tr>
+        <tr><td><strong><a href="#legal-ccpa">Fournisseurs CCPA</a></strong></td><td>Identifiez les fournisseurs concernés par le California Consumer Privacy Act, envoyez un e-mail au groupe Juridique, envoyez le questionnaire CCPA et suivez les écarts.</td><td>Juridique, Cyber TPRM, Admins</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contrats (CLM)</a></strong></td><td>Statuts de contrat de Réception à Signé, chaque version conservée à l'identique, versions comparées Word, détection des modifications faites sans suivi des modifications, acceptation ou contestation des modifications du cocontractant, commentaires internes, analyse IA facultative et journal infalsifiable.</td><td>Juridique, Approvisionnement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Lien sécurisé pour le cocontractant</a></strong></td><td>Partagez une version du contrat par un lien à durée limitée protégé par un code envoyé par e-mail ; le cocontractant télécharge, dépose sa réponse, vous écrit ou confirme son accord.</td><td>Juridique</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Signature électronique</a></strong></td><td>Envoyez la version verrouillée pour signature : code envoyé par e-mail, consentement, ouverture du PDF, saisie du nom ; un certificat d'achèvement est ajouté et le PDF est scellé, avec un horodatage de confiance facultatif.</td><td>Juridique</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Niveau super-administrateur</a></strong></td><td>Deux niveaux de comptes administrateur : seuls les super-administrateurs peuvent créer, modifier ou supprimer d'autres comptes administrateur, empêchant ainsi l'escalade des privilèges.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">Utilisation et coûts IA</a></strong></td><td>Suivez l'utilisation des jetons IA par plateforme, configurez les taux de coût et définissez une limite budgétaire mensuelle pour mettre automatiquement en pause les fonctionnalités IA en cas de dépassement.</td><td>Admins</td></tr>
     </table>
@@ -1377,6 +1381,94 @@
 <!-- ================================================================
      ADMIN PORTAL
      ================================================================ -->
+<div class="doc-section" id="legal-ccpa">
+    <h2>Juridique : Fournisseurs CCPA <span class="new-badge">Nouveau dans 2.6.2</span></h2>
+    <p>Le <strong>module CCPA</strong> facultatif aide l'équipe juridique à identifier et évaluer les fournisseurs qui traitent des informations personnelles de résidents californiens au sens du California Consumer Privacy Act. Un administrateur l'active dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Fonctionnalités</span>.</p>
+    <ul>
+        <li><strong>Périmètre lors de l'intégration :</strong> la demande d'intégration du fournisseur comporte une courte section <span class="field-label">Confidentialité Californie (CCPA)</span>. Lorsque les réponses indiquent que le fournisseur est dans le périmètre, il reçoit un badge CCPA et tous les membres du groupe <strong>Juridique</strong> reçoivent un e-mail.</li>
+        <li><strong>Liste des fournisseurs CCPA :</strong> <span class="menu-label">Juridique</span> &rarr; <span class="menu-label">Fournisseurs CCPA</span> affiche les fournisseurs dans le périmètre, hors périmètre ou pas encore évalués, avec leur niveau de risque, leur rôle probable (prestataire de services, sous-traitant ou tiers) et l'état de leur questionnaire.</li>
+        <li><strong>Questionnaire et écarts :</strong> le Juridique, Cyber TPRM et les administrateurs envoient l'<span class="field-label">Évaluation de la confidentialité des fournisseurs CCPA</span> depuis l'onglet Évaluations du fournisseur. Chaque réponse qui ne satisfait pas l'exigence apparaît comme un écart, avec sa référence juridique et sa gravité.</li>
+        <li><strong>Forçage manuel :</strong> les administrateurs et les utilisateurs Cyber TPRM peuvent activer ou retirer l'indicateur CCPA sur la fiche du fournisseur. La modification est auditée.</li>
+    </ul>
+</div>
+
+<div class="doc-section" id="legal-contracts">
+    <h2>Juridique : Contrats (CLM) <span class="new-badge">Nouveau dans 2.6.2</span></h2>
+    <p>La <strong>gestion du cycle de vie des contrats</strong> réunit en un seul endroit chaque contrat, chacune de ses versions et tout ce qui lui est arrivé. Un administrateur l'active dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Fonctionnalités</span> ; ouvrez-la depuis <span class="menu-label">Juridique</span> &rarr; <span class="menu-label">Contrats (CLM)</span>. Les administrateurs, Cyber TPRM, le Juridique et l'Approvisionnement peuvent voir les contrats.</p>
+
+    <h3>Statuts et droits de modification</h3>
+    <p>Un contrat passe par <strong>Réception, Rédaction, Revue juridique, Négociation, Approbation, Prêt pour signature, Signé</strong> (ou <strong>Expiré</strong> / <strong>Résilié</strong>). L'Approvisionnement ouvre les demandes et peut les modifier en Réception et en Rédaction, puis les envoie en Revue juridique. De la Revue juridique jusqu'à l'Approbation, l'Approvisionnement peut seulement consulter le contrat, sauf si un utilisateur du Juridique accorde des droits de modification à une personne nommée dans la carte <span class="field-label">Accès en modification pour les achats</span>. <strong>Prêt pour signature</strong> verrouille une seule version finale (sans modifications suivies ni commentaires restants) : rien de nouveau ne peut être déposé tant que le Juridique n'a pas fait revenir le contrat en arrière.</p>
+
+    <h3>Versions, comparaison et analyse de chaque fichier</h3>
+    <ul>
+        <li><strong>Déposez</strong> des fichiers Word (.docx) ou PDF, de votre côté ou de celui du cocontractant. Chaque fichier est conservé exactement tel qu'il a été déposé, avec son empreinte SHA-256, et analysé pour détecter les logiciels malveillants.</li>
+        <li>Chaque version est analysée automatiquement : modifications suivies, commentaires, texte masqué, contenu à risque comme les macros ou les liens externes, et <strong>modifications faites sans suivi des modifications</strong> par rapport à la version dont elle est issue.</li>
+        <li><strong>Comparez</strong> deux versions quelconques et téléchargez une version comparée Word avec de vraies modifications suivies, ou une copie PDF. La mise en forme Word est conservée.</li>
+        <li><strong>Restaurez</strong> une version antérieure : elle est ajoutée à nouveau comme nouvelle version, rien n'est donc perdu.</li>
+    </ul>
+
+    <h3>Traiter les modifications du cocontractant</h3>
+    <ol class="steps">
+        <li>Dans la carte <span class="field-label">Commentaires</span>, utilisez <span class="btn-label">Télécharger vN pour le cocontractant</span>, ou envoyez le lien sécurisé décrit ci-dessous. Les commentaires internes sont exclus, et le fichier contient une référence masquée à la version que vous avez envoyée.</li>
+        <li>Lorsque sa copie revient, déposez-la et laissez <span class="field-label">Basé sur</span> en automatique. Elle est rattachée à la version que vous avez envoyée, même si vous avez créé des versions plus récentes depuis.</li>
+        <li>Dans la carte <span class="field-label">Approuver ou contester</span>, acceptez ou refusez chaque modification suivie, cochez <span class="field-label">Rétablir notre formulation</span> pour les modifications faites sans suivi des modifications, ou acceptez ou refusez tout le reste. Vos décisions sont enregistrées comme une nouvelle version ; le fichier du cocontractant est conservé tel que reçu.</li>
+    </ol>
+
+    <h3>Commentaires et notes</h3>
+    <p>Les commentaires Word d'une version sont marqués <strong>internes</strong> ou <strong>partagés</strong>. Seuls les commentaires partagés figurent dans la copie destinée au cocontractant. Vous pouvez aussi ajouter un commentaire au document, ou une note interne qui n'est jamais écrite dans aucun fichier.</p>
+
+    <h3>Analyse IA et questions (facultatif)</h3>
+    <p>Lorsqu'un administrateur active <span class="field-label">Analyse IA des contrats</span> dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Fonctionnalités</span>, le Juridique peut confronter une version au <span class="field-label">Playbook</span> des contrats, obtenir l'explication des modifications entre versions et poser des questions comme &quot;Ce contrat autorise-t-il le fournisseur à utiliser l'IA sur nos données ?&quot;. Les réponses citent le contrat, et la formulation suggérée peut être appliquée au document sous forme de modifications suivies. Le texte du contrat est envoyé à la plateforme d'IA configurée dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Intégration de l'IA</span>.</p>
+
+    <h3>Journal d'activité</h3>
+    <p>Chaque dépôt, téléchargement, changement de statut, décision et action sur le portail est enregistré dans un journal infalsifiable : chaque entrée est chaînée à la précédente, et la page indique si la chaîne est intacte.</p>
+</div>
+
+<div class="doc-section" id="legal-contract-portal">
+    <h2>Partager un contrat avec le cocontractant (lien sécurisé) <span class="new-badge">Nouveau dans 2.6.2</span></h2>
+    <p>Au lieu d'échanger des fichiers par e-mail, le Juridique peut envoyer à l'équipe juridique du cocontractant un <strong>lien sécurisé</strong>. Grâce à ce lien, elle peut télécharger la version que vous avez choisie, déposer sa réponse, vous envoyer un message ou confirmer son accord.</p>
+    <ol class="steps">
+        <li>Sur le contrat, ouvrez <span class="field-label">Partager avec le cocontractant</span> puis <span class="field-label">Envoyer un lien sécurisé</span>.</li>
+        <li>Saisissez son e-mail (et son nom), choisissez la version à partager, le nombre de jours de validité du lien (de 1 à 60, 14 par défaut), s'il peut déposer une réponse, et un message facultatif.</li>
+        <li>Cliquez sur <span class="btn-label">Créer le lien</span>. Le lien lui est envoyé par e-mail et vous est affiché <strong>une seule fois</strong>, pour que vous le copiiez. FairTPRM n'en conserve qu'une empreinte : il ne peut donc pas être affiché à nouveau.</li>
+    </ol>
+    <p><strong>Ce que voit le cocontractant :</strong> chaque fois qu'il ouvre le lien dans un nouveau navigateur, nous lui envoyons par e-mail un code à 6 chiffres, de sorte qu'un lien transféré est inutilisable par quelqu'un d'autre. Après avoir saisi le code, il peut télécharger la version partagée (sans les commentaires internes), déposer des fichiers Word ou PDF, envoyer un message et cocher une case pour confirmer son accord sur la version telle que partagée. Ses dépôts deviennent de nouvelles versions du cocontractant, rattachées à la version que vous avez partagée, avec toutes les vérifications habituelles.</p>
+    <p><strong>Ce que vous voyez :</strong> la carte liste chaque lien avec son état (actif, expiré, retiré, remplacé, verrouillé) et le nombre de fois où il a été ouvert, et affiche ses messages et ses accords. Le responsable juridique du contrat (ou, à défaut, le groupe Juridique) reçoit un e-mail chaque fois que le cocontractant dépose un fichier, écrit ou donne son accord.</p>
+    <div class="callout callout-info">
+        <strong>Protections intégrées :</strong> les codes expirent au bout de 10 minutes et sont limités à 5 par heure ; 20 codes erronés verrouillent le lien. Envoyer un lien plus récent à la même personne remplace l'ancien. Vous pouvez retirer un lien à tout moment. Les dépôts s'arrêtent dès que le contrat est Prêt pour signature, et tous les liens cessent de fonctionner lorsque le contrat est signé, expiré ou résilié.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>Signature électronique <span class="new-badge">Nouveau dans 2.6.2</span></h2>
+    <p>Lorsqu'un contrat est <strong>Prêt pour signature</strong>, le Juridique peut envoyer la version verrouillée à toutes les personnes qui signent, de notre côté comme de celui du cocontractant. Les signataires n'ont pas besoin de compte. Lorsque la dernière personne a signé, FairTPRM ajoute un certificat d'achèvement, scelle le PDF et fait passer le contrat au statut <strong>Signé</strong>.</p>
+    <ol class="steps">
+        <li>Faites passer le contrat au statut <span class="field-label">Prêt pour signature</span>. Cela verrouille la version à signer (elle ne doit contenir ni modifications suivies, ni commentaires, ni texte masqué).</li>
+        <li>Dans la carte <span class="field-label">Signatures</span>, ajoutez chaque signataire : nom, e-mail et, si vous le souhaitez, fonction, société et partie (la nôtre ou le cocontractant). Jusqu'à 10 signataires.</li>
+        <li>Choisissez s'ils signent <strong>l'un après l'autre</strong> dans l'ordre indiqué ou tous en même temps, le nombre de jours pendant lesquels la demande reste ouverte (de 1 à 60, 30 par défaut), et un message facultatif.</li>
+        <li>Cliquez sur <span class="btn-label">Envoyer pour signature</span>. Chaque signataire dont c'est le tour reçoit un e-mail contenant son propre lien. Les liens vous sont aussi affichés <strong>une seule fois</strong>, pour que vous les copiiez si un e-mail n'arrive pas.</li>
+    </ol>
+    <h3>Ce que fait un signataire</h3>
+    <ol class="steps">
+        <li><strong>Il confirme son identité :</strong> à l'ouverture du lien, un code à 6 chiffres lui est demandé, qui lui est envoyé par e-mail. Un lien transféré est inutilisable sans accès à sa boîte aux lettres.</li>
+        <li><strong>Il accepte de signer électroniquement :</strong> il lit un court avis de consentement (documents et signatures électroniques, copie papier sur demande, modalités de retrait) et coche une case.</li>
+        <li><strong>Il ouvre le document :</strong> le PDF à signer s'ouvre dans un nouvel onglet. Il ne peut pas signer avant de l'avoir ouvert.</li>
+        <li><strong>Il signe :</strong> il saisit son nom complet (et, s'il le souhaite, sa fonction) et coche une case confirmant son intention de signer ce document, identifié par son empreinte. Il peut aussi <strong>refuser</strong>, en indiquant un motif.</li>
+    </ol>
+    <p>Tous signent le même PDF. Son empreinte SHA-256 est enregistrée à l'envoi de la demande et confirmée par chaque signataire, de sorte que personne ne peut signer un autre fichier.</p>
+    <h3>L'exemplaire signé</h3>
+    <p>Après la dernière signature, FairTPRM ajoute un <strong>certificat d'achèvement</strong> qui indique, pour chaque signataire, son e-mail, le moment où il a confirmé son identité, donné son consentement, ouvert le document et signé, le nom qu'il a saisi, son adresse IP et son navigateur, ainsi que l'empreinte du document. Le PDF est ensuite scellé par une signature numérique : toute modification ultérieure apparaît comme non valide dans le panneau des signatures d'Adobe Acrobat ou d'un autre lecteur PDF. Les signataires et le Juridique reçoivent par e-mail un lien vers l'exemplaire signé, et le Juridique peut le télécharger, ainsi que le PDF envoyé, depuis la carte Signatures.</p>
+    <p><strong>Horodatage de confiance facultatif :</strong> un administrateur peut définir un serveur d'horodatage (RFC 3161) dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Fonctionnalités</span> &rarr; <span class="field-label">Gestion du cycle de vie des contrats (CLM)</span>. Chaque exemplaire signé porte alors aussi un horodatage de ce serveur, qui prouve la date de signature indépendamment de ce système. Si le serveur est injoignable, les signatures restent valables et le Juridique peut relancer le scellement depuis la carte Signatures.</p>
+    <h3>Suivi et modifications</h3>
+    <p>La carte Signatures affiche l'étape de chaque signataire (invité, a ouvert le lien, identité vérifiée, a donné son accord, a ouvert le document, a signé, a refusé, verrouillé). Le Juridique reçoit un e-mail lorsqu'une personne signe, refuse ou verrouille son lien. Le Juridique peut envoyer un nouveau lien à un signataire (l'ancien cesse de fonctionner et un lien verrouillé est déverrouillé) ou retirer toute la demande en indiquant un motif. Faire sortir le contrat du statut Prêt pour signature retire automatiquement une demande ouverte. Une demande refusée, retirée ou expirée peut être remplacée par une nouvelle.</p>
+    <div class="callout callout-info">
+        <strong>Protections intégrées :</strong> seul le Juridique peut envoyer, renvoyer ou retirer une demande. Les liens ne sont conservés que sous forme d'empreintes. Les codes expirent au bout de 10 minutes et sont limités à 5 par heure ; 20 codes erronés verrouillent le lien. Chaque étape (envoi, demande de code, vérification, consentement, ouverture du document, signature, refus, retrait, achèvement, téléchargement) est enregistrée dans le journal d'activité infalsifiable du contrat.
+    </div>
+    <div class="callout callout-warning">
+        <strong>À propos de la valeur juridique :</strong> il s'agit d'une signature électronique simple telle que reconnue aux États-Unis par l'ESIGN Act et l'UETA, et dans l'UE par le règlement eIDAS. Certains documents (par exemple certains actes immobiliers, familiaux ou notariés, ou les contrats qui exigent une signature électronique qualifiée) ne peuvent pas être signés de cette façon. En cas de doute, consultez votre conseil juridique.
+    </div>
+</div>
+
 <div class="doc-section" id="dashboard-modules">
     <h2>Sélection des modules du tableau de bord <span class="new-badge">New in 2.6.2</span></h2>
     <p>Chaque utilisateur peut choisir les tuiles qui apparaissent sur son tableau de bord. Accédez à <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profil</span> &rarr; <span class="menu-label">Modules du tableau de bord</span> (ou votre page de profil) et sélectionnez jusqu'à 10 modules.</p>

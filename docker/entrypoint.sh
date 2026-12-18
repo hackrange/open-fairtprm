@@ -549,6 +549,35 @@ if mysql -e "USE tprm" 2>/dev/null; then
 fi
 
 # =========================================================================
+# 8c2b. Rewrite lockdown-whitelist.conf from current code + DB on every
+#       start, so each image ships its own built-in page list, path-only
+#       matching and a final deny that works (before 2.6.2 the deny never
+#       matched, so "enforcing" blocked nothing). Written only when the new
+#       file allows the login page and passes apache2ctl -t; otherwise the
+#       previous file is put back, so a bad build can never lock users out.
+# =========================================================================
+if mysql -e "USE tprm" 2>/dev/null && [ -f /etc/modsecurity/lockdown-whitelist.conf ]; then
+    WL=/etc/modsecurity/lockdown-whitelist.conf
+    WL_NEW=$(php -d display_errors=0 -r "
+        require '/var/www/html/includes/init.php';
+        echo (new LockdownService(Database::getInstance()))->buildWhitelistConf();
+    " 2>/dev/null)
+    if printf '%s' "$WL_NEW" | grep -q '^SecRule REQUEST_FILENAME "@streq /login.php"' \
+       && printf '%s' "$WL_NEW" | grep -q '^SecRule &TX:lockdown_allowed "@eq 0"'; then
+        cp "$WL" /tmp/lockdown-whitelist.prev
+        printf '%s\n' "$WL_NEW" > "$WL"
+        if apache2ctl -t >/dev/null 2>&1; then
+            cp "$WL" /persistent/modsecurity/lockdown-whitelist.conf
+            echo "==> Rewrote lockdown-whitelist.conf from current LockdownService code."
+        else
+            cp /tmp/lockdown-whitelist.prev "$WL"
+            echo "==> WARNING: new lockdown-whitelist.conf failed apache2ctl -t; kept the previous file."
+        fi
+        rm -f /tmp/lockdown-whitelist.prev
+    fi
+fi
+
+# =========================================================================
 # 8c3. Ensure Apache server-info hardening is applied at runtime.
 #      ServerTokens/ServerSignature/TraceEnable are baked into the image,
 #      but customers running an older image who only restart the container

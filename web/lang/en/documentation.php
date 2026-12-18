@@ -173,6 +173,10 @@
         <tr><td><strong><a href="#assessment-stakeholder-copy">Send assessment to stakeholder</a></strong></td><td>Optionally CC the stakeholder when sending a vendor assessment.</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">AI cost estimator</a></strong></td><td>Per-platform cost rates and a monthly spend limit that pauses AI features when reached.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Shadow SaaS privacy alerts</a></strong></td><td>Email alerts when an app's AI-assessed privacy risk rating rises.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#legal-ccpa">CCPA Vendors</a></strong></td><td>Find vendors in scope for the California Consumer Privacy Act, email the Legal group, send the CCPA questionnaire and track gaps.</td><td>Legal, Cyber TPRM, Admins</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contracts (CLM)</a></strong></td><td>Contract statuses from Intake to Executed, every version kept exactly, Word redlines, detection of changes made without track changes, approve or push back on the other party's edits, internal comments, optional AI review, and a tamper-evident log.</td><td>Legal, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Secure link for the other party</a></strong></td><td>Share a contract version through an expiring link protected by an emailed code; they download, upload their reply, message you or confirm they agree.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Electronic signature</a></strong></td><td>Send the locked version for signature: emailed code, consent, open the PDF, type a name; a certificate of completion is added and the PDF is sealed, with an optional trusted timestamp.</td><td>Legal</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Super-Admin account tier</a></strong></td><td>Only Super Admins can create, edit, or delete other administrator accounts.</td><td>Super Admins</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1377,6 +1381,94 @@
 <!-- ================================================================
      ADMIN PORTAL
      ================================================================ -->
+<div class="doc-section" id="legal-ccpa">
+    <h2>Legal: CCPA Vendors <span class="new-badge">New in 2.6.2</span></h2>
+    <p>The optional <strong>CCPA module</strong> helps the legal team find and assess vendors that handle personal information of California residents under the California Consumer Privacy Act. An administrator turns it on in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>.</p>
+    <ul>
+        <li><strong>Scoping on onboarding:</strong> the vendor onboarding request gets a short <span class="field-label">California Privacy (CCPA)</span> section. When the answers show the vendor is in scope, the vendor gets a CCPA badge and everyone in the <strong>Legal</strong> group is emailed.</li>
+        <li><strong>CCPA Vendors list:</strong> <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span> shows vendors in scope, not in scope, or not yet assessed, with their risk tier, likely role (service provider, contractor or third party) and where their questionnaire stands.</li>
+        <li><strong>Questionnaire and gaps:</strong> Legal, Cyber TPRM and administrators send the <span class="field-label">CCPA Vendor Privacy Assessment</span> from the vendor's Assessments tab. Each answer that does not meet the requirement is listed as a gap with its legal citation and severity.</li>
+        <li><strong>Manual override:</strong> administrators and Cyber TPRM users can set or clear the CCPA flag on the vendor record. The change is audited.</li>
+    </ul>
+</div>
+
+<div class="doc-section" id="legal-contracts">
+    <h2>Legal: Contracts (CLM) <span class="new-badge">New in 2.6.2</span></h2>
+    <p><strong>Contract Lifecycle Management</strong> keeps every contract, every version of it, and everything that happened to it in one place. An administrator turns it on in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>; open it from <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span>. Administrators, Cyber TPRM, Legal and Procurement can see contracts.</p>
+
+    <h3>Statuses and who can edit</h3>
+    <p>A contract moves through <strong>Intake, Drafting, Legal Review, Negotiation, Approval, Ready for Signature, Executed</strong> (or <strong>Expired</strong> / <strong>Terminated</strong>). Procurement opens requests and can edit them in Intake and Drafting, then sends them to Legal Review. From Legal Review until Approval, procurement can only view a contract unless a legal user gives a named person edit rights on it in the <span class="field-label">Procurement edit access</span> card. <strong>Ready for Signature</strong> locks one final version (no tracked changes or comments left in it): nothing new can be uploaded until legal moves the contract back.</p>
+
+    <h3>Versions, comparing and the review of each file</h3>
+    <ul>
+        <li><strong>Upload</strong> Word (.docx) or PDF files, from your side or the other party's. Every file is kept exactly as uploaded, with its SHA-256 fingerprint, and scanned for malware.</li>
+        <li>Each version is reviewed automatically: tracked changes, comments, hidden text, risky content such as macros or external links, and <strong>changes made without track changes</strong> compared with the version it was based on.</li>
+        <li><strong>Compare</strong> any two versions and download a Word redline with real tracked changes, or a PDF copy. Word formatting is kept.</li>
+        <li><strong>Restore</strong> an earlier version: it is added again as a new version, so nothing is lost.</li>
+    </ul>
+
+    <h3>Working with the other party's changes</h3>
+    <ol class="steps">
+        <li>In the <span class="field-label">Comments</span> card, use <span class="btn-label">Download vN for the other party</span>, or send the secure link described below. Internal comments are left out, and the file carries a hidden reference to the version you sent.</li>
+        <li>When their copy comes back, upload it and leave <span class="field-label">Based on</span> on automatic. It is matched to the version you sent, even if you have made newer versions since.</li>
+        <li>In the <span class="field-label">Approve or push back</span> card, accept or reject each tracked change, tick <span class="field-label">Put our wording back</span> for changes they made without track changes, or accept or reject all the rest. Your decisions are saved as a new version; their file is kept as received.</li>
+    </ol>
+
+    <h3>Comments and notes</h3>
+    <p>Word comments in a version are marked <strong>internal</strong> or <strong>shared</strong>. Only shared comments go into the copy for the other party. You can also add a comment to the document, or an internal note that is never written into any file.</p>
+
+    <h3>AI review and questions (optional)</h3>
+    <p>When an administrator turns on <span class="field-label">AI review of contracts</span> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, legal can check a version against the contract <span class="field-label">Playbook</span>, have the changes between versions explained, and ask questions such as &quot;Does this contract allow the vendor to use AI on our data?&quot;. Answers quote the contract, and suggested wording can be applied to the document as tracked changes. Contract text is sent to the AI platform configured in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span>.</p>
+
+    <h3>Activity log</h3>
+    <p>Every upload, download, status change, decision and portal action is recorded in a tamper-evident log: each entry is chained to the one before it, and the page shows whether the chain is intact.</p>
+</div>
+
+<div class="doc-section" id="legal-contract-portal">
+    <h2>Sharing a Contract with the Other Party (Secure Link) <span class="new-badge">New in 2.6.2</span></h2>
+    <p>Instead of emailing files back and forth, legal can send the other party's legal team a <strong>secure link</strong>. Through it they can download the version you chose, upload their reply, send you a message, or confirm that they agree.</p>
+    <ol class="steps">
+        <li>On the contract, open <span class="field-label">Share with the other party</span> and <span class="field-label">Send a secure link</span>.</li>
+        <li>Enter their email (and name), pick the version to share, how many days the link works (1 to 60, default 14), whether they may upload a reply, and an optional message.</li>
+        <li>Click <span class="btn-label">Create link</span>. The link is emailed to them and shown to you <strong>once</strong>, to copy. FairTPRM stores only a fingerprint of it, so it cannot be shown again.</li>
+    </ol>
+    <p><strong>What the other party sees:</strong> each time they open the link in a new browser, we email them a 6-digit code, so a forwarded link is useless to anyone else. After entering the code they can download the shared version (internal comments left out), upload Word or PDF files, send a message, and tick a box to confirm they agree to the version as shared. Their uploads become new versions from the other party, matched to the version you shared, with all the usual checks.</p>
+    <p><strong>What you see:</strong> the card lists every link with its state (active, expired, withdrawn, replaced, locked) and how often it was opened, and shows their messages and agreements. The contract's legal owner (or, if there is none, the Legal group) is emailed whenever they upload, write, or agree.</p>
+    <div class="callout callout-info">
+        <strong>Built-in protections:</strong> codes expire after 10 minutes and are limited to 5 an hour; 20 wrong codes lock the link. Sending a newer link to the same person replaces the old one. You can withdraw a link at any time. Uploads stop once the contract is Ready for Signature, and every link stops working when the contract is executed, expired or terminated.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>Electronic Signature <span class="new-badge">New in 2.6.2</span></h2>
+    <p>When a contract is <strong>Ready for Signature</strong>, legal can send the locked version to everyone who signs, on our side and the other party's. Signers do not need an account. When the last person signs, FairTPRM adds a certificate of completion, seals the PDF and moves the contract to <strong>Executed</strong>.</p>
+    <ol class="steps">
+        <li>Move the contract to <span class="field-label">Ready for Signature</span>. This locks the version to be signed (it must have no tracked changes, comments or hidden text).</li>
+        <li>In the <span class="field-label">Signatures</span> card, add each signer: name, email, and optionally title, company and side (ours or the other party). Up to 10 signers.</li>
+        <li>Choose whether they sign <strong>one after another</strong> in the order listed, or all at once; how many days the request stays open (1 to 60, default 30); and an optional message.</li>
+        <li>Click <span class="btn-label">Send for signature</span>. Each signer whose turn it is gets an email with their own link. The links are also shown to you <strong>once</strong>, to copy if an email does not arrive.</li>
+    </ol>
+    <h3>What a signer does</h3>
+    <ol class="steps">
+        <li><strong>Confirms it is them:</strong> opening the link asks for a 6-digit code, which is emailed to them. A forwarded link is useless without access to their mailbox.</li>
+        <li><strong>Agrees to sign electronically:</strong> they read a short consent notice (electronic records and signatures, paper copy on request, how to withdraw) and tick a box.</li>
+        <li><strong>Opens the document:</strong> the PDF to be signed opens in a new tab. They cannot sign before opening it.</li>
+        <li><strong>Signs:</strong> they type their full name (and optionally their title) and tick a box confirming they intend to sign this document, identified by its fingerprint. They can also <strong>decline</strong>, with a reason.</li>
+    </ol>
+    <p>Everyone signs the same PDF. Its SHA-256 fingerprint is recorded when the request is sent and confirmed by each signer, so no one can sign a different file.</p>
+    <h3>The executed copy</h3>
+    <p>After the last signature, FairTPRM appends a <strong>certificate of completion</strong> listing each signer, their email, when they verified, consented, opened and signed, the name they typed, their IP address and browser, and the document fingerprint. The PDF is then sealed with a digital signature: any later change shows as invalid in the signature panel of Adobe Acrobat or another PDF reader. Signers and legal are emailed a link to the executed copy, and legal can download it, and the PDF that was sent, from the Signatures card.</p>
+    <p><strong>Optional trusted timestamp:</strong> an administrator can set a timestamp server (RFC 3161) under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span> &rarr; <span class="field-label">Contract Lifecycle Management (CLM)</span>. Each executed copy then also carries a timestamp from that server, which proves when it was signed independently of this system. If the server cannot be reached, the signatures stand and legal can retry sealing from the Signatures card.</p>
+    <h3>Tracking and changes</h3>
+    <p>The Signatures card shows each signer's step (invited, opened the link, verified, agreed, opened the document, signed, declined, locked). Legal is emailed when someone signs, declines, or locks their link. Legal can send a signer a new link (the old one stops working and a locked link is unlocked) or withdraw the whole request with a reason. Moving the contract out of Ready for Signature withdraws an open request automatically. A declined, withdrawn or expired request can be replaced by a new one.</p>
+    <div class="callout callout-info">
+        <strong>Built-in protections:</strong> only Legal can send, resend or withdraw. Links are stored only as fingerprints. Codes expire after 10 minutes and are limited to 5 an hour; 20 wrong codes lock the link. Every step (sent, code requested, verified, consent, document opened, signed, declined, withdrawn, completed, downloaded) is recorded in the contract's tamper-evident activity log.
+    </div>
+    <div class="callout callout-warning">
+        <strong>About the legal standing:</strong> this is a simple electronic signature as recognized by the U.S. ESIGN Act and UETA and by eIDAS in the EU. Some documents (for example certain real estate, family or notarized documents, or contracts that require a qualified electronic signature) cannot be signed this way. Check with your counsel when in doubt.
+    </div>
+</div>
+
 <div class="doc-section" id="dashboard-modules">
     <h2>Dashboard Module Selection <span class="new-badge">New in 2.6.2</span></h2>
     <p>Each user can choose which tiles appear on their dashboard. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profile</span> &rarr; <span class="menu-label">Dashboard Modules</span> (or your profile page) and select up to 10 modules.</p>

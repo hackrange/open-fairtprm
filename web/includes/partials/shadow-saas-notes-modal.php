@@ -5,8 +5,11 @@
  * shadow-saas-new.php: include it once, after the table, with $csrfToken and
  * $canManage in scope.
  *
- * The notes are an append-only review log per app, read and written through
- * api/shadow-saas-notes.php, which re-checks who may read and who may add.
+ * The notes are a review log per app, read and written through
+ * api/shadow-saas-notes.php, which re-checks who may read, add, edit and
+ * delete: authors edit or delete their own notes (in place, here), and an
+ * administrator may delete anyone's. The buttons follow the API's can_edit /
+ * can_delete for each note.
  * Notes are rendered with textContent only, never as HTML.
  *
  * The modal closes only with its Close button (and Escape when nothing is
@@ -63,6 +66,15 @@ $ssnCanAdd = !empty($canManage);
         'save'     => t('shadow-saas.notes_save'),
         'required' => t('shadow-saas.notes_required'),
         'discard'  => t('shadow-saas.notes_confirm_discard'),
+        'edit'     => t('shadow-saas.notes_edit'),
+        'del'      => t('shadow-saas.notes_delete'),
+        'cancel'   => t('shadow-saas.notes_edit_cancel'),
+        'update'   => t('shadow-saas.notes_edit_save'),
+        'edited'   => t('shadow-saas.notes_edited'),
+        'updated'  => t('shadow-saas.notes_updated'),
+        'confirmDel' => t('shadow-saas.notes_confirm_delete'),
+        'confirmDelOther' => t('shadow-saas.notes_confirm_delete_other'),
+        'deleted'  => t('shadow-saas.notes_deleted'),
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     var current = null;   // the Notes button that opened the modal
 
@@ -82,14 +94,29 @@ $ssnCanAdd = !empty($canManage);
         var d = new Date(iso);
         return isNaN(d.getTime()) ? iso : d.toLocaleString();
     }
+    function smallBtn(cls, label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.textContent = label;
+        b.style.cssText = 'background: none; border: 0; padding: 0 0 0 10px; font-size: 12px; color: #2563eb; cursor: pointer;';
+        return b;
+    }
     function noteEl(n) {
         var item = document.createElement('div');
         item.className = 'ss-note';
+        item.setAttribute('data-note-id', String(n.id));
+        item._note = n;
         item.style.cssText = 'border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #f9fafb;';
         var head = document.createElement('div');
         head.className = 'ss-note-head';
-        head.style.cssText = 'font-size: 12px; color: #6b7280; margin-bottom: 4px;';
-        head.textContent = (n.author || '?') + ' · ' + when(n.created_at);
+        head.style.cssText = 'font-size: 12px; color: #6b7280; margin-bottom: 4px; display: flex; align-items: baseline;';
+        var who = document.createElement('span');
+        who.style.cssText = 'flex: 1 1 auto;';
+        who.textContent = (n.author || '?') + ' · ' + when(n.created_at) + (n.edited_at ? ' · ' + fmt(L.edited, when(n.edited_at)) : '');
+        head.appendChild(who);
+        if (n.can_edit) head.appendChild(smallBtn('ss-note-edit', L.edit));
+        if (n.can_delete) { var d = smallBtn('ss-note-delete', L.del); d.style.color = '#b91c1c'; head.appendChild(d); }
         var body = document.createElement('div');
         body.className = 'ss-note-body';
         body.style.cssText = 'font-size: 14px; color: #111827; white-space: pre-wrap; overflow-wrap: anywhere;';
@@ -97,6 +124,53 @@ $ssnCanAdd = !empty($canManage);
         item.appendChild(head);
         item.appendChild(body);
         return item;
+    }
+    // Any note being edited with changes not yet saved.
+    function editing() {
+        return Array.prototype.some.call(list.querySelectorAll('.ss-note-editbox'), function (t) { return t.value.trim() !== t.getAttribute('data-orig'); });
+    }
+    function post(payload) {
+        // The page's forms and this modal share one single-use token: use whichever is current.
+        var field = document.querySelector('input[name="csrf_token"]');
+        payload.csrf_token = (field && field.value) || csrf;
+        payload.id = Number(current.getAttribute('data-ss-id'));
+        return fetch('api/shadow-saas-notes.php', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            setCsrf(d.csrf_token);
+            if (!d.success) throw new Error(d.message || L.failed);
+            return d;
+        });
+    }
+    function startEdit(item) {
+        if (item.querySelector('.ss-note-editbox')) return;
+        var n = item._note, body = item.querySelector('.ss-note-body');
+        var box = document.createElement('div');
+        box.className = 'ss-note-editwrap';
+        var ta = document.createElement('textarea');
+        ta.className = 'ss-note-editbox';
+        ta.rows = 4; ta.maxLength = 5000; ta.value = n.note;
+        ta.setAttribute('data-orig', n.note);
+        ta.setAttribute('aria-label', L.edit);
+        ta.style.cssText = 'width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; font-family: inherit; resize: vertical;';
+        var row = document.createElement('div');
+        row.style.cssText = 'display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px;';
+        var cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'btn-sm btn-secondary ss-note-cancel'; cancel.textContent = L.cancel;
+        var save = document.createElement('button');
+        save.type = 'button'; save.className = 'btn-sm btn-primary ss-note-update'; save.textContent = L.update;
+        row.appendChild(cancel); row.appendChild(save);
+        box.appendChild(ta); box.appendChild(row);
+        body.style.display = 'none';
+        item.appendChild(box);
+        ta.focus();
+    }
+    function endEdit(item) {
+        var w = item.querySelector('.ss-note-editwrap');
+        if (w) w.remove();
+        item.querySelector('.ss-note-body').style.display = '';
     }
     function renderEmpty() {
         var p = document.createElement('div');
@@ -136,7 +210,7 @@ $ssnCanAdd = !empty($canManage);
             .catch(function (e) { list.replaceChildren(); setStatus(e.message || L.failed, '#b91c1c'); });
     }
     function close() {
-        if (text && text.value.trim() !== '' && !confirm(L.discard)) return;
+        if (((text && text.value.trim() !== '') || editing()) && !confirm(L.discard)) return;
         modal.style.display = 'none';
         current = null;
     }
@@ -149,7 +223,39 @@ $ssnCanAdd = !empty($canManage);
     document.getElementById('ssNotesClose').addEventListener('click', close);
     // Escape closes only when nothing is typed; a click outside never closes.
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && modal.style.display !== 'none' && (!text || text.value.trim() === '')) close();
+        if (e.key === 'Escape' && modal.style.display !== 'none' && (!text || text.value.trim() === '') && !editing()) close();
+    });
+
+    // Edit / Delete on a note (only shown when the API says this user may).
+    list.addEventListener('click', function (e) {
+        var item = e.target.closest('.ss-note');
+        if (!item || !current) return;
+        if (e.target.closest('.ss-note-edit')) { startEdit(item); return; }
+        if (e.target.closest('.ss-note-cancel')) { endEdit(item); return; }
+        if (e.target.closest('.ss-note-update')) {
+            var ta = item.querySelector('.ss-note-editbox'), btn = e.target.closest('.ss-note-update');
+            var note = ta.value.trim();
+            if (!note) { setStatus(L.required, '#b91c1c'); ta.focus(); return; }
+            btn.disabled = true; setStatus('');
+            post({ action: 'edit', note_id: item._note.id, note: note })
+                .then(function (d) { item.replaceWith(noteEl(d.note)); setStatus(L.updated, '#166534'); })
+                .catch(function (err) { btn.disabled = false; setStatus(err.message || L.failed, '#b91c1c'); });
+            return;
+        }
+        var del = e.target.closest('.ss-note-delete');
+        if (del) {
+            if (!confirm(item._note.can_edit ? L.confirmDel : fmt(L.confirmDelOther, item._note.author || '?'))) return;
+            del.disabled = true; setStatus('');
+            post({ action: 'delete', note_id: item._note.id })
+                .then(function () {
+                    item.remove();
+                    var left = list.querySelectorAll('.ss-note').length;
+                    if (!left) renderEmpty();
+                    setCount(left);
+                    setStatus(L.deleted, '#166534');
+                })
+                .catch(function (err) { del.disabled = false; setStatus(err.message || L.failed, '#b91c1c'); });
+        }
     });
 
     if (saveBtn) saveBtn.addEventListener('click', function () {
@@ -159,16 +265,8 @@ $ssnCanAdd = !empty($canManage);
         saveBtn.disabled = true;
         saveBtn.textContent = L.saving;
         setStatus('');
-        fetch('api/shadow-saas-notes.php', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ csrf_token: csrf, id: Number(current.getAttribute('data-ss-id')), note: note })
-        })
-            .then(function (r) { return r.json(); })
+        post({ note: note })
             .then(function (d) {
-                setCsrf(d.csrf_token);
-                if (!d.success) throw new Error(d.message || L.failed);
                 if (list.querySelector('.ss-notes-empty')) list.replaceChildren();
                 list.appendChild(noteEl(d.note));
                 list.scrollTop = list.scrollHeight;

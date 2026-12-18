@@ -81,15 +81,13 @@ $ccpaRoleNames = ['service_provider' => t('ccpa.role_service_provider'), 'third_
 ?>
 <!DOCTYPE html>
 <html class="wide wow-animation" lang="<?php echo e(currentLanguage()); ?>">
-<!DOCTYPE html>
-<html class="wide wow-animation" lang="en">
 <head>
     <title><?php echo e(t('legal-ccpa.page_title')); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" href="app/images/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900">
+    <link rel="stylesheet" type="text/css" href="app/fonts/roboto/roboto.css">
     <link rel="stylesheet" href="app/css/bootstrap.css">
     <link rel="stylesheet" href="app/css/fonts.css">
     <link rel="stylesheet" href="app/css/mobile-responsive.css">

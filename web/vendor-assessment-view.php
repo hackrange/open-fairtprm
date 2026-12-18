@@ -159,7 +159,7 @@ $csrfToken = $security->generateCSRFToken();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="app/images/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900">
+    <link rel="stylesheet" href="app/fonts/roboto/roboto.css">
     <link rel="stylesheet" href="app/css/mobile-responsive.css">
     <link rel="stylesheet" href="app/css/interactive.css?v=2">
     <style>

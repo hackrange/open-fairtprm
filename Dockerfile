@@ -53,6 +53,14 @@ COPY persistent/icons       /tmp/build/icons
 # verify the manifest, and remove the staging tree. set -e + cp's exit codes
 # cause the build to fail fast on any missing source file.
 #
+# LibreOffice Writer (no recommends) + python3-uno + metric-compatible fonts
+# for Calibri/Cambria/Arial/Times serve the CLM module: clean PDFs of Word
+# contracts and formatting-preserving redlines. Only the helper
+# /usr/local/lib/fairtprm/clm_office.py (outside the webroot) runs it, in a
+# throwaway profile with macros and link updates off. The in-app upgrader
+# replaces only /var/www/html, so an upgraded-in-place container lacks these
+# packages; ContractOffice detects that and the CLM pages fall back.
+#
 # dist-upgrade pulls the newest Debian and Sury PHP packages on every build, so
 # a rebuild can move PHP, Apache, OpenSSL or MariaDB with no code change. The
 # versions actually installed are written to
@@ -65,6 +73,9 @@ RUN set -e; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
     apt-get -y -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef dist-upgrade; \
+    apt-get -y --no-install-recommends install \
+        libreoffice-writer python3-uno \
+        fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*; \
     pp=/tmp/build/php_patches; \
@@ -79,9 +90,11 @@ RUN set -e; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js /var/www/html/app/js/; \
     mkdir -p /var/www/html/app/flags; \
     cp -rp $pp/app/flags/. /var/www/html/app/flags/; \
+    mkdir -p /var/www/html/app/fonts; \
+    cp -rp $pp/app/fonts/. /var/www/html/app/fonts/; \
     \
     cp -p  $pp/sidebar_nav.php $pp/init.php $pp/FairCalculator.php $pp/contact-fields.php \
            $pp/cron-jobs.php $pp/csp_behaviors.php \
@@ -98,7 +111,7 @@ RUN set -e; \
            $pp/BreachEvidenceValidator.php $pp/VendorPrivacyService.php \
            $pp/ShodanClient.php $pp/ShodanService.php $pp/SRSService.php $pp/Security.php $pp/Session.php \
            $pp/VendorAssessmentService.php $pp/AssessmentTranslationService.php \
-           $pp/CyberTodoService.php \
+           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractSignSpots.php $pp/TextDiff.php \
            $pp/GripService.php $pp/HeroService.php \
            $pp/ZscalerService.php $pp/SAMLHandler.php $pp/Pagination.php \
            $pp/FaviconService.php $pp/ContinuousMonitor.php $pp/VirusScanService.php \
@@ -138,7 +151,7 @@ RUN set -e; \
            $pp/grc-framework-report.php $pp/grc-frameworks.php $pp/grc-gaps.php \
            $pp/grc-monitors.php $pp/grc-policies.php $pp/grc-risks.php \
            $pp/grc-tasks.php $pp/admin.php $pp/index.php $pp/login.php $pp/profile.php \
-           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
+           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-playbook.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
            $pp/vendor-assessment.php $pp/vendor-assessments.php \
            $pp/vendor-assessment-view.php $pp/vendor-detailed-summary.php \
            $pp/vendor-domains.php $pp/vendor-onboarding-list.php \
@@ -219,9 +232,11 @@ RUN set -e; \
     # plain file at the web root, so it is never served; the in-app upgrader
     # extracts /var/www/html, so an in-place upgrade carries the new date too.
     printf "<?php\n// Written at image build time; read by Admin > Version.\nreturn ['build_date' => '%s'];\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /var/www/html/includes/build-info.php; \
+    install -d -m 0755 /usr/local/lib/fairtprm; \
+    install -m 0755 -o root -g root $pp/office/clm_office.py /usr/local/lib/fairtprm/clm_office.py; \
     mkdir -p /usr/local/share/fairtprm; \
     { echo "php $(php -r 'echo PHP_VERSION;')"; \
-      dpkg-query -W -f='${Package} ${Version}\n' 'php*-cli' apache2 openssl libssl3 mariadb-server libc6 curl | awk 'NF == 2'; \
+      dpkg-query -W -f='${Package} ${Version}\n' 'php*-cli' apache2 openssl libssl3 mariadb-server libc6 curl libreoffice-writer | awk 'NF == 2'; \
     } > /usr/local/share/fairtprm/runtime-versions; \
     cat /usr/local/share/fairtprm/runtime-versions; \
     chown -R www-data:www-data /var/www/html/; \
@@ -277,6 +292,20 @@ RUN set -e; \
         /var/www/html/includes/classes/Security.php \
         /var/www/html/includes/classes/Session.php \
         /var/www/html/includes/classes/VendorAssessmentService.php \
+        /var/www/html/includes/classes/ContractService.php \
+        /var/www/html/includes/classes/ContractDocx.php \
+        /var/www/html/includes/classes/ContractOffice.php \
+        /var/www/html/includes/classes/ContractReviewService.php \
+        /var/www/html/includes/classes/ContractPortalService.php \
+        /var/www/html/contract-portal.php \
+        /var/www/html/contract-sign.php \
+        /var/www/html/includes/classes/ContractSignatureService.php \
+        /var/www/html/includes/classes/ContractSeal.php \
+        /var/www/html/includes/classes/ContractOtp.php \
+        /var/www/html/includes/classes/ContractPdfSig.php \
+        /var/www/html/includes/classes/ContractSignSpots.php \
+        /usr/local/lib/fairtprm/clm_office.py \
+        /var/www/html/includes/classes/TextDiff.php \
         /var/www/html/includes/classes/GripService.php \
         /var/www/html/includes/classes/HeroService.php \
         /var/www/html/includes/classes/ZscalerService.php \
@@ -356,6 +385,10 @@ RUN set -e; \
         /var/www/html/app/docs/grc-assessment-questions.png \
         /var/www/html/app/icons/announcement-03.svg \
         /var/www/html/app/flags/us.svg \
+        /var/www/html/app/fonts/roboto/roboto.css \
+        /var/www/html/app/fonts/roboto/roboto-latin.woff2 \
+        /var/www/html/app/fonts/dancing-script/DancingScript.ttf \
+        /var/www/html/app/fonts/dancing-script/OFL.txt \
         /var/www/html/fair-analysis.php \
         /var/www/html/breach-alerts.php \
         /var/www/html/api-breach-scan-status.php \
@@ -437,6 +470,7 @@ RUN set -e; \
         /var/www/html/includes/i18n/en.php \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
+        /var/www/html/app/js/contract-sign.js \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \

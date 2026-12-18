@@ -12,9 +12,67 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- **Lockdown enforcement now blocks.** In enforcing mode the Lockdown
+  allowlist never denied a request: its deny rule tested a variable that was
+  not set, which matches nothing. The deny rule now counts the variable, the
+  allow rules match the request file name, the built-in safe paths are written
+  from code on every rule write and container start (so upgraded containers
+  with older stored rules keep working), and the rule file is validated before
+  Apache uses it, falling back to the previous file. Checked against six weeks
+  of real request paths and the full test suite under enforcement.
 - **Upgrader registry host locked.** The in-app upgrader previously accepted a `docker_registry_host` POST parameter outside the CSRF-protected block, letting a threat actor inject an attacker-controlled registry into an admin's session. The registry host is now hard-locked to `dockerregistry.fairtprm.com` in code and cannot be changed through the UI. Any value previously stored in the session is cleared on page load. Registry credentials are now saved only inside the CSRF-protected form action.
 
 ### Added
+
+- **Contract Lifecycle Management (CLM).** With the CLM module on (Admin >
+  Features), Legal > Contracts tracks each agreement from intake to signature:
+  - **Contracts and versions.** Contract types include MSA, Professional
+    Services Agreement (PSA), SOW, Order Form, DPA, NDA, BAA, amendment,
+    renewal and license. Every uploaded Word or PDF file is kept as a version
+    with its SHA-256; any earlier version can be restored as a new one.
+    Counterparty and vendor fields have type-ahead.
+  - **Word compare and tracked changes.** A new Word version is compared with
+    the one it was based on and shown as tracked changes, also as a redlined
+    PDF. Each change can be accepted, rejected, or answered with proposed new
+    language; changes the other party made without tracking them are found and
+    can be put back as tracked changes.
+  - **Round trip with the other party.** "Download for the other party" gives a
+    stamped copy; when it comes back, it is matched to the version that was
+    sent. Comments can be shared or internal only, and internal comments are
+    left out of anything the other party receives.
+  - **AI review and chat** (when the AI platform and CLM AI review are on).
+    Review against the contract playbook, a contract chat for questions such
+    as whether AI use is allowed or what the liability caps cover, and
+    suggested plain legal language shown before and after, applied as tracked
+    changes. Contract text is sent in pieces sized for the model, and content
+    in the document is treated as data, not instructions.
+  - **Vendor portal.** Legal sends the other party a secure link; each browser
+    session needs a one-time code sent by email. The other party can download
+    the shared version, upload a revised one, comment, and mark a version as
+    agreed. Legal is emailed about portal activity and sees an "Agreed by the
+    other party" banner with a one-click "Prepare for signature".
+  - **Built-in e-signature.** Signers are identified by an emailed one-time
+    code, consent to electronic records, open the document and sign, in
+    order or all at once. Each signer types, draws or uploads a signature,
+    which is placed at the document's own signature spots (signature, name,
+    title and date tags, including common Adobe Sign and Dropbox Sign tag
+    styles); signers with no spot get a signature page. Legal sees the spots
+    before sending and can choose who signs each one. The executed copy is
+    digitally sealed (with an optional RFC 3161 timestamp) and carries the
+    exact file signed and each signer's consent record.
+  - **Certificate of Completion.** Attached to the executed agreement or issued
+    as a separate sealed document that names the agreement by its SHA-256. A
+    default in Admin > Features, changeable per contract until it is executed.
+  - **Signed elsewhere.** A contract signed with DocuSign, Adobe Acrobat Sign,
+    Dropbox Sign, PandaDoc, on paper or otherwise can be recorded with its
+    executed PDF, kept byte for byte. Digital signatures in the PDF are checked
+    (integrity, whole-document coverage, certificate chain, timestamp) and a
+    DocuSign envelope ID is read; services that always sign digitally must
+    pass, or Legal records an override reason.
+  - **Filed with the vendor.** Executed contracts are added to the vendor's
+    Documents tab automatically; the vendor document upload offers the new
+    contract types.
+  - Every step is recorded in the contract's activity log and the audit log.
 
 - **Admin > Features.** Optional modules an administrator turns on or off:
   **CCPA Module** and **Contract Lifecycle Management (CLM)**, both off by
@@ -978,6 +1036,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Shadow SaaS notes can be edited and deleted.** Authors can edit or delete
+  their own notes (an edited note is marked with the time); administrators can
+  delete any note. Each edit and delete is audited with the text it replaced
+  or removed.
+- **Fonts are served locally.** Pages load the Roboto font and the signature
+  font from the application instead of an external font service, so they work
+  without internet access and under the content security policy over HTTP.
 - **REST API v2: an unknown `/vendors/<name>` path now answers 404.**
   Before, it quietly returned the vendor list.
 
@@ -1065,6 +1130,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Posture Management links for stakeholders.** A user in both the
+  Stakeholder and Posture Management groups got the stakeholder-only menu,
+  which had no Posture Management or ITDR links. Users created by SAML sign-in
+  are stakeholders by default, so this hid Posture Management from members
+  who were also stakeholders. The stakeholder menu now shows both links when
+  the user has Posture Management access.
+- **Buttons in contract emails.** Five contract email templates used a
+  quadruple-brace placeholder, so the button link was never filled in and
+  could not be clicked (including "Please sign").
+- **Test email no longer hangs.** SMTP connections and sends now time out
+  after 30 seconds, and port 465 with TLS selected uses implicit TLS.
+- **PDF text for the vendor AI summary.** Reading text from a vendor's PDF
+  documents failed silently under the web server's path restriction, so the
+  AI summary ignored them.
 - **Permissions by code.** Fresh installs granted auditors
   `annual_review.create` and `assessment.create`, procurement
   `assessment.create`, and stakeholders `assessment.read` and

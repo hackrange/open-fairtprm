@@ -173,6 +173,10 @@
         <tr><td><strong><a href="#assessment-stakeholder-copy">Enviar evaluación a partes interesadas</a></strong></td><td>Ponga en copia a la parte interesada opcionalmente al enviar una evaluación de proveedor.</td><td>Cyber TPRM, Administradores</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">Estimador de costes de IA</a></strong></td><td>Tarifas de coste por plataforma y un límite de gasto mensual que pausa las funciones de IA cuando se alcanza.</td><td>Administradores</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Alertas de privacidad Shadow SaaS</a></strong></td><td>Alertas por correo electrónico cuando la clasificación de riesgo de privacidad evaluada por IA de una aplicación sube.</td><td>Administradores</td></tr>
+        <tr><td><strong><a href="#legal-ccpa">Proveedores CCPA</a></strong></td><td>Encuentre los proveedores dentro del alcance de la Ley de Privacidad del Consumidor de California, envíe un correo al grupo Legal, envíe el cuestionario CCPA y haga seguimiento de las brechas.</td><td>Legal, Cyber TPRM, Administradores</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contratos (CLM)</a></strong></td><td>Estados de contrato desde Recepción hasta Firmado, cada versión conservada exactamente, comparaciones de Word con control de cambios, detección de cambios hechos sin control de cambios, aprobar o rechazar las ediciones de la contraparte, comentarios internos, revisión opcional con IA y un registro a prueba de manipulaciones.</td><td>Legal, Compras</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Enlace seguro para la contraparte</a></strong></td><td>Comparta una versión del contrato mediante un enlace con caducidad protegido por un código enviado por correo; la contraparte descarga, sube su respuesta, le envía mensajes o confirma que está de acuerdo.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Firma electrónica</a></strong></td><td>Envíe la versión bloqueada para firma: código por correo, consentimiento, apertura del PDF y nombre escrito; se añade un certificado de finalización y se sella el PDF, con un sello de tiempo de confianza opcional.</td><td>Legal</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Nivel de superadministrador</a></strong></td><td>Solo los Superadministradores pueden crear, editar o eliminar otras cuentas de administrador.</td><td>Superadministradores</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1377,6 +1381,94 @@
 <!-- ================================================================
      ADMIN PORTAL
      ================================================================ -->
+<div class="doc-section" id="legal-ccpa">
+    <h2>Legal: Proveedores CCPA <span class="new-badge">Nuevo en 2.6.2</span></h2>
+    <p>El <strong>módulo CCPA</strong> opcional ayuda al equipo legal a encontrar y evaluar a los proveedores que tratan información personal de residentes de California según la Ley de Privacidad del Consumidor de California (CCPA). Un administrador lo activa en <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funciones</span>.</p>
+    <ul>
+        <li><strong>Alcance en la incorporación:</strong> la solicitud de incorporación de proveedores incluye una breve sección <span class="field-label">Privacidad de California (CCPA)</span>. Cuando las respuestas indican que el proveedor está dentro del alcance, el proveedor recibe una insignia CCPA y se envía un correo a todos los miembros del grupo <strong>Legal</strong>.</li>
+        <li><strong>Lista de Proveedores CCPA:</strong> <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Proveedores CCPA</span> muestra los proveedores dentro del alcance, fuera del alcance o aún no evaluados, con su nivel de riesgo, su función probable (proveedor de servicios, contratista o tercero) y el estado de su cuestionario.</li>
+        <li><strong>Cuestionario y brechas:</strong> Legal, Cyber TPRM y los administradores envían la <span class="field-label">Evaluación de Privacidad de Proveedores CCPA</span> desde la pestaña Evaluaciones del proveedor. Cada respuesta que no cumple el requisito se muestra como una brecha, con su referencia legal y su gravedad.</li>
+        <li><strong>Modificación manual:</strong> los administradores y los usuarios de Cyber TPRM pueden activar o quitar el indicador CCPA en la ficha del proveedor. El cambio queda auditado.</li>
+    </ul>
+</div>
+
+<div class="doc-section" id="legal-contracts">
+    <h2>Legal: Contratos (CLM) <span class="new-badge">Nuevo en 2.6.2</span></h2>
+    <p>La <strong>gestión del ciclo de vida de contratos</strong> reúne en un solo lugar cada contrato, cada una de sus versiones y todo lo que le ha ocurrido. Un administrador la activa en <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funciones</span>; ábrala desde <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contratos (CLM)</span>. Los administradores, Cyber TPRM, Legal y Compras pueden ver los contratos.</p>
+
+    <h3>Estados y quién puede editar</h3>
+    <p>Un contrato pasa por <strong>Recepción, Redacción, Revisión legal, Negociación, Aprobación, Listo para firma, Firmado</strong> (o <strong>Vencido</strong> / <strong>Rescindido</strong>). Compras abre las solicitudes y puede editarlas en Recepción y Redacción; después las envía a Revisión legal. Desde Revisión legal hasta Aprobación, Compras solo puede ver el contrato, salvo que un usuario de Legal conceda derechos de edición a una persona concreta en la tarjeta <span class="field-label">Acceso de edición para adquisiciones</span>. <strong>Listo para firma</strong> bloquea una única versión final (sin cambios controlados ni comentarios pendientes): no se puede subir nada nuevo hasta que Legal haga retroceder el contrato.</p>
+
+    <h3>Versiones, comparación y revisión de cada archivo</h3>
+    <ul>
+        <li><strong>Suba</strong> archivos Word (.docx) o PDF, propios o de la contraparte. Cada archivo se conserva exactamente como se subió, con su huella SHA-256, y se analiza en busca de malware.</li>
+        <li>Cada versión se revisa automáticamente: cambios controlados, comentarios, texto oculto, contenido de riesgo como macros o vínculos externos, y <strong>cambios hechos sin control de cambios</strong> respecto a la versión en la que se basa.</li>
+        <li><strong>Compare</strong> dos versiones cualesquiera y descargue una comparación de Word con cambios controlados reales, o una copia en PDF. Se conserva el formato de Word.</li>
+        <li><strong>Restaure</strong> una versión anterior: se vuelve a añadir como una versión nueva, así que no se pierde nada.</li>
+    </ul>
+
+    <h3>Trabajar con los cambios de la contraparte</h3>
+    <ol class="steps">
+        <li>En la tarjeta <span class="field-label">Comentarios</span>, use <span class="btn-label">Descargar vN para la contraparte</span>, o envíe el enlace seguro que se describe más abajo. Los comentarios internos se omiten y el archivo lleva una referencia oculta a la versión que envió.</li>
+        <li>Cuando vuelva su copia, súbala y deje <span class="field-label">Basado en</span> en automático. Se asocia a la versión que envió, aunque haya creado versiones más recientes desde entonces.</li>
+        <li>En la tarjeta <span class="field-label">Aprobar o rechazar los cambios</span>, acepte o rechace cada cambio controlado, marque <span class="field-label">Restablecer nuestra redacción</span> para los cambios que hicieron sin control de cambios, o acepte o rechace todos los demás. Sus decisiones se guardan como una versión nueva; el archivo de la contraparte se conserva tal como se recibió.</li>
+    </ol>
+
+    <h3>Comentarios y notas</h3>
+    <p>Los comentarios de Word de una versión se marcan como <strong>internos</strong> o <strong>compartidos</strong>. Solo los comentarios compartidos van en la copia para la contraparte. También puede añadir un comentario al documento, o una nota interna que nunca se escribe en ningún archivo.</p>
+
+    <h3>Revisión con IA y preguntas (opcional)</h3>
+    <p>Cuando un administrador activa <span class="field-label">Revisión de contratos con IA</span> en <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funciones</span>, Legal puede contrastar una versión con el <span class="field-label">Playbook</span> de contratos, obtener una explicación de los cambios entre versiones y hacer preguntas como &quot;¿Permite este contrato que el proveedor use IA con nuestros datos?&quot;. Las respuestas citan el contrato, y la redacción sugerida puede aplicarse al documento como cambios controlados. El texto del contrato se envía a la plataforma de IA configurada en <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integración de IA</span>.</p>
+
+    <h3>Registro de actividad</h3>
+    <p>Cada subida, descarga, cambio de estado, decisión y acción del portal se registra en un registro a prueba de manipulaciones: cada entrada está encadenada a la anterior, y la página muestra si la cadena está intacta.</p>
+</div>
+
+<div class="doc-section" id="legal-contract-portal">
+    <h2>Compartir un contrato con la contraparte (enlace seguro) <span class="new-badge">Nuevo en 2.6.2</span></h2>
+    <p>En lugar de intercambiar archivos por correo, Legal puede enviar al equipo legal de la contraparte un <strong>enlace seguro</strong>. A través de él pueden descargar la versión que usted eligió, subir su respuesta, enviarle un mensaje o confirmar que están de acuerdo.</p>
+    <ol class="steps">
+        <li>En el contrato, abra <span class="field-label">Compartir con la contraparte</span> y <span class="field-label">Enviar un enlace seguro</span>.</li>
+        <li>Introduzca su correo electrónico (y nombre), elija la versión que desea compartir, cuántos días funciona el enlace (de 1 a 60, 14 por defecto), si pueden subir una respuesta y un mensaje opcional.</li>
+        <li>Haga clic en <span class="btn-label">Crear enlace</span>. El enlace se les envía por correo y se le muestra a usted <strong>una sola vez</strong> para que lo copie. FairTPRM solo guarda una huella del enlace, así que no se puede volver a mostrar.</li>
+    </ol>
+    <p><strong>Lo que ve la contraparte:</strong> cada vez que abren el enlace en un navegador nuevo, les enviamos por correo un código de 6 dígitos, de modo que un enlace reenviado no le sirve a nadie más. Tras introducir el código pueden descargar la versión compartida (sin los comentarios internos), subir archivos Word o PDF, enviar un mensaje y marcar una casilla para confirmar que están de acuerdo con la versión compartida. Lo que suben se convierte en versiones nuevas de la contraparte, asociadas a la versión que usted compartió, con todas las comprobaciones habituales.</p>
+    <p><strong>Lo que ve usted:</strong> la tarjeta lista cada enlace con su estado (activo, vencido, retirado, sustituido, bloqueado) y cuántas veces se abrió, y muestra sus mensajes y conformidades. Se envía un correo al responsable legal del contrato (o, si no lo hay, al grupo Legal) cada vez que suben un archivo, escriben o dan su conformidad.</p>
+    <div class="callout callout-info">
+        <strong>Protecciones integradas:</strong> los códigos caducan a los 10 minutos y están limitados a 5 por hora; 20 códigos incorrectos bloquean el enlace. Enviar un enlace más reciente a la misma persona sustituye al anterior. Puede retirar un enlace en cualquier momento. Las subidas se detienen cuando el contrato pasa a Listo para firma, y todos los enlaces dejan de funcionar cuando el contrato se firma, vence o se rescinde.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>Firma electrónica <span class="new-badge">Nuevo en 2.6.2</span></h2>
+    <p>Cuando un contrato está <strong>Listo para firma</strong>, Legal puede enviar la versión bloqueada a todas las personas que firman, tanto de nuestra parte como de la contraparte. Los firmantes no necesitan una cuenta. Cuando firma la última persona, FairTPRM añade un certificado de finalización, sella el PDF y pasa el contrato a <strong>Firmado</strong>.</p>
+    <ol class="steps">
+        <li>Pase el contrato a <span class="field-label">Listo para firma</span>. Esto bloquea la versión que se va a firmar (no debe tener cambios controlados, comentarios ni texto oculto).</li>
+        <li>En la tarjeta <span class="field-label">Firmas</span>, añada a cada firmante: nombre, correo electrónico y, opcionalmente, cargo, empresa y parte (la nuestra o la contraparte). Hasta 10 firmantes.</li>
+        <li>Elija si firman <strong>uno tras otro</strong> en el orden indicado o todos a la vez, cuántos días permanece abierta la solicitud (de 1 a 60, 30 por defecto) y un mensaje opcional.</li>
+        <li>Haga clic en <span class="btn-label">Enviar para firma</span>. Cada firmante al que le toca firmar recibe un correo con su propio enlace. Los enlaces también se le muestran a usted <strong>una sola vez</strong>, para que los copie si un correo no llega.</li>
+    </ol>
+    <h3>Lo que hace un firmante</h3>
+    <ol class="steps">
+        <li><strong>Confirma su identidad:</strong> al abrir el enlace se le pide un código de 6 dígitos, que se le envía por correo. Un enlace reenviado no sirve de nada sin acceso a su buzón.</li>
+        <li><strong>Acepta firmar electrónicamente:</strong> lee un breve aviso de consentimiento (registros y firmas electrónicos, copia en papel a petición, cómo retirar el consentimiento) y marca una casilla.</li>
+        <li><strong>Abre el documento:</strong> el PDF que se va a firmar se abre en una pestaña nueva. No puede firmar antes de abrirlo.</li>
+        <li><strong>Firma:</strong> escribe su nombre completo (y, opcionalmente, su cargo) y marca una casilla para confirmar que tiene la intención de firmar este documento, identificado por su huella. También puede <strong>rechazar</strong> la firma, indicando un motivo.</li>
+    </ol>
+    <p>Todos firman el mismo PDF. Su huella SHA-256 se registra al enviar la solicitud y cada firmante la confirma, de modo que nadie puede firmar un archivo distinto.</p>
+    <h3>La copia firmada</h3>
+    <p>Tras la última firma, FairTPRM añade al final un <strong>certificado de finalización</strong> que recoge a cada firmante, su correo electrónico, cuándo se verificó, dio su consentimiento, abrió el documento y firmó, el nombre que escribió, su dirección IP y su navegador, y la huella del documento. A continuación, el PDF se sella con una firma digital: cualquier cambio posterior aparece como no válido en el panel de firmas de Adobe Acrobat o de otro lector de PDF. Los firmantes y Legal reciben por correo un enlace a la copia firmada, y Legal puede descargarla, así como el PDF que se envió, desde la tarjeta Firmas.</p>
+    <p><strong>Sello de tiempo de confianza opcional:</strong> un administrador puede configurar un servidor de sellado de tiempo (RFC 3161) en <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funciones</span> &rarr; <span class="field-label">Gestión del Ciclo de Vida de Contratos (CLM)</span>. Así, cada copia firmada lleva además un sello de tiempo de ese servidor, que demuestra cuándo se firmó con independencia de este sistema. Si no se puede contactar con el servidor, las firmas siguen siendo válidas y Legal puede volver a intentar el sellado desde la tarjeta Firmas.</p>
+    <h3>Seguimiento y cambios</h3>
+    <p>La tarjeta Firmas muestra el paso en que está cada firmante (invitado, abrió el enlace, verificado, aceptó, abrió el documento, firmó, rechazó, bloqueado). Se envía un correo a Legal cuando alguien firma, rechaza la firma o bloquea su enlace. Legal puede enviar a un firmante un enlace nuevo (el anterior deja de funcionar y un enlace bloqueado se desbloquea) o retirar toda la solicitud indicando un motivo. Sacar el contrato del estado Listo para firma retira automáticamente cualquier solicitud abierta. Una solicitud rechazada, retirada o vencida puede sustituirse por una nueva.</p>
+    <div class="callout callout-info">
+        <strong>Protecciones integradas:</strong> solo Legal puede enviar, reenviar o retirar. Los enlaces se guardan únicamente como huellas. Los códigos caducan a los 10 minutos y están limitados a 5 por hora; 20 códigos incorrectos bloquean el enlace. Cada paso (envío, solicitud de código, verificación, consentimiento, apertura del documento, firma, rechazo, retirada, finalización, descarga) se registra en el registro de actividad a prueba de manipulaciones del contrato.
+    </div>
+    <div class="callout callout-warning">
+        <strong>Sobre la validez legal:</strong> se trata de una firma electrónica simple, reconocida por la ESIGN Act y la UETA en EE. UU. y por eIDAS en la UE. Algunos documentos (por ejemplo, ciertos documentos inmobiliarios, de derecho de familia o notariales, o los contratos que exigen una firma electrónica cualificada) no pueden firmarse de esta forma. En caso de duda, consulte con su asesor jurídico.
+    </div>
+</div>
+
 <div class="doc-section" id="dashboard-modules">
     <h2>Selección de Módulos del Panel <span class="new-badge">New in 2.6.2</span></h2>
     <p>Cada usuario puede elegir qué fichas aparecen en su panel. Navegue a <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Perfil</span> &rarr; <span class="menu-label">Módulos del Panel</span> (o su página de perfil) y seleccione hasta 10 módulos.</p>

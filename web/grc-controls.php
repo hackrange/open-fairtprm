@@ -391,7 +391,7 @@ $showForm = isset($_GET['new']) || $editId > 0;
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" href="app/images/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900">
+    <link rel="stylesheet" type="text/css" href="app/fonts/roboto/roboto.css">
     <link rel="stylesheet" href="app/css/bootstrap.css">
     <link rel="stylesheet" href="app/css/fonts.css">
     <link rel="stylesheet" href="app/css/mobile-responsive.css">

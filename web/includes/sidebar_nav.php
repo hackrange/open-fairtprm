@@ -501,6 +501,31 @@ $_isActive = function($page) use ($currentPage) {
         </ul>
     </details>
 
+    <?php
+        // A stakeholder who is also in Posture Management (posture.view) keeps
+        // the Posture Management and ITDR links (same rule as the full sidebar).
+        $_ssPostureNavStk = function_exists('getAppConfig') && getAppConfig('grip_enabled', '0') === '1' && hasPermission('posture.view');
+    ?>
+    <?php if ($_ssPostureNavStk): ?>
+    <details class="sidebar-section"<?php echo $_isActive(['shadow_saas_posture', 'shadow_saas_itdr']) ? ' open' : ''; ?>>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.modules')); ?></summary>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="shadow-saas-posture.php"<?php echo $_isActive('shadow_saas_posture') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/alert-square.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('nav.ss_posture_management')); ?></span>
+                </a>
+            </li>
+            <li>
+                <a href="shadow-saas-itdr.php"<?php echo $_isActive('shadow_saas_itdr') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/alert-square.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('nav.ss_itdr')); ?></span>
+                </a>
+            </li>
+        </ul>
+    </details>
+    <?php endif; ?>
+
     <details class="sidebar-section"<?php echo $_isActive('profile') ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.account')); ?></summary>
         <ul class="sidebar-nav">
@@ -703,16 +728,26 @@ $_isActive = function($page) use ($currentPage) {
     <?php endif; ?>
 
     <?php
-        // Legal: admin, cyber_tprm and the legal group, while an optional legal
-        // module (Admin > Features) is on. CCPA Vendors needs the CCPA module;
-        // Contracts (CLM) will join it when that module ships.
-        $_legalCcpaOn = class_exists('VendorAssessmentService') && VendorAssessmentService::moduleEnabled('ccpa');
-        $_legalNav = ($isAdmin || $isCyberTPRM || hasGroup('legal')) && $_legalCcpaOn;
+        // Legal, while an optional legal module (Admin > Features) is on:
+        // CCPA Vendors (CCPA module) for admin, cyber_tprm and the legal group;
+        // Contracts (CLM module) for them and procurement, who open requests.
+        $_legalSide = ($isAdmin || $isCyberTPRM || hasGroup('legal'));
+        $_legalCcpaOn = $_legalSide && class_exists('VendorAssessmentService') && VendorAssessmentService::moduleEnabled('ccpa');
+        $_legalClmOn = ($_legalSide || hasGroup('procurement')) && class_exists('VendorAssessmentService') && VendorAssessmentService::moduleEnabled('clm');
+        $_legalNav = $_legalCcpaOn || $_legalClmOn;
     ?>
     <?php if ($_legalNav): ?>
-    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa']) ? ' open' : ''; ?>>
+    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts']) ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?></summary>
         <ul class="sidebar-nav">
+            <?php if ($_legalClmOn): ?>
+            <li>
+                <a href="legal-contracts.php"<?php echo $_isActive('legal_contracts') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/file-07.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('nav.contracts_clm')); ?></span>
+                </a>
+            </li>
+            <?php endif; ?>
             <?php if ($_legalCcpaOn): ?>
             <li>
                 <a href="legal-ccpa-vendors.php"<?php echo $_isActive('legal_ccpa') ? ' class="active"' : ''; ?>>

@@ -173,6 +173,10 @@
         <tr><td><strong><a href="#assessment-stakeholder-copy">Enviar avaliação às partes interessadas</a></strong></td><td>Opcionalmente inclua a parte interessada em cópia ao enviar uma avaliação de fornecedor.</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">Estimador de custos de IA</a></strong></td><td>Taxas de custo por plataforma e um limite de gasto mensal que pausa os recursos de IA quando atingido.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Alertas de privacidade Shadow SaaS</a></strong></td><td>Alertas por e-mail quando a classificação de risco de privacidade avaliada por IA de um aplicativo aumentar.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#legal-ccpa">Fornecedores CCPA</a></strong></td><td>Encontre os fornecedores no escopo da Lei de Privacidade do Consumidor da Califórnia, envie um e-mail ao grupo Jurídico, envie o questionário CCPA e acompanhe as lacunas.</td><td>Jurídico, Cyber TPRM, Admins</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contratos (CLM)</a></strong></td><td>Status de contrato de Recebimento até Assinado, cada versão mantida exatamente, redlines do Word, detecção de alterações feitas sem controlar alterações, aprovar ou contestar as edições da contraparte, comentários internos, revisão opcional com IA e um log à prova de adulteração.</td><td>Jurídico, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Link seguro para a contraparte</a></strong></td><td>Compartilhe uma versão do contrato por meio de um link com prazo de validade protegido por um código enviado por e-mail; a contraparte baixa, envia sua resposta, manda mensagens ou confirma que concorda.</td><td>Jurídico</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Assinatura eletrônica</a></strong></td><td>Envie a versão bloqueada para assinatura: código enviado por e-mail, consentimento, abertura do PDF e digitação do nome; um certificado de conclusão é adicionado e o PDF é selado, com um carimbo do tempo confiável opcional.</td><td>Jurídico</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Nível de conta super-administrador</a></strong></td><td>Somente Super Admins podem criar, editar ou excluir outras contas de administrador.</td><td>Super Admins</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1377,6 +1381,94 @@
 <!-- ================================================================
      ADMIN PORTAL
      ================================================================ -->
+<div class="doc-section" id="legal-ccpa">
+    <h2>Jurídico: Fornecedores CCPA <span class="new-badge">Novo em 2.6.2</span></h2>
+    <p>O <strong>módulo CCPA</strong> opcional ajuda a equipe jurídica a encontrar e avaliar fornecedores que tratam informações pessoais de residentes da Califórnia nos termos da Lei de Privacidade do Consumidor da Califórnia (CCPA). Um administrador o ativa em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Recursos</span>.</p>
+    <ul>
+        <li><strong>Escopo na integração:</strong> a solicitação de integração do fornecedor ganha uma breve seção <span class="field-label">Privacidade da Califórnia (CCPA)</span>. Quando as respostas mostram que o fornecedor está no escopo, ele recebe um selo CCPA e todos do grupo <strong>Jurídico</strong> recebem um e-mail.</li>
+        <li><strong>Lista de Fornecedores CCPA:</strong> <span class="menu-label">Jurídico</span> &rarr; <span class="menu-label">Fornecedores CCPA</span> mostra os fornecedores no escopo, fora do escopo ou ainda não avaliados, com seu nível de risco, seu papel provável (prestador de serviços, contratado ou terceiro) e a situação do questionário.</li>
+        <li><strong>Questionário e lacunas:</strong> o Jurídico, o Cyber TPRM e os administradores enviam a <span class="field-label">Avaliação de Privacidade de Fornecedores CCPA</span> pela aba Avaliações do fornecedor. Cada resposta que não atende ao requisito é listada como uma lacuna, com sua referência legal e gravidade.</li>
+        <li><strong>Ajuste manual:</strong> administradores e usuários do Cyber TPRM podem definir ou remover a marcação CCPA no registro do fornecedor. A alteração é auditada.</li>
+    </ul>
+</div>
+
+<div class="doc-section" id="legal-contracts">
+    <h2>Jurídico: Contratos (CLM) <span class="new-badge">Novo em 2.6.2</span></h2>
+    <p>A <strong>gestão do ciclo de vida de contratos</strong> mantém em um só lugar cada contrato, cada uma de suas versões e tudo o que aconteceu com ele. Um administrador a ativa em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Recursos</span>; abra-a em <span class="menu-label">Jurídico</span> &rarr; <span class="menu-label">Contratos (CLM)</span>. Administradores, Cyber TPRM, Jurídico e Compras podem ver os contratos.</p>
+
+    <h3>Status e quem pode editar</h3>
+    <p>Um contrato passa por <strong>Recebimento, Elaboração, Revisão jurídica, Negociação, Aprovação, Pronto para assinatura, Assinado</strong> (ou <strong>Vencido</strong> / <strong>Rescindido</strong>). Compras abre as solicitações e pode editá-las em Recebimento e Elaboração, depois as envia para Revisão jurídica. Da Revisão jurídica até a Aprovação, Compras só pode visualizar o contrato, a menos que um usuário do Jurídico conceda direitos de edição a uma pessoa específica no cartão <span class="field-label">Acesso de edição para compras</span>. <strong>Pronto para assinatura</strong> bloqueia uma única versão final (sem alterações controladas nem comentários restantes): nada novo pode ser enviado até que o Jurídico faça o contrato voltar.</p>
+
+    <h3>Versões, comparação e revisão de cada arquivo</h3>
+    <ul>
+        <li><strong>Envie</strong> arquivos Word (.docx) ou PDF, do seu lado ou da contraparte. Cada arquivo é mantido exatamente como foi enviado, com sua impressão digital SHA-256, e verificado em busca de malware.</li>
+        <li>Cada versão é revisada automaticamente: alterações controladas, comentários, texto oculto, conteúdo de risco como macros ou links externos, e <strong>alterações feitas sem controlar alterações</strong> em comparação com a versão em que se baseou.</li>
+        <li><strong>Compare</strong> quaisquer duas versões e baixe um redline do Word com alterações controladas reais, ou uma cópia em PDF. A formatação do Word é mantida.</li>
+        <li><strong>Restaure</strong> uma versão anterior: ela é adicionada novamente como uma nova versão, então nada se perde.</li>
+    </ul>
+
+    <h3>Trabalhando com as alterações da contraparte</h3>
+    <ol class="steps">
+        <li>No cartão <span class="field-label">Comentários</span>, use <span class="btn-label">Baixar a vN para a contraparte</span>, ou envie o link seguro descrito abaixo. Os comentários internos ficam de fora, e o arquivo leva uma referência oculta à versão que você enviou.</li>
+        <li>Quando a cópia deles voltar, envie-a e deixe <span class="field-label">Baseada em</span> no automático. Ela é associada à versão que você enviou, mesmo que você tenha criado versões mais novas desde então.</li>
+        <li>No cartão <span class="field-label">Aprovar ou contestar</span>, aceite ou rejeite cada alteração controlada, marque <span class="field-label">Restabelecer nossa redação</span> para alterações feitas sem controlar alterações, ou aceite ou rejeite todo o restante. Suas decisões são salvas como uma nova versão; o arquivo deles é mantido como recebido.</li>
+    </ol>
+
+    <h3>Comentários e notas</h3>
+    <p>Os comentários do Word em uma versão são marcados como <strong>internos</strong> ou <strong>compartilhados</strong>. Somente os comentários compartilhados vão para a cópia da contraparte. Você também pode adicionar um comentário ao documento, ou uma nota interna que nunca é gravada em nenhum arquivo.</p>
+
+    <h3>Revisão com IA e perguntas (opcional)</h3>
+    <p>Quando um administrador ativa <span class="field-label">Revisão de contratos com IA</span> em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Recursos</span>, o Jurídico pode verificar uma versão em relação ao <span class="field-label">Playbook</span> de contratos, obter a explicação das alterações entre versões e fazer perguntas como &quot;Este contrato permite que o fornecedor use IA com nossos dados?&quot;. As respostas citam o contrato, e a redação sugerida pode ser aplicada ao documento como alterações controladas. O texto do contrato é enviado à plataforma de IA configurada em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integração de IA</span>.</p>
+
+    <h3>Log de atividades</h3>
+    <p>Cada envio, download, mudança de status, decisão e ação no portal é registrado em um log à prova de adulteração: cada entrada é encadeada à anterior, e a página mostra se a cadeia está intacta.</p>
+</div>
+
+<div class="doc-section" id="legal-contract-portal">
+    <h2>Compartilhando um contrato com a contraparte (link seguro) <span class="new-badge">Novo em 2.6.2</span></h2>
+    <p>Em vez de trocar arquivos por e-mail, o Jurídico pode enviar à equipe jurídica da contraparte um <strong>link seguro</strong>. Por ele, ela pode baixar a versão que você escolheu, enviar sua resposta, mandar uma mensagem ou confirmar que concorda.</p>
+    <ol class="steps">
+        <li>No contrato, abra <span class="field-label">Compartilhar com a contraparte</span> e <span class="field-label">Enviar um link seguro</span>.</li>
+        <li>Informe o e-mail (e o nome) da pessoa, escolha a versão a compartilhar, por quantos dias o link funciona (de 1 a 60, padrão 14), se ela pode enviar uma resposta e uma mensagem opcional.</li>
+        <li>Clique em <span class="btn-label">Criar link</span>. O link é enviado a ela por e-mail e mostrado a você <strong>uma única vez</strong>, para copiar. O FairTPRM armazena apenas uma impressão digital do link, então ele não pode ser mostrado de novo.</li>
+    </ol>
+    <p><strong>O que a contraparte vê:</strong> cada vez que ela abre o link em um navegador novo, enviamos por e-mail um código de 6 dígitos, de modo que um link encaminhado não serve para mais ninguém. Depois de digitar o código, ela pode baixar a versão compartilhada (sem os comentários internos), enviar arquivos Word ou PDF, mandar uma mensagem e marcar uma caixa para confirmar que concorda com a versão compartilhada. Os envios dela se tornam novas versões da contraparte, associadas à versão que você compartilhou, com todas as verificações habituais.</p>
+    <p><strong>O que você vê:</strong> o cartão lista cada link com seu estado (ativo, vencido, retirado, substituído, bloqueado) e quantas vezes foi aberto, e mostra as mensagens e concordâncias. O responsável jurídico do contrato (ou, se não houver, o grupo Jurídico) recebe um e-mail sempre que a contraparte envia um arquivo, escreve ou concorda.</p>
+    <div class="callout callout-info">
+        <strong>Proteções integradas:</strong> os códigos expiram após 10 minutos e são limitados a 5 por hora; 20 códigos errados bloqueiam o link. Enviar um link mais novo para a mesma pessoa substitui o anterior. Você pode retirar um link a qualquer momento. Os envios param quando o contrato fica Pronto para assinatura, e todos os links deixam de funcionar quando o contrato é assinado, vence ou é rescindido.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>Assinatura eletrônica <span class="new-badge">Novo em 2.6.2</span></h2>
+    <p>Quando um contrato está <strong>Pronto para assinatura</strong>, o Jurídico pode enviar a versão bloqueada a todas as pessoas que assinam, do nosso lado e da contraparte. Os signatários não precisam de uma conta. Quando a última pessoa assina, o FairTPRM adiciona um certificado de conclusão, sela o PDF e move o contrato para <strong>Assinado</strong>.</p>
+    <ol class="steps">
+        <li>Mova o contrato para <span class="field-label">Pronto para assinatura</span>. Isso bloqueia a versão a ser assinada (ela não pode ter alterações controladas, comentários nem texto oculto).</li>
+        <li>No cartão <span class="field-label">Assinaturas</span>, adicione cada signatário: nome, e-mail e, opcionalmente, cargo, empresa e lado (o nosso ou a outra parte). Até 10 signatários.</li>
+        <li>Escolha se eles assinam <strong>um após o outro</strong>, na ordem listada, ou todos ao mesmo tempo; por quantos dias a solicitação fica aberta (de 1 a 60, padrão 30); e uma mensagem opcional.</li>
+        <li>Clique em <span class="btn-label">Enviar para assinatura</span>. Cada signatário cuja vez chegou recebe um e-mail com seu próprio link. Os links também são mostrados a você <strong>uma única vez</strong>, para copiar caso um e-mail não chegue.</li>
+    </ol>
+    <h3>O que o signatário faz</h3>
+    <ol class="steps">
+        <li><strong>Confirma sua identidade:</strong> ao abrir o link, é solicitado um código de 6 dígitos, enviado a ele por e-mail. Um link encaminhado não serve para nada sem acesso à caixa de correio dele.</li>
+        <li><strong>Concorda em assinar eletronicamente:</strong> ele lê um breve aviso de consentimento (registros e assinaturas eletrônicos, cópia em papel mediante solicitação, como retirar o consentimento) e marca uma caixa.</li>
+        <li><strong>Abre o documento:</strong> o PDF a ser assinado é aberto em uma nova guia. Ele não pode assinar antes de abri-lo.</li>
+        <li><strong>Assina:</strong> ele digita seu nome completo (e, opcionalmente, seu cargo) e marca uma caixa confirmando que tem a intenção de assinar este documento, identificado por sua impressão digital. Ele também pode <strong>recusar</strong>, informando um motivo.</li>
+    </ol>
+    <p>Todos assinam o mesmo PDF. A impressão digital SHA-256 dele é registrada quando a solicitação é enviada e confirmada por cada signatário, de modo que ninguém pode assinar um arquivo diferente.</p>
+    <h3>A cópia assinada final</h3>
+    <p>Após a última assinatura, o FairTPRM anexa um <strong>certificado de conclusão</strong> que lista cada signatário, seu e-mail, quando ele se verificou, consentiu, abriu e assinou, o nome que digitou, seu endereço IP e navegador, e a impressão digital do documento. Em seguida, o PDF é selado com uma assinatura digital: qualquer alteração posterior aparece como inválida no painel de assinaturas do Adobe Acrobat ou de outro leitor de PDF. Os signatários e o Jurídico recebem por e-mail um link para a cópia assinada final, e o Jurídico pode baixá-la, assim como o PDF que foi enviado, no cartão Assinaturas.</p>
+    <p><strong>Carimbo do tempo confiável opcional:</strong> um administrador pode definir um servidor de carimbo do tempo (RFC 3161) em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Recursos</span> &rarr; <span class="field-label">Gestão do Ciclo de Vida de Contratos (CLM)</span>. Assim, cada cópia assinada final também leva um carimbo do tempo desse servidor, que comprova quando ela foi assinada de forma independente deste sistema. Se o servidor não puder ser acessado, as assinaturas continuam válidas e o Jurídico pode tentar selar novamente no cartão Assinaturas.</p>
+    <h3>Acompanhamento e alterações</h3>
+    <p>O cartão Assinaturas mostra a etapa de cada signatário (convidado, abriu o link, verificado, concordou, abriu o documento, assinou, recusou, bloqueado). O Jurídico recebe um e-mail quando alguém assina, recusa ou bloqueia seu link. O Jurídico pode enviar a um signatário um novo link (o antigo deixa de funcionar e um link bloqueado é desbloqueado) ou retirar toda a solicitação, informando um motivo. Tirar o contrato de Pronto para assinatura retira automaticamente uma solicitação aberta. Uma solicitação recusada, retirada ou expirada pode ser substituída por uma nova.</p>
+    <div class="callout callout-info">
+        <strong>Proteções integradas:</strong> somente o Jurídico pode enviar, reenviar ou retirar. Os links são armazenados apenas como impressões digitais. Os códigos expiram após 10 minutos e são limitados a 5 por hora; 20 códigos errados bloqueiam o link. Cada etapa (envio, código solicitado, verificação, consentimento, documento aberto, assinatura, recusa, retirada, conclusão, download) é registrada no log de atividades à prova de adulteração do contrato.
+    </div>
+    <div class="callout callout-warning">
+        <strong>Sobre a validade jurídica:</strong> trata-se de uma assinatura eletrônica simples, conforme reconhecida pelo ESIGN Act e pela UETA nos EUA e pelo eIDAS na UE. Alguns documentos (por exemplo, certos documentos imobiliários, de família ou autenticados em cartório, ou contratos que exigem uma assinatura eletrônica qualificada) não podem ser assinados dessa forma. Em caso de dúvida, consulte seu assessor jurídico.
+    </div>
+</div>
+
 <div class="doc-section" id="dashboard-modules">
     <h2>Seleção de Módulos do Painel <span class="new-badge">New in 2.6.2</span></h2>
     <p>Cada usuário pode escolher quais blocos aparecem em seu painel. Navegue até <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profile</span> &rarr; <span class="menu-label">Dashboard Modules</span> (ou sua página de perfil) e selecione até 10 módulos.</p>

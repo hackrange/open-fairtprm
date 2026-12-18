@@ -94,7 +94,15 @@ class EmailService {
         $mail->Host = $this->config['smtp_host'] ?? 'localhost';
         $mail->Port = intval($this->config['smtp_port'] ?? 25);
 
+        // Fail in seconds, not PHPMailer's default 300: an unanswered server
+        // left "Send test email" (and every send) spinning for five minutes.
+        $mail->Timeout = 30;                       // opening the connection
+        $mail->getSMTPInstance()->Timelimit = 30;  // waiting for each reply (default 300)
+
         $encryption = $this->config['smtp_encryption'] ?? 'none';
+        // Port 465 is implicit TLS only (RFC 8314): the server says nothing
+        // until a TLS handshake, so STARTTLS ("TLS") there waits forever.
+        if ($encryption === 'tls' && $mail->Port === 465) $encryption = 'ssl';
         if ($encryption === 'tls') {
             $mail->SMTPSecure = 'tls';
         } elseif ($encryption === 'ssl') {
@@ -871,6 +879,261 @@ Open the vendor: {{vendor_url}}
 
 ==========================================
 This is an automated notification from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_portal_link' => [
+                    'subject' => 'Contract for your review: {{contract_title}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">A contract is ready for your review</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">{{sender_name}}{{#company_name}} at {{company_name}}{{/company_name}} shared version {{version_no}} of <strong>{{contract_title}}</strong> with you. Use the secure link below to download it, upload your reply (Word or PDF), send a message, or confirm that you agree.</p>
+{{#message}}                    <div style="margin: 0 0 16px 0; padding: 12px 16px; background: #f9fafb; border-left: 3px solid #d1d5db; color: #374151; font-size: 14px; line-height: 1.6;">{{message}}</div>
+{{/message}}                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{portal_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Open the contract</a></td></tr></table>
+                    <p style="margin: 0 0 16px 0; color: #666666; font-size: 13px; line-height: 1.6;">Each time you open the link we email you a one-time code, so the link works only for you. Please do not forward it. The link expires on {{expires_at}}.</p>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+{{sender_name}}{{#company_name}} at {{company_name}}{{/company_name}} shared version {{version_no}} of "{{contract_title}}" with you. Use the secure link below to download it, upload your reply (Word or PDF), send a message, or confirm that you agree.
+{{#message}}
+Message:
+{{message}}
+{{/message}}
+Open the contract: {{portal_url}}
+
+Each time you open the link we email you a one-time code, so the link works only for you. Please do not forward it. The link expires on {{expires_at}}.
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_portal_code' => [
+                    'subject' => 'Your one-time code for {{contract_title}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">Your one-time code</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Use this code to open <strong>{{contract_title}}</strong>{{#company_name}} from {{company_name}}{{/company_name}}:</p>
+                    <p style="margin: 0 0 16px 0; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #111827;">{{code}}</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">The code expires in {{minutes}} minutes. If you did not ask for it, you can ignore this email.</p>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+Use this code to open "{{contract_title}}"{{#company_name}} from {{company_name}}{{/company_name}}:
+
+{{code}}
+
+The code expires in {{minutes}} minutes. If you did not ask for it, you can ignore this email.
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_portal_activity' => [
+                    'subject' => 'Contract portal: {{activity}} ({{contract_title}})',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">Contract portal activity: {{contract_title}}</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;"><strong>{{who}}</strong> used the secure contract portal.</p>
+                    <table width="100%" style="margin-bottom: 20px; font-size: 14px;">
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Contract:</strong></td><td style="padding: 6px 0; color: #333;">{{contract_title}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Other party:</strong></td><td style="padding: 6px 0; color: #333;">{{party}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>What happened:</strong></td><td style="padding: 6px 0; color: #333;">{{activity}}</td></tr>
+                    </table>
+{{#text}}                    <div style="margin: 0 0 16px 0; padding: 12px 16px; background: #f9fafb; border-left: 3px solid #d1d5db; color: #374151; font-size: 14px; line-height: 1.6;">{{text}}</div>
+{{/text}}                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{contract_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Open the contract</a></td></tr></table>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => '{{who}} used the secure contract portal.
+
+Contract: {{contract_title}}
+Other party: {{party}}
+What happened: {{activity}}
+{{#text}}
+{{text}}
+{{/text}}
+Open the contract: {{contract_url}}
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_sign_request' => [
+                    'subject' => 'Please sign: {{contract_title}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">A contract is ready for your signature</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">{{sender_name}}{{#company_name}} at {{company_name}}{{/company_name}} asks you to sign <strong>{{contract_title}}</strong> electronically.</p>
+{{#message}}                    <div style="margin: 0 0 16px 0; padding: 12px 16px; background: #f9fafb; border-left: 3px solid #d1d5db; color: #374151; font-size: 14px; line-height: 1.6;">{{message}}</div>
+{{/message}}                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{sign_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Review and sign</a></td></tr></table>
+                    <p style="margin: 0 0 16px 0; color: #666666; font-size: 13px; line-height: 1.6;">When you open the link we email you a one-time code, so the link works only for you. Please do not forward it. The request expires on {{expires_at}}.</p>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+{{sender_name}}{{#company_name}} at {{company_name}}{{/company_name}} asks you to sign "{{contract_title}}" electronically.
+{{#message}}
+Message:
+{{message}}
+{{/message}}
+Review and sign: {{sign_url}}
+
+When you open the link we email you a one-time code, so the link works only for you. Please do not forward it. The request expires on {{expires_at}}.
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_sign_code' => [
+                    'subject' => 'Your signing code for {{contract_title}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">Your one-time code</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Use this code to continue signing <strong>{{contract_title}}</strong>{{#company_name}} from {{company_name}}{{/company_name}}:</p>
+                    <p style="margin: 0 0 16px 0; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #111827;">{{code}}</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">The code expires in {{minutes}} minutes. If you did not ask for it, you can ignore this email.</p>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+Use this code to continue signing "{{contract_title}}"{{#company_name}} from {{company_name}}{{/company_name}}:
+
+{{code}}
+
+The code expires in {{minutes}} minutes. If you did not ask for it, you can ignore this email.
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_sign_completed' => [
+                    'subject' => 'Signed by everyone: {{contract_title}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">The contract has been signed by everyone</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Everyone has signed <strong>{{contract_title}}</strong>. The executed copy includes a certificate of completion and a digital seal that shows if the file is ever changed.</p>
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{download_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Download the executed copy</a></td></tr></table>
+                    <p style="margin: 0 0 16px 0; color: #666666; font-size: 13px; line-height: 1.6;">SHA-256 of the executed copy: {{executed_sha256}}</p>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+Everyone has signed "{{contract_title}}". The executed copy includes a certificate of completion and a digital seal that shows if the file is ever changed.
+
+Download the executed copy: {{download_url}}
+
+SHA-256 of the executed copy: {{executed_sha256}}
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'contract_sign_activity' => [
+                    'subject' => 'Signature: {{activity}} ({{contract_title}})',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">Signature activity: {{contract_title}}</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <table width="100%" style="margin-bottom: 20px; font-size: 14px;">
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Contract:</strong></td><td style="padding: 6px 0; color: #333;">{{contract_title}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Signer:</strong></td><td style="padding: 6px 0; color: #333;">{{who}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>What happened:</strong></td><td style="padding: 6px 0; color: #333;">{{activity}}</td></tr>
+                    </table>
+{{#text}}                    <div style="margin: 0 0 16px 0; padding: 12px 16px; background: #f9fafb; border-left: 3px solid #d1d5db; color: #374151; font-size: 14px; line-height: 1.6;">{{text}}</div>
+{{/text}}                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{contract_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Open the contract</a></td></tr></table>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Contract: {{contract_title}}
+Signer: {{who}}
+What happened: {{activity}}
+{{#text}}
+{{text}}
+{{/text}}
+Open the contract: {{contract_url}}
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
                 ],
             ],
             'shadow_saas' => [
@@ -2811,6 +3074,47 @@ TEXT;
             return ['success' => true];
         } catch (Exception $e) {
             error_log('CCPA legal email error: ' . $e->getMessage());
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * CLM emails (templates legal / contract_portal_* and contract_sign_request,
+     * contract_sign_code, contract_sign_completed, contract_sign_activity; a
+     * customized copy in email_templates wins).
+     * $plain values are escaped into the HTML; URLs are escaped as attributes.
+     * "{{" in a value is broken up so text from the other party can never
+     * pull another template variable in.
+     */
+    public function sendContractEmail(string $key, array $plain, string $recipientEmail): array
+    {
+        if (!in_array($key, ['contract_portal_link', 'contract_portal_code', 'contract_portal_activity',
+                             'contract_sign_request', 'contract_sign_code', 'contract_sign_completed', 'contract_sign_activity'], true)) {
+            return ['success' => false, 'error' => 'Unknown contract email ' . $key];
+        }
+        if (!$this->isEnabled()) return ['success' => false, 'error' => 'Email is disabled.'];
+        try {
+            $tpl = $this->getTemplateFromDb('legal', $key) ?: (function () use ($key) {
+                $d = self::getDefaultTemplateContent('legal', $key);
+                return $d ? ['email_subject' => $d['subject'], 'email_body_html' => $d['html'], 'email_body_text' => $d['text']] : null;
+            })();
+            if (!$tpl) throw new Exception('Email template legal/' . $key . ' not found.');
+            $plain = array_map(fn($v) => str_replace(['{{', '}}'], ['{ {', '} }'], (string)$v), $plain);
+            $esc = [];
+            foreach ($plain as $k => $v) $esc[$k] = nl2br(htmlspecialchars($v, ENT_QUOTES, 'UTF-8'));
+            foreach (['portal_url', 'contract_url', 'sign_url', 'download_url'] as $u) {
+                if (isset($plain[$u])) $esc[$u] = htmlspecialchars($plain[$u], ENT_QUOTES, 'UTF-8');
+            }
+            $subjectVars = array_map(fn($v) => mb_substr(preg_replace('/[\r\n]+/', ' ', $v), 0, 150), $plain);
+            $mail = $this->createMailer();
+            $mail->addAddress($recipientEmail);
+            $mail->Subject = preg_replace('/[\r\n]+/', ' ', $this->renderWithBranding((string)$tpl['email_subject'], $subjectVars));
+            $mail->Body    = $this->renderWithBranding((string)$tpl['email_body_html'], $esc);
+            $mail->AltBody = $this->renderWithBranding((string)($tpl['email_body_text'] ?? ''), $plain);
+            $this->sendEmail($mail);
+            return ['success' => true];
+        } catch (Exception $e) {
+            error_log('Contract email (' . $key . ') error: ' . $e->getMessage());
             return ['success' => false, 'error' => $e->getMessage()];
         }
     }

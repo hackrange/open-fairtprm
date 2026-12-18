@@ -173,6 +173,10 @@
         <tr><td><strong><a href="#assessment-stakeholder-copy">Invia valutazione allo stakeholder</a></strong></td><td>CC opzionale allo stakeholder quando si invia una valutazione al fornitore.</td><td>Cyber TPRM, Admin</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">Stimatore dei costi IA</a></strong></td><td>Tariffe di costo per piattaforma e un limite di spesa mensile che mette in pausa le funzionalit&agrave; IA quando raggiunto.</td><td>Admin</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Avvisi sulla privacy Shadow SaaS</a></strong></td><td>Avvisi email quando la valutazione del rischio per la privacy di un'app aumenta.</td><td>Admin</td></tr>
+        <tr><td><strong><a href="#legal-ccpa">Fornitori CCPA</a></strong></td><td>Trova i fornitori che rientrano nell'ambito del California Consumer Privacy Act, invia un'email al gruppo Legale, invia il questionario CCPA e tieni traccia delle lacune.</td><td>Legale, Cyber TPRM, Admin</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contratti (CLM)</a></strong></td><td>Stati del contratto da Acquisizione a Firmato, ogni versione conservata esattamente, confronti Word con revisioni, rilevamento delle modifiche fatte senza rilevamento modifiche, approvazione o contestazione delle modifiche della controparte, commenti interni, revisione IA facoltativa e un registro a prova di manomissione.</td><td>Legale, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Link sicuro per la controparte</a></strong></td><td>Condividi una versione del contratto tramite un link a scadenza protetto da un codice inviato via email; la controparte scarica, carica la sua risposta, ti scrive o conferma di essere d'accordo.</td><td>Legale</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Firma elettronica</a></strong></td><td>Invia la versione bloccata per la firma: codice via email, consenso, apertura del PDF, nome digitato; viene aggiunto un certificato di completamento e il PDF viene sigillato, con una marca temporale attendibile facoltativa.</td><td>Legale</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Livello account Super-Admin</a></strong></td><td>Solo i Super Admin possono creare, modificare o eliminare altri account amministratore.</td><td>Super Admin</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1377,6 +1381,94 @@
 <!-- ================================================================
      ADMIN PORTAL
      ================================================================ -->
+<div class="doc-section" id="legal-ccpa">
+    <h2>Legale: Fornitori CCPA <span class="new-badge">Novità in 2.6.2</span></h2>
+    <p>Il <strong>modulo CCPA</strong> facoltativo aiuta il team legale a trovare e valutare i fornitori che trattano informazioni personali di residenti in California ai sensi del California Consumer Privacy Act. Un amministratore lo attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>.</p>
+    <ul>
+        <li><strong>Ambito in fase di onboarding:</strong> la richiesta di onboarding del fornitore include una breve sezione <span class="field-label">Privacy California (CCPA)</span>. Quando le risposte indicano che il fornitore rientra nell'ambito, il fornitore riceve un badge CCPA e tutti i membri del gruppo <strong>Legale</strong> ricevono un'email.</li>
+        <li><strong>Elenco Fornitori CCPA:</strong> <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Fornitori CCPA</span> mostra i fornitori nell'ambito, fuori ambito o non ancora valutati, con il loro livello di rischio, il ruolo probabile (fornitore di servizi, appaltatore o terza parte) e lo stato del loro questionario.</li>
+        <li><strong>Questionario e lacune:</strong> Legale, Cyber TPRM e gli amministratori inviano la <span class="field-label">Valutazione privacy fornitori CCPA</span> dalla scheda Valutazioni del fornitore. Ogni risposta che non soddisfa il requisito viene elencata come lacuna, con il relativo riferimento normativo e la gravità.</li>
+        <li><strong>Modifica manuale:</strong> gli amministratori e gli utenti Cyber TPRM possono impostare o rimuovere il flag CCPA nella scheda del fornitore. La modifica viene registrata nell'audit.</li>
+    </ul>
+</div>
+
+<div class="doc-section" id="legal-contracts">
+    <h2>Legale: Contratti (CLM) <span class="new-badge">Novità in 2.6.2</span></h2>
+    <p>La <strong>gestione del ciclo di vita dei contratti</strong> conserva in un unico posto ogni contratto, ogni sua versione e tutto ciò che gli è successo. Un amministratore la attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>; aprila da <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span>. Amministratori, Cyber TPRM, Legale e Procurement possono vedere i contratti.</p>
+
+    <h3>Stati e chi può modificare</h3>
+    <p>Un contratto passa per <strong>Acquisizione, Redazione, Revisione legale, Negoziazione, Approvazione, Pronto per la firma, Firmato</strong> (oppure <strong>Scaduto</strong> / <strong>Risolto</strong>). Il Procurement apre le richieste e può modificarle in Acquisizione e Redazione, poi le invia in Revisione legale. Da Revisione legale fino ad Approvazione, il Procurement può solo visualizzare il contratto, a meno che un utente del Legale non conceda i diritti di modifica a una persona specifica nella scheda <span class="field-label">Accesso in modifica per l'approvvigionamento</span>. <strong>Pronto per la firma</strong> blocca un'unica versione finale (senza revisioni o commenti rimasti): non si può caricare nulla di nuovo finché il Legale non riporta indietro il contratto.</p>
+
+    <h3>Versioni, confronto e revisione di ogni file</h3>
+    <ul>
+        <li><strong>Carica</strong> file Word (.docx) o PDF, della tua parte o della controparte. Ogni file viene conservato esattamente come caricato, con la sua impronta SHA-256, e analizzato alla ricerca di malware.</li>
+        <li>Ogni versione viene esaminata automaticamente: revisioni, commenti, testo nascosto, contenuti a rischio come macro o collegamenti esterni, e <strong>modifiche fatte senza rilevamento modifiche</strong> rispetto alla versione da cui deriva.</li>
+        <li><strong>Confronta</strong> due versioni qualsiasi e scarica un confronto Word con vere revisioni, oppure una copia PDF. La formattazione Word viene mantenuta.</li>
+        <li><strong>Ripristina</strong> una versione precedente: viene aggiunta di nuovo come nuova versione, quindi non si perde nulla.</li>
+    </ul>
+
+    <h3>Lavorare con le modifiche della controparte</h3>
+    <ol class="steps">
+        <li>Nella scheda <span class="field-label">Commenti</span>, usa <span class="btn-label">Scarica vN per la controparte</span>, oppure invia il link sicuro descritto più avanti. I commenti interni vengono esclusi e il file contiene un riferimento nascosto alla versione che hai inviato.</li>
+        <li>Quando la loro copia torna indietro, caricala e lascia <span class="field-label">Basata su</span> su automatico. Viene associata alla versione che hai inviato, anche se nel frattempo hai creato versioni più recenti.</li>
+        <li>Nella scheda <span class="field-label">Approva o contesta</span>, accetta o rifiuta ogni revisione, spunta <span class="field-label">Rimetti la nostra formulazione</span> per le modifiche fatte senza rilevamento modifiche, oppure accetta o rifiuta tutte le altre. Le tue decisioni vengono salvate come nuova versione; il loro file viene conservato così come ricevuto.</li>
+    </ol>
+
+    <h3>Commenti e note</h3>
+    <p>I commenti Word di una versione sono contrassegnati come <strong>interni</strong> o <strong>condivisi</strong>. Solo i commenti condivisi finiscono nella copia per la controparte. Puoi anche aggiungere un commento al documento, oppure una nota interna che non viene mai scritta in alcun file.</p>
+
+    <h3>Revisione IA e domande (facoltativo)</h3>
+    <p>Quando un amministratore attiva <span class="field-label">Revisione dei contratti con IA</span> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>, il Legale può verificare una versione rispetto al <span class="field-label">Playbook</span> dei contratti, farsi spiegare le modifiche tra le versioni e porre domande come &quot;Questo contratto consente al fornitore di usare l'IA sui nostri dati?&quot;. Le risposte citano il contratto e la formulazione suggerita può essere applicata al documento come revisioni. Il testo del contratto viene inviato alla piattaforma IA configurata in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione IA</span>.</p>
+
+    <h3>Registro attività</h3>
+    <p>Ogni caricamento, download, cambio di stato, decisione e azione sul portale viene registrato in un registro a prova di manomissione: ogni voce è concatenata alla precedente e la pagina mostra se la catena è intatta.</p>
+</div>
+
+<div class="doc-section" id="legal-contract-portal">
+    <h2>Condividere un contratto con la controparte (link sicuro) <span class="new-badge">Novità in 2.6.2</span></h2>
+    <p>Invece di scambiarsi file via email, il Legale può inviare al team legale della controparte un <strong>link sicuro</strong>. Tramite il link possono scaricare la versione che hai scelto, caricare la loro risposta, inviarti un messaggio o confermare di essere d'accordo.</p>
+    <ol class="steps">
+        <li>Nel contratto, apri <span class="field-label">Condividi con la controparte</span> e <span class="field-label">Invia un link sicuro</span>.</li>
+        <li>Inserisci la loro email (e il nome), scegli la versione da condividere, per quanti giorni il link resta valido (da 1 a 60, predefinito 14), se possono caricare una risposta e un messaggio facoltativo.</li>
+        <li>Fai clic su <span class="btn-label">Crea link</span>. Il link viene inviato loro via email e mostrato a te <strong>una sola volta</strong>, da copiare. FairTPRM ne conserva solo un'impronta, quindi non può essere mostrato di nuovo.</li>
+    </ol>
+    <p><strong>Cosa vede la controparte:</strong> ogni volta che apre il link in un nuovo browser, le inviamo via email un codice di 6 cifre, così un link inoltrato è inutile per chiunque altro. Dopo aver inserito il codice può scaricare la versione condivisa (senza i commenti interni), caricare file Word o PDF, inviare un messaggio e spuntare una casella per confermare di essere d'accordo con la versione condivisa. I suoi caricamenti diventano nuove versioni della controparte, associate alla versione che hai condiviso, con tutti i controlli consueti.</p>
+    <p><strong>Cosa vedi tu:</strong> la scheda elenca ogni link con il suo stato (attivo, scaduto, ritirato, sostituito, bloccato) e quante volte è stato aperto, e mostra i loro messaggi e le loro conferme. Il referente legale del contratto (o, se manca, il gruppo Legale) riceve un'email ogni volta che la controparte carica un file, scrive o dà il suo accordo.</p>
+    <div class="callout callout-info">
+        <strong>Protezioni integrate:</strong> i codici scadono dopo 10 minuti e sono limitati a 5 all'ora; 20 codici errati bloccano il link. Inviare un link più recente alla stessa persona sostituisce quello precedente. Puoi ritirare un link in qualsiasi momento. I caricamenti si interrompono quando il contratto è Pronto per la firma, e tutti i link smettono di funzionare quando il contratto è firmato, scaduto o risolto.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>Firma elettronica <span class="new-badge">Novità in 2.6.2</span></h2>
+    <p>Quando un contratto è <strong>Pronto per la firma</strong>, il Legale può inviare la versione bloccata a tutte le persone che devono firmare, sia della nostra parte sia della controparte. I firmatari non hanno bisogno di un account. Quando l'ultima persona firma, FairTPRM aggiunge un certificato di completamento, sigilla il PDF e porta il contratto allo stato <strong>Firmato</strong>.</p>
+    <ol class="steps">
+        <li>Porta il contratto allo stato <span class="field-label">Pronto per la firma</span>. In questo modo si blocca la versione da firmare (che non deve contenere revisioni, commenti o testo nascosto).</li>
+        <li>Nella scheda <span class="field-label">Firme</span>, aggiungi ogni firmatario: nome, email e, facoltativamente, ruolo, azienda e parte (la nostra o la controparte). Fino a 10 firmatari.</li>
+        <li>Scegli se devono firmare <strong>uno dopo l'altro</strong> nell'ordine indicato oppure tutti insieme, per quanti giorni la richiesta resta aperta (da 1 a 60, predefinito 30) e un messaggio facoltativo.</li>
+        <li>Fai clic su <span class="btn-label">Invia per la firma</span>. Ogni firmatario di turno riceve un'email con il proprio link. I link vengono mostrati anche a te <strong>una sola volta</strong>, da copiare nel caso in cui un'email non arrivi.</li>
+    </ol>
+    <h3>Cosa fa un firmatario</h3>
+    <ol class="steps">
+        <li><strong>Conferma la propria identità:</strong> all'apertura del link viene richiesto un codice di 6 cifre, inviato al firmatario via email. Un link inoltrato è inutile senza accesso alla sua casella di posta.</li>
+        <li><strong>Accetta di firmare elettronicamente:</strong> legge una breve informativa sul consenso (documenti e firme elettronici, copia cartacea su richiesta, come revocare il consenso) e spunta una casella.</li>
+        <li><strong>Apre il documento:</strong> il PDF da firmare si apre in una nuova scheda del browser. Non è possibile firmare prima di averlo aperto.</li>
+        <li><strong>Firma:</strong> digita il proprio nome completo (e, facoltativamente, il proprio ruolo) e spunta una casella per confermare che intende firmare questo documento, identificato dalla sua impronta. Può anche <strong>rifiutare</strong>, indicando un motivo.</li>
+    </ol>
+    <p>Tutti firmano lo stesso PDF. La sua impronta SHA-256 viene registrata all'invio della richiesta e confermata da ogni firmatario, quindi nessuno può firmare un file diverso.</p>
+    <h3>La copia firmata</h3>
+    <p>Dopo l'ultima firma, FairTPRM aggiunge in fondo un <strong>certificato di completamento</strong> che riporta ogni firmatario, la sua email, quando ha verificato l'identità, dato il consenso, aperto il documento e firmato, il nome digitato, il suo indirizzo IP e il browser, oltre all'impronta del documento. Il PDF viene poi sigillato con una firma digitale: qualsiasi modifica successiva risulta non valida nel pannello delle firme di Adobe Acrobat o di un altro lettore PDF. I firmatari e il Legale ricevono via email un link alla copia firmata, e il Legale può scaricarla, insieme al PDF inviato, dalla scheda Firme.</p>
+    <p><strong>Marca temporale attendibile facoltativa:</strong> un amministratore può impostare un server di marcatura temporale (RFC 3161) in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span> &rarr; <span class="field-label">Gestione del ciclo di vita dei contratti (CLM)</span>. Da quel momento ogni copia firmata riporta anche una marca temporale di quel server, che dimostra quando è stata firmata indipendentemente da questo sistema. Se il server non è raggiungibile, le firme restano valide e il Legale può riprovare a sigillare dalla scheda Firme.</p>
+    <h3>Monitoraggio e modifiche</h3>
+    <p>La scheda Firme mostra il passaggio raggiunto da ogni firmatario (invitato, ha aperto il link, ha verificato l'identità, ha accettato, ha aperto il documento, ha firmato, ha rifiutato, bloccato). Il Legale riceve un'email quando qualcuno firma, rifiuta o blocca il proprio link. Il Legale può inviare a un firmatario un nuovo link (quello precedente smette di funzionare e un link bloccato viene sbloccato) oppure ritirare l'intera richiesta indicando un motivo. Se il contratto esce dallo stato Pronto per la firma, una richiesta aperta viene ritirata automaticamente. Una richiesta rifiutata, ritirata o scaduta può essere sostituita da una nuova.</p>
+    <div class="callout callout-info">
+        <strong>Protezioni integrate:</strong> solo il Legale può inviare, inviare di nuovo o ritirare una richiesta. I link vengono conservati solo come impronte. I codici scadono dopo 10 minuti e sono limitati a 5 all'ora; 20 codici errati bloccano il link. Ogni passaggio (invio, richiesta del codice, verifica, consenso, apertura del documento, firma, rifiuto, ritiro, completamento, download) viene registrato nel registro attività a prova di manomissione del contratto.
+    </div>
+    <div class="callout callout-warning">
+        <strong>Sul valore legale:</strong> si tratta di una firma elettronica semplice, riconosciuta negli Stati Uniti dall'ESIGN Act e dall'UETA e nell'UE dal regolamento eIDAS. Alcuni documenti (ad esempio determinati atti immobiliari, di diritto di famiglia o notarili, oppure contratti che richiedono una firma elettronica qualificata) non possono essere firmati in questo modo. In caso di dubbio, rivolgiti al tuo consulente legale.
+    </div>
+</div>
+
 <div class="doc-section" id="dashboard-modules">
     <h2>Selezione dei Moduli del Cruscotto <span class="new-badge">New in 2.6.2</span></h2>
     <p>Ogni utente pu&ograve; scegliere quali riquadri appaiono sul proprio cruscotto. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profilo</span> &rarr; <span class="menu-label">Moduli del Cruscotto</span> (o la pagina del tuo profilo) e seleziona fino a 10 moduli.</p>

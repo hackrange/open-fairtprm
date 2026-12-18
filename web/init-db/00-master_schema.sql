@@ -1768,11 +1768,12 @@ CREATE TABLE IF NOT EXISTS `shadow_saas_notes` (
   `author_name` varchar(255) NOT NULL DEFAULT '',
   `note` text NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `edited_at` timestamp NULL DEFAULT NULL COMMENT 'last edit by its author (UTC)',
   PRIMARY KEY (`id`),
   KEY `idx_ssn_app` (`shadow_saas_id`, `id`),
   CONSTRAINT `fk_ssn_shadow_saas` FOREIGN KEY (`shadow_saas_id`) REFERENCES `shadow_saas` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Review notes on a Shadow SaaS app (append-only): why it was approved, status of communication with its users';
+  COMMENT='Review notes on a Shadow SaaS app (authors may edit or delete their own; admins may delete any): why it was approved, status of communication with its users';
 
 -- =============================================================================
 -- POST-INSTALL SECURITY NOTES

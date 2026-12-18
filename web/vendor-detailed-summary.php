@@ -324,11 +324,20 @@ try {
             unset($decrypted); // free memory
 
             $tmpOut = $tmpFile . '.txt';
-            // Use proc_open (exec is disabled in php-hardening.ini)
-            $cmd = ['/usr/bin/pdftotext', '-l', '5', '-enc', 'UTF-8', $tmpFile, $tmpOut];
-            $desc = [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']];
+            // Use proc_open (exec is disabled in php-hardening.ini). Pipes only:
+            // under Apache, open_basedir refuses a ['file', '/dev/null'] descriptor,
+            // so proc_open failed and every excerpt was silently empty. The timeout
+            // stops a hostile PDF from hanging the page.
+            $cmd = ['/usr/bin/timeout', '-k', '5', '30', '/usr/bin/pdftotext', '-l', '5', '-enc', 'UTF-8', $tmpFile, $tmpOut];
+            $desc = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
             $proc = proc_open($cmd, $desc, $pipes);
-            $retCode = is_resource($proc) ? proc_close($proc) : 1;
+            $retCode = 1;
+            if (is_resource($proc)) {
+                fclose($pipes[0]);
+                stream_get_contents($pipes[1]); fclose($pipes[1]);
+                stream_get_contents($pipes[2]); fclose($pipes[2]);
+                $retCode = proc_close($proc);
+            }
 
             if ($retCode === 0 && file_exists($tmpOut)) {
                 $extractedText = file_get_contents($tmpOut);

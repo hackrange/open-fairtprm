@@ -7357,11 +7357,17 @@ CREATE TABLE IF NOT EXISTS `shadow_saas_notes` (
   `author_name` varchar(255) NOT NULL DEFAULT '',
   `note` text NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `edited_at` timestamp NULL DEFAULT NULL COMMENT 'last edit by its author (UTC)',
   PRIMARY KEY (`id`),
   KEY `idx_ssn_app` (`shadow_saas_id`, `id`),
   CONSTRAINT `fk_ssn_shadow_saas` FOREIGN KEY (`shadow_saas_id`) REFERENCES `shadow_saas` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Review notes on a Shadow SaaS app (append-only): why it was approved, status of communication with its users';
+  COMMENT='Review notes on a Shadow SaaS app (authors may edit or delete their own; admins may delete any): why it was approved, status of communication with its users';
+-- Notes can be edited by their author: when it was last edited.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'shadow_saas_notes' AND column_name = 'edited_at') = 0,
+  'ALTER TABLE `shadow_saas_notes` ADD COLUMN `edited_at` timestamp NULL DEFAULT NULL COMMENT ''last edit by its author (UTC)'' AFTER `created_at`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
 -- -----------------------------------------------------------------------------
 -- Assessment gaps, CCPA scoping, legal group, per-template send rights
@@ -7538,6 +7544,459 @@ SELECT g.id, p.id FROM `acl_groups` g JOIN `acl_permissions` p
           'onboarding.update_assigned', 'annual_review.read_assigned', 'annual_review.create'))
     OR (g.group_name = 'auditor' AND p.permission_code IN (
           'onboarding.read', 'analysis.read', 'annual_review.read', 'assessment.read', 'srs.view'));
+
+-- -----------------------------------------------------------------------------
+-- Contract Lifecycle Management (CLM): Legal > Contracts, behind
+-- clm_module_enabled. Every uploaded file is kept byte-for-byte (encrypted,
+-- SHA-256 of the original); extracted text views are encrypted too.
+-- contract_events is a per-contract SHA-256 hash chain (tamper-evident log).
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `contracts` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) NOT NULL,
+  `contract_type` varchar(30) NOT NULL DEFAULT 'other',
+  `status` varchar(30) NOT NULL DEFAULT 'intake',
+  `vendor_request_id` int(10) unsigned DEFAULT NULL,
+  `counterparty_name` varchar(255) NOT NULL DEFAULT '',
+  `contract_value` decimal(15,2) DEFAULT NULL,
+  `currency` char(3) NOT NULL DEFAULT 'USD',
+  `effective_date` date DEFAULT NULL,
+  `expiration_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `legal_owner_id` int(10) unsigned DEFAULT NULL,
+  `requested_by` int(10) unsigned DEFAULT NULL,
+  `signature_version_id` int(10) unsigned DEFAULT NULL COMMENT 'version locked by Ready for Signature',
+  `certificate_mode` varchar(10) DEFAULT NULL COMMENT 'Certificate of Completion: attached | separate; NULL = the clm_certificate_mode setting',
+  `status_changed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_contracts_status` (`status`),
+  KEY `idx_contracts_vendor` (`vendor_request_id`),
+  CONSTRAINT `fk_contracts_vendor` FOREIGN KEY (`vendor_request_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM contracts (Legal > Contracts)';
+
+CREATE TABLE IF NOT EXISTS `contract_versions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_no` int(10) unsigned NOT NULL,
+  `source` enum('internal','counterparty') NOT NULL DEFAULT 'internal',
+  `based_on_version_id` int(10) unsigned DEFAULT NULL,
+  `original_filename` varchar(255) NOT NULL,
+  `mime_type` varchar(120) NOT NULL,
+  `file_size` int(10) unsigned NOT NULL,
+  `sha256` char(64) NOT NULL COMMENT 'of the original bytes',
+  `encrypted_data` longblob NOT NULL,
+  `text_accepted` mediumtext DEFAULT NULL COMMENT 'encrypted: all changes accepted',
+  `text_rejected` mediumtext DEFAULT NULL COMMENT 'encrypted: all tracked changes rejected (baseline)',
+  `analysis` mediumtext DEFAULT NULL COMMENT 'encrypted JSON: tracked changes, comments, hidden text, risks, silent changes',
+  `tracked_insertions` int(10) unsigned NOT NULL DEFAULT 0,
+  `tracked_deletions` int(10) unsigned NOT NULL DEFAULT 0,
+  `tracked_formatting` int(10) unsigned NOT NULL DEFAULT 0,
+  `comment_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `hidden_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `risk_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `silent_count` int(10) unsigned DEFAULT NULL COMMENT 'untracked changes vs based_on; NULL = not compared',
+  `note` varchar(1000) NOT NULL DEFAULT '',
+  `uploaded_by` int(10) unsigned DEFAULT NULL,
+  `uploaded_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `sign_spots` mediumtext DEFAULT NULL COMMENT 'JSON cache: signature spots in this version as a PDF',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cv_contract_version` (`contract_id`, `version_no`),
+  CONSTRAINT `fk_cv_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Contract document versions, original bytes kept';
+
+CREATE TABLE IF NOT EXISTS `contract_events` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned DEFAULT NULL,
+  `user_name` varchar(255) NOT NULL DEFAULT '',
+  `event` varchar(40) NOT NULL,
+  `detail` text NOT NULL,
+  `ip_address` varchar(45) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL COMMENT 'UTC, part of the hash',
+  `prev_hash` char(64) NOT NULL,
+  `hash` char(64) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_ce_contract` (`contract_id`, `id`),
+  CONSTRAINT `fk_ce_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Contract activity, SHA-256 hash-chained per contract';
+
+CREATE TABLE IF NOT EXISTS `contract_delegations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `granted_by` int(10) unsigned DEFAULT NULL,
+  `granted_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `revoked_by` int(10) unsigned DEFAULT NULL,
+  `revoked_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cd_contract_user` (`contract_id`, `user_id`),
+  CONSTRAINT `fk_cd_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Legal grants a procurement member edit rights during legal review';
+
+-- CLM AI review (behind clm_module_enabled AND clm_ai_review_enabled, which
+-- sends contract text to the configured AI platform). contract_playbook holds
+-- legal's positions per clause; contract_ai_reviews keeps each review
+-- (encrypted JSON, quotes checked word-for-word against the document).
+CREATE TABLE IF NOT EXISTS `contract_playbook` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `clause_key` varchar(60) NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `contract_types` varchar(200) NOT NULL DEFAULT '' COMMENT 'comma list of contract types; empty = all',
+  `severity` enum('low','medium','high') NOT NULL DEFAULT 'medium',
+  `preferred` text NOT NULL COMMENT 'our standard position',
+  `fallback` text NOT NULL COMMENT 'acceptable fallback',
+  `red_line` text NOT NULL COMMENT 'never acceptable',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `updated_by` int(10) unsigned DEFAULT NULL,
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_playbook_key` (`clause_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM playbook: legal positions per clause for AI review';
+
+-- Starter playbook, only while the table is empty (upgrades re-run this file;
+-- clauses legal removed must not come back).
+INSERT INTO `contract_playbook` (`clause_key`, `title`, `severity`, `preferred`, `fallback`, `red_line`, `sort_order`)
+SELECT * FROM (
+  SELECT 'limitation_of_liability', 'Limitation of liability', 'high', 'Each party''s liability is capped at no less than the fees paid or payable in the 12 months before the claim. The cap does not apply to breaches of confidentiality, data protection or security obligations, to indemnities, or to gross negligence or willful misconduct.', 'A cap of 12 months of fees, with a separate higher cap (at least two times the annual fees) for data protection and security breaches.', 'A cap below 12 months of fees, or a cap that also limits the supplier''s indemnity or data breach obligations.', 10
+  UNION ALL
+  SELECT 'indemnification', 'Indemnification', 'high', 'Supplier defends and indemnifies us against third-party claims for intellectual property infringement, data breaches, violations of law, and the acts of its personnel and subcontractors.', 'Supplier indemnity for intellectual property infringement and data breaches; mutual indemnity for violations of law.', 'No supplier indemnity for intellectual property infringement or data breaches, or an indemnity that runs only from us.', 20
+  UNION ALL
+  SELECT 'payment_terms', 'Payment terms', 'medium', 'Net 60 days from receipt of a correct, undisputed invoice; disputed amounts may be withheld in good faith.', 'Net 30 or Net 45 days, with the right to withhold disputed amounts.', 'Payment in advance for a multi-year term, or late fees above 1% per month.', 30
+  UNION ALL
+  SELECT 'term_and_renewal', 'Term and renewal', 'medium', 'A fixed initial term. Renewal only by written agreement, or automatic renewal only with at least 60 days'' notice to cancel and renewal price increases capped at 5%.', 'Automatic renewal for one-year terms with 30 days'' notice to cancel and a capped price increase.', 'Automatic renewal for multi-year terms, or uncapped renewal price increases.', 40
+  UNION ALL
+  SELECT 'termination', 'Termination', 'high', 'We may terminate for convenience on 30 days'' notice, and for cause if a material breach is not cured within 30 days. Prepaid fees for the unused period are refunded.', 'Termination for convenience at renewal, and for cause with a pro-rata refund of prepaid fees.', 'No right to terminate for the supplier''s uncured material breach, or no refund of prepaid fees when we terminate for cause.', 50
+  UNION ALL
+  SELECT 'confidentiality', 'Confidentiality', 'medium', 'Mutual obligations that survive at least five years after the agreement ends (indefinitely for trade secrets and personal information), with return or destruction of confidential information on termination.', 'Mutual obligations that survive three years after the agreement ends.', 'Confidentiality that protects only the supplier.', 60
+  UNION ALL
+  SELECT 'data_protection', 'Data protection', 'high', 'Supplier processes personal information only on our documented instructions, signs our data processing agreement, flows the same obligations down to its subprocessors, and lets us object to new subprocessors.', 'The supplier''s own data processing agreement, if it meets GDPR processor and CCPA service-provider requirements.', 'Supplier may use our data for its own purposes (including training AI models), or may sell or share it.', 70
+  UNION ALL
+  SELECT 'security_and_breach_notice', 'Security and breach notification', 'high', 'Supplier keeps a recognized security program (for example SOC 2 Type II or ISO 27001) and notifies us within 24 to 72 hours of a security incident that affects our data.', 'Notice without undue delay and in any case within 72 hours.', 'No notification commitment, or notice only as required by law.', 80
+  UNION ALL
+  SELECT 'assignment', 'Assignment', 'medium', 'Neither party may assign the agreement without the other''s written consent, except to a successor in a merger or sale of the business, with notice.', 'Assignment to affiliates or successors with notice, and our right to terminate if it is assigned to a competitor.', 'Supplier may assign the agreement without our consent.', 90
+  UNION ALL
+  SELECT 'subcontracting', 'Subcontracting', 'medium', 'Supplier remains fully responsible for its subcontractors, lists the material ones, and gives us notice before adding or changing them.', 'Supplier remains responsible for its subcontractors and gives notice of material changes.', 'Unrestricted subcontracting without the supplier staying responsible.', 100
+  UNION ALL
+  SELECT 'governing_law', 'Governing law and venue', 'low', 'The law and courts of our home state.', 'A neutral jurisdiction such as Delaware or New York.', 'Foreign law, or mandatory arbitration seated outside our country.', 110
+  UNION ALL
+  SELECT 'audit_rights', 'Audit rights', 'medium', 'We may audit compliance, including security, once a year on reasonable notice and after any security incident.', 'Supplier provides independent audit reports (for example SOC 2 Type II or ISO 27001) every year and answers our security questionnaires.', 'No audit rights and no independent audit reports.', 120
+  UNION ALL
+  SELECT 'insurance', 'Insurance', 'low', 'Supplier carries commercial general liability, professional liability and cyber insurance at levels suited to the engagement.', 'Cyber insurance of at least 2 million US dollars.', 'No cyber insurance for a supplier that handles our data.', 130
+  UNION ALL
+  SELECT 'intellectual_property', 'Intellectual property', 'medium', 'We own the deliverables made for us and all of our data; the supplier keeps its pre-existing IP and licenses it to us as needed to use the deliverables.', 'Supplier owns its platform, we get a perpetual license to the deliverables, and we own our data.', 'Supplier owns our data or anything made from it.', 140
+  UNION ALL
+  SELECT 'warranties', 'Warranties', 'medium', 'Services are performed professionally, conform to the documentation, comply with law and contain no malicious code; remedies include re-performance or a refund.', 'Conformance to the documentation, with re-performance or a refund as the remedy.', 'All warranties disclaimed with no remedy.', 150
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `contract_playbook`);
+
+CREATE TABLE IF NOT EXISTS `contract_ai_reviews` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL,
+  `base_version_id` int(10) unsigned DEFAULT NULL COMMENT 'version the changes were explained against',
+  `status` enum('completed','failed') NOT NULL,
+  `model` varchar(120) NOT NULL DEFAULT '',
+  `result` mediumtext DEFAULT NULL COMMENT 'encrypted JSON',
+  `error` varchar(255) NOT NULL DEFAULT '',
+  `cost_usd` decimal(12,6) DEFAULT NULL,
+  `high_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `unverified_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `excluded_hidden` int(10) unsigned NOT NULL DEFAULT 0,
+  `injection_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `requested_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_car_version` (`version_id`, `id`),
+  CONSTRAINT `fk_car_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_car_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM AI contract reviews';
+
+-- CLM "Ask about this contract": legal's questions and the AI answers, per
+-- version. Question and answer are encrypted; flags record what the server
+-- checks found (unverified quotes, a prompt leak, a cut-off answer).
+CREATE TABLE IF NOT EXISTS `contract_ai_questions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL,
+  `status` enum('answered','failed') NOT NULL,
+  `question` mediumtext NOT NULL COMMENT 'encrypted',
+  `answer` mediumtext DEFAULT NULL COMMENT 'encrypted JSON',
+  `error` varchar(255) NOT NULL DEFAULT '',
+  `model` varchar(120) NOT NULL DEFAULT '',
+  `cost_usd` decimal(12,6) DEFAULT NULL,
+  `unverified_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `flags` varchar(255) NOT NULL DEFAULT '',
+  `asked_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_caq_version` (`version_id`, `id`),
+  KEY `idx_caq_user` (`asked_by`, `created_at`),
+  CONSTRAINT `fk_caq_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_caq_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM questions to the AI about a contract version';
+
+-- CLM comments. Word comments live in the file; contract_comment_visibility
+-- records whether each one (by its w:id in that version) is internal or may
+-- go to the other party (the "copy for the other party" leaves internal ones
+-- out). contract_notes are internal notes kept only in FairTPRM, never in a file.
+CREATE TABLE IF NOT EXISTS `contract_comment_visibility` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `version_id` int(10) unsigned NOT NULL,
+  `comment_id` varchar(32) NOT NULL COMMENT 'w:id of the Word comment',
+  `visibility` enum('internal','shared') NOT NULL,
+  `set_by` int(10) unsigned DEFAULT NULL,
+  `set_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ccv` (`version_id`, `comment_id`),
+  CONSTRAINT `fk_ccv_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: internal or shared, per Word comment';
+
+CREATE TABLE IF NOT EXISTS `contract_notes` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL,
+  `body` mediumtext NOT NULL COMMENT 'encrypted',
+  `quote` mediumtext DEFAULT NULL COMMENT 'encrypted passage the note is about',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_cn_version` (`version_id`, `id`),
+  CONSTRAINT `fk_cn_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cn_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM internal notes (never written into a document)';
+
+-- CLM vendor portal: a secure, expiring link that lets the other party's legal
+-- team download the version shared with them (internal comments left out),
+-- upload their reply, send a message, or say they agree. Only a SHA-256 of
+-- the link token is stored. Every visit needs a one-time code sent to the
+-- recipient's email; repeated wrong codes lock the link.
+CREATE TABLE IF NOT EXISTS `contract_portal_links` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL COMMENT 'the version shared',
+  `token_hash` char(64) NOT NULL,
+  `recipient_email` varchar(255) NOT NULL,
+  `recipient_name` varchar(255) NOT NULL DEFAULT '',
+  `message` mediumtext DEFAULT NULL COMMENT 'encrypted note to the recipient',
+  `allow_upload` tinyint(1) NOT NULL DEFAULT 1,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `expires_at` datetime NOT NULL COMMENT 'UTC',
+  `revoked_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `revoked_by` int(10) unsigned DEFAULT NULL,
+  `revoke_reason` varchar(20) DEFAULT NULL COMMENT 'revoked, superseded, locked',
+  `first_opened_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `last_opened_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `open_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `verified_at` datetime DEFAULT NULL COMMENT 'UTC, last code accepted',
+  `upload_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `last_upload_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_hash` char(64) DEFAULT NULL,
+  `otp_expires_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_tries` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `otp_sent_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_window_at` datetime DEFAULT NULL COMMENT 'UTC, start of the hourly send window',
+  `otp_sends` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `failed_total` smallint(5) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cpl_token` (`token_hash`),
+  KEY `idx_cpl_contract` (`contract_id`, `id`),
+  CONSTRAINT `fk_cpl_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cpl_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM vendor portal links (token stored as SHA-256 only)';
+
+CREATE TABLE IF NOT EXISTS `contract_portal_messages` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `link_id` int(10) unsigned NOT NULL,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL COMMENT 'the version shared when it was sent',
+  `kind` enum('message','agreed') NOT NULL DEFAULT 'message',
+  `body` mediumtext NOT NULL COMMENT 'encrypted',
+  `ip_address` varchar(45) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_cpm_contract` (`contract_id`, `id`),
+  CONSTRAINT `fk_cpm_link` FOREIGN KEY (`link_id`) REFERENCES `contract_portal_links` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cpm_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM vendor portal messages and agreements';
+
+-- A version uploaded through the vendor portal names its link.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_versions' AND column_name = 'portal_link_id') = 0,
+  'ALTER TABLE `contract_versions` ADD COLUMN `portal_link_id` int(10) unsigned DEFAULT NULL AFTER `uploaded_by`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- CLM e-signature. A request sends the version locked by Ready for
+-- Signature, as one fixed PDF, to one or more signers. Each signer gets an
+-- emailed link (only its SHA-256 is stored) and signs after an emailed
+-- one-time code, consent to electronic records, opening the document and a
+-- typed name. When everyone has signed, a certificate of completion is
+-- appended and the PDF is sealed (see ContractSeal).
+CREATE TABLE IF NOT EXISTS `contract_signature_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL COMMENT 'the version locked for signature',
+  `status` enum('out','completed','declined','voided','expired') NOT NULL DEFAULT 'out',
+  `method` enum('fairtprm','external') NOT NULL DEFAULT 'fairtprm' COMMENT 'external: signed elsewhere, executed copy uploaded',
+  `external_service` varchar(30) NOT NULL DEFAULT '' COMMENT 'docusign, adobe_sign, ...',
+  `external_ref` varchar(200) NOT NULL DEFAULT '' COMMENT 'envelope or agreement id',
+  `external_signed_on` date DEFAULT NULL,
+  `external_signers` varchar(1000) NOT NULL DEFAULT '',
+  `external_has_signature` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'the PDF carries a digital signature (not verified)',
+  `external_verdict` varchar(20) NOT NULL DEFAULT '' COMMENT 'ContractPdfSig verdict: valid, valid_untrusted, modified, invalid, unsupported, none',
+  `external_check` mediumtext DEFAULT NULL COMMENT 'JSON: each signature checked (signer, issuer, integrity, chain)',
+  `external_override` varchar(1000) NOT NULL DEFAULT '' COMMENT 'why it was recorded although the check did not pass',
+  `signing_order` enum('parallel','sequential') NOT NULL DEFAULT 'parallel',
+  `document_pdf` longblob NOT NULL COMMENT 'encrypted: the PDF every signer signs',
+  `document_sha256` char(64) NOT NULL COMMENT 'of the decrypted PDF',
+  `document_pages` int(10) unsigned NOT NULL DEFAULT 0,
+  `spots_json` mediumtext DEFAULT NULL COMMENT 'JSON: signature spots in the document and the signer placed in each',
+  `message` mediumtext DEFAULT NULL COMMENT 'encrypted',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `expires_at` datetime NOT NULL COMMENT 'UTC',
+  `completed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `executed_pdf` longblob DEFAULT NULL COMMENT 'encrypted: signed document + certificate, sealed',
+  `executed_sha256` char(64) DEFAULT NULL,
+  `certificate_mode` varchar(10) DEFAULT NULL COMMENT 'how the certificate was issued: attached | separate',
+  `certificate_pdf` longblob DEFAULT NULL COMMENT 'encrypted: the separate Certificate of Completion, sealed',
+  `certificate_sha256` char(64) DEFAULT NULL,
+  `seal_fingerprint` char(64) DEFAULT NULL COMMENT 'SHA-256 of the seal certificate',
+  `tsa_time` datetime DEFAULT NULL COMMENT 'UTC, from the timestamp authority',
+  `seal_error` varchar(255) DEFAULT NULL,
+  `vendor_document_id` int(10) unsigned DEFAULT NULL COMMENT 'the executed copy filed in the vendor''s documents',
+  `voided_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `voided_by` int(10) unsigned DEFAULT NULL,
+  `void_reason` varchar(1000) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_csr_contract` (`contract_id`, `id`),
+  CONSTRAINT `fk_csr_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_csr_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_csr_vendor_doc` FOREIGN KEY (`vendor_document_id`) REFERENCES `vendor_documents` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM e-signature requests';
+
+CREATE TABLE IF NOT EXISTS `contract_signers` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `request_id` int(10) unsigned NOT NULL,
+  `contract_id` int(10) unsigned NOT NULL,
+  `sign_order` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `party` enum('ours','theirs') NOT NULL DEFAULT 'theirs',
+  `name` varchar(200) NOT NULL,
+  `email` varchar(254) NOT NULL,
+  `title` varchar(200) NOT NULL DEFAULT '',
+  `company` varchar(200) NOT NULL DEFAULT '',
+  `token_hash` char(64) NOT NULL COMMENT 'SHA-256 of the link token',
+  `download_token_hash` char(64) DEFAULT NULL COMMENT 'SHA-256 of the link in the completion email',
+  `invited_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `first_opened_at` datetime DEFAULT NULL,
+  `last_opened_at` datetime DEFAULT NULL,
+  `open_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `verified_at` datetime DEFAULT NULL,
+  `otp_hash` char(64) DEFAULT NULL,
+  `otp_expires_at` datetime DEFAULT NULL,
+  `otp_tries` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `otp_sent_at` datetime DEFAULT NULL,
+  `otp_window_at` datetime DEFAULT NULL,
+  `otp_sends` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `failed_total` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `locked_at` datetime DEFAULT NULL,
+  `consent_at` datetime DEFAULT NULL COMMENT 'UTC: agreed to electronic records and signatures',
+  `consent_sha256` char(64) DEFAULT NULL COMMENT 'of the consent text shown',
+  `consent_lang` varchar(10) NOT NULL DEFAULT '' COMMENT 'language of the consent text',
+  `consent_text` mediumtext DEFAULT NULL COMMENT 'the exact consent text agreed to',
+  `viewed_at` datetime DEFAULT NULL COMMENT 'UTC: first opened the document',
+  `signed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `signed_name` varchar(200) NOT NULL DEFAULT '' COMMENT 'typed name adopted as signature',
+  `signed_title` varchar(200) NOT NULL DEFAULT '',
+  `sign_ip` varchar(45) NOT NULL DEFAULT '',
+  `sign_user_agent` varchar(255) NOT NULL DEFAULT '',
+  `sign_doc_sha256` char(64) DEFAULT NULL COMMENT 'document hash the signer confirmed',
+  `intent_text` text DEFAULT NULL COMMENT 'the intent statement ticked when signing',
+  `signature_kind` enum('typed','drawn','uploaded') DEFAULT NULL COMMENT 'how the signature image was made',
+  `signature_png` mediumblob DEFAULT NULL COMMENT 'encrypted: the signature image placed in the document',
+  `signature_sha256` char(64) DEFAULT NULL COMMENT 'of the decrypted signature image',
+  `declined_at` datetime DEFAULT NULL,
+  `decline_reason` mediumtext DEFAULT NULL COMMENT 'encrypted',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cs_token` (`token_hash`),
+  UNIQUE KEY `uq_cs_download_token` (`download_token_hash`),
+  KEY `idx_cs_request` (`request_id`, `sign_order`),
+  CONSTRAINT `fk_cs_request` FOREIGN KEY (`request_id`) REFERENCES `contract_signature_requests` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cs_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM e-signature signers';
+
+-- Signer record: the exact consent text, its language, and the intent statement.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signers' AND column_name = 'consent_text') = 0,
+  'ALTER TABLE `contract_signers` ADD COLUMN `consent_lang` varchar(10) NOT NULL DEFAULT '''' COMMENT ''language of the consent text'' AFTER `consent_sha256`, ADD COLUMN `consent_text` mediumtext DEFAULT NULL COMMENT ''the exact consent text agreed to'' AFTER `consent_lang`, ADD COLUMN `intent_text` text DEFAULT NULL COMMENT ''the intent statement ticked when signing'' AFTER `sign_doc_sha256`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Signed elsewhere (DocuSign, Adobe Sign, wet ink...): the executed copy is uploaded as is.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signature_requests' AND column_name = 'method') = 0,
+  'ALTER TABLE `contract_signature_requests` ADD COLUMN `method` enum(''fairtprm'',''external'') NOT NULL DEFAULT ''fairtprm'' COMMENT ''external: signed elsewhere, executed copy uploaded'' AFTER `status`, ADD COLUMN `external_service` varchar(30) NOT NULL DEFAULT '''' COMMENT ''docusign, adobe_sign, ...'' AFTER `method`, ADD COLUMN `external_ref` varchar(200) NOT NULL DEFAULT '''' COMMENT ''envelope or agreement id'' AFTER `external_service`, ADD COLUMN `external_signed_on` date DEFAULT NULL AFTER `external_ref`, ADD COLUMN `external_signers` varchar(1000) NOT NULL DEFAULT '''' AFTER `external_signed_on`, ADD COLUMN `external_has_signature` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''the PDF carries a digital signature (not verified)'' AFTER `external_signers`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Signed elsewhere: the result of checking the PDF's digital signatures.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signature_requests' AND column_name = 'external_verdict') = 0,
+  'ALTER TABLE `contract_signature_requests` ADD COLUMN `external_verdict` varchar(20) NOT NULL DEFAULT '''' COMMENT ''ContractPdfSig verdict: valid, valid_untrusted, modified, invalid, unsupported, none'' AFTER `external_has_signature`, ADD COLUMN `external_check` mediumtext DEFAULT NULL COMMENT ''JSON: each signature checked (signer, issuer, integrity, chain)'' AFTER `external_verdict`, ADD COLUMN `external_override` varchar(1000) NOT NULL DEFAULT '''' COMMENT ''why it was recorded although the check did not pass'' AFTER `external_check`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Signatures placed in the document: the signer's signature image, and the spots found.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signers' AND column_name = 'signature_png') = 0,
+  'ALTER TABLE `contract_signers` ADD COLUMN `signature_kind` enum(''typed'',''drawn'',''uploaded'') DEFAULT NULL COMMENT ''how the signature image was made'' AFTER `intent_text`, ADD COLUMN `signature_png` mediumblob DEFAULT NULL COMMENT ''encrypted: the signature image placed in the document'' AFTER `signature_kind`, ADD COLUMN `signature_sha256` char(64) DEFAULT NULL COMMENT ''of the decrypted signature image'' AFTER `signature_png`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signature_requests' AND column_name = 'spots_json') = 0,
+  'ALTER TABLE `contract_signature_requests` ADD COLUMN `spots_json` mediumtext DEFAULT NULL COMMENT ''JSON: signature spots in the document and the signer placed in each'' AFTER `document_pages`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_versions' AND column_name = 'sign_spots') = 0,
+  'ALTER TABLE `contract_versions` ADD COLUMN `sign_spots` mediumtext DEFAULT NULL COMMENT ''JSON cache: signature spots in this version as a PDF''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Certificate of Completion attached to the executed agreement, or issued as its own document.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contracts' AND column_name = 'certificate_mode') = 0,
+  'ALTER TABLE `contracts` ADD COLUMN `certificate_mode` varchar(10) DEFAULT NULL COMMENT ''Certificate of Completion: attached | separate; NULL = the clm_certificate_mode setting'' AFTER `signature_version_id`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signature_requests' AND column_name = 'certificate_pdf') = 0,
+  'ALTER TABLE `contract_signature_requests` ADD COLUMN `certificate_mode` varchar(10) DEFAULT NULL COMMENT ''how the certificate was issued: attached | separate'' AFTER `executed_sha256`, ADD COLUMN `certificate_pdf` longblob DEFAULT NULL COMMENT ''encrypted: the separate Certificate of Completion, sealed'' AFTER `certificate_mode`, ADD COLUMN `certificate_sha256` char(64) DEFAULT NULL AFTER `certificate_pdf`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Executed copy filed in the vendor's documents (cleared if that document is deleted).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signature_requests' AND column_name = 'vendor_document_id') = 0,
+  'ALTER TABLE `contract_signature_requests` ADD COLUMN `vendor_document_id` int(10) unsigned DEFAULT NULL COMMENT ''the executed copy filed in the vendor''''s documents'' AFTER `seal_error`, ADD CONSTRAINT `fk_csr_vendor_doc` FOREIGN KEY (`vendor_document_id`) REFERENCES `vendor_documents` (`id`) ON DELETE SET NULL', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Completion email link (a second token: the signing link keeps working).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signers' AND column_name = 'download_token_hash') = 0,
+  'ALTER TABLE `contract_signers` ADD COLUMN `download_token_hash` char(64) DEFAULT NULL COMMENT ''SHA-256 of the link in the completion email'' AFTER `token_hash`, ADD UNIQUE KEY `uq_cs_download_token` (`download_token_hash`)', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`) VALUES
+('clm_ai_review_enabled', '0', 'CLM AI review of contracts: sends contract text to the configured AI platform (Admin > Features)');
 
 -- BEGIN CCPA SEED (generated by .claude/ccpa/gen_ccpa_seed.py; edit the generator, not this block)
 -- Seeds only when absent, so an admin's later edits are never undone. Both
@@ -7982,6 +8441,13 @@ SELECT @ccpa_s10, 'Upload supporting documentation (optional).', 'file', NULL, 0
 FROM DUAL WHERE @ccpa_new = 1 AND @ccpa_s10 IS NOT NULL;
 SET @ccpa_q_provenance_file = (SELECT id FROM assessment_questions WHERE section_id = @ccpa_s10 AND sort_order = 5);
 -- END CCPA SEED
+
+-- Lockdown (WAF) allow rules: match the path (REQUEST_FILENAME), not
+-- REQUEST_URI, which includes the query string, so pages opened with
+-- parameters are no longer blocked in enforcement mode. Idempotent.
+UPDATE `waf_whitelist_rules`
+   SET `rule_text` = CONCAT('SecRule REQUEST_FILENAME "@', SUBSTRING(`rule_text`, CHAR_LENGTH('SecRule REQUEST_URI "@') + 1))
+ WHERE `rule_text` LIKE 'SecRule REQUEST\_URI "@streq %' OR `rule_text` LIKE 'SecRule REQUEST\_URI "@beginsWith %';
 
 -- =============================================================================
 -- FairTPRM v2.6.2 schema and seed data complete

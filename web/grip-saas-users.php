@@ -426,7 +426,7 @@ function gsuSortHeader(string $label, string $col, string $gripId, string $curCo
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e($appName); ?> - <?php echo e(t('grip-saas-users.affected_users')); ?> - <?php echo e($theme['system_title'] ?? 'FairTPRM'); ?></title>
     <link rel="icon" href="app/images/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900">
+    <link rel="stylesheet" href="app/fonts/roboto/roboto.css">
     <link rel="stylesheet" href="app/css/bootstrap.css">
     <link rel="stylesheet" href="app/css/fonts.css">
     <link rel="stylesheet" href="app/css/mobile-responsive.css">
