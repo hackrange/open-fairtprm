@@ -676,6 +676,107 @@ class ContractService
     }
 
     /**
+     * Add playbook protections to the latest Word version as tracked
+     * insertions (the other party accepts, rejects or comments on each one in
+     * Word), in a new internal version. $items: clause_key => ['text' =>
+     * clause wording, 'override' => bool (lead with "Notwithstanding anything
+     * to the contrary"), 'comment' => optional text, 'comment_vis' =>
+     * 'shared' (a Word comment on the clause) | 'internal' (a note)].
+     * $after: '' = before the signature block, or the index (0-based) of a
+     * visible paragraph to insert after. Titles come from the playbook, never
+     * from the form. Returns the new version id.
+     */
+    public function addProtections(array $c, int $contractId, int $versionId, array $items, string $after): int
+    {
+        if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
+        $contract = $this->get($contractId);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!self::isLegalSide($c) || !$this->canUpload($c, $contract)) throw new RuntimeException('contracts.err_denied');
+        $v = $this->version($contractId, $versionId);
+        if (!$v) throw new InvalidArgumentException('contracts.err_version');
+        if ($v['mime_type'] === self::PDF) throw new InvalidArgumentException('contracts.err_prot_pdf');
+        $latest = $this->versions($contractId)[0] ?? null;
+        if (!$latest || (int)$latest['id'] !== (int)$v['id']) throw new InvalidArgumentException('contracts.err_apply_stale');
+        $pb = [];
+        foreach ($this->db->fetchAll("SELECT clause_key, title, contract_types FROM contract_playbook WHERE is_active = 1") as $r) {
+            $types = array_filter(array_map('trim', explode(',', (string)$r['contract_types'])));
+            if (!$types || in_array((string)$contract['contract_type'], $types, true)) $pb[(string)$r['clause_key']] = (string)$r['title'];
+        }
+        $clauses = []; $notes = [];
+        foreach ($items as $key => $it) {
+            $key = (string)$key;
+            if (!is_array($it) || !isset($pb[$key])) continue;
+            $text = self::cleanText(preg_replace('/\s+/u', ' ', (string)($it['text'] ?? '')) ?? '', 4000);
+            if ($text === '') continue;
+            if (!empty($it['override']) && !preg_match('/^notwithstanding\b/i', $text)) {
+                $text = 'Notwithstanding anything to the contrary in this Agreement, ' . $text;
+            }
+            $comment = self::cleanText((string)($it['comment'] ?? ''), 2000);
+            $vis = (string)($it['comment_vis'] ?? 'shared');
+            if (!in_array($vis, ['shared', 'internal'], true)) throw new InvalidArgumentException('contracts.err_generic');
+            $clauses[$key] = ['heading' => $pb[$key], 'text' => $text];
+            if ($comment !== '') $notes[$key] = ['body' => $comment, 'vis' => $vis];
+        }
+        if (!$clauses) throw new InvalidArgumentException('contracts.err_prot_none');
+        if (count($clauses) > 30) throw new InvalidArgumentException('contracts.err_generic');
+        $anchor = '';
+        if ($after !== '') {
+            if (!ctype_digit($after)) throw new InvalidArgumentException('contracts.err_generic');
+            $paras = array_values(array_filter(array_map('strval', $this->versionText($v, 'accepted')), fn($t) => trim($t) !== ''));
+            if (!isset($paras[(int)$after])) throw new InvalidArgumentException('contracts.err_apply_not_found');
+            $anchor = $paras[(int)$after];
+        }
+        $author = mb_substr((string)($c['name'] ?? '') ?: 'Legal', 0, 120);
+        $when = gmdate('Y-m-d\TH:i:s\Z');
+        [$bytes, $texts] = ContractDocx::insertClauses($this->versionBytes($v), $anchor, array_values($clauses), $author, $when);
+        $byKey = array_combine(array_keys($clauses), $texts);
+        $shared = [];
+        foreach ($notes as $key => $n) {
+            if ($n['vis'] !== 'shared') continue;
+            [$bytes, $cid] = ContractDocx::addComment($bytes, $byKey[$key], $n['body'], $author, $when);
+            $shared[] = $cid;
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'cpr_');
+        try {
+            file_put_contents($tmp, $bytes);
+            $base = preg_replace('/\.docx$/i', '', (string)$v['original_filename']);
+            $newVid = $this->addVersion($c, $contractId, $tmp, mb_substr((string)$base, 0, 200) . '-protections.docx', 'internal', (int)$v['id'],
+                                        t('contracts.prot_note', count($clauses), (int)$v['version_no']));
+        } finally {
+            @unlink($tmp);
+        }
+        $this->copyCommentFlags((int)$v['id'], $newVid);
+        foreach ($shared as $cid) {
+            $this->db->query("INSERT INTO contract_comment_visibility (version_id, comment_id, visibility, set_by) VALUES (:v, :c, 'shared', :u)
+                              ON DUPLICATE KEY UPDATE visibility = 'shared'", [':v' => $newVid, ':c' => $cid, ':u' => $c['uid'] ?: null]);
+        }
+        foreach ($notes as $key => $n) {
+            if ($n['vis'] !== 'internal') continue;
+            $this->db->insert('contract_notes', ['contract_id' => $contractId, 'version_id' => $newVid, 'body' => $this->enc()->encrypt($n['body']),
+                'quote' => $this->enc()->encrypt(mb_substr($byKey[$key], 0, 600)), 'created_by' => $c['uid'] ?: null]);
+        }
+        $new = $this->version($contractId, $newVid);
+        $detail = ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'keys' => array_keys($clauses),
+                   'comments' => count($shared), 'notes' => count($notes) - count($shared)];
+        $this->logEvent($contractId, $c, 'protections_added', $detail);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_protections_added', 'contracts', $contractId, ['new' => $detail]);
+        return $newVid;
+    }
+
+    /** Clause keys added as protections, by the version number they were added in. */
+    public function protectionsAdded(int $contractId): array
+    {
+        $out = [];
+        foreach ($this->db->fetchAll("SELECT detail FROM contract_events WHERE contract_id = :c AND event = 'protections_added' ORDER BY id",
+                                     [':c' => $contractId]) as $r) {
+            $d = json_decode((string)$r['detail'], true);
+            if (!is_array($d)) continue;
+            foreach ((array)($d['keys'] ?? []) as $k) $out[(string)$k] = (int)($d['version'] ?? 0);
+        }
+        return $out;
+    }
+
+    /**
      * A copy of a Word version for the other party: every internal comment
      * (and replies to it) removed. The stored file is not changed.
      * Returns [bytes, removedCount, keptCount].
@@ -694,7 +795,8 @@ class ContractService
 
     /**
      * The bytes the other party may see: a Word version with every internal
-     * comment (and replies to it) removed, stamped with its version. Does no
+     * comment (and replies to it) removed, Track Changes switched on, and
+     * stamped with its version. Does no
      * access check: callers (externalCopy, the vendor portal) do.
      * Returns [bytes, removedIds, keptComments].
      */
@@ -707,9 +809,57 @@ class ContractService
         $left = ContractDocx::listComments($bytes);
         // Never hand out a file that still holds an internal comment.
         if (array_intersect(array_column($left, 'id'), $internal)) throw new RuntimeException('contracts.err_generic');
+        // Track Changes on, so every edit the other party makes shows as a tracked change.
+        $bytes = ContractDocx::trackingOn($bytes);
         // Stamp it, so the copy the other party sends back is matched to this version.
         $bytes = ContractDocx::stamp($bytes, $this->stampFor($contractId, (int)$v['id']));
         return [$bytes, $removed, $left];
+    }
+
+    /**
+     * The text of a returned Word file as the other party left it, for the
+     * silent-change check. Their tracked changes are rejected (they are listed
+     * separately), but tracked changes that were already pending in the version
+     * we sent are OURS, still waiting on them: those count as accepted, so an
+     * untracked edit inside one of them is seen in place, and a clause of ours
+     * they have not decided on is not "removed". A change is ours when its
+     * author and date match a tracked change in what we sent. Word keeps both
+     * but saves the date to the minute (22:15:12 comes back as 22:15:00), so
+     * dates are compared to the minute.
+     * Returns [paragraphs, set of our pending inserted paragraphs (normalized)].
+     */
+    private function asTheyLeftIt(array $base, string $newBytes, array $rejected): array
+    {
+        $key = function (array $g): string {
+            $t = strtotime((string)$g['date']);
+            return $g['author'] . "\0" . ($t ? gmdate('Y-m-d H:i', $t) : (string)$g['date']);
+        };
+        try {
+            $baseRev = ContractDocx::listRevisions($this->versionBytes($base))['groups'];
+            if (!$baseRev) return [$rejected, []];
+            $ours = []; $pending = [];
+            foreach ($baseRev as $g) {
+                $ours[$key($g)] = true;
+                if ($g['kind'] === 'insert' && trim($g['added']) !== '' && trim($g['added']) === trim($g['paragraph'])) {
+                    $pending[trim((string)preg_replace('/\s+/u', ' ', $g['added']))] = true;
+                }
+            }
+            $dec = [];
+            foreach (ContractDocx::listRevisions($newBytes)['groups'] as $i => $g) $dec[$i] = isset($ours[$key($g)]) ? 'accept' : 'reject';
+            if (!in_array('accept', $dec, true)) return [$rejected, $pending];
+            [$resolved] = ContractDocx::resolveRevisions($newBytes, $dec);
+            $t = tempnam(sys_get_temp_dir(), 'csl_');
+            try {
+                file_put_contents($t, $resolved);
+                $text = ContractDocx::analyze($t)['accepted'] ?? null;
+            } finally {
+                @unlink($t);
+            }
+            return [is_array($text) ? $text : $rejected, $pending];
+        } catch (Throwable $e) {
+            error_log('contract silent baseline: ' . $e->getMessage());
+            return [$rejected, []];
+        }
     }
 
     /** Per-install key for stamps; created on first use. */
@@ -1051,8 +1201,18 @@ class ContractService
         if ($base && $source === 'counterparty') {
             $basePdf = $base['mime_type'] === self::PDF; $newPdf = $mime === self::PDF;
             $pdf = $basePdf || $newPdf;
-            [$baseText, $newText] = self::comparable($this->versionText($base, 'accepted'), $basePdf, $an['rejected'], $newPdf);
+            $theirs = $an['rejected'];
+            $oursPending = [];
+            if (!$pdf) [$theirs, $oursPending] = $this->asTheyLeftIt($base, $bytes, $an['rejected']);
+            [$baseText, $newText] = self::comparable($this->versionText($base, 'accepted'), $basePdf, $theirs, $newPdf);
             $changes = TextDiff::changes($baseText, $newText);
+            // A paragraph of ours that was still a tracked insertion when we sent it and is
+            // gone now: they rejected our change (Word leaves no trace of a rejection).
+            $norm = fn($t) => trim((string)preg_replace('/\s+/u', ' ', (string)$t));
+            foreach ($changes as &$chg) {
+                if ($chg['kind'] === 'removed' && isset($oursPending[$norm($chg['before'])])) $chg['ours_rejected'] = true;
+            }
+            unset($chg);
             $an['silent'] = ['base_version_id' => (int)$base['id'], 'base_version_no' => (int)$base['version_no'],
                              'method' => $pdf ? 'pdf_text' : 'docx_rejected', 'changes' => $changes];
             $silent = count($changes);

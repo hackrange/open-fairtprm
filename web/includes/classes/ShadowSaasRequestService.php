@@ -442,7 +442,7 @@ class ShadowSaasRequestService
             ? $this->db->fetchOne("SELECT * FROM shadow_saas WHERE id = :id", [':id' => (int)$req['shadow_saas_id']])
             : null;
         if (!$entry) {
-            $entry = ['vendor_name' => $req['app_name'], 'vendor_domain' => $req['app_domain'], 'relationship_manager' => null];
+            $entry = ['vendor_name' => $req['app_name'], 'vendor_domain' => normalizeVendorDomain((string)$req['app_domain']), 'relationship_manager' => null];
         }
         $data = shadowSaasOnboardDraftData($entry, $ownerId);
         if (empty($data['relationship_manager'])) {

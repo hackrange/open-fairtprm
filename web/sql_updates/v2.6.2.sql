@@ -8452,3 +8452,93 @@ UPDATE `waf_whitelist_rules`
 -- =============================================================================
 -- FairTPRM v2.6.2 schema and seed data complete
 -- =============================================================================
+
+-- CLM vendor risk: which vendor risks make a playbook clause required
+-- (comma list of ContractVendorRisk::FACTORS). NULL = the built-in defaults
+-- for the clause key; '' = legal turned them all off.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_playbook' AND column_name = 'risk_triggers') = 0,
+  'ALTER TABLE `contract_playbook` ADD COLUMN `risk_triggers` varchar(300) DEFAULT NULL COMMENT ''vendor risks that make this clause required; NULL = defaults'' AFTER `red_line`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Two starter clauses the vendor risk calls for, added once (a marker keeps
+-- them from coming back if legal deletes them).
+INSERT INTO `contract_playbook` (`clause_key`, `title`, `severity`, `preferred`, `fallback`, `red_line`, `sort_order`)
+SELECT * FROM (
+  SELECT 'ai_use' AS k, 'AI and automated processing' AS t, 'high' AS s,
+    'Supplier discloses where it uses AI on our data or in the services, does not use our data, prompts or outputs to train or improve models for anyone else, keeps human review of decisions that affect people, and gives notice before adding new AI uses or AI subprocessors.' AS p,
+    'Supplier does not train shared models on our data without our written opt-in, lists its AI subprocessors, and is responsible for AI output errors as for any other part of the service.' AS f,
+    'Supplier may use our data, prompts or outputs to train models used for other customers, or disclaims all responsibility for AI output.' AS r, 160 AS o
+  UNION ALL
+  SELECT 'service_levels_continuity', 'Service levels and continuity', 'medium',
+    'Committed availability (for example 99.9% a month) with service credits, a tested business continuity and disaster recovery plan with stated recovery time and recovery point objectives, and help moving our data out in a standard format when the agreement ends.',
+    'Published service levels with credits, a continuity plan summary on request, and a data export at termination.',
+    'No availability commitment or continuity plan for a critical service, or no way to get our data back at the end.', 170
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_risk_seeded')
+  AND NOT EXISTS (SELECT 1 FROM `contract_playbook` p WHERE p.`clause_key` = seed.k);
+INSERT INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT 'clm_playbook_risk_seeded', '1', 'CLM: vendor-risk starter clauses added (never re-added)' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_risk_seeded');
+
+-- CLM: standard clause language per playbook clause, inserted into a document
+-- as a tracked change ({Customer} / {Supplier} become the document's own
+-- defined terms). NULL = never set (the starter text below fills it once);
+-- '' = legal cleared it.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_playbook' AND column_name = 'model_clause') = 0,
+  'ALTER TABLE `contract_playbook` ADD COLUMN `model_clause` text DEFAULT NULL COMMENT ''standard clause language to insert; {Customer} / {Supplier} placeholders'' AFTER `risk_triggers`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier}''s total liability under this Agreement will be no less than the fees paid or payable by {Customer} in the 12 months before the event giving rise to the claim. The limits and exclusions of liability in this Agreement do not apply to {Supplier}''s breach of its confidentiality, data protection or security obligations, to its indemnification obligations, or to its gross negligence, willful misconduct or fraud.' WHERE `clause_key` = 'limitation_of_liability' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} will defend, indemnify and hold harmless {Customer}, its affiliates, and their officers, directors and employees from and against all third-party claims, and all resulting losses, damages, fines, penalties, costs and reasonable attorneys'' fees, arising from (a) any claim that the services or deliverables infringe or misappropriate intellectual property rights, (b) any security incident or breach of {Supplier}''s data protection obligations, (c) {Supplier}''s violation of applicable law, and (d) the acts or omissions of {Supplier}''s personnel and subcontractors.' WHERE `clause_key` = 'indemnification' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Customer} will pay correct, undisputed invoices within 60 days of receipt. {Customer} may withhold any amount it disputes in good faith until the dispute is resolved, and no late fees, interest or suspension of the services will apply to disputed amounts.' WHERE `clause_key` = 'payment_terms' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = 'This Agreement will not renew automatically. Any renewal requires {Customer}''s written agreement, and fees for a renewal term may not increase by more than 5% over the fees for the preceding term.' WHERE `clause_key` = 'term_and_renewal' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Customer} may terminate this Agreement, or any order under it, for convenience on 30 days'' written notice, and for cause if {Supplier} fails to cure a material breach within 30 days of written notice. On any termination, {Supplier} will refund prepaid fees for the period after termination and will provide reasonable transition assistance.' WHERE `clause_key` = 'termination' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} will keep {Customer}''s confidential information confidential, use it only to perform this Agreement, and protect it with at least reasonable care. These obligations survive for five years after this Agreement ends, and indefinitely for trade secrets and personal information. When this Agreement ends, or on request, {Supplier} will return or securely destroy {Customer}''s confidential information and certify in writing that it has done so.' WHERE `clause_key` = 'confidentiality' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} will process personal information only on {Customer}''s documented instructions and only to provide the services, will sign {Customer}''s data processing agreement, and will impose the same obligations in writing on each subprocessor. {Supplier} will give {Customer} at least 30 days'' notice before engaging a new subprocessor, and {Customer} may object and terminate the affected services without penalty. {Supplier} will not sell or share {Customer}''s personal information and will comply with all applicable privacy laws, including the California Consumer Privacy Act as a service provider.' WHERE `clause_key` = 'data_protection' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} will maintain a written information security program that meets a recognized standard, such as SOC 2 Type II or ISO/IEC 27001, and protects {Customer}''s data against unauthorized access, use, disclosure, alteration and destruction. {Supplier} will notify {Customer} in writing within 48 hours of becoming aware of a security incident affecting {Customer}''s data, will cooperate fully in the investigation and remediation, and will bear the cost of any notices and remediation the incident requires.' WHERE `clause_key` = 'security_and_breach_notice' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} may not assign, transfer or delegate this Agreement or any of its rights or obligations, whether by operation of law, change of control or otherwise, without {Customer}''s prior written consent. {Customer} may assign this Agreement to an affiliate or to a successor in a merger or sale of its business on notice to {Supplier}.' WHERE `clause_key` = 'assignment' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} may not subcontract any of its obligations without {Customer}''s prior written consent. {Supplier} remains fully responsible for the performance of its subcontractors and for their compliance with this Agreement, as if their acts and omissions were its own.' WHERE `clause_key` = 'subcontracting' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = 'This Agreement is governed by the laws of the State of [State], without regard to its conflict of laws rules. The state and federal courts located in [County, State] have exclusive jurisdiction over any dispute arising from this Agreement, and each party consents to that jurisdiction.' WHERE `clause_key` = 'governing_law' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Customer} or its independent auditor may audit {Supplier}''s compliance with this Agreement, including its security controls, once a year on 30 days'' notice and at any time after a security incident. {Supplier} will provide its most recent independent audit reports, such as SOC 2 Type II, each year and will promptly correct any deficiencies found.' WHERE `clause_key` = 'audit_rights' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = 'During the term and for two years after it ends, {Supplier} will maintain, with insurers rated A- or better, commercial general liability, professional liability (errors and omissions) and cyber liability insurance, each with limits of at least 5,000,000 US dollars per claim, and will provide certificates of insurance on request. The cyber policy must cover data breaches, notification costs and, where insurable, regulatory fines and penalties.' WHERE `clause_key` = 'insurance' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Customer} owns all of its data and all deliverables created for {Customer} under this Agreement, and {Supplier} assigns to {Customer} all rights in those deliverables. {Supplier} keeps its pre-existing intellectual property and grants {Customer} a perpetual, royalty-free license to use it as needed to use the deliverables and services.' WHERE `clause_key` = 'intellectual_property' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} warrants that the services will be performed in a professional and workmanlike manner, will conform to the documentation, will comply with applicable law, and will not contain viruses or other malicious code. If {Supplier} breaches this warranty, {Supplier} will, at {Customer}''s option, re-perform the services at no charge or refund the fees paid for the nonconforming services.' WHERE `clause_key` = 'warranties' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} will disclose to {Customer} in writing each use of artificial intelligence or machine learning in the services or on {Customer}''s data, and will give {Customer} at least 30 days'' notice before adding a new use or a new AI subprocessor. {Supplier} will not use {Customer}''s data, prompts or outputs to train, fine-tune or improve any model used for anyone other than {Customer}. {Supplier} will keep human review of any output that affects individuals, and is responsible for the accuracy of AI-generated output as for any other part of the services.' WHERE `clause_key` = 'ai_use' AND `model_clause` IS NULL;
+UPDATE `contract_playbook` SET `model_clause` = '{Supplier} will make the services available at least 99.9% of each month, excluding scheduled maintenance notified in advance, and will credit {Customer} for any shortfall as set out in the service level terms. {Supplier} will maintain, and test at least once a year, a business continuity and disaster recovery plan with stated recovery time and recovery point objectives. When this Agreement ends, {Supplier} will return {Customer}''s data in a standard, machine-readable format and help {Customer} move to a replacement service.' WHERE `clause_key` = 'service_levels_continuity' AND `model_clause` IS NULL;
+
+-- CLM: Word versions sent to SharePoint for internal editing in Word for the web
+-- (ContractSharePoint). Times are UTC. status: open, returned, closed, missing.
+CREATE TABLE IF NOT EXISTS `contract_m365_links` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL COMMENT 'the version sent',
+  `drive_id` varchar(200) NOT NULL,
+  `item_id` varchar(200) NOT NULL,
+  `file_name` varchar(255) NOT NULL,
+  `web_url` varchar(2000) NOT NULL,
+  `sent_ctag` varchar(255) DEFAULT NULL,
+  `remote_ctag` varchar(255) DEFAULT NULL,
+  `remote_modified_at` datetime DEFAULT NULL,
+  `remote_modified_by` varchar(190) DEFAULT NULL,
+  `last_checked_at` datetime DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'open',
+  `returned_version_id` int(10) unsigned DEFAULT NULL,
+  `sent_by` int(10) unsigned DEFAULT NULL,
+  `sent_at` datetime NOT NULL,
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cml_contract` (`contract_id`, `status`),
+  CONSTRAINT `fk_cml_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cml_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM versions out for internal editing in SharePoint';
+
+-- CLM vendor portal: the link token, encrypted, so the sender's side can show
+-- the link again after the email went out (lookups still use token_hash).
+-- NULL for links made before this column existed: those cannot be shown again.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_portal_links' AND column_name = 'token_enc') = 0,
+  'ALTER TABLE `contract_portal_links` ADD COLUMN `token_enc` text DEFAULT NULL COMMENT ''encrypted token, to show the link again'' AFTER `token_hash`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

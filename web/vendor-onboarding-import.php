@@ -319,7 +319,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $insertData = [
                             'created_by' => $user['id'],
                             'vendor_name' => trim($row['vendor_name']),
-                            'vendor_domain' => trim($row['vendor_domain'] ?? '') ?: null,
+                            'vendor_domain' => normalizeVendorDomain($row['vendor_domain'] ?? '') ?: null,
                             'vendor_id' => trim($row['vendor_id'] ?? '') ?: null,
                             'vendor_type' => $row['vendor_type'] ?: null,
                             'relationship_manager' => trim($row['relationship_manager'] ?? '') ?: null,
@@ -381,7 +381,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         // ====================================================
                         $existingVendor = null;
                         $isUpdate = false;
-                        $vendorDomain = trim($row['vendor_domain'] ?? '');
+                        $vendorDomain = normalizeVendorDomain($row['vendor_domain'] ?? '');  // https://www.acme.com/ -> acme.com
                         if (!empty($vendorDomain)) {
                             $existingVendor = $db->fetchOne(
                                 'SELECT id, vendor_tier, additional_information FROM vendor_onboarding_requests WHERE vendor_domain = :domain',

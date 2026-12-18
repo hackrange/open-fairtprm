@@ -694,6 +694,104 @@ class ContractDocx
         }
     }
 
+    /**
+     * Insert whole clauses as new paragraphs, each a tracked insertion by
+     * $author (the paragraph mark too), so the other party can accept or
+     * reject each one in Word. Each clause: ['heading' => 'Title', 'text' =>
+     * '...'] -> one paragraph "Title. text" with the title in bold.
+     *
+     * $after: visible text of the paragraph to insert after ('' = before the
+     * signature block: the "IN WITNESS WHEREOF" line or the first signature
+     * line, else after the last paragraph). A paragraph inside a table puts
+     * the clauses after (or before) the whole table. Returns
+     * [bytes, [visible text of each inserted paragraph]].
+     */
+    public static function insertClauses(string $bytes, string $after, array $clauses, string $author, string $dateUtc): array
+    {
+        $texts = [];
+        $out = self::rewrite($bytes, function (ZipArchive $z, array $names) use ($after, $clauses, $author, $dateUtc, &$texts) {
+            $doc = self::part($z, 'word/document.xml');
+            if ($doc === null) throw new ContractDocxException('contracts.err_corrupt');
+            $d = self::dom($doc); $x = self::xp($d);
+            $body = $x->query('/w:document/w:body')->item(0);
+            if (!$body) throw new ContractDocxException('contracts.err_corrupt');
+            $nextId = 9000;
+            foreach ($x->query('//w:ins/@w:id | //w:del/@w:id | //w:comment/@w:id | //w:bookmarkStart/@w:id') as $a) $nextId = max($nextId, (int)$a->value + 1);
+            $paras = iterator_to_array($x->query('//w:body//w:p[not(ancestor::w:del)]'));
+            $top = function (DOMNode $n) use ($body) { while ($n->parentNode && $n->parentNode !== $body) $n = $n->parentNode; return $n; };
+            $ref = null; $before = false;
+            if ($after !== '') {
+                $want = self::squash($after);
+                $hits = array_values(array_filter($paras, fn($p) => self::squash(self::paraText($x, $p)) === $want));
+                if (count($hits) !== 1) throw new ContractDocxException('contracts.err_apply_not_found');
+                $ref = $hits[0];
+            } else {
+                foreach ($paras as $p) {
+                    $t = self::squash(self::paraText($x, $p));
+                    if ($t !== '' && (preg_match('/^IN WITNESS WHEREOF/i', $t) || self::isSignaturePlaceholder($t))) { $ref = $p; $before = true; break; }
+                }
+                if (!$ref) {
+                    foreach (array_reverse($paras) as $p) if (self::squash(self::paraText($x, $p)) !== '') { $ref = $p; break; }
+                }
+                if (!$ref) throw new ContractDocxException('contracts.err_apply_not_found');
+            }
+            $refTop = $top($ref);
+            // Look of the new paragraphs: the reference paragraph's, without
+            // numbering, heading style or its own tracked-change marks.
+            $basePPr = null;
+            $ppr = $x->query('./w:pPr', $ref)->item(0);
+            if ($ppr) {
+                $basePPr = $ppr->cloneNode(true);
+                foreach (iterator_to_array($x->query('./w:numPr | ./w:rPr | ./w:sectPr | ./w:pPrChange', $basePPr)) as $rm) $basePPr->removeChild($rm);
+                $st = $x->query('./w:pStyle', $basePPr)->item(0);
+                if ($st && preg_match('/^(heading|title|subtitle|toc)/i', (string)$st->getAttributeNS(self::W, 'val'))) $basePPr->removeChild($st);
+            }
+            $baseRPr = null;
+            foreach ($x->query('.//w:r[w:t]/w:rPr', $ref) as $rp) { $baseRPr = $rp->cloneNode(true); break; }
+            if ($baseRPr) foreach (iterator_to_array($x->query('./w:b | ./w:bCs | ./w:i | ./w:iCs | ./w:u | ./w:caps | ./w:smallCaps | ./w:vanish | ./w:webHidden | ./w:specVanish | ./w:rPrChange | ./w:highlight | ./w:strike | ./w:dstrike', $baseRPr)) as $rm) $baseRPr->removeChild($rm);
+            $mark = function (string $tag) use ($d, &$nextId, $author, $dateUtc) {
+                $e = $d->createElementNS(self::W, $tag);
+                $e->setAttributeNS(self::W, 'w:id', (string)$nextId++);
+                $e->setAttributeNS(self::W, 'w:author', $author);
+                $e->setAttributeNS(self::W, 'w:date', $dateUtc);
+                return $e;
+            };
+            $run = function (string $text, bool $bold) use ($d, $baseRPr) {
+                $r = $d->createElementNS(self::W, 'w:r');
+                $rp = $baseRPr ? $baseRPr->cloneNode(true) : $d->createElementNS(self::W, 'w:rPr');
+                if ($bold) $rp->insertBefore($d->createElementNS(self::W, 'w:b'), $rp->firstChild);
+                if ($rp->hasChildNodes()) $r->appendChild($rp);
+                $t = $d->createElementNS(self::W, 'w:t');
+                $t->setAttribute('xml:space', 'preserve');
+                $t->appendChild($d->createTextNode($text));
+                $r->appendChild($t);
+                return $r;
+            };
+            $insertAt = $before ? $refTop : $refTop->nextSibling;
+            foreach ($clauses as $cl) {
+                $heading = trim((string)($cl['heading'] ?? ''));
+                $text = trim(preg_replace('/\s+/u', ' ', (string)($cl['text'] ?? '')) ?? '');
+                if ($text === '') continue;
+                $p = $d->createElementNS(self::W, 'w:p');
+                $pp = $basePPr ? $basePPr->cloneNode(true) : $d->createElementNS(self::W, 'w:pPr');
+                $prp = $d->createElementNS(self::W, 'w:rPr');
+                $prp->appendChild($mark('w:ins'));         // the paragraph mark is inserted too
+                $pp->appendChild($prp);
+                $p->appendChild($pp);
+                $ins = $mark('w:ins');
+                $head = $heading !== '' ? rtrim($heading, '. ') . '. ' : '';
+                if ($head !== '') $ins->appendChild($run($head, true));
+                $ins->appendChild($run($text, false));
+                $p->appendChild($ins);
+                $body->insertBefore($p, $insertAt);
+                $texts[] = $head . $text;
+            }
+            if (!$texts) throw new ContractDocxException('contracts.err_prot_none');
+            return ['word/document.xml' => (string)$d->saveXML()];
+        });
+        return [$out, $texts];
+    }
+
     const W14 = 'http://schemas.microsoft.com/office/word/2010/wordml';
     const W15 = 'http://schemas.microsoft.com/office/word/2012/wordml';
     const W16CID = 'http://schemas.microsoft.com/office/word/2016/wordml/cid';
@@ -1236,6 +1334,46 @@ class ContractDocx
             $f->parentNode->removeChild($f);
         }
         return (string)$d->saveXML();
+    }
+
+    /**
+     * Switch Track Changes on in the file (word/settings.xml w:trackRevisions),
+     * so edits made in Word or Word for the web are tracked from the start.
+     */
+    public static function trackingOn(string $bytes): string
+    {
+        return self::rewrite($bytes, function (ZipArchive $z, array $names) {
+            $xml = self::part($z, 'word/settings.xml');
+            if ($xml === null) {
+                // No settings part (some generators skip it): add one, with its relationship and content type.
+                $ch = ['word/settings.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n"
+                       . '<w:settings xmlns:w="' . self::W . '"><w:trackRevisions/></w:settings>'];
+                $ct = self::part($z, '[Content_Types].xml') ?? '';
+                if (strpos($ct, '/word/settings.xml') === false) {
+                    $ch['[Content_Types].xml'] = str_replace('</Types>', '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>', $ct);
+                }
+                $rels = self::part($z, 'word/_rels/document.xml.rels')
+                     ?? '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+                if (strpos($rels, '/relationships/settings"') === false) {
+                    $n = 1;
+                    while (strpos($rels, 'Id="rIdS' . $n . '"') !== false) $n++;
+                    $ch['word/_rels/document.xml.rels'] = str_replace('</Relationships>', '<Relationship Id="rIdS' . $n . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>', $rels);
+                }
+                return $ch;
+            }
+            $d = self::dom($xml);
+            $x = self::xp($d);
+            if ($x->query('/w:settings/w:trackRevisions')->length) return [];
+            $n = $d->createElementNS(self::W, 'w:trackRevisions');
+            // Schema order (CT_Settings): just before the first of these that is present.
+            $before = null;
+            foreach (['doNotTrackMoves', 'doNotTrackFormatting', 'documentProtection', 'autoFormatOverride', 'styleLockTheme', 'styleLockQFSet', 'defaultTabStop', 'autoHyphenation', 'characterSpacingControl', 'compat', 'rsids'] as $tag) {
+                $q = $x->query('/w:settings/w:' . $tag);
+                if ($q->length) { $before = $q->item(0); break; }
+            }
+            $d->documentElement->insertBefore($n, $before);
+            return ['word/settings.xml' => (string)$d->saveXML()];
+        });
     }
 
     private static function trackingOff(string $xml): string

@@ -154,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $expiresInDays = intval($_POST['expires_in_days'] ?? 30);
         $vendorRequestId = !empty($_POST['vendor_request_id']) ? intval($_POST['vendor_request_id']) : null;
         $isNewVendor = !empty($_POST['is_new_vendor']);
-        $vendorDomain = trim($_POST['vendor_domain'] ?? '');
+        $vendorDomain = normalizeVendorDomain($_POST['vendor_domain'] ?? '');  // https://www.acme.com/ -> acme.com
         // Optional copy to the vendor's stakeholder: with a note they get their
         // own copy with a "For the Stakeholder" banner, without one just a CC.
         $includeStakeholder = !empty($_POST['include_stakeholder']);
@@ -1187,7 +1187,7 @@ try {
                 <div id="newVendorSection" style="display: none;">
                     <div class="form-group">
                         <label><?php echo e(t('vendor-assessments.label_vendor_domain')); ?></label>
-                        <input type="text" name="vendor_domain" id="newVendorDomain" class="form-control" placeholder="<?php echo e(t('vendor-assessments.placeholder_domain_example')); ?>">
+                        <input type="text" name="vendor_domain" id="newVendorDomain" class="form-control" data-domain-input autocomplete="off" spellcheck="false" placeholder="<?php echo e(t('vendor-assessments.placeholder_domain_example')); ?>">
                         <div class="form-help"><?php echo e(t('vendor-assessments.help_vendor_domain')); ?></div>
                     </div>
                 </div>
@@ -1826,5 +1826,6 @@ try {
     <script src="app/js/mobile-nav.js?v=2"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
+    <script src="app/js/domain-input.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

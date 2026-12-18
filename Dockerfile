@@ -90,7 +90,7 @@ RUN set -e; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/domain-input.js /var/www/html/app/js/; \
     mkdir -p /var/www/html/app/flags; \
     cp -rp $pp/app/flags/. /var/www/html/app/flags/; \
     mkdir -p /var/www/html/app/fonts; \
@@ -111,7 +111,7 @@ RUN set -e; \
            $pp/BreachEvidenceValidator.php $pp/VendorPrivacyService.php \
            $pp/ShodanClient.php $pp/ShodanService.php $pp/SRSService.php $pp/Security.php $pp/Session.php \
            $pp/VendorAssessmentService.php $pp/AssessmentTranslationService.php \
-           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractSignSpots.php $pp/TextDiff.php \
+           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractSignSpots.php $pp/ContractVendorRisk.php $pp/ContractSharePoint.php $pp/TextDiff.php \
            $pp/GripService.php $pp/HeroService.php \
            $pp/ZscalerService.php $pp/SAMLHandler.php $pp/Pagination.php \
            $pp/FaviconService.php $pp/ContinuousMonitor.php $pp/VirusScanService.php \
@@ -151,7 +151,7 @@ RUN set -e; \
            $pp/grc-framework-report.php $pp/grc-frameworks.php $pp/grc-gaps.php \
            $pp/grc-monitors.php $pp/grc-policies.php $pp/grc-risks.php \
            $pp/grc-tasks.php $pp/admin.php $pp/index.php $pp/login.php $pp/profile.php \
-           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-playbook.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
+           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
            $pp/vendor-assessment.php $pp/vendor-assessments.php \
            $pp/vendor-assessment-view.php $pp/vendor-detailed-summary.php \
            $pp/vendor-domains.php $pp/vendor-onboarding-list.php \
@@ -304,6 +304,7 @@ RUN set -e; \
         /var/www/html/includes/classes/ContractOtp.php \
         /var/www/html/includes/classes/ContractPdfSig.php \
         /var/www/html/includes/classes/ContractSignSpots.php \
+        /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
         /usr/local/lib/fairtprm/clm_office.py \
         /var/www/html/includes/classes/TextDiff.php \
         /var/www/html/includes/classes/GripService.php \
@@ -471,6 +472,7 @@ RUN set -e; \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
+        /var/www/html/app/js/domain-input.js \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \

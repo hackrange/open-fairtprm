@@ -483,20 +483,28 @@ function isConfigUrlHostSafe($url) {
 /**
  * Normalize a vendor domain entry to a bare host.
  *
- * People paste full URLs ("https://domain.com", "http://domain.com/path") when
- * all we want is the domain. Strip the scheme and anything from the first
- * path/query/fragment separator onward, then trim stray dots/whitespace.
+ * People paste full URLs ("https://acme.com/", "https://www.acme.com/index.html")
+ * when all we want is the domain ("acme.com"). Strip the scheme, anything from
+ * the first path/query/fragment separator onward, user:password@ and :port,
+ * trim stray dots/whitespace, lowercase, and drop a leading "www.". Other
+ * subdomains (portal.acme.com) are kept.
  *
- * Deliberately conservative: it does NOT strip "www." and does NOT blank out
- * values that don't look like a domain, so unusual-but-valid hosts survive.
+ * It does NOT blank out values that don't look like a domain, so
+ * unusual-but-valid hosts survive.
  * Returns the cleaned string ('' stays '').
  */
 function normalizeVendorDomain($input) {
     $s = trim((string)$input);
     if ($s === '') return '';
-    $s = preg_replace('#^\s*https?://#i', '', $s);   // drop http:// or https://
-    $s = preg_replace('#[/?\#].*$#', '', $s);        // drop path/query/fragment
-    return trim($s, ". \t\n\r\0\x0B");
+    $s = preg_replace('#^[a-z][a-z0-9+.\-]*://#i', '', $s);  // drop https://, http://, ftp:// ...
+    $s = preg_replace('#^//#', '', $s);                      // protocol-relative //host
+    $s = preg_replace('#[/?\#\\\\].*$#s', '', $s);           // drop path, query, fragment
+    $s = preg_replace('#^[^@]*@#', '', $s);                  // drop user:password@
+    $s = preg_replace('#:\d*$#', '', $s);                    // drop :port
+    $s = trim($s, ". \t\n\r\0\x0B");
+    $s = function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+    if (strpos($s, 'www.') === 0) $s = substr($s, 4);       // www.acme.com -> acme.com
+    return $s;
 }
 
 /**

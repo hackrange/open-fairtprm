@@ -24,6 +24,48 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CLM vendor risk on each contract.** A "Vendor risk" card (our side only,
+  never on the vendor portal) lists what our records say about the vendor:
+  AI use, personal and sensitive data, CCPA scope, hosting, remote and source
+  code access, criticality, tier, a weak security rating, open breach alerts
+  and a high-risk privacy review. Each playbook clause can say which of these
+  make it required ("Required when the vendor..."), and the card shows the
+  required protections against the latest AI review: missing, weaker than
+  the playbook, not checked yet, or covered, with what to include. The AI
+  review is told which clauses this vendor's risk makes required. Breach
+  alert titles and free-text answers are never sent to the AI. Two starter
+  clauses are added once: AI and automated processing, and service levels
+  and continuity.
+- **CLM "Add to document".** Legal can add a missing protection to the
+  newest Word version as a tracked change the vendor can accept, reject or
+  comment on in Word. Each playbook clause can carry standard clause
+  language written to protect us; {Customer} and {Supplier} become the
+  document's own names for the parties. Choose the standard clause or the AI
+  review's suggestion, where it goes (before the signature block by default),
+  an optional "Notwithstanding anything to the contrary" lead-in, and an
+  optional comment from the web form, as a Word comment the vendor sees or an
+  internal note. "Add all" adds every protection not yet in the document.
+  Each addition makes a new internal version and is logged.
+- **CLM: edit in Word for the web (Microsoft 365).** Legal can send a Word
+  version to a SharePoint library, edit and comment on it with colleagues in
+  Word for the web, check who changed it, and bring it back as a new internal
+  version based on the one sent (the usual upload checks run on it, and
+  comments made there stay internal until shared). Vendors never see
+  SharePoint and keep using the vendor portal; download and re-upload still
+  work as before. Admins set it up under Contracts > CLM Settings (new):
+  Microsoft Graph app-only sign-in with a certificate or client secret
+  (stored encrypted, never shown again), limited by Sites.Selected to one
+  site, with setup steps for the Microsoft 365 administrator. Requests go
+  only to Microsoft's sign-in, Graph and SharePoint hosts over HTTPS.
+- **CLM vendor portal: Show link.** A working portal link can be shown again
+  (for example to send it another way after the email went out). The link
+  token is kept encrypted; showing it is logged. Links made before this
+  release cannot be shown again: create a new one.
+- **Vendor domains are cleaned up as they are entered.** `https://acme.com/`
+  or `https://www.acme.com/index.html` become `acme.com` in vendor
+  onboarding, the assessments page, the onboarding import, Shadow SaaS
+  requests and the assessment form.
+
 - **Contract Lifecycle Management (CLM).** With the CLM module on (Admin >
   Features), Legal > Contracts tracks each agreement from intake to signature:
   - **Contracts and versions.** Contract types include MSA, Professional
@@ -1130,6 +1172,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **CLM: the vendor's copy opens with Track Changes on.** Copies made for the
+  other party (vendor portal download, copy for the other party) showed our
+  tracked changes but were not in Track Changes mode, so the vendor's edits
+  were not tracked.
+- **CLM: changes made without track changes inside our own pending tracked
+  changes.** When the vendor edited text inside one of our tracked
+  insertions without tracking, the check rejected our changes too: our
+  pending clauses showed as removed and the edit was attached to the next
+  paragraph. Our pending changes now count as ours (Word keeps their author
+  and date to the minute); a clause of ours they rejected is marked as such.
+- **CCPA and other vendor assessments: missing answers.** On submit, a modal
+  lists what is missing and takes the respondent to the field; a required
+  follow-up names the question and answer it depends on.
+
 - **Posture Management links for stakeholders.** A user in both the
   Stakeholder and Posture Management groups got the stakeholder-only menu,
   which had no Posture Management or ITDR links. Users created by SAML sign-in
@@ -1607,11 +1663,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
   their existing ClamAV; recreate them from the v2.6.2 image.
 - **Runtime components updated to current security releases.** The v2.6.2
   image build applies all pending Debian and PHP package updates on top of
-  the v2.6.1 base, so the image now runs PHP 8.5.12 (was 8.5.6), which fixes
+  the v2.6.1 base, so the image now runs PHP 8.5.14 (was 8.5.6; 8.5.12 fixed
   the two unauthenticated remote code execution flaws CVE-2026-109618 and
-  CVE-2026-109619 ("PHP2Shell", released 2026-10-21), Apache
-  2.4.71 (was 2.4.67; 2.4.68 until the 2026-11-14 rebuild picked up Debian's
-  2.4.71-1~deb12u1), OpenSSL 3.0.22 (was 3.0.19) and MariaDB 10.11.19 (was
+  CVE-2026-109619, "PHP2Shell", released 2026-10-21), Apache
+  2.4.72 (was 2.4.67; Debian's 2.4.72-1~deb12u1 since the 2026-12-18
+  rebuild), OpenSSL 3.0.22 (was 3.0.19) and MariaDB 10.11.19 (was
   10.11.14), along with current Debian security revisions of glibc, curl,
   libxml2, Perl, sudo and the other base packages. These updates were picked
   up by rebuilds and were not recorded here before. Containers upgraded in

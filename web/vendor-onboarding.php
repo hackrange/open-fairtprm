@@ -3788,6 +3788,8 @@ function getFieldValue($request, $field, $default = '') {
                             echo phone_render_widget($field, $val, ['id' => 'pf_' . $field]);
                         } elseif ($type === 'vat') {
                             echo vat_render_widget($field, $val, ['id' => 'vf_' . $field, 'vies_endpoint' => 'api/vat-validate.php']);
+                        } elseif ($type === 'domain') {
+                            echo '<input type="text" name="' . e($field) . '" value="' . e($val) . '" data-domain-input autocomplete="off" spellcheck="false" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;width:100%;">';
                         } elseif ($type === 'number' || $type === 'currency' || $type === 'integer') {
                             echo '<input type="number" name="' . e($field) . '" value="' . e($val) . '" style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;width:120px;"' . ($type === 'currency' ? ' step="0.01"' : ($type === 'integer' ? ' step="1"' : '')) . '>';
                         } else {
@@ -9579,6 +9581,7 @@ function getFieldValue($request, $field, $default = '') {
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/phone-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/vat-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/domain-input.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
     <script nonce="<?php echo cspNonce(); ?>">
     // Procurement Onboarding -> scoring-disabled banner: toggle live when staff
     // change the Yes/No field in edit mode (server already renders it for the

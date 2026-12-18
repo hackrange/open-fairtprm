@@ -840,6 +840,21 @@ $csrfToken = $security->generateCSRFToken();
             cursor: pointer;
             transition: background 0.15s;
         }
+        .incomplete-modal .question-link-parent {
+            display: block;
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        .question .missing-note {
+            margin: 4px 0 8px;
+            padding: 6px 10px;
+            border-left: 3px solid #ef4444;
+            background: #fef2f2;
+            color: #991b1b;
+            font-size: 13px;
+            border-radius: 4px;
+        }
         .incomplete-modal .question-link:hover {
             background: #eff6ff;
         }
@@ -1160,7 +1175,7 @@ $csrfToken = $security->generateCSRFToken();
                     <div class="input-wrapper">
                         <input type="text" id="<?php echo $questionId; ?>" name="responses[<?php echo $q['id']; ?>]"
                                value="<?php echo htmlspecialchars($response); ?>"
-                               class="autosave-input" data-qid="<?php echo $q['id']; ?>">
+                               class="autosave-input" data-qid="<?php echo $q['id']; ?>"<?php if (($q['field_name'] ?? '') === 'vendor_domain'): ?> data-domain-input autocomplete="off" spellcheck="false"<?php endif; ?>>
                         <span class="question-check">&#10003;</span>
                     </div>
 
@@ -1543,16 +1558,45 @@ $csrfToken = $security->generateCSRFToken();
     const CERT_MINIMAL_MODE = <?php echo $isMinimal ? 'true' : 'false'; ?>;
     const CERT_FIRST_QUESTION_SECTION = <?php echo json_encode(!empty($navIndexes) ? $navIndexes[0] : 0); ?>;
 
+    var MISSING_TXT = <?php echo json_encode([
+        'one'       => t('vendor-assessment.missing_count_one'),
+        'many'      => t('vendor-assessment.missing_count_many'),
+        'remaining' => t('vendor-assessment.missing_section_remaining'),
+        'followup'  => t('vendor-assessment.missing_followup'),
+        'here'      => t('vendor-assessment.missing_here'),
+        'hereWhy'   => t('vendor-assessment.missing_here_followup'),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
+    // "%s" / "%d" placeholders, filled in order.
+    function fillTxt(tpl) {
+        var args = Array.prototype.slice.call(arguments, 1), k = 0;
+        return String(tpl).replace(/%[sd]/g, function () { return k < args.length ? String(args[k++]) : ''; });
+    }
     // If navigated here with ?highlight=questionId, scroll to and highlight that question
     (function() {
         var params = new URLSearchParams(window.location.search);
         var highlightId = params.get("highlight");
         if (highlightId) {
-            var el = document.querySelector('.question[data-question-id="' + highlightId + '"]');
+            var el = /^\d+$/.test(highlightId) ? document.querySelector('.question[data-question-id="' + highlightId + '"]') : null;
             if (el) {
                 el.classList.add("error");
                 el.style.scrollMarginTop = "20px";
-                setTimeout(function() { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
+                // Say why this box is needed (follow-ups read alike), then put the cursor in it.
+                var info = null;
+                try { info = JSON.parse(sessionStorage.getItem('fairtprm_missing') || 'null'); sessionStorage.removeItem('fairtprm_missing'); } catch (e) {}
+                var note = document.createElement('div');
+                note.className = 'missing-note';
+                note.setAttribute('role', 'alert');
+                note.textContent = (info && info.id === highlightId && info.parentText)
+                    ? fillTxt(MISSING_TXT.hereWhy, info.answer, info.parentText) : MISSING_TXT.here;
+                var row = el.querySelector('.question-label-row');
+                if (row && row.parentNode) row.parentNode.insertBefore(note, row.nextSibling); else el.insertBefore(note, el.firstChild);
+                setTimeout(function() {
+                    el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    var field = el.querySelector('textarea, input:not([type="hidden"]):not([type="file"]), select, button, input[type="file"]');
+                    if (field) { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
+                }, 300);
+                // The note goes away once the box is answered.
+                el.addEventListener('change', function () { if (note.parentNode) note.parentNode.removeChild(note); }, { once: true });
             }
         }
     })();
@@ -1759,12 +1803,17 @@ $csrfToken = $security->generateCSRFToken();
                 }
             });
         } else {
-            // Text/textarea/select -- debounce on input, immediate on change (blur)
+            // Text/textarea/select -- debounce on input, immediate on change (blur).
+            // A domain box queues the cleaned domain, so a late debounced save
+            // never puts the pasted URL back.
+            var valueOf = function (el) {
+                return (el.hasAttribute('data-domain-input') && window.fairtprmNormalizeDomain) ? window.fairtprmNormalizeDomain(el.value) : el.value;
+            };
             input.addEventListener('input', function() {
-                debouncedAutosave(this.dataset.qid, this.value);
+                debouncedAutosave(this.dataset.qid, valueOf(this));
             });
             input.addEventListener('change', function() {
-                autosave(this.dataset.qid, this.value);
+                autosave(this.dataset.qid, valueOf(this));
             });
         }
     });
@@ -2217,6 +2266,13 @@ $csrfToken = $security->generateCSRFToken();
     // Shows a friendly modal listing all unanswered required questions,
     // grouped by section, with clickable links to navigate directly there.
     // ========================================================================
+    function goToMissing(q) {
+        try {
+            sessionStorage.setItem('fairtprm_missing', JSON.stringify({ id: String(q.id),
+                parentText: q.parent ? q.parent.text : '', answer: q.parent ? q.parent.answer : '' }));
+        } catch (e) {}
+        window.location.href = "?token=" + encodeURIComponent(assessmentUUID) + "&section=" + encodeURIComponent(q.section_index) + "&highlight=" + encodeURIComponent(q.id);
+    }
     function showIncompleteModal(result) {
         var overlay = document.getElementById("incompleteModalOverlay");
         var body = document.getElementById("incompleteModalBody");
@@ -2225,59 +2281,60 @@ $csrfToken = $security->generateCSRFToken();
 
         var unanswered = result.unanswered || [];
         var totalMissing = unanswered.length;
+        subtitle.textContent = totalMissing === 1 ? MISSING_TXT.one : fillTxt(MISSING_TXT.many, totalMissing);
 
-        subtitle.textContent = totalMissing + " required question" + (totalMissing !== 1 ? "s" : "") + " still need" + (totalMissing === 1 ? "s" : "") + " an answer.";
-
-        // Group by section
-        var groups = {};
-        unanswered.forEach(function(q) {
-            if (!groups[q.section_name]) {
-                groups[q.section_name] = { index: q.section_index, questions: [] };
-            }
-            groups[q.section_name].questions.push(q);
+        // Group by section, in the order the server sent them.
+        var order = [], groups = {};
+        unanswered.forEach(function (q) {
+            var k = String(q.section_index);
+            if (!groups[k]) { groups[k] = { name: q.section_name, questions: [] }; order.push(k); }
+            groups[k].questions.push(q);
         });
 
-        var html = "";
-        for (var sectionName in groups) {
-            var group = groups[sectionName];
-            html += '<div class="section-group">';
-            html += '<div class="section-group-header">' + sectionName + ' (' + group.questions.length + ' remaining)</div>';
-            group.questions.forEach(function(q) {
-                html += '<a class="question-link" data-section="' + q.section_index + '" data-qid="' + q.id + '">' + q.text + '</a>';
+        // Built with textContent: question and section text is never parsed as HTML.
+        body.textContent = '';
+        order.forEach(function (k) {
+            var group = groups[k];
+            var box = document.createElement('div');
+            box.className = 'section-group';
+            var head = document.createElement('div');
+            head.className = 'section-group-header';
+            head.textContent = fillTxt(MISSING_TXT.remaining, group.name, group.questions.length);
+            box.appendChild(head);
+            group.questions.forEach(function (q) {
+                var a = document.createElement('a');
+                a.className = 'question-link';
+                a.href = '#';
+                a.setAttribute('data-qid', String(q.id));
+                a.appendChild(document.createTextNode(q.text));
+                if (q.parent && q.parent.text) {
+                    var why = document.createElement('span');
+                    why.className = 'question-link-parent';
+                    why.textContent = fillTxt(MISSING_TXT.followup, q.parent.text, q.parent.answer);
+                    a.appendChild(why);
+                }
+                a.addEventListener('click', function (e) { e.preventDefault(); goToMissing(q); });
+                box.appendChild(a);
             });
-            html += '</div>';
-        }
-        body.innerHTML = html;
+            body.appendChild(box);
+        });
 
-        // Set up "Go to First Question" button
         if (unanswered.length > 0) {
-            var first = unanswered[0];
             goFirstBtn.style.display = "";
-            goFirstBtn.onclick = function() {
-                window.location.href = "?token=" + encodeURIComponent(assessmentUUID) + "&section=" + first.section_index + "&highlight=" + first.id;
-            };
+            goFirstBtn.onclick = function () { goToMissing(unanswered[0]); };
         } else {
             goFirstBtn.style.display = "none";
         }
 
-        // Click handler for question links
-        body.querySelectorAll(".question-link").forEach(function(link) {
-            link.addEventListener("click", function() {
-                var sectionIdx = this.getAttribute("data-section");
-                var qid = this.getAttribute("data-qid");
-                window.location.href = "?token=" + encodeURIComponent(assessmentUUID) + "&section=" + sectionIdx + "&highlight=" + qid;
-            });
-        });
-
-        // Close button and backdrop click handlers
-        document.getElementById("incompleteModalClose").onclick = function() {
+        document.getElementById("incompleteModalClose").onclick = function () {
             overlay.classList.remove("show");
         };
-        overlay.onclick = function(e) {
+        overlay.onclick = function (e) {
             if (e.target === overlay) overlay.classList.remove("show");
         };
 
         overlay.classList.add("show");
+        goFirstBtn.focus();
     }
 
 
@@ -2491,6 +2548,7 @@ $csrfToken = $security->generateCSRFToken();
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/phone-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/vat-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/domain-input.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
 
     <footer class="assessment-footer">
         <div class="assessment-footer-body">

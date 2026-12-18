@@ -2536,6 +2536,12 @@ class VendorAssessmentService {
      * (multi-select checkboxes get JSON-encoded). Optional file_path for file uploads.
      */
     public function saveResponse($assessmentId, $questionId, $value, $filePath = null) {
+        // The vendor domain question stores just the domain, even when a full URL
+        // is pasted ("https://www.acme.com/index.html" -> "acme.com").
+        if (is_string($value) && $value !== '') {
+            $fq = $this->db->fetchOne('SELECT field_name FROM assessment_questions WHERE id = :id', [':id' => $questionId]);
+            if ($fq && $fq['field_name'] === 'vendor_domain') $value = normalizeVendorDomain($value);
+        }
         // Check if we already have a response for this question
         $existing = $this->db->fetchOne(
             'SELECT id FROM vendor_assessment_responses WHERE assessment_id = :aid AND question_id = :qid',

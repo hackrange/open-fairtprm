@@ -142,6 +142,17 @@ foreach ($completionStatus['sections'] as $sectionId => $section) {
                     'section_index' => $sectionIndexMap[$sectionId] ?? 0,
                     'section_name' => $section['name']
                 ];
+                // A follow-up ("Explain...") reads the same under several
+                // questions: name the question it follows and the answer that
+                // made it required, so the vendor can tell which box it is.
+                if (!empty($q['depends_on_question_id'])) {
+                    $pid = (int)$q['depends_on_question_id'];
+                    $pq = Database::getInstance()->fetchOne('SELECT question_text FROM assessment_questions WHERE id = :id', [':id' => $pid]);
+                    $pv = (string)($responses[$pid]['response_value'] ?? '');
+                    $pj = json_decode($pv, true);
+                    if (is_array($pj)) $pv = implode(', ', array_map('strval', array_filter($pj, 'is_scalar')));
+                    if ($pq) $item['parent'] = ['id' => $pid, 'text' => (string)$pq['question_text'], 'answer' => mb_substr($pv, 0, 200)];
+                }
                 $allUnanswered[] = $item;
                 if ($firstIncompleteQuestion === null) {
                     $firstIncompleteQuestion = $item;

@@ -134,6 +134,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                 <div class="page-header-row">
                     <h1 class="page-title"><?php echo e(t('contracts.heading')); ?></h1>
                     <?php if ($clmLegalSide): ?><a class="clm-tab" id="playbookLink" href="legal-contract-playbook.php" style="margin-left:auto;"><?php echo e(t('contracts.playbook_link')); ?></a><?php endif; ?>
+                    <?php if ($isAdmin): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"<?php echo $clmLegalSide ? '' : ' style="margin-left:auto;"'; ?>><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
                 </div>
                 <p class="clm-note"><?php echo e(t('contracts.intro')); ?></p>
 

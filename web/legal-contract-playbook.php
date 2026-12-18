@@ -110,6 +110,18 @@ function pbForm(array $p, string $csrfToken): void
                 <?php endforeach; ?>
                 </div>
                 <div class="clm-small"><?php echo e(t('contracts.pb_types_help')); ?></div></div>
+            <div class="wide"><label for="<?php echo $pre; ?>model"><?php echo e(t('contracts.pb_f_model')); ?></label>
+                <textarea id="<?php echo $pre; ?>model" name="model_clause" rows="4" maxlength="4000"><?php echo e($p['model_clause'] ?? ''); ?></textarea>
+                <div class="clm-small"><?php echo e(t('contracts.pb_model_help')); ?></div></div>
+            <?php $trig = ContractVendorRisk::triggers($p); ?>
+            <div class="wide"><span class="pb-label"><?php echo e(t('contracts.pb_f_triggers')); ?></span>
+                <input type="hidden" name="risk_triggers_sent" value="1">
+                <div class="pb-types pb-triggers">
+                <?php foreach (ContractVendorRisk::FACTORS as $fk): ?>
+                    <label><input type="checkbox" name="risk_triggers[]" value="<?php echo e($fk); ?>"<?php echo in_array($fk, $trig, true) ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_f_' . $fk)); ?></label>
+                <?php endforeach; ?>
+                </div>
+                <div class="clm-small"><?php echo e(t('contracts.pb_triggers_help')); ?></div></div>
         </div>
         <div style="margin-top:12px;"><button type="submit" class="clm-btn"><?php echo e($id ? t('contracts.pb_save') : t('contracts.pb_add')); ?></button></div>
     </form>
@@ -213,6 +225,8 @@ function pbForm(array $p, string $csrfToken): void
                         <dt><?php echo e(t('contracts.pb_f_preferred')); ?></dt><dd><?php echo e($p['preferred']); ?></dd>
                         <?php if ($p['fallback'] !== ''): ?><dt><?php echo e(t('contracts.pb_f_fallback')); ?></dt><dd><?php echo e($p['fallback']); ?></dd><?php endif; ?>
                         <?php if ($p['red_line'] !== ''): ?><dt><?php echo e(t('contracts.pb_f_red_line')); ?></dt><dd><?php echo e($p['red_line']); ?></dd><?php endif; ?>
+                        <?php if (trim((string)($p['model_clause'] ?? '')) !== ''): ?><dt><?php echo e(t('contracts.pb_f_model')); ?></dt><dd class="pb-model"><?php echo e($p['model_clause']); ?></dd><?php endif; ?>
+                        <?php $pTrig = ContractVendorRisk::triggers($p); if ($pTrig): ?><dt><?php echo e(t('contracts.pb_f_triggers')); ?></dt><dd class="pb-trig-list"><?php echo e(implode(', ', array_map(fn($k) => t('contracts.vr_f_' . $k), $pTrig))); ?></dd><?php endif; ?>
                     </dl>
                     <?php pbForm($p, $csrfToken); ?>
                 </details>

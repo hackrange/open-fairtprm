@@ -123,6 +123,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $clmSvc->restoreVersion($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0));
                     $flash = ['ok', 'contracts.restored'];
                     break;
+                case 'm365_send':
+                    (new ContractSharePoint($db))->send($clmSvc, $clmCtx, $clmId, (int)($_POST['version_id'] ?? 0));
+                    $flash = ['ok', 'contracts.m365_sent'];
+                    break;
+                case 'm365_refresh':
+                    $r = (new ContractSharePoint($db))->refresh($clmId, (int)($_POST['link_id'] ?? 0), true);
+                    $flash = !empty($r['check_error']) ? ['err', (string)$r['check_error']] : ['ok', 'contracts.m365_checked'];
+                    break;
+                case 'm365_return':
+                    @set_time_limit(300);
+                    (new ContractSharePoint($db))->bringBack($clmSvc, $clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $flash = ['ok', 'contracts.m365_returned'];
+                    break;
+                case 'm365_close':
+                    if (empty($_POST['confirm_close'])) throw new InvalidArgumentException('contracts.m365_err_confirm');
+                    (new ContractSharePoint($db))->close($clmSvc, $clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $flash = ['ok', 'contracts.m365_closed'];
+                    break;
+                case 'protections_add':
+                    // Playbook protections into the newest Word version as tracked changes.
+                    $prSt = ContractVendorRisk::forContract($db, $clmSvc, new ContractReviewService($db), $clm);
+                    $prItems = [];
+                    if ((string)($_POST['mode'] ?? '') === 'all') {
+                        foreach ($prSt['prot'] as $pr) {
+                            if (!ContractVendorRisk::addable($pr)) continue;
+                            $w = ContractVendorRisk::defaultWording($pr, $prSt['terms']);
+                            if ($w !== '') $prItems[$pr['key']] = ['text' => $w, 'override' => $pr['status'] === 'deviates'];
+                        }
+                    } else {
+                        $prKey = (string)($_POST['clause'] ?? '');
+                        $prChoice = (string)($_POST['wording'] ?? 'standard') === 'ai' ? 'ai' : 'standard';
+                        $prItems[$prKey] = ['text' => (string)($_POST['text_' . $prChoice] ?? ''), 'override' => !empty($_POST['override']),
+                                            'comment' => (string)($_POST['comment'] ?? ''), 'comment_vis' => (string)($_POST['comment_vis'] ?? 'shared')];
+                    }
+                    $clmSvc->addProtections($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $prItems, (string)($_POST['after'] ?? ''));
+                    $flash = ['ok', 'contracts.prot_added'];
+                    break;
                 case 'ai_apply':
                     (new ContractReviewService($db))->applySuggestions($clmCtx, $clmId, (int)($_POST['question_id'] ?? 0), (array)($_POST['suggestion'] ?? []));
                     $flash = ['ok', 'contracts.applied'];
@@ -139,6 +176,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // The link is shown once, to copy; only its hash is stored.
                     $session->set('contracts_portal_new', ['id' => $pRes['id'], 'url' => (new Encryption())->encrypt($pRes['url']), 'emailed' => $pRes['emailed']]);
                     $flash = ['ok', ($_POST['send_email'] ?? '') !== '1' ? 'contracts.portal_created' : ($pRes['emailed'] ? 'contracts.portal_emailed' : 'contracts.portal_email_failed')];
+                    break;
+                case 'portal_reveal':
+                    $pUrl = (new ContractPortalService($db, $clmSvc))->reveal($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $session->set('contracts_portal_new', ['id' => (int)($_POST['link_id'] ?? 0), 'url' => (new Encryption())->encrypt($pUrl), 'emailed' => false, 'revealed' => true]);
+                    $flash = ['ok', 'contracts.portal_revealed'];
                     break;
                 case 'portal_revoke':
                     (new ContractPortalService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
@@ -202,7 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $msg = $e->getMessage();
             if (!str_starts_with($msg, 'contracts.')) { error_log('legal-contract: ' . $msg); $msg = 'contracts.err_generic'; }
-            $flash = ['err', $msg];
+            $flash = ['err', $msg, $e instanceof ContractSharePointException ? $e->detail : ''];
         }
     }
     $session->set('contracts_flash', $flash);
@@ -211,10 +253,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($clmOp === 'ai_ask' ? '&ai=' . (int)($_POST['version_id'] ?? 0) . '#aiAsk'
                : ($clmOp === 'resolve' && $flash[0] !== 'ok' ? '#theirChanges'
                : ($clmOp === 'comment_visibility' || ($clmOp === 'comment_add' && ($_POST['visibility'] ?? '') !== 'shared') ? '&cv=' . (int)($_POST['version_id'] ?? 0) . '#comments'
-               : (in_array($clmOp, ['portal_create', 'portal_revoke'], true) ? '#portal'
+               : (str_starts_with($clmOp, 'm365_') && !($clmOp === 'm365_return' && $flash[0] === 'ok') ? '#m365'
+               : (in_array($clmOp, ['portal_create', 'portal_revoke', 'portal_reveal', 'protections_add'], true) ? ($clmOp === 'protections_add' ? '#vendorRisk' : '#portal')
                : ($clmOp === 'sign_external' && $flash[0] !== 'ok' ? '#signExternal'
                : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'
-               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'comment_add', 'resolve'], true) ? '#versions' : '')))))));
+               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'comment_add', 'resolve', 'm365_return'], true) ? '#versions' : ''))))))));
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }
@@ -313,6 +356,32 @@ $clmPlaybook = $clmAiOption ? array_column($clmAiSvc->playbook(false), null, 'cl
 $clmAsk = ($clmAiOption && $clmAiVid && $clmLegalSide) ? $clmAiSvc->questions($clmId, $clmAiVid) : [];
 $clmFinal = [];
 foreach ($clmVersions as $v) $clmFinal[(int)$v['id']] = $clmSvc->finalityIssues($v);
+
+// Word for the web: a version out for internal editing in SharePoint.
+$clmM365Ready = ContractSharePoint::ready();
+$clmM365 = $clmM365Ready || $clmLegalSide ? new ContractSharePoint($db) : null;
+$clmM365Links = $clmM365 ? $clmM365->links($clmId) : [];
+$clmM365Open = null;
+foreach ($clmM365Links as $l) if (in_array($l['status'], ['open', 'missing'], true)) { $clmM365Open = $l; break; }
+if ($clmM365Open && $clmM365Open['status'] === 'open' && $clmM365Ready && $clmLegalSide) $clmM365Open = $clmM365->refresh($clmId, (int)$clmM365Open['id']);
+$clmM365Docx = array_values(array_filter($clmVersions, fn($v) => $v['mime_type'] !== ContractService::PDF));
+
+// Vendor risk (internal only): the vendor's risk factors and the playbook
+// protections they make required, checked against the most recent AI review;
+// legal can add missing ones to the newest Word version as tracked changes.
+$clmRiskSt = ContractVendorRisk::forContract($db, $clmSvc, $clmAiSvc, $clm);
+$clmRisk = $clmRiskSt['profile'];
+$clmRiskReview = $clmRiskSt['review'];
+$clmRiskProt = $clmRiskSt['prot'];
+$clmRiskGaps = $clmRiskSt['gaps'];
+$clmRiskNewest = $clmRiskSt['newest'];
+$clmRiskCanAdd = $clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] !== ContractService::PDF;
+$clmRiskAddable = array_values(array_filter($clmRiskProt, fn($p) => ContractVendorRisk::addable($p) && ContractVendorRisk::defaultWording($p, $clmRiskSt['terms']) !== ''));
+$clmRiskAfterOpts = function (string $id) use ($clmRiskSt) {
+    $h = '<label for="' . e($id) . '">' . e(t('contracts.vr_after')) . '</label><select id="' . e($id) . '" name="after"><option value="">' . e(t('contracts.vr_after_auto')) . '</option>';
+    foreach ($clmRiskSt['paras'] as $i => $ptxt) $h .= '<option value="' . (int)$i . '">' . e(t('contracts.vr_after_para', $i + 1, mb_strimwidth(trim($ptxt), 0, 80, '...'))) . '</option>';
+    return $h . '</select>';
+};
 $clmSigVersion = $clm['signature_version_id'] ? ($clmById[(int)$clm['signature_version_id']] ?? null) : null;
 
 // Full review of each version (decrypted once, only for this page).
@@ -378,6 +447,10 @@ function clmEventText(array $ev, array $userNames): string
             if (!empty($d['unlocked_version_id'])) $s .= ' ' . t('contracts.ev_unlocked');
             if (!empty($d['note'])) $s .= ': ' . $d['note'];
             return $s;
+        case 'm365_sent': return t('contracts.ev_m365_sent', (int)($d['version'] ?? 0));
+        case 'm365_returned': return t('contracts.ev_m365_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
+        case 'm365_closed': return t('contracts.ev_m365_closed', (int)($d['version'] ?? 0));
+        case 'protections_added': return t('contracts.ev_protections_added', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0), count((array)($d['keys'] ?? [])));
         case 'version_uploaded':
             return t('contracts.ev_version', (int)($d['version'] ?? 0), t('contracts.source_' . ($d['source'] ?? 'internal')), (string)($d['file'] ?? ''), substr((string)($d['sha256'] ?? ''), 0, 12));
         case 'downloaded': return t('contracts.ev_downloaded', (int)($d['version'] ?? 0));
@@ -393,6 +466,7 @@ function clmEventText(array $ev, array $userNames): string
         case 'portal_link_created': return t('contracts.ev_portal_created', (int)($d['version'] ?? 0), (string)($d['email'] ?? ''), ContractService::localTime($d['expires'] ?? null));
         case 'portal_link_emailed': return t('contracts.ev_portal_emailed', (string)($d['email'] ?? ''));
         case 'portal_link_email_failed': return t('contracts.ev_portal_email_failed', (string)($d['email'] ?? ''));
+        case 'portal_link_revealed': return t('contracts.ev_portal_revealed', (string)($d['email'] ?? ''));
         case 'portal_link_revoked': return t('contracts.ev_portal_revoked', (string)($d['email'] ?? ''));
         case 'portal_code_sent': return t('contracts.ev_portal_code_sent');
         case 'portal_code_failed': return t('contracts.ev_portal_code_failed');
@@ -535,7 +609,23 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
         .clm-ai-fallback { background:#e0f2fe; color:#075985; }
         .clm-ai-deviates { background:#fee2e2; color:#991b1b; }
         .clm-ai-missing { background:#fef3c7; color:#92400e; }
-        .clm-ai-not_applicable, .clm-ai-not_reviewed { background:#f3f4f6; color:#4b5563; }
+        .clm-ai-not_applicable, .clm-ai-not_reviewed, .clm-ai-not_checked { background:#f3f4f6; color:#4b5563; }
+        .clm-ai-added { background:#ede9fe; color:#5b21b6; }
+        .clm-m365 { margin-top:14px; padding:12px 14px; border:1px solid #dbeafe; background:#f8fbff; border-radius:8px; }
+        .clm-m365 a.clm-btn { display:inline-block; text-decoration:none; }
+        .clm-m365 .clm-warn { color:#b45309; }
+        .clm-vr-add { margin-top:8px; }
+        .clm-vr-add > summary { display:inline-block; cursor:pointer; list-style:none; }
+        .clm-vr-add > summary::-webkit-details-marker { display:none; }
+        .clm-vr-add-form { margin-top:8px; padding:10px; border:1px solid #e5e7eb; border-radius:8px; background:#fafafa; }
+        .clm-vr-add-form textarea, .clm-vr-add-form select { width:100%; box-sizing:border-box; margin:4px 0 8px; font-size:13px; }
+        .clm-vr-add-form label { display:block; font-size:13px; }
+        .clm-vr-factors { list-style:none; padding:0; margin:8px 0 4px; display:flex; flex-wrap:wrap; gap:8px; }
+        .clm-vr-factors li { border:1px solid #fde68a; background:#fffbeb; border-radius:8px; padding:6px 10px; font-size:13px; max-width:100%; }
+        .clm-vr-factors li .clm-small { display:block; }
+        .clm-vr-factors details { margin-top:4px; }
+        .clm-vr-gap td:first-child { border-left:3px solid #ef4444; }
+        .clm-vr-pos { font-size:12px; color:#4b5563; margin-top:6px; }
         .clm-risk-high { background:#fee2e2; color:#991b1b; }
         .clm-risk-medium { background:#fef3c7; color:#92400e; }
         .clm-risk-low { background:#f3f4f6; color:#4b5563; }
@@ -573,7 +663,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 </div>
 
                 <?php if ($clmFlash): ?>
-                <div class="clm-banner <?php echo $clmFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" role="<?php echo $clmFlash[0] === 'ok' ? 'status' : 'alert'; ?>" id="clmFlash"><?php echo e(t((string)$clmFlash[1])); ?></div>
+                <div class="clm-banner <?php echo $clmFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" role="<?php echo $clmFlash[0] === 'ok' ? 'status' : 'alert'; ?>" id="clmFlash"><?php echo e(t((string)$clmFlash[1])); ?><?php if (!empty($clmFlash[2])): ?> (<?php echo e((string)$clmFlash[2]); ?>)<?php endif; ?></div>
                 <?php endif; ?>
 
                 <?php if ($clmAgreed && $clmAgreedV): $agWho = $clmAgreed['recipient_name'] !== '' ? $clmAgreed['recipient_name'] . ' (' . $clmAgreed['recipient_email'] . ')' : $clmAgreed['recipient_email']; ?>
@@ -649,6 +739,106 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                             <button type="submit" class="clm-btn" style="margin-top:10px;"><?php echo e(t('contracts.save')); ?></button>
                         </form>
                     </details>
+                    <?php endif; ?>
+                </div>
+
+                <div class="clm-card" id="vendorRisk">
+                    <h2><?php echo e(t('contracts.vr_heading')); ?></h2>
+                    <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.vr_help')); ?></p>
+                    <?php if (!$clmRisk): ?>
+                    <p class="clm-small" id="vrNoVendor"><?php echo e(t('contracts.vr_no_vendor')); ?></p>
+                    <?php elseif (!$clmRisk['factors']): ?>
+                    <p class="clm-small" id="vrNone"><?php echo e(t('contracts.vr_none')); ?></p>
+                    <?php else: ?>
+                    <?php if ($clmRiskGaps): ?>
+                    <div class="clm-banner clm-banner-err" id="vrGaps"><strong><?php echo e(t('contracts.vr_gaps', count($clmRiskGaps))); ?></strong>
+                        <?php echo e(implode(', ', array_column($clmRiskGaps, 'title'))); ?></div>
+                    <?php endif; ?>
+                    <h3 style="margin:10px 0 0; font-size:14px;"><?php echo e(t('contracts.vr_concerns', count($clmRisk['factors']))); ?></h3>
+                    <ul class="clm-vr-factors" id="vrFactors">
+                        <?php foreach ($clmRisk['factors'] as $fk => $fv): ?>
+                        <li data-factor="<?php echo e($fk); ?>"><strong><?php echo e(t('contracts.vr_f_' . $fk)); ?></strong>
+                            <?php if ($fv['facts']): ?><span class="clm-small"><?php echo e(implode(' · ', $fv['facts'])); ?></span><?php endif; ?>
+                            <?php if ($fv['note'] !== ''): ?><details><summary class="clm-small"><?php echo e(t('contracts.vr_note')); ?></summary><div class="clm-small"><?php echo nl2br(e($fv['note'])); ?></div></details><?php endif; ?>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <?php if ($clmRiskProt): ?>
+                    <h3 style="margin:14px 0 4px; font-size:14px;"><?php echo e(t('contracts.vr_protect_heading')); ?></h3>
+                    <p class="clm-small" style="margin-top:0;" id="vrProtectHelp"><?php
+                        if ($clmRiskReview && $clmRiskSt['review_version_no'] === (int)$clmVersions[0]['version_no']) echo e(t('contracts.vr_protect_help', $clmRiskSt['review_version_no']));
+                        elseif ($clmRiskReview) echo e(t('contracts.vr_protect_help_older', $clmRiskSt['review_version_no']));
+                        elseif (!$clmAiOn) echo e(t('contracts.vr_protect_help_off'));
+                        else echo e(t('contracts.vr_protect_help_none', (int)($clmVersions[0]['version_no'] ?? 0))); ?></p>
+                    <?php if ($clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] === ContractService::PDF && $clmRiskAddable): ?>
+                    <p class="clm-small" id="vrPdf"><?php echo e(t('contracts.vr_pdf')); ?></p>
+                    <?php elseif ($clmRiskCanAdd && $clmRiskAddable): ?>
+                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="vrAddAll" class="clm-row" data-disable-on-submit style="margin:6px 0 10px; align-items:flex-end;">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="op" value="protections_add">
+                        <input type="hidden" name="mode" value="all">
+                        <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
+                        <div><?php echo $clmRiskAfterOpts('vrAddAllAfter'); ?></div>
+                        <button type="submit" class="clm-btn"><?php echo e(t('contracts.vr_add_all', count($clmRiskAddable))); ?></button>
+                        <p class="clm-small" style="flex-basis:100%; margin:4px 0 0;"><?php echo e(t('contracts.vr_add_all_help')); ?></p>
+                    </form>
+                    <?php endif; ?>
+                    <table class="vendor-table clm-ai-table" id="vrProtections" style="box-shadow:none;">
+                        <thead><tr><th><?php echo e(t('contracts.vr_col_protection')); ?></th><th><?php echo e(t('contracts.vr_col_because')); ?></th><th><?php echo e(t('contracts.vr_col_status')); ?></th><th><?php echo e(t('contracts.vr_col_include')); ?></th></tr></thead>
+                        <tbody>
+                        <?php foreach ($clmRiskProt as $pr): $gap = ContractVendorRisk::isGap($pr); ?>
+                        <tr data-clause="<?php echo e($pr['key']); ?>" data-status="<?php echo e($pr['status']); ?>"<?php echo $gap ? ' class="clm-vr-gap"' : ''; ?>>
+                            <td style="min-width:140px;"><strong><?php echo e($pr['title']); ?></strong>
+                                <div><span class="clm-pill clm-risk-<?php echo e($pr['severity']); ?>"><?php echo e(t('contracts.sev_' . $pr['severity'])); ?></span></div></td>
+                            <td class="clm-small"><?php echo e(implode(', ', array_map(fn($k) => t('contracts.vr_f_' . $k), $pr['because']))); ?></td>
+                            <td style="min-width:120px;"><span class="clm-pill clm-ai-<?php echo e($pr['status']); ?>"><?php echo e($pr['status'] === 'not_checked' ? t('contracts.vr_status_not_checked') : ($pr['status'] === 'added' ? t('contracts.vr_status_added', $pr['added_in']) : t('contracts.ai_status_' . $pr['status']))); ?></span>
+                                <?php if ($pr['quote'] !== '' && !$gap): ?><div class="clm-quote<?php echo $pr['verified'] ? '' : ' clm-quote-bad'; ?>">&ldquo;<?php echo e(mb_strimwidth($pr['quote'], 0, 220, '...')); ?>&rdquo;<?php if (!$pr['verified']): ?><div class="clm-small"><?php echo e(t('contracts.ai_quote_bad')); ?></div><?php endif; ?></div><?php endif; ?>
+                                <?php if ($pr['paragraphs']): ?><div class="clm-small"><?php echo e(t('contracts.ai_paragraphs', implode(', ', $pr['paragraphs']))); ?></div><?php endif; ?></td>
+                            <td>
+                                <?php if ($gap && $pr['analysis'] !== ''): ?><div><?php echo e($pr['analysis']); ?></div><?php endif; ?>
+                                <?php if ($pr['status'] === 'added'): ?>
+                                <span class="clm-small"><?php echo e(t('contracts.vr_added_help')); ?></span>
+                                <?php elseif ($gap || $pr['status'] === 'not_checked' || $pr['status'] === 'not_applicable' || $pr['status'] === 'not_reviewed'): ?>
+                                <div class="clm-vr-include"><strong><?php echo e(t('contracts.vr_include_label')); ?></strong> <?php echo e($pr['preferred']); ?></div>
+                                <?php if ($gap && $pr['suggestion'] !== ''): ?><details style="margin-top:6px;"><summary class="clm-small"><?php echo e(t('contracts.ai_suggestion')); ?></summary><div class="clm-quote"><?php echo nl2br(e($pr['suggestion'])); ?></div></details><?php endif; ?>
+                                <?php if ($pr['fallback'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_fallback')); ?>:</strong> <?php echo e($pr['fallback']); ?></div><?php endif; ?>
+                                <?php if ($pr['red_line'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_red_line')); ?>:</strong> <?php echo e($pr['red_line']); ?></div><?php endif; ?>
+                                <?php if ($clmRiskCanAdd): $std = ContractVendorRisk::clauseText($pr, $clmRiskSt['terms']); $sug = trim($pr['suggestion']); $fid = 'vradd_' . preg_replace('/[^a-z0-9_]/', '', $pr['key']); ?>
+                                <details class="clm-vr-add" id="<?php echo e($fid); ?>"><summary class="clm-btn clm-btn-outline"><?php echo e(t('contracts.vr_add_btn')); ?></summary>
+                                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-vr-add-form" data-disable-on-submit>
+                                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                        <input type="hidden" name="op" value="protections_add">
+                                        <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
+                                        <input type="hidden" name="clause" value="<?php echo e($pr['key']); ?>">
+                                        <p class="clm-small"><?php echo e(t('contracts.vr_wording_help', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?></p>
+                                        <?php if ($std === ''): ?><p class="clm-small"><?php echo e(t('contracts.vr_no_wording')); ?></p><?php endif; ?>
+                                        <label><input type="radio" name="wording" value="standard"<?php echo ($std !== '' || $sug === '') ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_standard')); ?></label>
+                                        <textarea name="text_standard" rows="5" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_standard')); ?>"><?php echo e($std); ?></textarea>
+                                        <?php if ($sug !== ''): ?>
+                                        <label><input type="radio" name="wording" value="ai"<?php echo $std === '' ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_ai')); ?></label>
+                                        <textarea name="text_ai" rows="4" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_ai')); ?>"><?php echo e($sug); ?></textarea>
+                                        <?php endif; ?>
+                                        <label class="clm-small"><input type="checkbox" name="override" value="1"<?php echo $pr['status'] === 'deviates' ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_override')); ?></label>
+                                        <div><?php echo $clmRiskAfterOpts($fid . '_after'); ?></div>
+                                        <label for="<?php echo e($fid); ?>_cm"><?php echo e(t('contracts.vr_comment')); ?></label>
+                                        <textarea id="<?php echo e($fid); ?>_cm" name="comment" rows="2" maxlength="2000" placeholder="<?php echo e(t('contracts.vr_comment_ph')); ?>"></textarea>
+                                        <select name="comment_vis" aria-label="<?php echo e(t('contracts.vr_comment')); ?>"><option value="shared"><?php echo e(t('contracts.vr_comment_shared')); ?></option><option value="internal"><?php echo e(t('contracts.vr_comment_internal')); ?></option></select>
+                                        <div style="margin-top:8px;"><button type="submit" class="clm-btn"><?php echo e(t('contracts.vr_add_submit')); ?></button></div>
+                                    </form>
+                                </details>
+                                <?php endif; ?>
+                                <?php else: ?>
+                                <span class="clm-small"><?php echo e(t('contracts.vr_covered')); ?></span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <?php if ($clmRiskReview && !$clmRiskGaps && !array_filter($clmRiskProt, fn($x) => !in_array($x['status'], ['meets', 'fallback'], true))): ?>
+                    <div class="clm-banner clm-banner-ok" id="vrAllOk"><?php echo e(t('contracts.vr_all_ok')); ?></div>
+                    <?php endif; ?>
+                    <?php endif; ?>
                     <?php endif; ?>
                 </div>
 
@@ -784,7 +974,62 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     <?php endforeach; ?>
                     <?php endif; ?>
 
+                    <?php if ($clmLegalSide && ($clmM365Ready || $clmM365Open || $isAdmin)): ?>
+                    <div id="m365" class="clm-m365">
+                        <h2 style="font-size:14px;"><?php echo e(t('contracts.m365_heading')); ?></h2>
+                        <?php if ($clmM365Open): $mo = $clmM365Open; $moId = (int)$mo['id']; ?>
+                        <div class="clm-m365-out" data-status="<?php echo e($mo['status']); ?>" data-changed="<?php echo ContractSharePoint::changed($mo) ? '1' : '0'; ?>">
+                            <p style="margin:0 0 6px;"><strong><?php echo e(t('contracts.m365_out', (int)$mo['version_no'], (string)($mo['sent_by_name'] ?: $mo['sent_by_username'] ?: '-'), ContractService::localTime($mo['sent_at']))); ?></strong></p>
+                            <?php if ($mo['status'] === 'missing'): ?>
+                            <p class="clm-small" id="m365Missing"><?php echo e(t('contracts.m365_missing')); ?></p>
+                            <?php else: ?>
+                            <p style="margin:0 0 8px;"><a class="clm-btn" id="m365Open" href="<?php echo e($mo['web_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo e(t('contracts.m365_open')); ?></a>
+                                <span class="clm-small" style="margin-left:8px;"><?php echo e($mo['file_name']); ?></span></p>
+                            <p class="clm-small" id="m365State"><?php echo e(ContractSharePoint::changed($mo)
+                                ? t('contracts.m365_changed', ContractService::localTime($mo['remote_modified_at']), (string)($mo['remote_modified_by'] ?: '-'))
+                                : t('contracts.m365_unchanged')); ?><?php if (!empty($mo['check_error'])): ?> <span class="clm-warn"><?php echo e(t((string)$mo['check_error'])); ?></span><?php endif; ?>
+                                <?php if ($mo['last_checked_at']): ?> <?php echo e(t('contracts.m365_checked_at', ContractService::localTime($mo['last_checked_at']))); ?><?php endif; ?></p>
+                            <?php endif; ?>
+                            <?php if ($clmCanUpload): ?>
+                            <div class="clm-row" style="gap:8px; align-items:center;">
+                                <?php if ($mo['status'] === 'open' && $clmM365Ready): ?>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="m365Return" data-disable-on-submit>
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>"><input type="hidden" name="op" value="m365_return"><input type="hidden" name="link_id" value="<?php echo $moId; ?>">
+                                    <button type="submit" class="clm-btn"><?php echo e(t('contracts.m365_return_btn')); ?></button>
+                                </form>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="m365Refresh">
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>"><input type="hidden" name="op" value="m365_refresh"><input type="hidden" name="link_id" value="<?php echo $moId; ?>">
+                                    <button type="submit" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.m365_refresh_btn')); ?></button>
+                                </form>
+                                <?php endif; ?>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="m365Close" class="clm-small" style="display:flex; gap:6px; align-items:center;">
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>"><input type="hidden" name="op" value="m365_close"><input type="hidden" name="link_id" value="<?php echo $moId; ?>">
+                                    <label><input type="checkbox" name="confirm_close" value="1" required> <?php echo e(t('contracts.m365_confirm_close')); ?></label>
+                                    <button type="submit" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.m365_close_btn')); ?></button>
+                                </form>
+                            </div>
+                            <p class="clm-small" style="margin:6px 0 0;"><?php echo e(t('contracts.m365_return_help')); ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <?php elseif (!$clmM365Ready): ?>
+                        <p class="clm-small" id="m365Setup"><?php echo e(t('contracts.m365_not_set_up')); ?> <a href="legal-clm-settings.php"><?php echo e(t('contracts.cs_link')); ?></a></p>
+                        <?php elseif ($clmCanUpload && $clmM365Docx): ?>
+                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="m365Send" class="clm-row" data-disable-on-submit style="align-items:flex-end;">
+                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>"><input type="hidden" name="op" value="m365_send">
+                            <div><label for="m365Ver"><?php echo e(t('contracts.m365_version')); ?></label><select id="m365Ver" name="version_id">
+                                <?php foreach ($clmM365Docx as $v): ?><option value="<?php echo (int)$v['id']; ?>">v<?php echo (int)$v['version_no']; ?> - <?php echo e($v['original_filename']); ?></option><?php endforeach; ?>
+                            </select></div>
+                            <button type="submit" class="clm-btn"><?php echo e(t('contracts.m365_send_btn')); ?></button>
+                        </form>
+                        <p class="clm-small" style="margin:6px 0 0;"><?php echo e(t('contracts.m365_send_help')); ?></p>
+                        <?php elseif ($clmCanUpload): ?>
+                        <p class="clm-small"><?php echo e(t('contracts.m365_need_word')); ?></p>
+                        <?php endif; ?>
+                    </div>
+                    <?php endif; ?>
+
                     <?php if ($clmCanUpload): ?>
+                    <?php if ($clmM365Open && $clmM365Open['status'] === 'open'): ?><p class="clm-banner" id="m365UploadWarn" style="margin-top:14px; background:#fffbeb; border-color:#fcd34d; color:#92400e;"><?php echo e(t('contracts.m365_upload_warn', (int)$clmM365Open['version_no'])); ?></p><?php endif; ?>
                     <form method="post" enctype="multipart/form-data" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="margin-top:14px;" id="uploadForm">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="upload">
@@ -843,6 +1088,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         <?php foreach ($clmRevSilent as $si => $ch): $rv = ContractService::revertEdit($ch); ?>
                         <div class="clm-sug clm-silent" data-silent="<?php echo (int)$si; ?>" data-revertable="<?php echo $rv ? '1' : '0'; ?>">
                             <div class="clm-change"><strong><?php echo e(t('contracts.change_' . $ch['kind'])); ?>:</strong> <?php echo clmSegs($ch['segs']); ?></div>
+                            <?php if (!empty($ch['ours_rejected'])): ?><div class="clm-small clm-ours-rejected"><?php echo e(t('contracts.silent_ours_rejected')); ?></div><?php endif; ?>
                             <?php if ($rv): ?>
                             <label><input type="checkbox" name="revert[]" value="<?php echo (int)$si; ?>"> <?php echo e(t('contracts.revert_label')); ?></label>
                             <?php else: ?><span class="clm-small"><?php echo e(t('contracts.revert_unavailable')); ?></span><?php endif; ?>
@@ -1098,9 +1344,10 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <div class="clm-card" id="portal">
                     <h2><?php echo e(t('contracts.portal_heading')); ?></h2>
                     <p class="clm-small"><?php echo e(t('contracts.portal_help')); ?></p>
+                    <?php if ($clmM365Open && $clmM365Open['status'] === 'open'): ?><p class="clm-banner" id="m365PortalWarn" style="background:#fffbeb; border-color:#fcd34d; color:#92400e;"><?php echo e(t('contracts.m365_portal_warn', (int)$clmM365Open['version_no'])); ?></p><?php endif; ?>
                     <?php if ($clmPortalNew): ?>
                     <div class="clm-banner" id="portalNewLink" data-link="<?php echo (int)$clmPortalNew['id']; ?>" style="background:#ecfdf5; border-color:#10b981; color:#065f46;">
-                        <div><?php echo e(t($clmPortalNew['emailed'] ? 'contracts.portal_new_emailed' : 'contracts.portal_new_copy')); ?></div>
+                        <div><?php echo e(t(!empty($clmPortalNew['revealed']) ? 'contracts.portal_reveal_copy' : ($clmPortalNew['emailed'] ? 'contracts.portal_new_emailed' : 'contracts.portal_new_copy'))); ?></div>
                         <input type="text" readonly id="portalNewUrl" value="<?php echo e($clmPortalNew['url']); ?>" style="width:100%; margin-top:6px; font-family:monospace; font-size:12px;" aria-label="<?php echo e(t('contracts.portal_link_label')); ?>">
                     </div>
                     <?php endif; ?>
@@ -1130,7 +1377,17 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                                 <div class="clm-small"><?php echo e(t('contracts.portal_expires', ContractService::localTime($pl['expires_at']))); ?></div></td>
                             <td class="clm-small"><?php echo e(t('contracts.portal_activity', (int)$pl['open_count'], (int)$pl['upload_count'])); ?>
                                 <?php if ($pl['last_opened_at']): ?><div><?php echo e(t('contracts.portal_last_opened', ContractService::localTime($pl['last_opened_at']))); ?></div><?php endif; ?></td>
-                            <td><?php if ($clmPortalCanRevoke && in_array($pl['state'], ['open', 'closed'], true)): ?>
+                            <td><?php if ($clmPortalCanRevoke && $pl['state'] === 'open'): ?>
+                                <?php if ((int)$pl['can_reveal']): ?>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                    <input type="hidden" name="op" value="portal_reveal">
+                                    <input type="hidden" name="link_id" value="<?php echo (int)$pl['id']; ?>">
+                                    <button type="submit" class="clm-btn clm-btn-outline clm-portal-reveal" style="padding:3px 10px;"><?php echo e(t('contracts.portal_reveal')); ?></button>
+                                </form>
+                                <?php else: ?><span class="clm-small clm-portal-noreveal"><?php echo e(t('contracts.portal_reveal_old')); ?></span><?php endif; ?>
+                                <?php endif; ?>
+                                <?php if ($clmPortalCanRevoke && in_array($pl['state'], ['open', 'closed'], true)): ?>
                                 <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                     <input type="hidden" name="op" value="portal_revoke">

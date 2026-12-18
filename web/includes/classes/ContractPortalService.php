@@ -104,7 +104,9 @@ class ContractPortalService
     /**
      * Create a link for one version and (optionally) email it.
      * Returns ['id' => linkId, 'url' => link, 'emailed' => bool].
-     * The URL is returned once, for the sender to copy; it cannot be shown again.
+     * The URL is returned for the sender to copy. The token is also stored
+     * encrypted (lookups use only its hash), so the sender's side can show the
+     * link again later with reveal(); every reveal is logged.
      */
     public function create(array $c, int $contractId, int $versionId, string $email, string $name, int $days,
                            bool $allowUpload, string $message, bool $sendEmail): array
@@ -141,6 +143,7 @@ class ContractPortalService
             }
             $id = (int)$this->db->insert('contract_portal_links', [
                 'contract_id' => $contractId, 'version_id' => (int)$v['id'], 'token_hash' => self::hashToken($token),
+                'token_enc' => $this->enc()->encrypt($token),
                 'recipient_email' => $email, 'recipient_name' => $name,
                 'message' => $message !== '' ? $this->enc()->encrypt($message) : null,
                 'allow_upload' => $allowUpload ? 1 : 0, 'created_by' => $c['uid'] ?: null,
@@ -197,13 +200,36 @@ class ContractPortalService
         Auth::recordEvent($c['uid'] ?: null, 'contract_portal_revoke', 'contracts', $contractId, ['old' => ['link' => $linkId]]);
     }
 
+    /**
+     * Show a link again (for example to paste into a message after the email
+     * went out). Same rights as revoking; only a link that still works; logged
+     * in the contract's activity and the audit log. Returns the URL.
+     */
+    public function reveal(array $c, int $contractId, int $linkId): string
+    {
+        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
+        $contract = $this->svc->get($contractId);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!(ContractService::isLegalSide($c) || $this->svc->isDelegate($contractId, (int)$c['uid']))) throw new RuntimeException('contracts.err_denied');
+        $l = $this->db->fetchOne("SELECT * FROM contract_portal_links WHERE id = :id AND contract_id = :c", [':id' => $linkId, ':c' => $contractId]);
+        if (!$l) throw new InvalidArgumentException('contracts.err_portal_link');
+        if ($this->state($l, $contract) !== 'open') throw new RuntimeException('contracts.err_portal_reveal_closed');
+        $token = $l['token_enc'] ? $this->enc()->decrypt((string)$l['token_enc']) : null;
+        if (!is_string($token) || !preg_match('/^[0-9a-f]{64}$/', $token) || !hash_equals((string)$l['token_hash'], self::hashToken($token))) {
+            throw new RuntimeException('contracts.err_portal_reveal_old');
+        }
+        $this->svc->logEvent($contractId, $c, 'portal_link_revealed', ['link' => $linkId, 'email' => (string)$l['recipient_email']]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_portal_reveal', 'contracts', $contractId, ['link' => $linkId]);
+        return self::linkUrl($token);
+    }
+
     /** Links of a contract, newest first, with their state. */
     public function links(int $contractId): array
     {
         $rows = $this->db->fetchAll(
             "SELECT l.id, l.contract_id, l.version_id, l.recipient_email, l.recipient_name, l.allow_upload, l.created_at, l.expires_at,
                     l.revoked_at, l.revoke_reason, l.first_opened_at, l.last_opened_at, l.open_count, l.verified_at, l.upload_count,
-                    v.version_no, u.full_name AS created_by_name
+                    (l.token_enc IS NOT NULL) AS can_reveal, v.version_no, u.full_name AS created_by_name
                FROM contract_portal_links l
                JOIN contract_versions v ON v.id = l.version_id
                LEFT JOIN users u ON u.id = l.created_by
