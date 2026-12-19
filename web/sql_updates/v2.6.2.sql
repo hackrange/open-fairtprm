@@ -8812,3 +8812,32 @@ SELECT c.`id`, 'legacy', 'unknown', COALESCE(c.`status_changed_at`, UTC_TIMESTAM
   FROM `contracts` c
  WHERE c.`status` IN ('executed', 'expired')
    AND NOT EXISTS (SELECT 1 FROM `contract_execution_evidence` e WHERE e.`contract_id` = c.`id`);
+
+-- ---------------------------------------------------------------------------
+-- CLM notice delivery: non-renewal / termination notices sent to the other
+-- party, with how and when, an optional encrypted proof file, and the notice
+-- deadline in force when it was sent. Voided rather than deleted.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS contract_notices (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    contract_id INT UNSIGNED NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    sent_on DATE NOT NULL,
+    method VARCHAR(16) NOT NULL,
+    sent_to VARCHAR(255) NOT NULL,
+    note VARCHAR(1000) NULL,
+    deadline_then DATE NULL,
+    proof_name VARCHAR(255) NULL,
+    proof_mime VARCHAR(100) NULL,
+    proof_size INT UNSIGNED NULL,
+    proof_sha256 CHAR(64) NULL,
+    proof_data LONGBLOB NULL,
+    recorded_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    voided_at DATETIME NULL,
+    voided_by INT UNSIGNED NULL,
+    void_reason VARCHAR(500) NULL,
+    PRIMARY KEY (id),
+    KEY idx_cnotice_contract (contract_id, voided_at),
+    CONSTRAINT fk_cnotice_contract FOREIGN KEY (contract_id) REFERENCES contracts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -34,7 +34,21 @@
   function fmt(s, map) { return String(s || '').replace(/\{(\w+)\}/g, function (m, k) { return map[k] !== undefined ? map[k] : m; }); }
   function r2(v) { return Math.round(v * 100) / 100; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function signerLabel(n) { return (L.signers && L.signers[n - 1]) || String(n); }
+  // Signer N is row N of the send form below; show that row's side (and name in the picker) as it is filled.
+  function rowOf(n) {
+    var nm = document.getElementById('s_name_' + (n - 1)), pt = document.getElementById('s_party_' + (n - 1));
+    var side = pt && pt.selectedIndex >= 0 ? pt.options[pt.selectedIndex].text : '';
+    return { name: nm ? nm.value.trim().slice(0, 60) : '', side: side };
+  }
+  function baseLabel(n) { return (L.signers && L.signers[n - 1]) || String(n); }
+  function signerLabel(n) {
+    var r = rowOf(n);
+    return r.side ? fmt(L.side, { signer: baseLabel(n), side: r.side }) : baseLabel(n);
+  }
+  function pickerLabel(n) {
+    var r = rowOf(n);
+    return r.name ? fmt(L.named, { signer: signerLabel(n), name: r.name }) : signerLabel(n);
+  }
 
   // Pages, each image scaled to the page's width (aspect from its size in points).
   pages.forEach(function (sz, i) {
@@ -54,6 +68,16 @@
     host.appendChild(pg);
     pageEls.push(pg);
   });
+
+  function relabel() {
+    if (signerSel) Array.prototype.forEach.call(signerSel.options, function (o) { o.textContent = pickerLabel(parseInt(o.value, 10) || 1); });
+    fields.forEach(function (f) { if (f.el) render(f); });
+  }
+  var sendForm = document.getElementById('signForm');
+  if (sendForm) {
+    sendForm.addEventListener('input', relabel);
+    sendForm.addEventListener('change', relabel);
+  }
 
   // Signature tags already in the document: shown, not movable.
   (design.tags || []).forEach(function (t) {
@@ -157,6 +181,7 @@
     render(g);
   });
   save();
+  relabel();
 
   // Moving and resizing a field (kept on its page).
   function startMove(e, f, mode) {

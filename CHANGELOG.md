@@ -34,6 +34,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Notices sent to the other party.** The renewal card on a signed contract now records each non-renewal,
+  termination or renegotiation notice: when it went out, how (email, certified mail, courier, portal, by hand),
+  to whom, and optional proof (PDF, image or saved email, virus scanned and stored encrypted). Each notice is
+  marked on time or late against the notice deadline in force when it was sent, so an auto-renewal does not
+  change the answer later. The card and the CLM dashboard warn when a contract set to terminate has no notice on
+  record, and when a notice ending the contract is on record but the contract is still set to auto-renew. Legal
+  records and voids notices (with a reason, the record is kept); Procurement can see them and download the proof.
+  Every step is logged on the contract.
 - **One expiration date for Legal and Procurement.** A signed contract filed with the vendor now follows the
   contract's term: when Legal edits the expiration date or the contract auto-renews, the filed copy's date
   changes too, logged on the contract. The CLM dashboard shows where the two still disagree (a stale filed copy,
@@ -1277,6 +1285,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   tested reset recipe instead of a password that will not work.
 
 ### Changed
+
+- **Signer numbers explained when sending for signature.** "Signer 1" in the signature field designer is row 1
+  of the signer list, "Signer 2" is row 2. The designer now shows each signer's side (and name in the picker) as
+  the rows are filled in, and both sections say how rows, fields and signing order go together.
 
 - **Vendor risk card shows where each clause stands.** A progress line (to do, in progress, done) and three
   groups replace the single long table. A clause with AI edits drafted but not applied says so and links to the

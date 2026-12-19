@@ -16,6 +16,7 @@
  *                                      e-signature: the PDF sent for signature,
  *                                      or the executed copy (certificate
  *                                      appended, sealed)
+ *   ?contract_id=&notice=N              proof that a notice was sent, as stored
  *   ?contract_id=&sign_page=N          one page (1-based) of the version locked
  *                                      for signature, as a PNG, for the
  *                                      signature field designer (legal side
@@ -53,6 +54,17 @@ $disposition = function (string $name): string {
 };
 
 try {
+    if (isset($_GET['notice'])) {
+        // Proof a notice was sent: as stored (SHA-256 checked), always as an attachment.
+        $pf = (new ContractNoticeService(null, $svc))->proofFile($ctx, $cid, (int)$_GET['notice']);
+        header('Content-Type: ' . $pf['mime']);
+        header('Content-Disposition: ' . $disposition($pf['name']));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        header('Content-Length: ' . strlen($pf['bytes']));
+        echo $pf['bytes'];
+        exit;
+    }
     if (isset($_GET['sign_page'])) {
         $pg = (int)$_GET['sign_page'];
         try {

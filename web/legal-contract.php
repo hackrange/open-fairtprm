@@ -108,6 +108,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $clmSvc->returnReviewCopy($clmCtx, $clmId, $f['tmp_name'], (int)($_POST['based_on_version_id'] ?? 0));
                     $flash = ['ok', 'contracts.rc_returned'];
                     break;
+                case 'notice_record':
+                    $f = $_FILES['notice_proof'] ?? null;
+                    $nPath = null;
+                    if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        if (($f['error'] ?? 0) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                            throw new InvalidArgumentException(in_array($f['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'contracts.err_too_large' : 'contracts.err_file');
+                        }
+                        $nPath = $f['tmp_name'];
+                    }
+                    (new ContractNoticeService($db, $clmSvc))->record($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['kind', 'sent_on', 'method', 'sent_to', 'note'])),
+                                                                   $nPath, (string)($f['name'] ?? ''));
+                    $flash = ['ok', 'contracts.nt_recorded'];
+                    break;
+                case 'notice_void':
+                    (new ContractNoticeService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['notice_id'] ?? 0), (string)($_POST['void_reason'] ?? ''));
+                    $flash = ['ok', 'contracts.nt_voided'];
+                    break;
                 case 'delegate':
                     $clmSvc->delegate($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
                     $flash = ['ok', 'contracts.delegated'];
@@ -342,6 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'
                : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))))));
     if (in_array($clmOp, ['renewal', 'renewal_decision'], true)) $clmAnchor = '#renewal';
+    if (in_array($clmOp, ['notice_record', 'notice_void'], true)) $clmAnchor = '#notices';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if ($clmOp === 'exec_review') $clmAnchor = '#execution';
@@ -485,6 +503,8 @@ $clmFrReq = $clmAiOn && ContractReviewService::finalRequiredSetting();
 
 // Execution evidence: how this contract became Executed, and a pending exception to review.
 $clmExec = (new ContractExecutionService($db))->current($clmId);
+$clmNotices = (new ContractNoticeService($db, $clmSvc))->forContract($clmId);
+$clmNoticeEnding = ContractNoticeService::ending($clmNotices);
 
 // Word for the web: a version out for internal editing in SharePoint.
 $clmM365Ready = ContractSharePoint::ready();
@@ -656,6 +676,9 @@ function clmEventText(array $ev, array $userNames): string
         case 'renewal_decided': return t('contracts.ev_renewal_decided', !empty($d['to']) ? t('contracts.rn_dec_' . $d['to']) : t('contracts.rn_dec_none'))
                                       . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'auto_renewed': return t('contracts.ev_auto_renewed', (string)($d['from'] ?? ''), (string)($d['to'] ?? ''));
+        case 'notice_recorded': return t('contracts.ev_notice_recorded', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), t('contracts.nt_m_' . (string)($d['method'] ?? 'other')));
+        case 'notice_voided': return t('contracts.ev_notice_voided', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), (string)($d['reason'] ?? ''));
+        case 'notice_proof_downloaded': return t('contracts.ev_notice_proof');
         case 'filed_dates_synced': return t('contracts.ev_filed_synced', count((array)($d['documents'] ?? [])), (string)(((array)($d['documents'] ?? []))[0]['to'] ?? ''));
         case 'sign_request_created': return t('contracts.ev_sign_created', (int)($d['version'] ?? 0), count((array)($d['signers'] ?? [])));
         case 'sign_invited': return t('contracts.ev_sign_invited', (string)($d['email'] ?? ''));
@@ -760,6 +783,8 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
         #aiReview h3 { font-size:14px; font-weight:600; color:#374151; }
         .clm-ask-item { border-top:1px solid #eef0f3; padding:12px 0; }
         .clm-ask-old { opacity:.75; }
+        .clm-nt-void td { opacity:.6; }
+        .clm-nt-voidf > summary { cursor:pointer; }
         .clm-ask-fold > summary { cursor:pointer; margin-top:4px; }
         .clm-vr-progress { margin:4px 0 8px; font-weight:600; }
         .clm-vr-group { margin:8px 0; border:1px solid #eef0f3; border-radius:8px; padding:4px 10px; }
@@ -973,109 +998,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     <?php endif; ?>
                 </div>
 
-                <div class="clm-card" id="renewal">
-                    <h2><?php echo e(t('contracts.rn_heading')); ?></h2>
-                    <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.rn_help')); ?></p>
-                    <?php if (!$clm['expiration_date'] && $clm['renewal_type'] !== 'evergreen'): ?><p class="clm-small" id="rnNoDates"><?php echo e(t('contracts.rn_no_dates')); ?></p><?php endif; ?>
-                    <div class="clm-rn-tiles">
-                        <div class="clm-rn-tile lvl-<?php echo e($clm['renewal_decision'] === 'renew' ? 'none' : $clmLevel($clm['notice_deadline'])); ?>" id="rnNotice">
-                            <div class="k"><?php echo e(t('contracts.rn_notice')); ?></div>
-                            <div class="v"><?php echo e($clm['notice_deadline'] ?: t('contracts.rn_not_set')); ?></div>
-                            <div class="s"><?php echo e($clm['notice_deadline'] ? $clmWhen($clm['notice_deadline']) . ' · ' . t('contracts.rn_notice_days', (int)$clm['notice_period_days']) : t('contracts.rn_notice_help')); ?></div>
-                        </div>
-                        <div class="clm-rn-tile lvl-<?php echo e($clmLevel($clm['expiration_date'])); ?>" id="rnExpiry">
-                            <div class="k"><?php echo e(t('contracts.f_expiration')); ?></div>
-                            <div class="v"><?php echo e($clm['expiration_date'] ?: ($clm['renewal_type'] === 'evergreen' ? t('contracts.rn_type_evergreen') : t('contracts.rn_not_set'))); ?></div>
-                            <div class="s"><?php echo e($clmWhen($clm['expiration_date'])); ?></div>
-                        </div>
-                        <div class="clm-rn-tile" id="rnType">
-                            <div class="k"><?php echo e(t('contracts.f_renewal_type')); ?></div>
-                            <div class="v" style="font-size:15px;"><?php echo e(t('contracts.rn_type_' . $clm['renewal_type'])); ?></div>
-                            <div class="s"><?php echo e($clm['renewal_type'] === 'auto' && $clm['renewal_term_months'] ? t('contracts.rn_term', (int)$clm['renewal_term_months']) : ''); ?></div>
-                        </div>
-                        <div class="clm-rn-tile" id="rnOwners">
-                            <div class="k"><?php echo e(t('contracts.f_proc_owner')); ?></div>
-                            <div class="v" style="font-size:15px;"><?php echo e($clm['procurement_owner_name'] ?: '-'); ?></div>
-                            <div class="s"><?php echo e($clm['external_ref'] ? t('contracts.f_external_ref') . ': ' . $clm['external_ref'] : ''); ?></div>
-                        </div>
-                    </div>
-
-                    <h3 style="margin:16px 0 0; font-size:14px;"><?php echo e(t('contracts.rn_decision')); ?>
-                        <span class="clm-rn-pill<?php echo $clm['renewal_decision'] ? ' lvl-later' : ''; ?>" id="rnDecision"><?php echo e($clm['renewal_decision'] ? t('contracts.rn_dec_' . $clm['renewal_decision']) : t('contracts.rn_dec_none')); ?></span></h3>
-                    <?php if ($clm['renewal_decision']): ?>
-                    <p class="clm-small" style="margin:4px 0 0;"><?php echo e(t('contracts.rn_decided_by', $clm['decided_by_name'] ?: '-', ContractService::localTime($clm['renewal_decided_at']))); ?><?php if ($clm['renewal_decision_note']): ?> · <?php echo e($clm['renewal_decision_note']); ?><?php endif; ?></p>
-                    <?php endif; ?>
-                    <?php if ($clmRenewCan && $clmRnDecLocked): ?>
-                    <p class="clm-small" style="margin:4px 0 0;" id="rnDecLocked"><?php echo e(t('contracts.rn_legal_decided_note')); ?></p>
-                    <?php elseif ($clmRenewCan): ?>
-                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="rnDecideForm">
-                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                        <input type="hidden" name="op" value="renewal_decision">
-                        <div class="clm-rn-dec">
-                            <?php foreach ($clmRnDecisions as $dc): ?>
-                            <label class="opt"><input type="radio" name="decision" value="<?php echo e($dc); ?>"<?php echo $clm['renewal_decision'] === $dc ? ' checked' : ''; ?> required> <?php echo e(t('contracts.rn_dec_' . $dc)); ?></label>
-                            <?php endforeach; ?>
-                            <input name="decision_note" maxlength="1000" placeholder="<?php echo e(t('contracts.rn_dec_note')); ?>" aria-label="<?php echo e(t('contracts.rn_dec_note')); ?>" value="<?php echo e((string)$clm['renewal_decision_note']); ?>" style="flex:1; min-width:200px;">
-                            <button type="submit" class="clm-btn"><?php echo e(t('contracts.rn_dec_save')); ?></button>
-                        </div>
-                    </form>
-                    <?php if ($clm['renewal_decision']): ?>
-                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="margin-top:6px;">
-                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                        <input type="hidden" name="op" value="renewal_decision">
-                        <button type="submit" name="clear" value="1" class="clm-btn clm-btn-outline clm-btn-sm" id="rnClear"><?php echo e(t('contracts.rn_dec_clear')); ?></button>
-                    </form>
-                    <?php endif; ?>
-                    <?php if (!$clmRnLegal): ?><p class="clm-small" style="margin:4px 0 0;"><?php echo e(t('contracts.rn_proc_terminate_note')); ?></p><?php endif; ?>
-                    <?php endif; ?>
-
-                    <h3 style="margin:16px 0 0; font-size:14px;"><?php echo e(t('contracts.rn_related')); ?></h3>
-                    <?php if (!$clmRelated['parent'] && !$clmRelated['children']): ?>
-                    <p class="clm-small" style="margin:4px 0 0;" id="rnNoRelated"><?php echo e(t('contracts.rn_none_related')); ?></p>
-                    <?php else: ?>
-                    <ul class="clm-rn-rel" id="rnRelated">
-                        <?php if ($clmRelated['parent']): $rp = $clmRelated['parent']; ?>
-                        <li data-rel="parent"><span class="clm-rn-pill"><?php echo e(t('contracts.rn_parent')); ?></span>
-                            <a href="legal-contract.php?id=<?php echo (int)$rp['id']; ?>"><?php echo e($rp['title']); ?></a>
-                            <span class="clm-small"><?php echo e(t('contracts.type_' . $rp['contract_type']) . ' · ' . t('contracts.status_' . $rp['status']) . ($rp['expiration_date'] ? ' · ' . t('contracts.f_expiration') . ' ' . $rp['expiration_date'] : '')); ?></span></li>
-                        <?php endif; ?>
-                        <?php foreach ($clmRelated['children'] as $rc): ?>
-                        <li data-rel="child"><span class="clm-rn-pill"><?php echo e(t('contracts.type_' . $rc['contract_type'])); ?></span>
-                            <a href="legal-contract.php?id=<?php echo (int)$rc['id']; ?>"><?php echo e($rc['title']); ?></a>
-                            <span class="clm-small"><?php echo e(t('contracts.status_' . $rc['status']) . ($rc['effective_date'] ? ' · ' . t('contracts.f_effective') . ' ' . $rc['effective_date'] : '') . ($rc['expiration_date'] ? ' · ' . t('contracts.f_expiration') . ' ' . $rc['expiration_date'] : '')); ?></span></li>
-                        <?php endforeach; ?>
-                    </ul>
-                    <?php endif; ?>
-
-                    <?php if ($clmRenewCan): ?>
-                    <details style="margin-top:12px;" id="rnEdit">
-                        <summary class="clm-small" style="cursor:pointer;"><?php echo e(t('contracts.rn_edit')); ?></summary>
-                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="rnForm">
-                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                            <input type="hidden" name="op" value="renewal">
-                            <div class="clm-grid">
-                                <div><label for="rn_type"><?php echo e(t('contracts.f_renewal_type')); ?></label><select id="rn_type" name="renewal_type"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?>>
-                                    <?php foreach (ContractRenewalService::RENEWAL_TYPES as $rt): ?><option value="<?php echo e($rt); ?>"<?php echo $clm['renewal_type'] === $rt ? ' selected' : ''; ?>><?php echo e(t('contracts.rn_type_' . $rt)); ?></option><?php endforeach; ?>
-                                </select></div>
-                                <div><label for="rn_term"><?php echo e(t('contracts.f_renewal_term')); ?></label><input id="rn_term" name="renewal_term_months" type="number" min="1" max="120"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?> value="<?php echo e((string)$clm['renewal_term_months']); ?>"></div>
-                                <div><label for="rn_notice"><?php echo e(t('contracts.f_notice_days')); ?></label><input id="rn_notice" name="notice_period_days" type="number" min="1" max="730"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?> value="<?php echo e((string)$clm['notice_period_days']); ?>"></div>
-                                <div><label for="rn_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label><select id="rn_powner" name="procurement_owner_id">
-                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
-                                    <?php foreach ($clmProcOwners as $po): ?><option value="<?php echo (int)$po['id']; ?>"<?php echo (int)$clm['procurement_owner_id'] === (int)$po['id'] ? ' selected' : ''; ?>><?php echo e($po['full_name'] ?: $po['username']); ?></option><?php endforeach; ?>
-                                </select></div>
-                                <div class="wide"><label for="rn_parent"><?php echo e(t('contracts.f_parent')); ?></label><select id="rn_parent" name="parent_contract_id"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?>>
-                                    <option value=""><?php echo e(t('contracts.f_parent_none')); ?></option>
-                                    <?php foreach ($clmParents as $pp): ?><option value="<?php echo (int)$pp['id']; ?>"<?php echo (int)$clm['parent_contract_id'] === (int)$pp['id'] ? ' selected' : ''; ?>><?php echo e($pp['title'] . ' (' . t('contracts.type_' . $pp['contract_type']) . ($pp['vendor_name'] ? ', ' . $pp['vendor_name'] : '') . ')'); ?></option><?php endforeach; ?>
-                                </select></div>
-                                <div><label for="rn_ref"><?php echo e(t('contracts.f_external_ref')); ?></label><input id="rn_ref" name="external_ref" maxlength="100" value="<?php echo e((string)$clm['external_ref']); ?>"></div>
-                            </div>
-                            <p class="clm-small" style="margin:6px 0 0;"><?php echo e(t('contracts.rn_form_help')); ?></p>
-                            <?php if ($clmRnSignedLock): ?><p class="clm-small" style="margin:6px 0 0;" id="rnSignedLock"><?php echo e(t('contracts.rn_proc_signed_note')); ?></p><?php endif; ?>
-                            <button type="submit" class="clm-btn" style="margin-top:10px;"><?php echo e(t('contracts.save')); ?></button>
-                        </form>
-                    </details>
-                    <?php endif; ?>
-                </div>
+                <?php require __DIR__ . '/includes/pages/legal-contract/renewal.php'; ?>
 
                 <?php if ($clmRunbooks): ?>
                 <div class="clm-card" id="runbooks">
@@ -1578,6 +1501,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         <summary style="cursor:pointer; font-weight:600; font-size:14px;"><?php echo e(t('contracts.sd_heading')); ?>
                             <span class="clm-small" id="sdCount"><?php echo e(t('contracts.sd_count', count($clmDesign['fields']))); ?></span></summary>
                         <p class="clm-small" style="margin:6px 0;"><?php echo e(t('contracts.sd_help')); ?></p>
+                        <p class="clm-small" style="margin:6px 0;" id="sdRowsHelp"><?php echo e(t('contracts.sd_rows_help')); ?></p>
                         <div class="clm-sd-bar" id="sdBar">
                             <label for="sdSigner"><?php echo e(t('contracts.sd_for')); ?></label>
                             <select id="sdSigner">
@@ -1595,6 +1519,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                              data-design="<?php echo e(json_encode($clmDesign)); ?>"
                              data-labels="<?php echo e(json_encode([
                                  'signers' => array_map(fn($n) => t('contracts.sd_signer', $n), range(1, 6)),
+                                 'side' => t('contracts.sd_signer_side', '{signer}', '{side}'), 'named' => t('contracts.sd_signer_named', '{signer}', '{name}'),
                                  'kinds' => array_combine(ContractSignSpots::KINDS, array_map(fn($k) => t('contracts.sd_kind_' . $k), ContractSignSpots::KINDS)),
                                  'remove' => t('contracts.sd_remove'), 'page' => t('contracts.sd_page', '{n}'), 'count' => t('contracts.sd_count', '{n}'),
                                  'unsaved' => t('contracts.sd_unsaved'), 'tag' => t('contracts.sd_tag'), 'field' => t('contracts.sd_field_label', '{kind}', '{signer}'),
@@ -1616,6 +1541,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="sign_create">
                             <p class="clm-small" style="margin:6px 0;"><?php echo e(t('contracts.sign_signers_help')); ?></p>
+                            <p class="clm-small" style="margin:6px 0;" id="signRowsHelp"><?php echo e(t('contracts.sign_rows_help')); ?></p>
                             <table class="vendor-table clm-sign-rows" style="box-shadow:none;">
                                 <thead><tr><th>#</th><th><?php echo e(t('contracts.sign_f_name')); ?></th><th><?php echo e(t('contracts.sign_f_email')); ?></th><th><?php echo e(t('contracts.sign_f_title')); ?></th><th><?php echo e(t('contracts.sign_f_company')); ?></th><th><?php echo e(t('contracts.sign_f_party')); ?></th></tr></thead>
                                 <tbody>
