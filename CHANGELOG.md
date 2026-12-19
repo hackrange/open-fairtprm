@@ -24,6 +24,48 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CLM: internal review in SharePoint by hand.** When Word for the web is
+  not connected, legal can still review a version in SharePoint: "Download
+  for SharePoint" gives a copy with Track Changes switched on, and "Upload
+  the reviewed copy" saves the file brought back from SharePoint as a new
+  internal version based on the version it came from (comment visibility
+  carried over, logged). When Word for the web is connected, the same steps
+  are offered as an alternative.
+- **CLM: "Draft the edits for me".** The AI review's suggested language is
+  often an instruction ("replace the second sentence of para. 25 ..., and
+  conform para. 68"). A new button on each AI review clause and on the
+  Vendor risk card's "Add to document" turns the suggestion (as legal edited
+  it) into exact edits of the newest Word version, on every paragraph the
+  change touches, including other paragraphs that must match. Each edit is
+  checked against the document text; the draft opens in Ask AI with the
+  edits ticked and their new wording editable, and Apply makes one new
+  version with all of them as tracked changes. Edits whose text is not in
+  the document, or that are instructions themselves, cannot be applied.
+- **CLM: edit and insert the AI review's suggested language.** Each clause
+  the AI review suggests language for now has an editable box and an
+  "Insert into vN" button (legal, newest Word version). For a clause the
+  review found in the contract, the default replaces it from the start of
+  the quoted sentence (a clause number or heading before it stays); for a
+  missing clause, the language is added as a new clause with its playbook
+  title. Either way it goes in as a tracked change by the lawyer in a new
+  internal version, with an optional shared Word comment or internal note,
+  and is logged (including whether the wording was edited). The clause and
+  the text replaced always come from the stored review, never from the
+  form; a quote that matches more than one paragraph is refused.
+
+- **CLM signature field designer.** On a contract that is Ready for
+  Signature, legal opens "Place signature fields", sees the pages of the PDF
+  that will be signed, and drags Signature, Initials, Name, Title, Date
+  signed, Company and Email fields onto them for each signer (signers are
+  numbered as in the send form, each in its own color). Fields can be moved,
+  resized from the corner, nudged with the arrow keys and removed. The
+  layout is saved with the version and logged, and the send step uses the
+  same PDF it was placed on, so each signature, name and date lands in its
+  box (drawn on a transparent background, so a signature line under it
+  stays visible). Signature tags already in the document still work and are
+  shown in the designer. Page images are for legal only and are not cached;
+  the layout cannot change while a signature request is open.
+
 - **CLM vendor risk on each contract.** A "Vendor risk" card (our side only,
   never on the vendor portal) lists what our records say about the vendor:
   AI use, personal and sensitive data, CCPA scope, hosting, remote and source
@@ -1078,6 +1120,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **CLM: versions made in the app are named "file_vNN.docx".** Adding
+  protections, applying suggestions, saving a review, preparing the copy for
+  signature and inserting AI language each used to add a suffix to the name
+  (so names grew to "-reviewed-protections-protections-..."). They now take
+  the original name without earlier suffixes or version numbers and add the
+  new version's number, for example "MSA_v20.docx". Uploaded files keep
+  their own names.
+- **CLM AI review: "Deviates" now reads "Worse than our fallback"**, in
+  every language, so the status says what it means.
+
 - **Shadow SaaS notes can be edited and deleted.** Authors can edit or delete
   their own notes (an edited note is marked with the time); administrators can
   delete any note. Each edit and delete is audited with the text it replaced
@@ -1171,6 +1223,26 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+
+- **CLM Settings page showed no content.** Its style block was never
+  closed, so the browser read the whole page as styles and showed a blank
+  page. Fixed.
+
+- **CLM: "Add to document" appended clauses the contract already had.** A
+  protection the AI review found in the document but rated below our
+  fallback was added again as a new clause before the signature block
+  instead of being changed where it was. It is now rewritten in place, from
+  the start of the quoted sentence to the end of the last one (the clause
+  number, heading and other sentences stay), as a tracked change; only a
+  missing clause is added. Instruction text ("Replace the second sentence
+  of ...") is refused instead of being pasted into the contract.
+
+- **CLM: sealing could fail after everyone signed.** When the last
+  signature was the first thing in its request to need the signature page
+  or the Certificate of Completion, sealing failed ("Class Dompdf\Options
+  not found") because the PDF library was loaded only as a side effect of
+  sending an email. It is now loaded where it is used. Retry the seal on any
+  request that shows "the executed copy could not be sealed".
 
 - **CLM: the vendor's copy opens with Track Changes on.** Copies made for the
   other party (vendor portal download, copy for the other party) showed our

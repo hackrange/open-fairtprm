@@ -13,6 +13,12 @@
  * are left alone). Groups are matched to signers by side (company = ours,
  * counterparty = theirs) or number, else in order; legal can change it.
  *
+ * Fields can also be placed by hand in the designer (legal-contract.php):
+ * boxes in PDF points (top-left origin, as pdftotext), each with a kind and
+ * a signer number. They become spots of group "signerN" marked 'placed',
+ * drawn to fill their box on a transparent background, so a signature line
+ * under them stays visible.
+ *
  * Images: a typed name in a handwriting font, a drawn signature (from the
  * signing pad) or a photo of a signature (paper made transparent), always
  * re-drawn here so nothing from the upload except the ink is kept.
@@ -51,6 +57,57 @@ class ContractSignSpots
             $s['above'] = max(0.0, $s['y1'] - $ceil);
         }
         unset($s);
+        return $out;
+    }
+
+    /** Most fields one layout may hold, and the smallest box (points). */
+    const MAX_FIELDS = 200;
+    const MIN_W = 12.0;
+    const MIN_H = 8.0;
+
+    /**
+     * Designer fields, checked: $raw is the decoded JSON list
+     * [{p, x, y, w, h, k, s}, ...] (0-based page, points, top-left origin,
+     * kind, signer number). $sizes: page sizes of the PDF the fields were
+     * placed on. Boxes are kept on their page. Throws on anything else.
+     */
+    public static function layoutFields($raw, array $sizes, int $maxSigners): array
+    {
+        if (!is_array($raw) || !array_is_list($raw) || count($raw) > self::MAX_FIELDS) throw new InvalidArgumentException('contracts.err_layout');
+        $out = [];
+        foreach ($raw as $f) {
+            if (!is_array($f)) throw new InvalidArgumentException('contracts.err_layout');
+            $p = $f['p'] ?? null; $k = $f['k'] ?? null; $sg = $f['s'] ?? null;
+            if (!is_int($p) || !isset($sizes[$p]) || $sizes[$p][0] <= 0 || !is_string($k) || !in_array($k, self::KINDS, true)
+                || !is_int($sg) || $sg < 1 || $sg > $maxSigners) throw new InvalidArgumentException('contracts.err_layout');
+            $n = [];
+            foreach (['x', 'y', 'w', 'h'] as $c) {
+                $v = $f[$c] ?? null;
+                if (!is_int($v) && !is_float($v)) throw new InvalidArgumentException('contracts.err_layout');
+                $v = (float)$v;
+                if (!is_finite($v)) throw new InvalidArgumentException('contracts.err_layout');
+                $n[$c] = $v;
+            }
+            [$pw, $ph] = $sizes[$p];
+            $w = min(max($n['w'], self::MIN_W), $pw);
+            $h = min(max($n['h'], self::MIN_H), $ph, 300.0);
+            $x = min(max($n['x'], 0.0), $pw - $w);
+            $y = min(max($n['y'], 0.0), $ph - $h);
+            $out[] = ['p' => $p, 'x' => round($x, 2), 'y' => round($y, 2), 'w' => round($w, 2), 'h' => round($h, 2), 'k' => $k, 's' => $sg];
+        }
+        return $out;
+    }
+
+    /** Designer fields as spots (see detect()). */
+    public static function placedSpots(array $fields, array $sizes): array
+    {
+        $out = [];
+        foreach ($fields as $f) {
+            if (!isset($sizes[$f['p']])) continue;
+            $out[] = ['group' => 'signer' . $f['s'], 'kind' => $f['k'], 'party' => null, 'index' => $f['s'], 'page' => $f['p'],
+                      'x1' => $f['x'], 'y1' => $f['y'], 'x2' => $f['x'] + $f['w'], 'y2' => $f['y'] + $f['h'],
+                      'pw' => $sizes[$f['p']][0], 'ph' => $sizes[$f['p']][1], 'token' => '', 'above' => 0.0, 'placed' => true];
+        }
         return $out;
     }
 
@@ -225,6 +282,11 @@ class ContractSignSpots
     {
         $out = [];
         foreach ($spots as $s) {
+            if (!empty($s['placed'])) {
+                $st = self::placedStamp($s, $sigPng, $f);
+                if ($st !== null) $out[] = $st;
+                continue;
+            }
             $line = max(6.0, $s['y2'] - $s['y1']);
             $tokW = max(4.0, $s['x2'] - $s['x1']);
             $room = max(40.0, $s['pw'] - $s['x1'] - 24);
@@ -266,12 +328,37 @@ class ContractSignSpots
         return $out;
     }
 
-    /** $im drawn bottom-left, $drawH points tall, on a white canvas of w x h points (4 px per point). */
-    private static function fit($im, float $w, float $h, float $drawH)
+    /**
+     * A designer field: the signature (or text) as large as fits its box,
+     * aspect kept, sitting on the box's bottom edge, transparent around it.
+     */
+    private static function placedStamp(array $s, string $sigPng, array $f): ?array
+    {
+        $w = max(1.0, $s['x2'] - $s['x1']); $h = max(1.0, $s['y2'] - $s['y1']);
+        if ($s['kind'] === 'signature' || $s['kind'] === 'initials') {
+            $im = imagecreatefromstring($s['kind'] === 'signature' ? $sigPng
+                : self::png(self::textImage(self::initials($f['name']) ?: '-', self::fontScript(), 120, self::INK, false)));
+            if (!$im) return null;
+            $label = ($s['kind'] === 'signature' ? 'Signature: ' : 'Initials: ') . $f['name'];
+            $drawH = $h;
+        } else {
+            $text = match ($s['kind']) { 'name' => $f['name'], 'title' => $f['title'], 'company' => $f['company'], 'email' => $f['email'], 'date' => $f['date'], default => '' };
+            if (trim($text) === '') return null;
+            $im = self::textImage($text, self::fontSans(), 64, [17, 17, 17], true);
+            $label = ucfirst($s['kind']) . ': ' . $text;
+            // Text no taller than a line of about 11pt, so a tall box does not make huge text.
+            $drawH = min($h, 14.0);
+        }
+        $bottom = $s['ph'] - $s['y2'];
+        return ['page' => $s['page'], 'rect' => [$s['x1'], $bottom, $s['x1'] + $w, $bottom + $h], 'image' => self::fit($im, $w, $h, $drawH, false), 'label' => $label];
+    }
+
+    /** $im drawn bottom-left, $drawH points tall, on a canvas of w x h points (4 px per point), white or transparent. */
+    private static function fit($im, float $w, float $h, float $drawH, bool $white = true)
     {
         $W = max(1, (int)ceil($w * 4)); $H = max(1, (int)ceil($h * 4));
         $c = self::blank($W, $H);
-        imagefilledrectangle($c, 0, 0, $W - 1, $H - 1, imagecolorallocatealpha($c, 255, 255, 255, 0));
+        if ($white) imagefilledrectangle($c, 0, 0, $W - 1, $H - 1, imagecolorallocatealpha($c, 255, 255, 255, 0));
         $ar = imagesx($im) / max(1, imagesy($im));
         $dh = min($H, (int)round($drawH * 4), (int)round($W / $ar)); $dw = (int)round($dh * $ar);
         imagealphablending($c, true);

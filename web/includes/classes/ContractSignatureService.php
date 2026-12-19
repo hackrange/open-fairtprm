@@ -151,8 +151,10 @@ class ContractSignatureService
         if ($this->svc->finalityIssues($v)) throw new RuntimeException('contracts.err_not_final');
 
         // The one PDF everyone signs: normalized so the seal can be added later.
+        // The same bytes the designer showed, so placed fields land where they were put.
         $seal = new ContractSeal($this->db);
-        $pdf = $seal->unite([$this->svc->versionPdf($v)]);
+        $cache = $this->signCache($v);
+        $pdf = $cache['pdf'];
         $pages = $seal->pageCount($pdf);
         if ($pages < 1) throw new RuntimeException('contracts.err_sign_pdf');
         $sha = hash('sha256', $pdf);
@@ -160,7 +162,7 @@ class ContractSignatureService
         $expires = gmdate('Y-m-d H:i:s', time() + $days * 86400);
         // Signature spots in the very PDF that is signed, and who signs in each.
         require_once __DIR__ . '/ContractSignSpots.php';
-        $spots = ContractSignSpots::detect($seal->words($pdf));
+        $spots = array_merge($cache['spots'], ContractSignSpots::placedSpots($this->layoutFields($v, $cache['sizes']), $cache['sizes']));
         $groups = ContractSignSpots::assign($spots, $list, $spotChoice);
 
         $this->db->beginTransaction();
@@ -1127,30 +1129,133 @@ class ContractSignatureService
     }
 
     /**
+     * The version as the PDF sent for signature, with its tag spots and page
+     * sizes: ['pdf', 'spots', 'sizes']. Made once per version (Word versions
+     * need LibreOffice) and kept encrypted, so the designer's pages and the
+     * PDF sent are the same bytes.
+     */
+    private function signCache(array $v): array
+    {
+        require_once __DIR__ . '/ContractSignSpots.php';
+        $meta = json_decode((string)($v['sign_spots'] ?? ''), true);
+        if (is_array($meta) && ($meta['sha256'] ?? '') === $v['sha256'] && isset($meta['sizes'], $meta['pdf_sha256']) && !empty($v['sign_pdf'])) {
+            $pdf = $this->enc()->decryptRaw($v['sign_pdf']);
+            if (is_string($pdf) && hash_equals((string)$meta['pdf_sha256'], hash('sha256', $pdf))) {
+                return ['pdf' => $pdf, 'spots' => (array)($meta['spots'] ?? []), 'sizes' => (array)$meta['sizes']];
+            }
+        }
+        $seal = new ContractSeal($this->db);
+        $pdf = $seal->unite([$this->svc->versionPdf($v)]);
+        if ($seal->pageCount($pdf) < 1) throw new RuntimeException('contracts.err_sign_pdf');
+        $spots = ContractSignSpots::detect($seal->words($pdf));
+        $sizes = $seal->pageSizes($pdf);
+        $meta = ['sha256' => $v['sha256'], 'pdf_sha256' => hash('sha256', $pdf), 'spots' => $spots, 'sizes' => $sizes];
+        $this->db->update('contract_versions', ['sign_spots' => json_encode($meta, JSON_UNESCAPED_UNICODE), 'sign_pdf' => $this->enc()->encryptRaw($pdf)],
+                          'id = :id', [':id' => (int)$v['id']]);
+        return ['pdf' => $pdf, 'spots' => $spots, 'sizes' => $sizes];
+    }
+
+    /** The designer fields saved for this version (checked again against its pages). */
+    private function layoutFields(array $v, array $sizes): array
+    {
+        $l = json_decode((string)($v['sign_layout'] ?? ''), true);
+        if (!is_array($l) || ($l['sha256'] ?? '') !== $v['sha256']) return [];
+        try {
+            return ContractSignSpots::layoutFields($l['fields'] ?? [], $sizes, self::MAX_SIGNERS);
+        } catch (InvalidArgumentException $e) {
+            return [];
+        }
+    }
+
+    /** The version locked for signature, if legal may design or send it now. */
+    private function designable(array $c, int $contractId): array
+    {
+        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
+        if (!self::canManage($c)) throw new RuntimeException('contracts.err_denied');
+        $contract = $this->svc->get($contractId);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        $block = $this->blocker($contract);
+        if ($block !== '') throw new RuntimeException($block);
+        $v = $this->svc->version($contractId, (int)$contract['signature_version_id']);
+        if (!$v) throw new RuntimeException('contracts.err_signature_version');
+        return [$contract, $v];
+    }
+
+    /**
      * The signature spots in the version locked for signature, for legal to
      * check before sending: group => ['spots', 'pages', 'kinds', 'party',
-     * 'index']. Found in the version as a PDF and kept with the version (the
-     * PDF signed is made again when sending, and searched again then).
+     * 'index']. Tags in the document and fields placed in the designer.
      */
     public function previewSpots(array $contract): array
     {
         require_once __DIR__ . '/ContractSignSpots.php';
         $v = $contract['signature_version_id'] ? $this->svc->version((int)$contract['id'], (int)$contract['signature_version_id']) : null;
         if (!$v) return [];
-        $cache = json_decode((string)($v['sign_spots'] ?? ''), true);
-        if (!is_array($cache) || ($cache['sha256'] ?? '') !== $v['sha256']) {
-            try {
-                $seal = new ContractSeal($this->db);
-                $spots = ContractSignSpots::detect($seal->words($seal->unite([$this->svc->versionPdf($v)])));
-            } catch (Throwable $e) {
-                return [];
-            }
-            $cache = ['sha256' => $v['sha256'], 'spots' => $spots];
-            $this->db->update('contract_versions', ['sign_spots' => json_encode($cache, JSON_UNESCAPED_UNICODE)], 'id = :id', [':id' => (int)$v['id']]);
+        try {
+            $cache = $this->signCache($v);
+        } catch (Throwable $e) {
+            return [];
         }
-        $out = ContractSignSpots::assign($cache['spots'], []);
+        $out = ContractSignSpots::assign(array_merge($cache['spots'], ContractSignSpots::placedSpots($this->layoutFields($v, $cache['sizes']), $cache['sizes'])), []);
         foreach ($out as &$g) unset($g['signer'], $g['auto']);
         return $out;
+    }
+
+    /**
+     * What the designer needs: page sizes (points), the saved fields, and the
+     * tag spots found in the document (shown, not movable). [] when the PDF
+     * cannot be made.
+     */
+    public function designer(array $contract): array
+    {
+        require_once __DIR__ . '/ContractSignSpots.php';
+        $v = $contract['signature_version_id'] ? $this->svc->version((int)$contract['id'], (int)$contract['signature_version_id']) : null;
+        if (!$v) return [];
+        try {
+            $cache = $this->signCache($v);
+        } catch (Throwable $e) {
+            return [];
+        }
+        $tags = [];
+        foreach ($cache['spots'] as $sp) {
+            if ($sp['kind'] === 'other') continue;
+            $tags[] = ['p' => (int)$sp['page'], 'x' => round($sp['x1'], 2), 'y' => round($sp['y1'], 2), 'w' => round($sp['x2'] - $sp['x1'], 2), 'h' => round($sp['y2'] - $sp['y1'], 2), 'k' => $sp['kind']];
+        }
+        return ['version' => (int)$v['version_no'], 'pages' => array_map(fn($z) => [round((float)$z[0], 2), round((float)$z[1], 2)], $cache['sizes']),
+                'fields' => $this->layoutFields($v, $cache['sizes']), 'tags' => $tags];
+    }
+
+    /** Save the designer's fields ($json: the list) for the version locked for signature. Returns the number saved. */
+    public function saveLayout(array $c, int $contractId, string $json): int
+    {
+        require_once __DIR__ . '/ContractSignSpots.php';
+        [, $v] = $this->designable($c, $contractId);
+        if (strlen($json) > 100000) throw new InvalidArgumentException('contracts.err_layout');
+        try {
+            $raw = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw new InvalidArgumentException('contracts.err_layout');
+        }
+        $cache = $this->signCache($v);
+        $fields = ContractSignSpots::layoutFields($raw, $cache['sizes'], self::MAX_SIGNERS);
+        $this->db->update('contract_versions', ['sign_layout' => $fields ? json_encode(['sha256' => $v['sha256'], 'fields' => $fields]) : null],
+                          'id = :id', [':id' => (int)$v['id']]);
+        $kinds = [];
+        foreach ($fields as $f) $kinds[$f['k']] = ($kinds[$f['k']] ?? 0) + 1;
+        $this->svc->logEvent($contractId, $c, 'sign_layout_saved', ['version' => (int)$v['version_no'], 'fields' => count($fields), 'kinds' => $kinds,
+                             'signers' => array_values(array_unique(array_map(fn($f) => $f['s'], $fields)))]);
+        return count($fields);
+    }
+
+    /** A page (0-based) of the PDF to be signed, as a PNG, for the designer. */
+    public function designerPage(array $c, int $contractId, int $page): string
+    {
+        [, $v] = $this->designable($c, $contractId);
+        $cache = $this->signCache($v);
+        if ($page < 0 || $page >= count($cache['sizes'])) throw new InvalidArgumentException('contracts.err_layout');
+        $png = (new ContractSeal($this->db))->pageImage($cache['pdf'], $page);
+        if ($png === '') throw new RuntimeException('contracts.err_sign_pdf');
+        return $png;
     }
 
     /** Where each signer's signature goes, for the pages: signer id => [pages] (empty = the signature page). */
@@ -1189,6 +1294,7 @@ class ContractSignatureService
             .line { border-top: 1px solid #333; margin: 2px 0 6px; }
             th { text-align: left; color: #555; font-weight: normal; padding: 1px 10px 1px 0; width: 70px; } td { padding: 1px 0; }
         </style></head><body><h1>Signatures</h1><p class="sub">' . $h($contract['title'] ?? '') . '</p>' . $blocks . '</body></html>';
+        self::loadDompdf();
         $opt = new \Dompdf\Options();
         $opt->set('isRemoteEnabled', false);
         $opt->set('isPhpEnabled', false);
@@ -1299,6 +1405,7 @@ class ContractSignatureService
             </table>
             <p class="note">Each signer was identified by a one-time code sent to their email address, consented to use electronic records and signatures, opened the document and adopted the signature shown (typed, drawn or uploaded, with their typed name), confirming the document SHA-256 above. This is an electronic signature under the U.S. ESIGN Act and UETA and a simple electronic signature under eIDAS.</p>
         </body></html>';
+        self::loadDompdf();
         $opt = new \Dompdf\Options();
         $opt->set('isRemoteEnabled', false);
         $opt->set('isPhpEnabled', false);
@@ -1325,6 +1432,16 @@ class ContractSignatureService
             error_log('Contract signature email (' . $key . '): ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Composer's autoloader, for Dompdf. init.php does not load it, so the
+     * signature page and certificate must not rely on something earlier in
+     * the request (an email) having done so: the last signer's request had not.
+     */
+    private static function loadDompdf(): void
+    {
+        if (!class_exists(\Dompdf\Options::class)) require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
     }
 
     /** Tell legal what a signer did. $what: signed | declined | locked | seal_failed. */

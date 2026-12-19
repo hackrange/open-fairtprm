@@ -7602,6 +7602,8 @@ CREATE TABLE IF NOT EXISTS `contract_versions` (
   `uploaded_by` int(10) unsigned DEFAULT NULL,
   `uploaded_at` datetime NOT NULL DEFAULT current_timestamp(),
   `sign_spots` mediumtext DEFAULT NULL COMMENT 'JSON cache: signature spots in this version as a PDF',
+  `sign_pdf` longblob DEFAULT NULL COMMENT 'encrypted cache: this version as the PDF sent for signature (designer and send use the same pages)',
+  `sign_layout` mediumtext DEFAULT NULL COMMENT 'JSON: signature fields placed in the designer (PDF points, top-left origin)',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_cv_contract_version` (`contract_id`, `version_no`),
   CONSTRAINT `fk_cv_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
@@ -8541,4 +8543,14 @@ CREATE TABLE IF NOT EXISTS `contract_m365_links` (
 SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
    AND table_name = 'contract_portal_links' AND column_name = 'token_enc') = 0,
   'ALTER TABLE `contract_portal_links` ADD COLUMN `token_enc` text DEFAULT NULL COMMENT ''encrypted token, to show the link again'' AFTER `token_hash`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Signature field designer: fields placed by dragging, and the PDF they were placed on.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_versions' AND column_name = 'sign_pdf') = 0,
+  'ALTER TABLE `contract_versions` ADD COLUMN `sign_pdf` longblob DEFAULT NULL COMMENT ''encrypted cache: this version as the PDF sent for signature (designer and send use the same pages)'' AFTER `sign_spots`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_versions' AND column_name = 'sign_layout') = 0,
+  'ALTER TABLE `contract_versions` ADD COLUMN `sign_layout` mediumtext DEFAULT NULL COMMENT ''JSON: signature fields placed in the designer (PDF points, top-left origin)'' AFTER `sign_pdf`', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

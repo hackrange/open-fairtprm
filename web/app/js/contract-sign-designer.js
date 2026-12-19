@@ -1,0 +1,281 @@
+// Signature field designer (legal-contract.php): drag Signature, Initials,
+// Name, Title, Date, Company and Email fields onto the pages of the version
+// locked for signature, for each signer. Fields are kept in PDF points
+// (top-left origin, the same as the server's page sizes) and saved as JSON
+// in #sdLayout; the server checks every field again. "Fields for" picks the
+// signer of fields added next; fields already placed keep theirs (remove and
+// add again to change it). Listeners only (CSP).
+(function () {
+  'use strict';
+  var host = document.getElementById('sdPages');
+  var layoutIn = document.getElementById('sdLayout');
+  var form = document.getElementById('sdForm');
+  if (!host || !layoutIn || !form) return;
+
+  var design, L;
+  try {
+    design = JSON.parse(host.getAttribute('data-design') || '{}');
+    L = JSON.parse(host.getAttribute('data-labels') || '{}');
+  } catch (e) { return; }
+  var pages = design.pages || [];
+  if (!pages.length) return;
+
+  var COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#db2777'];
+  var SIZES = { signature: [180, 40], initials: [60, 30], date: [100, 16], name: [170, 16], title: [170, 16], company: [170, 16], email: [170, 16] };
+  var MIN_W = 12, MIN_H = 8, MAX_FIELDS = 200;
+  var signerSel = document.getElementById('sdSigner');
+  var stateEl = document.getElementById('sdState');
+  var countEl = document.getElementById('sdCount');
+  var fields = [];
+  var selected = null;
+  var dirty = false;
+  var pageEls = [];
+
+  function fmt(s, map) { return String(s || '').replace(/\{(\w+)\}/g, function (m, k) { return map[k] !== undefined ? map[k] : m; }); }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function signerLabel(n) { return (L.signers && L.signers[n - 1]) || String(n); }
+
+  // Pages, each image scaled to the page's width (aspect from its size in points).
+  pages.forEach(function (sz, i) {
+    var pg = document.createElement('div');
+    pg.className = 'clm-sd-page';
+    pg.setAttribute('data-page', String(i));
+    pg.style.aspectRatio = sz[0] + ' / ' + sz[1];
+    var no = document.createElement('div');
+    no.className = 'clm-sd-pageno';
+    no.textContent = fmt(L.page, { n: i + 1 });
+    var img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = fmt(L.page, { n: i + 1 });
+    img.src = host.getAttribute('data-src') + (i + 1);
+    pg.appendChild(no);
+    pg.appendChild(img);
+    host.appendChild(pg);
+    pageEls.push(pg);
+  });
+
+  // Signature tags already in the document: shown, not movable.
+  (design.tags || []).forEach(function (t) {
+    var pg = pageEls[t.p];
+    if (!pg) return;
+    var d = document.createElement('div');
+    d.className = 'clm-sd-tag';
+    d.title = L.tag || '';
+    place(d, t, pages[t.p]);
+    pg.appendChild(d);
+  });
+
+  function place(el, f, sz) {
+    el.style.left = (f.x / sz[0] * 100) + '%';
+    el.style.top = (f.y / sz[1] * 100) + '%';
+    el.style.width = (f.w / sz[0] * 100) + '%';
+    el.style.height = (f.h / sz[1] * 100) + '%';
+  }
+
+  function scaleOf(f) { return pageEls[f.p].getBoundingClientRect().width / pages[f.p][0]; }
+
+  function render(f) {
+    if (!f.el) {
+      var el = document.createElement('div');
+      el.className = 'clm-sd-field';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      var lab = document.createElement('span');
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'clm-sd-x';
+      x.textContent = '\u00d7';
+      x.setAttribute('aria-label', L.remove || 'Remove');
+      x.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); remove(f); });
+      var rz = document.createElement('div');
+      rz.className = 'clm-sd-rz';
+      el.appendChild(lab); el.appendChild(x); el.appendChild(rz);
+      el.addEventListener('pointerdown', function (e) { startMove(e, f, e.target === rz ? 'resize' : 'move'); });
+      el.addEventListener('keydown', function (e) { keys(e, f); });
+      el.addEventListener('focus', function () { select(f); });
+      f.el = el;
+      f.label = lab;
+      pageEls[f.p].appendChild(el);
+    }
+    f.el.style.setProperty('--sd', COLORS[(f.s - 1) % COLORS.length]);
+    f.el.setAttribute('data-kind', f.k);
+    f.el.setAttribute('data-signer', String(f.s));
+    var text = fmt(L.field, { kind: (L.kinds && L.kinds[f.k]) || f.k, signer: signerLabel(f.s) });
+    f.label.textContent = text;
+    f.el.setAttribute('aria-label', text);
+    place(f.el, f, pages[f.p]);
+  }
+
+  function changed() {
+    dirty = true;
+    save();
+    if (stateEl) stateEl.textContent = L.unsaved || '';
+  }
+
+  function save() {
+    layoutIn.value = JSON.stringify(fields.map(function (f) {
+      return { p: f.p, x: r2(f.x), y: r2(f.y), w: r2(f.w), h: r2(f.h), k: f.k, s: f.s };
+    }));
+    if (countEl) countEl.textContent = fmt(L.count, { n: fields.length });
+  }
+
+  function select(f) {
+    if (selected && selected !== f && selected.el) selected.el.classList.remove('sel');
+    selected = f;
+    if (f && f.el) f.el.classList.add('sel');
+  }
+
+  function remove(f) {
+    var i = fields.indexOf(f);
+    if (i < 0) return;
+    fields.splice(i, 1);
+    if (f.el) f.el.remove();
+    if (selected === f) selected = null;
+    changed();
+  }
+
+  function add(kind, p, cx, cy) {
+    if (fields.length >= MAX_FIELDS || !pages[p]) return null;
+    var sz = SIZES[kind] || [170, 16], pw = pages[p][0], ph = pages[p][1];
+    var w = Math.min(sz[0], pw), h = Math.min(sz[1], ph);
+    var f = { p: p, k: kind, s: parseInt(signerSel ? signerSel.value : '1', 10) || 1, w: w, h: h,
+              x: clamp(cx - w / 2, 0, pw - w), y: clamp(cy - h / 2, 0, ph - h) };
+    fields.push(f);
+    render(f);
+    select(f);
+    changed();
+    return f;
+  }
+
+  // Saved fields.
+  (design.fields || []).forEach(function (f) {
+    if (!pages[f.p]) return;
+    var g = { p: f.p, x: f.x, y: f.y, w: f.w, h: f.h, k: f.k, s: f.s };
+    fields.push(g);
+    render(g);
+  });
+  save();
+
+  // Moving and resizing a field (kept on its page).
+  function startMove(e, f, mode) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    select(f);
+    f.el.focus({ preventScroll: true });
+    var k = scaleOf(f), sx = e.clientX, sy = e.clientY, o = { x: f.x, y: f.y, w: f.w, h: f.h }, moved = false;
+    var pw = pages[f.p][0], ph = pages[f.p][1];
+    try { f.el.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    function mv(ev) {
+      var dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 0.5) return;
+      moved = true;
+      if (mode === 'resize') {
+        f.w = clamp(o.w + dx, MIN_W, pw - f.x);
+        f.h = clamp(o.h + dy, MIN_H, Math.min(300, ph - f.y));
+      } else {
+        f.x = clamp(o.x + dx, 0, pw - f.w);
+        f.y = clamp(o.y + dy, 0, ph - f.h);
+      }
+      place(f.el, f, pages[f.p]);
+    }
+    function up() {
+      f.el.removeEventListener('pointermove', mv);
+      f.el.removeEventListener('pointerup', up);
+      f.el.removeEventListener('pointercancel', up);
+      if (moved) changed();
+    }
+    f.el.addEventListener('pointermove', mv);
+    f.el.addEventListener('pointerup', up);
+    f.el.addEventListener('pointercancel', up);
+  }
+
+  function keys(e, f) {
+    var step = e.shiftKey ? 10 : 1, pw = pages[f.p][0], ph = pages[f.p][1], hit = true;
+    switch (e.key) {
+      case 'ArrowLeft': f.x = clamp(f.x - step, 0, pw - f.w); break;
+      case 'ArrowRight': f.x = clamp(f.x + step, 0, pw - f.w); break;
+      case 'ArrowUp': f.y = clamp(f.y - step, 0, ph - f.h); break;
+      case 'ArrowDown': f.y = clamp(f.y + step, 0, ph - f.h); break;
+      case 'Delete': case 'Backspace': remove(f); e.preventDefault(); return;
+      default: hit = false;
+    }
+    if (hit) { e.preventDefault(); place(f.el, f, pages[f.p]); changed(); }
+  }
+
+  // Dragging from the palette onto a page; a click (or Enter) adds the field
+  // to the middle of the page in view.
+  var dragged = false;
+  document.querySelectorAll('#sdPalette .clm-sd-tool').forEach(function (btn) {
+    var kind = btn.getAttribute('data-kind');
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      var sx = e.clientX, sy = e.clientY, ghost = null;
+      dragged = false;
+      function mv(ev) {
+        if (!ghost) {
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
+          ghost = document.createElement('div');
+          ghost.className = 'clm-sd-ghost';
+          ghost.textContent = fmt(L.field, { kind: (L.kinds && L.kinds[kind]) || kind, signer: signerLabel(parseInt(signerSel.value, 10) || 1) });
+          document.body.appendChild(ghost);
+        }
+        ghost.style.left = (ev.clientX + 6) + 'px';
+        ghost.style.top = (ev.clientY + 6) + 'px';
+      }
+      function up(ev) {
+        document.removeEventListener('pointermove', mv);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        if (!ghost) return;
+        ghost.remove();
+        dragged = true;
+        if (ev.type !== 'pointerup') return;
+        var at = document.elementFromPoint(ev.clientX, ev.clientY);
+        var pg = at && at.closest ? at.closest('.clm-sd-page') : null;
+        if (!pg || !host.contains(pg)) return;
+        var p = parseInt(pg.getAttribute('data-page'), 10), r = pg.getBoundingClientRect(), k = r.width / pages[p][0];
+        var f = add(kind, p, (ev.clientX - r.left) / k, (ev.clientY - r.top) / k);
+        if (f && f.el) f.el.focus({ preventScroll: true });
+      }
+      document.addEventListener('pointermove', mv);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
+    });
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (dragged) { dragged = false; return; }
+      var hr = host.getBoundingClientRect(), best = 0, bestVis = -1;
+      pageEls.forEach(function (pg, i) {
+        var r = pg.getBoundingClientRect();
+        var vis = Math.min(r.bottom, hr.bottom) - Math.max(r.top, hr.top);
+        if (vis > bestVis) { bestVis = vis; best = i; }
+      });
+      var r = pageEls[best].getBoundingClientRect(), k = r.width / pages[best][0];
+      var mid = (Math.max(r.top, hr.top) + Math.min(r.bottom, hr.bottom)) / 2;
+      var f = add(kind, best, pages[best][0] / 2, clamp((mid - r.top) / k, 0, pages[best][1]));
+      if (f && f.el) f.el.focus({ preventScroll: true });
+    });
+  });
+
+  host.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest || !e.target.closest('.clm-sd-field')) select(null);
+  });
+
+  var clearBtn = document.getElementById('sdClear');
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    if (!fields.length) return;
+    fields.slice().forEach(function (f) { if (f.el) f.el.remove(); });
+    fields = [];
+    selected = null;
+    changed();
+  });
+
+  form.addEventListener('submit', function () { save(); dirty = false; });
+  window.addEventListener('beforeunload', function (e) {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+})();

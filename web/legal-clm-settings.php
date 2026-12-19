@@ -151,6 +151,7 @@ function csMsg(string $key, string $detail): string
         .cs-steps li { margin-bottom:6px; }
         .cs-steps code { font-size:12px; background:#f3f4f6; padding:1px 4px; border-radius:4px; word-break:break-all; }
         .clm-btn-outline { background:#fff; color:var(--theme-button-color); border:1px solid var(--theme-button-color); }
+    </style>
 </head>
 <body>
     <?php renderImpersonationBanner(); ?>

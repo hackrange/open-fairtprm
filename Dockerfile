@@ -90,7 +90,7 @@ RUN set -e; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/domain-input.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/domain-input.js /var/www/html/app/js/; \
     mkdir -p /var/www/html/app/flags; \
     cp -rp $pp/app/flags/. /var/www/html/app/flags/; \
     mkdir -p /var/www/html/app/fonts; \
@@ -472,7 +472,7 @@ RUN set -e; \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \

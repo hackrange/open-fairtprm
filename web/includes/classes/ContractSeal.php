@@ -324,25 +324,58 @@ class ContractSeal
     /** Where words are on each page (pdftotext -bbox): [[page, xMin, yMin, xMax, yMax, text, pageW, pageH], ...], top-left origin. */
     public function words(string $pdf): array
     {
+        return $this->bbox($pdf)[0];
+    }
+
+    /** Each page's size in points (as pdftotext sees it, the same as words()): [[w, h], ...]. */
+    public function pageSizes(string $pdf): array
+    {
+        return $this->bbox($pdf)[1];
+    }
+
+    /**
+     * One page as a PNG (0-based page), for the signature field designer.
+     * $dpi 72 = one pixel per point.
+     */
+    public function pageImage(string $pdf, int $page, int $dpi = 144): string
+    {
+        $dpi = max(36, min(200, $dpi));
         $dir = $this->tmpDir();
         try {
             file_put_contents("$dir/in.pdf", $pdf);
-            if ($this->run(['/usr/bin/pdftotext', '-bbox', '-enc', 'UTF-8', "$dir/in.pdf", "$dir/out.html"]) !== 0) return [];
+            $n = (string)($page + 1);
+            if ($this->run(['/usr/bin/pdftoppm', '-png', '-r', (string)$dpi, '-f', $n, '-l', $n, '-singlefile', "$dir/in.pdf", "$dir/out"]) !== 0) return '';
+            $png = (string)@file_get_contents("$dir/out.png");
+        } finally {
+            $this->rmDir($dir);
+        }
+        return str_starts_with($png, "\x89PNG\r\n\x1a\n") ? $png : '';
+    }
+
+    /** [words, page sizes] from pdftotext -bbox. */
+    private function bbox(string $pdf): array
+    {
+        $dir = $this->tmpDir();
+        try {
+            file_put_contents("$dir/in.pdf", $pdf);
+            if ($this->run(['/usr/bin/pdftotext', '-bbox', '-enc', 'UTF-8', "$dir/in.pdf", "$dir/out.html"]) !== 0) return [[], []];
             $html = (string)@file_get_contents("$dir/out.html");
         } finally {
             $this->rmDir($dir);
         }
         $out = [];
+        $sizes = [];
         $pages = preg_split('/<page\b/', $html);
         array_shift($pages);
         foreach ($pages as $pi => $pg) {
-            if (!preg_match('/^\s*width="([\d.]+)"\s+height="([\d.]+)"/', $pg, $pm)) continue;
+            if (!preg_match('/^\s*width="([\d.]+)"\s+height="([\d.]+)"/', $pg, $pm)) { $sizes[] = [0.0, 0.0]; continue; }
+            $sizes[] = [(float)$pm[1], (float)$pm[2]];
             preg_match_all('/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<\/word>/', $pg, $mm, PREG_SET_ORDER);
             foreach ($mm as $w) {
                 $out[] = [$pi, (float)$w[1], (float)$w[2], (float)$w[3], (float)$w[4], html_entity_decode($w[5], ENT_QUOTES | ENT_HTML5, 'UTF-8'), (float)$pm[1], (float)$pm[2]];
             }
         }
-        return $out;
+        return [$out, $sizes];
     }
 
     /**

@@ -16,6 +16,10 @@
  *                                      e-signature: the PDF sent for signature,
  *                                      or the executed copy (certificate
  *                                      appended, sealed)
+ *   ?contract_id=&sign_page=N          one page (1-based) of the version locked
+ *                                      for signature, as a PNG, for the
+ *                                      signature field designer (legal side
+ *                                      only; a preview, not logged)
  *   ?contract_id=&redline=1&from=&to=  a Word redline between two versions,
  *                                      differences as native tracked changes
  *                                      (formatting kept when LibreOffice is
@@ -49,6 +53,25 @@ $disposition = function (string $name): string {
 };
 
 try {
+    if (isset($_GET['sign_page'])) {
+        $pg = (int)$_GET['sign_page'];
+        try {
+            $png = (new ContractSignatureService(null, $svc))->designerPage($ctx, $cid, $pg - 1);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(404);
+            exit;
+        } catch (RuntimeException $e) {
+            http_response_code($e->getMessage() === 'contracts.err_denied' ? 403 : 409);
+            exit;
+        }
+        header('Content-Type: image/png');
+        header('Content-Disposition: inline; filename="page-' . $pg . '.png"');
+        header('Content-Length: ' . strlen($png));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        echo $png;
+        exit;
+    }
     if (!empty($_GET['sign_request'])) {
         $sigSvc = new ContractSignatureService(null, $svc);
         $req = $sigSvc->request((int)$_GET['sign_request']);
@@ -73,7 +96,11 @@ try {
             http_response_code(404);
             exit;
         }
-        if (!empty($_GET['external'])) {
+        if (!empty($_GET['review_copy'])) {
+            // For internal review in SharePoint by hand: Track Changes on (legal only; logged in reviewCopy).
+            [$bytes, $name] = $svc->reviewCopy($ctx, $cid, (int)$v['id']);
+            $mime = ContractDocx::MIME;
+        } elseif (!empty($_GET['external'])) {
             // Copy for the other party: internal comments removed (logged in externalCopy).
             [$bytes] = $svc->externalCopy($ctx, $cid, (int)$v['id']);
             $name = preg_replace('/\.docx$/i', '', (string)$v['original_filename']) . ' (for other party).docx';
@@ -103,8 +130,9 @@ try {
     exit;
 } catch (RuntimeException $e) {
     $gone = $e->getMessage() === 'contracts.err_sign_not_done';
-    if (!$gone) error_log('contract-file: ' . $e->getMessage());
-    http_response_code($gone ? 404 : 500);
+    $denied = $e->getMessage() === 'contracts.err_denied';
+    if (!$gone && !$denied) error_log('contract-file: ' . $e->getMessage());
+    http_response_code($gone ? 404 : ($denied ? 403 : 500));
     exit;
 } catch (Throwable $e) {
     error_log('contract-file: ' . $e->getMessage());
