@@ -1272,6 +1272,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Vendor risk card shows where each clause stands.** A progress line (to do, in progress, done) and three
+  groups replace the single long table. A clause with AI edits drafted but not applied says so and links to the
+  draft; a draft that found nothing to change says that too. Added clauses stay in progress until the vendor
+  answers, and covered ones fold under Done. Each row's analysis, fallback and red line sit behind one Details
+  link. The missing banner and Add all skip clauses that already have a draft waiting, so nothing is added twice.
+  In Ask AI, older drafts for the same clause are marked as replaced and folded away.
 - **Vendor onboarding page split into modules.** The 10,000-line page is now a short
   entry file plus focused modules under `includes/pages/vendor-onboarding/` (setup, form
   handlers, styles, one per tab, scripts). Behavior is unchanged; unused score-tab script
@@ -1380,6 +1386,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **A clause added with "Draft the edits" still showed Missing.** The vendor risk card counted clauses added
+  with Add to document or Replace, but not AI-drafted edits, so it kept offering to add the same clause again.
+  It now shows "Added in vN" for those too, including drafts applied before this fix.
 - **CLM edits refused inside clauses we added.** Edits drafted for a
   clause added with "Add to document" (still a pending tracked insertion)
   were refused as "inside another tracked change". Text in your own pending

@@ -1307,8 +1307,10 @@ TXT;
         $new = $this->contracts->version($contractId, $vid);
         foreach ($indexes as $i) $answer['suggestions'][$i]['applied_version'] = (int)$new['version_no'];
         $this->db->query("UPDATE contract_ai_questions SET answer = :a WHERE id = :id", [':a' => $this->enc()->encrypt($answer), ':id' => $questionId]);
+        // A drafted edit names its playbook clause, so the vendor risk card can show it as added.
+        $draftKey = is_string($answer['draft']['key'] ?? null) && preg_match('/^[a-z0-9_]{1,64}$/', $answer['draft']['key']) ? $answer['draft']['key'] : null;
         $this->contracts->logEvent($contractId, $c, 'ai_suggestions_applied', ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'],
-                                   'question_id' => $questionId, 'count' => count($edits)]);
+                                   'question_id' => $questionId, 'count' => count($edits)] + ($draftKey ? ['key' => $draftKey] : []));
         Auth::recordEvent($c['uid'] ?: null, 'contract_ai_suggestions_applied', 'contracts', $contractId,
                           ['new' => ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'question_id' => $questionId, 'count' => count($edits)]]);
         return $vid;

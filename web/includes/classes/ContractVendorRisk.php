@@ -300,13 +300,34 @@ final class ContractVendorRisk
         $out['prot'] = self::protections($out['profile'], $ai->playbook(true, (string)$contract['contract_type']),
                                          $out['review']['result'] ?? null, $svc->protectionsAdded($cid), $out['review_version_no']);
         $out['gaps'] = array_values(array_filter($out['prot'], [self::class, 'isGap']));
+        $out['prot'] = self::withDrafts($out['prot'], $svc->draftsByClause($cid), $newest ? (int)$newest['version_no'] : 0);
         return $out;
     }
 
-    /** Protections that are not in the document yet (missing, below the playbook or not checked). */
+    /**
+     * Where each protection stands for legal: 'todo', 'progress' (added and waiting on the vendor, AI edits drafted on
+     * the newest version and not applied yet, or the draft found nothing to change) or 'done' (meets or fallback).
+     * Drafts on older versions no longer apply and are ignored.
+     */
+    public static function withDrafts(array $prot, array $drafts, int $newestNo): array
+    {
+        foreach ($prot as &$p) {
+            $d = $drafts[$p['key']] ?? null;
+            $p['draft'] = ($d && $d['version'] === $newestNo && !$d['applied'] && $p['status'] !== 'added'
+                           && !in_array($p['status'], ['meets', 'fallback'], true)) ? $d : null;
+            if (in_array($p['status'], ['meets', 'fallback'], true)) $p['phase'] = 'done';
+            elseif ($p['draft'] || $p['status'] === 'added') $p['phase'] = 'progress';
+            else $p['phase'] = 'todo';
+        }
+        unset($p);
+        return $prot;
+    }
+
+    /** Protections not in the document yet (missing, below the playbook or not checked) and not drafted. */
     public static function addable(array $p): bool
     {
-        return !in_array($p['status'], ['meets', 'fallback', 'added'], true);
+        // A clause with an AI draft waiting on the newest version is handled there, not added a second time.
+        return !in_array($p['status'], ['meets', 'fallback', 'added'], true) && empty($p['draft']);
     }
 
     /** The default wording to add: the playbook's standard clause, else the AI review's suggestion. */

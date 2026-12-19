@@ -758,6 +758,17 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
         .clm-review h3 { font-size:13px; font-weight:600; margin:12px 0 6px; color:#374151; }
         #aiReview h3 { font-size:14px; font-weight:600; color:#374151; }
         .clm-ask-item { border-top:1px solid #eef0f3; padding:12px 0; }
+        .clm-ask-old { opacity:.75; }
+        .clm-ask-fold > summary { cursor:pointer; margin-top:4px; }
+        .clm-vr-progress { margin:4px 0 8px; font-weight:600; }
+        .clm-vr-group { margin:8px 0; border:1px solid #eef0f3; border-radius:8px; padding:4px 10px; }
+        .clm-vr-group > summary { cursor:pointer; font-weight:600; padding:6px 0; }
+        .clm-vr-group[data-phase="done"] > summary { color:#5b6472; }
+        .clm-vr-draft { margin-top:6px; }
+        .clm-vr-draft .clm-small { margin-top:2px; }
+        .clm-vr-more { margin:4px 0 6px; }
+        .clm-vr-more > summary { cursor:pointer; }
+        .clm-vr-analysis { margin:4px 0; }
         .clm-ask-q div { margin-top:4px; }
         .clm-ask-a { margin:8px 0 0 16px; padding-left:12px; border-left:3px solid #2e9e9b; }
         .clm-ask-text { margin:6px 0; line-height:1.5; }
@@ -1150,116 +1161,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 </div>
                 <?php endif; ?>
 
-                <div class="clm-card" id="vendorRisk">
-                    <h2><?php echo e(t('contracts.vr_heading')); ?></h2>
-                    <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.vr_help')); ?></p>
-                    <?php if (!$clmRisk): ?>
-                    <p class="clm-small" id="vrNoVendor"><?php echo e(t('contracts.vr_no_vendor')); ?></p>
-                    <?php elseif (!$clmRisk['factors']): ?>
-                    <p class="clm-small" id="vrNone"><?php echo e(t('contracts.vr_none')); ?></p>
-                    <?php else: ?>
-                    <?php if ($clmRiskGaps): ?>
-                    <div class="clm-banner clm-banner-err" id="vrGaps"><strong><?php echo e(t('contracts.vr_gaps', count($clmRiskGaps))); ?></strong>
-                        <?php echo e(implode(', ', array_column($clmRiskGaps, 'title'))); ?></div>
-                    <?php endif; ?>
-                    <h3 style="margin:10px 0 0; font-size:14px;"><?php echo e(t('contracts.vr_concerns', count($clmRisk['factors']))); ?></h3>
-                    <ul class="clm-vr-factors" id="vrFactors">
-                        <?php foreach ($clmRisk['factors'] as $fk => $fv): ?>
-                        <li data-factor="<?php echo e($fk); ?>"><strong><?php echo e(t('contracts.vr_f_' . $fk)); ?></strong>
-                            <?php if ($fv['facts']): ?><span class="clm-small"><?php echo e(implode(' · ', $fv['facts'])); ?></span><?php endif; ?>
-                            <?php if ($fv['note'] !== ''): ?><details><summary class="clm-small"><?php echo e(t('contracts.vr_note')); ?></summary><div class="clm-small"><?php echo nl2br(e($fv['note'])); ?></div></details><?php endif; ?>
-                        </li>
-                        <?php endforeach; ?>
-                    </ul>
-                    <?php if ($clmRiskProt): ?>
-                    <h3 style="margin:14px 0 4px; font-size:14px;"><?php echo e(t('contracts.vr_protect_heading')); ?></h3>
-                    <p class="clm-small" style="margin-top:0;" id="vrProtectHelp"><?php
-                        if ($clmRiskReview && $clmRiskSt['review_version_no'] === (int)$clmVersions[0]['version_no']) echo e(t('contracts.vr_protect_help', $clmRiskSt['review_version_no']));
-                        elseif ($clmRiskReview) echo e(t('contracts.vr_protect_help_older', $clmRiskSt['review_version_no']));
-                        elseif (!$clmAiOn) echo e(t('contracts.vr_protect_help_off'));
-                        else echo e(t('contracts.vr_protect_help_none', (int)($clmVersions[0]['version_no'] ?? 0))); ?></p>
-                    <?php if ($clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] === ContractService::PDF && $clmRiskAddable): ?>
-                    <p class="clm-small" id="vrPdf"><?php echo e(t('contracts.vr_pdf')); ?></p>
-                    <?php elseif ($clmRiskCanAdd && $clmRiskAddable): ?>
-                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="vrAddAll" class="clm-row" data-disable-on-submit style="margin:6px 0 10px; align-items:flex-end;">
-                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                        <input type="hidden" name="op" value="protections_add">
-                        <input type="hidden" name="mode" value="all">
-                        <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
-                        <div><?php echo $clmRiskAfterOpts('vrAddAllAfter'); ?></div>
-                        <button type="submit" class="clm-btn"><?php echo e(t('contracts.vr_add_all', count($clmRiskAddable))); ?></button>
-                        <p class="clm-small" style="flex-basis:100%; margin:4px 0 0;"><?php echo e(t('contracts.vr_add_all_help')); ?></p>
-                    </form>
-                    <?php endif; ?>
-                    <table class="vendor-table clm-ai-table" id="vrProtections" style="box-shadow:none;">
-                        <thead><tr><th><?php echo e(t('contracts.vr_col_protection')); ?></th><th><?php echo e(t('contracts.vr_col_because')); ?></th><th><?php echo e(t('contracts.vr_col_status')); ?></th><th><?php echo e(t('contracts.vr_col_include')); ?></th></tr></thead>
-                        <tbody>
-                        <?php foreach ($clmRiskProt as $pr): $gap = ContractVendorRisk::isGap($pr); ?>
-                        <tr data-clause="<?php echo e($pr['key']); ?>" data-status="<?php echo e($pr['status']); ?>"<?php echo $gap ? ' class="clm-vr-gap"' : ''; ?>>
-                            <td style="min-width:140px;"><strong><?php echo e($pr['title']); ?></strong>
-                                <div><span class="clm-pill clm-risk-<?php echo e($pr['severity']); ?>"><?php echo e(t('contracts.sev_' . $pr['severity'])); ?></span></div></td>
-                            <td class="clm-small"><?php echo e(implode(', ', array_map(fn($k) => t('contracts.vr_f_' . $k), $pr['because']))); ?></td>
-                            <td style="min-width:120px;"><span class="clm-pill clm-ai-<?php echo e($pr['status']); ?>"><?php echo e($pr['status'] === 'not_checked' ? t('contracts.vr_status_not_checked') : ($pr['status'] === 'added' ? t('contracts.vr_status_added', $pr['added_in']) : t('contracts.ai_status_' . $pr['status']))); ?></span>
-                                <?php if ($pr['quote'] !== '' && !$gap): ?><div class="clm-quote<?php echo $pr['verified'] ? '' : ' clm-quote-bad'; ?>">&ldquo;<?php echo e(mb_strimwidth($pr['quote'], 0, 220, '...')); ?>&rdquo;<?php if (!$pr['verified']): ?><div class="clm-small"><?php echo e(t('contracts.ai_quote_bad')); ?></div><?php endif; ?></div><?php endif; ?>
-                                <?php if ($pr['paragraphs']): ?><div class="clm-small"><?php echo e(t('contracts.ai_paragraphs', implode(', ', $pr['paragraphs']))); ?></div><?php endif; ?></td>
-                            <td>
-                                <?php if ($gap && $pr['analysis'] !== ''): ?><div><?php echo e($pr['analysis']); ?></div><?php endif; ?>
-                                <?php if ($pr['status'] === 'added'): ?>
-                                <span class="clm-small"><?php echo e(t('contracts.vr_added_help')); ?></span>
-                                <?php elseif ($gap || $pr['status'] === 'not_checked' || $pr['status'] === 'not_applicable' || $pr['status'] === 'not_reviewed'): ?>
-                                <div class="clm-vr-include"><strong><?php echo e(t('contracts.vr_include_label')); ?></strong> <?php echo e($pr['preferred']); ?></div>
-                                <?php if ($gap && $pr['suggestion'] !== ''): ?><details style="margin-top:6px;"><summary class="clm-small"><?php echo e(t('contracts.ai_suggestion')); ?></summary><div class="clm-quote"><?php echo nl2br(e($pr['suggestion'])); ?></div></details><?php endif; ?>
-                                <?php if ($pr['fallback'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_fallback')); ?>:</strong> <?php echo e($pr['fallback']); ?></div><?php endif; ?>
-                                <?php if ($pr['red_line'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_red_line')); ?>:</strong> <?php echo e($pr['red_line']); ?></div><?php endif; ?>
-                                <?php if ($clmRiskCanAdd): $std = ContractVendorRisk::clauseText($pr, $clmRiskSt['terms']); $sug = trim($pr['suggestion']); $fid = 'vradd_' . preg_replace('/[^a-z0-9_]/', '', $pr['key']); ?>
-                                <details class="clm-vr-add" id="<?php echo e($fid); ?>"><summary class="clm-btn clm-btn-outline"><?php echo e(t('contracts.vr_add_btn')); ?></summary>
-                                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-vr-add-form" data-disable-on-submit>
-                                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                                        <input type="hidden" name="op" value="protections_add">
-                                        <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
-                                        <input type="hidden" name="clause" value="<?php echo e($pr['key']); ?>">
-                                        <p class="clm-small"><?php echo e(t('contracts.vr_wording_help', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?></p>
-                                        <?php if ($std === ''): ?><p class="clm-small"><?php echo e(t('contracts.vr_no_wording')); ?></p><?php endif; ?>
-                                        <label><input type="radio" name="wording" value="standard"<?php echo ($std !== '' || $sug === '') ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_standard')); ?></label>
-                                        <textarea name="text_standard" rows="5" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_standard')); ?>"><?php echo e($std); ?></textarea>
-                                        <?php if ($sug !== ''): ?>
-                                        <label><input type="radio" name="wording" value="ai"<?php echo $std === '' ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_ai')); ?></label>
-                                        <textarea name="text_ai" rows="4" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_ai')); ?>"><?php echo e($sug); ?></textarea>
-                                        <?php endif; ?>
-                                        <?php $inPlace = $pr['verified'] && $pr['quote'] !== ''; ?>
-                                        <?php if ($inPlace): ?>
-                                        <fieldset class="clm-vr-place"><legend class="clm-small"><?php echo e(t('contracts.vr_place')); ?></legend>
-                                            <label><input type="radio" name="place" value="replace" checked> <?php echo e(t('contracts.vr_place_replace')); ?></label>
-                                            <label><input type="radio" name="place" value="add"> <?php echo e(t('contracts.vr_place_add')); ?></label>
-                                        </fieldset>
-                                        <?php endif; ?>
-                                        <div class="clm-vr-addopts">
-                                        <label class="clm-small"><input type="checkbox" name="override" value="1"<?php echo ($pr['status'] === 'deviates' && !$inPlace) ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_override')); ?></label>
-                                        <div><?php echo $clmRiskAfterOpts($fid . '_after'); ?></div>
-                                        </div>
-                                        <label for="<?php echo e($fid); ?>_cm"><?php echo e(t('contracts.vr_comment')); ?></label>
-                                        <textarea id="<?php echo e($fid); ?>_cm" name="comment" rows="2" maxlength="2000" placeholder="<?php echo e(t('contracts.vr_comment_ph')); ?>"></textarea>
-                                        <select name="comment_vis" aria-label="<?php echo e(t('contracts.vr_comment')); ?>"><option value="shared"><?php echo e(t('contracts.vr_comment_shared')); ?></option><option value="internal"><?php echo e(t('contracts.vr_comment_internal')); ?></option></select>
-                                        <div style="margin-top:8px;"><button type="submit" class="clm-btn" name="draft" value="1" data-vr-draft><?php echo e(t('contracts.draft_btn')); ?></button>
-                                            <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
-                                        <div style="margin-top:6px;"><button type="submit" class="clm-btn clm-btn-outline clm-btn-sm" data-vr-insert><?php echo e(t('contracts.vr_add_submit')); ?></button></div>
-                                    </form>
-                                </details>
-                                <?php endif; ?>
-                                <?php else: ?>
-                                <span class="clm-small"><?php echo e(t('contracts.vr_covered')); ?></span>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                    <?php if ($clmRiskReview && !$clmRiskGaps && !array_filter($clmRiskProt, fn($x) => !in_array($x['status'], ['meets', 'fallback'], true))): ?>
-                    <div class="clm-banner clm-banner-ok" id="vrAllOk"><?php echo e(t('contracts.vr_all_ok')); ?></div>
-                    <?php endif; ?>
-                    <?php endif; ?>
-                    <?php endif; ?>
-                </div>
+                <?php require __DIR__ . '/includes/pages/legal-contract/vendor-risk.php'; ?>
 
                 <?php if ($clmTransitions): ?>
                 <div class="clm-card" id="statusCard">
@@ -2204,10 +2106,25 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <div class="clm-card" id="aiAsk">
                     <h2><?php echo e(t('contracts.ask_heading')); ?></h2>
                     <p class="clm-small"><?php echo e(t('contracts.ask_help', $askV)); ?></p>
-                    <?php foreach ($clmAsk as $q): $qa = $q['answer']; ?>
-                    <div class="clm-ask-item" data-question="<?php echo (int)$q['id']; ?>" data-status="<?php echo e($q['status']); ?>">
+                    <?php
+                    // The newest draft per clause is current; older ones for the same clause are folded away.
+                    $askNewest = [];
+                    foreach ($clmAsk as $q) if (is_array($q['answer']) && is_string($q['answer']['draft']['key'] ?? null)) $askNewest[$q['answer']['draft']['key']] = max($askNewest[$q['answer']['draft']['key']] ?? 0, (int)$q['id']);
+                    ?>
+                    <?php foreach ($clmAsk as $q): $qa = $q['answer'];
+                        $qKey = is_array($qa) && is_string($qa['draft']['key'] ?? null) ? $qa['draft']['key'] : '';
+                        $qOld = $qKey !== '' && $askNewest[$qKey] > (int)$q['id'];
+                        $qSugs = is_array($qa) ? ($qa['suggestions'] ?? []) : [];
+                        $qApplied = array_values(array_filter(array_map(fn($x) => (int)($x['applied_version'] ?? 0), $qSugs)));
+                        $qOpen = array_filter($qSugs, fn($x) => !empty($x['applicable']) && empty($x['applied_version'])); ?>
+                    <div class="clm-ask-item<?php echo $qOld ? ' clm-ask-old' : ''; ?>" id="aiq-<?php echo (int)$q['id']; ?>" data-question="<?php echo (int)$q['id']; ?>" data-status="<?php echo e($q['status']); ?>"<?php echo $qOld ? ' data-superseded="1"' : ''; ?>>
                         <div class="clm-ask-q"><strong><?php echo e($q['asked_by_name']); ?></strong> <span class="clm-small"><?php echo e($q['created_at']); ?></span>
+                            <?php if ($qKey !== '' && $qApplied && !$qOpen): ?><span class="clm-pill clm-good" data-draft-state="applied"><?php echo e(t('contracts.sug_applied', max($qApplied))); ?></span>
+                            <?php elseif ($qOld): ?><span class="clm-pill" data-draft-state="replaced"><?php echo e(t('contracts.ask_replaced')); ?></span>
+                            <?php elseif ($qKey !== '' && $qOpen): ?><span class="clm-pill clm-warn" data-draft-state="pending"><?php echo e(t('contracts.vr_draft_pill')); ?></span>
+                            <?php elseif ($qKey !== '' && $q['status'] === 'answered'): ?><span class="clm-pill clm-good" data-draft-state="none"><?php echo e(t('contracts.vr_draft_none_pill')); ?></span><?php endif; ?>
                             <div><?php echo nl2br(e($q['question'])); ?></div></div>
+                        <?php if ($qOld): ?><details class="clm-ask-fold"><summary class="clm-small"><?php echo e(t('contracts.ask_replaced_show')); ?></summary><?php endif; ?>
                         <?php if ($q['status'] === 'answered' && is_array($qa)): ?>
                         <div class="clm-ask-a">
                             <span class="clm-pill clm-basis-<?php echo e($qa['basis']); ?>" data-basis="<?php echo e($qa['basis']); ?>"><?php echo e(t('contracts.ask_basis_' . $qa['basis'])); ?></span>
@@ -2246,6 +2163,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         <?php else: ?>
                         <div class="clm-banner clm-banner-err clm-ask-failed"><?php echo e(t($q['error'] ?: 'contracts.err_ai_failed')); ?></div>
                         <?php endif; ?>
+                        <?php if ($qOld): ?></details><?php endif; ?>
                     </div>
                     <?php endforeach; ?>
                     <?php if (!$clmAsk): ?><p class="clm-small" id="askNone"><?php echo e(t('contracts.ask_none', $askV)); ?></p><?php endif; ?>

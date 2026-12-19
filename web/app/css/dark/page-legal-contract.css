@@ -42,6 +42,8 @@ html[data-theme="dark"] .clm-review summary { color: #bcbcbc }
 html[data-theme="dark"] .clm-review h3 { color: #aeb6c1 }
 html[data-theme="dark"] #aiReview h3 { color: #aeb6c1 }
 html[data-theme="dark"] .clm-ask-item { border-top: 1px solid #333435 }
+html[data-theme="dark"] .clm-vr-group { border: 1px solid #333435 }
+html[data-theme="dark"] .clm-vr-group[data-phase="done"] > summary { color: #9fa5ae }
 html[data-theme="dark"] .clm-ask-a { border-left: 3px solid #2e9e9b }
 html[data-theme="dark"] .clm-basis-found { background: #121f17; color: #88d39b }
 html[data-theme="dark"] .clm-basis-partial { background: #201b09; color: #f89c70 }

@@ -1002,13 +1002,46 @@ class ContractService
     }
 
     /** Clause keys added as protections (or replaced from the AI review), by the version number they were added in. */
+    /**
+     * The newest AI draft per playbook clause: key => [question_id, version (drafted on), edits (applicable),
+     * applied (version it went into, 0 if not applied)]. Built from the hash-chained activity log.
+     */
+    public function draftsByClause(int $contractId): array
+    {
+        $out = []; $applied = [];
+        foreach ($this->db->fetchAll("SELECT event, detail FROM contract_events WHERE contract_id = :c
+                                        AND event IN ('ai_edits_drafted', 'ai_suggestions_applied') ORDER BY id", [':c' => $contractId]) as $r) {
+            $d = json_decode((string)$r['detail'], true);
+            if (!is_array($d)) continue;
+            $qid = (int)($d['question_id'] ?? 0);
+            if ($r['event'] === 'ai_suggestions_applied') { if ($qid) $applied[$qid] = (int)($d['version'] ?? 0); continue; }
+            $k = is_string($d['key'] ?? null) ? $d['key'] : '';
+            if ($k === '' || !$qid) continue;
+            $out[$k] = ['question_id' => $qid, 'version' => (int)($d['version'] ?? 0), 'edits' => (int)($d['applicable'] ?? 0), 'applied' => 0];
+        }
+        foreach ($out as &$o) $o['applied'] = $applied[$o['question_id']] ?? 0;
+        unset($o);
+        return $out;
+    }
+
     public function protectionsAdded(int $contractId): array
     {
         $out = [];
-        foreach ($this->db->fetchAll("SELECT event, detail FROM contract_events WHERE contract_id = :c AND event IN ('protections_added', 'clause_replaced') ORDER BY id",
+        $drafted = []; // question id => clause key, for applied drafts logged before the key was recorded
+        foreach ($this->db->fetchAll("SELECT event, detail FROM contract_events WHERE contract_id = :c
+                                        AND event IN ('protections_added', 'clause_replaced', 'ai_edits_drafted', 'ai_suggestions_applied') ORDER BY id",
                                      [':c' => $contractId]) as $r) {
             $d = json_decode((string)$r['detail'], true);
             if (!is_array($d)) continue;
+            if ($r['event'] === 'ai_edits_drafted') {
+                if (is_string($d['key'] ?? null) && $d['key'] !== '') $drafted[(int)($d['question_id'] ?? 0)] = $d['key'];
+                continue;
+            }
+            if ($r['event'] === 'ai_suggestions_applied') {
+                $k = (string)($d['key'] ?? ($drafted[(int)($d['question_id'] ?? 0)] ?? ''));
+                if ($k !== '' && (int)($d['count'] ?? 0) > 0) $out[$k] = (int)($d['version'] ?? 0);
+                continue;
+            }
             foreach ($r['event'] === 'clause_replaced' ? [(string)($d['key'] ?? '')] : (array)($d['keys'] ?? []) as $k) if ($k !== '') $out[(string)$k] = (int)($d['version'] ?? 0);
         }
         return $out;
