@@ -1257,6 +1257,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Vendor onboarding page split into modules.** The 10,000-line page is now a short
+  entry file plus focused modules under `includes/pages/vendor-onboarding/` (setup, form
+  handlers, styles, one per tab, scripts). Behavior is unchanged; unused score-tab script
+  was removed.
 - **CLM: versions made in the app are named "file_vNN.docx".** Adding
   protections, applying suggestions, saving a review, preparing the copy for
   signature and inserting AI language each used to add a suffix to the name

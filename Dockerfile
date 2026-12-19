@@ -127,6 +127,8 @@ RUN set -e; \
     \
     mkdir -p /var/www/html/includes/partials; \
     cp -rp $pp/includes/partials/. /var/www/html/includes/partials/; \
+    mkdir -p /var/www/html/includes/pages; \
+    cp -rp $pp/includes/pages/. /var/www/html/includes/pages/; \
     \
     cp -rp $pp/init-db/. /var/www/html/init-db/; \
     \
