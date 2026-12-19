@@ -320,6 +320,8 @@ RUN set -e; \
         /var/www/html/includes/classes/Lockdown/SafePaths.php \
         /var/www/html/includes/classes/VendorCoiService.php /var/www/html/includes/classes/VendorCoi/Ai.php /var/www/html/includes/classes/VendorCoi/Requirements.php \
         /var/www/html/includes/classes/VendorAssessment/CompletionHooks.php /var/www/html/includes/pages/legal-contract/cards/insurance.php \
+        /var/www/html/includes/classes/VendorCoi/Reminders.php /var/www/html/includes/classes/Email/LegalTemplates.php \
+        /var/www/html/includes/pages/legal-clm-settings/coi-card.php /var/www/html/cron/coi-reminders.php \
         /var/www/html/includes/classes/ContractRenewalService.php /var/www/html/includes/classes/ContractRunbooks.php /var/www/html/includes/classes/PqcProbe.php \
         /var/www/html/includes/classes/ContractInsightsService.php \
         /var/www/html/legal-clm-dashboard.php \

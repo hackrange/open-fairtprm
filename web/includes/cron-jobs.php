@@ -89,6 +89,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '15 6 * * *',
             'history_key'     => 'clm-renewals',
         ],
+        'coi_reminders' => [
+            'name'            => 'COI Expiry Reminders',
+            'description'     => 'Asks vendors for a renewed certificate of insurance 30 days before it expires and emails the COI recipients, again on expiry',
+            'script'          => 'coi-reminders.php',
+            'log'             => '/var/log/php/cron-coi-reminders.log',
+            'default_schedule' => '30 6 * * *',
+            'history_key'     => 'coi-reminders',
+        ],
         'assessment_reminders' => [
             'name'            => 'Assessment Reminders',
             'description'     => 'Sends reminder emails for pending vendor assessments',

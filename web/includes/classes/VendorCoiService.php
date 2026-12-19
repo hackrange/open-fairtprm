@@ -8,10 +8,11 @@
  */
 require_once __DIR__ . '/VendorCoi/Ai.php';
 require_once __DIR__ . '/VendorCoi/Requirements.php';
+require_once __DIR__ . '/VendorCoi/Reminders.php';
 
 class VendorCoiService
 {
-    use VendorCoiAi, VendorCoiRequirements;
+    use VendorCoiAi, VendorCoiRequirements, VendorCoiReminders;
 
     public const SLUG = 'coi-certificate-of-insurance';
     public const DOC_TYPE = 'Certificate of Insurance';

@@ -69,6 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'default_term' => (string)($_POST['default_term'] ?? '')]]);
                     $flash = ['ok', 'contracts.rs_saved', ''];
                 }
+            } elseif ($op === 'coi') {
+                // Who receives the COI expiry emails: roles and/or addresses (none = the contracts' legal owners).
+                $coiErrs = (new VendorCoiService($db))->saveNotifySettings($_POST, (int)$user['id']);
+                $flash = $coiErrs ? ['err', $coiErrs[0], ''] : ['ok', 'contracts.coi_rs_saved', ''];
             } elseif ($op === 'final') {
                 // Final review before signature: required (with a reason to override) or a warning only.
                 $frOld = ContractReviewService::finalRequiredSetting();
@@ -88,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ContractSharePoint::clearCredentials($db);
                 Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_m365_credentials_cleared', 'app_config', null, []);
                 $flash = ['ok', 'contracts.cs_cleared', ''];
-            } elseif (!in_array($op, ['save', 'renewals', 'final'], true)) {
+            } elseif (!in_array($op, ['save', 'renewals', 'final', 'coi'], true)) {
                 $flash = ['err', 'contracts.err_generic', ''];
             }
         } catch (Throwable $e) {
@@ -227,6 +231,8 @@ function csMsg(string $key, string $detail): string
                         <div style="margin-top:12px;"><button type="submit" class="clm-btn"><?php echo e(t('contracts.save')); ?></button></div>
                     </form>
                 </section>
+
+<?php require __DIR__ . '/includes/pages/legal-clm-settings/coi-card.php'; ?>
 
                 <section class="cs-card" id="finalSettings">
                     <h2><?php echo e(t('contracts.fr_settings_heading')); ?></h2>

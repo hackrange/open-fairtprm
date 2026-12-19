@@ -8925,3 +8925,16 @@ SELECT @coi_s1, q.t, q.ty, NULL, q.r, q.h, q.o, q.f FROM (
     UNION ALL SELECT 'Professional liability / errors and omissions limit (USD)', 'number', 0, NULL, 7, 'coi_professional'
     UNION ALL SELECT 'Umbrella or excess liability limit (USD)', 'number', 0, NULL, 8, 'coi_umbrella'
 ) q WHERE @coi_new = 1 AND @coi_s1 IS NOT NULL;
+
+-- COI expiry reminders: each stage (renewal 30 days out, expired) runs once per certificate.
+CREATE TABLE IF NOT EXISTS coi_reminders (
+    id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+    coi_id INT(10) UNSIGNED NOT NULL,
+    stage VARCHAR(10) NOT NULL,
+    assessment_id INT(11) NULL,
+    emails SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_coi_reminder (coi_id, stage),
+    CONSTRAINT fk_coirem_coi FOREIGN KEY (coi_id) REFERENCES vendor_coi (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

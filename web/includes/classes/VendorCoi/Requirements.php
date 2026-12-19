@@ -85,15 +85,16 @@ trait VendorCoiRequirements
     }
 
     /**
-     * Send the COI form to the vendor's assessment contact. The sender must be allowed to send the template.
+     * Send the COI form to the vendor's assessment contact. The signed-in sender must be allowed to send the template;
+     * $system (the daily reminder job, no session) skips that check and sends on behalf of $userId.
      * Returns ['assessment_id', 'email', 'emailed' => bool]. Errors are contracts.err_coi_* keys.
      */
-    public function request(int $vendorRequestId, int $userId): array
+    public function request(int $vendorRequestId, int $userId, bool $system = false): array
     {
         require_once __DIR__ . '/../VendorAssessmentService.php';
         $tplId = self::templateId($this->db);
         $tpl = $tplId ? $this->db->fetchOne("SELECT id, send_groups, module FROM assessment_templates WHERE id = :id", [':id' => $tplId]) : null;
-        if (!$tpl || !in_array(VendorAssessmentService::templateSendAccess($tpl, VendorAssessmentService::sendContext()), ['full', 'assigned'], true)) {
+        if (!$tpl || (!$system && !in_array(VendorAssessmentService::templateSendAccess($tpl, VendorAssessmentService::sendContext()), ['full', 'assigned'], true))) {
             throw new RuntimeException('contracts.err_coi_send_denied');
         }
         $vendor = $this->db->fetchOne("SELECT * FROM vendor_onboarding_requests WHERE id = :v", [':v' => $vendorRequestId]);
@@ -115,7 +116,7 @@ trait VendorCoiRequirements
                 $r = $mail->sendAssessmentEmail($email, (string)$vendor['vendor_name'], $url, $name ?: null, $tplId, null, $created['expires_at'] ?? null);
                 $emailed = !empty($r['success']);
                 VendorAssessmentService::auditEvent($this->db, $emailed ? 'assessment_sent' : 'assessment_send_failed', $aid,
-                    ['recipient_email' => $email, 'recipient_name' => $name, 'trigger' => 'coi_request',
+                    ['recipient_email' => $email, 'recipient_name' => $name, 'trigger' => $system ? 'coi_reminder' : 'coi_request',
                      'error' => $emailed ? null : ($r['message'] ?? null)], $userId);
                 if ($emailed) VendorAssessmentService::recordInitialSend($this->db, $aid, $email, $created['expires_at'] ?? null);
             }
