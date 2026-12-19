@@ -1,0 +1,134 @@
+<?php
+// Legal contract page: helper functions used by the cards. Loaded once, before the page renders.
+/** One checked signature, as a line for people. */
+function clmSigLine(array $g): string
+{
+    $who = trim($g['subject'] . ($g['organization'] !== '' && $g['organization'] !== $g['subject'] ? ', ' . $g['organization'] : ''), ', ');
+    if ($g['timestamp']) $who = t('contracts.ext_sig_timestamp', $who !== '' ? $who : '-');
+    $bits = [$who !== '' ? $who : t('contracts.ext_sig_unknown')];
+    if ($g['issuer'] !== '') $bits[] = t('contracts.ext_sig_issuer', $g['issuer']);
+    if ($g['signed_at'] !== '') $bits[] = t('contracts.ext_sig_at', $g['signed_at']);
+    $bits[] = t($g['integrity'] === 'ok' ? 'contracts.ext_sig_intact' : ($g['integrity'] === 'unsupported' ? 'contracts.ext_sig_unsupported' : 'contracts.ext_sig_broken'));
+    $bits[] = t($g['trusted'] ? 'contracts.ext_sig_trusted' : 'contracts.ext_sig_untrusted');
+    if ($g['cert_expired']) $bits[] = t('contracts.ext_sig_expired', $g['valid_to']);
+    return implode(' · ', $bits);
+}
+
+function clmSegs(array $segs): string
+{
+    $h = '';
+    foreach ($segs as [$op, $text]) {
+        if ($op === '+') $h .= '<ins>' . e($text) . '</ins>';
+        elseif ($op === '-') $h .= '<del>' . e($text) . '</del>';
+        else $h .= e($text);
+    }
+    return $h;
+}
+
+function clmRiskText(string $code): string
+{
+    if (str_starts_with($code, 'field_')) return t('contracts.risk_field', strtoupper(substr($code, 6)));
+    if (str_starts_with($code, 'external_')) return t('contracts.risk_external', substr($code, 9));
+    if (in_array($code, ['embedded_objects', 'alt_chunk', 'protected'], true)) return t('contracts.risk_' . $code);
+    return $code;
+}
+
+function clmEventText(array $ev, array $userNames): string
+{
+    $d = json_decode((string)$ev['detail'], true) ?: [];
+    switch ($ev['event']) {
+        case 'created': return t('contracts.ev_created', (string)($d['title'] ?? ''));
+        case 'status_changed':
+            $s = t('contracts.ev_status', t('contracts.status_' . ($d['from'] ?? '')), t('contracts.status_' . ($d['to'] ?? '')));
+            if (isset($d['signature_version'])) $s .= ' ' . t('contracts.ev_signature_version', (int)$d['signature_version']);
+            if (!empty($d['unlocked_version_id'])) $s .= ' ' . t('contracts.ev_unlocked');
+            if (($d['final_review'] ?? '') === 'passed') $s .= ' ' . t('contracts.ev_final_passed');
+            if (!empty($d['note'])) $s .= ': ' . $d['note'];
+            if (($d['final_review'] ?? '') === 'overridden') $s .= ' ' . t('contracts.ev_final_overridden', (string)($d['final_override'] ?? ''));
+            if (($d['execution'] ?? '') === 'exception') $s .= ' ' . t('contracts.ev_exec_exception', (string)($d['execution_reason'] ?? ''));
+            return $s;
+        case 'execution_reviewed':
+            return t('contracts.ev_exec_reviewed') . (!empty($d['note']) ? ': ' . $d['note'] : '');
+        case 'm365_sent': return t('contracts.ev_m365_sent', (int)($d['version'] ?? 0));
+        case 'm365_returned': return t('contracts.ev_m365_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
+        case 'm365_closed': return t('contracts.ev_m365_closed', (int)($d['version'] ?? 0));
+        case 'clause_replaced': return t(!empty($d['edited']) ? 'contracts.ev_clause_replaced_edited' : 'contracts.ev_clause_replaced', (int)($d['version'] ?? 0), (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['key'] ?? '')), (int)($d['from'] ?? 0));
+        case 'pqc_checked': return t('contracts.ev_pqc_checked', PqcProbe::cleanHost((string)($d['host'] ?? '')), t('contracts.rb_res_' . (in_array($d['result'] ?? '', ['pqc', 'classical', 'refused', 'unreachable'], true) ? $d['result'] : 'unreachable')));
+        case 'protections_added': return t('contracts.ev_protections_added', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0), count((array)($d['keys'] ?? [])));
+        case 'version_uploaded':
+            return t('contracts.ev_version', (int)($d['version'] ?? 0), t('contracts.source_' . ($d['source'] ?? 'internal')), (string)($d['file'] ?? ''), substr((string)($d['sha256'] ?? ''), 0, 12));
+        case 'downloaded': return t('contracts.ev_downloaded', (int)($d['version'] ?? 0));
+        case 'redline_downloaded': return t('contracts.ev_redline', (int)($d['from'] ?? 0), (int)($d['to'] ?? 0));
+        case 'pdf_downloaded': return t('contracts.ev_pdf', (int)($d['version'] ?? 0));
+        case 'comment_visibility': return t($d['visibility'] === 'shared' ? 'contracts.ev_comment_shared' : 'contracts.ev_comment_internal', (int)($d['version'] ?? 0));
+        case 'comment_added': return t('contracts.ev_comment_added', (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));
+        case 'note_added': return t('contracts.ev_note_added', (int)($d['version'] ?? 0));
+        case 'external_copy': return t('contracts.ev_external_copy', (int)($d['version'] ?? 0), (int)($d['removed'] ?? 0), (int)($d['kept'] ?? 0));
+        case 'changes_resolved': return !empty($d['proposed'])
+            ? t('contracts.ev_resolved_proposed', (int)($d['from'] ?? 0), (int)($d['accepted'] ?? 0), (int)($d['rejected'] ?? 0), (int)$d['proposed'], (int)($d['reverted'] ?? 0), (int)($d['version'] ?? 0))
+            : t('contracts.ev_resolved', (int)($d['from'] ?? 0), (int)($d['accepted'] ?? 0), (int)($d['rejected'] ?? 0), (int)($d['reverted'] ?? 0), (int)($d['version'] ?? 0));
+        case 'portal_link_created': return t('contracts.ev_portal_created', (int)($d['version'] ?? 0), (string)($d['email'] ?? ''), ContractService::localTime($d['expires'] ?? null));
+        case 'portal_link_emailed': return t('contracts.ev_portal_emailed', (string)($d['email'] ?? ''));
+        case 'portal_link_email_failed': return t('contracts.ev_portal_email_failed', (string)($d['email'] ?? ''));
+        case 'portal_link_revealed': return t('contracts.ev_portal_revealed', (string)($d['email'] ?? ''));
+        case 'portal_link_revoked': return t('contracts.ev_portal_revoked', (string)($d['email'] ?? ''));
+        case 'portal_code_sent': return t('contracts.ev_portal_code_sent');
+        case 'portal_code_failed': return t('contracts.ev_portal_code_failed');
+        case 'portal_verified': return t('contracts.ev_portal_verified');
+        case 'portal_code_wrong': return t('contracts.ev_portal_code_wrong', (int)($d['failed'] ?? 0));
+        case 'portal_locked': return t('contracts.ev_portal_locked');
+        case 'portal_download': return t('contracts.ev_portal_download', (int)($d['version'] ?? 0), (int)($d['removed'] ?? 0));
+        case 'portal_message': return t('contracts.ev_portal_message', (int)($d['version'] ?? 0));
+        case 'executed_filed': return t('contracts.ev_executed_filed');
+        case 'sign_recorded_external': return t('contracts.ev_sign_recorded_external', (string)(ContractSignatureService::EXTERNAL_SERVICES[$d['service'] ?? ''] ?? '-'),
+                                                  t('contracts.ext_verdict_' . (string)($d['verdict'] ?? 'none')), substr((string)($d['executed_sha256'] ?? ''), 0, 12));
+        case 'executed_file_failed': return t('contracts.ev_executed_file_failed');
+        case 'portal_agreed': return t('contracts.ev_portal_agreed', (int)($d['version'] ?? 0));
+        case 'agreed_prepared': return t('contracts.ev_agreed_prepared', (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));
+        case 'portal_legal_notified': return t('contracts.ev_portal_notified', (int)($d['sent'] ?? 0));
+        case 'version_restored': return t('contracts.ev_restored', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
+        case 'review_copy_downloaded': return t('contracts.ev_rc_downloaded', (int)($d['version'] ?? 0));
+        case 'review_copy_returned': return t('contracts.ev_rc_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
+        case 'ai_edits_drafted': return t('contracts.ev_edits_drafted', (int)($d['applicable'] ?? 0), (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['title'] ?? ($d['key'] ?? ''))), (int)($d['version'] ?? 0));
+        case 'final_review': return ($d['status'] ?? '') === 'failed' ? t('contracts.ev_final_failed', (int)($d['version'] ?? 0))
+            : t(($d['verdict'] ?? '') === 'ready' ? 'contracts.ev_final_ready' : 'contracts.ev_final_not_ready', (int)($d['version'] ?? 0), (int)($d['items'] ?? 0), (int)($d['blocking'] ?? 0));
+        case 'ai_suggestions_applied': return t('contracts.ev_applied', (int)($d['count'] ?? 0), (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));
+        case 'ai_question': return t(($d['status'] ?? '') === 'failed' ? 'contracts.ev_ai_question_failed' : 'contracts.ev_ai_question', (int)($d['version'] ?? 0));
+        case 'ai_review': return ($d['status'] ?? '') === 'failed' ? t('contracts.ev_ai_failed', (int)($d['version'] ?? 0))
+                                                                     : t('contracts.ev_ai', (int)($d['version'] ?? 0), (int)($d['high'] ?? 0));
+        case 'delegated': return t('contracts.ev_delegated', $userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0)));
+        case 'delegation_revoked': return t('contracts.ev_revoked', $userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0)));
+        case 'details_updated': return t('contracts.ev_details', implode(', ', array_keys((array)($d['new'] ?? []))));
+        case 'renewal_updated': return t('contracts.ev_renewal_updated', implode(', ', array_keys((array)($d['new'] ?? []))));
+        case 'renewal_decided': return t('contracts.ev_renewal_decided', !empty($d['to']) ? t('contracts.rn_dec_' . $d['to']) : t('contracts.rn_dec_none'))
+                                      . (!empty($d['note']) ? ': ' . $d['note'] : '');
+        case 'auto_renewed': return t('contracts.ev_auto_renewed', (string)($d['from'] ?? ''), (string)($d['to'] ?? ''));
+        case 'notice_recorded': return t('contracts.ev_notice_recorded', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), t('contracts.nt_m_' . (string)($d['method'] ?? 'other')));
+        case 'notice_voided': return t('contracts.ev_notice_voided', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), (string)($d['reason'] ?? ''));
+        case 'notice_proof_downloaded': return t('contracts.ev_notice_proof');
+        case 'filed_dates_synced': return t('contracts.ev_filed_synced', count((array)($d['documents'] ?? [])), (string)(((array)($d['documents'] ?? []))[0]['to'] ?? ''));
+        case 'sign_request_created': return t('contracts.ev_sign_created', (int)($d['version'] ?? 0), count((array)($d['signers'] ?? [])));
+        case 'sign_invited': return t('contracts.ev_sign_invited', (string)($d['email'] ?? ''));
+        case 'sign_invite_failed': return t('contracts.ev_sign_invite_failed', (string)($d['email'] ?? ''));
+        case 'sign_code_sent': return t('contracts.ev_sign_code_sent');
+        case 'sign_code_failed': return t('contracts.ev_sign_code_failed');
+        case 'sign_verified': return t('contracts.ev_sign_verified');
+        case 'sign_code_wrong': return t('contracts.ev_sign_code_wrong', (int)($d['failed'] ?? 0));
+        case 'sign_locked': return t('contracts.ev_sign_locked');
+        case 'sign_consent': return t('contracts.ev_sign_consent');
+        case 'sign_viewed': return t('contracts.ev_sign_viewed');
+        case 'signed': return t('contracts.ev_signed', (string)($d['typed_name'] ?? ''));
+        case 'sign_declined': return t('contracts.ev_sign_declined');
+        case 'sign_voided': return t('contracts.ev_sign_voided', (string)($d['reason'] ?? ''));
+        case 'sign_completed': return t('contracts.ev_sign_completed', substr((string)($d['executed_sha256'] ?? ''), 0, 12));
+        case 'sign_seal_failed': return t('contracts.ev_sign_seal_failed');
+        case 'sign_layout_saved': return t('contracts.ev_sign_layout_saved', (int)($d['version'] ?? 0), (int)($d['fields'] ?? 0));
+        case 'sign_legal_notified': return t('contracts.ev_portal_notified', (int)($d['sent'] ?? 0));
+        case 'sign_completed_notified': return t('contracts.ev_sign_completed_notified');
+        case 'sign_executed_download': return t('contracts.ev_sign_executed_download');
+        case 'sign_pdf_downloaded': return t(($d['which'] ?? '') === 'executed' ? 'contracts.ev_sign_pdf_executed' : (($d['which'] ?? '') === 'certificate' ? 'contracts.ev_sign_pdf_certificate' : 'contracts.ev_sign_pdf_document'));
+        case 'sign_certificate_download': return t('contracts.ev_sign_certificate_download');
+        case 'cert_mode_changed': return t('contracts.ev_cert_mode_changed', t('contracts.cert_mode_' . (($d['to'] ?? '') === 'default' ? 'default_short' : (string)($d['to'] ?? ''))));
+    }
+    return (string)$ev['event'];
+}

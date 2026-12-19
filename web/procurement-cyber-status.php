@@ -677,7 +677,7 @@ function cyberStatusLabel($status) {
         </footer>
     </div>
 
-    <script src="app/js/mobile-nav.js?v=2"></script>
+    <script src="app/js/mobile-nav.js?v=3"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <?php if ($canApprove): ?>
     <script nonce="<?php echo cspNonce(); ?>">

@@ -33,6 +33,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Upgrader registry host locked.** The in-app upgrader previously accepted a `docker_registry_host` POST parameter outside the CSRF-protected block, letting a threat actor inject an attacker-controlled registry into an admin's session. The registry host is now hard-locked to `dockerregistry.fairtprm.com` in code and cannot be changed through the UI. Any value previously stored in the session is cleared on page load. Registry credentials are now saved only inside the CSRF-protected form action.
 
 ### Added
+- **Legal sees vendors' FAIR assessments and security score details.** To weigh risk in contract negotiations, Legal can now open the FAIR Assessment tab on a vendor's page, open each analysis (read-only: no Edit or PDF unless they wrote it; each read is recorded in the audit log), and open the vendor's Security Score Details page in the same read-only view stakeholders get (no rescans, waivers, exclusions or edits). Analyses not tied to an onboarded vendor stay with their author. Procurement-only users are unchanged.
 
 - **Notices sent to the other party.** The renewal card on a signed contract now records each non-renewal,
   termination or renegotiation notice: when it went out, how (email, certified mail, courier, portal, by hand),
@@ -1286,6 +1287,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Easier code for a development team to work in.** The contract page is now a short outline plus one file per
+  card, with its form handling, helpers and styles in their own files; the e-signature service is split into its
+  signer, layout and completion parts. No behavior changes: the pages render the same HTML as before. A new
+  `docs/ARCHITECTURE.md` explains where things live, how a request flows, the security rules and how to add a
+  page, class, endpoint, schema change or translation.
+
 - **Signer numbers explained when sending for signature.** "Signer 1" in the signature field designer is row 1
   of the signer list, "Signer 2" is row 2. The designer now shows each signer's side (and name in the picker) as
   the rows are filled in, and both sections say how rows, fields and signing order go together.
@@ -1403,6 +1410,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+
+- **Search in the sidebar did nothing when clicked on many pages.** The shared sidebar script caught every click inside the sidebar to handle links, which also swallowed the Search button's click, so the search box never opened and typing went nowhere (the / and Ctrl+K shortcuts still worked). It now handles links only.
+- **Create New Assessment window on short screens.** The window was taller than many laptop screens and its
+  Create button could not be reached. It now fits the window: the form scrolls inside it and the buttons stay
+  in view. The send-email window on the same page is capped the same way.
 
 - **A clause added with "Draft the edits" still showed Missing.** The vendor risk card counted clauses added
   with Add to document or Replace, but not AI-drafted edits, so it kept offering to add the same clause again.

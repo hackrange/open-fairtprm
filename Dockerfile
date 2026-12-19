@@ -129,6 +129,7 @@ RUN set -e; \
     cp -rp $pp/includes/partials/. /var/www/html/includes/partials/; \
     mkdir -p /var/www/html/includes/pages; \
     cp -rp $pp/includes/pages/. /var/www/html/includes/pages/; \
+    cp -rp $pp/includes/classes/. /var/www/html/includes/classes/; \
     \
     cp -rp $pp/init-db/. /var/www/html/init-db/; \
     \
@@ -304,6 +305,9 @@ RUN set -e; \
         /var/www/html/contract-portal.php \
         /var/www/html/contract-sign.php \
         /var/www/html/includes/classes/ContractSignatureService.php \
+        /var/www/html/includes/classes/ContractSignature/SignerFlow.php \
+        /var/www/html/includes/classes/ContractSignature/Layout.php \
+        /var/www/html/includes/classes/ContractSignature/Finalize.php \
         /var/www/html/includes/classes/ContractSeal.php \
         /var/www/html/includes/classes/ContractOtp.php \
         /var/www/html/includes/classes/ContractPdfSig.php \

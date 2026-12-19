@@ -79,23 +79,21 @@
 
         // Handle sidebar link clicks
         sidebar.addEventListener('click', function(e) {
+            // Links only. Stopping every click here (capture phase) also stopped buttons in the sidebar,
+            // such as Search, from ever getting their own click.
+            var link = e.target.closest('a');
+            if (!link || !sidebar.contains(link)) return;
             e.stopPropagation();
             e.stopImmediatePropagation();
-
-            // Find if click was on or inside a link
-            var link = e.target.closest('a');
-            if (link) {
-                var href = link.getAttribute('href');
-                if (href && href !== '#' && href !== '' && isSafeNavigationUrl(href)) {
-                    // Navigate to the link ourselves, and cancel the browser's own
-                    // navigation: without preventDefault() every sidebar click sent
-                    // two requests for the page, the second waiting on the first's
-                    // session lock, so on a slow page a click looked like it did nothing.
-                    e.preventDefault();
-                    closeMenu();
-                    window.location.href = href;
-                    return;
-                }
+            var href = link.getAttribute('href');
+            if (href && href !== '#' && href !== '' && isSafeNavigationUrl(href)) {
+                // Navigate to the link ourselves, and cancel the browser's own
+                // navigation: without preventDefault() every sidebar click sent
+                // two requests for the page, the second waiting on the first's
+                // session lock, so on a slow page a click looked like it did nothing.
+                e.preventDefault();
+                closeMenu();
+                window.location.href = href;
             }
         }, true);
 

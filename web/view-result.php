@@ -35,22 +35,7 @@ $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isProcurement = $acl->hasGroup(['procurement', 'legal']);
 $isAuditor = $acl->hasGroup('auditor');
 
-// SECURITY (IDOR): FAIR analyses are per-user owned -- the list page (fair_results.php)
-// scopes every role to its own user_id. Only the oversight roles (administrator /
-// cyber_tprm) may open another user's analysis by id; procurement, auditor, and all
-// other roles are limited to their own, matching the list. This closes the cross-user
-// FAIR-analysis disclosure (procurement/auditor reading any analysis by id).
-if ($isAdmin || $isCyberTPRM) {
-    $analysis = $db->fetchOne(
-        'SELECT * FROM tprm_results WHERE id = :id',
-        [':id' => $analysisId]
-    );
-} else {
-    $analysis = $db->fetchOne(
-        'SELECT * FROM tprm_results WHERE id = :id AND user_id = :user_id',
-        [':id' => $analysisId, ':user_id' => $user['id']]
-    );
-}
+require __DIR__ . '/includes/pages/view-result/access.php';
 
 if (!$analysis) {
     redirect('fair_results.php');
@@ -261,10 +246,16 @@ foreach ($analysis as $key => $value) {
                         <p style="color: #666; margin: 5px 0 0 0;"><?php echo e(t('view-result.vendor')); ?> <?php echo e($analysis['vendor_name']); ?></p>
                     </div>
                     <div>
+                        <?php if (!$legalVendorId): ?>
                         <a href="fair-analysis.php?id=<?php echo $analysisId; ?>" class="btn btn-primary"><?php echo e(t('view-result.edit')); ?></a>
                         <a href="download-pdf.php?id=<?php echo $analysisId; ?>" class="btn btn-primary" style="background: #28a745;" target="_blank">📄 <?php echo e(t('view-result.download_pdf')); ?></a>
+                        <?php endif; ?>
                         <button type="button" class="btn print-btn" data-print><?php echo e(t('view-result.print')); ?></button>
+                        <?php if ($legalVendorId): ?>
+                        <a href="vendor-onboarding.php?id=<?php echo $legalVendorId; ?>&amp;tab=fair" class="btn btn-secondary"><?php echo e(t('view-result.back_to_vendor')); ?></a>
+                        <?php else: ?>
                         <a href="fair_results.php" class="btn btn-secondary"><?php echo e(t('view-result.back_to_results')); ?></a>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -576,7 +567,7 @@ foreach ($analysis as $key => $value) {
     </div>
     <script src="app/js/core.min.js"></script>
     <script src="app/js/script.js"></script>
-    <script src="app/js/mobile-nav.js?v=2"></script>
+    <script src="app/js/mobile-nav.js?v=3"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

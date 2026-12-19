@@ -770,10 +770,15 @@ try {
             background-color: rgba(0,0,0,0.5);
         }
         .modal-content {
-            background-color: #fff; margin: 5% auto; padding: 25px;
+            background-color: #fff; margin: min(5vh, 40px) auto; padding: 25px;
             border: 1px solid #888; border-radius: 8px;
             width: 90%; max-width: 550px;
+            /* Fits short windows: the form scrolls inside, the buttons stay in view. */
+            max-height: calc(100vh - 2 * min(5vh, 40px)); box-sizing: border-box;
+            display: flex; flex-direction: column;
         }
+        .modal-content > form { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+        .modal-actions { position: sticky; bottom: 0; background: #fff; padding: 12px 0 2px; border-top: 1px solid #e5e7eb; z-index: 2; }
         .close { color: #aaa; float: right; font-size: 24px; cursor: pointer; }
         .close:hover { color: #000; }
 
@@ -1256,7 +1261,7 @@ try {
                 </div>
 
                 <input type="hidden" name="download_pdf" id="downloadPdfFlag" value="0">
-                <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                <div class="modal-actions" style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
                     <button type="submit" name="create_assessment" class="btn btn-primary" id="createAssessmentBtn"><?php echo e(t('vendor-assessments.btn_create_assessment')); ?></button>
                     <button type="submit" name="create_assessment" class="btn" id="downloadPdfBtn" style="background:#b91c1c;color:white;" title="<?php echo e(t('vendor-assessments.btn_download_pdf_title')); ?>">
                         <span style="display:inline-block;margin-right:6px;font-weight:700;">PDF</span> <?php echo e(t('vendor-assessments.btn_download_fillable_pdf')); ?>
@@ -1270,7 +1275,7 @@ try {
 
     <!-- Email Recipients Modal -->
     <div id="emailModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; align-items:center; justify-content:center;">
-        <div style="background:white; padding:30px; border-radius:8px; max-width:520px; width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+        <div style="background:white; padding:30px; border-radius:8px; max-width:520px; width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.3); max-height:calc(100vh - 32px); overflow-y:auto; box-sizing:border-box;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
                 <h3 style="margin:0; color:#333; font-size:18px;"><?php echo e(t('vendor-assessments.send_assessment_email')); ?></h3>
                 <button type="button" id="emailModalCloseX" style="background:none; border:none; font-size:22px; cursor:pointer; color:#999; line-height:1;">&times;</button>
@@ -1823,7 +1828,7 @@ try {
             </div>
         </div>
     </footer>
-    <script src="app/js/mobile-nav.js?v=2"></script>
+    <script src="app/js/mobile-nav.js?v=3"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
     <script src="app/js/domain-input.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>

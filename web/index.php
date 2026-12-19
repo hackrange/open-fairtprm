@@ -1150,7 +1150,7 @@ $csrfToken = Security::getInstance()->generateCSRFToken();
         </footer>
     </div>
     <script src="app/js/vendor-search.js?v=2.5.5b"></script>
-    <script src="app/js/mobile-nav.js?v=2"></script>
+    <script src="app/js/mobile-nav.js?v=3"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script nonce="<?php echo cspNonce(); ?>">
     (function() {

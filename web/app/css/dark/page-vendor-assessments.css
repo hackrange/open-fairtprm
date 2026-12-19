@@ -37,6 +37,7 @@ html[data-theme="dark"] .status-filters a:hover { background: #1f2022 }
 html[data-theme="dark"] .status-filters a.active { background: var(--theme-header-color); color: #ffffff; border-color: var(--theme-header-color) }
 html[data-theme="dark"] .modal { background-color: rgba(0, 0, 0, 0.5) }
 html[data-theme="dark"] .modal-content { background-color: #161616; border: 1px solid #5f5f5f }
+html[data-theme="dark"] .modal-actions { background: #161616; border-top: 1px solid #363739 }
 html[data-theme="dark"] .close { color: #aaaaaa }
 html[data-theme="dark"] .close:hover { color: #e8e8e8 }
 html[data-theme="dark"] .empty-state { color: #a3a3a3 }

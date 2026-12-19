@@ -32,30 +32,7 @@ $theme = getUserTheme();
 // Grab the vendor ID from the URL -- no ID means you probably got here by accident
 $vendorId = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-// Permission check -- admins, cyber_tprm, super admins, and assigned stakeholders (read-only).
-$canView = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm') || $acl->hasGroup('auditor') || $session->get('is_super_admin');
-$isAuditor = $acl->hasGroup('auditor');
-$isStakeholderView = false;
-
-if (!$canView) {
-    if ($acl->hasGroup('stakeholder') && $vendorId) {
-        $stCheck = $db->fetchOne(
-            'SELECT id FROM vendor_onboarding_stakeholders WHERE request_id = :rid AND user_id = :uid',
-            [':rid' => $vendorId, ':uid' => $auth->getUser()['id']]
-        );
-        if (!empty($stCheck)) {
-            $canView = true;
-            $isStakeholderView = true;
-        }
-    }
-}
-
-if (!$canView) {
-    http_response_code(403);
-    die(e(t('vendor-srs-details.access_denied')));
-}
-
-$canDelete = !$isStakeholderView && ($acl->hasPermission('onboarding.delete') || $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm'));
+require __DIR__ . '/includes/pages/vendor-srs-details/access.php';
 
 if (!$vendorId) {
     redirect('vendor-onboarding-list.php');
@@ -4384,7 +4361,7 @@ function openExecReport(aiSummary, w) {
 }
 </script>
 <?php endif; ?>
-<script src="app/js/mobile-nav.js?v=2"></script>
+<script src="app/js/mobile-nav.js?v=3"></script>
 <script nonce="<?php echo cspNonce(); ?>">
 function scrollToSection(sectionId) {
     var el = document.getElementById(sectionId);

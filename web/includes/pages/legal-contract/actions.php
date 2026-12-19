@@ -1,0 +1,320 @@
+<?php
+// Legal contract page: form posts (CSRF checked), then post/redirect/get back to the right card.
+// Page scope variables; see legal-contract.php.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $flash = ['ok', 'contracts.saved'];
+    // Signing links are shown once, to copy; only their hashes are stored.
+    $clmSignLinks = function (array $links) use ($session) {
+        $enc = new Encryption();
+        $session->set('contracts_sign_new', array_map(fn($l) => ['name' => $l['name'], 'email' => $l['email'],
+            'url' => $enc->encrypt($l['url']), 'emailed' => (bool)$l['emailed']], $links));
+    };
+    if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
+        $flash = ['err', 'contracts.err_csrf'];
+    } else {
+        try {
+            switch ((string)($_POST['op'] ?? '')) {
+                case 'details':
+                    $clmSvc->updateDetails($clmCtx, $clmId, $_POST);
+                    break;
+                case 'renewal':
+                    $clmRenewSvc->updateTerms($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['renewal_type', 'renewal_term_months',
+                        'notice_period_days', 'procurement_owner_id', 'parent_contract_id', 'external_ref'])));
+                    $flash = ['ok', 'contracts.rn_saved'];
+                    break;
+                case 'renewal_decision':
+                    $clmRenewSvc->decide($clmCtx, $clmId, isset($_POST['clear']) ? '' : (string)($_POST['decision'] ?? ''), (string)($_POST['decision_note'] ?? ''));
+                    $flash = ['ok', 'contracts.rn_decided'];
+                    break;
+                case 'prepare_agreed':
+                    $clmSvc->prepareAgreed($clmCtx, $clmId, (int)($_POST['agreement_id'] ?? 0), (string)($_POST['final_override'] ?? ''));
+                    $flash = ['ok', 'contracts.agreed_prepared'];
+                    break;
+                case 'status':
+                    $clmSvc->changeStatus($clmCtx, $clmId, (string)($_POST['to_status'] ?? ''),
+                                          ((int)($_POST['signature_version_id'] ?? 0)) ?: null, (string)($_POST['status_note'] ?? ''), (string)($_POST['final_override'] ?? ''),
+                                          null, (string)($_POST['exec_reason'] ?? ''));
+                    $flash = ['ok', 'contracts.status_saved'];
+                    break;
+                case 'exec_review':
+                    (new ContractExecutionService($db))->review($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0), (string)($_POST['review_note'] ?? ''));
+                    $flash = ['ok', 'contracts.exec_reviewed'];
+                    break;
+                case 'upload':
+                    $f = $_FILES['contract_file'] ?? null;
+                    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                        throw new InvalidArgumentException(($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($f['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE
+                            ? 'contracts.err_too_large' : 'contracts.err_file');
+                    }
+                    $clmSvc->addVersion($clmCtx, $clmId, $f['tmp_name'], (string)$f['name'], (string)($_POST['source'] ?? ''),
+                                        ((int)($_POST['based_on_version_id'] ?? 0)) ?: null, (string)($_POST['version_note'] ?? ''));
+                    $flash = ['ok', 'contracts.uploaded'];
+                    break;
+                case 'review_return':
+                    // The copy back from internal review done by hand in SharePoint.
+                    $f = $_FILES['review_file'] ?? null;
+                    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                        throw new InvalidArgumentException(($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($f['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE
+                            ? 'contracts.err_too_large' : 'contracts.err_file');
+                    }
+                    $clmSvc->returnReviewCopy($clmCtx, $clmId, $f['tmp_name'], (int)($_POST['based_on_version_id'] ?? 0));
+                    $flash = ['ok', 'contracts.rc_returned'];
+                    break;
+                case 'notice_record':
+                    $f = $_FILES['notice_proof'] ?? null;
+                    $nPath = null;
+                    if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        if (($f['error'] ?? 0) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                            throw new InvalidArgumentException(in_array($f['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'contracts.err_too_large' : 'contracts.err_file');
+                        }
+                        $nPath = $f['tmp_name'];
+                    }
+                    (new ContractNoticeService($db, $clmSvc))->record($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['kind', 'sent_on', 'method', 'sent_to', 'note'])),
+                                                                   $nPath, (string)($f['name'] ?? ''));
+                    $flash = ['ok', 'contracts.nt_recorded'];
+                    break;
+                case 'notice_void':
+                    (new ContractNoticeService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['notice_id'] ?? 0), (string)($_POST['void_reason'] ?? ''));
+                    $flash = ['ok', 'contracts.nt_voided'];
+                    break;
+                case 'delegate':
+                    $clmSvc->delegate($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
+                    $flash = ['ok', 'contracts.delegated'];
+                    break;
+                case 'revoke':
+                    $clmSvc->revokeDelegation($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
+                    $flash = ['ok', 'contracts.revoked'];
+                    break;
+                case 'ai_review':
+                    @set_time_limit(1200); // a review is several AI calls (batches sized to the platform)
+                    $clmAiVersion = (int)($_POST['version_id'] ?? 0);
+                    (new ContractReviewService($db))->run($clmCtx, $clmId, $clmAiVersion);
+                    $flash = ['ok', 'contracts.ai_done'];
+                    break;
+                case 'final_review':
+                    @set_time_limit(1500); // a clause review (unless one can be reused) plus the consistency check
+                    (new ContractReviewService($db))->finalReview($clmCtx, $clmId);
+                    $flash = ['ok', 'contracts.fr_done'];
+                    break;
+                case 'final_draft':
+                    // One send-back item into exact edits of the newest version, to review and apply.
+                    @set_time_limit(600);
+                    (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'final', (int)($_POST['final_id'] ?? 0), (string)($_POST['item'] ?? ''), (string)($_POST['text'] ?? ''));
+                    $flash = ['ok', 'contracts.draft_done'];
+                    break;
+                case 'comment_add':
+                    $clmSvc->addComment($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['body'] ?? ''), (string)($_POST['quote'] ?? ''), (string)($_POST['visibility'] ?? ''));
+                    $flash = ['ok', ($_POST['visibility'] ?? '') === 'shared' ? 'contracts.comment_shared_added' : 'contracts.note_added'];
+                    break;
+                case 'comment_visibility':
+                    $clmSvc->setCommentVisibility($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['comment_id'] ?? ''), (string)($_POST['visibility'] ?? ''));
+                    $flash = ['ok', 'contracts.comment_visibility_saved'];
+                    break;
+                case 'resolve':
+                    $rvDec = array_filter((array)($_POST['decision'] ?? []), fn($x) => is_string($x));
+                    // Wording counts only for changes marked "Propose new wording" (the box shows only then).
+                    $rvProp = array_filter((array)($_POST['proposal'] ?? []), fn($x, $i) => is_string($x) && ($rvDec[$i] ?? '') === 'propose', ARRAY_FILTER_USE_BOTH);
+                    $rvAll = (string)($_POST['all'] ?? '');
+                    if (in_array($rvAll, ['accept', 'reject'], true)) {
+                        // "Accept all" / "Reject all": every change not decided one by one.
+                        $rvN = count($clmSvc->revisions($clmId, (int)($_POST['version_id'] ?? 0))['groups']);
+                        for ($i = 0; $i < $rvN; $i++) if (($rvDec[$i] ?? '') === '') $rvDec[$i] = $rvAll;
+                    }
+                    $clmSvc->resolveChanges($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $rvDec, (array)($_POST['revert'] ?? []), $rvProp);
+                    $flash = ['ok', 'contracts.resolved'];
+                    break;
+                case 'restore':
+                    if (($_POST['confirm_restore'] ?? '') !== '1') throw new InvalidArgumentException('contracts.err_confirm_restore');
+                    $clmSvc->restoreVersion($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0));
+                    $flash = ['ok', 'contracts.restored'];
+                    break;
+                case 'm365_send':
+                    (new ContractSharePoint($db))->send($clmSvc, $clmCtx, $clmId, (int)($_POST['version_id'] ?? 0));
+                    $flash = ['ok', 'contracts.m365_sent'];
+                    break;
+                case 'm365_refresh':
+                    $r = (new ContractSharePoint($db))->refresh($clmId, (int)($_POST['link_id'] ?? 0), true);
+                    $flash = !empty($r['check_error']) ? ['err', (string)$r['check_error']] : ['ok', 'contracts.m365_checked'];
+                    break;
+                case 'm365_return':
+                    @set_time_limit(300);
+                    (new ContractSharePoint($db))->bringBack($clmSvc, $clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $flash = ['ok', 'contracts.m365_returned'];
+                    break;
+                case 'm365_close':
+                    if (empty($_POST['confirm_close'])) throw new InvalidArgumentException('contracts.m365_err_confirm');
+                    (new ContractSharePoint($db))->close($clmSvc, $clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $flash = ['ok', 'contracts.m365_closed'];
+                    break;
+                case 'protections_add':
+                    if (!empty($_POST['draft'])) {
+                        @set_time_limit(600);
+                        $prChoice = (string)($_POST['wording'] ?? 'standard') === 'ai' ? 'ai' : 'standard';
+                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'risk', 0, (string)($_POST['clause'] ?? ''), (string)($_POST['text_' . $prChoice] ?? ''));
+                        $flash = ['ok', 'contracts.draft_done'];
+                        break;
+                    }
+                    // Playbook protections into the newest Word version as tracked changes.
+                    $prSt = ContractVendorRisk::forContract($db, $clmSvc, new ContractReviewService($db), $clm);
+                    $prItems = [];
+                    $prMode = (string)($_POST['mode'] ?? '');
+                    // A runbook adds only its own clauses.
+                    $prPrefix = $prMode === 'runbook' ? (ContractRunbooks::DEFS[(string)($_POST['runbook'] ?? '')]['prefix'] ?? null) : '';
+                    if ($prPrefix === null) throw new InvalidArgumentException('contracts.err_generic');
+                    if ($prMode === 'all' || $prMode === 'runbook') {
+                        foreach ($prSt['prot'] as $pr) {
+                            if (!ContractVendorRisk::addable($pr)) continue;
+                            if ($prPrefix !== '' && !str_starts_with((string)$pr['key'], $prPrefix)) continue;
+                            $w = ContractVendorRisk::defaultWording($pr, $prSt['terms']);
+                            // Found in the document: rewritten in place (added if it can no longer be found).
+                            $q = ($pr['verified'] && $pr['quote'] !== '') ? $pr['quote'] : '';
+                            if ($w !== '' && !ContractReviewService::looksLikeInstruction($w)) $prItems[$pr['key']] = ['text' => $w, 'override' => $q === '' && $pr['status'] === 'deviates', 'quote' => $q, 'add_if_missing' => true];
+                        }
+                    } else {
+                        $prKey = (string)($_POST['clause'] ?? '');
+                        $prChoice = (string)($_POST['wording'] ?? 'standard') === 'ai' ? 'ai' : 'standard';
+                        // Rewrite in place uses the review's own quote of the clause, never text from the form.
+                        $prQuote = '';
+                        if ((string)($_POST['place'] ?? '') === 'replace') {
+                            foreach ($prSt['prot'] as $pr) if ($pr['key'] === $prKey && $pr['verified'] && $pr['quote'] !== '') $prQuote = $pr['quote'];
+                            if ($prQuote === '') throw new InvalidArgumentException('contracts.err_sug_find');
+                        }
+                        $prItems[$prKey] = ['text' => (string)($_POST['text_' . $prChoice] ?? ''), 'override' => $prQuote === '' && !empty($_POST['override']), 'quote' => $prQuote,
+                                            'comment' => (string)($_POST['comment'] ?? ''), 'comment_vis' => (string)($_POST['comment_vis'] ?? 'shared')];
+                    }
+                    $clmSvc->addProtections($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $prItems, (string)($_POST['after'] ?? ''));
+                    $flash = ['ok', 'contracts.prot_added'];
+                    break;
+                case 'pqc_check':
+                    $rbTls = ContractRunbooks::checkTls($db, $clmSvc, $clmCtx, $clmId, (string)($_POST['host'] ?? ''));
+                    $flash = ['ok', 'contracts.rb_tls_' . $rbTls['result']];
+                    break;
+                case 'ai_insert':
+                    if (!empty($_POST['draft'])) {
+                        // Turn the (edited) suggestion into exact edits across the document, to review and apply.
+                        @set_time_limit(600);
+                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'review', (int)($_POST['review_id'] ?? 0), (string)($_POST['clause'] ?? ''), (string)($_POST['text'] ?? ''));
+                        $flash = ['ok', 'contracts.draft_done'];
+                        break;
+                    }
+                    (new ContractReviewService($db))->insertSuggestion($clmCtx, $clmId, (int)($_POST['review_id'] ?? 0), (string)($_POST['clause'] ?? ''),
+                        (string)($_POST['text'] ?? ''), (string)($_POST['mode'] ?? ''), (string)($_POST['comment'] ?? ''), (string)($_POST['comment_vis'] ?? 'shared'));
+                    $flash = ['ok', 'contracts.sug_ins_done'];
+                    break;
+                case 'ai_apply':
+                    (new ContractReviewService($db))->applySuggestions($clmCtx, $clmId, (int)($_POST['question_id'] ?? 0), (array)($_POST['suggestion'] ?? []), (array)($_POST['after'] ?? []));
+                    $flash = ['ok', 'contracts.applied'];
+                    break;
+                case 'ai_ask':
+                    @set_time_limit(600); // one answer, retried once shorter if it was cut off
+                    (new ContractReviewService($db))->ask($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['question'] ?? ''));
+                    $flash = ['ok', 'contracts.ask_done'];
+                    break;
+                case 'portal_create':
+                    $pRes = (new ContractPortalService($db, $clmSvc))->create($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0),
+                        (string)($_POST['recipient_email'] ?? ''), (string)($_POST['recipient_name'] ?? ''), (int)($_POST['days'] ?? 0),
+                        ($_POST['allow_upload'] ?? '') === '1', (string)($_POST['message'] ?? ''), ($_POST['send_email'] ?? '') === '1');
+                    // The link is shown once, to copy; only its hash is stored.
+                    $session->set('contracts_portal_new', ['id' => $pRes['id'], 'url' => (new Encryption())->encrypt($pRes['url']), 'emailed' => $pRes['emailed']]);
+                    $flash = ['ok', ($_POST['send_email'] ?? '') !== '1' ? 'contracts.portal_created' : ($pRes['emailed'] ? 'contracts.portal_emailed' : 'contracts.portal_email_failed')];
+                    break;
+                case 'portal_reveal':
+                    $pUrl = (new ContractPortalService($db, $clmSvc))->reveal($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $session->set('contracts_portal_new', ['id' => (int)($_POST['link_id'] ?? 0), 'url' => (new Encryption())->encrypt($pUrl), 'emailed' => false, 'revealed' => true]);
+                    $flash = ['ok', 'contracts.portal_revealed'];
+                    break;
+                case 'portal_revoke':
+                    (new ContractPortalService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
+                    $flash = ['ok', 'contracts.portal_revoked'];
+                    break;
+                case 'sign_create':
+                    $rows = [];
+                    foreach ((array)($_POST['signers'] ?? []) as $r) {
+                        if (is_array($r)) $rows[] = array_map(fn($x) => is_string($x) ? $x : '', $r);
+                    }
+                    $sRes = (new ContractSignatureService($db, $clmSvc))->create($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1',
+                        (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''),
+                        array_filter(array_map(fn($x) => is_string($x) ? $x : 'auto', (array)($_POST['spot_map'] ?? [])),
+                                     fn($x, $k) => is_string($k) && preg_match('/^[A-Za-z0-9]{1,40}$/', $k) && preg_match('/^(auto|none|\d{1,2})$/', $x), ARRAY_FILTER_USE_BOTH));
+                    $clmSignLinks($sRes['links']);
+                    $flash = ['ok', array_filter($sRes['links'], fn($l) => !$l['emailed']) ? 'contracts.sign_sent_email_failed' : 'contracts.sign_sent'];
+                    break;
+                case 'sign_resend':
+                    $clmSignLinks([(new ContractSignatureService($db, $clmSvc))->resend($clmCtx, $clmId, (int)($_POST['signer_id'] ?? 0))]);
+                    $flash = ['ok', 'contracts.sign_resent'];
+                    break;
+                case 'sign_void':
+                    (new ContractSignatureService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0), (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.sign_voided'];
+                    break;
+                case 'sign_external':
+                    $f = $_FILES['executed_file'] ?? null;
+                    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                        throw new InvalidArgumentException(($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($f['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE
+                            ? 'contracts.err_too_large' : 'contracts.err_file');
+                    }
+                    $extIn = ['service' => (string)($_POST['ext_service'] ?? ''), 'reference' => (string)($_POST['ext_reference'] ?? ''),
+                              'signed_on' => (string)($_POST['ext_signed_on'] ?? ''), 'signers' => (string)($_POST['ext_signers'] ?? ''),
+                              'note' => (string)($_POST['ext_note'] ?? ''), 'override' => (string)($_POST['ext_override'] ?? '')];
+                    try {
+                        (new ContractSignatureService($db, $clmSvc))->recordExternal($clmCtx, $clmId, $f['tmp_name'], (string)$f['name'], $extIn);
+                        $flash = ['ok', 'contracts.ext_recorded'];
+                    } catch (ContractExternalCheck $x) {
+                        // Show what the check found; the form comes back filled in, asking why to accept it.
+                        unset($extIn['override']);
+                        $session->set('contracts_ext_check', ['contract' => $clmId, 'check' => $x->check, 'issues' => $x->issues, 'form' => $extIn,
+                                                              'file' => mb_substr(basename((string)$f['name']), 0, 200)]);
+                        $flash = ['err', 'contracts.err_ext_check'];
+                    }
+                    break;
+                case 'sign_file_vendor':
+                    (new ContractSignatureService($db, $clmSvc))->fileWithVendor($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0));
+                    $flash = ['ok', 'contracts.sign_filed'];
+                    break;
+                case 'cert_mode':
+                    (new ContractSignatureService($db, $clmSvc))->setCertificateMode($clmCtx, $clmId, (string)($_POST['certificate_mode'] ?? ''));
+                    $flash = ['ok', 'contracts.cert_mode_saved'];
+                    break;
+                case 'sign_layout_save':
+                    $n = (new ContractSignatureService($db, $clmSvc))->saveLayout($clmCtx, $clmId, (string)($_POST['layout'] ?? ''));
+                    $flash = ['ok', $n ? 'contracts.sd_saved' : 'contracts.sd_cleared'];
+                    break;
+                case 'sign_finalize':
+                    $done = (new ContractSignatureService($db, $clmSvc))->retryFinalize($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0));
+                    $flash = $done ? ['ok', 'contracts.sign_completed'] : ['err', 'contracts.err_seal'];
+                    break;
+                default:
+                    $flash = ['err', 'contracts.err_generic'];
+            }
+        } catch (Throwable $e) {
+            $msg = $e->getMessage();
+            if (!str_starts_with($msg, 'contracts.')) { error_log('legal-contract: ' . $msg); $msg = 'contracts.err_generic'; }
+            $flash = ['err', $msg, $e instanceof ContractSharePointException ? $e->detail : ''];
+        }
+    }
+    $session->set('contracts_flash', $flash);
+    $clmOp = (string)($_POST['op'] ?? '');
+    $clmDraft = (!empty($_POST['draft']) && in_array($clmOp, ['ai_insert', 'protections_add'], true)) || $clmOp === 'final_draft';
+    $clmDraftV = $clmDraft ? (int)($clmSvc->versions($clmId)[0]['id'] ?? 0) : 0;
+    $clmAnchor = $clmDraft ? ($flash[0] === 'ok' ? '&ai=' . $clmDraftV . '#aiAsk' : ($clmOp === 'ai_insert' ? '#aiReview' : ($clmOp === 'final_draft' ? '#finalReview' : '#vendorRisk')))
+               : ($clmOp === 'final_review' ? '#finalReview'
+               : ($clmOp === 'ai_review' ? '&ai=' . (int)($_POST['version_id'] ?? 0) . '#aiReview'
+               : ($clmOp === 'ai_insert' && $flash[0] !== 'ok' ? '#aiReview'
+               : ($clmOp === 'ai_ask' ? '&ai=' . (int)($_POST['version_id'] ?? 0) . '#aiAsk'
+               : ($clmOp === 'resolve' && $flash[0] !== 'ok' ? '#theirChanges'
+               : ($clmOp === 'comment_visibility' || ($clmOp === 'comment_add' && ($_POST['visibility'] ?? '') !== 'shared') ? '&cv=' . (int)($_POST['version_id'] ?? 0) . '#comments'
+               : ((str_starts_with($clmOp, 'm365_') && !($clmOp === 'm365_return' && $flash[0] === 'ok')) || ($clmOp === 'review_return' && $flash[0] !== 'ok') ? '#m365'
+               : ($clmOp === 'pqc_check' || ($clmOp === 'protections_add' && ($_POST['mode'] ?? '') === 'runbook') ? '#runbooks'
+               : (in_array($clmOp, ['portal_create', 'portal_revoke', 'portal_reveal', 'protections_add'], true) ? ($clmOp === 'protections_add' ? '#vendorRisk' : '#portal')
+               : ($clmOp === 'sign_layout_save' ? '#signDesign'
+               : ($clmOp === 'sign_external' && $flash[0] !== 'ok' ? '#signExternal'
+               : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'
+               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))))));
+    if (in_array($clmOp, ['renewal', 'renewal_decision'], true)) $clmAnchor = '#renewal';
+    if (in_array($clmOp, ['notice_record', 'notice_void'], true)) $clmAnchor = '#notices';
+    if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
+    if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
+    if ($clmOp === 'exec_review') $clmAnchor = '#execution';
+    header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
+    exit;
+}

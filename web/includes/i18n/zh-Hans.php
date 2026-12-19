@@ -6322,6 +6322,7 @@ return [
     'vendor-srs-compliance-report.your_organization' => '您的组织',
     'view-result.all_rights_reserved' => '版权所有',
     'view-result.back_to_results' => '返回结果',
+    'view-result.back_to_vendor' => '返回供应商',
     'view-result.cost_financial_info' => '成本与财务信息',
     'view-result.created' => '创建时间：',
     'view-result.cyber_security' => '网络安全',

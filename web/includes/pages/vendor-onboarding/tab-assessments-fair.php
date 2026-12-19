@@ -130,7 +130,7 @@
 
                 <!-- Tab: FAIR Assessment -->
                 <?php /* SECURITY (OPE-037): never render FAIR content for stakeholder-only viewers. */ ?>
-                <?php if (!$isProcurementOnly && !$isStakeholderOnly): ?>
+                <?php if ($canSeeFairTab): ?>
                 <div id="vendorTabContent_fair" style="<?php echo $activeTab !== 'fair' ? 'display: none;' : ''; ?>">
                     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px;">
                         <h3 style="margin: 0 0 20px 0; font-size: 18px; font-weight: 600; color: #333;"><?php echo e(t('vendor-onboarding.fair_analyses_heading')); ?></h3>
@@ -185,7 +185,7 @@
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 15px;">
                                         <span style="font-size: 12px; color: #999;"><?php echo e(t('vendor-onboarding.created_prefix')); ?> <?php echo date('M j, Y', strtotime($fair['created_at'])); ?></span>
-                                        <?php if (!$isProcurement || $isAdmin || $isCyberTPRM): ?>
+                                        <?php if (!$isProcurement || $isAdmin || $isCyberTPRM || $canSeeFairTab): ?>
                                         <a href="view-result.php?id=<?php echo $fair['id']; ?>" style="padding: 4px 12px; border: 1px solid var(--theme-header-color); color: var(--theme-header-color); border-radius: 4px; text-decoration: none; font-size: 12px; font-weight: 500; transition: all 0.2s;"><?php echo e(t('vendor-onboarding.btn_view_full_report')); ?></a>
                                         <?php endif; ?>
                                     </div>

@@ -6427,6 +6427,7 @@ You will be logged in as this user and see the application from their perspectiv
     'vendor-srs-compliance-report.your_organization' => 'Your Organization',
     'view-result.all_rights_reserved' => 'All Rights Reserved',
     'view-result.back_to_results' => 'Back to Results',
+    'view-result.back_to_vendor' => 'Back to Vendor',
     'view-result.cost_financial_info' => 'Cost and Financial Information',
     'view-result.created' => 'Created:',
     'view-result.cyber_security' => 'Cyber Security',

@@ -12,7 +12,7 @@
                     $activeTab = 'vendor';
                 }
                 // Procurement-only users cannot access FAIR or Assessments tabs
-                if (($isProcurementOnly && $activeTab === 'fair') || ($activeTab === 'assessments' && !$canSeeAssessmentsTab)) {
+                if (($activeTab === 'fair' && !$canSeeFairTab) || ($activeTab === 'assessments' && !$canSeeAssessmentsTab)) {
                     $activeTab = 'vendor';
                 }
                 // SECURITY (OPE-037): stakeholder-only users cannot access the FAIR tab
@@ -78,13 +78,13 @@
                             <span style="background: var(--theme-header-color); color: white; font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-left: 4px;"><?php echo count($linkedAssessments); ?></span>
                         <?php endif; ?>
                     </button>
-                    <?php if (!empty($vendorFairAnalyses)): ?>
+                    <?php endif; ?>
+                    <?php if ($canSeeFairTab && !empty($vendorFairAnalyses)): ?>
                     <button type="button" data-action="showVendorTab" data-arg="fair" id="vendorTab_fair" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'fair' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'fair' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'fair' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_fair_assessment')); ?>
                         <span style="background: var(--theme-header-color); color: white; font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-left: 4px;"><?php echo count($vendorFairAnalyses); ?></span>
                     </button>
-                    <?php endif; ?>
                     <?php endif; ?>
                     <?php if (!$isStakeholderOnly): ?>
                     <button type="button" data-action="showVendorTab" data-arg="risks" id="vendorTab_risks" class="vendor-section-tab"

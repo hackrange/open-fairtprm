@@ -6322,6 +6322,7 @@ return [
     'vendor-srs-compliance-report.your_organization' => 'Ваша організація',
     'view-result.all_rights_reserved' => 'Усі права захищено',
     'view-result.back_to_results' => 'Назад до результатів',
+    'view-result.back_to_vendor' => 'Назад до постачальника',
     'view-result.cost_financial_info' => 'Інформація про вартість і фінанси',
     'view-result.created' => 'Створено:',
     'view-result.cyber_security' => 'Кібербезпека',

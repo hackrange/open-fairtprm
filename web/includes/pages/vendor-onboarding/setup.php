@@ -68,6 +68,8 @@ $isProcurementOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
 // Legal (and any group granted assessment.send_assigned) sends the templates
 // assigned to it, so it keeps the Assessments tab that procurement-only lacks.
 $canSeeAssessmentsTab = !$isProcurementOnly || $acl->hasPermission('assessment.send_assigned');
+// Legal reads the vendor's FAIR assessments (read-only); procurement-only and stakeholder-only users do not.
+$canSeeFairTab = !$isStakeholderOnly && (!$isProcurementOnly || ($acl->hasGroup('legal') && $acl->hasPermission('analysis.read')));
 
 // Sidebar navigation permission flags (same as index.php)
 $showOnboarding = $acl->hasPermission('onboarding.create') ||
