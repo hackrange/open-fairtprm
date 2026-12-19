@@ -191,6 +191,8 @@ try {
         // 4. DOCUMENTS / CERTIFICATIONS + MSA/CONTRACTS
         // ---------------------------------------------------------------
         $vendorId = (int)$onboarding['id'];
+        // A certificate of insurance on file gives the real cyber limit.
+        if (($coiCyber = (new VendorCoiService($db))->cyberLimit($vendorId)) !== null) $data['vendor_cyber_insurance_coverage'] = (string)$coiCyber;
         try {
             $docs = $db->fetchAll(
                 "SELECT document_type, certification_type, certification_expiration_date, file_name
@@ -380,11 +382,8 @@ try {
                                 $data['medium_of_data'] = $responseValue;
                             }
                         }
-                        if (strpos($questionText, 'cyber liability insurance') !== false && empty($data['vendor_cyber_insurance_coverage'])) {
-                            if ($responseValue === 'Yes') {
-                                $data['vendor_cyber_insurance_coverage'] = '500000';
-                            }
-                        }
+                        // A placeholder limit unless the COI gave the real one (set above).
+                        if (strpos($questionText, 'cyber liability insurance') !== false && $responseValue === 'Yes' && empty($data['vendor_cyber_insurance_coverage'])) $data['vendor_cyber_insurance_coverage'] = '500000';
                         if (strpos($questionText, 'data retention and disposal') !== false && empty($data['compliance_data'])) {
                             $data['compliance_data'] = "Data Retention Policy: {$responseValue}";
                         }

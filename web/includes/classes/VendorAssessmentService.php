@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/VendorAssessment/CompletionHooks.php';
 /**
  * Vendor Assessment Service - The Questionnaire Wrangler
  *
@@ -15,6 +16,8 @@
  */
 
 class VendorAssessmentService {
+    use VendorAssessmentCompletionHooks;
+
     private $db;
     /** @var array per-template custom-item maps cache (see getOnboardingCustomMaps) */
     private $customMapsCache = [];
@@ -1282,13 +1285,7 @@ class VendorAssessmentService {
             $this->syncAssessmentToVendor($assessmentId);
             $this->triggerFairAnalysisIfNeeded($assessmentId);
             $this->processAssessmentTriggers($assessmentId);
-            // A Shadow SaaS request form: mark the request submitted and tell the reviewers.
-            try {
-                require_once __DIR__ . '/ShadowSaasRequestService.php';
-                (new ShadowSaasRequestService($this->db))->onAssessmentCompleted((int)$assessmentId);
-            } catch (Throwable $e) {
-                error_log('Shadow SaaS request completion hook failed for assessment ' . $assessmentId . ': ' . $e->getMessage());
-            }
+            $this->runCompletionHooks((int)$assessmentId);
         }
 
         return $result;

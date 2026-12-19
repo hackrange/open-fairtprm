@@ -318,6 +318,8 @@ RUN set -e; \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
         /var/www/html/includes/classes/ContractSigningAuthority.php /var/www/html/includes/classes/ContractSignature/Authority.php \
         /var/www/html/includes/classes/Lockdown/SafePaths.php \
+        /var/www/html/includes/classes/VendorCoiService.php /var/www/html/includes/classes/VendorCoi/Ai.php /var/www/html/includes/classes/VendorCoi/Requirements.php \
+        /var/www/html/includes/classes/VendorAssessment/CompletionHooks.php /var/www/html/includes/pages/legal-contract/cards/insurance.php \
         /var/www/html/includes/classes/ContractRenewalService.php /var/www/html/includes/classes/ContractRunbooks.php /var/www/html/includes/classes/PqcProbe.php \
         /var/www/html/includes/classes/ContractInsightsService.php \
         /var/www/html/legal-clm-dashboard.php \

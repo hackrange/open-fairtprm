@@ -50,7 +50,6 @@ if (isset($options['help'])) {
 }
 
 $verbose = isset($options['verbose']);
-
 // ---- BOOTSTRAP THE APP ----
 try {
     require_once APP_ROOT . '/includes/init.php';
@@ -219,7 +218,6 @@ try {
 $cron->releaseLock();
 exit($exitCode);
 
-
 // =============================================================================
 // POST-PROCESSING FUNCTIONS
 // =============================================================================
@@ -247,6 +245,8 @@ function postProcessResult(string $jobType, string $content, array $context): ar
             return postProcessGrcReport($content);
         case 'grc_requirement_desc':
             return postProcessGrcRequirementDesc($content, $context);
+        case 'coi_extract': // a certificate of insurance; stored on the vendor's COI record
+            require_once APP_ROOT . '/includes/classes/VendorCoiService.php'; return VendorCoiService::applyAi(Database::getInstance(), $content, $context);
         default:
             throw new Exception("Unknown job type: {$jobType}");
     }

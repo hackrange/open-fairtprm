@@ -8870,3 +8870,58 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
    AND table_name = 'contract_signers' AND column_name = 'user_id') = 0,
   'ALTER TABLE `contract_signers` ADD COLUMN `user_id` INT(10) UNSIGNED DEFAULT NULL COMMENT ''signing authority: signs in the app'' AFTER `company`, ADD KEY `idx_csigner_user` (`user_id`, `signed_at`)', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- ---------------------------------------------------------------------------
+-- Certificates of insurance: the vendor's COI (from the COI form or AI), and a contract's insurance requirements.
+-- Coverage limits are stored encrypted (JSON {coverage: limit}).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS vendor_coi (
+    id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+    vendor_request_id INT(10) UNSIGNED NOT NULL,
+    assessment_id INT(11) NULL,
+    document_id INT(10) UNSIGNED NULL,
+    insurer VARCHAR(255) NULL,
+    effective_date DATE NULL,
+    expiration_date DATE NULL,
+    coverages TEXT NULL,
+    ai_status VARCHAR(12) NOT NULL DEFAULT 'none',
+    ai_result TEXT NULL,
+    ai_job_id INT(10) UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_vcoi_assessment (assessment_id),
+    KEY idx_vcoi_vendor (vendor_request_id, expiration_date),
+    CONSTRAINT fk_vcoi_vendor FOREIGN KEY (vendor_request_id) REFERENCES vendor_onboarding_requests (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contract_insurance_requirements (
+    contract_id INT(10) UNSIGNED NOT NULL,
+    coverage VARCHAR(30) NOT NULL,
+    min_limit DECIMAL(15,2) NOT NULL DEFAULT 0,
+    updated_by INT(10) UNSIGNED NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (contract_id, coverage),
+    CONSTRAINT fk_cir_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The COI form: Legal (and admin / cyber_tprm) send it; the vendor uploads the certificate and its key facts.
+-- Answers are matched by field_name (coi_*), which the vendor-record sync ignores.
+SET @coi_new = (SELECT COUNT(*) = 0 FROM assessment_templates WHERE slug = 'coi-certificate-of-insurance');
+INSERT INTO assessment_templates (name, slug, description, category, allow_certificate_upload, is_active, send_groups, attestation_statement, module)
+SELECT 'Certificate of Insurance (COI)', 'coi-certificate-of-insurance', 'Asks the vendor for a current certificate of insurance and its key facts: insurer, policy dates and coverage limits. The certificate is filed in the vendor''s documents and checked against the insurance each contract requires.', 'vendor_assessment', 0, 1, '["legal"]', 'I am authorized to provide this certificate for the vendor, and the information above matches it.', NULL FROM DUAL WHERE @coi_new = 1;
+SET @coi_tpl = (SELECT id FROM assessment_templates WHERE slug = 'coi-certificate-of-insurance');
+INSERT INTO assessment_sections (template_id, name, description, sort_order)
+SELECT @coi_tpl, 'Your Certificate of Insurance', 'Upload your current certificate (ACORD 25 or your insurer''s equivalent) and enter the details shown on it. Enter limits in US dollars, per occurrence or per claim; leave a coverage blank if you do not carry it.', 1 FROM DUAL WHERE @coi_new = 1 AND @coi_tpl IS NOT NULL;
+SET @coi_s1 = (SELECT id FROM assessment_sections WHERE template_id = @coi_tpl AND sort_order = 1);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, field_name)
+SELECT @coi_s1, q.t, q.ty, NULL, q.r, q.h, q.o, q.f FROM (
+    SELECT 'Upload your current certificate of insurance.' t, 'file' ty, 1 r, 'A PDF is best.' h, 1 o, 'coi_file' f
+    UNION ALL SELECT 'Insurer (or insurers) named on the certificate', 'text', 1, NULL, 2, 'coi_insurer'
+    UNION ALL SELECT 'Policy effective date', 'date', 1, 'The earliest effective date of the policies listed.', 3, 'coi_effective'
+    UNION ALL SELECT 'Policy expiration date', 'date', 1, 'The earliest expiration date of the policies listed.', 4, 'coi_expiration'
+    UNION ALL SELECT 'Cyber liability limit (USD)', 'number', 0, 'Also called network security and privacy liability.', 5, 'coi_cyber'
+    UNION ALL SELECT 'General liability limit, each occurrence (USD)', 'number', 0, NULL, 6, 'coi_general_liability'
+    UNION ALL SELECT 'Professional liability / errors and omissions limit (USD)', 'number', 0, NULL, 7, 'coi_professional'
+    UNION ALL SELECT 'Umbrella or excess liability limit (USD)', 'number', 0, NULL, 8, 'coi_umbrella'
+) q WHERE @coi_new = 1 AND @coi_s1 IS NOT NULL;

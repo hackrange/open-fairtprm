@@ -165,6 +165,7 @@ try {
          FROM vendor_documents vd
          JOIN vendor_onboarding_requests r ON vd.vendor_request_id = r.id
          WHERE vd.document_type = 'contract'
+           AND COALESCE(vd.contract_type, '') <> 'Certificate of Insurance'
            AND vd.is_active = 1
            AND vd.contract_expiration_date IS NOT NULL
            AND vd.contract_expiration_date <= :warning_date

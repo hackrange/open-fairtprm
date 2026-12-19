@@ -141,11 +141,13 @@ $dbReason = function (array $a): string {
     if ($a['reason'] === 'notice_unsent') return t('contracts.db_r_notice_unsent');
     if ($a['reason'] === 'notice') return t('contracts.db_r_notice');
     if ($a['reason'] === 'expiry') return t('contracts.db_r_expiry');
+    if ($a['reason'] === 'insurance') return t('contracts.db_r_insurance', (int)$a['gaps']);
     return t('contracts.db_r_stalled', t('contracts.status_' . substr($a['reason'], 8)), -(int)$a['days']);
 };
 $dbWhen = function (array $a): string {
     $d = (int)$a['days'];
     if (str_starts_with($a['reason'], 'stalled_')) return t('contracts.db_since', $a['date']);
+    if ($a['reason'] === 'insurance') return $a['date'] === '' ? '-' : t('contracts.coi_expires_on', $a['date']);
     return $a['date'] . ' · ' . ($d === 0 ? t('contracts.rn_today') : ($d > 0 ? t('contracts.rn_in_days', $d) : t('contracts.rn_ago', -$d)));
 };
 $dbLevel = fn(array $a) => str_starts_with($a['reason'], 'stalled_') ? 'soon' : ((int)$a['days'] < 0 ? 'overdue' : ((int)$a['days'] <= 7 ? 'urgent' : 'soon'));
@@ -295,7 +297,7 @@ $dbLevel = fn(array $a) => str_starts_with($a['reason'], 'stalled_') ? 'soon' : 
                             <tbody>
                             <?php foreach ($dbS['attention'] as $a): ?>
                                 <tr data-contract-id="<?php echo (int)$a['id']; ?>" data-reason="<?php echo e($a['reason']); ?>">
-                                    <td><a href="legal-contract.php?id=<?php echo (int)$a['id']; ?><?php echo str_starts_with($a['reason'], 'stalled_') ? '' : '#renewal'; ?>"><?php echo e($a['title']); ?></a></td>
+                                    <td><a href="legal-contract.php?id=<?php echo (int)$a['id']; ?><?php echo str_starts_with($a['reason'], 'stalled_') ? '' : ($a['reason'] === 'insurance' ? '#insurance' : '#renewal'); ?>"><?php echo e($a['title']); ?></a></td>
                                     <td><?php echo e((string)$a['party']); ?></td>
                                     <td><span class="clm-rn-pill lvl-<?php echo e($dbLevel($a)); ?>"><?php echo e($dbReason($a)); ?></span></td>
                                     <td class="nowrap"><?php echo e($dbWhen($a)); ?></td>

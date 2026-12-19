@@ -172,13 +172,15 @@ if ($onboardingId > 0 && !$analysisId) {
                     "\n\nAdditional Information:\n" . $onboardingSource['additional_information'];
             }
 
+            // A certificate of insurance on file gives the real cyber limit.
+            if (($coiCyber = (new VendorCoiService($db))->cyberLimit($onboardingId)) !== null) $analysis['vendor_cyber_insurance_coverage'] = $coiCyber;
             // Check for completed vendor assessments with certificates
             $completedAssessment = $db->fetchOne(
                 "SELECT va.*, t.slug as template_slug, t.name as template_name
                  FROM vendor_assessments va
                  JOIN assessment_templates t ON va.template_id = t.id
                  WHERE va.vendor_request_id = :vendor_id
-                   AND va.status = 'completed'
+                   AND va.status = 'completed' AND t.slug <> 'coi-certificate-of-insurance'
                  ORDER BY va.completed_at DESC
                  LIMIT 1",
                 [':vendor_id' => $onboardingId]
@@ -300,12 +302,8 @@ if ($onboardingId > 0 && !$analysisId) {
                                         }
                                     }
 
-                                    // Cyber liability insurance -> Vendor Cyber Insurance Coverage
-                                    if (strpos($questionText, 'cyber liability insurance') !== false) {
-                                        if ($responseValue === 'Yes') {
-                                            $analysis['vendor_cyber_insurance_coverage'] = 500000;
-                                        }
-                                    }
+                                    // Cyber liability insurance: a placeholder limit unless the COI gave the real one.
+                                    if (strpos($questionText, 'cyber liability insurance') !== false && $responseValue === 'Yes' && empty($analysis['vendor_cyber_insurance_coverage'])) $analysis['vendor_cyber_insurance_coverage'] = 500000;
                                 }
                             }
                         }
@@ -389,13 +387,16 @@ if ($editMode = ($analysisId > 0)) {
                 }
             }
 
+            // The COI's cyber limit replaces an empty or placeholder value.
+            $coiCyber = in_array((float)($analysis['vendor_cyber_insurance_coverage'] ?? 0), [0.0, 500000.0], true) ? (new VendorCoiService($db))->cyberLimit((int)$vendorOnboarding['id']) : null;
+            if ($coiCyber !== null) $analysis['vendor_cyber_insurance_coverage'] = $coiCyber;
             // Check for completed vendor assessments
             $completedAssessment = $db->fetchOne(
                 "SELECT va.*, t.slug as template_slug, t.name as template_name
                  FROM vendor_assessments va
                  JOIN assessment_templates t ON va.template_id = t.id
                  WHERE va.vendor_request_id = :vendor_id
-                   AND va.status = 'completed'
+                   AND va.status = 'completed' AND t.slug <> 'coi-certificate-of-insurance'
                  ORDER BY va.completed_at DESC
                  LIMIT 1",
                 [':vendor_id' => $vendorOnboarding['id']]
@@ -617,12 +618,8 @@ if ($editMode = ($analysisId > 0)) {
                                     }
                                 }
 
-                                // Cyber liability insurance
-                                if (strpos($questionText, 'cyber liability insurance') !== false && empty($analysis['vendor_cyber_insurance_coverage'])) {
-                                    if ($responseValue === 'Yes') {
-                                        $analysis['vendor_cyber_insurance_coverage'] = 500000;
-                                    }
-                                }
+                                // Cyber liability insurance: a placeholder limit unless the COI gave the real one.
+                                if (strpos($questionText, 'cyber liability insurance') !== false && $responseValue === 'Yes' && empty($analysis['vendor_cyber_insurance_coverage'])) $analysis['vendor_cyber_insurance_coverage'] = 500000;
 
                                 // Data retention policy
                                 if (strpos($questionText, 'data retention and disposal') !== false) {

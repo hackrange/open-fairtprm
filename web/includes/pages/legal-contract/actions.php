@@ -283,6 +283,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $done = (new ContractSignatureService($db, $clmSvc))->retryFinalize($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0));
                     $flash = $done ? ['ok', 'contracts.sign_completed'] : ['err', 'contracts.err_seal'];
                     break;
+                case 'coi_req_save':
+                    if (!$clmLegalSide || !$clmSvc->canEdit($clmCtx, $clm)) throw new RuntimeException('contracts.err_denied');
+                    (new VendorCoiService($db))->saveRequirements($clmId, (array)($_POST['req'] ?? []), $clmCtx['uid']);
+                    $flash = ['ok', 'contracts.coi_req_saved'];
+                    break;
+                case 'coi_request':
+                    if (!$clmLegalSide || empty($clm['vendor_request_id'])) throw new RuntimeException('contracts.err_denied');
+                    $coiSent = (new VendorCoiService($db))->request((int)$clm['vendor_request_id'], $clmCtx['uid']);
+                    $flash = ['ok', $coiSent['emailed'] ? 'contracts.coi_requested' : 'contracts.coi_requested_noemail', $coiSent['email']];
+                    $clmSvc->logEvent($clmId, $clmCtx, 'coi_requested', ['assessment' => $coiSent['assessment_id'], 'emailed' => $coiSent['emailed']]);
+                    break;
                 default:
                     $flash = ['err', 'contracts.err_generic'];
             }
@@ -315,6 +326,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if ($clmOp === 'exec_review') $clmAnchor = '#execution';
+    if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }

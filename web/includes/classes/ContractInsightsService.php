@@ -39,7 +39,7 @@ class ContractInsightsService
     /**
      * summary() reused for CACHE_SECONDS per currency, so reloading the page
      * does not recompute it each time. Any change to contracts, their
-     * activity or reviews (and a new day) changes the signature and
+     * activity, reviews or insurance (and a new day) changes the signature and
      * recomputes at once.
      */
     public function cached(string $currency): array
@@ -50,7 +50,10 @@ class ContractInsightsService
             $sig = md5(json_encode([ContractRenewalService::today(),
                 $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u, MAX(status_changed_at) s FROM contracts"),
                 $this->db->fetchOne("SELECT MAX(id) e FROM contract_events"),
-                $this->db->fetchOne("SELECT MAX(id) r FROM contract_ai_reviews")]));
+                $this->db->fetchOne("SELECT MAX(id) r FROM contract_ai_reviews"),
+                // Insurance needs attention when a certificate or a requirement changes.
+                $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u FROM contract_insurance_requirements"),
+                $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u FROM vendor_coi")]));
             $row = $this->db->fetchOne("SELECT payload FROM clm_insights_cache WHERE cache_key = :k AND created_at >= :t",
                                        [':k' => $key, ':t' => gmdate('Y-m-d H:i:s', time() - self::CACHE_SECONDS)]);
             $hit = $row ? json_decode((string)$row['payload'], true) : null;
@@ -215,6 +218,19 @@ class ContractInsightsService
             $attention[] = ['id' => (int)$r['id'], 'title' => $r['title'], 'party' => $r['party'], 'reason' => 'stalled_' . $r['status'],
                             'date' => substr(ContractService::localTime($r['status_changed_at']), 0, 10),
                             'days' => -(int)floor((strtotime($now) - strtotime($r['status_changed_at'])) / 86400)];
+        }
+        // ---- insurance: a contract that requires cover whose vendor's certificate is missing, expired or short ----
+        $coiSvc = new VendorCoiService($this->db);
+        foreach ($this->db->fetchAll("SELECT c.id, c.title, c.vendor_request_id vid, COALESCE(v.vendor_name, c.counterparty_name) party
+                 FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
+                WHERE c.status NOT IN ('expired', 'terminated') AND EXISTS (SELECT 1 FROM contract_insurance_requirements r WHERE r.contract_id = c.id)
+                ORDER BY c.id DESC LIMIT 200") as $r) {
+            $coi = $coiSvc->latest((int)$r['vid']);
+            $g = VendorCoiService::blocking($coiSvc->gaps($coiSvc->requirements((int)$r['id']), $coi));
+            if (!$g) continue;
+            $exp = $coi['expiration_date'] ?? null;
+            $attention[] = ['id' => (int)$r['id'], 'title' => $r['title'], 'party' => $r['party'], 'reason' => 'insurance', 'gaps' => count($g),
+                            'date' => (string)$exp, 'days' => $exp && $exp < substr($now, 0, 10) ? -(int)floor((strtotime($now) - strtotime($exp)) / 86400) : 0];
         }
         usort($attention, fn($a, $b) => $a['days'] <=> $b['days']);
         $attention = array_slice($attention, 0, 20);

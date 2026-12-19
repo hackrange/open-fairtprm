@@ -48,6 +48,7 @@
                                     <option value="Amendment"><?php echo e(t('contracts.type_amendment')); ?></option>
                                     <option value="Renewal"><?php echo e(t('contracts.type_renewal')); ?></option>
                                     <option value="License Agreement"><?php echo e(t('contracts.type_license')); ?></option>
+                                    <option value="Certificate of Insurance"><?php echo e(t('contracts.coi_doc_type')); ?></option>
                                     <option value="Other"><?php echo e(t('contracts.type_other')); ?></option>
                                 </select>
                             </div>

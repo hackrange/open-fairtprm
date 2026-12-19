@@ -396,6 +396,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <?php endif; ?>
 
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/vendor-risk.php'; ?>
+                <?php require __DIR__ . '/includes/pages/legal-contract/cards/insurance.php'; ?>
 
                 <?php if ($clmTransitions): ?>
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/status-card.php'; ?>
