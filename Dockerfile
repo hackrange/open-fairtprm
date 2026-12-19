@@ -113,7 +113,7 @@ RUN set -e; \
            $pp/BreachEvidenceValidator.php $pp/VendorPrivacyService.php \
            $pp/ShodanClient.php $pp/ShodanService.php $pp/SRSService.php $pp/Security.php $pp/Session.php \
            $pp/VendorAssessmentService.php $pp/AssessmentTranslationService.php \
-           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractExecutionService.php $pp/ContractSignSpots.php $pp/ContractVendorRisk.php $pp/ContractRenewalService.php $pp/ContractInsightsService.php $pp/ContractSharePoint.php $pp/ContractRunbooks.php $pp/PqcProbe.php $pp/TextDiff.php \
+           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractExecutionService.php $pp/ContractFiledDates.php $pp/ContractSignSpots.php $pp/ContractVendorRisk.php $pp/ContractRenewalService.php $pp/ContractInsightsService.php $pp/ContractSharePoint.php $pp/ContractRunbooks.php $pp/PqcProbe.php $pp/TextDiff.php \
            $pp/GripService.php $pp/HeroService.php \
            $pp/ZscalerService.php $pp/SAMLHandler.php $pp/Pagination.php \
            $pp/FaviconService.php $pp/ContinuousMonitor.php $pp/VirusScanService.php \
@@ -309,6 +309,7 @@ RUN set -e; \
         /var/www/html/includes/classes/ContractPdfSig.php \
         /var/www/html/includes/classes/ContractSignSpots.php \
         /var/www/html/includes/classes/ContractExecutionService.php \
+        /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
         /var/www/html/includes/classes/ContractRenewalService.php /var/www/html/includes/classes/ContractRunbooks.php /var/www/html/includes/classes/PqcProbe.php \
         /var/www/html/includes/classes/ContractInsightsService.php \

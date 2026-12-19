@@ -656,6 +656,7 @@ function clmEventText(array $ev, array $userNames): string
         case 'renewal_decided': return t('contracts.ev_renewal_decided', !empty($d['to']) ? t('contracts.rn_dec_' . $d['to']) : t('contracts.rn_dec_none'))
                                       . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'auto_renewed': return t('contracts.ev_auto_renewed', (string)($d['from'] ?? ''), (string)($d['to'] ?? ''));
+        case 'filed_dates_synced': return t('contracts.ev_filed_synced', count((array)($d['documents'] ?? [])), (string)(((array)($d['documents'] ?? []))[0]['to'] ?? ''));
         case 'sign_request_created': return t('contracts.ev_sign_created', (int)($d['version'] ?? 0), count((array)($d['signers'] ?? [])));
         case 'sign_invited': return t('contracts.ev_sign_invited', (string)($d['email'] ?? ''));
         case 'sign_invite_failed': return t('contracts.ev_sign_invite_failed', (string)($d['email'] ?? ''));

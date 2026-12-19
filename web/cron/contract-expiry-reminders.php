@@ -151,6 +151,12 @@ try {
     $errors = [];
 
     // ---- FETCH EXPIRING/EXPIRED CONTRACTS ----
+    // A signed copy filed from Legal > Contracts is reminded by the CLM renewal alerts (procurement owner and
+    // groups included) while that contract is executed and those alerts are on, so it is skipped here.
+    $clmHandles = false;
+    try {
+        $clmHandles = ContractService::enabled() && (new ContractRenewalService($db))->alertsEnabled();
+    } catch (Throwable $e) { $clmHandles = false; }
     $contracts = $db->fetchAll(
         "SELECT vd.id as document_id, vd.contract_name, vd.contract_type,
                 vd.contract_expiration_date, vd.vendor_request_id,
@@ -162,6 +168,7 @@ try {
            AND vd.is_active = 1
            AND vd.contract_expiration_date IS NOT NULL
            AND vd.contract_expiration_date <= :warning_date
+           " . ($clmHandles ? "AND NOT " . ContractFiledDates::handledByClmSql('vd') : "") . "
          ORDER BY vd.contract_expiration_date ASC",
         [':warning_date' => $warningDate]
     );

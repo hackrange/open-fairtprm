@@ -485,6 +485,7 @@ class ContractRenewalService
                                                   $guard, $gp);
                                 if ($n !== 1) { $this->db->rollback(); $stats['skipped']++; continue; }
                                 $this->svc->logEvent($id, $sys, 'auto_renewed', ['from' => $k['expiration_date'], 'to' => $exp, 'term_months' => $term, 'terms' => $rolls]);
+                                (new ContractFiledDates($this->db, $this->svc))->sync($sys, $id, 'auto_renewed');
                                 $this->db->commit();
                             } catch (Throwable $e) { $this->db->rollback(); throw $e; }
                         }

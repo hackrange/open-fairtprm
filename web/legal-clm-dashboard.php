@@ -39,6 +39,29 @@ $showOnboarding = true;
 $showFairModule = ($isCyberTPRM || $isAdmin);
 $showSRSModule = ($isCyberTPRM || $isAdmin);
 
+$security = Security::getInstance();
+$session = Session::getInstance();
+$dbLegalSide = ContractService::isLegalSide($clmCtx);
+// One action: bring filed copies of contracts in line with the contract's expiration date (legal side).
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $flash = ['err', 'contracts.err_generic'];
+    if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
+        $flash = ['err', 'contracts.err_csrf'];
+    } elseif ((string)($_POST['op'] ?? '') === 'filed_sync') {
+        try {
+            $flash = ['ok', 'contracts.fd_synced', (new ContractFiledDates($db))->syncAll($clmCtx)];
+        } catch (RuntimeException | InvalidArgumentException $e) {
+            $flash = ['err', $e->getMessage()];
+        }
+    }
+    $session->set('contracts_dash_flash', $flash);
+    redirect('legal-clm-dashboard.php#dbFiled');
+}
+$dbFlash = $session->get('contracts_dash_flash');
+$session->remove('contracts_dash_flash');
+$csrfToken = $security->generateCSRFToken();
+$dbFiled = (new ContractFiledDates($db))->report();
+
 $dbIns = new ContractInsightsService($db);
 $dbCurrencies = $dbIns->currencies();
 $dbCur = strtoupper((string)($_GET['currency'] ?? ''));
@@ -248,6 +271,8 @@ $dbLevel = fn(array $a) => str_starts_with($a['reason'], 'stalled_') ? 'soon' : 
                           [t('contracts.db_clause'), t('contracts.db_s_missing'), t('contracts.db_s_deviates')],
                           array_map(null, $dbData['gaps']['labels'], $dbData['gaps']['missing'], $dbData['gaps']['deviates']), !$dbData['gaps']['labels'], 'db-wide');
                     ?>
+
+                    <?php require __DIR__ . '/includes/pages/legal-clm-dashboard/filed-dates.php'; ?>
 
                     <section class="db-card db-wide" id="dbAttention">
                         <h2><?php echo e(t('contracts.db_attention')); ?></h2>

@@ -34,6 +34,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **One expiration date for Legal and Procurement.** A signed contract filed with the vendor now follows the
+  contract's term: when Legal edits the expiration date or the contract auto-renews, the filed copy's date
+  changes too, logged on the contract. The CLM dashboard shows where the two still disagree (a stale filed copy,
+  a terminated contract whose filed copy is still active, or a contract the vendor also has filed by hand), and
+  Legal can bring stale copies in line with one button. The procurement expiry reminder no longer repeats the
+  CLM renewal alerts for a filed copy of an executed contract.
 - **Search anything with / or Ctrl+K.** A command palette opens from anywhere (or the new Search
   button under the logo) and jumps to any page in your sidebar, with recent pages first and full
   keyboard control. It only ever lists what your own sidebar shows you, including on pages with their

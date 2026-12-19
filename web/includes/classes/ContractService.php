@@ -465,6 +465,8 @@ class ContractService
             $this->db->update('contracts', $changed, 'id = :id', [':id' => $id]);
             if (array_key_exists('expiration_date', $changed)) (new ContractRenewalService($this->db, $this))->syncNoticeDeadline($id);
             $this->logEvent($id, $c, 'details_updated', ['old' => array_intersect_key($old, $changed), 'new' => $changed]);
+            // The copy filed with the vendor follows the contract's term.
+            if (array_key_exists('expiration_date', $changed)) (new ContractFiledDates($this->db, $this))->sync($c, $id, 'details');
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
