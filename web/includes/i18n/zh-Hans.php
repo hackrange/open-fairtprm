@@ -8051,6 +8051,7 @@ return [
     'contracts.applied_note' => '已将 %d 处建议更改作为修订应用到 v%d',
     'contracts.err_apply_not_found' => '要更改的文本未在文档中恰好出现一次。请改在 Word 中进行更改。',
     'contracts.err_apply_complex' => '要更改的文本位于另一处修订、链接或域中。请改在 Word 中进行更改。',
+    'contracts.err_apply_theirs' => '要更改的文本位于对方的修订内。请先接受或拒绝该修订，或为其提议新措辞；也可以在 Word 中进行更改。',
     'contracts.err_apply_pdf' => '只能对 Word 版本应用更改。',
     'contracts.err_apply_stale' => '已存在更新的版本。请针对最新版本重新提问。',
     'contracts.err_apply_none' => '请至少选择一条尚未应用的建议。',

@@ -1197,7 +1197,7 @@ class ContractService
             try {
                 $bytes = ContractDocx::applyEdits($bytes, $edits, (string)$c['name'], gmdate('Y-m-d\TH:i:s\Z'));
             } catch (ContractDocxException $e) {
-                throw new InvalidArgumentException($e->getMessage() === 'contracts.err_apply_not_found' || $e->getMessage() === 'contracts.err_apply_complex' ? 'contracts.err_revert_complex' : $e->getMessage());
+                throw new InvalidArgumentException(in_array($e->getMessage(), ['contracts.err_apply_not_found', 'contracts.err_apply_complex', 'contracts.err_apply_theirs'], true) ? 'contracts.err_revert_complex' : $e->getMessage());
             }
         }
         $tmp = tempnam(sys_get_temp_dir(), 'crv_');

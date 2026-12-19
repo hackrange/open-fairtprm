@@ -1317,6 +1317,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **CLM edits refused inside clauses we added.** Edits drafted for a
+  clause added with "Add to document" (still a pending tracked insertion)
+  were refused as "inside another tracked change". Text in your own pending
+  insertion is now changed in place, as Word does. Text inside the other
+  party's tracked change is still refused, now with a message to accept,
+  reject or propose wording for that change first; links and fields stay
+  refused.
 - **CLM Settings page showed no content.** Its style block was never
   closed, so the browser read the whole page as styles and showed a blank
   page. Fixed.

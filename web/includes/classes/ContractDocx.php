@@ -562,9 +562,11 @@ class ContractDocx
      *             'before' => exact text inside it ('' = add after the paragraph's text),
      *             'after' => new text].
      * The paragraph is found by its visible text (tracked deletions excluded);
-     * "before" must occur in it exactly once and only in plain runs (not inside
-     * someone else's tracked change, a hyperlink or a field), otherwise the
-     * edit is refused rather than guessed.
+     * "before" must occur in it exactly once, in plain runs or in the author's
+     * own pending insertions, otherwise the edit is refused rather than
+     * guessed: inside another author's tracked change (decide it first), a
+     * hyperlink, a field or a content control. In the author's own pending
+     * insertion the text is changed in place, as Word does.
      */
     public static function applyEdits(string $bytes, array $edits, string $author, string $dateUtc): string
     {
@@ -601,7 +603,7 @@ class ContractDocx
                 $target = $targets[$k];
                 $before = (string)$ed['before'];
                 $after = (string)$ed['after'];
-                $runs = self::plainRuns($x, $target);   // [[run, text, plain?], ...]
+                $runs = self::plainRuns($x, $target, $author);   // [[run, text, true|false|'theirs'], ...]
                 $full = implode('', array_column($runs, 1));
                 $rPrSrc = null;
                 if ($before === '' && $after === '') continue;
@@ -621,15 +623,44 @@ class ContractDocx
                     if ($len === 0) continue;
                     if ($re <= $start) { $insertAfter = $run; continue; }
                     if ($rs >= $end) break;
-                    if (!$plain) throw new ContractDocxException('contracts.err_apply_complex');
+                    if ($plain === 'theirs') throw new ContractDocxException('contracts.err_apply_theirs');
+                    if ($plain !== true) throw new ContractDocxException('contracts.err_apply_complex');
                     $cut1 = max(0, $start - $rs); $cut2 = min($len, $end - $rs);
                     if ($cut1 > 0) { $run = self::splitRun($d, $run, $cut1, $text); $text = mb_substr($text, $cut1); $len = mb_strlen($text); $cut2 -= $cut1; }
                     if ($cut2 < $len) self::splitRun($d, $run, $cut2, $text);
                     $covered[] = $run;
                 }
                 $rPrSrc = $covered ? $covered[0] : $insertAfter;
-                // Deleted runs: wrap each in w:del, w:t -> w:delText.
+                // Where the new text goes: right after the last covered run,
+                // else after the run before the insertion point. Captured
+                // before any run is removed.
+                $ref = $covered ? end($covered) : $insertAfter;
+                $refIns = $ref && self::isIns($ref->parentNode) && $ref->parentNode->parentNode === $target ? $ref->parentNode : null;
+                $own = $refIns && $refIns->getAttributeNS(self::W, 'author') === $author;
+                if ($own && $after !== '') {
+                    // Typing inside your own pending insertion just adds to it.
+                    $nr = $d->createElementNS(self::W, 'w:r');
+                    $rpr0 = $rPrSrc ? $x->query('./w:rPr', $rPrSrc)->item(0) : null;
+                    if ($rpr0) {
+                        $copy0 = $rpr0->cloneNode(true);
+                        foreach (iterator_to_array($x->query('./w:rPrChange | ./w:vanish | ./w:webHidden | ./w:specVanish', $copy0)) as $rm) $copy0->removeChild($rm);
+                        $nr->appendChild($copy0);
+                    }
+                    $nt = $d->createElementNS(self::W, 'w:t');
+                    $nt->setAttribute('xml:space', 'preserve');
+                    $nt->appendChild($d->createTextNode($after));
+                    $nr->appendChild($nt);
+                    $refIns->insertBefore($nr, $ref->nextSibling);
+                }
+                // Deleted runs: in your own pending insertion they simply go
+                // (as in Word); otherwise wrap each in w:del, w:t -> w:delText.
                 foreach ($covered as $run) {
+                    $parIns = self::isIns($run->parentNode) ? $run->parentNode : null;
+                    if ($parIns && $parIns->getAttributeNS(self::W, 'author') === $author) {
+                        $parIns->removeChild($run);
+                        if (!$x->query('./*', $parIns)->length) $parIns->parentNode->removeChild($parIns);
+                        continue;
+                    }
                     $del = $d->createElementNS(self::W, 'w:del');
                     $del->setAttributeNS(self::W, 'w:id', (string)$nextId++);
                     $del->setAttributeNS(self::W, 'w:author', $author);
@@ -664,7 +695,7 @@ class ContractDocx
                 $ins->appendChild($r);
                 // Insert at paragraph level, never inside another tracked change.
                 // A pure deletion inserts nothing.
-                if ($after === '') continue;
+                if ($after === '' || $own) continue;
                 $top = function (DOMNode $n) use ($target) { while ($n->parentNode && $n->parentNode !== $target) $n = $n->parentNode; return $n; };
                 if ($covered) {
                     $anchor = $top(end($covered)->parentNode);
@@ -1268,7 +1299,7 @@ class ContractDocx
      * directly in the paragraph (not in a tracked insertion, hyperlink, field
      * or content control), so they can be split and marked deleted safely.
      */
-    private static function plainRuns(DOMXPath $x, DOMElement $p): array
+    private static function plainRuns(DOMXPath $x, DOMElement $p, ?string $author = null): array
     {
         $out = [];
         foreach ($x->query('.//w:r[not(ancestor::w:del) and not(ancestor::w:moveFrom)]', $p) as $r) {
@@ -1280,10 +1311,23 @@ class ContractDocx
             if ($rpr && $x->query('./w:vanish | ./w:webHidden', $rpr)->length) continue;
             $text = '';
             foreach ($x->query('./w:t | ./w:tab', $r) as $t) $text .= $t->localName === 'tab' ? "\t" : $t->textContent;
-            $plain = $r->parentNode === $p && $x->query('./w:tab | ./w:fldChar | ./w:instrText', $r)->length === 0;
+            // Editable (true): a run straight in the paragraph, or in this
+            // author's own pending insertion straight in the paragraph.
+            // 'theirs': in another author's insertion (decide it first).
+            // false: links, fields, content controls, tabs.
+            $par = $r->parentNode;
+            $simple = $x->query('./w:tab | ./w:fldChar | ./w:instrText', $r)->length === 0;
+            if ($par === $p) $plain = $simple;
+            elseif (self::isIns($par) && $par->parentNode === $p) $plain = !$simple ? false : ($author !== null && $par->getAttributeNS(self::W, 'author') === $author ? true : 'theirs');
+            else $plain = false;
             $out[] = [$r, $text, $plain];
         }
         return $out;
+    }
+
+    private static function isIns($n): bool
+    {
+        return $n instanceof DOMElement && $n->namespaceURI === self::W && $n->localName === 'ins';
     }
 
     /** Split $run after $at characters; $run keeps the head, the new run (returned) the tail. */
