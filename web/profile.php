@@ -27,6 +27,7 @@ $user = $auth->getUser();
 // These track form submission results to display success/error messages
 $error = '';
 $success = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['saved'] ?? '') === 'appearance') $success = t('profile.appearance_saved');
 $totpSetup = null;  // Will hold QR code data if user is setting up TOTP
 
 // Fetch the full user record from the database -- we need everything for the form fields
@@ -259,6 +260,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
     // --- Language preference: store the user's chosen UI language, or NULL for "system default" ---
+    } elseif (isset($_POST['update_appearance'])) {
+        $mode = (string)($_POST['theme_mode'] ?? '');
+        if (!in_array($mode, ['light', 'dark', 'system'], true)) {
+            $error = t('profile.appearance_invalid');
+        } else {
+            try {
+                $db->update('users', ['theme_mode' => $mode === 'light' ? null : $mode], 'id = :id', [':id' => $user['id']]);
+                // Reload so the page itself is drawn in the new appearance.
+                header('Location: profile.php?saved=appearance#appearanceCard', true, 303);
+                exit;
+            } catch (Exception $e) {
+                error_log('Appearance update failed: ' . $e->getMessage());
+                $error = t('profile.appearance_failed');
+            }
+        }
     } elseif (isset($_POST['update_language'])) {
         $enabledLangs = i18nEnabledLanguages();
         $preferredLang = trim($_POST['preferred_language'] ?? '');
@@ -510,6 +526,22 @@ $theme = getUserTheme();
         .rd-navbar-brand div {
             color: var(--nav-font-color) !important;
         }
+        .appearance-intro { color: #666; margin-bottom: 16px; }
+        .appearance-options { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+        .appearance-option { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; padding: 10px; border: 2px solid #dee2e6; border-radius: 10px; min-width: 120px; background: #fff; }
+        .appearance-option:hover { border-color: #adb5bd; }
+        .appearance-option.selected, .appearance-option:has(input:checked) { border-color: var(--theme-button-color, #35a0a3); }
+        .appearance-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .appearance-option:focus-within { outline: 2px solid var(--theme-button-color, #35a0a3); outline-offset: 2px; }
+        .appearance-swatch { display: block; width: 96px; height: 60px; border-radius: 6px; border: 1px solid #ced4da; overflow: hidden; position: relative; }
+        .appearance-swatch span { position: absolute; left: 10px; right: 10px; top: 12px; height: 8px; border-radius: 4px; box-shadow: 0 16px 0 0 currentColor; }
+        .appearance-swatch-light { background: #ffffff; color: #d0d5db; }
+        .appearance-swatch-light span { background: #d0d5db; }
+        .appearance-swatch-dark { background: #1b1e24; color: #3f4652; }
+        .appearance-swatch-dark span { background: #3f4652; }
+        .appearance-swatch-system { background: linear-gradient(135deg, #ffffff 50%, #1b1e24 50%); color: #8a919e; }
+        .appearance-swatch-system span { background: #8a919e; }
+        .appearance-label { font-weight: 500; }
     </style>
 </head>
 <body style="background: #fff;">
@@ -671,6 +703,25 @@ $theme = getUserTheme();
                                 </div>
 
                                 <button type="submit" name="change_password" class="btn btn-primary"><?php echo e(t('profile.change_password')); ?></button>
+                            </form>
+                        </div>
+
+                        <div class="card" id="appearanceCard">
+                            <h3><?php echo e(t('profile.appearance')); ?></h3>
+                            <p class="appearance-intro"><?php echo e(t('profile.appearance_intro')); ?></p>
+                            <form method="POST" action="profile.php">
+                                <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                <?php $apMode = in_array((string)($userDetails['theme_mode'] ?? ''), ['dark', 'system'], true) ? (string)$userDetails['theme_mode'] : 'light'; ?>
+                                <div class="appearance-options" role="radiogroup" aria-label="<?php echo e(t('profile.appearance')); ?>">
+                                    <?php foreach (['light' => t('profile.appearance_light'), 'dark' => t('profile.appearance_dark'), 'system' => t('profile.appearance_system')] as $apKey => $apLabel): ?>
+                                    <label class="appearance-option<?php echo $apMode === $apKey ? ' selected' : ''; ?>">
+                                        <input type="radio" name="theme_mode" value="<?php echo e($apKey); ?>"<?php echo $apMode === $apKey ? ' checked' : ''; ?>>
+                                        <span class="appearance-swatch appearance-swatch-<?php echo e($apKey); ?>" aria-hidden="true"><span></span></span>
+                                        <span class="appearance-label"><?php echo e($apLabel); ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                                <button type="submit" name="update_appearance" value="1" class="btn btn-primary"><?php echo e(t('profile.appearance_save')); ?></button>
                             </form>
                         </div>
 

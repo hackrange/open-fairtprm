@@ -1,0 +1,22 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #181818; color: #bbc3ce }
+html[data-theme="dark"] .report-header { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); border-top: 4px solid var(--theme-header-color) }
+html[data-theme="dark"] .report-header h1 { color: var(--theme-header-color) }
+html[data-theme="dark"] .report-header .meta { color: #9a9ea7 }
+html[data-theme="dark"] .box { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) }
+html[data-theme="dark"] .box h2 { color: var(--theme-header-color); border-bottom: 2px solid var(--theme-header-color) }
+html[data-theme="dark"] .row .label { color: #9a9ea7 }
+html[data-theme="dark"] .row .value { color: #c5cbd8 }
+html[data-theme="dark"] .combined { background: var(--theme-header-color); color: #ffffff }
+html[data-theme="dark"] .combined .pct { color: #ffffff }
+html[data-theme="dark"] .combined .grade { color: rgba(255, 255, 255, 0.85) }
+html[data-theme="dark"] .actions button { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .actions button.btn-secondary { background: #161616; color: #aeb6c1; border: 1px solid #3c3e41 }
+html[data-theme="dark"] .actions button.btn-secondary:hover { background: #181818 }
+@media print {
+  html[data-theme="dark"] body { background: #161616 }
+  html[data-theme="dark"] .box, html[data-theme="dark"] .report-header { border: 1px solid #363739 }
+  html[data-theme="dark"] .combined { background: #161616 !important; color: #cfcfcf !important; border: 2px solid var(--theme-header-color) }
+  html[data-theme="dark"] .combined .pct { color: var(--theme-header-color) !important }
+  html[data-theme="dark"] .combined .grade { color: #9a9ea7 !important }
+}

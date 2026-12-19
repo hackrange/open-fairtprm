@@ -1,0 +1,77 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #181818 }
+html[data-theme="dark"] .top-bar { background: #161616; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
+html[data-theme="dark"] .sidebar { background: var(--nav-fill-color) }
+html[data-theme="dark"] .sidebar-brand { border-bottom: 1px solid rgba(46, 46, 46, 0.1) }
+html[data-theme="dark"] .sidebar-brand .brand-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-section-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a { color: var(--nav-font-color); border-left: 3px solid transparent }
+html[data-theme="dark"] .sidebar-nav li a:hover { background: rgba(255, 255, 255, 0.1); border-left-color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a.active { background: rgba(255, 255, 255, 0.15); border-left-color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a .badge { background: rgba(255, 255, 255, 0.2); color: var(--nav-font-color) }
+html[data-theme="dark"] .page-title { color: #bcbcbc }
+html[data-theme="dark"] .alert-danger { background: #261c1c; color: #ff9386; border: 1px solid #4e3535 }
+html[data-theme="dark"] .alert-success { background: #102119; color: #8bd6b8; border: 1px solid #254134 }
+html[data-theme="dark"] .alert-warning { background: #201b09; color: #f89c70; border: 1px solid #453d24 }
+html[data-theme="dark"] .stat-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .stat-card .value { color: var(--theme-header-color) }
+html[data-theme="dark"] .stat-card .label { color: #a3a3a3 }
+html[data-theme="dark"] .stat-card.warning .value { color: #f59e0b }
+html[data-theme="dark"] .stat-card.success .value { color: #10b981 }
+html[data-theme="dark"] .stat-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .stat-card.stat-active { border-color: var(--theme-header-color); box-shadow: 0 0 0 2px var(--theme-header-color) }
+html[data-theme="dark"] .card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .card-header { border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .card-header h2 { color: #bcbcbc }
+html[data-theme="dark"] th { background: #181919; border-bottom: 2px solid #363739; color: #aeb6c1 }
+html[data-theme="dark"] td { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] tr:hover { background: #181818 }
+html[data-theme="dark"] .status-pending { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .status-dismissed { background: #1a1a1b; color: #9a9ea7 }
+html[data-theme="dark"] .status-unsanctioned { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .ss-tabs { border-bottom: 2px solid #363739 }
+html[data-theme="dark"] .ss-tabs a { color: #9a9ea7; border-bottom: 2px solid transparent }
+html[data-theme="dark"] .ss-tabs a:hover { color: #c5cbd8 }
+html[data-theme="dark"] .ss-tabs a.active { color: var(--theme-button-color); border-bottom-color: var(--theme-button-color) }
+html[data-theme="dark"] .grip-unsanctioned-badge { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .grip-mixed-badge { background: #1e1c25; color: #cba4ff }
+html[data-theme="dark"] .ai-badge { background: #171e22; color: #83c8fa; border: 1px solid #2d4855 }
+html[data-theme="dark"] .subproc-badge { background: #1a1a1e; color: #ba89ff; border: 1px solid #47425a }
+html[data-theme="dark"] .grip-sanctioned-badge { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .grade-a { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .grade-b { background: #102119; color: #8bd6b8 }
+html[data-theme="dark"] .grade-c { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .grade-d { background: #30200c; color: #ff9473 }
+html[data-theme="dark"] .grade-f { background: #352020; color: #ff9386 }
+html[data-theme="dark"] .btn-primary { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .btn-danger { background: #dc2626; color: #ffffff }
+html[data-theme="dark"] .btn-danger:hover { background: #b91c1c }
+html[data-theme="dark"] .btn-secondary { background: #6b7280; color: #ffffff }
+html[data-theme="dark"] .btn-secondary:hover { background: #4b5563 }
+html[data-theme="dark"] .btn-success { background: #059669; color: #ffffff }
+html[data-theme="dark"] .btn-success:hover { background: #047857 }
+html[data-theme="dark"] th.sortable:hover { background: #1d1e1f }
+html[data-theme="dark"] th.sortable a { color: inherit }
+html[data-theme="dark"] th.sortable.active .sort-icon { color: var(--theme-header-color) }
+html[data-theme="dark"] .pagination-bar { border-top: 1px solid #363739 }
+html[data-theme="dark"] .pagination-info { color: #a3a3a3 }
+html[data-theme="dark"] .pagination li a, html[data-theme="dark"] .pagination li span { border: 1px solid #3b3b3b; color: #bcbcbc }
+html[data-theme="dark"] .pagination li a:hover { background: #1a1a1b; border-color: #424242 }
+html[data-theme="dark"] .pagination li.active span { background: var(--theme-header-color); color: #ffffff; border-color: var(--theme-header-color) }
+html[data-theme="dark"] .pagination li.disabled span { color: #cccccc }
+html[data-theme="dark"] .filters-bar { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .filters-bar label { color: #a3a3a3 }
+html[data-theme="dark"] .filters-bar select, html[data-theme="dark"] .filters-bar input[type="text"] { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .import-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .import-card h3 { color: #bcbcbc }
+html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
+html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }
+html[data-theme="dark"] .detail-row > td { background: #181818; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .detail-row:hover > td { background: #181818 !important }
+html[data-theme="dark"] .detail-grid .detail-label { color: #9a9ea7 }
+html[data-theme="dark"] .detail-grid .detail-value { color: #aeb6c1 }
+@media (max-width: 768px) {
+  html[data-theme="dark"] .sidebar { border-bottom: 1px solid #363739 }
+}

@@ -17,7 +17,14 @@
     var data;
     try { data = JSON.parse(el.textContent || '{}'); } catch (e) { return; }
 
-    var C = { blue: '#257de0', orange: '#f47230', aqua: '#00b894', ink: '#191919', ink2: '#666666', grid: '#e7e7e7', critical: '#dc3c3d' };
+    var C = { blue: '#257de0', orange: '#f47230', aqua: '#00b894', ink: '#191919', ink2: '#666666', grid: '#e7e7e7', critical: '#dc3c3d', surface: '#ffffff' };
+    // Dark mode: light ink, faint grid, and the card's own color for the
+    // gaps between marks.
+    if (typeof window.fairThemeIsDark === 'function' && window.fairThemeIsDark()) {
+      var card = document.querySelector('.db-card');
+      C.ink = '#e3e6eb'; C.ink2 = '#aab1bc'; C.grid = 'rgba(255, 255, 255, 0.12)';
+      C.surface = card ? getComputedStyle(card).backgroundColor : '#161616';
+    }
     Chart.defaults.font.family = "'Roboto', sans-serif";
     Chart.defaults.font.size = 12;
     Chart.defaults.color = C.ink2;
@@ -121,7 +128,7 @@
             type: 'line',
             data: { labels: data.executed.labels, datasets: [{ data: data.executed.values, label: data.executed.s_signed, borderColor: C.blue,
                 backgroundColor: 'rgba(37,125,224,0.10)', fill: true, tension: 0.3, cubicInterpolationMode: 'monotone', borderWidth: 2, pointRadius: 4, pointHoverRadius: 6,
-                pointBackgroundColor: C.blue, pointBorderColor: '#ffffff', pointBorderWidth: 2 }] },
+                pointBackgroundColor: C.blue, pointBorderColor: C.surface, pointBorderWidth: 2 }] },
             options: { scales: axes(false), plugins: { legend: { display: false } }, interaction: { mode: 'index', intersect: false } }
         });
     }
@@ -159,7 +166,7 @@
     if (data.gaps) {
         var g1 = merge({ data: data.gaps.missing, label: data.gaps.s_missing, stack: 's' }, bar(C.blue));
         var g2 = merge({ data: data.gaps.deviates, label: data.gaps.s_deviates, stack: 's' }, bar(C.orange));
-        g1.borderWidth = g2.borderWidth = { right: 2 }; g1.borderColor = g2.borderColor = '#ffffff';
+        g1.borderWidth = g2.borderWidth = { right: 2 }; g1.borderColor = g2.borderColor = C.surface;
         g1.borderSkipped = g2.borderSkipped = false; g1.borderRadius = g2.borderRadius = 0;
         var gx = axes(true); gx.x.stacked = true; gx.y.stacked = true;
         make('dbGaps', {

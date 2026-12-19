@@ -1,0 +1,13 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .rd-navbar, html[data-theme="dark"] .rd-navbar-wrap, html[data-theme="dark"] .rd-navbar-main-outer, html[data-theme="dark"] .rd-navbar-main, html[data-theme="dark"] .rd-navbar-panel { background: transparent !important }
+html[data-theme="dark"] .page-header { background: #161616 }
+html[data-theme="dark"] .login-container { background: #161616; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .login-header h2 { color: #bcbcbc }
+html[data-theme="dark"] .form-group label { color: #ababab }
+html[data-theme="dark"] .form-control { border: 1px solid #3b3b3b }
+html[data-theme="dark"] .form-control:focus { border-color: var(--theme-button-color); box-shadow: 0 0 0 2px rgba(53, 160, 163, 0.1) }
+html[data-theme="dark"] .btn-login { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .btn-login:hover { background: var(--theme-footer-color) !important; color: #ffffff !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) }
+html[data-theme="dark"] .alert-danger { background: #2c1f20; color: #ffb1b0; border: 1px solid #4e383a }
+html[data-theme="dark"] .alert-success { background: #1a241c; color: #9ee0a5; border: 1px solid #2f4034 }
+html[data-theme="dark"] .ie-panel { background: #212121; box-shadow: 3px 3px 5px 0 rgba(0, 0, 0, 0.3) }

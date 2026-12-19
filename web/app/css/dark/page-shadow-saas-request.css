@@ -1,0 +1,14 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #1a1a1b; color: #bbc3ce }
+html[data-theme="dark"] .ssr-head { background: var(--hdr); color: #ffffff }
+html[data-theme="dark"] .ssr-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .ssr-app { color: #9a9ea7 }
+html[data-theme="dark"] .ssr-note { background: #181818; border-left: 3px solid #3c3e41; color: #aeb6c1 }
+html[data-theme="dark"] .ssr-choice button { background: #161616; border: 2px solid #363739; color: inherit }
+html[data-theme="dark"] .ssr-choice button:hover, html[data-theme="dark"] .ssr-choice button:focus { border-color: var(--btn) }
+html[data-theme="dark"] .ssr-choice.is-picked button { border-color: var(--btn); background: #171819 }
+html[data-theme="dark"] .ssr-choice strong { color: #c5cbd8 }
+html[data-theme="dark"] .ssr-choice span { color: #9a9ea7 }
+html[data-theme="dark"] .ssr-choice em { color: #ffffff; background: var(--btn) }
+html[data-theme="dark"] .ssr-fine { color: #9a9ea7 }
+html[data-theme="dark"] .ssr-error { background: #261c1c; color: #ff9386 }

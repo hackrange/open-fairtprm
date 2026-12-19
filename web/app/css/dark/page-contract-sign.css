@@ -1,0 +1,21 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #1a1a1b; color: #bbc3ce }
+html[data-theme="dark"] .cp-head { background: var(--hdr); color: #ffffff }
+html[data-theme="dark"] .cp-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .cp-sub { color: #9a9ea7 }
+html[data-theme="dark"] .cp-small { color: #9a9ea7 }
+html[data-theme="dark"] .cp-note { background: #181818; border-left: 3px solid #3c3e41; color: #aeb6c1 }
+html[data-theme="dark"] .cp-consent { background: #181818; border: 1px solid #363739 }
+html[data-theme="dark"] .cp-btn { background: var(--btn); color: #ffffff }
+html[data-theme="dark"] .cp-btn-outline { background: #161616; color: #bbc3ce; border: 1px solid #3c3e41 }
+html[data-theme="dark"] .cp-btn:focus-visible { outline: 3px solid #1f2937 }
+html[data-theme="dark"] input[type=text], html[data-theme="dark"] textarea { border: 1px solid #3c3e41; background: #161616 }
+html[data-theme="dark"] .cp-sig-preview { color: #a8ceff; border-bottom: 1px solid #4c5460 }
+html[data-theme="dark"] .cp-pad { border: 1px dashed #4c5460; background: #161616 }
+html[data-theme="dark"] .cp-err { color: #ff7366 }
+html[data-theme="dark"] .cp-ok { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .cp-err { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .cp-list li { border-top: 1px solid #303234 }
+html[data-theme="dark"] .cp-steps li { background: #1f2022; color: #aeb6c1 }
+html[data-theme="dark"] .cp-steps li.done { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .cp-steps li.now { background: var(--btn); color: #ffffff }

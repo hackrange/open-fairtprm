@@ -1,0 +1,24 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .clm-dash { --surface-1: #161616; --page: #181818; --ink: #cacaca; --ink-2: #a3a3a3; --grid: #373737 }
+html[data-theme="dark"] .clm-dash .clm-tab { border: 1px solid #3c3e41; color: #aeb6c1; background: #161616 }
+html[data-theme="dark"] .db-intro { color: var(--ink-2) }
+html[data-theme="dark"] .db-filters select, html[data-theme="dark"] .db-filters button { border: 1px solid #3c3e41; background: #161616 }
+html[data-theme="dark"] .db-kpi { background: var(--surface-1); border: 1px solid #363739 }
+html[data-theme="dark"] .db-kpi .k { color: var(--ink-2) }
+html[data-theme="dark"] .db-kpi .v { color: var(--ink) }
+html[data-theme="dark"] .db-kpi .s { color: var(--ink-2) }
+html[data-theme="dark"] .db-kpi a { color: inherit }
+html[data-theme="dark"] .db-kpi.alert { border-color: #523b2d; background: #1b1816 }
+html[data-theme="dark"] .db-card { background: var(--surface-1); border: 1px solid #363739 }
+html[data-theme="dark"] .db-card h2 { color: var(--ink) }
+html[data-theme="dark"] .db-card .help { color: var(--ink-2) }
+html[data-theme="dark"] .db-card details summary { color: var(--ink-2) }
+html[data-theme="dark"] .db-card th, html[data-theme="dark"] .db-card td { border-bottom: 1px solid var(--grid) }
+html[data-theme="dark"] .db-card th { color: var(--ink-2) }
+html[data-theme="dark"] .db-empty { color: var(--ink-2) }
+html[data-theme="dark"] .db-att th, html[data-theme="dark"] .db-att td { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .db-att th { color: var(--ink-2) }
+html[data-theme="dark"] .clm-rn-pill { background: #1a1a1b; color: #aeb6c1 }
+html[data-theme="dark"] .clm-rn-pill.lvl-overdue { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .clm-rn-pill.lvl-urgent { background: #221b12; color: #ff9473 }
+html[data-theme="dark"] .clm-rn-pill.lvl-soon { background: #201b09; color: #f89c70 }

@@ -34,6 +34,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Dark mode.** Profile > Appearance offers Light (the default), Dark,
+  or Match system (follows the device setting). Dark pages are drawn dark
+  from the first frame: the app's own styles are turned into dark
+  counterparts (same hues, light text on dark surfaces, brand and status
+  colors kept), inline colors and charts follow, icons are drawn light, and
+  printing still produces a light page. Users who keep Light see no change.
 - **CLM contract dashboard.** Legal > Contract dashboard gives legal,
   procurement and sourcing one view of the portfolio: open, in-force and
   awaiting-signature counts, value in force (one currency at a time, others

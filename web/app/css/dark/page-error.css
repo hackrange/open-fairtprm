@@ -1,0 +1,10 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #181818; color: #bcbcbc }
+html[data-theme="dark"] .error-header { background: #1a1a1a; border-bottom: 1px solid #3a3a3a }
+html[data-theme="dark"] .error-code { color: var(--theme-header-color) }
+html[data-theme="dark"] .error-title { color: #bcbcbc }
+html[data-theme="dark"] .error-description { color: #a3a3a3 }
+html[data-theme="dark"] .error-home-btn { background: var(--theme-button-color); color: #ffffff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .error-home-btn:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); color: #ffffff }
+html[data-theme="dark"] .error-footer { background: var(--theme-footer-color); color: #ffffff }
+html[data-theme="dark"] .rights { color: rgba(255, 255, 255, 0.7) }

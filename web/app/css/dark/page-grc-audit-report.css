@@ -1,0 +1,44 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .top-bar { background: #161616; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
+html[data-theme="dark"] .sidebar { background: var(--nav-fill-color) !important }
+html[data-theme="dark"] .sidebar-brand { border-bottom: 1px solid rgba(46, 46, 46, 0.1) }
+html[data-theme="dark"] .sidebar-brand .brand-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-section-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a { color: var(--nav-font-color); border-left: 3px solid transparent }
+html[data-theme="dark"] .sidebar-nav li a:hover { background: rgba(255, 255, 255, 0.1); border-left-color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a.active { background: rgba(255, 255, 255, 0.15); border-left-color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a .badge { background: rgba(255, 255, 255, 0.2); color: var(--nav-font-color) }
+html[data-theme="dark"] .main-content { background: #181818 }
+html[data-theme="dark"] .back-link { color: #9a9ea7 }
+html[data-theme="dark"] .back-link:hover { color: #bcbcbc }
+html[data-theme="dark"] .btn-primary { background: var(--theme-button-color, #ff6543); color: #ffffff }
+html[data-theme="dark"] .btn-outline { background: transparent; border: 1px solid #3c3e41; color: #aeb6c1 }
+html[data-theme="dark"] .btn-outline:hover { background: #1a1a1b }
+html[data-theme="dark"] .btn-success { background: #28a745; color: #ffffff }
+html[data-theme="dark"] .btn-info { background: #3b82f6; color: #ffffff !important }
+html[data-theme="dark"] .btn-danger { background: #dc3545; color: #ffffff }
+html[data-theme="dark"] .alert-success { background: #102119; color: #8bd6b8; border: 1px solid #254134 }
+html[data-theme="dark"] .alert-danger { background: #261c1c; color: #ff9386; border: 1px solid #4e3535 }
+html[data-theme="dark"] .alert-info { background: #1a2028; color: #8dc0ff; border: 1px solid #303e4f }
+html[data-theme="dark"] .report-toolbar { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .report-toolbar .toolbar-title { color: #bcbcbc }
+html[data-theme="dark"] .report-section { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .report-section-header { background: #171819; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .report-section-header h3 { color: #bac2d0 }
+html[data-theme="dark"] .report-section-header .toggle-icon { color: #9a9ea7 }
+html[data-theme="dark"] .editable-content { color: #bac2d0; border: 2px solid transparent }
+html[data-theme="dark"] .editable-content:focus { border-color: #37485c; background: #171819 }
+html[data-theme="dark"] .editable-content table th { background: #1a1a1b; border: 1px solid #363739 }
+html[data-theme="dark"] .editable-content table td { border: 1px solid #363739 }
+html[data-theme="dark"] .editable-content h4 { color: #8dc0ff }
+html[data-theme="dark"] .loading-overlay { color: #9a9ea7 }
+html[data-theme="dark"] .loading-overlay .spinner { border: 4px solid #363739; border-top-color: #3b82f6 }
+html[data-theme="dark"] .spinner-sm { border: 2px solid #2e2e2e; border-top-color: transparent }
+@media print {
+  html[data-theme="dark"] .main-content { background: #161616 !important }
+  html[data-theme="dark"] .report-section-header { border-bottom: 2px solid #333333 !important }
+}
+html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
+html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }

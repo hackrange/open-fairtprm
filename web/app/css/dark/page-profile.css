@@ -1,0 +1,31 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .rd-navbar-main-outer { background: var(--nav-fill-color) !important }
+html[data-theme="dark"] .card { background: #161616; border: 1px solid #3b3b3b }
+html[data-theme="dark"] .card h3 { color: var(--theme-header-color); border-bottom: 2px solid #333333 }
+html[data-theme="dark"] .page-title { color: #bcbcbc }
+html[data-theme="dark"] .info-row { border-bottom: 1px solid #313131 }
+html[data-theme="dark"] .info-label { color: #a3a3a3 }
+html[data-theme="dark"] .info-value { color: #bcbcbc }
+html[data-theme="dark"] .qr-code { background: #181818 }
+html[data-theme="dark"] .form-group label { color: #bcbcbc }
+html[data-theme="dark"] .form-control { border: 1px solid #3b3b3b }
+html[data-theme="dark"] .btn-primary { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .btn-danger { background: #dc3545; color: #ffffff }
+html[data-theme="dark"] .alert-danger { background: #2c1f20; color: #ffb1b0; border: 1px solid #4e383a }
+html[data-theme="dark"] .alert-success { background: #1a241c; color: #9ee0a5; border: 1px solid #2f4034 }
+html[data-theme="dark"] .password-toggle { color: #888888 }
+html[data-theme="dark"] .password-toggle:hover { color: #bcbcbc }
+html[data-theme="dark"] .password-hints { background: #181919; border: 1px solid #343537 }
+html[data-theme="dark"] .password-hints .hint { color: #a3a3a3 }
+html[data-theme="dark"] .password-hints .hint.pass { color: #28a745 }
+html[data-theme="dark"] .password-hints .hint.fail { color: #ff636b }
+html[data-theme="dark"] .badge-success { background: #1a241c; color: #9ee0a5 }
+html[data-theme="dark"] .badge-secondary { background: #212223; color: #b4b8bb }
+html[data-theme="dark"] .user-menu a { color: var(--nav-font-color); background: rgba(255, 255, 255, 0.05) }
+html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 255, 255, 0.1) }
+html[data-theme="dark"] .rd-navbar-brand a, html[data-theme="dark"] .rd-navbar-brand div { color: var(--nav-font-color) !important }
+html[data-theme="dark"] .appearance-intro { color: #a3a3a3 }
+html[data-theme="dark"] .appearance-option { border: 2px solid #37393b; background: #161616 }
+html[data-theme="dark"] .appearance-option:hover { border-color: #484c50 }
+html[data-theme="dark"] .appearance-option.selected, html[data-theme="dark"] .appearance-option:has(input:checked) { border-color: var(--theme-button-color, #35a0a3) }
+html[data-theme="dark"] .appearance-option:focus-within { outline: 2px solid var(--theme-button-color, #35a0a3) }

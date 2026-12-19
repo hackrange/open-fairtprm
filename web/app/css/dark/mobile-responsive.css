@@ -1,0 +1,22 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .mobile-menu-toggle { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) }
+html[data-theme="dark"] .mobile-menu-toggle span { background: #333333 }
+html[data-theme="dark"] .mobile-overlay { background: rgba(0, 0, 0, 0.5) }
+@media (max-width: 992px) {
+  html[data-theme="dark"] .sidebar.mobile-open { box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3) }
+}
+@media (max-width: 768px) {
+  html[data-theme="dark"] .pagination-info { color: #a3a3a3 !important }
+}
+@media (max-width: 576px) {
+  html[data-theme="dark"] #completedActionsTable tbody tr { border: 1px solid #363739 !important; background: #161616 !important }
+  html[data-theme="dark"] #completedActionsTable tbody tr:active { background: #1a1a1b !important }
+  html[data-theme="dark"] #completedActionsTable td:first-child { border-bottom: 1px solid #313233 !important }
+  html[data-theme="dark"] #completedActionsTable td:nth-child(2) { color: #bcbcbc !important }
+  html[data-theme="dark"] .mobile-closed-date { border-top: 1px solid #313233 !important }
+  html[data-theme="dark"] #completedActionsTable tbody tr[id^="completed-details-"] { background: #181818 !important }
+}
+@media (hover: none) and (pointer: coarse) {
+  html[data-theme="dark"] .sidebar-nav li a:hover { background: transparent }
+  html[data-theme="dark"] .sidebar-nav li a:active { background: rgba(255, 255, 255, 0.2) }
+}

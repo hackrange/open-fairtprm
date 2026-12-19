@@ -1,0 +1,7 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .fa-border { border: solid 0.08em #343434 }
+html[data-theme="dark"] .fa-inverse { color: #ffffff }
+html[data-theme="dark"] .mdi-dark { color: rgba(232, 232, 232, 0.54) }
+html[data-theme="dark"] .mdi-dark.mdi-inactive { color: rgba(255, 255, 255, 0.26) }
+html[data-theme="dark"] .mdi-light { color: #ffffff }
+html[data-theme="dark"] .mdi-light.mdi-inactive { color: rgba(255, 255, 255, 0.3) }

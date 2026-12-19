@@ -1,0 +1,75 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #19191b; color: #bcbcbc }
+html[data-theme="dark"] .header { background: #161616; border-bottom: 3px solid var(--primary-color) }
+html[data-theme="dark"] .header h1 { color: #bcbcbc }
+html[data-theme="dark"] .header p { color: #a3a3a3 }
+html[data-theme="dark"] .assessment-footer { background: var(--footer-color); color: rgba(255, 255, 255, 0.7) }
+html[data-theme="dark"] .progress-container { background: #161616; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) }
+html[data-theme="dark"] .progress-header h3 { color: #a3a3a3 }
+html[data-theme="dark"] .progress-bar { background: #1f2022 }
+html[data-theme="dark"] .progress-fill { background: #22c55e }
+html[data-theme="dark"] .section-nav { background: #161616; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) }
+html[data-theme="dark"] .section-nav h3 { color: #a3a3a3 }
+html[data-theme="dark"] .section-item { color: #a3a3a3; background: #1a1a1b }
+html[data-theme="dark"] .section-item:hover { background: #1f2022; color: #bcbcbc }
+html[data-theme="dark"] .section-item.active { background: var(--primary-color); color: #ffffff }
+html[data-theme="dark"] .section-item.complete { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .section-item.complete.active { background: #166534; color: #ffffff }
+html[data-theme="dark"] .form-card { background: #161616; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) }
+html[data-theme="dark"] .form-card h2 { color: #bcbcbc }
+html[data-theme="dark"] .form-card .section-desc { color: #a3a3a3; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .question-check { color: #22c55e }
+html[data-theme="dark"] .question.error:not(.answered) input:not([type="radio"]):not([type="checkbox"]), html[data-theme="dark"] .question.error:not(.answered) textarea, html[data-theme="dark"] .question.error:not(.answered) select { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) }
+html[data-theme="dark"] .question.error:not(.answered) .radio-option:not(.selected), html[data-theme="dark"] .question.error:not(.answered) .checkbox-option:not(.selected), html[data-theme="dark"] .question.error:not(.answered) .button-group-option:not(.selected) { border-color: #ef4444; background: rgba(239, 68, 68, 0.05) }
+html[data-theme="dark"] .question.error:not(.answered) .question-label { color: #ef4444 }
+html[data-theme="dark"] .question-label { color: #bcbcbc }
+html[data-theme="dark"] .question-label .required { color: #ef4444 }
+html[data-theme="dark"] .question-help { color: #a3a3a3 }
+html[data-theme="dark"] .qhelp-btn { border: 1px solid #37485c; background: #181a1e; color: #6aa8ff }
+html[data-theme="dark"] .qhelp-btn:hover, html[data-theme="dark"] .qhelp-btn[aria-expanded="true"] { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8 }
+html[data-theme="dark"] .qhelp-btn:focus-visible { outline: 2px solid #1d4ed8 }
+html[data-theme="dark"] .qhelp-panel { color: #bbc3ce; background: #171a1d; border: 1px solid #303e4f; border-left: 4px solid #3b82f6 }
+html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="email"], html[data-theme="dark"] input[type="tel"], html[data-theme="dark"] input[type="number"], html[data-theme="dark"] input[type="date"], html[data-theme="dark"] textarea, html[data-theme="dark"] select { border: 1px solid #3c3e41 }
+html[data-theme="dark"] input[type="text"]:focus, html[data-theme="dark"] input[type="email"]:focus, html[data-theme="dark"] input[type="tel"]:focus, html[data-theme="dark"] input[type="number"]:focus, html[data-theme="dark"] input[type="date"]:focus, html[data-theme="dark"] textarea:focus, html[data-theme="dark"] select:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .radio-option, html[data-theme="dark"] .checkbox-option { border: 1px solid #363739 }
+html[data-theme="dark"] .radio-option:hover, html[data-theme="dark"] .checkbox-option:hover { background: #181818; border-color: #3c3e41 }
+html[data-theme="dark"] .radio-option.selected, html[data-theme="dark"] .checkbox-option.selected { background: rgba(34, 197, 94, 0.08); border-color: #22c55e }
+html[data-theme="dark"] .button-group-option { border: 2px solid #363739; color: #bcbcbc; background: #161616 }
+html[data-theme="dark"] .button-group-option:hover { border-color: var(--theme-header-color, #22c55e); background: rgba(255, 255, 255, 0.02) }
+html[data-theme="dark"] .button-group-option.selected { border-color: var(--theme-header-color, #22c55e); background: rgba(34, 197, 94, 0.08) }
+html[data-theme="dark"] .file-upload { border: 2px dashed #3c3e41 }
+html[data-theme="dark"] .file-upload:hover { border-color: var(--primary-color); background: rgba(255, 101, 67, 0.02) }
+html[data-theme="dark"] .file-upload.has-file { border-color: #22c55e; background: #151a17 }
+html[data-theme="dark"] .file-upload-text { color: #a3a3a3 }
+html[data-theme="dark"] .file-upload-text strong { color: var(--primary-color) }
+html[data-theme="dark"] .nav-buttons { border-top: 1px solid #363739 }
+html[data-theme="dark"] .btn-primary { background: var(--primary-color); color: #ffffff }
+html[data-theme="dark"] .btn-secondary { background: #6b7280; color: #ffffff }
+html[data-theme="dark"] .btn-secondary:hover { background: #4b5563 }
+html[data-theme="dark"] .btn-success { background: #22c55e; color: #ffffff }
+html[data-theme="dark"] .btn-success:hover { background: #16a34a }
+html[data-theme="dark"] .autosave-indicator { background: #161616; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15) }
+html[data-theme="dark"] .autosave-indicator.saving { color: #f59e0b }
+html[data-theme="dark"] .autosave-indicator.saved { color: #22c55e }
+html[data-theme="dark"] .autosave-indicator.error { color: #ef4444 }
+html[data-theme="dark"] .cert-modal-overlay { background: rgba(0, 0, 0, 0.6) }
+html[data-theme="dark"] .cert-modal { background: #161616; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3) }
+html[data-theme="dark"] .cert-modal h2 { color: #bcbcbc }
+html[data-theme="dark"] .cert-modal p { color: #a3a3a3 }
+html[data-theme="dark"] .cert-modal-upload { border-top: 1px solid #363739 }
+html[data-theme="dark"] .incomplete-modal-overlay { background: rgba(0, 0, 0, 0.6) }
+html[data-theme="dark"] .incomplete-modal { background: #161616; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3) }
+html[data-theme="dark"] .incomplete-modal h2 { color: #bcbcbc }
+html[data-theme="dark"] .incomplete-modal .modal-subtitle { color: #a3a3a3 }
+html[data-theme="dark"] .incomplete-modal .section-group-header { color: #b1d3ff; border-bottom: 2px solid #363739 }
+html[data-theme="dark"] .incomplete-modal .question-link { color: #589cff }
+html[data-theme="dark"] .incomplete-modal .question-link-parent { color: #9a9ea7 }
+html[data-theme="dark"] .question .missing-note { border-left: 3px solid #ef4444; background: #1d1919; color: #ff9386 }
+html[data-theme="dark"] .incomplete-modal .question-link:hover { background: #181a1e }
+html[data-theme="dark"] .incomplete-modal .question-link::before { color: #ef4444 }
+html[data-theme="dark"] .incomplete-modal .modal-footer { border-top: 1px solid #363739 }
+html[data-theme="dark"] .certificate-section p { color: #a3a3a3 }
+html[data-theme="dark"] .certificate-section .or-divider { color: #999999 }
+html[data-theme="dark"] .certificate-section .or-divider::before, html[data-theme="dark"] .certificate-section .or-divider::after { background: #1f2022 }
+html[data-theme="dark"] .completed-message h2 { color: #22c55e }
+html[data-theme="dark"] .completed-message p { color: #a3a3a3 }

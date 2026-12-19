@@ -1123,3 +1123,99 @@ function renderImpersonationBanner() {
     </div>
     <?php
 }
+
+// ============================================================================
+// Dark mode
+// ============================================================================
+
+/**
+ * The signed-in user's appearance: 'light' (default), 'dark', or 'system'
+ * (follow the device setting). Anything unexpected, no user, or a database
+ * without the column yet, is 'light'.
+ */
+function userThemeMode(): string {
+    static $mode = null;
+    if ($mode !== null) return $mode;
+    $mode = 'light';
+    // Only with the app's own session already running: pages that start a
+    // session of their own (embed links) must not get one started here.
+    if (defined('SKIP_SESSION_INIT') || session_status() !== PHP_SESSION_ACTIVE) return $mode;
+    try {
+        $auth = Auth::getInstance();
+        if ($auth->isAuthenticated()) {
+            $u = $auth->getUser();
+            $row = Database::getInstance()->fetchOne('SELECT theme_mode FROM users WHERE id = :id', [':id' => (int)($u['id'] ?? 0)]);
+            $m = (string)($row['theme_mode'] ?? '');
+            if (in_array($m, ['dark', 'system'], true)) $mode = $m;
+        }
+    } catch (Throwable $e) {
+        $mode = 'light';
+    }
+    return $mode;
+}
+
+/**
+ * Output filter for dark mode pages: marks <html> with data-theme and adds
+ * the dark stylesheets (app/css/dark/, generated from the app's own CSS)
+ * at the end of <head>, so the page paints dark from the first frame. Only
+ * the start of the document up to </head> is held; the rest streams as
+ * usual. Anything that is not an HTML page passes through untouched.
+ */
+function themeModeFilter(string $chunk, int $phase): string {
+    static $buf = '', $done = false;
+    if ($phase & PHP_OUTPUT_HANDLER_CLEAN) {          // ob_clean(): the page discarded its output
+        $buf = '';
+        if ($phase & PHP_OUTPUT_HANDLER_FINAL) $done = true;
+        return '';
+    }
+    if ($done) return $chunk;
+    $buf .= $chunk;
+    foreach (headers_list() as $h) {
+        if (stripos($h, 'content-type:') === 0 && stripos($h, 'text/html') === false) {
+            $done = true; $out = $buf; $buf = ''; return $out;
+        }
+    }
+    $end = stripos($buf, '</head>');
+    if ($end === false) {
+        // Not a page head (yet): output that never has a head, or that is
+        // pushed out with ob_flush() before any <html>, is not held back.
+        // A plain flush() does not reach this filter: a page that streams
+        // progress output must define('SKIP_THEME_MODE', true) before
+        // including init.php.
+        if (strlen($buf) > 524288 || ($phase & PHP_OUTPUT_HANDLER_FINAL)
+            || (($phase & PHP_OUTPUT_HANDLER_FLUSH) && stripos($buf, '<html') === false)) {
+            $done = true; $out = $buf; $buf = ''; return $out;
+        }
+        return '';
+    }
+    $done = true;
+    $head = substr($buf, 0, $end);
+    $rest = substr($buf, $end);
+    $buf = '';
+    if (!preg_match('/<html\b/i', $head)) return $head . $rest;
+    $mode = userThemeMode();
+    $head = preg_replace('/<html\b/i', '<html data-theme="dark" data-theme-mode="' . ($mode === 'system' ? 'system' : 'dark') . '"', $head, 1);
+    $media = $mode === 'system' ? 'screen and (prefers-color-scheme: dark)' : 'screen';
+    $dir = APP_ROOT . '/app/css/dark/';
+    $sheets = ['base'];
+    if (preg_match_all('#href=["\']app/css/([A-Za-z0-9_-]+)\.css#', $head, $m)) {
+        foreach ($m[1] as $s) if ($s !== 'base' && !in_array($s, $sheets, true)) $sheets[] = $s;
+    }
+    $page = basename((string)($_SERVER['SCRIPT_FILENAME'] ?? ''), '.php');
+    if (preg_match('/^[A-Za-z0-9_-]+$/', $page)) $sheets[] = 'page-' . $page;
+    $add = '<meta name="color-scheme" content="' . ($mode === 'system' ? 'light dark' : 'dark') . '">';
+    foreach ($sheets as $s) {
+        $f = $dir . $s . '.css';
+        if (is_file($f)) $add .= '<link rel="stylesheet" media="' . $media . '" href="app/css/dark/' . $s . '.css?v=' . (int)filemtime($f) . '">';
+    }
+    $js = APP_ROOT . '/app/js/theme-mode.js';
+    if (is_file($js)) $add .= '<script src="app/js/theme-mode.js?v=' . (int)filemtime($js) . '"></script>';
+    return $head . $add . $rest;
+}
+
+if (PHP_SAPI !== 'cli' && !defined('SKIP_THEME_MODE') && !defined('SKIP_SESSION_INIT')
+    && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST'], true)
+    && realpath(dirname((string)($_SERVER['SCRIPT_FILENAME'] ?? ''))) === realpath(APP_ROOT)
+    && userThemeMode() !== 'light') {
+    ob_start('themeModeFilter', 8192);
+}

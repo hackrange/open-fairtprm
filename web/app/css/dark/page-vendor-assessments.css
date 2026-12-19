@@ -1,0 +1,62 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #181818 }
+html[data-theme="dark"] .top-bar { background: #161616; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
+html[data-theme="dark"] .sidebar { background: var(--nav-fill-color) }
+html[data-theme="dark"] .sidebar-brand { border-bottom: 1px solid rgba(46, 46, 46, 0.1) }
+html[data-theme="dark"] .sidebar-brand .brand-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-section-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a { color: var(--nav-font-color); border-left: 3px solid transparent }
+html[data-theme="dark"] .sidebar-nav li a:hover { background: rgba(255, 255, 255, 0.1); border-left-color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a.active { background: rgba(255, 255, 255, 0.15); border-left-color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a .badge { background: rgba(255, 255, 255, 0.2) }
+html[data-theme="dark"] .main-content { background: #181818 }
+html[data-theme="dark"] .page-header h1 { color: #bcbcbc }
+html[data-theme="dark"] .card { background: #161616; border: 1px solid #363739; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) }
+html[data-theme="dark"] .card h3 { color: var(--theme-header-color); border-bottom: 2px solid #333333 }
+html[data-theme="dark"] .form-group label { color: #bcbcbc }
+html[data-theme="dark"] .form-group label .required { color: #ef4444 }
+html[data-theme="dark"] .form-control, html[data-theme="dark"] .form-select { border: 1px solid #3b3b3b }
+html[data-theme="dark"] .form-control:focus, html[data-theme="dark"] .form-select:focus { border-color: var(--theme-header-color) }
+html[data-theme="dark"] .form-help { color: #a3a3a3 }
+html[data-theme="dark"] .btn-primary { background: var(--theme-header-color); color: #ffffff }
+html[data-theme="dark"] .btn-secondary { background: #6b7280; color: #ffffff }
+html[data-theme="dark"] .btn-danger { background: #ef4444; color: #ffffff }
+html[data-theme="dark"] .alert-danger { background: #1d1919; color: #ff9386; border: 1px solid #4e3535 }
+html[data-theme="dark"] .alert-success { background: #151a17; color: #88d39b; border: 1px solid #263e2f }
+html[data-theme="dark"] th { background: #181919; border-bottom: 2px solid #37393b }
+html[data-theme="dark"] td { border-bottom: 1px solid #37393b }
+html[data-theme="dark"] tr:hover { background: #181818 }
+html[data-theme="dark"] .badge-pending { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .badge-in-progress { background: #1a2028; color: #8dc0ff }
+html[data-theme="dark"] .badge-completed { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .badge-expired { background: #1d1919; color: #ff9386 }
+html[data-theme="dark"] .status-filters a { color: #a3a3a3; background: #1a1a1b; border: 1px solid #363739 }
+html[data-theme="dark"] .status-filters a:hover { background: #1f2022 }
+html[data-theme="dark"] .status-filters a.active { background: var(--theme-header-color); color: #ffffff; border-color: var(--theme-header-color) }
+html[data-theme="dark"] .modal { background-color: rgba(0, 0, 0, 0.5) }
+html[data-theme="dark"] .modal-content { background-color: #161616; border: 1px solid #5f5f5f }
+html[data-theme="dark"] .close { color: #aaaaaa }
+html[data-theme="dark"] .close:hover { color: #e8e8e8 }
+html[data-theme="dark"] .empty-state { color: #a3a3a3 }
+html[data-theme="dark"] .controls-bar { background: #181919; border: 1px solid #363739 }
+html[data-theme="dark"] .search-box input { border: 1px solid #3b3b3b }
+html[data-theme="dark"] .search-box input:focus { border-color: var(--theme-header-color) }
+html[data-theme="dark"] .filter-group label { color: #a3a3a3 }
+html[data-theme="dark"] .filter-group select { border: 1px solid #3b3b3b }
+html[data-theme="dark"] .per-page-group label { color: #a3a3a3 }
+html[data-theme="dark"] .per-page-group select { border: 1px solid #3b3b3b }
+html[data-theme="dark"] th.sortable:hover { background: #1d1e1f }
+html[data-theme="dark"] th.sortable.active .sort-icon { color: var(--theme-header-color) }
+html[data-theme="dark"] .pagination-bar { border-top: 1px solid #363739 }
+html[data-theme="dark"] .pagination-info { color: #a3a3a3 }
+html[data-theme="dark"] .pagination li a, html[data-theme="dark"] .pagination li span { border: 1px solid #3b3b3b; color: #bcbcbc }
+html[data-theme="dark"] .pagination li a:hover { background: #1a1a1b; border-color: #424242 }
+html[data-theme="dark"] .pagination li.active span { background: var(--theme-header-color); color: #ffffff; border-color: var(--theme-header-color) }
+html[data-theme="dark"] .pagination li.disabled span { color: #cccccc }
+html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
+html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }
+html[data-theme="dark"] .email-recipient-tag { background: #171e22; color: #64b6f3 }
+html[data-theme="dark"] .email-tag-remove { color: #64b6f3 }
+html[data-theme="dark"] .email-tag-remove:hover { color: #ff5f54 }

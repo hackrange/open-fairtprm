@@ -230,8 +230,8 @@ if ($originalMethod !== 'POST' || !empty($success)) {
         }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: 'Roboto', sans-serif; background: #f9fafb; }
-        .main-content a { color: #374151; }
-        .main-content a:hover { color: var(--theme-footer-color, #374151); text-decoration: none; }
+        .main-content a:not(.btn) { color: #374151; }
+        .main-content a:not(.btn):hover { color: var(--theme-footer-color, #374151); text-decoration: none; }
 
         .page { display: flex; flex-direction: column; min-height: 100vh; }
 

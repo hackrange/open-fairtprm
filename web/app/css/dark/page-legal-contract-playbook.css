@@ -1,0 +1,20 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .clm-back { color: #9a9ea7 }
+html[data-theme="dark"] .clm-note { color: #9a9ea7 }
+html[data-theme="dark"] .clm-pill { background: #1a1a1b; color: #aeb6c1 }
+html[data-theme="dark"] .clm-risk-high { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .clm-risk-medium { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .clm-risk-low { background: #1a1a1b; color: #a5acb6 }
+html[data-theme="dark"] .pb-item { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .pb-item summary strong { color: #c5cbd8 }
+html[data-theme="dark"] .pb-item.inactive summary strong { color: #9ca3af }
+html[data-theme="dark"] .pb-pos { color: #aeb6c1 }
+html[data-theme="dark"] .pb-pos dt { color: #9a9ea7 }
+html[data-theme="dark"] .clm-grid label, html[data-theme="dark"] .pb-label { color: #ababab }
+html[data-theme="dark"] .clm-grid input, html[data-theme="dark"] .clm-grid select, html[data-theme="dark"] .clm-grid textarea { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .pb-delete { border-top: 1px dashed #363739; color: #9a9ea7 }
+html[data-theme="dark"] .clm-btn { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .clm-btn-danger { background: #b91c1c }
+html[data-theme="dark"] .clm-small { color: #9a9ea7 }
+html[data-theme="dark"] .clm-banner-ok { background: #141b18; border-color: #254134; color: #8bd6b8 }
+html[data-theme="dark"] .clm-banner-err { background: #1d1919; border-color: #4e3535; color: #ff9386 }

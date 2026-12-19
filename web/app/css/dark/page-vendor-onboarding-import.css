@@ -1,0 +1,20 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .rd-navbar-brand { background-color: var(--theme-header-color) }
+html[data-theme="dark"] .rd-navbar-brand a, html[data-theme="dark"] .rd-navbar-brand div { color: #ffffff !important }
+html[data-theme="dark"] .card { background: #161616; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .card-title { color: #bcbcbc }
+html[data-theme="dark"] .btn-primary { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .btn-success { background: #28a745; color: #ffffff }
+html[data-theme="dark"] .btn-success:hover { background: #218838 }
+html[data-theme="dark"] .btn-secondary { background: #6c757d; color: #ffffff }
+html[data-theme="dark"] .message-success { background: #1a241c; color: #9ee0a5; border: 1px solid #2f4034 }
+html[data-theme="dark"] .message-error { background: #2c1f20; color: #ffb1b0; border: 1px solid #4e383a }
+html[data-theme="dark"] thead { background: var(--theme-header-color); color: #ffffff }
+html[data-theme="dark"] th, html[data-theme="dark"] td { border-bottom: 1px solid #333333 }
+html[data-theme="dark"] .table-success { background-color: #1a241c }
+html[data-theme="dark"] .table-danger { background-color: #2c1f20 }
+html[data-theme="dark"] .bg-success { background-color: #28a745; color: #ffffff }
+html[data-theme="dark"] .bg-danger { background-color: #dc3545; color: #ffffff }
+html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
+html[data-theme="dark"] .page-title { color: #bcbcbc }

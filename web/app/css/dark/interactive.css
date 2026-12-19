@@ -1,0 +1,15 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .hover-bg-gray:hover { background: #1a1a1b !important }
+html[data-theme="dark"] .hover-bg-light:hover { background: #181818 !important }
+html[data-theme="dark"] .hover-bg-blue:hover { background: #191a1f !important }
+html[data-theme="dark"] .hover-card:hover { border-color: var(--theme-header-color) !important; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important }
+html[data-theme="dark"] .hover-card-amber:hover { border-color: #f59e0b !important; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important }
+html[data-theme="dark"] .hover-card-green:hover { border-color: #28a745 !important; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important }
+html[data-theme="dark"] .hover-bg-amber:hover { background: #d97706 !important }
+html[data-theme="dark"] .focus-ring:focus { border-color: var(--theme-header-color) !important; box-shadow: 0 0 0 3px rgba(255, 101, 67, 0.1) !important }
+html[data-theme="dark"] .focus-ring-blue:focus { border-color: var(--theme-header-color, #2563eb) !important }
+html[data-theme="dark"] .sidebar-module { border-top: 1px solid rgba(46, 46, 46, 0.08) }
+html[data-theme="dark"] .sidebar-module-header .module-label { color: var(--theme-button-color, #ff6543) }
+html[data-theme="dark"] .sidebar-module-body::before { background: var(--theme-button-color, #ff6543) }
+html[data-theme="dark"] .sidebar-nav li a .badge-danger { background: #dc3545; color: #ffffff }
+html[data-theme="dark"] .sidebar .icon svg { color: var(--nav-font-color, #ffffff) }

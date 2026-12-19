@@ -1,0 +1,37 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] body { background: #181818 }
+html[data-theme="dark"] .top-bar { background: #161616; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
+html[data-theme="dark"] .user-menu .btn-configure { background: var(--theme-button-color); color: #ffffff !important }
+html[data-theme="dark"] .sidebar { background: var(--nav-fill-color) }
+html[data-theme="dark"] .sidebar-brand { border-bottom: 1px solid rgba(46, 46, 46, 0.1) }
+html[data-theme="dark"] .sidebar-brand .brand-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-section-title { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a { color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar-nav li a:hover { background: rgba(255, 255, 255, 0.1) }
+html[data-theme="dark"] .sidebar-nav li a.active { background: rgba(255, 255, 255, 0.15); border-right: 3px solid var(--nav-font-color) }
+html[data-theme="dark"] .page-title { color: #bbc3ce }
+html[data-theme="dark"] .stat-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .stat-card .stat-label { color: #9a9ea7 }
+html[data-theme="dark"] .stat-card .stat-value { color: #bbc3ce }
+html[data-theme="dark"] .search-section { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .search-box label { color: #aeb6c1 }
+html[data-theme="dark"] .search-box input[type="text"] { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .search-box input[type="text"]:focus { border-color: var(--theme-button-color); box-shadow: 0 0 0 3px rgba(255, 101, 67, 0.1) }
+html[data-theme="dark"] .btn-search { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] th { color: #9a9ea7; border-bottom: 2px solid #363739 }
+html[data-theme="dark"] th.sortable:hover { color: #aeb6c1 }
+html[data-theme="dark"] td { border-bottom: 1px solid #313233; color: #aeb6c1 }
+html[data-theme="dark"] tr:hover { background: #181818 }
+html[data-theme="dark"] .conc-row:hover { background: #191a1f !important }
+html[data-theme="dark"] .pagination-info { color: #9a9ea7 }
+html[data-theme="dark"] .pagination li a, html[data-theme="dark"] .pagination li span { border: 1px solid #3c3e41; color: #aeb6c1 }
+html[data-theme="dark"] .pagination li a:hover { background: #1a1a1b }
+html[data-theme="dark"] .pagination li.active span { background: var(--theme-button-color); color: #ffffff; border-color: var(--theme-button-color) }
+html[data-theme="dark"] .pagination li.disabled span { color: #d1d5db }
+html[data-theme="dark"] .per-page-group label { color: #a3a3a3 }
+html[data-theme="dark"] .per-page-group select { border: 1px solid #3b3b3b }
+html[data-theme="dark"] .footer { background: var(--theme-footer-color) }
+html[data-theme="dark"] .footer p { color: rgba(255, 255, 255, 0.7) }

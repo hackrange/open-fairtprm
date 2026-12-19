@@ -1,0 +1,26 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .clm-tab { background: #161616; border: 1px solid #363739; color: #aeb6c1 }
+html[data-theme="dark"] .clm-tab.active { background: var(--theme-header-color); color: #ffffff; border-color: var(--theme-header-color) }
+html[data-theme="dark"] .clm-search input { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .clm-note { color: #9a9ea7 }
+html[data-theme="dark"] .clm-pill { background: #1a1a1b; color: #aeb6c1 }
+html[data-theme="dark"] .clm-st-intake, html[data-theme="dark"] .clm-st-drafting { background: #171e22; color: #83c8fa }
+html[data-theme="dark"] .clm-st-legal_review, html[data-theme="dark"] .clm-st-negotiation, html[data-theme="dark"] .clm-st-approval { background: #1e1c25; color: #cba4ff }
+html[data-theme="dark"] .clm-st-ready_for_signature { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .clm-st-executed { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .clm-st-expired, html[data-theme="dark"] .clm-st-terminated { background: #1a1a1b; color: #9a9ea7 }
+html[data-theme="dark"] .clm-warn { background: #1d1919; color: #ff9386 }
+html[data-theme="dark"] .clm-new { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .clm-new summary { color: #bcbcbc }
+html[data-theme="dark"] .clm-grid label { color: #ababab }
+html[data-theme="dark"] .clm-grid input, html[data-theme="dark"] .clm-grid select, html[data-theme="dark"] .clm-grid textarea { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .clm-btn { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .clm-error { background: #1d1919; color: #ff9386; border: 1px solid #4e3535 }
+html[data-theme="dark"] .vendor-table td a { color: #6aa8ff }
+html[data-theme="dark"] .clm-empty { background: #161616; color: #9a9ea7 }
+html[data-theme="dark"] .clm-sub { color: #9a9ea7 }
+html[data-theme="dark"] .clm-rn-pill { background: #1a1a1b; color: #aeb6c1 }
+html[data-theme="dark"] .clm-rn-pill.lvl-overdue { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .clm-rn-pill.lvl-urgent { background: #221b12; color: #ff9473 }
+html[data-theme="dark"] .clm-rn-pill.lvl-soon { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .clm-rn-pill.lvl-later { background: #121f17; color: #88d39b }
