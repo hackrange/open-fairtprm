@@ -69,6 +69,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'default_term' => (string)($_POST['default_term'] ?? '')]]);
                     $flash = ['ok', 'contracts.rs_saved', ''];
                 }
+            } elseif ($op === 'final') {
+                // Final review before signature: required (with a reason to override) or a warning only.
+                $frOld = ContractReviewService::finalRequiredSetting();
+                $frNew = !empty($_POST['required']);
+                $db->query("INSERT INTO app_config (config_key, config_value, description) VALUES ('clm_final_review_required', :v, :d)
+                            ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)",
+                           [':v' => $frNew ? '1' : '0', ':d' => 'CLM: a passing final review is required before Ready for Signature (reason to override)']);
+                getAppConfig('x', null, true);
+                Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_final_review_settings_saved', 'app_config', null,
+                                  ['old' => ['required' => $frOld], 'new' => ['required' => $frNew]]);
+                $flash = ['ok', 'contracts.fr_settings_saved', ''];
             } elseif ($op === 'test') {
                 $res = (new ContractSharePoint($db))->testConnection();
                 $flash = $res['ok'] ? ['ok', 'contracts.cs_test_ok', ''] : ['err', (string)$res['error'], (string)$res['detail']];
@@ -77,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ContractSharePoint::clearCredentials($db);
                 Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_m365_credentials_cleared', 'app_config', null, []);
                 $flash = ['ok', 'contracts.cs_cleared', ''];
-            } elseif ($op !== 'save' && $op !== 'renewals') {
+            } elseif (!in_array($op, ['save', 'renewals', 'final'], true)) {
                 $flash = ['err', 'contracts.err_generic', ''];
             }
         } catch (Throwable $e) {
@@ -214,6 +225,18 @@ function csMsg(string $key, string $detail): string
                         <label for="rs_term"><?php echo e(t('contracts.rs_term')); ?></label>
                         <input id="rs_term" name="default_term" type="number" min="1" max="120" value="<?php echo (int)$rsSvc->defaultTermMonths(); ?>">
                         <div style="margin-top:12px;"><button type="submit" class="clm-btn"><?php echo e(t('contracts.save')); ?></button></div>
+                    </form>
+                </section>
+
+                <section class="cs-card" id="finalSettings">
+                    <h2><?php echo e(t('contracts.fr_settings_heading')); ?></h2>
+                    <p class="clm-small"><?php echo e(t('contracts.fr_settings_intro')); ?></p>
+                    <form method="post" action="legal-clm-settings.php" id="frSettingsForm">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="op" value="final">
+                        <label style="display:flex; gap:8px; align-items:center; margin:8px 0;"><input type="checkbox" name="required" value="1" id="frRequired"<?php echo ContractReviewService::finalRequiredSetting() ? ' checked' : ''; ?>> <?php echo e(t('contracts.fr_settings_required')); ?></label>
+                        <p class="clm-small" style="margin:2px 0 10px;"><?php echo e(t('contracts.fr_settings_help')); ?></p>
+                        <button type="submit" class="clm-btn"><?php echo e(t('contracts.save')); ?></button>
                     </form>
                 </section>
 

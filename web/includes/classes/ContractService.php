@@ -474,7 +474,7 @@ class ContractService
                           ['old' => array_intersect_key($old, $changed), 'new' => $changed]);
     }
 
-    public function changeStatus(array $c, int $id, string $to, ?int $signatureVersionId = null, string $note = ''): void
+    public function changeStatus(array $c, int $id, string $to, ?int $signatureVersionId = null, string $note = '', ?string $finalOverride = null, ?int $finalCoveredBy = null): void
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         $contract = $this->get($id);
@@ -489,8 +489,21 @@ class ContractService
             $v = $vid ? $this->version($id, $vid) : null;
             if (!$v) throw new InvalidArgumentException('contracts.err_signature_version');
             if ($this->finalityIssues($v)) throw new RuntimeException('contracts.err_not_final');
+            // Final review gate (CLM setting): a passing final review of this version, or a reason.
+            if (!class_exists('ContractReviewService')) require_once __DIR__ . '/ContractReviewService.php';
+            // $finalCoveredBy: the agreed version a clean copy was made from (same text, changes accepted).
+            $gate = (new ContractReviewService($this->db))->finalGate($c, $id, $finalCoveredBy ?: (int)$v['id'], $finalOverride, (bool)$finalCoveredBy);
             $set['signature_version_id'] = (int)$v['id'];
-            $detail += ['signature_version' => (int)$v['version_no'], 'sha256' => $v['sha256']];
+            $detail += ['signature_version' => (int)$v['version_no'], 'sha256' => $v['sha256'], 'final_review' => $gate];
+            if ($gate === 'overridden') $detail['final_override'] = mb_substr(trim((string)$finalOverride), 0, 1000);
+        } elseif ($to === 'executed' && $contract['status'] !== 'ready_for_signature') {
+            // Marked executed without the signature step: same gate, on the newest version.
+            $nv = (int)($this->db->fetchOne("SELECT id FROM contract_versions WHERE contract_id = :c ORDER BY version_no DESC LIMIT 1", [':c' => $id])['id'] ?? 0);
+            if ($nv) {
+                if (!class_exists('ContractReviewService')) require_once __DIR__ . '/ContractReviewService.php';
+                $detail['final_review'] = (new ContractReviewService($this->db))->finalGate($c, $id, $nv, $finalOverride);
+                if ($detail['final_review'] === 'overridden') $detail['final_override'] = mb_substr(trim((string)$finalOverride), 0, 1000);
+            }
         } elseif ($to !== 'executed' && $contract['status'] === 'ready_for_signature') {
             $set['signature_version_id'] = null;
             $detail['unlocked_version_id'] = (int)$contract['signature_version_id'];
@@ -1247,7 +1260,7 @@ class ContractService
      * locked. A PDF is locked as it is. The agreed version itself is kept as
      * received. Legal side only (Ready for Signature is theirs to set).
      */
-    public function prepareAgreed(array $c, int $id, int $agreementId): int
+    public function prepareAgreed(array $c, int $id, int $agreementId, ?string $finalOverride = null): int
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         $contract = $this->get($id);
@@ -1258,9 +1271,12 @@ class ContractService
         $v = $this->version($id, (int)$a['version_id']);
         if (!$v) throw new InvalidArgumentException('contracts.err_version');
         $who = $a['recipient_name'] !== '' ? $a['recipient_name'] : $a['recipient_email'];
+        // The final review gate is checked on the agreed version before any clean copy is made.
+        if (!class_exists('ContractReviewService')) require_once __DIR__ . '/ContractReviewService.php';
+        (new ContractReviewService($this->db))->finalGate($c, $id, (int)$v['id'], $finalOverride, true);
         // Already clean (or a PDF): lock the very version they agreed to.
         if ($v['mime_type'] === self::PDF || !$this->finalityIssues($v)) {
-            $this->changeStatus($c, $id, 'ready_for_signature', (int)$v['id'], t('contracts.agreed_lock_note', (int)$v['version_no'], $who));
+            $this->changeStatus($c, $id, 'ready_for_signature', (int)$v['id'], t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride);
             return (int)$v['id'];
         }
         $bytes = $this->versionBytes($v);
@@ -1279,7 +1295,7 @@ class ContractService
         $this->logEvent($id, $c, 'agreed_prepared', ['from' => (int)$v['version_no'], 'version' => (int)$this->version($id, $vid)['version_no'],
                         'agreement' => (int)$a['id'], 'comments_removed' => count($ids)]);
         // Anything a clean copy cannot fix (hidden text, outside content) still stops the lock, with the reasons shown.
-        $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who));
+        $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id']);
         return $vid;
     }
 

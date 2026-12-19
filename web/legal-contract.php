@@ -75,12 +75,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $flash = ['ok', 'contracts.rn_decided'];
                     break;
                 case 'prepare_agreed':
-                    $clmSvc->prepareAgreed($clmCtx, $clmId, (int)($_POST['agreement_id'] ?? 0));
+                    $clmSvc->prepareAgreed($clmCtx, $clmId, (int)($_POST['agreement_id'] ?? 0), (string)($_POST['final_override'] ?? ''));
                     $flash = ['ok', 'contracts.agreed_prepared'];
                     break;
                 case 'status':
                     $clmSvc->changeStatus($clmCtx, $clmId, (string)($_POST['to_status'] ?? ''),
-                                          ((int)($_POST['signature_version_id'] ?? 0)) ?: null, (string)($_POST['status_note'] ?? ''));
+                                          ((int)($_POST['signature_version_id'] ?? 0)) ?: null, (string)($_POST['status_note'] ?? ''), (string)($_POST['final_override'] ?? ''));
                     $flash = ['ok', 'contracts.status_saved'];
                     break;
                 case 'upload':
@@ -116,6 +116,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $clmAiVersion = (int)($_POST['version_id'] ?? 0);
                     (new ContractReviewService($db))->run($clmCtx, $clmId, $clmAiVersion);
                     $flash = ['ok', 'contracts.ai_done'];
+                    break;
+                case 'final_review':
+                    @set_time_limit(1500); // a clause review (unless one can be reused) plus the consistency check
+                    (new ContractReviewService($db))->finalReview($clmCtx, $clmId);
+                    $flash = ['ok', 'contracts.fr_done'];
+                    break;
+                case 'final_draft':
+                    // One send-back item into exact edits of the newest version, to review and apply.
+                    @set_time_limit(600);
+                    (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'final', (int)($_POST['final_id'] ?? 0), (string)($_POST['item'] ?? ''), (string)($_POST['text'] ?? ''));
+                    $flash = ['ok', 'contracts.draft_done'];
                     break;
                 case 'comment_add':
                     $clmSvc->addComment($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['body'] ?? ''), (string)($_POST['quote'] ?? ''), (string)($_POST['visibility'] ?? ''));
@@ -309,9 +320,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $session->set('contracts_flash', $flash);
     $clmOp = (string)($_POST['op'] ?? '');
-    $clmDraft = !empty($_POST['draft']) && in_array($clmOp, ['ai_insert', 'protections_add'], true);
+    $clmDraft = (!empty($_POST['draft']) && in_array($clmOp, ['ai_insert', 'protections_add'], true)) || $clmOp === 'final_draft';
     $clmDraftV = $clmDraft ? (int)($clmSvc->versions($clmId)[0]['id'] ?? 0) : 0;
-    $clmAnchor = $clmDraft ? ($flash[0] === 'ok' ? '&ai=' . $clmDraftV . '#aiAsk' : ($clmOp === 'ai_insert' ? '#aiReview' : '#vendorRisk'))
+    $clmAnchor = $clmDraft ? ($flash[0] === 'ok' ? '&ai=' . $clmDraftV . '#aiAsk' : ($clmOp === 'ai_insert' ? '#aiReview' : ($clmOp === 'final_draft' ? '#finalReview' : '#vendorRisk')))
+               : ($clmOp === 'final_review' ? '#finalReview'
                : ($clmOp === 'ai_review' ? '&ai=' . (int)($_POST['version_id'] ?? 0) . '#aiReview'
                : ($clmOp === 'ai_insert' && $flash[0] !== 'ok' ? '#aiReview'
                : ($clmOp === 'ai_ask' ? '&ai=' . (int)($_POST['version_id'] ?? 0) . '#aiAsk'
@@ -323,8 +335,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($clmOp === 'sign_layout_save' ? '#signDesign'
                : ($clmOp === 'sign_external' && $flash[0] !== 'ok' ? '#signExternal'
                : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'
-               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : ''))))))))))));
+               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))))));
     if (in_array($clmOp, ['renewal', 'renewal_decision'], true)) $clmAnchor = '#renewal';
+    if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }
@@ -453,6 +466,15 @@ $clmPlaybook = $clmAiOption ? array_column($clmAiSvc->playbook(false), null, 'cl
 $clmAsk = ($clmAiOption && $clmAiVid && $clmLegalSide) ? $clmAiSvc->questions($clmId, $clmAiVid) : [];
 $clmFinal = [];
 foreach ($clmVersions as $v) $clmFinal[(int)$v['id']] = $clmSvc->finalityIssues($v);
+// Final review: the newest version's (else the most recent of any version), which versions pass,
+// and whether the signature gate is on (only while the AI review can run).
+$clmFrLatest = $clmAiOption ? $clmAiSvc->finalLatestByVersion($clmId) : [];
+$clmFrPass = [];
+foreach ($clmFrLatest as $frVid => $frRow) $clmFrPass[$frVid] = $frRow['status'] === 'completed' && $frRow['verdict'] === 'ready';
+$clmFrNewest = $clmVersions ? (int)$clmVersions[0]['id'] : 0;
+$clmFrRow = $clmFrLatest[$clmFrNewest] ?? ($clmFrLatest ? reset($clmFrLatest) : null);
+$clmFr = $clmFrRow ? $clmAiSvc->finalGet($clmId, (int)$clmFrRow['id']) : null;
+$clmFrReq = $clmAiOn && ContractReviewService::finalRequiredSetting();
 
 // Word for the web: a version out for internal editing in SharePoint.
 $clmM365Ready = ContractSharePoint::ready();
@@ -563,7 +585,9 @@ function clmEventText(array $ev, array $userNames): string
             $s = t('contracts.ev_status', t('contracts.status_' . ($d['from'] ?? '')), t('contracts.status_' . ($d['to'] ?? '')));
             if (isset($d['signature_version'])) $s .= ' ' . t('contracts.ev_signature_version', (int)$d['signature_version']);
             if (!empty($d['unlocked_version_id'])) $s .= ' ' . t('contracts.ev_unlocked');
+            if (($d['final_review'] ?? '') === 'passed') $s .= ' ' . t('contracts.ev_final_passed');
             if (!empty($d['note'])) $s .= ': ' . $d['note'];
+            if (($d['final_review'] ?? '') === 'overridden') $s .= ' ' . t('contracts.ev_final_overridden', (string)($d['final_override'] ?? ''));
             return $s;
         case 'm365_sent': return t('contracts.ev_m365_sent', (int)($d['version'] ?? 0));
         case 'm365_returned': return t('contracts.ev_m365_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
@@ -605,7 +629,9 @@ function clmEventText(array $ev, array $userNames): string
         case 'version_restored': return t('contracts.ev_restored', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
         case 'review_copy_downloaded': return t('contracts.ev_rc_downloaded', (int)($d['version'] ?? 0));
         case 'review_copy_returned': return t('contracts.ev_rc_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
-        case 'ai_edits_drafted': return t('contracts.ev_edits_drafted', (int)($d['applicable'] ?? 0), (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['key'] ?? '')), (int)($d['version'] ?? 0));
+        case 'ai_edits_drafted': return t('contracts.ev_edits_drafted', (int)($d['applicable'] ?? 0), (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['title'] ?? ($d['key'] ?? ''))), (int)($d['version'] ?? 0));
+        case 'final_review': return ($d['status'] ?? '') === 'failed' ? t('contracts.ev_final_failed', (int)($d['version'] ?? 0))
+            : t(($d['verdict'] ?? '') === 'ready' ? 'contracts.ev_final_ready' : 'contracts.ev_final_not_ready', (int)($d['version'] ?? 0), (int)($d['items'] ?? 0), (int)($d['blocking'] ?? 0));
         case 'ai_suggestions_applied': return t('contracts.ev_applied', (int)($d['count'] ?? 0), (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));
         case 'ai_question': return t(($d['status'] ?? '') === 'failed' ? 'contracts.ev_ai_question_failed' : 'contracts.ev_ai_question', (int)($d['version'] ?? 0));
         case 'ai_review': return ($d['status'] ?? '') === 'failed' ? t('contracts.ev_ai_failed', (int)($d['version'] ?? 0))
@@ -852,6 +878,10 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="prepare_agreed">
                         <input type="hidden" name="agreement_id" value="<?php echo (int)$clmAgreed['id']; ?>">
+                        <?php if ($clmAiOn && empty($clmFrPass[(int)$clmAgreed['version_id']])): ?>
+                        <div class="clm-small" id="frAgreedWarn" style="margin-bottom:6px;"><?php echo e(t('contracts.fr_gate_warn', (int)$clmAgreed['version_no'])); ?> <?php echo e(t($clmFrReq ? 'contracts.fr_gate_required' : 'contracts.fr_gate_optional')); ?></div>
+                        <?php if ($clmFrReq): ?><label for="ag_fo" class="clm-small"><?php echo e(t('contracts.fr_override_label')); ?></label><input id="ag_fo" name="final_override" maxlength="1000" style="width:100%; margin-bottom:6px;"><?php endif; ?>
+                        <?php endif; ?>
                         <button type="submit" class="clm-btn" id="prepareAgreed"><?php echo e(t('contracts.agreed_prepare_btn', (int)$clmAgreed['version_no'])); ?></button>
                     </form>
                     <?php else: ?>
@@ -1232,12 +1262,18 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         <?php if (in_array('ready_for_signature', $clmTransitions, true) && $clmVersions): ?>
                         <div><label for="s_ver"><?php echo e(t('contracts.signature_version')); ?></label>
                             <select id="s_ver" name="signature_version_id">
-                                <?php foreach ($clmVersions as $v): $fi = $clmFinal[(int)$v['id']] ?? []; ?><option value="<?php echo (int)$v['id']; ?>"<?php echo $fi ? ' data-not-final="1"' : ''; ?>>v<?php echo (int)$v['version_no']; ?> - <?php echo e($v['original_filename']); ?><?php if ($fi): ?> (<?php echo e(t('contracts.not_final', implode(', ', array_map('t', $fi)))); ?>)<?php endif; ?></option><?php endforeach; ?>
+                                <?php foreach ($clmVersions as $v): $fi = $clmFinal[(int)$v['id']] ?? []; ?><option value="<?php echo (int)$v['id']; ?>"<?php echo $fi ? ' data-not-final="1"' : ''; ?>>v<?php echo (int)$v['version_no']; ?> - <?php echo e($v['original_filename']); ?><?php if ($fi): ?> (<?php echo e(t('contracts.not_final', implode(', ', array_map('t', $fi)))); ?>)<?php endif; ?><?php if ($clmAiOn): ?> - <?php echo e(t(!empty($clmFrPass[(int)$v['id']]) ? 'contracts.fr_opt_ready' : 'contracts.fr_opt_none')); ?><?php endif; ?></option><?php endforeach; ?>
                             </select></div>
+                        <?php if ($clmFrReq): ?>
+                        <div style="flex-basis:100%;"><label for="s_fo"><?php echo e(t('contracts.fr_override_label')); ?></label><input id="s_fo" name="final_override" maxlength="1000" style="width:100%;"></div>
+                        <?php endif; ?>
                         <?php endif; ?>
                         <div style="flex:1; min-width:200px;"><label for="s_note"><?php echo e(t('contracts.note')); ?></label><input id="s_note" name="status_note" maxlength="1000" style="width:100%;"></div>
                         <button type="submit" class="clm-btn"><?php echo e(t('contracts.apply')); ?></button>
                     </form>
+                    <?php if ($clmAiOn && in_array('ready_for_signature', $clmTransitions, true) && $clmVersions && empty($clmFrPass[$clmFrNewest])): ?>
+                    <p class="clm-banner clm-banner-sign" id="frGateWarn" style="margin:8px 0 0;"><?php echo e(t('contracts.fr_gate_warn', (int)$clmVersions[0]['version_no'])); ?> <?php echo e(t($clmFrReq ? 'contracts.fr_gate_required' : 'contracts.fr_gate_optional')); ?> <a href="#finalReview"><?php echo e(t('contracts.fr_gate_link')); ?></a></p>
+                    <?php endif; ?>
                     <p class="clm-small" style="margin:8px 0 0;"><?php echo e(t('contracts.status_help')); ?> <?php echo e(t('contracts.final_help')); ?></p>
                 </div>
                 <?php endif; ?>
@@ -1835,6 +1871,9 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                                 </div>
                             </div>
                             <p class="clm-small" style="margin:8px 0;"><?php echo e(t('contracts.portal_share_help')); ?></p>
+                            <?php $frPv = $clmLatestOurs ?: (int)$clmVersions[0]['id']; if ($clmAiOn && empty($clmFrPass[$frPv])): ?>
+                            <p class="clm-small" id="frPortalWarn" style="margin:8px 0; color:#92400e;"><?php echo e(t('contracts.fr_portal_warn', (int)$clmById[$frPv]['version_no'])); ?> <a href="#finalReview"><?php echo e(t('contracts.fr_gate_link')); ?></a></p>
+                            <?php endif; ?>
                             <button type="submit" class="clm-btn" id="portalSubmit"><?php echo e(t('contracts.portal_share_btn')); ?></button>
                         </form>
                     </details>
@@ -1902,6 +1941,95 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         </div>
                         <button type="submit" class="clm-btn" id="commentSubmit"><?php echo e(t('contracts.comment_submit')); ?></button>
                     </form>
+                </div>
+                <?php endif; ?>
+
+                <?php if ($clmAiOption && $clmVersions): $frNewestNo = (int)$clmVersions[0]['version_no'];
+                    $frCanDraft = $clmAiOn && $clmLegalSide && $clmCanUpload && $clmVersions[0]['mime_type'] !== ContractService::PDF; ?>
+                <div class="clm-card" id="finalReview">
+                    <h2><?php echo e(t('contracts.fr_heading')); ?></h2>
+                    <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.fr_help')); ?></p>
+                    <?php if (!$clmAiOn): ?>
+                    <p class="clm-small" id="frOff"><?php echo e(t('contracts.ai_not_configured')); ?></p>
+                    <?php elseif ($clmAiCanRun): ?>
+                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="frRunForm" data-disable-on-submit style="margin-bottom:12px;">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="op" value="final_review">
+                        <button type="submit" class="clm-btn" id="frRun"><?php echo e(t('contracts.fr_run', $frNewestNo)); ?></button>
+                        <span class="clm-small"><?php echo e(t('contracts.fr_run_help')); ?></span>
+                    </form>
+                    <?php endif; ?>
+
+                    <?php if ($clmFr): $frRes = $clmFr['result'] ?? null; $frVno = (int)($clmById[(int)$clmFr['version_id']]['version_no'] ?? 0); ?>
+                    <p class="clm-small" id="frMeta"><?php echo e(t('contracts.fr_meta', $frVno, $clmFr['requested_by_name'] ?: '-', ContractService::localTime($clmFr['created_at']), $clmFr['model'])); ?>
+                        <?php if (!empty($frRes['clause_review_reused'])): ?> <?php echo e(t('contracts.fr_reused')); ?><?php endif; ?></p>
+                    <?php if ((int)$clmFr['version_id'] !== $clmFrNewest): ?>
+                    <div class="clm-banner clm-banner-sign" id="frStale"><?php echo e(t('contracts.fr_stale', $frVno, $frNewestNo)); ?></div>
+                    <?php endif; ?>
+                    <?php if ($clmFr['status'] === 'failed' || !$frRes): ?>
+                    <div class="clm-banner clm-banner-err" id="frFailed"><?php echo e(t($clmFr['error'] ?: 'contracts.err_ai_failed')); ?></div>
+                    <?php else: ?>
+                    <div class="clm-banner <?php echo $frRes['verdict'] === 'ready' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" id="frVerdict" data-verdict="<?php echo e($frRes['verdict']); ?>">
+                        <strong><?php echo e($frRes['verdict'] === 'ready' ? t('contracts.fr_ready', $frVno) : t('contracts.fr_not_ready', $frVno, (int)$frRes['blocking'])); ?></strong>
+                        <?php if (empty($frRes['complete'])): ?><div id="frIncomplete"><?php echo e(t('contracts.fr_incomplete')); ?></div><?php endif; ?>
+                        <?php if (!empty($frRes['prompt_leak'])): ?><div id="frLeak"><?php echo e(t('contracts.fr_leak')); ?></div><?php endif; ?>
+                    </div>
+                    <?php if ($frRes['summary'] !== ''): ?><div class="clm-ai-summary" id="frSummary"><?php echo nl2br(e($frRes['summary'])); ?></div><?php endif; ?>
+                    <?php if ($frRes['items']): ?>
+                    <h3 style="margin:16px 0 8px;"><?php echo e(t('contracts.fr_list_heading', count($frRes['items']))); ?></h3>
+                    <table class="vendor-table clm-ai-table" id="frItems" style="box-shadow:none;">
+                        <thead><tr><th>#</th><th><?php echo e(t('contracts.fr_col_item')); ?></th><th><?php echo e(t('contracts.ai_col_finding')); ?></th></tr></thead>
+                        <tbody>
+                        <?php foreach ($frRes['items'] as $it): $itTitle = $it['title'] !== '' ? $it['title'] : t($it['code'] ?: 'contracts.fr_item'); ?>
+                        <tr data-item="<?php echo e($it['id']); ?>" data-source="<?php echo e($it['source']); ?>" data-severity="<?php echo e($it['severity']); ?>" data-blocking="<?php echo !empty($it['blocking']) ? '1' : '0'; ?>">
+                            <td style="white-space:nowrap;"><?php echo e($it['id']); ?></td>
+                            <td style="min-width:170px;"><strong><?php echo e($itTitle); ?></strong>
+                                <div><span class="clm-pill clm-risk-<?php echo e($it['severity']); ?>"><?php echo e(t('contracts.sev_' . $it['severity'])); ?></span>
+                                    <?php if ($it['title'] !== '' && $it['code'] !== ''): ?><span class="clm-pill"><?php echo e(t($it['code'])); ?></span><?php endif; ?>
+                                    <?php if (!empty($it['required'])): ?><span class="clm-pill clm-warn"><?php echo e(t('contracts.fr_required')); ?></span><?php endif; ?></div></td>
+                            <td>
+                                <?php if (!empty($it['was'])): ?><div class="clm-small" data-regression="1"><?php echo e(t('contracts.fr_was', (int)$it['was']['version'], t('contracts.ai_status_' . $it['was']['status']))); ?></div><?php endif; ?>
+                                <?php if ($it['source'] === 'consistency' && !empty($it['quotes'])): ?>
+                                    <?php foreach ($it['quotes'] as $q): ?>
+                                    <div class="clm-quote<?php echo $q['verified'] ? '' : ' clm-quote-bad'; ?>" data-verified="<?php echo $q['verified'] ? '1' : '0'; ?>">&ldquo;<?php echo e($q['quote']); ?>&rdquo;
+                                        <div class="clm-small"><?php echo e($q['verified'] ? t('contracts.ai_quote_ok') : t('contracts.ai_quote_bad')); ?><?php if ($q['paragraph']): ?> &middot; <?php echo e(t('contracts.ai_paragraphs', (string)$q['paragraph'])); ?><?php endif; ?></div></div>
+                                    <?php endforeach; ?>
+                                <?php elseif ($it['quote'] !== ''): $qok = (bool)($it['quote_ok'] ?? $it['verified']); ?>
+                                    <div class="clm-quote<?php echo $qok ? '' : ' clm-quote-bad'; ?>" data-verified="<?php echo $qok ? '1' : '0'; ?>">&ldquo;<?php echo e($it['quote']); ?>&rdquo;
+                                        <?php if (in_array($it['source'], ['clause', 'regression', 'issue'], true) || $it['paragraphs']): ?><div class="clm-small"><?php echo e($qok ? t('contracts.ai_quote_ok') : t('contracts.ai_quote_bad')); ?><?php if ($it['paragraphs']): ?> &middot; <?php echo e(t('contracts.ai_paragraphs', implode(', ', $it['paragraphs']))); ?><?php endif; ?></div><?php endif; ?></div>
+                                <?php endif; ?>
+                                <?php if ($it['detail'] !== ''): ?><div><?php echo e($it['source'] === 'injection' ? t('contracts.ai_where_' . $it['detail']) : $it['detail']); ?></div><?php endif; ?>
+                                <?php if ($it['severity'] === 'high' && empty($it['blocking'])): ?><div class="clm-small"><?php echo e(t('contracts.fr_unverified_note')); ?></div><?php endif; ?>
+                                <?php if ($it['source'] === 'open'): ?><div class="clm-small"><a href="<?php echo $it['code'] === 'contracts.final_comments' ? '#comments' : '#versions'; ?>"><?php echo e(t('contracts.fr_open_link')); ?></a></div><?php endif; ?>
+                                <?php if (!empty($it['draftable']) && $frCanDraft && $clmFr['status'] === 'completed'): $frId = 'fr_' . (int)$clmFr['id'] . '_' . preg_replace('/[^A-Za-z0-9]/', '', (string)$it['id']); ?>
+                                <details class="clm-fr-draft" data-item="<?php echo e($it['id']); ?>" style="margin-top:6px;"><summary class="clm-small"><?php echo e(t('contracts.fr_draft_summary')); ?></summary>
+                                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-fr-form" data-disable-on-submit>
+                                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                        <input type="hidden" name="op" value="final_draft">
+                                        <input type="hidden" name="final_id" value="<?php echo (int)$clmFr['id']; ?>">
+                                        <input type="hidden" name="item" value="<?php echo e($it['id']); ?>">
+                                        <label class="clm-small" for="<?php echo e($frId); ?>_text"><?php echo e(t('contracts.fr_draft_label')); ?></label>
+                                        <textarea id="<?php echo e($frId); ?>_text" name="text" rows="4" maxlength="4000" required style="width:100%;"><?php echo e($it['fix'] !== '' ? $it['fix'] : ''); ?></textarea>
+                                        <?php if ((int)$clmFr['version_id'] !== $clmFrNewest): ?><div class="clm-small"><?php echo e(t('contracts.sug_ins_newer', $frVno, $frNewestNo)); ?></div><?php endif; ?>
+                                        <div style="margin-top:6px;"><button type="submit" class="clm-btn" data-fr-draft><?php echo e(t('contracts.draft_btn')); ?></button>
+                                            <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
+                                    </form>
+                                </details>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <?php else: ?>
+                    <p class="clm-small" id="frNoItems"><?php echo e(t('contracts.fr_no_items')); ?></p>
+                    <?php endif; ?>
+                    <p class="clm-small" style="margin:10px 0 0;"><a href="legal-contract.php?id=<?php echo (int)$clmId; ?>&amp;ai=<?php echo (int)$clmFr['version_id']; ?>#aiReview"><?php echo e(t('contracts.fr_full_review')); ?></a></p>
+                    <p class="clm-small" style="margin:6px 0 0;"><?php echo e(t('contracts.ai_disclaimer')); ?></p>
+                    <?php endif; ?>
+                    <?php else: ?>
+                    <p class="clm-small" id="frNone"><?php echo e(t('contracts.fr_none', $frNewestNo)); ?></p>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 

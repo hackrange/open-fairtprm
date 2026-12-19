@@ -34,6 +34,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CLM final review.** Legal can run a final AI review of a contract's
+  newest version before it goes out for agreement or signature. It lists
+  unresolved changes, comments, placeholders and drafting notes, checks every
+  playbook clause (reusing the version's AI review when the playbook has not
+  changed), flags clauses that got worse since the last review, and finds
+  amounts, periods, dates, defined terms, cross-references and party names
+  that do not match between the body and its exhibits. Every quote is checked
+  against the document. The result is a ranked send-back list with a ready or
+  not ready verdict, and each item can be turned into tracked-change edits
+  with Draft the edits. The status, portal and agreement forms warn when a
+  version has no passing final review; a new CLM setting makes one required
+  before Ready for Signature, with a reason recorded in the activity log to
+  continue without it. Four standard clauses were added to the playbook:
+  security incident cost reimbursement, exit and data export, subprocessor
+  objection, and termination for convenience.
 - **CLM runbooks.** The contract page now shows step-by-step runbooks
   when the vendor or the contract calls for them, each with a button that
   puts the required language into the newest version as tracked changes:

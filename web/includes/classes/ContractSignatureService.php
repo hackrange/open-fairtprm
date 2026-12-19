@@ -995,7 +995,11 @@ class ContractSignatureService
                 'signed_by' => array_values(array_filter(array_map(fn($x) => trim($x['subject'] . ($x['organization'] !== '' ? ', ' . $x['organization'] : ''), ', '), $chk['signatures']))),
                 'override' => $override, 'file' => mb_substr(basename($origName), 0, 200),
             ]);
-            $this->svc->logEvent($contractId, $c, 'status_changed', ['from' => (string)$cur['status'], 'to' => 'executed', 'by' => 'external', 'request' => $rid]);
+            // Already signed elsewhere, so not blocked; whether the final review passed is kept for the audit trail.
+            if (!class_exists('ContractReviewService')) require_once __DIR__ . '/ContractReviewService.php';
+            $fGate = (new ContractReviewService($this->db))->finalPassed($contractId, $vid) ? 'passed' : 'not_passed';
+            $this->svc->logEvent($contractId, $c, 'status_changed', ['from' => (string)$cur['status'], 'to' => 'executed', 'by' => 'external', 'request' => $rid,
+                                                                     'final_review' => $fGate]);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
