@@ -93,6 +93,7 @@ class LockdownService
         '/legal-contract.php',
         '/legal-contract-playbook.php',
         '/legal-clm-settings.php',
+        '/legal-clm-dashboard.php',
         '/contract-portal.php',
         '/contract-sign.php',
         '/api/contract-file.php',

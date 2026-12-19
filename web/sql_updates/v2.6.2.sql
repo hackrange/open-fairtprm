@@ -8554,3 +8554,128 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
    AND table_name = 'contract_versions' AND column_name = 'sign_layout') = 0,
   'ALTER TABLE `contract_versions` ADD COLUMN `sign_layout` mediumtext DEFAULT NULL COMMENT ''JSON: signature fields placed in the designer (PDF points, top-left origin)'' AFTER `sign_pdf`', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- CLM: two security-accountability clauses in the default playbook, active by
+-- default for every contract type except NDAs and order forms: answering our
+-- security inquiries (RFIs) in 72 business hours, with service credits and a
+-- termination right; and a named security contact kept current, who receives
+-- our threat findings. Added once (a marker keeps them from coming back if
+-- legal deletes them); a playbook already customized is never overwritten.
+INSERT INTO `contract_playbook` (`clause_key`, `title`, `contract_types`, `severity`, `preferred`, `fallback`, `red_line`, `risk_triggers`, `model_clause`, `sort_order`)
+SELECT * FROM (
+  SELECT 'security_inquiry_response' AS k, 'Security inquiry response (RFI)' AS t, 'msa,psa,sow,dpa,baa,amendment,renewal,license,other' AS ct, 'high' AS s,
+    'Supplier answers our security inquiries (RFIs about a breach, vulnerability or other risk) completely and in writing within 72 business hours, earns a service credit for each business day late, and lets us terminate if it stays silent.' AS p,
+    'Supplier acknowledges a security inquiry within 1 business day and answers it fully within 5 business days, with service credits for late answers.' AS f,
+    'No commitment to answer security inquiries, "commercially reasonable efforts" with no deadline, or answers only through general customer support.' AS r,
+    'pii,sensitive_pii,confidential,hosting,remote_access,critical,tier1,breach,weak_security' AS rt,
+    '{Customer} may send {Supplier} a written request for information about any actual or suspected security incident, vulnerability, threat or other security risk that may affect the services or {Customer}''s data (a "Security Inquiry"), including one prompted by a publicly disclosed incident. Within 72 business hours after a Security Inquiry is sent to {Supplier}''s Security Contact, {Supplier} will provide a complete written response that answers each question asked, states whether {Customer}''s data, systems or users were or may be affected, and describes the containment and remediation steps taken or planned, with target dates. If {Supplier} cannot fully answer within that time, it will provide by the deadline all information then available, the name of the person responsible and a date for the complete response, no later than 5 business days after the Security Inquiry was sent. {Supplier} may provide information under the confidentiality terms of this Agreement but may not withhold it on the ground that it is confidential. If {Supplier} does not provide a response that meets this section by the deadline, {Supplier} will credit {Customer} 5% of the monthly fees for the affected services for each business day the response is late, up to 50% of those monthly fees per Security Inquiry; for services billed other than monthly, the monthly fee is one-twelfth of the annual fees. Credits will be applied to the next invoice or, if no further invoice is due, paid within 30 days. The parties agree that the credits are a reasonable estimate of the reduced value of the services to {Customer} and are not a penalty, and that they are in addition to {Customer}''s other rights and remedies. If {Supplier} has not provided a complete response within 10 business days after a Security Inquiry was sent, or misses the deadline for three Security Inquiries in any 12-month period, {Customer} may terminate this Agreement or the affected services on written notice, without penalty, and receive a pro rata refund of prepaid fees for the terminated services.' AS m, 82 AS o
+  UNION ALL
+  SELECT 'security_contact_disclosure', 'Security contact and threat disclosure', 'msa,psa,sow,dpa,baa,amendment,renewal,license,other', 'medium',
+    'Supplier names its CISO or another senior security contact with a monitored security mailbox, phone and an urgent escalation path, tells us in writing of any change within 5 business days, confirms it every year, gives it to us within 1 business day when we report a credible threat, and receives our findings without retaliation.',
+    'A named security role (not a person) and a monitored security mailbox that acknowledges within 1 business day, with changes notified in writing.',
+    'No security contact, or only a general support channel, or no duty to tell us when the security contact changes.',
+    'pii,sensitive_pii,confidential,hosting,remote_access,critical,tier1,breach,weak_security',
+    'Within 10 business days after the Effective Date, {Supplier} will give {Customer} in writing the name, title, email address and telephone number of its Chief Information Security Officer or another senior person responsible for information security, a monitored security mailbox, and a way to reach a responsible person at any time for urgent matters (together, the "Security Contact"). {Supplier} will keep the Security Contact current: it will notify {Customer} in writing of any change to the Security Contact, including when the person named leaves the role, within 5 business days of the change, will confirm the Security Contact in writing at least once a year, and will provide it within 1 business day whenever {Customer} asks. If {Customer} informs {Supplier} through any channel that it has evidence of a credible threat to the services or to {Customer}''s data, {Supplier} will confirm or provide current Security Contact details within 1 business day. {Supplier} will accept, acknowledge within 1 business day and review in good faith the threat information, vulnerability details and other security findings {Customer} shares (the "Findings"), and will treat any request for information about them as a Security Inquiry. {Supplier} will use the Findings only to protect the services and its customers, will keep them confidential, and will not identify {Customer} as their source to third parties without {Customer}''s consent, except as required by law. {Supplier} will not bring any claim or take any adverse action against {Customer} for sharing Findings in good faith. This section does not authorize {Customer} to test {Supplier}''s systems without {Supplier}''s permission.', 84
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_security_seeded')
+  AND NOT EXISTS (SELECT 1 FROM `contract_playbook` p WHERE p.`clause_key` = seed.k);
+INSERT INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT 'clm_playbook_security_seeded', '1', 'CLM: security inquiry and security contact clauses added (never re-added)' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_security_seeded');
+
+-- CLM: independent security attestation in the default playbook, active by
+-- default and required for vendors given our personal, sensitive personal,
+-- confidential or financial reporting (SOX) data: a SOC 2 Type 2 report
+-- and an ISO/IEC 27001 certificate each year, or in lieu of them a complete
+-- cyber security assessment within 30 business days of each request, at least
+-- annually. Added once (a marker keeps it from coming back if legal deletes
+-- it); a playbook already customized is never overwritten.
+INSERT INTO `contract_playbook` (`clause_key`, `title`, `contract_types`, `severity`, `preferred`, `fallback`, `red_line`, `risk_triggers`, `model_clause`, `sort_order`)
+SELECT * FROM (
+  SELECT 'security_attestation' AS k, 'Security attestation (SOC 2 Type 2, ISO 27001)' AS t, 'msa,psa,sow,dpa,baa,amendment,renewal,license,other' AS ct, 'high' AS s,
+    'Supplier provides a current SOC 2 Type 2 report and ISO/IEC 27001 certificate covering the services every year, with a bridge letter for any gap, tells us if either lapses, and fixes exceptions on a dated plan; if it holds neither, it fully and accurately completes our cyber security assessment within 30 business days of each request, at least annually.' AS p,
+    'Supplier provides either a current SOC 2 Type 2 report or an ISO/IEC 27001 certificate covering the services each year, or else completes our cyber security assessment within 30 business days of each request, at least annually.' AS f,
+    'No independent attestation and no commitment to complete our security assessment, a SOC 2 Type 1 or a summary or trust-page letter offered in place of a Type 2 report, or attestations that do not cover the services we buy.' AS r,
+    'pii,sensitive_pii,confidential,sox' AS rt,
+    '{Supplier} will provide {Customer}, within 10 business days after the Effective Date and again within 10 business days after each new report or certificate is issued, (a) its most recent SOC 2 Type 2 report, covering the services and a period that ended no more than 12 months before, and (b) its current ISO/IEC 27001 certificate, with the scope of certification and the Statement of Applicability, covering the services. If a SOC 2 Type 2 report''s period ended more than 3 months before it is provided, {Supplier} will also provide a bridge letter covering the time since. {Supplier} will tell {Customer} in writing within 10 business days if either report or certificate lapses, is withdrawn or is qualified, and will provide a written plan, with target dates, to fix each exception or nonconformity that affects the services. If {Supplier} does not hold a current SOC 2 Type 2 report or ISO/IEC 27001 certificate covering the services, then in lieu of them {Supplier} will, on {Customer}''s request, fully and accurately complete {Customer}''s cyber security assessment questionnaire, with the supporting evidence reasonably requested, within 30 business days after the request. {Customer} may make that request at least once in every 12-month period, and at any time after a security incident affecting the services or a material change to how the services are provided. An answer that is missing, incomplete or inaccurate does not meet this section, and {Supplier} will correct it within 10 business days after {Customer} identifies it. Reports, certificates and questionnaire answers are {Supplier}''s confidential information, and {Customer} may share them only with its auditors, regulators and advisers who need them.' AS m, 86 AS o
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_attestation_seeded')
+  AND NOT EXISTS (SELECT 1 FROM `contract_playbook` p WHERE p.`clause_key` = seed.k);
+INSERT INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT 'clm_playbook_attestation_seeded', '1', 'CLM: security attestation clause added (never re-added)' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_attestation_seeded');
+
+-- CLM renewals and relationships: renewal terms (fixed term, auto-renews,
+-- evergreen), the notice period and the notice deadline worked out from it, a
+-- procurement / sourcing owner, the renew-renegotiate-terminate decision, the
+-- parent agreement (an amendment, SOW or side letter under its MSA) and the
+-- ERP's own reference for the agreement.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contracts' AND column_name = 'parent_contract_id') = 0,
+  'ALTER TABLE `contracts`
+     ADD COLUMN `parent_contract_id` int(10) unsigned DEFAULT NULL COMMENT ''the agreement this one amends or sits under (MSA for a SOW)'' AFTER `vendor_request_id`,
+     ADD COLUMN `external_ref` varchar(100) DEFAULT NULL COMMENT ''the ERP or procurement system reference'' AFTER `parent_contract_id`,
+     ADD COLUMN `renewal_type` varchar(12) NOT NULL DEFAULT ''fixed'' COMMENT ''fixed | auto | evergreen'' AFTER `expiration_date`,
+     ADD COLUMN `renewal_term_months` smallint(5) unsigned DEFAULT NULL COMMENT ''length of each automatic renewal'' AFTER `renewal_type`,
+     ADD COLUMN `notice_period_days` smallint(5) unsigned DEFAULT NULL COMMENT ''notice of non-renewal or termination, days before expiration'' AFTER `renewal_term_months`,
+     ADD COLUMN `notice_deadline` date DEFAULT NULL COMMENT ''expiration minus the notice period, kept in step on every save'' AFTER `notice_period_days`,
+     ADD COLUMN `procurement_owner_id` int(10) unsigned DEFAULT NULL COMMENT ''procurement / sourcing owner of the renewal'' AFTER `legal_owner_id`,
+     ADD COLUMN `renewal_decision` varchar(12) DEFAULT NULL COMMENT ''renew | renegotiate | terminate; cleared when the term rolls'' AFTER `notice_deadline`,
+     ADD COLUMN `renewal_decision_note` varchar(1000) DEFAULT NULL AFTER `renewal_decision`,
+     ADD COLUMN `renewal_decided_by` int(10) unsigned DEFAULT NULL AFTER `renewal_decision_note`,
+     ADD COLUMN `renewal_decided_at` datetime DEFAULT NULL COMMENT ''UTC'' AFTER `renewal_decided_by`,
+     ADD KEY `idx_contracts_parent` (`parent_contract_id`),
+     ADD KEY `idx_contracts_expiration` (`expiration_date`),
+     ADD KEY `idx_contracts_notice` (`notice_deadline`),
+     ADD UNIQUE KEY `uq_contracts_external_ref` (`external_ref`),
+     ADD CONSTRAINT `fk_contracts_parent` FOREIGN KEY (`parent_contract_id`) REFERENCES `contracts` (`id`) ON DELETE SET NULL', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- One row per renewal alert sent, so the daily job never repeats one.
+CREATE TABLE IF NOT EXISTS `contract_renewal_alerts` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `kind` varchar(16) NOT NULL COMMENT 'notice | expiry | expired | auto_renewed',
+  `milestone_days` smallint(6) NOT NULL DEFAULT 0,
+  `target_date` date NOT NULL COMMENT 'the notice deadline or expiration the alert is about',
+  `recipients` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `sent_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_contract_renewal_alert` (`contract_id`, `kind`, `milestone_days`, `target_date`),
+  CONSTRAINT `fk_cra_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: renewal and expiry alerts already sent';
+
+INSERT INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT * FROM (
+  SELECT 'clm_renewal_alerts_enabled' AS k, '1' AS v, 'CLM: email renewal, notice deadline and expiry alerts' AS d
+  UNION ALL SELECT 'clm_renewal_alert_days', '120,90,60,30,14,7,1', 'CLM: days before a notice deadline or expiration to send an alert'
+  UNION ALL SELECT 'clm_renewal_notify_groups', 'legal,procurement', 'CLM: groups told about renewals besides the contract owners'
+  UNION ALL SELECT 'clm_renewal_default_term_months', '12', 'CLM: renewal term used when an auto-renewing contract gives none'
+  UNION ALL SELECT 'clm_renewals_since', DATE_FORMAT(UTC_DATE(), '%Y-%m-%d'), 'CLM: terms that lapsed before this date are left for review, not expired or renewed by the daily job'
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` a WHERE a.`config_key` = seed.k);
+
+-- CLM: whether the legal side recorded the renewal decision (kept at the time
+-- of the decision, so it holds even if that person later changes role).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contracts' AND column_name = 'renewal_decided_by_legal') = 0,
+  'ALTER TABLE `contracts` ADD COLUMN `renewal_decided_by_legal` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''1 = the decision was recorded by legal, Cyber TPRM or an admin'' AFTER `renewal_decided_at`',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- CLM dashboard: the computed summary per currency, reused for a few minutes.
+CREATE TABLE IF NOT EXISTS `clm_insights_cache` (
+  `cache_key` varchar(32) NOT NULL,
+  `payload` mediumtext NOT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`cache_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: dashboard numbers, recomputed after a few minutes';
+
+-- ERP integration: the ERP's own supplier ID on a vendor, so an ERP can match
+-- its suppliers to vendors through the API (unique; NULL when not linked).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'vendor_onboarding_requests' AND column_name = 'erp_supplier_id') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `erp_supplier_id` varchar(100) DEFAULT NULL COMMENT ''the ERP or procurement system supplier ID'', ADD UNIQUE KEY `uq_vor_erp_supplier_id` (`erp_supplier_id`)', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

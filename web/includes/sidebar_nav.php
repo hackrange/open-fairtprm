@@ -737,7 +737,7 @@ $_isActive = function($page) use ($currentPage) {
         $_legalNav = $_legalCcpaOn || $_legalClmOn;
     ?>
     <?php if ($_legalNav): ?>
-    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts']) ? ' open' : ''; ?>>
+    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts', 'legal_clm_dashboard']) ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?></summary>
         <ul class="sidebar-nav">
             <?php if ($_legalClmOn): ?>
@@ -745,6 +745,12 @@ $_isActive = function($page) use ($currentPage) {
                 <a href="legal-contracts.php"<?php echo $_isActive('legal_contracts') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/file-07.svg" alt="" width="18" height="18"></span>
                     <span><?php echo e(t('nav.contracts_clm')); ?></span>
+                </a>
+            </li>
+            <li>
+                <a href="legal-clm-dashboard.php"<?php echo $_isActive('legal_clm_dashboard') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/bar-chart-square-02.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('nav.clm_dashboard')); ?></span>
                 </a>
             </li>
             <?php endif; ?>

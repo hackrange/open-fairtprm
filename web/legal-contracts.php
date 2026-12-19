@@ -60,10 +60,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_contract'])) {
 }
 
 $clmView = (string)($_GET['view'] ?? 'active');
-if (!in_array($clmView, ['active', 'review', 'signature', 'closed', 'all'], true)) $clmView = 'active';
+if (!in_array($clmView, ['active', 'renewals', 'review', 'signature', 'closed', 'all'], true)) $clmView = 'active';
 $clmSearch = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
+$clmFStatus = in_array((string)($_GET['status'] ?? ''), ContractService::STATUSES, true) ? (string)$_GET['status'] : '';
+$clmFType = in_array((string)($_GET['type'] ?? ''), ContractService::TYPES, true) ? (string)$_GET['type'] : '';
 $clmCounts = $clmSvc->counts();
-$clmRows = $clmSvc->listContracts($clmView, $clmSearch);
+$clmRows = $clmView === 'renewals' ? [] : $clmSvc->listContracts($clmView, $clmSearch, $clmFStatus, $clmFType);
+$clmRenewals = [];
+if ($clmView === 'renewals') {
+    $clmRenewals = (new ContractRenewalService($db, $clmSvc))->upcoming();
+    if ($clmSearch !== '') {
+        $clmRenewals = array_values(array_filter($clmRenewals, fn($r) => mb_stripos($r['title'] . ' ' . $r['vendor_name'] . ' ' . $r['counterparty_name'] . ' ' . $r['external_ref'], $clmSearch) !== false));
+    }
+}
+// CSV of the list as filtered (spreadsheet formulas neutralized).
+if (($_GET['export'] ?? '') === 'csv') {
+    $cell = function ($v): string {
+        $v = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)$v);
+        return ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false) ? "'" . $v : $v;
+    };
+    $src = $clmView === 'renewals' ? $clmRenewals : $clmRows;
+    Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_contracts_exported', 'contracts', null,
+        ['view' => $clmView, 'status' => $clmFStatus, 'type' => $clmFType, 'search' => $clmSearch !== '', 'rows' => count($src)]);
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="contracts-' . date('Y-m-d') . '.csv"');
+    header('Cache-Control: no-store');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    $cols = ['id', 'title', 'contract_type', 'status', 'party', 'external_ref', 'contract_value', 'currency', 'expiration_date', 'notice_deadline', 'renewal_type', 'owner', 'updated_at'];
+    fputcsv($out, $cols, ',', '"', '');
+    foreach ($src as $r) {
+        fputcsv($out, array_map($cell, [(int)$r['id'], $r['title'], $r['contract_type'], $r['status'], $r['vendor_name'] ?: $r['counterparty_name'],
+            $r['external_ref'] ?? '', $r['contract_value'] ?? '', $r['currency'] ?? '', $r['expiration_date'] ?? '', $r['notice_deadline'] ?? '',
+            $r['renewal_type'] ?? '', $r['owner_name'] ?? '', isset($r['updated_at']) ? ContractService::localTime($r['updated_at']) : '']), ',', '"', '');
+    }
+    fclose($out);
+    exit;
+}
 $clmVendors = $db->fetchAll("SELECT id, vendor_name FROM vendor_onboarding_requests WHERE status NOT IN ('rejected') AND vendor_name <> '' ORDER BY vendor_name LIMIT 3000");
 $clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
 $clmPartyNames = $clmSvc->counterpartySuggestions();
@@ -111,6 +144,10 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
         .vendor-table td { font-size:13px; vertical-align:top; }
         .vendor-table td.nowrap { white-space:nowrap; }
         .clm-empty { background:#fff; border-radius:8px; padding:30px; text-align:center; color:#6b7280; }
+        .clm-sub { font-size:12px; color:#6b7280; margin-top:2px; }
+        .clm-rn-pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:600; background:#f3f4f6; color:#374151; white-space:nowrap; }
+        .clm-rn-pill.lvl-overdue { background:#fee2e2; color:#991b1b; } .clm-rn-pill.lvl-urgent { background:#ffedd5; color:#9a3412; }
+        .clm-rn-pill.lvl-soon { background:#fef3c7; color:#92400e; } .clm-rn-pill.lvl-later { background:#dcfce7; color:#166534; }
     </style>
 </head>
 <body>
@@ -133,8 +170,9 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
             <main class="main-content">
                 <div class="page-header-row">
                     <h1 class="page-title"><?php echo e(t('contracts.heading')); ?></h1>
-                    <?php if ($clmLegalSide): ?><a class="clm-tab" id="playbookLink" href="legal-contract-playbook.php" style="margin-left:auto;"><?php echo e(t('contracts.playbook_link')); ?></a><?php endif; ?>
-                    <?php if ($isAdmin): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"<?php echo $clmLegalSide ? '' : ' style="margin-left:auto;"'; ?>><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
+                    <a class="clm-tab" id="dashboardLink" href="legal-clm-dashboard.php" style="margin-left:auto;"><?php echo e(t('contracts.db_link')); ?></a>
+                    <?php if ($clmLegalSide): ?><a class="clm-tab" id="playbookLink" href="legal-contract-playbook.php"><?php echo e(t('contracts.playbook_link')); ?></a><?php endif; ?>
+                    <?php if ($isAdmin): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
                 </div>
                 <p class="clm-note"><?php echo e(t('contracts.intro')); ?></p>
 
@@ -211,16 +249,62 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                 </details>
 
                 <div class="clm-tabs">
-                    <?php foreach (['active' => 'contracts.tab_active', 'review' => 'contracts.tab_review', 'signature' => 'contracts.tab_signature', 'closed' => 'contracts.tab_closed', 'all' => 'contracts.tab_all'] as $vk => $vl): ?>
+                    <?php foreach (['active' => 'contracts.tab_active', 'renewals' => 'contracts.tab_renewals', 'review' => 'contracts.tab_review', 'signature' => 'contracts.tab_signature', 'closed' => 'contracts.tab_closed', 'all' => 'contracts.tab_all'] as $vk => $vl): ?>
                     <a class="clm-tab<?php echo $clmView === $vk ? ' active' : ''; ?>" href="legal-contracts.php?view=<?php echo e($vk); ?><?php echo $clmSearch !== '' ? '&amp;q=' . e(urlencode($clmSearch)) : ''; ?>"><?php echo e(t($vl)); ?><span class="count"><?php echo (int)$clmCounts[$vk]; ?></span></a>
                     <?php endforeach; ?>
                     <form class="clm-search" method="get" action="legal-contracts.php" role="search">
                         <input type="hidden" name="view" value="<?php echo e($clmView); ?>">
+                        <?php if ($clmFStatus !== ''): ?><input type="hidden" name="status" value="<?php echo e($clmFStatus); ?>"><?php endif; ?>
+                        <?php if ($clmFType !== ''): ?><input type="hidden" name="type" value="<?php echo e($clmFType); ?>"><?php endif; ?>
                         <input type="search" name="q" value="<?php echo e($clmSearch); ?>" placeholder="<?php echo e(t('contracts.search_placeholder')); ?>" aria-label="<?php echo e(t('contracts.search_placeholder')); ?>">
                     </form>
                 </div>
 
-                <?php if (!$clmRows): ?>
+                <?php $clmQs = http_build_query(array_filter(['view' => $clmView, 'q' => $clmSearch, 'status' => $clmFStatus, 'type' => $clmFType], 'strlen')); ?>
+                <div class="clm-listbar">
+                    <?php if ($clmFStatus !== '' || $clmFType !== ''): ?>
+                    <span class="clm-filter" id="listFilter"><?php echo e(t('contracts.db_filtered', implode(', ', array_filter([$clmFStatus !== '' ? t('contracts.status_' . $clmFStatus) : '', $clmFType !== '' ? t('contracts.type_' . $clmFType) : ''])))); ?>
+                        <a href="legal-contracts.php?<?php echo e(http_build_query(array_filter(['view' => $clmView, 'q' => $clmSearch], 'strlen'))); ?>" aria-label="<?php echo e(t('contracts.db_clear_filter')); ?>">&times;</a></span>
+                    <?php endif; ?>
+                    <a class="clm-tab" id="exportCsv" href="legal-contracts.php?<?php echo e($clmQs . '&export=csv'); ?>" style="margin-left:auto;"><?php echo e(t('contracts.db_export')); ?></a>
+                </div>
+                <?php if ($clmView === 'renewals'): ?>
+                <p class="clm-note" style="margin:0 0 10px;"><?php echo e(t('contracts.rn_list_help')); ?></p>
+                <?php if (!$clmRenewals): ?>
+                <div class="clm-empty" id="renewalsEmpty"><?php echo e(t('contracts.rn_list_empty')); ?></div>
+                <?php else: ?>
+                <table class="vendor-table" id="renewalsTable">
+                    <thead><tr>
+                        <th><?php echo e(t('contracts.col_title')); ?></th>
+                        <th><?php echo e(t('contracts.col_party')); ?></th>
+                        <th><?php echo e(t('contracts.col_next')); ?></th>
+                        <th><?php echo e(t('contracts.rn_notice')); ?></th>
+                        <th><?php echo e(t('contracts.col_expires')); ?></th>
+                        <th><?php echo e(t('contracts.f_renewal_type')); ?></th>
+                        <th><?php echo e(t('contracts.rn_decision')); ?></th>
+                        <th><?php echo e(t('contracts.f_value')); ?></th>
+                        <th><?php echo e(t('contracts.col_owners')); ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($clmRenewals as $r): $sd = $r['standing']; ?>
+                        <tr data-contract-id="<?php echo (int)$r['id']; ?>" data-level="<?php echo e($sd['level']); ?>">
+                            <td><a href="legal-contract.php?id=<?php echo (int)$r['id']; ?>#renewal"><?php echo e($r['title']); ?></a><div class="clm-sub"><?php echo e(t('contracts.type_' . $r['contract_type'])); ?><?php echo $r['external_ref'] ? ' · ' . e($r['external_ref']) : ''; ?></div></td>
+                            <td><?php echo e($r['vendor_name'] ?: $r['counterparty_name']); ?></td>
+                            <td class="nowrap"><span class="clm-rn-pill lvl-<?php echo e($sd['level']); ?>"><?php
+                                echo e($sd['days'] === null ? '-' : ($sd['days'] < 0 ? t('contracts.rn_ago', -$sd['days']) : ($sd['days'] === 0 ? t('contracts.rn_today') : t('contracts.rn_in_days', $sd['days'])))); ?></span>
+                                <div class="clm-sub"><?php echo e($sd['key'] === 'notice' ? t('contracts.rn_notice') : t('contracts.f_expiration')); ?></div></td>
+                            <td class="nowrap"><?php echo e($r['notice_deadline'] ?: '-'); ?></td>
+                            <td class="nowrap"><?php echo e($r['expiration_date'] ?: '-'); ?></td>
+                            <td><?php echo e(t('contracts.rn_type_' . $r['renewal_type'])); ?></td>
+                            <td><?php echo e($r['renewal_decision'] ? t('contracts.rn_dec_' . $r['renewal_decision']) : t('contracts.rn_dec_none')); ?></td>
+                            <td class="nowrap"><?php echo $r['contract_value'] !== null ? e(number_format((float)$r['contract_value'], 2) . ' ' . $r['currency']) : '-'; ?></td>
+                            <td><?php echo e(implode(' / ', array_filter([$r['owner_name'], $r['procurement_owner_name']])) ?: '-'); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php endif; ?>
+                <?php elseif (!$clmRows): ?>
                 <div class="clm-empty"><?php echo e(t('contracts.empty')); ?></div>
                 <?php else: ?>
                 <table class="vendor-table" id="contractsTable">

@@ -1098,6 +1098,53 @@ SHA-256 of the executed copy: {{executed_sha256}}
 ==========================================
 This is an automated message from {{system_title}}. Please do not reply to this email.',
                 ],
+                'contract_renewal_alert' => [
+                    'subject' => '{{headline}}: {{contract_title}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #FFFBEB; border-left: 4px solid #D97706; padding: 15px 30px;"><p style="margin: 0; color: #78350F; font-size: 16px; font-weight: bold;">{{headline}}: {{contract_title}}</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #374151; font-size: 14px; line-height: 1.6;">{{what}}</p>
+                    <table width="100%" style="margin-bottom: 20px; font-size: 14px;">
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Contract:</strong></td><td style="padding: 6px 0; color: #333;">{{contract_title}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Supplier:</strong></td><td style="padding: 6px 0; color: #333;">{{party}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Renewal:</strong></td><td style="padding: 6px 0; color: #333;">{{renewal}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Notice deadline:</strong></td><td style="padding: 6px 0; color: #333;">{{notice_deadline}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Expiration:</strong></td><td style="padding: 6px 0; color: #333;">{{expiration}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Decision:</strong></td><td style="padding: 6px 0; color: #333;">{{decision}}</td></tr>
+                        <tr><td style="padding: 6px 0; color: #666; width: 150px; vertical-align: top;"><strong>Value:</strong></td><td style="padding: 6px 0; color: #333;">{{value}}</td></tr>
+                    </table>
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{contract_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Open the contract</a></td></tr></table>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => '{{headline}}: {{contract_title}}
+
+{{what}}
+
+Contract: {{contract_title}}
+Supplier: {{party}}
+Renewal: {{renewal}}
+Notice deadline: {{notice_deadline}}
+Expiration: {{expiration}}
+Decision: {{decision}}
+Value: {{value}}
+
+Open the contract: {{contract_url}}
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
                 'contract_sign_activity' => [
                     'subject' => 'Signature: {{activity}} ({{contract_title}})',
                     'html' => '<!DOCTYPE html>
@@ -3089,7 +3136,8 @@ TEXT;
     public function sendContractEmail(string $key, array $plain, string $recipientEmail): array
     {
         if (!in_array($key, ['contract_portal_link', 'contract_portal_code', 'contract_portal_activity',
-                             'contract_sign_request', 'contract_sign_code', 'contract_sign_completed', 'contract_sign_activity'], true)) {
+                             'contract_sign_request', 'contract_sign_code', 'contract_sign_completed', 'contract_sign_activity',
+                             'contract_renewal_alert'], true)) {
             return ['success' => false, 'error' => 'Unknown contract email ' . $key];
         }
         if (!$this->isEnabled()) return ['success' => false, 'error' => 'Email is disabled.'];

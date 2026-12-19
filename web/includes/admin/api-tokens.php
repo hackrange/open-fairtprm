@@ -25,6 +25,40 @@ $proto = (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDE
 // ============================================================================
 // POST Handlers
 // ============================================================================
+if (!function_exists('apiTokenModules')) {
+    /** Module grants: only known modules; nothing chosen means TPRM + GRC (as before). */
+    function apiTokenModules($in): array {
+        $mods = array_values(array_unique(array_intersect(array_map('strval', is_array($in) ? $in : []), ['both', 'tprm', 'grc', 'clm'])));
+        return $mods ?: ['both'];
+    }
+    /** An expiry date (YYYY-MM-DD or YYYY-MM-DDTHH:MM), or null. */
+    /** Expiry as 'Y-m-d H:i:s', null for none, false when the value does not parse (never fail open). */
+    function apiTokenExpiry($in) {
+        if ($in === null || (is_string($in) && trim($in) === '')) return null;
+        if (!is_string($in)) return false;
+        $in = trim($in);
+        foreach (['Y-m-d' => '!Y-m-d', 'Y-m-d\\TH:i' => '!Y-m-d\\TH:i', 'Y-m-d\\TH:i:s' => '!Y-m-d\\TH:i:s', 'Y-m-d H:i:s' => '!Y-m-d H:i:s', 'Y-m-d H:i' => '!Y-m-d H:i'] as $out => $f) {
+            $d = DateTime::createFromFormat($f, $in);
+            if ($d && $d->format($out) === $in) {
+                return $f === '!Y-m-d' ? $d->format('Y-m-d 23:59:59') : $d->format('Y-m-d H:i:s');
+            }
+        }
+        return false;
+    }
+}
+if (!function_exists('apiTokenUserError')) {
+    /**
+     * The user a token acts as must be active, and only a super admin may mint
+     * or move a token onto another admin account (the token would carry that
+     * account's rights). Returns an error key, or null when allowed.
+     */
+    function apiTokenUserError($db, $acl, $session, int $targetId, int $callerId): ?string {
+        if ($targetId <= 0 || !$db->fetchOne('SELECT id FROM users WHERE id = :id AND is_active = 1', [':id' => $targetId])) return 'admin_api-tokens.err_token_user';
+        if ($targetId !== $callerId && !$session->get('is_super_admin') && $acl->isAdminAccount($targetId)) return 'admin_api-tokens.err_token_user_admin';
+        return null;
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('admin_api-tokens.invalid_request');
@@ -36,14 +70,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $name = trim($_POST['token_name'] ?? '');
                 $description = trim($_POST['token_description'] ?? '');
                 $scope = in_array($_POST['token_scope'] ?? '', ['read', 'read_write']) ? $_POST['token_scope'] : 'read';
-                $moduleAccess = $_POST['module_access'] ?? ['both'];
+                $moduleAccess = apiTokenModules($_POST['module_access'] ?? null);
                 $userId = (int)($_POST['token_user_id'] ?? $user['id']);
                 $rateLimit = max(1, min(1000, (int)($_POST['rate_limit'] ?? 60)));
-                $expiresAt = !empty($_POST['expires_at']) ? $_POST['expires_at'] : null;
+                $expiresAt = apiTokenExpiry($_POST['expires_at'] ?? null);
                 $ips = array_filter(array_map('trim', explode("\n", $_POST['allowed_ips'] ?? '')));
+                $userErr = apiTokenUserError($db, $acl, $session, $userId, (int)$user['id']);
 
                 if (empty($name)) {
                     $error = t('admin_api-tokens.token_name_required');
+                } elseif ($expiresAt === false) {
+                    $error = t('admin_api-tokens.err_expiry');
+                } elseif ($userErr !== null) {
+                    $error = t($userErr);
                 } elseif (empty($ips)) {
                     $error = t('admin_api-tokens.ip_required');
                 } else {
@@ -104,17 +143,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tokenId = (int)($_POST['token_id'] ?? 0);
             if ($tokenId > 0) {
                 $name = trim($_POST['token_name'] ?? '');
+                $editExpiry = apiTokenExpiry($_POST['expires_at'] ?? null);
+                $editUser = (int)($_POST['token_user_id'] ?? $user['id']);
+                $editCur = $db->fetchOne('SELECT user_id FROM api_tokens WHERE id = :id', [':id' => $tokenId]);
+                $userErr = $editCur && (int)$editCur['user_id'] === $editUser ? null : apiTokenUserError($db, $acl, $session, $editUser, (int)$user['id']);
                 if (empty($name)) {
                     $error = t('admin_api-tokens.token_name_required');
+                } elseif ($editExpiry === false) {
+                    $error = t('admin_api-tokens.err_expiry');
+                } elseif ($userErr !== null) {
+                    $error = t($userErr);
                 } else {
                     $apiService->updateToken($tokenId, [
                         'name' => $name,
                         'description' => trim($_POST['token_description'] ?? ''),
                         'scope' => in_array($_POST['token_scope'] ?? '', ['read', 'read_write']) ? $_POST['token_scope'] : 'read',
-                        'module_access' => json_encode($_POST['module_access'] ?? ['both']),
-                        'user_id' => (int)($_POST['token_user_id'] ?? $user['id']),
+                        'module_access' => json_encode(apiTokenModules($_POST['module_access'] ?? null)),
+                        'user_id' => $editUser,
                         'rate_limit_per_minute' => max(1, min(1000, (int)($_POST['rate_limit'] ?? 60))),
-                        'expires_at' => !empty($_POST['expires_at']) ? $_POST['expires_at'] : null,
+                        'expires_at' => $editExpiry,
                     ]);
                     $auth->audit($user['id'], 'api_token_updated', 'api_tokens', $tokenId, ['name' => $name]);
                     $success = t('admin_api-tokens.token_updated');
@@ -321,10 +368,11 @@ if ($editTokenId > 0) {
             <div class="form-group">
                 <label><?php echo e(t('admin_api-tokens.label_module_access')); ?></label>
                 <?php $currentModules = json_decode($editToken['module_access'] ?? '["both"]', true) ?: ['both']; ?>
-                <select name="module_access[]" class="form-control" multiple size="3">
+                <select name="module_access[]" class="form-control" multiple size="4">
                     <option value="both" <?php echo in_array('both', $currentModules) ? 'selected' : ''; ?>><?php echo e(t('admin_api-tokens.module_both')); ?></option>
                     <option value="tprm" <?php echo in_array('tprm', $currentModules) ? 'selected' : ''; ?>><?php echo e(t('admin_api-tokens.module_tprm')); ?></option>
                     <option value="grc" <?php echo in_array('grc', $currentModules) ? 'selected' : ''; ?>><?php echo e(t('admin_api-tokens.module_grc')); ?></option>
+                    <option value="clm" <?php echo in_array('clm', $currentModules) ? 'selected' : ''; ?>><?php echo e(t('admin_api-tokens.module_clm')); ?></option>
                 </select>
             </div>
         </div>
@@ -432,10 +480,11 @@ if ($editTokenId > 0) {
         </div>
         <div class="form-group">
             <label><?php echo e(t('admin_api-tokens.label_module_access')); ?></label>
-            <select name="module_access[]" class="form-control" multiple size="3">
+            <select name="module_access[]" class="form-control" multiple size="4">
                 <option value="both" selected><?php echo e(t('admin_api-tokens.module_both')); ?></option>
                 <option value="tprm"><?php echo e(t('admin_api-tokens.module_tprm')); ?></option>
                 <option value="grc"><?php echo e(t('admin_api-tokens.module_grc')); ?></option>
+                <option value="clm"><?php echo e(t('admin_api-tokens.module_clm')); ?></option>
             </select>
         </div>
         <div class="form-group">

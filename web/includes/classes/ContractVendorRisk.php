@@ -48,6 +48,9 @@ final class ContractVendorRisk
         'intellectual_property'      => ['source_code', 'ai'],
         'ai_use'                     => ['ai'],
         'service_levels_continuity'  => ['critical', 'tier1', 'hosting'],
+        'security_inquiry_response'  => ['pii', 'sensitive_pii', 'confidential', 'hosting', 'remote_access', 'critical', 'tier1', 'breach', 'weak_security'],
+        'security_contact_disclosure' => ['pii', 'sensitive_pii', 'confidential', 'hosting', 'remote_access', 'critical', 'tier1', 'breach', 'weak_security'],
+        'security_attestation'       => ['pii', 'sensitive_pii', 'confidential', 'sox'],
     ];
 
     /** Clause statuses that mean "not good enough", worst first. */

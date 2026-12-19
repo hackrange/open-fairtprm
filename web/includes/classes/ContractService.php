@@ -30,7 +30,7 @@
 
 class ContractService
 {
-    const TYPES = ['msa', 'psa', 'sow', 'order_form', 'dpa', 'nda', 'baa', 'amendment', 'renewal', 'license', 'other'];
+    const TYPES = ['msa', 'psa', 'sow', 'order_form', 'dpa', 'nda', 'baa', 'amendment', 'renewal', 'side_letter', 'license', 'other'];
     const STATUSES = ['intake', 'drafting', 'legal_review', 'negotiation', 'approval', 'ready_for_signature', 'executed', 'expired', 'terminated'];
     /** Procurement is view-only here unless delegated. */
     const LEGAL_HOLD = ['legal_review', 'negotiation', 'approval'];
@@ -145,19 +145,25 @@ class ContractService
     public function get(int $id): ?array
     {
         $r = $this->db->fetchOne(
-            "SELECT c.*, v.vendor_name, o.full_name AS owner_name, q.full_name AS requested_by_name
+            "SELECT c.*, v.vendor_name, o.full_name AS owner_name, q.full_name AS requested_by_name,
+                    po.full_name AS procurement_owner_name, du.full_name AS decided_by_name, pc.title AS parent_title
                FROM contracts c
                LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
+               LEFT JOIN users po ON po.id = c.procurement_owner_id
+               LEFT JOIN users du ON du.id = c.renewal_decided_by
+               LEFT JOIN contracts pc ON pc.id = c.parent_contract_id
                LEFT JOIN users o ON o.id = c.legal_owner_id
                LEFT JOIN users q ON q.id = c.requested_by
               WHERE c.id = :id", [':id' => $id]);
         return $r ?: null;
     }
 
-    public function listContracts(string $view = 'active', string $search = ''): array
+    public function listContracts(string $view = 'active', string $search = '', string $status = '', string $type = ''): array
     {
         $where = [];
         $p = [];
+        if (in_array($status, self::STATUSES, true)) { $where[] = 'c.status = :fst'; $p[':fst'] = $status; }
+        if (in_array($type, self::TYPES, true)) { $where[] = 'c.contract_type = :fty'; $p[':fty'] = $type; }
         if ($view === 'active') $where[] = "c.status NOT IN ('executed', 'expired', 'terminated')";
         elseif ($view === 'review') $where[] = "c.status IN ('legal_review', 'negotiation', 'approval')";
         elseif ($view === 'signature') $where[] = "c.status = 'ready_for_signature'";
@@ -169,7 +175,7 @@ class ContractService
             $p += [':s1' => $like, ':s2' => $like, ':s3' => $like];
         }
         $sql = "SELECT c.id, c.title, c.contract_type, c.status, c.counterparty_name, c.expiration_date, c.updated_at,
-                       c.contract_value, c.currency, v.vendor_name, o.full_name AS owner_name,
+                       c.contract_value, c.currency, c.external_ref, c.renewal_type, c.notice_deadline, v.vendor_name, o.full_name AS owner_name,
                        (SELECT MAX(version_no) FROM contract_versions WHERE contract_id = c.id) AS latest_version,
                        (SELECT silent_count FROM contract_versions WHERE contract_id = c.id ORDER BY version_no DESC LIMIT 1) AS latest_silent,
                        (SELECT hidden_count FROM contract_versions WHERE contract_id = c.id ORDER BY version_no DESC LIMIT 1) AS latest_hidden,
@@ -191,8 +197,10 @@ class ContractService
                 SUM(status = 'ready_for_signature') AS signature,
                 SUM(status IN ('executed', 'expired', 'terminated')) AS closed
               FROM contracts") ?: [];
+        $renewals = 0;
+        try { $renewals = (new ContractRenewalService($this->db, $this))->countUpcoming(); } catch (Throwable $e) { /* before the v2.6.2.sql columns exist */ }
         return array_map('intval', ['all' => $r['total'] ?? 0, 'active' => $r['active'] ?? 0, 'review' => $r['review'] ?? 0,
-                                    'signature' => $r['signature'] ?? 0, 'closed' => $r['closed'] ?? 0]);
+                                    'signature' => $r['signature'] ?? 0, 'closed' => $r['closed'] ?? 0, 'renewals' => $renewals]);
     }
 
     /** Versions without file bytes or text. */
@@ -455,6 +463,7 @@ class ContractService
         $this->db->beginTransaction();
         try {
             $this->db->update('contracts', $changed, 'id = :id', [':id' => $id]);
+            if (array_key_exists('expiration_date', $changed)) (new ContractRenewalService($this->db, $this))->syncNoticeDeadline($id);
             $this->logEvent($id, $c, 'details_updated', ['old' => array_intersect_key($old, $changed), 'new' => $changed]);
             $this->db->commit();
         } catch (Throwable $e) {

@@ -60,7 +60,7 @@ if (empty($path)) $path = '/';
 
 // Handle preflight CORS
 if ($method === 'OPTIONS') {
-    header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
     header('Access-Control-Allow-Headers: Authorization, Content-Type, Accept');
     header('Access-Control-Max-Age: 86400');
     http_response_code(204);
@@ -183,12 +183,27 @@ try {
                 $params = [];
                 if ($status) { $where[] = 'v.status = :s'; $params[':s'] = $status; }
                 if ($search) { $where[] = '(v.vendor_name LIKE :q OR v.vendor_domain LIKE :q2)'; $params[':q'] = "%{$search}%"; $params[':q2'] = "%{$search}%"; }
+                // ERP sync: match by the ERP's supplier ID, and fetch only what changed.
+                if (isset($_GET['erp_supplier_id']) && $_GET['erp_supplier_id'] !== '') {
+                    if (!is_string($_GET['erp_supplier_id']) || mb_strlen($_GET['erp_supplier_id']) > 100) apiError(400, 'Invalid erp_supplier_id');
+                    $where[] = 'v.erp_supplier_id = :erp'; $params[':erp'] = $_GET['erp_supplier_id'];
+                }
+                if (isset($_GET['updated_since']) && $_GET['updated_since'] !== '') {
+                    $usRaw = $_GET['updated_since'];
+                    $usAt = null;
+                    if (is_string($usRaw) && strlen($usRaw) <= 40 && preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $usRaw)) {
+                        try { $usAt = new DateTime($usRaw, new DateTimeZone('UTC')); } catch (Throwable $e) { $usAt = null; }
+                    }
+                    if (!$usAt) apiError(400, 'Invalid updated_since (ISO 8601, for example 2026-12-01T00:00:00Z)');
+                    // vendor updated_at is written in the application time zone.
+                    $where[] = 'v.updated_at >= :us'; $params[':us'] = $usAt->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s');
+                }
                 if (!$tokenCanReadAllVendors) {
                     $where[] = '(v.created_by = :scu OR EXISTS (SELECT 1 FROM vendor_onboarding_stakeholders s WHERE s.request_id = v.id AND s.user_id = :scu2))';
                     $params[':scu'] = $tokenUserId; $params[':scu2'] = $tokenUserId;
                 }
 
-                $sql = 'SELECT v.id, v.vendor_name, v.vendor_domain, v.status, v.vendor_tier, v.created_at, v.updated_at
+                $sql = 'SELECT v.id, v.vendor_name, v.vendor_domain, v.erp_supplier_id, v.status, v.vendor_tier, v.created_at, v.updated_at
                         FROM vendor_onboarding_requests v WHERE ' . implode(' AND ', $where) .
                        " ORDER BY v.vendor_name LIMIT {$limit} OFFSET {$offset}";
                 $vendors = $db->fetchAll($sql, $params);
@@ -251,7 +266,35 @@ try {
                 $vendor = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $resourceId]);
                 if (!$vendor) apiError(404, 'Vendor not found');
                 $input = json_decode(file_get_contents('php://input'), true);
-                if (!$input) apiError(400, 'Request body required');
+                if (!$input || !is_array($input)) apiError(400, 'Request body required');
+                // Every value must be a string, number or null (no arrays or objects).
+                foreach ($input as $inKey => $inVal) {
+                    if (!is_string($inKey) || !($inVal === null || is_string($inVal) || is_int($inVal) || is_float($inVal))) {
+                        apiError(400, 'Field values must be strings, numbers or null');
+                    }
+                    if (is_string($inVal) && mb_strlen($inVal) > 20000) apiError(400, 'Field ' . json_encode(mb_substr($inKey, 0, 60)) . ' is too long');
+                }
+                // Role gating: the token's user may not write fields hidden from them in the GUI.
+                require_once dirname(dirname(__DIR__)) . '/includes/classes/VendorAssessmentService.php';
+                $putHidden = (new VendorAssessmentService())->getHiddenOnboardingFieldNames($resourceId, $tokenGroups, $tokenIsSuperAdmin);
+                if ($blocked = array_intersect(array_keys($input), array_keys($putHidden))) {
+                    apiError(403, 'Not allowed to change: ' . implode(', ', array_slice(array_values($blocked), 0, 10)));
+                }
+                if (array_key_exists('erp_supplier_id', $input)) {
+                    // The ERP link decides which vendor ERP records resolve to: approvers only.
+                    if (!$tokenCanApproveVendors && !in_array('procurement', $tokenGroups, true)) apiError(403, 'erp_supplier_id can be set only by an administrator, cyber TPRM or procurement user');
+                    $erpId = $input['erp_supplier_id'] === null ? '' : trim((string)$input['erp_supplier_id']);
+                    if (!mb_check_encoding($erpId, 'UTF-8') || mb_strlen($erpId) > 100 || preg_match('/[\x00-\x1f\x7f]/u', $erpId)) apiError(400, 'Invalid erp_supplier_id (up to 100 characters)');
+                    if ($erpId !== '' && $db->fetchOne('SELECT id FROM vendor_onboarding_requests WHERE erp_supplier_id = :e AND id <> :id', [':e' => $erpId, ':id' => $resourceId])) {
+                        apiError(409, 'Another vendor already has this erp_supplier_id');
+                    }
+                    $input['erp_supplier_id'] = $erpId === '' ? null : $erpId;
+                }
+                if (array_key_exists('vendor_domain', $input) && $input['vendor_domain'] !== null) $input['vendor_domain'] = normalizeVendorDomain($input['vendor_domain']);
+                if (array_key_exists('primary_contact_email', $input) && $input['primary_contact_email'] !== null && $input['primary_contact_email'] !== ''
+                    && !filter_var((string)$input['primary_contact_email'], FILTER_VALIDATE_EMAIL)) {
+                    apiError(400, 'Invalid primary_contact_email');
+                }
 
                 // Validate enum fields before touching the DB
                 $validStatuses = ['draft', 'submitted', 'in_review', 'approved', 'rejected', 'inactive', 'evaluation'];
@@ -273,7 +316,7 @@ try {
                 $allowed = ['vendor_name', 'vendor_domain', 'status', 'vendor_tier', 'vendor_type',
                             'relationship_manager', 'product_service_description', 'primary_contact_email',
                             'primary_contact_details', 'primary_contact_title', 'primary_contact_phone',
-                            'nda_in_place', 'business_impact', 'additional_information', 'status_notes'];
+                            'nda_in_place', 'business_impact', 'additional_information', 'status_notes', 'erp_supplier_id'];
                 $update = [];
                 foreach ($allowed as $f) {
                     if (array_key_exists($f, $input)) $update[$f] = $input[$f];
@@ -301,6 +344,10 @@ try {
                 }
                 $updated = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $resourceId]);
                 unset($updated['vendor_favicon']);
+                // Same field hiding as GET /vendors/{id}: never echo a hidden field back.
+                foreach ($putHidden as $hiddenFnl => $_unused) {
+                    if (array_key_exists($hiddenFnl, $updated)) $updated[$hiddenFnl] = null;
+                }
                 apiSuccess(['data' => $updated]);
             } else {
                 apiError(405, 'Method not allowed');
@@ -382,6 +429,18 @@ try {
             }
 
             require dirname(dirname(__DIR__)) . '/includes/api-v2/grc.php';
+            break;
+
+        // ====================================================================
+        // CLM ENDPOINTS (ERP and procurement systems)
+        // ====================================================================
+        case 'contracts':
+            // Contracts need an explicit "clm" grant: "both" predates CLM and
+            // means TPRM + GRC, so older tokens never gain contract access.
+            $clmModules = json_decode($token['module_access'] ?? '[]', true);
+            if (!is_array($clmModules) || !in_array('clm', $clmModules, true)) apiError(403, 'No access to the CLM module');
+            if (!ContractService::enabled()) apiError(404, 'CLM is turned off');
+            require dirname(dirname(__DIR__)) . '/includes/api-v2/contracts.php';
             break;
 
         default:

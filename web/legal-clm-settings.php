@@ -59,7 +59,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($cfg['enabled'] === '1') $op = 'test';
                 }
             }
-            if ($op === 'test') {
+            if ($op === 'renewals') {
+                $rsErrs = (new ContractRenewalService($db))->saveSettings($_POST);
+                if ($rsErrs) {
+                    $flash = ['err', $rsErrs[0], ''];
+                } else {
+                    Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_renewal_settings_saved', 'app_config', null, ['new' => [
+                        'enabled' => !empty($_POST['enabled']), 'alert_days' => (string)($_POST['alert_days'] ?? ''), 'groups' => (array)($_POST['groups'] ?? []),
+                        'default_term' => (string)($_POST['default_term'] ?? '')]]);
+                    $flash = ['ok', 'contracts.rs_saved', ''];
+                }
+            } elseif ($op === 'test') {
                 $res = (new ContractSharePoint($db))->testConnection();
                 $flash = $res['ok'] ? ['ok', 'contracts.cs_test_ok', ''] : ['err', (string)$res['error'], (string)$res['detail']];
             } elseif ($op === 'clear') {
@@ -67,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ContractSharePoint::clearCredentials($db);
                 Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_m365_credentials_cleared', 'app_config', null, []);
                 $flash = ['ok', 'contracts.cs_cleared', ''];
-            } elseif ($op !== 'save') {
+            } elseif ($op !== 'save' && $op !== 'renewals') {
                 $flash = ['err', 'contracts.err_generic', ''];
             }
         } catch (Throwable $e) {
@@ -88,6 +98,9 @@ if ($csErrs) $session->set('clm_settings_errors', null);
 $cs = ContractSharePoint::config();
 $csReady = ContractSharePoint::ready($cs);
 $csCheck = json_decode($cs['check_result'], true);
+$rsSvc = new ContractRenewalService($db);
+$rsGroups = $db->fetchAll("SELECT group_name, display_name FROM acl_groups WHERE is_active = 1 ORDER BY display_name, group_name");
+$rsChosen = $rsSvc->notifyGroups();
 $csrfToken = $security->generateCSRFToken();
 
 function csMsg(string $key, string $detail): string
@@ -181,6 +194,28 @@ function csMsg(string $key, string $detail): string
                 <div class="clm-banner <?php echo $csFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" id="csFlash" role="status"><?php echo e(csMsg((string)$csFlash[1], (string)($csFlash[2] ?? ''))); ?>
                     <?php foreach (array_slice($csErrs, 1) as $ce): ?><div><?php echo e(t((string)$ce)); ?></div><?php endforeach; ?></div>
                 <?php endif; ?>
+
+                <section class="cs-card" id="renewalSettings">
+                    <h2><?php echo e(t('contracts.rs_heading')); ?></h2>
+                    <p class="clm-small"><?php echo e(t('contracts.rs_intro')); ?></p>
+                    <form method="post" action="legal-clm-settings.php" id="rsForm">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="op" value="renewals">
+                        <label style="display:flex; gap:8px; align-items:center; margin:8px 0;"><input type="checkbox" name="enabled" value="1"<?php echo $rsSvc->alertsEnabled() ? ' checked' : ''; ?>> <?php echo e(t('contracts.rs_enabled')); ?></label>
+                        <label for="rs_days"><?php echo e(t('contracts.rs_days')); ?></label>
+                        <input id="rs_days" name="alert_days" maxlength="60" value="<?php echo e(implode(',', $rsSvc->alertDays())); ?>">
+                        <p class="clm-small" style="margin:2px 0 10px;"><?php echo e(t('contracts.rs_days_help')); ?></p>
+                        <fieldset style="border:0; padding:0; margin:0 0 10px;"><legend style="font-size:13px; font-weight:500;"><?php echo e(t('contracts.rs_groups')); ?></legend>
+                            <?php foreach ($rsGroups as $rg): ?>
+                            <label style="display:inline-flex; gap:6px; align-items:center; margin:4px 14px 0 0; font-size:13px;"><input type="checkbox" name="groups[]" value="<?php echo e($rg['group_name']); ?>"<?php echo in_array($rg['group_name'], $rsChosen, true) ? ' checked' : ''; ?>> <?php echo e($rg['display_name'] ?: $rg['group_name']); ?></label>
+                            <?php endforeach; ?>
+                            <p class="clm-small" style="margin:4px 0 0;"><?php echo e(t('contracts.rs_groups_help')); ?></p>
+                        </fieldset>
+                        <label for="rs_term"><?php echo e(t('contracts.rs_term')); ?></label>
+                        <input id="rs_term" name="default_term" type="number" min="1" max="120" value="<?php echo (int)$rsSvc->defaultTermMonths(); ?>">
+                        <div style="margin-top:12px;"><button type="submit" class="clm-btn"><?php echo e(t('contracts.save')); ?></button></div>
+                    </form>
+                </section>
 
                 <section class="cs-card" id="m365">
                     <h2><?php echo e(t('contracts.cs_m365_heading')); ?></h2>

@@ -12,6 +12,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- **API v2 vendor updates honor field hiding.** `PUT /vendors/{id}` returned
+  the full vendor record, including onboarding fields hidden from the token's
+  user (which `GET` already blanked), and let that user write them. Hidden
+  fields are now refused on write and blanked in the response. Values must be
+  strings, numbers or null, a contact email must be valid, and the domain is
+  normalized as it is in the UI.
+- **API token settings validated.** The token page now accepts only known
+  modules, and refuses an expiry date it cannot read instead of saving the
+  token with no expiry. A token must act as an active user, and only a super
+  admin can create a token for, or move a token to, another admin account.
 - **Lockdown enforcement now blocks.** In enforcing mode the Lockdown
   allowlist never denied a request: its deny rule tested a variable that was
   not set, which matches nothing. The deny rule now counts the variable, the
@@ -24,6 +34,89 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CLM contract dashboard.** Legal > Contract dashboard gives legal,
+  procurement and sourcing one view of the portfolio: open, in-force and
+  awaiting-signature counts, value in force (one currency at a time, others
+  counted, never added together), renewals and notices due, and average days
+  to signature; charts of the pipeline by status, expirations and notice
+  deadlines over the next 12 months, value expiring by month, average days in
+  each stage (from the activity log, so bottlenecks show), contracts signed per
+  month, value by vendor, contracts by type, renewal decisions, and the
+  playbook clauses most often missing or deviating in the latest AI reviews;
+  and a needs-attention list (undecided notice deadlines and expirations
+  within 30 days, contracts stuck in review, negotiation, approval or
+  signature for more than 30 days). Charts use a colorblind-safe palette,
+  every chart has a table view, and clicking a bar opens the matching
+  contracts. The contract list gains status and type filters and a CSV export
+  (spreadsheet formulas neutralized, each export audited). The numbers are
+  reused for up to 15 minutes and recomputed as soon as any contract, its
+  activity or its reviews change. Playbook gaps show only while AI review is
+  on.
+- **Contracts API for ERP and procurement systems.** New REST endpoints in
+  API v2: `GET /contracts` (filters by status, type, renewal type, vendor,
+  ERP supplier ID, external reference, expiration and text; `updated_since`
+  for change-only polling, stable ordering and paging), `GET
+  /contracts/renewals`, `GET /contracts/{id}` (renewal terms, parent and
+  child agreements, latest version), `POST /contracts` (idempotent by the
+  unique `external_ref`, 409 with the existing ID) and `PATCH
+  /contracts/{id}`. A token needs the new CLM module (the existing "TPRM +
+  GRC" grant does not include it) and its user a CLM role; writes need a
+  read-write token and follow the same rules as the pages (details lock once
+  legal review starts, renewal terms stay editable, status and owners cannot
+  be set through the API), and every write is in the contract's activity
+  log. Bodies are JSON objects up to 64 KB; unknown fields are refused.
+  Vendors gain a unique `erp_supplier_id` (set with `PUT /vendors/{id}`,
+  filter `GET /vendors?erp_supplier_id=`) and `GET /vendors` accepts
+  `updated_since`. The OpenAPI document and Postman collection list it all.
+- **CLM renewals and expiry alerts.** Every contract now carries its renewal
+  terms (fixed term, renews automatically with a renewal term, or evergreen),
+  a notice period and the notice deadline worked out from it, a procurement
+  owner and the ERP or procurement system's reference. A daily job (CLM
+  Renewals, 06:15) emails the legal owner, procurement owner and requester,
+  plus the legal and procurement groups, as each signed contract's notice
+  deadline and expiration come within the alert days (120, 90, 60, 30, 14, 7
+  and 1 by default), once per milestone. At expiration an auto-renewing
+  contract rolls to its next term unless the decision is to terminate, and a
+  fixed-term contract is marked expired; both are written to the contract's
+  activity log. A new Renewals tab lists signed contracts by their next key
+  date with color-coded countdowns, and the contract page has a Renewal card
+  with the key dates, a renew / renegotiate / terminate decision (who and
+  when kept) and the related agreements (an amendment, SOW or side letter
+  under its parent agreement; loops refused). Procurement sets the renewal
+  terms while it can edit the contract; once legal review starts, procurement
+  keeps its owner field and the ERP reference current and legal changes the
+  renewal type, term, notice period and parent. Procurement may record renew
+  or renegotiate; terminate, and changing a decision legal recorded, are
+  legal's, and only legal's renew decision stops the notice alerts. Alerts go only to people who still have a CLM role,
+  and an alert that could not be delivered is retried the next day. Terms that
+  lapsed before the upgrade are left on the Renewals tab for review rather
+  than expired or renewed in bulk. Alert days, groups and the default
+  renewal term are set in Legal > CLM Settings. New contract type: side
+  letter. The existing procurement contract expiry reminders are unchanged.
+- **CLM default playbook: security attestation.** A new clause, active by
+  default for every contract type except NDAs and order forms, required for
+  vendors given our personal, sensitive personal, confidential or financial
+  reporting (SOX) data: the vendor provides a current SOC 2 Type 2 report
+  and ISO/IEC 27001 certificate covering the services each year (with a
+  bridge letter for a gap), tells us within 10 business days if either lapses
+  and fixes exceptions on a dated plan; in lieu of them, it fully and
+  accurately completes our cyber security assessment within 30 business days
+  of each request, at least annually.
+- **CLM default playbook: security inquiry response and security contact.**
+  Two new clauses, active by default for every contract type except NDAs
+  and order forms, and required for vendors that hold our data or reach our
+  network (personal or confidential data, hosting, remote access, critical,
+  Tier 1, a breach alert or a weak security rating). "Security inquiry
+  response (RFI)": the vendor answers our security inquiries completely
+  within 72 business hours, with a service credit of 5% of the monthly fees
+  for each business day late (capped at 50% per inquiry) and a right to
+  terminate after 10 business days of silence or three missed deadlines in a
+  year. "Security contact and threat disclosure": the vendor names its CISO
+  or another senior security contact, tells us of any change within 5
+  business days, confirms it every year, gives it within 1 business day when
+  we report a credible threat, and receives our findings without
+  retaliation. Both carry standard clause language for "Add to document".
+  Added once on upgrade; a customized or deleted clause is left alone.
 - **CLM: internal review in SharePoint by hand.** When Word for the web is
   not connected, legal can still review a version in SharePoint: "Download
   for SharePoint" gives a copy with Track Changes switched on, and "Upload

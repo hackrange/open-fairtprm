@@ -81,6 +81,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '0 3 * * *',
             'history_key'     => 'contract-expiry-reminders',
         ],
+        'clm_renewals' => [
+            'name'            => 'CLM Renewals',
+            'description'     => 'Rolls auto-renewing contracts, marks lapsed ones expired, and emails legal and procurement before notice deadlines and expirations',
+            'script'          => 'clm-renewals.php',
+            'log'             => '/var/log/php/cron-clm-renewals.log',
+            'default_schedule' => '15 6 * * *',
+            'history_key'     => 'clm-renewals',
+        ],
         'assessment_reminders' => [
             'name'            => 'Assessment Reminders',
             'description'     => 'Sends reminder emails for pending vendor assessments',
