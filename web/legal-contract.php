@@ -172,9 +172,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Playbook protections into the newest Word version as tracked changes.
                     $prSt = ContractVendorRisk::forContract($db, $clmSvc, new ContractReviewService($db), $clm);
                     $prItems = [];
-                    if ((string)($_POST['mode'] ?? '') === 'all') {
+                    $prMode = (string)($_POST['mode'] ?? '');
+                    // A runbook adds only its own clauses.
+                    $prPrefix = $prMode === 'runbook' ? (ContractRunbooks::DEFS[(string)($_POST['runbook'] ?? '')]['prefix'] ?? null) : '';
+                    if ($prPrefix === null) throw new InvalidArgumentException('contracts.err_generic');
+                    if ($prMode === 'all' || $prMode === 'runbook') {
                         foreach ($prSt['prot'] as $pr) {
                             if (!ContractVendorRisk::addable($pr)) continue;
+                            if ($prPrefix !== '' && !str_starts_with((string)$pr['key'], $prPrefix)) continue;
                             $w = ContractVendorRisk::defaultWording($pr, $prSt['terms']);
                             // Found in the document: rewritten in place (added if it can no longer be found).
                             $q = ($pr['verified'] && $pr['quote'] !== '') ? $pr['quote'] : '';
@@ -194,6 +199,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $clmSvc->addProtections($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $prItems, (string)($_POST['after'] ?? ''));
                     $flash = ['ok', 'contracts.prot_added'];
+                    break;
+                case 'pqc_check':
+                    $rbTls = ContractRunbooks::checkTls($db, $clmSvc, $clmCtx, $clmId, (string)($_POST['host'] ?? ''));
+                    $flash = ['ok', 'contracts.rb_tls_' . $rbTls['result']];
                     break;
                 case 'ai_insert':
                     if (!empty($_POST['draft'])) {
@@ -309,11 +318,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($clmOp === 'resolve' && $flash[0] !== 'ok' ? '#theirChanges'
                : ($clmOp === 'comment_visibility' || ($clmOp === 'comment_add' && ($_POST['visibility'] ?? '') !== 'shared') ? '&cv=' . (int)($_POST['version_id'] ?? 0) . '#comments'
                : ((str_starts_with($clmOp, 'm365_') && !($clmOp === 'm365_return' && $flash[0] === 'ok')) || ($clmOp === 'review_return' && $flash[0] !== 'ok') ? '#m365'
+               : ($clmOp === 'pqc_check' || ($clmOp === 'protections_add' && ($_POST['mode'] ?? '') === 'runbook') ? '#runbooks'
                : (in_array($clmOp, ['portal_create', 'portal_revoke', 'portal_reveal', 'protections_add'], true) ? ($clmOp === 'protections_add' ? '#vendorRisk' : '#portal')
                : ($clmOp === 'sign_layout_save' ? '#signDesign'
                : ($clmOp === 'sign_external' && $flash[0] !== 'ok' ? '#signExternal'
                : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'
-               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))));
+               : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : ''))))))))))));
     if (in_array($clmOp, ['renewal', 'renewal_decision'], true)) $clmAnchor = '#renewal';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
@@ -483,6 +493,8 @@ $clmRiskGaps = $clmRiskSt['gaps'];
 $clmRiskNewest = $clmRiskSt['newest'];
 $clmRiskCanAdd = $clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] !== ContractService::PDF;
 $clmRiskAddable = array_values(array_filter($clmRiskProt, fn($p) => ContractVendorRisk::addable($p) && ($w = ContractVendorRisk::defaultWording($p, $clmRiskSt['terms'])) !== '' && !ContractReviewService::looksLikeInstruction($w)));
+$clmRunbooks = ContractRunbooks::forContract($db, $clmSvc, $clmRiskSt, $clm);
+$clmRbDomain = $clmRunbooks ? ContractRunbooks::vendorDomain($db, $clm) : '';
 $clmRiskAfterOpts = function (string $id) use ($clmRiskSt) {
     $h = '<label for="' . e($id) . '">' . e(t('contracts.vr_after')) . '</label><select id="' . e($id) . '" name="after"><option value="">' . e(t('contracts.vr_after_auto')) . '</option>';
     foreach ($clmRiskSt['paras'] as $i => $ptxt) $h .= '<option value="' . (int)$i . '">' . e(t('contracts.vr_after_para', $i + 1, mb_strimwidth(trim($ptxt), 0, 80, '...'))) . '</option>';
@@ -557,6 +569,7 @@ function clmEventText(array $ev, array $userNames): string
         case 'm365_returned': return t('contracts.ev_m365_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
         case 'm365_closed': return t('contracts.ev_m365_closed', (int)($d['version'] ?? 0));
         case 'clause_replaced': return t(!empty($d['edited']) ? 'contracts.ev_clause_replaced_edited' : 'contracts.ev_clause_replaced', (int)($d['version'] ?? 0), (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['key'] ?? '')), (int)($d['from'] ?? 0));
+        case 'pqc_checked': return t('contracts.ev_pqc_checked', PqcProbe::cleanHost((string)($d['host'] ?? '')), t('contracts.rb_res_' . (in_array($d['result'] ?? '', ['pqc', 'classical', 'refused', 'unreachable'], true) ? $d['result'] : 'unreachable')));
         case 'protections_added': return t('contracts.ev_protections_added', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0), count((array)($d['keys'] ?? [])));
         case 'version_uploaded':
             return t('contracts.ev_version', (int)($d['version'] ?? 0), t('contracts.source_' . ($d['source'] ?? 'internal')), (string)($d['file'] ?? ''), substr((string)($d['sha256'] ?? ''), 0, 12));
@@ -775,6 +788,19 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
         .clm-vr-factors li .clm-small { display:block; }
         .clm-vr-factors details { margin-top:4px; }
         .clm-vr-gap td:first-child { border-left:3px solid #ef4444; }
+        .clm-rb { border-top:1px solid #e5e7eb; padding-top:10px; margin-top:10px; }
+        .clm-rb h3 { margin:0 0 4px; font-size:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .clm-rb-ok { background:#d1fae5; color:#065f46; }
+        .clm-rb-todo { background:#fef3c7; color:#92400e; }
+        .clm-rb-steps { margin:0; padding-left:0; list-style:none; }
+        .clm-rb-steps > li { position:relative; padding:6px 0 6px 28px; border-bottom:1px dashed #e5e7eb; }
+        .clm-rb-steps > li:last-child { border-bottom:0; }
+        .clm-rb-mark { position:absolute; left:0; top:6px; width:20px; height:20px; border-radius:50%; text-align:center; line-height:20px; font-size:12px; font-weight:700; background:#e5e7eb; color:#374151; }
+        .clm-rb-steps > li[data-state="done"] .clm-rb-mark { background:#10b981; color:#ffffff; }
+        .clm-rb-steps > li[data-state="wait"] .clm-rb-mark { background:#f59e0b; color:#ffffff; }
+        .clm-rb-steps > li[data-state="todo"] .clm-rb-mark { background:#ffffff; border:2px solid #f59e0b; line-height:16px; color:#b45309; }
+        .clm-rb-clauses { margin:4px 0 0; padding-left:18px; font-size:13px; }
+        .clm-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
         .clm-vr-pos { font-size:12px; color:#4b5563; margin-top:6px; }
         .clm-risk-high { background:#fee2e2; color:#991b1b; }
         .clm-risk-medium { background:#fef3c7; color:#92400e; }
@@ -995,6 +1021,91 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     </details>
                     <?php endif; ?>
                 </div>
+
+                <?php if ($clmRunbooks): ?>
+                <div class="clm-card" id="runbooks">
+                    <h2><?php echo e(t('contracts.rb_heading')); ?></h2>
+                    <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.rb_help')); ?></p>
+                    <?php foreach ($clmRunbooks as $rb): $rbOpen = count(array_filter($rb['steps'], fn($x) => !in_array($x['state'], ['done', 'na'], true))); ?>
+                    <section class="clm-rb" data-runbook="<?php echo e($rb['key']); ?>" data-ready="<?php echo $rb['ready'] ? '1' : '0'; ?>">
+                        <h3><?php echo e(t('contracts.rb_' . $rb['key'] . '_title')); ?>
+                            <?php if ($rb['ready']): ?><span class="clm-pill clm-rb-ok"><?php echo e(t('contracts.rb_ready')); ?></span>
+                            <?php else: ?><span class="clm-pill clm-rb-todo"><?php echo e(t('contracts.rb_open', $rbOpen)); ?></span><?php endif; ?></h3>
+                        <p class="clm-small" style="margin:0 0 6px;"><?php echo e(t('contracts.rb_' . $rb['key'] . '_intro')); ?></p>
+                        <ol class="clm-rb-steps">
+                        <?php foreach ($rb['steps'] as $st): ?>
+                            <li data-step="<?php echo e($st['key']); ?>" data-state="<?php echo e($st['state']); ?>">
+                                <span class="clm-rb-mark" aria-hidden="true"><?php echo ['done' => '&#10003;', 'wait' => '&#8230;', 'na' => '&#8211;'][$st['state']] ?? '&#9675;'; ?></span>
+                                <span class="clm-sr"><?php echo e(t('contracts.rb_state_' . $st['state'])); ?>:</span>
+                                <?php if ($st['key'] === 'role'): ?>
+                                <strong><?php echo e(t('contracts.rb_step_role')); ?></strong>
+                                <div class="clm-small"><?php echo e(implode('; ', array_map(fn($r) => t('contracts.rb_role_' . $r), $st['roles']))); ?></div>
+                                <div class="clm-small"><?php echo e(t('contracts.rb_role_help')); ?></div>
+                                <?php elseif ($st['key'] === 'clauses'): ?>
+                                <strong><?php echo e(t('contracts.rb_step_clauses')); ?></strong>
+                                <?php if (!$rb['clauses']): ?><div class="clm-small"><?php echo e(t('contracts.rb_no_clauses')); ?></div><?php endif; ?>
+                                <ul class="clm-rb-clauses">
+                                    <?php foreach ($rb['clauses'] as $pr): ?>
+                                    <li data-clause="<?php echo e($pr['key']); ?>" data-status="<?php echo e($pr['status']); ?>"><?php echo e($pr['title']); ?>:
+                                        <span class="clm-small"><?php echo e($pr['status'] === 'not_checked' ? t('contracts.vr_status_not_checked') : ($pr['status'] === 'added' ? t('contracts.vr_status_added', $pr['added_in']) : t('contracts.ai_status_' . $pr['status']))); ?></span></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                <?php if ($rb['addable'] && $clmRiskCanAdd): ?>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row clm-rb-add" data-disable-on-submit style="align-items:flex-end; margin-top:4px;">
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                    <input type="hidden" name="op" value="protections_add">
+                                    <input type="hidden" name="mode" value="runbook">
+                                    <input type="hidden" name="runbook" value="<?php echo e($rb['key']); ?>">
+                                    <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
+                                    <div><?php echo $clmRiskAfterOpts('rbAfter_' . $rb['key']); ?></div>
+                                    <button type="submit" class="clm-btn"><?php echo e(t('contracts.rb_add', count($rb['addable']))); ?></button>
+                                </form>
+                                <?php elseif ($rb['addable'] && $clmLegalSide && $clmRiskNewest && $clmRiskNewest['mime_type'] === ContractService::PDF): ?>
+                                <div class="clm-small"><?php echo e(t('contracts.vr_pdf')); ?></div>
+                                <?php endif; ?>
+                                <?php elseif ($st['key'] === 'questionnaire'): ?>
+                                <strong><?php echo e(t('contracts.rb_step_questionnaire')); ?></strong>
+                                <div class="clm-small">
+                                <?php if (!$st['assessment_id']): ?><?php echo e(t('contracts.rb_q_none')); ?> <a href="legal-ccpa-vendors.php"><?php echo e(t('contracts.rb_q_send')); ?></a>
+                                <?php elseif ($st['status'] !== 'completed'): ?><?php echo e(t('contracts.rb_q_pending')); ?> <a href="vendor-assessment-view.php?id=<?php echo (int)$st['assessment_id']; ?>"><?php echo e(t('contracts.rb_q_view')); ?></a>
+                                <?php elseif ($st['open'] > 0): ?><?php echo e(t('contracts.rb_q_gaps', $st['open'], $st['high_open'])); ?> <a href="vendor-assessment-view.php?id=<?php echo (int)$st['assessment_id']; ?>#gaps"><?php echo e(t('contracts.rb_q_view_gaps')); ?></a>
+                                <?php else: ?><?php echo e(t('contracts.rb_q_done')); ?> <a href="vendor-assessment-view.php?id=<?php echo (int)$st['assessment_id']; ?>"><?php echo e(t('contracts.rb_q_view')); ?></a><?php endif; ?>
+                                </div>
+                                <?php elseif ($st['key'] === 'tls'): ?>
+                                <strong><?php echo e(t('contracts.rb_step_tls')); ?></strong>
+                                <div class="clm-small" id="rbTlsResult" data-result="<?php echo e($st['result']); ?>"><?php
+                                    if ($st['result'] === '') echo e(t('contracts.rb_tls_never'));
+                                    else echo e(t('contracts.rb_tls_last', $st['host'], t('contracts.rb_res_' . $st['result']), $st['group'] !== '' ? $st['group'] : '-', ContractService::localTime($st['at']))); ?></div>
+                                <?php if ($st['result'] !== '' && $st['result'] !== 'pqc'): ?><div class="clm-small"><?php echo e(t('contracts.rb_tls_next')); ?></div><?php endif; ?>
+                                <?php if ($clmLegalSide && $clmRbDomain !== ''): ?>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row" id="rbTlsForm" data-disable-on-submit style="align-items:flex-end; margin-top:4px;">
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                    <input type="hidden" name="op" value="pqc_check">
+                                    <div><label class="clm-small" for="rbTlsHost" style="display:block;"><?php echo e(t('contracts.rb_tls_host')); ?></label>
+                                        <input type="text" id="rbTlsHost" name="host" maxlength="253" placeholder="<?php echo e($clmRbDomain); ?>" value="<?php echo e($st['host'] !== '' ? $st['host'] : $clmRbDomain); ?>"></div>
+                                    <button type="submit" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.rb_tls_check')); ?></button>
+                                </form>
+                                <div class="clm-small"><?php echo e(t('contracts.rb_tls_help', $clmRbDomain)); ?></div>
+                                <?php elseif ($clmRbDomain === ''): ?><div class="clm-small"><?php echo e(t('contracts.rb_err_no_domain')); ?></div><?php endif; ?>
+                                <?php elseif ($st['key'] === 'notice'): ?>
+                                <strong><?php echo e(t('contracts.rb_step_notice')); ?></strong>
+                                <div class="clm-small"><?php echo $st['days'] !== null
+                                    ? e(t('contracts.rb_notice_set', $st['days'], $st['deadline'] ? substr((string)$st['deadline'], 0, 10) : '-'))
+                                    : e(t('contracts.rb_notice_none')) . ' <a href="#renewal">' . e(t('contracts.rb_notice_link')) . '</a>'; ?></div>
+                                <?php elseif ($st['key'] === 'review'): ?>
+                                <strong><?php echo e(t('contracts.rb_step_review')); ?></strong>
+                                <div class="clm-small"><?php
+                                    if ($st['state'] === 'na') echo e(t('contracts.rb_review_off'));
+                                    elseif ($st['state'] === 'done') echo e(t('contracts.rb_review_done', $st['newest']));
+                                    else echo e(t('contracts.rb_review_todo', $st['newest'])) . ' <a href="#aiReview">' . e(t('contracts.rb_review_link')) . '</a>'; ?></div>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                        </ol>
+                    </section>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
 
                 <div class="clm-card" id="vendorRisk">
                     <h2><?php echo e(t('contracts.vr_heading')); ?></h2>

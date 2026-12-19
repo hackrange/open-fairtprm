@@ -34,6 +34,29 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **CLM runbooks.** The contract page now shows step-by-step runbooks
+  when the vendor or the contract calls for them, each with a button that
+  puts the required language into the newest version as tracked changes:
+  - **CCPA** (vendor in scope): the vendor's role from its onboarding
+    answers; service provider terms covering every element the CCPA
+    regulations require, plus third-party terms (advertising, tags, own use,
+    opt-out signals), data source and data broker terms (Delete Act
+    registration and deletion platform), and high-risk processing terms
+    (consumers under 16, automated decisions) when the answers call for them;
+    the vendor's CCPA questionnaire and open gaps; a review of the newest
+    version.
+  - **Quantum-safe encryption** (vendor handles sensitive data): a clause
+    requiring hybrid post-quantum TLS (ML-KEM, FIPS 203) for sensitive data
+    in transit, ML-KEM / ML-DSA / SLH-DSA for files and signatures, AES-256
+    at rest, a dated migration off RSA and elliptic-curve cryptography by the
+    end of 2030, and 72-business-hour notice of a broken algorithm; plus a
+    check of whether the vendor's server agrees to a quantum-safe key
+    exchange, recorded in the contract log.
+  - **Auto-renewal pricing** (contract renews automatically): renewals at
+    the same price; any pricing change needs a written amendment signed by
+    both parties; the notice period on record.
+  The clauses are ordinary playbook clauses, so legal can edit their
+  wording, fallback and red line.
 - **Dark mode.** Profile > Appearance offers Light (the default), Dark,
   or Match system (follows the device setting). Dark pages are drawn dark
   from the first frame: the app's own styles are turned into dark

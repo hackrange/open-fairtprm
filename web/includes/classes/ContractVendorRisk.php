@@ -18,14 +18,18 @@
 final class ContractVendorRisk
 {
     /** Factor keys, in display order. */
-    public const FACTORS = ['ai', 'pii', 'sensitive_pii', 'ccpa', 'confidential', 'cross_border', 'hosting',
+    public const FACTORS = ['ai', 'pii', 'sensitive_pii', 'ccpa', 'ccpa_third_party', 'ccpa_data_source', 'ccpa_high_risk', 'confidential', 'cross_border', 'hosting',
                             'remote_access', 'source_code', 'critical', 'high_impact', 'sox', 'tier1',
-                            'weak_security', 'breach', 'privacy_policy'];
+                            'weak_security', 'breach', 'privacy_policy', 'auto_renewal'];
 
     /** English labels for the AI prompt (the page uses contracts.vr_f_<key>). */
     private const PROMPT_LABELS = [
         'ai' => 'The vendor uses AI', 'pii' => 'Handles our personal information (PII/PHI)',
         'sensitive_pii' => 'Handles sensitive personal information', 'ccpa' => 'In scope for CCPA (California privacy law)',
+        'ccpa_third_party' => 'CCPA: receives consumer data for advertising, through tags or SDKs, or for its own use (third party)',
+        'ccpa_data_source' => 'CCPA: provides us data about people it did not collect from them (data source or data broker)',
+        'ccpa_high_risk' => 'CCPA: data of consumers under 16, or automated decisions about significant matters',
+        'auto_renewal' => 'The contract renews automatically',
         'confidential' => 'Receives our confidential information', 'cross_border' => 'Transfers our data across borders',
         'hosting' => 'Hosts our data off-site (SaaS or hosted)', 'remote_access' => 'Has remote access to our network',
         'source_code' => 'Has access to our source code', 'critical' => 'Supports a critical business function',
@@ -91,7 +95,7 @@ final class ContractVendorRisk
                                    source_code_access, source_code_justification, critical_business_function, critical_function_justification,
                                    unauthorized_disclosure_impact, unauthorized_disclosure_justification, unauthorized_modification_impact,
                                    disruption_impact, is_saas, pii_record_count, spii_record_count, sox_record_count, current_srs_score,
-                                   ccpa_in_scope, ccpa_q_sensitive, ccpa_risk
+                                   ccpa_in_scope, ccpa_q_sensitive, ccpa_risk, ccpa_q_adtech, ccpa_q_data_source, ccpa_q_high_risk
                               FROM vendor_onboarding_requests WHERE id = :id", [':id' => $vendorId]);
         if (!$v) return null;
 
@@ -111,7 +115,13 @@ final class ContractVendorRisk
         }
         if ((int)$v['spii_record_count'] > 0) $add('sensitive_pii', [t('contracts.vr_x_sensitive_records', $num($v['spii_record_count']))]);
         if (self::yes($v['ccpa_q_sensitive'])) $add('sensitive_pii', [t('contracts.vr_x_ccpa_sensitive')]);
-        if (self::yes($v['ccpa_in_scope'])) $add('ccpa', trim((string)$v['ccpa_risk']) !== '' ? [t('contracts.vr_x_ccpa_risk', $lvl($v['ccpa_risk']))] : []);
+        if (self::yes($v['ccpa_in_scope'])) {
+            $add('ccpa', trim((string)$v['ccpa_risk']) !== '' ? [t('contracts.vr_x_ccpa_risk', $lvl($v['ccpa_risk']))] : []);
+            // The vendor's CCPA role, from the onboarding answers (only while in scope).
+            if (self::yes($v['ccpa_q_adtech'])) $add('ccpa_third_party');
+            if (self::yes($v['ccpa_q_data_source'])) $add('ccpa_data_source');
+            if (self::yes($v['ccpa_q_high_risk'])) $add('ccpa_high_risk');
+        }
         if (self::yes($v['confidential_info_shared'])) $add('confidential', [], $note('confidential_info_justification'));
         if (self::yes($v['cross_border_transfer'])) $add('cross_border', [], $note('cross_border_justification'));
         if (self::yes($v['offsite_data_hosting']) || self::yes($v['is_saas'])) $add('hosting', [], $note('offsite_data_justification'));
@@ -265,6 +275,10 @@ final class ContractVendorRisk
         $out = ['profile' => null, 'prot' => [], 'gaps' => [], 'review' => null, 'review_version_no' => 0,
                 'newest' => $newest, 'paras' => [], 'terms' => ['us' => 'Customer', 'them' => 'Supplier']];
         $out['profile'] = self::profile($db, $contract['vendor_request_id'] ? (int)$contract['vendor_request_id'] : null);
+        // A risk of the contract itself: it renews automatically.
+        if ($out['profile'] && in_array((string)($contract['renewal_type'] ?? ''), ['auto', 'evergreen'], true)) {
+            $out['profile']['factors']['auto_renewal'] = ['key' => 'auto_renewal', 'facts' => [t('contracts.vr_x_renewal_' . $contract['renewal_type'])], 'note' => ''];
+        }
         if (!$out['profile'] || !$out['profile']['factors']) return $out;
         if ($newest) {
             try {

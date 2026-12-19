@@ -94,6 +94,14 @@ html[data-theme="dark"] .clm-m365 .clm-warn { color: #ec864a }
 html[data-theme="dark"] .clm-vr-add-form { border: 1px solid #363739; background: #181818 }
 html[data-theme="dark"] .clm-vr-factors li { border: 1px solid #3e371f; background: #191812 }
 html[data-theme="dark"] .clm-vr-gap td:first-child { border-left: 3px solid #ef4444 }
+html[data-theme="dark"] .clm-rb { border-top: 1px solid #363739 }
+html[data-theme="dark"] .clm-rb-ok { background: #102119; color: #8bd6b8 }
+html[data-theme="dark"] .clm-rb-todo { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .clm-rb-steps > li { border-bottom: 1px dashed #363739 }
+html[data-theme="dark"] .clm-rb-mark { background: #1f2022; color: #aeb6c1 }
+html[data-theme="dark"] .clm-rb-steps > li[data-state="done"] .clm-rb-mark { background: #10b981; color: #ffffff }
+html[data-theme="dark"] .clm-rb-steps > li[data-state="wait"] .clm-rb-mark { background: #f59e0b; color: #ffffff }
+html[data-theme="dark"] .clm-rb-steps > li[data-state="todo"] .clm-rb-mark { background: #161616; border: 2px solid #f59e0b; color: #ec864a }
 html[data-theme="dark"] .clm-vr-pos { color: #a5acb6 }
 html[data-theme="dark"] .clm-risk-high { background: #261c1c; color: #ff9386 }
 html[data-theme="dark"] .clm-risk-medium { background: #201b09; color: #f89c70 }
