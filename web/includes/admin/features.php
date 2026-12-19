@@ -115,6 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['features_save'])) {
                 $changed[] = 'clm_certificate_mode';
             }
             getAppConfig('ccpa_module_enabled', '0', true); // drop the cached values
+            // The Signing Authorities role exists only while CLM is on.
+            ContractSigningAuthority::ensureRole($db, getAppConfig('clm_module_enabled', '0') === '1');
             if (!$error) $success = $changed ? t('admin_features.saved') : t('admin_features.no_change');
         } catch (Exception $e) {
             error_log('Feature toggle save failed: ' . $e->getMessage());

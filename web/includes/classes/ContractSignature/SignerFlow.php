@@ -20,6 +20,8 @@ trait ContractSignerFlow
         $h = self::hashToken($token);
         $s = $this->db->fetchOne("SELECT * FROM contract_signers WHERE (token_hash = :h OR download_token_hash = :h2) AND invited_at IS NOT NULL",
                                  [':h' => $h, ':h2' => $h]);
+        // A signing authority signs in the app, never through a signing link (their download link still works).
+        if ($s && !empty($s['user_id']) && hash_equals((string)$s['token_hash'], $h)) return null;
         return $s ?: null;
     }
 

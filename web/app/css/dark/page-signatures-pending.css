@@ -1,0 +1,17 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .sa-intro, html[data-theme="dark"] .sa-muted { color: #9a9ea7 }
+html[data-theme="dark"] .sa-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .sa-count { background: #1d1f29; color: #b3c0ff }
+html[data-theme="dark"] .sa-table th, html[data-theme="dark"] .sa-table td { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .sa-table th { color: #9a9ea7 }
+html[data-theme="dark"] .sa-table tr.sa-current td { background: #18191c }
+html[data-theme="dark"] .sa-msg { border-left: 3px solid #3c3e41; color: #aeb6c1 }
+html[data-theme="dark"] .sa-form input[type=text], html[data-theme="dark"] .sa-form input[type=password], html[data-theme="dark"] .sa-form input:not([type]), html[data-theme="dark"] .sa-form textarea { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .sa-consent { color: #aeb6c1; background: #181818; border: 1px solid #363739 }
+html[data-theme="dark"] .sa-sigbox { border: 1px solid #363739; background: #161616 }
+html[data-theme="dark"] .sa-decline summary { color: #9a9ea7 }
+html[data-theme="dark"] .cp-sig-preview { color: #a8ceff; border-bottom: 1px solid #4c5460 }
+html[data-theme="dark"] .cp-pad { border: 1px dashed #4c5460; background: #161616 }
+html[data-theme="dark"] .cp-small { color: #9a9ea7 }
+html[data-theme="dark"] .cp-err { color: #ff7366 }
+html[data-theme="dark"] .cp-btn-outline { background: #161616; color: #bbc3ce; border: 1px solid #3c3e41 }

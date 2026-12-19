@@ -35,10 +35,11 @@
 require_once __DIR__ . '/ContractSignature/SignerFlow.php';
 require_once __DIR__ . '/ContractSignature/Layout.php';
 require_once __DIR__ . '/ContractSignature/Finalize.php';
+require_once __DIR__ . '/ContractSignature/Authority.php';
 
 class ContractSignatureService
 {
-    use ContractSignerFlow, ContractSignLayout, ContractSignFinalize;
+    use ContractSignerFlow, ContractSignLayout, ContractSignFinalize, ContractSignAuthority;
 
     use ContractOtp;
 
@@ -188,6 +189,7 @@ class ContractSignatureService
                 $sids[$i + 1] = (int)$this->db->insert('contract_signers', [
                     'request_id' => $rid, 'contract_id' => $contractId, 'sign_order' => $sequential ? $i + 1 : 1,
                     'party' => $s['party'], 'name' => $s['name'], 'email' => $s['email'], 'title' => $s['title'], 'company' => $s['company'],
+                    'user_id' => $s['user_id'],
                     // Replaced with a real token when the signer is invited.
                     'token_hash' => self::hashToken(bin2hex(random_bytes(32))),
                 ]);
@@ -216,7 +218,18 @@ class ContractSignatureService
     private function validSigners(array $rows): array
     {
         $out = []; $seen = [];
+        $sa = null;
         foreach ($rows as $r) {
+            $uid = (int)($r['authority'] ?? 0);
+            if ($uid > 0) {
+                // A signing authority signs for our side in the app: who they are comes from their account, not the form.
+                $sa ??= new ContractSigningAuthority($this->db);
+                if (!$sa->isAuthority($uid)) throw new InvalidArgumentException('contracts.err_sign_authority');
+                $u = $this->db->fetchOne("SELECT full_name, email, job_title FROM users WHERE id = :u", [':u' => $uid]);
+                $r = ['name' => (string)$u['full_name'], 'email' => (string)$u['email'], 'party' => 'ours',
+                      'title' => trim((string)($r['title'] ?? '')) !== '' ? (string)$r['title'] : (string)($u['job_title'] ?? ''),
+                      'company' => trim((string)($r['company'] ?? '')) !== '' ? (string)$r['company'] : (string)getAppConfig('company_name', '')];
+            }
             $name = self::oneLine((string)($r['name'] ?? ''), 200);
             $email = strtolower(trim((string)($r['email'] ?? '')));
             if ($name === '' && $email === '') continue;
@@ -227,7 +240,7 @@ class ContractSignatureService
             if (isset($seen[$email])) throw new InvalidArgumentException('contracts.err_sign_duplicate');
             $seen[$email] = true;
             $party = ($r['party'] ?? '') === 'ours' ? 'ours' : 'theirs';
-            $out[] = ['name' => $name, 'email' => $email, 'party' => $party,
+            $out[] = ['name' => $name, 'email' => $email, 'party' => $party, 'user_id' => $uid > 0 ? $uid : null,
                       'title' => self::oneLine((string)($r['title'] ?? ''), 200), 'company' => self::oneLine((string)($r['company'] ?? ''), 200)];
         }
         if (!$out) throw new InvalidArgumentException('contracts.err_sign_none');
@@ -277,7 +290,9 @@ class ContractSignatureService
             if ($firstOnly) return null;
             throw new RuntimeException('contracts.err_sign_signer');
         }
-        $url = self::signUrl($token);
+        // A signing authority signs in the app (password again), so their email links to Pending Signatures:
+        // the token link is never sent to them.
+        $url = !empty($s['user_id']) ? baseUrl('signatures-pending.php?s=' . (int)$s['id'] . '#saSign') : self::signUrl($token);
         $msg = $req['message'] !== null && $req['message'] !== '' ? $this->enc()->decrypt((string)$req['message']) : '';
         $from = $this->db->fetchOne("SELECT full_name FROM users WHERE id = :u", [':u' => (int)$req['created_by']]);
         $emailed = $this->mail('contract_sign_request', [

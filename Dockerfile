@@ -90,7 +90,7 @@ RUN set -e; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js /var/www/html/app/js/; \
     mkdir -p /var/www/html/app/css/dark; \
     cp -p  $pp/app/css/dark/*.css /var/www/html/app/css/dark/; \
     mkdir -p /var/www/html/app/flags; \
@@ -156,7 +156,7 @@ RUN set -e; \
            $pp/grc-framework-report.php $pp/grc-frameworks.php $pp/grc-gaps.php \
            $pp/grc-monitors.php $pp/grc-policies.php $pp/grc-risks.php \
            $pp/grc-tasks.php $pp/admin.php $pp/index.php $pp/login.php $pp/profile.php \
-           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/legal-clm-dashboard.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
+           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/signatures-pending.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/legal-clm-dashboard.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
            $pp/vendor-assessment.php $pp/vendor-assessments.php \
            $pp/vendor-assessment-view.php $pp/vendor-detailed-summary.php \
            $pp/vendor-domains.php $pp/vendor-onboarding-list.php \
@@ -316,9 +316,13 @@ RUN set -e; \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
+        /var/www/html/includes/classes/ContractSigningAuthority.php /var/www/html/includes/classes/ContractSignature/Authority.php \
+        /var/www/html/includes/classes/Lockdown/SafePaths.php \
         /var/www/html/includes/classes/ContractRenewalService.php /var/www/html/includes/classes/ContractRunbooks.php /var/www/html/includes/classes/PqcProbe.php \
         /var/www/html/includes/classes/ContractInsightsService.php \
         /var/www/html/legal-clm-dashboard.php \
+        /var/www/html/signatures-pending.php /var/www/html/includes/pages/signatures-pending/actions.php \
+        /var/www/html/api/signature-pending-file.php /var/www/html/api/my-signature.php \
         /var/www/html/cron/clm-renewals.php \
         /usr/local/lib/fairtprm/clm_office.py \
         /var/www/html/includes/classes/TextDiff.php \
@@ -488,7 +492,7 @@ RUN set -e; \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \

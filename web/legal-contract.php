@@ -447,7 +447,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
         </div>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
-    <script src="app/js/contract-sign-designer.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/contract-sign-designer.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
 </body>
 </html>

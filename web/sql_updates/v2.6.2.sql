@@ -8841,3 +8841,32 @@ CREATE TABLE IF NOT EXISTS contract_notices (
     KEY idx_cnotice_contract (contract_id, voided_at),
     CONSTRAINT fk_cnotice_contract FOREIGN KEY (contract_id) REFERENCES contracts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CLM signing authorities: people who sign contracts for the company in the app when Legal assigns them.
+-- The role exists only while the CLM module is on (Admin > Features creates or re-activates it, and
+-- deactivates it when CLM is switched off); here it is created only when CLM is already on.
+INSERT INTO `acl_groups` (`group_name`, `display_name`, `description`, `is_active`, `is_system`)
+SELECT 'signing_authorities', 'Signing Authorities',
+       'Signs contracts for the company in the app, when Legal assigns them as a signer (CLM)', 1, 1
+  FROM DUAL
+ WHERE EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_module_enabled' AND `config_value` = '1')
+   AND NOT EXISTS (SELECT 1 FROM `acl_groups` WHERE `group_name` = 'signing_authorities');
+
+-- A signing authority's one stored signature (the image is encrypted; the hash is of the decrypted PNG).
+CREATE TABLE IF NOT EXISTS `user_signatures` (
+    `user_id` INT(10) UNSIGNED NOT NULL,
+    `kind` ENUM('typed','drawn','uploaded') NOT NULL,
+    `typed_name` VARCHAR(200) NOT NULL,
+    `title` VARCHAR(200) DEFAULT NULL,
+    `signature_png` MEDIUMBLOB NOT NULL COMMENT 'encrypted PNG',
+    `signature_sha256` CHAR(64) NOT NULL,
+    `updated_at` DATETIME NOT NULL COMMENT 'UTC',
+    PRIMARY KEY (`user_id`),
+    CONSTRAINT `fk_usig_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- An our-side signer who is a signing authority in the app (signs from Pending Signatures, not an emailed link).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_signers' AND column_name = 'user_id') = 0,
+  'ALTER TABLE `contract_signers` ADD COLUMN `user_id` INT(10) UNSIGNED DEFAULT NULL COMMENT ''signing authority: signs in the app'' AFTER `company`, ADD KEY `idx_csigner_user` (`user_id`, `signed_at`)', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

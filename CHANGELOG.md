@@ -33,6 +33,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Upgrader registry host locked.** The in-app upgrader previously accepted a `docker_registry_host` POST parameter outside the CSRF-protected block, letting a threat actor inject an attacker-controlled registry into an admin's session. The registry host is now hard-locked to `dockerregistry.fairtprm.com` in code and cannot be changed through the UI. Any value previously stored in the session is cleared on page load. Registry credentials are now saved only inside the CSRF-protected form action.
 
 ### Added
+- **Signing authorities (CLM).** A new Signing Authorities role, available only while the CLM module is on (switching CLM off deactivates it). When sending a contract for signature, Legal can pick a signing authority for our side: their name, email and title come from their account. They get an email pointing to **Pending Signatures**, a new sidebar entry with a count of contracts waiting for them. There they keep one stored signature (typed, drawn or uploaded, stored encrypted) and sign in the app after opening the document, confirming with their password (and authenticator code, if they use one). Five wrong passwords lock that request and Legal is told. Signing order, the document fingerprint, consent and the final seal work exactly as for emailed signers; a signing authority never gets an emailed signing link, and only the person Legal assigned can see or sign the contract.
 - **Legal sees vendors' FAIR assessments and security score details.** To weigh risk in contract negotiations, Legal can now open the FAIR Assessment tab on a vendor's page, open each analysis (read-only: no Edit or PDF unless they wrote it; each read is recorded in the audit log), and open the vendor's Security Score Details page in the same read-only view stakeholders get (no rescans, waivers, exclusions or edits). Analyses not tied to an onboarded vendor stay with their author. Procurement-only users are unchanged.
 
 - **Notices sent to the other party.** The renewal card on a signed contract now records each non-renewal,
@@ -1286,6 +1287,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
   tested reset recipe instead of a password that will not work.
 
 ### Changed
+- **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
 - **Easier code for a development team to work in.** The contract page is now a short outline plus one file per
   card, with its form handling, helpers and styles in their own files; the e-signature service is split into its

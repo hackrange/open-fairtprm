@@ -117,6 +117,8 @@ function clmEventText(array $ev, array $userNames): string
         case 'sign_locked': return t('contracts.ev_sign_locked');
         case 'sign_consent': return t('contracts.ev_sign_consent');
         case 'sign_viewed': return t('contracts.ev_sign_viewed');
+        case 'signed_in_app': return t('contracts.ev_signed_in_app');
+        case 'sign_auth_failed': return t('contracts.ev_sign_auth_failed', (int)($d['failed'] ?? 0));
         case 'signed': return t('contracts.ev_signed', (string)($d['typed_name'] ?? ''));
         case 'sign_declined': return t('contracts.ev_sign_declined');
         case 'sign_voided': return t('contracts.ev_sign_voided', (string)($d['reason'] ?? ''));

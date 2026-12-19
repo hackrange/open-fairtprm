@@ -382,8 +382,8 @@ $_isActive = function($page) use ($currentPage) {
         <span class="icon"><img src="app/icons/search-refraction.svg" alt="" width="16" height="16"></span>
         <span><?php echo e(t('nav.palette.button')); ?></span><kbd>/</kbd>
     </button>
-
     <div class="sidebar-content">
+    <?php include __DIR__ . '/partials/pending-signatures-nav.php'; ?>
     <?php if ($isStakeholderOnly): ?>
     <!-- Simplified sidebar for stakeholder-only users -->
     <details class="sidebar-section" open>

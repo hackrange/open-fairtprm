@@ -304,3 +304,25 @@
     e.returnValue = '';
   });
 })();
+
+// Send form: picking a signing authority for a row fills it from their account, sets it to our side and locks
+// name and email (the server takes both from the account anyway). Clearing the pick unlocks the row.
+(function () {
+  'use strict';
+  document.querySelectorAll('select.clm-sign-authority').forEach(function (sel) {
+    var n = sel.id.replace('s_authority_', '');
+    var get = function (k) { return document.getElementById('s_' + k + '_' + n); };
+    sel.addEventListener('change', function () {
+      var opt = sel.options[sel.selectedIndex];
+      var on = !!sel.value;
+      var name = get('name'), email = get('email'), title = get('title'), party = get('party');
+      if (on) {
+        if (name) name.value = opt.getAttribute('data-name') || '';
+        if (email) email.value = opt.getAttribute('data-email') || '';
+        if (title && !title.value) title.value = opt.getAttribute('data-title') || '';
+        if (party) party.value = 'ours';
+      }
+      [name, email].forEach(function (el) { if (el) el.readOnly = on; });
+    });
+  });
+})();
