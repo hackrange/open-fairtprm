@@ -888,6 +888,7 @@ class ContractSignatureService
                 'seal' => true, 'timestamp' => $sealed['tsa'], 'signers' => count($signers),
             ]);
             $this->svc->logEvent($contractId, $sys, 'status_changed', ['from' => (string)$contract['status'], 'to' => 'executed', 'by' => 'signature', 'request' => $requestId]);
+            $this->execution()->record($contractId, 'native', 'verified', $requestId, (int)$req['version_id'], $sha, '', null);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
@@ -909,6 +910,12 @@ class ContractSignatureService
 
     /** Services whose executed copies always carry their own digital signature. */
     const DIGITAL_SERVICES = ['docusign', 'adobe_sign', 'dropbox_sign', 'pandadoc'];
+
+    private function execution(): ContractExecutionService
+    {
+        if (!class_exists('ContractExecutionService')) require_once __DIR__ . '/ContractExecutionService.php';
+        return new ContractExecutionService($this->db);
+    }
 
     /** Services a contract can be recorded as signed through (key => shown name). */
     const EXTERNAL_SERVICES = ['docusign' => 'DocuSign', 'adobe_sign' => 'Adobe Acrobat Sign', 'dropbox_sign' => 'Dropbox Sign',
@@ -1000,6 +1007,8 @@ class ContractSignatureService
             $fGate = (new ContractReviewService($this->db))->finalPassed($contractId, $vid) ? 'passed' : 'not_passed';
             $this->svc->logEvent($contractId, $c, 'status_changed', ['from' => (string)$cur['status'], 'to' => 'executed', 'by' => 'external', 'request' => $rid,
                                                                      'final_review' => $fGate]);
+            $this->execution()->record($contractId, 'external', ContractExecutionService::externalAssurance($service, (string)$chk['verdict'], $override),
+                                       $rid, $vid, $sha, $override, (int)$c['uid'] ?: null);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();

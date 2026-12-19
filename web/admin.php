@@ -577,5 +577,6 @@ if ($originalMethod !== 'POST' || !empty($success)) {
     <script src="app/js/mobile-nav.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
 <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
+<?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

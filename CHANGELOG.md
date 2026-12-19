@@ -34,6 +34,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Search anything with / or Ctrl+K.** A command palette opens from anywhere (or the new Search
+  button under the logo) and jumps to any page in your sidebar, with recent pages first and full
+  keyboard control. It only ever lists what your own sidebar shows you, including on pages with their
+  own menu such as Admin and Profile. Admins also find every settings page in it.
+- **Settings gear in the sidebar for admins.** Vendor risk, monitoring, legal and account sections show
+  a small gear that opens that area's settings (workflow rules, SRS, CLM settings and so on).
+- **CLM execution evidence.** Every executed contract now records how it was executed and how far
+  that can be trusted: signed in FairTPRM (verified), a copy signed elsewhere (verified when its digital
+  signature checks out, attested for wet ink or scans, or accepted over a failed check with the reason),
+  or an exception. Moving a contract to Executed by hand now needs a reason of at least 20 characters and
+  is recorded as an exception that a second legal user must review; the person who recorded it cannot.
+  The contract page shows the assurance next to the status and in a new Execution evidence card, and API
+  v2 contract responses include `execution` (source and assurance). Existing executed contracts are
+  backfilled from their signature records; any without one are marked unknown rather than given
+  evidence they do not have.
 - **CLM final review.** Legal can run a final AI review of a contract's
   newest version before it goes out for agreement or signature. It lists
   unresolved changes, comments, placeholders and drafting notes, checks every

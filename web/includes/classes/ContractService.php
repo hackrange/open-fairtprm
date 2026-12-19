@@ -474,13 +474,21 @@ class ContractService
                           ['old' => array_intersect_key($old, $changed), 'new' => $changed]);
     }
 
-    public function changeStatus(array $c, int $id, string $to, ?int $signatureVersionId = null, string $note = '', ?string $finalOverride = null, ?int $finalCoveredBy = null): void
+    public function changeStatus(array $c, int $id, string $to, ?int $signatureVersionId = null, string $note = '', ?string $finalOverride = null,
+                                 ?int $finalCoveredBy = null, ?string $execReason = null): void
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         $contract = $this->get($id);
         if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
         if (!in_array($to, $this->allowedTransitions($c, $contract), true)) throw new RuntimeException('contracts.err_transition');
         $note = mb_substr(trim($note), 0, 1000);
+        // Executed by hand (no signature record) is an exception: a reason now, a second legal user reviews it.
+        // Signing in FairTPRM or recording a copy signed elsewhere are the evidence paths.
+        $exec = null;
+        if ($to === 'executed') {
+            if (!class_exists('ContractExecutionService')) require_once __DIR__ . '/ContractExecutionService.php';
+            $exec = ContractExecutionService::exceptionReason($execReason);
+        }
         $set = ['status' => $to, 'status_changed_at' => gmdate('Y-m-d H:i:s')];
         $detail = ['from' => $contract['status'], 'to' => $to];
         if ($to === 'ready_for_signature') {
@@ -509,10 +517,16 @@ class ContractService
             $detail['unlocked_version_id'] = (int)$contract['signature_version_id'];
         }
         if ($note !== '') $detail['note'] = $note;
+        if ($exec !== null) $detail += ['execution' => 'exception', 'execution_reason' => $exec];
         $this->db->beginTransaction();
         try {
             $this->db->update('contracts', $set, 'id = :id', [':id' => $id]);
             $this->logEvent($id, $c, 'status_changed', $detail);
+            if ($exec !== null) {
+                $ev = (int)($contract['signature_version_id'] ?: ($this->db->fetchOne(
+                    "SELECT id FROM contract_versions WHERE contract_id = :c ORDER BY version_no DESC LIMIT 1", [':c' => $id])['id'] ?? 0));
+                (new ContractExecutionService($this->db))->record($id, 'exception', 'exception_pending', null, $ev ?: null, '', $exec, (int)$c['uid'] ?: null);
+            }
             // A signature request is for the locked version: it ends when the lock does.
             if ($contract['status'] === 'ready_for_signature' && $to !== 'ready_for_signature') {
                 require_once __DIR__ . '/ContractSignatureService.php';

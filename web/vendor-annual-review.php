@@ -980,5 +980,6 @@ $csrfToken = $security->generateCSRFToken();
     </script>
     <script src="app/js/mobile-nav.js?v=2"></script>
     <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+<?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

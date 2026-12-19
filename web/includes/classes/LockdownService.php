@@ -124,6 +124,7 @@ class LockdownService
         '/api/assessment-report-pdf.php',
         '/api/procurement-note-manage.php',
         '/api/shadow-saas-notes.php',
+        '/api/nav-index.php',
         '/api/vat-validate.php',
         '/reports.php',
         '/download-pdf.php',

@@ -8767,3 +8767,48 @@ WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_
 INSERT INTO `app_config` (`config_key`, `config_value`, `description`)
 SELECT 'clm_playbook_final_seeded', '1', 'CLM: final review clauses added (never re-added)' FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_playbook_final_seeded');
+
+-- CLM execution evidence: how each contract became Executed and how far that can be
+-- trusted. Native signing is verified; a copy signed elsewhere is verified, attested or
+-- accepted over a failed check; marking Executed by hand is an exception a second legal
+-- user reviews. Backfilled only from real signature records; anything else is unknown.
+CREATE TABLE IF NOT EXISTS `contract_execution_evidence` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int unsigned NOT NULL,
+  `source` enum('native','external','exception','legacy') NOT NULL,
+  `assurance` enum('verified','attested','overridden','exception_pending','exception_reviewed','unknown') NOT NULL,
+  `signature_request_id` int unsigned DEFAULT NULL,
+  `version_id` int unsigned DEFAULT NULL,
+  `executed_sha256` char(64) DEFAULT NULL,
+  `reason` varchar(1000) NOT NULL DEFAULT '',
+  `recorded_by` int unsigned DEFAULT NULL,
+  `reviewed_by` int unsigned DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `review_note` varchar(1000) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cee_request` (`signature_request_id`),
+  KEY `idx_cee_contract` (`contract_id`, `id`),
+  KEY `idx_cee_assurance` (`assurance`),
+  CONSTRAINT `fk_cee_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM execution evidence and assurance';
+
+-- Backfill from completed signature requests (each once).
+INSERT INTO `contract_execution_evidence` (`contract_id`, `source`, `assurance`, `signature_request_id`, `version_id`, `executed_sha256`, `reason`, `recorded_by`, `created_at`)
+SELECT r.`contract_id`, IF(r.`method` = 'external', 'external', 'native'),
+       CASE WHEN r.`method` <> 'external' THEN 'verified'
+            WHEN r.`external_override` <> '' THEN 'overridden'
+            WHEN r.`external_verdict` IN ('valid', 'valid_untrusted') THEN 'verified'
+            ELSE 'attested' END,
+       r.`id`, r.`version_id`, r.`executed_sha256`, r.`external_override`, r.`created_by`, COALESCE(r.`completed_at`, r.`created_at`)
+  FROM `contract_signature_requests` r
+ WHERE r.`status` = 'completed'
+   AND NOT EXISTS (SELECT 1 FROM `contract_execution_evidence` e WHERE e.`signature_request_id` = r.`id`);
+
+-- Executed or expired contracts with no signature record: unknown, never invented.
+INSERT INTO `contract_execution_evidence` (`contract_id`, `source`, `assurance`, `created_at`)
+SELECT c.`id`, 'legacy', 'unknown', COALESCE(c.`status_changed_at`, UTC_TIMESTAMP())
+  FROM `contracts` c
+ WHERE c.`status` IN ('executed', 'expired')
+   AND NOT EXISTS (SELECT 1 FROM `contract_execution_evidence` e WHERE e.`contract_id` = c.`id`);

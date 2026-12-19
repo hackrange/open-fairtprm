@@ -858,5 +858,6 @@ $csrfToken = $security->generateCSRFToken();
     })();
     </script>
     <?php endif; ?>
+<?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

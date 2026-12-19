@@ -637,5 +637,6 @@ $csrfToken = $security->generateCSRFToken();
     </div>
     <script src="app/js/core.min.js"></script>
     <script src="app/js/script.js"></script>
+<?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

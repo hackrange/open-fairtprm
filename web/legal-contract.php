@@ -80,8 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
                 case 'status':
                     $clmSvc->changeStatus($clmCtx, $clmId, (string)($_POST['to_status'] ?? ''),
-                                          ((int)($_POST['signature_version_id'] ?? 0)) ?: null, (string)($_POST['status_note'] ?? ''), (string)($_POST['final_override'] ?? ''));
+                                          ((int)($_POST['signature_version_id'] ?? 0)) ?: null, (string)($_POST['status_note'] ?? ''), (string)($_POST['final_override'] ?? ''),
+                                          null, (string)($_POST['exec_reason'] ?? ''));
                     $flash = ['ok', 'contracts.status_saved'];
+                    break;
+                case 'exec_review':
+                    (new ContractExecutionService($db))->review($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0), (string)($_POST['review_note'] ?? ''));
+                    $flash = ['ok', 'contracts.exec_reviewed'];
                     break;
                 case 'upload':
                     $f = $_FILES['contract_file'] ?? null;
@@ -338,6 +343,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))))));
     if (in_array($clmOp, ['renewal', 'renewal_decision'], true)) $clmAnchor = '#renewal';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
+    if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
+    if ($clmOp === 'exec_review') $clmAnchor = '#execution';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }
@@ -476,6 +483,9 @@ $clmFrRow = $clmFrLatest[$clmFrNewest] ?? ($clmFrLatest ? reset($clmFrLatest) : 
 $clmFr = $clmFrRow ? $clmAiSvc->finalGet($clmId, (int)$clmFrRow['id']) : null;
 $clmFrReq = $clmAiOn && ContractReviewService::finalRequiredSetting();
 
+// Execution evidence: how this contract became Executed, and a pending exception to review.
+$clmExec = (new ContractExecutionService($db))->current($clmId);
+
 // Word for the web: a version out for internal editing in SharePoint.
 $clmM365Ready = ContractSharePoint::ready();
 $clmM365 = $clmM365Ready || $clmLegalSide ? new ContractSharePoint($db) : null;
@@ -588,7 +598,10 @@ function clmEventText(array $ev, array $userNames): string
             if (($d['final_review'] ?? '') === 'passed') $s .= ' ' . t('contracts.ev_final_passed');
             if (!empty($d['note'])) $s .= ': ' . $d['note'];
             if (($d['final_review'] ?? '') === 'overridden') $s .= ' ' . t('contracts.ev_final_overridden', (string)($d['final_override'] ?? ''));
+            if (($d['execution'] ?? '') === 'exception') $s .= ' ' . t('contracts.ev_exec_exception', (string)($d['execution_reason'] ?? ''));
             return $s;
+        case 'execution_reviewed':
+            return t('contracts.ev_exec_reviewed') . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'm365_sent': return t('contracts.ev_m365_sent', (int)($d['version'] ?? 0));
         case 'm365_returned': return t('contracts.ev_m365_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
         case 'm365_closed': return t('contracts.ev_m365_closed', (int)($d['version'] ?? 0));
@@ -860,7 +873,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <a class="clm-back" href="legal-contracts.php">&larr; <?php echo e(t('contracts.back')); ?></a>
                 <div class="page-header-row" style="margin-top:8px;">
                     <h1 class="page-title"><?php echo e($clm['title']); ?>
-                        <span class="clm-pill clm-st-<?php echo e($clm['status']); ?>" id="clmStatus"><?php echo e(t('contracts.status_' . $clm['status'])); ?></span>
+                        <span class="clm-pill clm-st-<?php echo e($clm['status']); ?>" id="clmStatus"><?php echo e(t('contracts.status_' . $clm['status'])); ?></span><?php if ($clmExec && in_array($clm['status'], ['executed', 'expired'], true)): ?> <a href="#execution" class="clm-pill <?php echo e(ContractExecutionService::tone((string)$clmExec['assurance'])); ?>" id="clmExecPill"><?php echo e(t('contracts.exec_a_' . $clmExec['assurance'])); ?></a><?php endif; ?>
                     </h1>
                 </div>
 
@@ -1269,6 +1282,10 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                         <?php endif; ?>
                         <?php endif; ?>
                         <div style="flex:1; min-width:200px;"><label for="s_note"><?php echo e(t('contracts.note')); ?></label><input id="s_note" name="status_note" maxlength="1000" style="width:100%;"></div>
+                        <?php if (in_array('executed', $clmTransitions, true)): ?>
+                        <div style="flex-basis:100%;"><label for="s_ex"><?php echo e(t('contracts.exec_reason_label')); ?></label><input id="s_ex" name="exec_reason" maxlength="1000" style="width:100%;">
+                            <span class="clm-small"><?php echo e(t('contracts.exec_reason_help')); ?></span></div>
+                        <?php endif; ?>
                         <button type="submit" class="clm-btn"><?php echo e(t('contracts.apply')); ?></button>
                     </form>
                     <?php if ($clmAiOn && in_array('ready_for_signature', $clmTransitions, true) && $clmVersions && empty($clmFrPass[$clmFrNewest])): ?>
@@ -1277,6 +1294,8 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     <p class="clm-small" style="margin:8px 0 0;"><?php echo e(t('contracts.status_help')); ?> <?php echo e(t('contracts.final_help')); ?></p>
                 </div>
                 <?php endif; ?>
+
+                <?php if ($clmExec && in_array($clm['status'], ContractService::CLOSED, true)): require __DIR__ . '/includes/pages/legal-contract/execution.php'; endif; ?>
 
                 <div class="clm-card" id="versions">
                     <h2><?php echo e(t('contracts.versions')); ?></h2>

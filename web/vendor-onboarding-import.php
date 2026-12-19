@@ -1009,5 +1009,6 @@ render:
             </div>
         </div>
     </div>
+<?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

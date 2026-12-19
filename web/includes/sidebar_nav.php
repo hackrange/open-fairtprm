@@ -20,6 +20,7 @@
 
 // Ensure we have the base variables
 if (!isset($currentPage)) $currentPage = '';
+require_once __DIR__ . '/nav-settings.php';
 
 // Get core instances if not already set
 if (!isset($auth)) $auth = Auth::getInstance();
@@ -377,12 +378,16 @@ $_isActive = function($page) use ($currentPage) {
         </a>
         <div class="brand-title"><?php echo e(t('nav.brand')); ?></div>
     </div>
+    <button type="button" class="sidebar-search" data-cmdp-open aria-keyshortcuts="/ Control+K" aria-label="<?php echo e(t('nav.palette.open')); ?>">
+        <span class="icon"><img src="app/icons/search-refraction.svg" alt="" width="16" height="16"></span>
+        <span><?php echo e(t('nav.palette.button')); ?></span><kbd>/</kbd>
+    </button>
 
     <div class="sidebar-content">
     <?php if ($isStakeholderOnly): ?>
     <!-- Simplified sidebar for stakeholder-only users -->
     <details class="sidebar-section" open>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.vendor_onboarding')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.vendor_onboarding')); ?><?php echo navSettingsGear('nav.section.vendor_onboarding'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="index.php"<?php echo $_isActive('dashboard') ? ' class="active"' : ''; ?>>
@@ -429,7 +434,7 @@ $_isActive = function($page) use ($currentPage) {
     </details>
 
     <details class="sidebar-section"<?php echo $_isActive(['open_cases', 'assigned_to_me_cases', 'closed_cases', 'expiring_contracts_cases', 'cyber_todo', 'cyber_todo_assigned']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.case_management')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.case_management')); ?><?php echo navSettingsGear('nav.section.case_management'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="vendor-onboarding-list.php?view=open_cases"<?php echo $_isActive('open_cases') ? ' class="active"' : ''; ?>>
@@ -508,7 +513,7 @@ $_isActive = function($page) use ($currentPage) {
     ?>
     <?php if ($_ssPostureNavStk): ?>
     <details class="sidebar-section"<?php echo $_isActive(['shadow_saas_posture', 'shadow_saas_itdr']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.modules')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.modules')); ?><?php echo navSettingsGear('nav.section.modules'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="shadow-saas-posture.php"<?php echo $_isActive('shadow_saas_posture') ? ' class="active"' : ''; ?>>
@@ -527,7 +532,7 @@ $_isActive = function($page) use ($currentPage) {
     <?php endif; ?>
 
     <details class="sidebar-section"<?php echo $_isActive('profile') ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.account')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.account')); ?><?php echo navSettingsGear('nav.section.account'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="profile.php"<?php echo $_isActive('profile') ? ' class="active"' : ''; ?>>
@@ -574,7 +579,7 @@ $_isActive = function($page) use ($currentPage) {
     <!-- Breach / Cyber Alerts (prominent, above Stakeholders) -->
     <?php if ($isAdmin || $isCyberTPRM || $isAuditor): ?>
     <details class="sidebar-section"<?php echo $_isActive('breach_alerts') || $breachAlertCount > 0 ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.breach_alerts')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.breach_alerts')); ?><?php echo navSettingsGear('nav.section.breach_alerts'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="breach-alerts.php"<?php echo $_isActive('breach_alerts') ? ' class="active"' : ''; ?>>
@@ -591,7 +596,7 @@ $_isActive = function($page) use ($currentPage) {
 
     <?php if ($showOnboarding): ?>
     <details class="sidebar-section"<?php echo $_isActive(['vendor_onboarding', 'vendor_onboarding_tasks', 'new_request']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.stakeholders')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.stakeholders')); ?><?php echo navSettingsGear('nav.section.stakeholders'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="vendor-onboarding-list.php"<?php echo $_isActive('vendor_onboarding') ? ' class="active"' : ''; ?>>
@@ -614,7 +619,7 @@ $_isActive = function($page) use ($currentPage) {
     <!-- Annual Reviews Section -->
     <?php if ($showOnboarding || $isCyberTPRM || $isAdmin): ?>
     <details class="sidebar-section"<?php echo $_isActive('annual_reviews') ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.annual_reviews')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.annual_reviews')); ?><?php echo navSettingsGear('nav.section.annual_reviews'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="vendor-annual-reviews-list.php"<?php echo $_isActive('annual_reviews') ? ' class="active"' : ''; ?>>
@@ -630,7 +635,7 @@ $_isActive = function($page) use ($currentPage) {
     <?php endif; ?>
 
     <details class="sidebar-section"<?php echo $_isActive(['open_cases', 'assigned_to_me_cases', 'closed_cases', 'expiring_contracts_cases', 'cyber_todo', 'cyber_todo_assigned']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.case_management')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.case_management')); ?><?php echo navSettingsGear('nav.section.case_management'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="vendor-onboarding-list.php?view=open_cases"<?php echo $_isActive('open_cases') ? ' class="active"' : ''; ?>>
@@ -704,7 +709,7 @@ $_isActive = function($page) use ($currentPage) {
 
     <?php if ($isAdmin || $isProcurement || $isCyberTPRM || $isAuditor): ?>
     <details class="sidebar-section"<?php echo $_isActive(['contracts', 'cyber_status']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.procurement')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.procurement')); ?><?php echo navSettingsGear('nav.section.procurement'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="procurement-contracts.php"<?php echo $_isActive('contracts') ? ' class="active"' : ''; ?>>
@@ -738,7 +743,7 @@ $_isActive = function($page) use ($currentPage) {
     ?>
     <?php if ($_legalNav): ?>
     <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts', 'legal_clm_dashboard']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?><?php echo navSettingsGear('nav.section.legal'); ?></summary>
         <ul class="sidebar-nav">
             <?php if ($_legalClmOn): ?>
             <li>
@@ -776,7 +781,7 @@ $_isActive = function($page) use ($currentPage) {
     ?>
     <?php if ($showFairModule || $showSRSModule || $_ssPostureNav): ?>
     <details class="sidebar-section"<?php echo $_isActive(['fair', 'srs', 'vendor_domains', '4th_party', 'cve_search', 'shadow_saas', 'shadow_saas_new', 'shadow_saas_posture', 'shadow_saas_itdr', 'shadow_saas_ai_apps', 'shadow_saas_ai_agents', 'shadow_saas_ai_dashboard', 'shadow_saas_compliance', 'shadow_saas_requests']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.modules')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.modules')); ?><?php echo navSettingsGear('nav.section.modules'); ?></summary>
         <ul class="sidebar-nav">
             <?php if ($showFairModule): ?>
             <li>
@@ -927,7 +932,7 @@ $_isActive = function($page) use ($currentPage) {
 
     <?php if ($isAdmin || $isCyberTPRM || $isAuditor || (!$isProcurementOnly && $isProcurement) || $isStakeholderGroup || hasPermission('assessment.send_assigned')): ?>
     <details class="sidebar-section"<?php echo $_isActive(['assessments', 'assessments_pending', 'assessments_in_progress', 'assessments_completed']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.vendor_assessments')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.vendor_assessments')); ?><?php echo navSettingsGear('nav.section.vendor_assessments'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="vendor-assessments.php"<?php echo $_isActive('assessments') ? ' class="active"' : ''; ?>>
@@ -963,7 +968,7 @@ $_isActive = function($page) use ($currentPage) {
         <div class="sidebar-module-body">
 
     <details class="sidebar-section"<?php echo $_isActive(['grc_dashboard', 'grc_frameworks', 'grc_controls', 'grc_crosswalk']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.compliance')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.compliance')); ?><?php echo navSettingsGear('nav.section.compliance'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="grc-dashboard.php"<?php echo $_isActive('grc_dashboard') ? ' class="active"' : ''; ?>>
@@ -993,7 +998,7 @@ $_isActive = function($page) use ($currentPage) {
     </details>
 
     <details class="sidebar-section"<?php echo $_isActive(['grc_evidence', 'grc_monitors']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.evidence_monitoring')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.evidence_monitoring')); ?><?php echo navSettingsGear('nav.section.evidence_monitoring'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="grc-evidence.php"<?php echo $_isActive('grc_evidence') ? ' class="active"' : ''; ?>>
@@ -1017,7 +1022,7 @@ $_isActive = function($page) use ($currentPage) {
     </details>
 
     <details class="sidebar-section"<?php echo $_isActive(['grc_policies']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.policy_management')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.policy_management')); ?><?php echo navSettingsGear('nav.section.policy_management'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="grc-policies.php"<?php echo $_isActive('grc_policies') ? ' class="active"' : ''; ?>>
@@ -1032,7 +1037,7 @@ $_isActive = function($page) use ($currentPage) {
     </details>
 
     <details class="sidebar-section"<?php echo $_isActive(['grc_assessment', 'grc_tasks', 'grc_audits', 'grc_findings', 'grc_risks', 'grc_gaps']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.assessment_audit')); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.assessment_audit')); ?><?php echo navSettingsGear('nav.section.assessment_audit'); ?></summary>
         <ul class="sidebar-nav">
             <li>
                 <a href="grc-fairscore.php"<?php echo $_isActive('grc_fairscore') ? ' class="active"' : ''; ?>>
@@ -1173,3 +1178,4 @@ document.querySelectorAll('.sidebar .icon img').forEach(function(img) {
     });
 })();
 </script>
+<?php include __DIR__ . '/partials/command-palette.php'; ?>

@@ -90,7 +90,7 @@ RUN set -e; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js /var/www/html/app/js/; \
     mkdir -p /var/www/html/app/css/dark; \
     cp -p  $pp/app/css/dark/*.css /var/www/html/app/css/dark/; \
     mkdir -p /var/www/html/app/flags; \
@@ -99,7 +99,7 @@ RUN set -e; \
     cp -rp $pp/app/fonts/. /var/www/html/app/fonts/; \
     \
     cp -p  $pp/sidebar_nav.php $pp/init.php $pp/FairCalculator.php $pp/contact-fields.php \
-           $pp/cron-jobs.php $pp/csp_behaviors.php \
+           $pp/cron-jobs.php $pp/csp_behaviors.php $pp/nav-settings.php \
            /var/www/html/includes/; \
     \
     cp -p  $pp/email.php $pp/fair-defaults.php $pp/field-reference.php \
@@ -113,7 +113,7 @@ RUN set -e; \
            $pp/BreachEvidenceValidator.php $pp/VendorPrivacyService.php \
            $pp/ShodanClient.php $pp/ShodanService.php $pp/SRSService.php $pp/Security.php $pp/Session.php \
            $pp/VendorAssessmentService.php $pp/AssessmentTranslationService.php \
-           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractSignSpots.php $pp/ContractVendorRisk.php $pp/ContractRenewalService.php $pp/ContractInsightsService.php $pp/ContractSharePoint.php $pp/ContractRunbooks.php $pp/PqcProbe.php $pp/TextDiff.php \
+           $pp/CyberTodoService.php $pp/ContractService.php $pp/ContractDocx.php $pp/ContractOffice.php $pp/ContractReviewService.php $pp/ContractPortalService.php $pp/ContractSignatureService.php $pp/ContractSeal.php $pp/ContractOtp.php $pp/ContractPdfSig.php $pp/ContractExecutionService.php $pp/ContractSignSpots.php $pp/ContractVendorRisk.php $pp/ContractRenewalService.php $pp/ContractInsightsService.php $pp/ContractSharePoint.php $pp/ContractRunbooks.php $pp/PqcProbe.php $pp/TextDiff.php \
            $pp/GripService.php $pp/HeroService.php \
            $pp/ZscalerService.php $pp/SAMLHandler.php $pp/Pagination.php \
            $pp/FaviconService.php $pp/ContinuousMonitor.php $pp/VirusScanService.php \
@@ -308,6 +308,7 @@ RUN set -e; \
         /var/www/html/includes/classes/ContractOtp.php \
         /var/www/html/includes/classes/ContractPdfSig.php \
         /var/www/html/includes/classes/ContractSignSpots.php \
+        /var/www/html/includes/classes/ContractExecutionService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
         /var/www/html/includes/classes/ContractRenewalService.php /var/www/html/includes/classes/ContractRunbooks.php /var/www/html/includes/classes/PqcProbe.php \
         /var/www/html/includes/classes/ContractInsightsService.php \
@@ -481,7 +482,7 @@ RUN set -e; \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \

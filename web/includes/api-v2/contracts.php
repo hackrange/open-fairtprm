@@ -64,6 +64,12 @@ function apiClmIso(?string $utc): ?string {
     return $d ? $d->format('Y-m-d\TH:i:s\Z') : null;
 }
 
+function apiClmExecution(array $r): ?array {
+    $ex = explode(':', (string)($r['execution_evidence'] ?? ''), 2);
+    if (count($ex) !== 2 || !in_array($r['status'], ContractService::CLOSED, true)) return null;
+    return ['source' => $ex[0], 'assurance' => $ex[1]];
+}
+
 function apiClmOut(array $r, ?array $detail = null): array {
     $st = ContractRenewalService::standing($r);
     $out = [
@@ -94,6 +100,9 @@ function apiClmOut(array $r, ?array $detail = null): array {
         'parent_id' => $r['parent_contract_id'] === null ? null : (int)$r['parent_contract_id'],
         'legal_owner' => $r['legal_owner_id'] ? ['id' => (int)$r['legal_owner_id'], 'name' => $r['owner_name']] : null,
         'procurement_owner' => $r['procurement_owner_id'] ? ['id' => (int)$r['procurement_owner_id'], 'name' => $r['procurement_owner_name']] : null,
+        // How it became Executed (null until it has been): verified, attested, overridden, exception_pending,
+        // exception_reviewed or unknown.
+        'execution' => apiClmExecution($r),
         'created_at' => apiClmIso($r['created_at']),
         'updated_at' => apiClmIso($r['updated_at']),
     ];
@@ -105,7 +114,8 @@ const API_CLM_SELECT = "SELECT c.id, c.external_ref, c.title, c.contract_type, c
         c.counterparty_name, c.contract_value, c.currency, c.effective_date, c.expiration_date, c.renewal_type, c.renewal_term_months,
         c.notice_period_days, c.notice_deadline, c.renewal_decision, c.renewal_decided_at, c.parent_contract_id, c.legal_owner_id,
         c.procurement_owner_id, c.description, c.created_at, c.updated_at,
-        v.vendor_name, v.erp_supplier_id, o.full_name AS owner_name, po.full_name AS procurement_owner_name
+        v.vendor_name, v.erp_supplier_id, o.full_name AS owner_name, po.full_name AS procurement_owner_name,
+        (SELECT CONCAT(e.source, ':', e.assurance) FROM contract_execution_evidence e WHERE e.contract_id = c.id ORDER BY e.id DESC LIMIT 1) AS execution_evidence
    FROM contracts c
    LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
    LEFT JOIN users o ON o.id = c.legal_owner_id

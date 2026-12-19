@@ -26,6 +26,18 @@ html[data-theme="dark"] .sidebar-module { border-top: 1px solid rgba(46, 46, 46,
 html[data-theme="dark"] .sidebar-module-header .module-label { color: var(--theme-button-color, #ff6543) }
 html[data-theme="dark"] .sidebar-module-body::before { background: var(--theme-button-color, #ff6543) }
 html[data-theme="dark"] .sidebar-nav li a .badge-danger { background: #dc3545; color: #ffffff }
+html[data-theme="dark"] .sidebar .sidebar-search { border: 1px solid rgba(46, 46, 46, 0.25); background: rgba(255, 255, 255, 0.08); color: var(--nav-font-color) }
+html[data-theme="dark"] .sidebar .sidebar-search:hover, html[data-theme="dark"] .sidebar .sidebar-search:focus-visible { background: rgba(255, 255, 255, 0.16) }
+html[data-theme="dark"] .sidebar .sidebar-search kbd { border: 1px solid rgba(46, 46, 46, 0.35) }
+html[data-theme="dark"] .cmdp-backdrop { background: rgba(15, 23, 42, 0.45) }
+html[data-theme="dark"] .cmdp { background: #161616; color: #c5cbd8; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) }
+html[data-theme="dark"] .cmdp-input { border-bottom: 1px solid #363739; background: #161616; color: #c5cbd8 }
+html[data-theme="dark"] .cmdp-list li[aria-selected="true"] { background: #181a1e }
+html[data-theme="dark"] .cmdp-label { color: #c5cbd8 }
+html[data-theme="dark"] .cmdp-group { color: #9a9ea7 }
+html[data-theme="dark"] .cmdp-list li[data-kind="settings"] .cmdp-group { color: #f89c70 }
+html[data-theme="dark"] .cmdp-empty { color: #9a9ea7 }
+html[data-theme="dark"] .cmdp-hint { border-top: 1px solid #363739; color: #9a9ea7; background: #181818 }
 html[data-theme="dark"] .top-bar { background: #161616; border-bottom: 1px solid #363739 }
 html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
 html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
