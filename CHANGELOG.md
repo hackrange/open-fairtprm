@@ -1337,6 +1337,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Assessment import, Excel download and GRC report endpoints slimmed:** the import's readers and answer mapping, the
   GRC report builders and the `.xlsx` writer class move to `includes/partials/` and `includes/classes/`; the
   endpoints load them before first use. Every function is unchanged.
+- **Bootstrap helpers split:** the helper functions in `includes/init.php` move to `includes/init/` by subject
+  (access checks, core and text, risk settings, UI). init.php loads them before anything else, as PHP did when they
+  were declared inline, and the unused duplicate copy of init.php in the patch tree is removed. Every function is
+  unchanged.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 

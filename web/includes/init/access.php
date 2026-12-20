@@ -1,0 +1,242 @@
+<?php
+// includes/init.php helpers: Sign-in and access checks: login URL, require*/has* guards, dashboard modules, impersonation.
+// Declarations and the DASHBOARD_MODULE_MAX constant; required first thing by init.php.
+
+/**
+ * Resolve the effective unauthenticated-login URL.
+ *
+ * When auth.force_saml is true AND SAML is actually configured, send the user
+ * straight to /saml/login (because /login.php returns 404 in that mode).
+ * Otherwise fall back to /login.php as before.
+ */
+function getEffectiveLoginUrl($returnTo = '') {
+    $base = '/login.php';
+    try {
+        $forceSaml = (bool)Config::getInstance()->get('auth.force_saml', false);
+        if ($forceSaml) {
+            $saml = new SAMLHandler();
+            if ($saml->isEnabled()) {
+                $base = '/saml/login';
+            }
+        }
+    } catch (Exception $e) {
+        // SAML not available; stay on /login.php
+    }
+    if (!empty($returnTo) && $returnTo !== '/' && $returnTo !== '/login.php') {
+        $base .= '?return_to=' . urlencode($returnTo);
+    }
+    return $base;
+}
+
+/**
+ * Checks if the user is logged in. If not, bounces them to the login page.
+ * Call this at the top of any page that requires authentication.
+ * Simple, effective, no-nonsense.
+ */
+function requireAuth() {
+    $auth = Auth::getInstance();
+    if (!$auth->isAuthenticated()) {
+        // Preserve the original URL so the user lands back here after login
+        $returnTo = $_SERVER['REQUEST_URI'] ?? '';
+        header('Location: ' . getEffectiveLoginUrl($returnTo));
+        exit;
+    }
+}
+
+/**
+ * Checks if the current user has admin privileges. Dies with 403 if not.
+ *
+ * Admin access is granted through three paths (because backwards compatibility
+ * is a harsh mistress):
+ * 1. Super Admin flag (is_super_admin = 1) -- the nuclear option
+ * 2. Legacy admin flag (is_admin = 1) -- from the Before Times
+ * 3. "Administrator" ACL group membership -- the modern way
+ *
+ * If none of those are true, you get a nice 403 page and an invitation to
+ * reconsider your life choices.
+ */
+function requireAdmin() {
+    $auth = Auth::getInstance();
+    if (!$auth->isAuthenticated()) {
+        // Redirect to login instead of dying with 403 -- when a session expires
+        // mid-use the user should land on the login page, not a dead-end error.
+        $returnTo = $_SERVER['REQUEST_URI'] ?? '';
+        header('Location: ' . getEffectiveLoginUrl($returnTo));
+        exit;
+    }
+
+    $session = Session::getInstance();
+
+    // Super admins always pass -- they're the root users of the app
+    if ($session->get('is_super_admin')) {
+        return;
+    }
+
+    // Legacy admin flag -- kept for backward compatibility with older user records
+    if ($auth->isAdmin()) {
+        return;
+    }
+
+    // Modern ACL-based admin check
+    $acl = ACL::getInstance();
+    if ($acl->hasGroup('administrator')) {
+        return;
+    }
+
+    // None of the above? Access denied.
+    http_response_code(403);
+    die('Access denied. Admin privileges required.');
+}
+
+/**
+ * Requires the user to be in one or more ACL groups. Dies with 403 if they're not.
+ * Pass a single group name or an array of group names -- if the user is in ANY
+ * of them, they pass. It's an OR check, not an AND.
+ */
+function requireGroup($groupNames) {
+    requireAuth(); // Gotta be logged in first, obviously
+
+    $acl = ACL::getInstance();
+    if (!$acl->hasGroup($groupNames)) {
+        $groups = is_array($groupNames) ? implode(', ', $groupNames) : $groupNames;
+        http_response_code(403);
+        die("Access denied. Required group membership: {$groups}");
+    }
+}
+
+/**
+ * Requires the user to have a specific permission code (e.g., 'vendor.create').
+ * Dies with 403 if they don't. Used for fine-grained access control beyond
+ * just group membership.
+ */
+function requirePermission($permissionCode) {
+    requireAuth();
+
+    $acl = ACL::getInstance();
+    if (!$acl->hasPermission($permissionCode)) {
+        http_response_code(403);
+        die("Access denied. Required permission: {$permissionCode}");
+    }
+}
+
+/**
+ * The strictest gate -- only super admins get through.
+ * Use this for things like "delete all users" or "drop database"
+ * (kidding about the second one. mostly.)
+ */
+function requireSuperAdmin() {
+    requireAuth();
+
+    $session = Session::getInstance();
+    if (!$session->get('is_super_admin')) {
+        http_response_code(403);
+        die('Access denied. Super admin privileges required.');
+    }
+}
+
+/**
+ * Non-fatal group check -- returns true/false instead of dying.
+ * Useful for conditionally showing/hiding UI elements based on
+ * group membership. "Show the delete button only if they're an admin."
+ */
+function hasGroup($groupNames) {
+    $auth = Auth::getInstance();
+    if (!$auth->isAuthenticated()) {
+        return false;
+    }
+
+    $acl = ACL::getInstance();
+    return $acl->hasGroup($groupNames);
+}
+
+/**
+ * Non-fatal permission check -- returns true/false.
+ * Same idea as hasGroup() but for specific permission codes.
+ */
+function hasPermission($permissionCode) {
+    $auth = Auth::getInstance();
+    if (!$auth->isAuthenticated()) {
+        return false;
+    }
+
+    $acl = ACL::getInstance();
+    return $acl->hasPermission($permissionCode);
+}
+
+/** Most dashboard modules a user can keep selected (Profile > Dashboard Modules). */
+const DASHBOARD_MODULE_MAX = 10;
+
+/**
+ * Dashboard module keys the signed-in user may show, in display order. The
+ * one definition used by both Profile (the picker) and the dashboard (the
+ * cards), so the two cannot drift.
+ */
+function dashboardAccessibleModules(): array
+{
+    $auth = Auth::getInstance();
+    if (!$auth->isAuthenticated()) return [];
+    $isAdmin = Session::getInstance()->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
+    $isCyberTPRM = hasGroup('cyber_tprm');
+    $isProcurement = hasGroup(['procurement', 'legal']);
+    $isAuditor = hasGroup('auditor');
+    $isCyberGRC = hasGroup('cyber_grc');
+    $isStakeholderOnly = hasGroup('stakeholder') && !$isAdmin && !$isProcurement && !$isCyberTPRM && !$isAuditor && !$isCyberGRC;
+    $isProcurementOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
+    $showFair = (hasPermission('analysis.create') || hasPermission('analysis.read') || $isCyberTPRM || $isAdmin) && !$isStakeholderOnly && !$isProcurementOnly && !$isAuditor;
+    $showOnboard = hasPermission('onboarding.create') || hasPermission('onboarding.read') || hasPermission('onboarding.read_own') || hasPermission('onboarding.read_assigned') || hasGroup('stakeholder') || $isProcurement;
+    $showSRS = ($isCyberTPRM || $isAdmin || $isAuditor) && !$isStakeholderOnly;
+
+    $m = [];
+    if ($showFair) $m[] = 'fair_analysis';
+    if ($showOnboard) $m[] = 'vendor_onboarding';
+    if ($isProcurement || $isAdmin) $m[] = 'contracts';
+    if ($showSRS) $m[] = 'srs_scoring';
+    if ($isAdmin || $isCyberTPRM || $isProcurement || $isAuditor) $m[] = 'vendor_assessments';
+    if ($showOnboard || $isCyberTPRM || $isAdmin || $isAuditor) $m[] = 'annual_reviews';
+    if ($showSRS || $isAdmin) $m[] = 'cyber_todo';
+    if ($isCyberGRC || $isAdmin || $isAuditor) $m[] = 'grc_compliance';
+    if (getAppConfig('grip_enabled', '0') === '1') {
+        try {
+            require_once dirname(__DIR__) . '/classes/GripService.php';
+            if ((new GripService())->postureScopeForCurrentUser() !== false) $m[] = 'posture_management';
+        } catch (Throwable $e) {}
+    }
+    if ($isAdmin) $m[] = 'system_admin';
+    return $m;
+}
+
+/**
+ * The modules the signed-in user's dashboard shows: their saved Profile
+ * selection limited to what they may still see, or every accessible module
+ * when they never saved one.
+ */
+function dashboardSelectedModules(): array
+{
+    $accessible = dashboardAccessibleModules();
+    $saved = null;
+    try {
+        $uid = (int)(Session::getInstance()->get('user_id') ?? 0);
+        $row = $uid ? Database::getInstance()->fetchOne('SELECT dashboard_modules FROM users WHERE id = :id', [':id' => $uid]) : null;
+        $dec = $row && !empty($row['dashboard_modules']) ? json_decode((string)$row['dashboard_modules'], true) : null;
+        if (is_array($dec) && $dec) $saved = array_map('strval', $dec);
+    } catch (Throwable $e) {}
+    return $saved === null ? $accessible : array_values(array_intersect($accessible, $saved));
+}
+
+/**
+ * Quick check: are we currently impersonating another user?
+ * Returns true if a super admin is "viewing as" someone else.
+ */
+function isImpersonating() {
+    $auth = Auth::getInstance();
+    return $auth->isImpersonating();
+}
+
+/**
+ * Get details about the current impersonation session.
+ * Returns who's impersonating whom, or null if nobody's pretending to be anyone.
+ */
+function getImpersonationInfo() {
+    $auth = Auth::getInstance();
+    return $auth->getImpersonationInfo();
+}
