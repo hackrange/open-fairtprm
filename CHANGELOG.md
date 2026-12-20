@@ -1310,6 +1310,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   (layout, inputs, finishing, fields). The PDFs come out byte for byte the same.
 - **GRC Cyber Report PDF:** the report endpoint is now a short outline. The pages are built in modules under
   `includes/reports/grc-cyber-report/` and its helpers in a partial. The PDF comes out byte for byte the same.
+- **GRC services split into traits:** the unified assessment service and the GRC framework service are each split
+  by job (catalog, assessments, responses, scoring, workflow, seeding; frameworks, controls, compliance, scopes,
+  catalog). No behavior change.
+- **Six more pages split into modules:** Contracts, FAIR dashboard, GRC policies, Annual Reviews, the assessment view
+  and Cyber Review Status now keep their data, actions, styles, views and scripts in `includes/pages/<page>/`. Each
+  renders the same HTML.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
