@@ -1,0 +1,96 @@
+<?php /*
+   includes/admin/email.php: Vendor tab: vendor email templates. Included in place; runs in the page's scope.
+*/ ?>
+<!-- ================================================================== -->
+<!-- VENDOR TAB -->
+<!-- ================================================================== -->
+<div id="emailSection_vendor" <?php echo $activeTab !== 'vendor' ? 'style="display: none;"' : ''; ?>>
+<?php echo $renderWafNotice('vendor'); ?>
+<div class="card">
+    <h3 style="color: var(--theme-header-color); margin: 0 0 10px; font-size: 16px;"><?php echo e(t('admin_email.vendor_templates_heading')); ?></h3>
+    <p style="color: #666; font-size: 13px; margin: 0 0 20px;">
+        <?php echo t('admin_email.vendor_templates_desc'); ?>
+    </p>
+
+    <?php if (empty($emailTemplates['vendor'])): ?>
+    <div style="text-align: center; padding: 40px 20px; color: #666;">
+        <p style="font-size: 14px;"><?php echo e(t('admin_email.no_vendor_templates')); ?></p>
+        <p style="font-size: 13px; color: #999;"><?php echo e(t('admin_email.run_migration')); ?></p>
+    </div>
+    <?php else: ?>
+        <?php foreach ($emailTemplates['vendor'] as $tpl): ?>
+        <?php
+            $tplId = (int)$tpl['id'];
+            $vars = json_decode($tpl['available_variables'] ?? '[]', true) ?: [];
+        ?>
+        <div style="margin-bottom: 15px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+            <div data-action="toggleEmailTemplate" data-arg="emailTpl_<?php echo $tplId; ?>"
+                 style="cursor: pointer; padding: 12px 16px; background: #f9fafb; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="font-weight: 600; color: #374151;"><?php echo e($tpl['display_name']); ?></span>
+                    <?php if (!empty($tpl['assessment_name'])): ?>
+                    <span style="background: #e0e7ff; color: #3730a3; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 600; margin-left: 6px;"><?php echo e($tpl['assessment_name']); ?></span>
+                    <?php endif; ?>
+                </div>
+                <span id="arrow_emailTpl_<?php echo $tplId; ?>" style="color: #9ca3af; font-size: 12px;">&#9660;</span>
+            </div>
+            <div id="emailTpl_<?php echo $tplId; ?>" style="display: none; padding: 16px;">
+                <?php if (!empty($vars)): ?>
+                <div style="background: #f0f4ff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 10px 14px; margin-bottom: 15px; font-size: 12px;">
+                    <strong style="color: #3730a3;"><?php echo e(t('admin_email.available_variables')); ?></strong>
+                    <?php foreach ($vars as $v): ?>
+                    <code style="background: #e0e7ff; padding: 1px 5px; border-radius: 3px; margin-left: 4px;">{{<?php echo e($v); ?>}}</code>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
+
+                <form method="POST" action="admin.php?section=email">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                    <input type="hidden" name="template_id" value="<?php echo $tplId; ?>">
+
+                    <div class="form-group">
+                        <label><?php echo e(t('admin_email.label_subject_line')); ?></label>
+                        <input type="text" name="email_subject" class="form-control" value="<?php echo e($tpl['email_subject']); ?>" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><?php echo e(t('admin_email.label_html_body')); ?></label>
+                        <div style="margin-bottom: 6px;">
+                            <button type="button" class="btn btn-sm btn-secondary email-editor-toggle" data-target="htmlEditor_v_<?php echo $tplId; ?>" data-source="htmlSource_v_<?php echo $tplId; ?>" style="font-size: 11px; padding: 3px 10px;"><?php echo e(t('admin_email.btn_switch_source')); ?></button>
+                            <button type="button" class="btn btn-sm btn-secondary email-preview-btn" data-source="htmlSource_v_<?php echo $tplId; ?>" style="font-size: 11px; padding: 3px 10px; margin-left: 4px;"><?php echo e(t('admin_email.btn_preview')); ?></button>
+                        </div>
+                        <div id="htmlEditor_v_<?php echo $tplId; ?>">
+                            <textarea name="email_body_html" class="form-control tinymce-email" id="htmlSource_v_<?php echo $tplId; ?>" rows="14"><?php echo e($tpl['email_body_html']); ?></textarea>
+                        </div>
+                        <div class="form-help"><?php echo e(t('admin_email.help_html_editor')); ?></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><?php echo e(t('admin_email.label_plain_text_body')); ?></label>
+                        <textarea name="email_body_text" class="form-control" rows="8" style="font-family: 'Courier New', Courier, monospace; font-size: 12px; line-height: 1.4;"><?php echo e($tpl['email_body_text']); ?></textarea>
+                        <div class="form-help"><?php echo e(t('admin_email.help_plain_text')); ?></div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <button type="submit" name="update_email_template" class="btn btn-primary"><?php echo e(t('admin_email.btn_save_template')); ?></button>
+                        <button type="submit" name="reset_email_template" class="btn btn-secondary" data-confirm="<?php echo e(t('admin_email.confirm_reset')); ?>"><?php echo e(t('admin_email.btn_reset_default')); ?></button>
+                    </div>
+                </form>
+                <form method="POST" action="admin.php?section=email" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                    <input type="hidden" name="template_id" value="<?php echo $tplId; ?>">
+                    <div style="display: flex; gap: 10px; align-items: flex-end;">
+                        <div style="flex: 1; max-width: 300px;">
+                            <label style="font-size: 12px; color: #666; margin-bottom: 4px; display: block;"><?php echo e(t('admin_email.label_send_test_to')); ?></label>
+                            <input type="email" name="test_recipient" class="form-control" placeholder="you@example.com" value="<?php echo e($user['email'] ?? ''); ?>" required style="padding: 7px 10px; font-size: 13px;">
+                        </div>
+                        <button type="submit" name="send_template_test" class="btn btn-sm" style="background: #0ea5e9; color: white; padding: 8px 16px; white-space: nowrap;"><?php echo e(t('admin_email.btn_send_test')); ?></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</div>
+</div><!-- end emailSection_vendor -->
+

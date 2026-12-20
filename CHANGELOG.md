@@ -1299,6 +1299,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   WAF lockdown service, the contract service and its document, review and AI platform classes, and breach alerts. The
   factory-default email templates now sit in one file per category under `includes/classes/Email/`, as the legal
   ones already did. No behavior change.
+- **More pages split into modules:** the dashboard, profile, vendor assessments list, vendor detailed summary, FAIR
+  reports, GRC controls, risks, frameworks and FairScore, the vendor onboarding import, the annual review page, Shadow
+  SaaS posture, and the Admin email and version sections (`includes/admin/<section>/`). Every page renders the same
+  HTML. The duplicate copy of the Admin email section in the patch tree is removed; the image already used the other.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 

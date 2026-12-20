@@ -102,7 +102,7 @@ RUN set -e; \
            $pp/cron-jobs.php $pp/csp_behaviors.php $pp/nav-settings.php \
            /var/www/html/includes/; \
     \
-    cp -p  $pp/email.php $pp/fair-defaults.php $pp/field-reference.php \
+    cp -p  $pp/fair-defaults.php $pp/field-reference.php \
            $pp/assessment-templates.php $pp/api-integration.php \
            $pp/embed-tokens.php \
            /var/www/html/includes/admin/; \
@@ -497,6 +497,9 @@ RUN set -e; \
         /var/www/html/includes/classes/LockdownService/Config.php /var/www/html/includes/classes/ContractService/Access.php \
         /var/www/html/includes/classes/ContractDocx/Analyze.php /var/www/html/includes/classes/ContractReviewService/Run.php \
         /var/www/html/includes/classes/AIPlatformService/Config.php /var/www/html/includes/classes/BreachAlertService/Alerts.php \
+        /var/www/html/includes/admin/email/data.php /var/www/html/includes/admin/version/helpers.php \
+        /var/www/html/includes/pages/index/data.php /var/www/html/includes/pages/profile/actions.php \
+        /var/www/html/includes/pages/vendor-assessments/actions.php /var/www/html/includes/pages/grc-controls/actions.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \
