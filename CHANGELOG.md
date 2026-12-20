@@ -1325,8 +1325,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Six more services split into traits:** HERO sync, Shadow SaaS requests, contract renewals, policies, backups and
   the SharePoint integration. Every method keeps its signature and body apart from re-pointed paths.
 - **More pages split:** the GRC Cyber Report editor, framework report, GRC dashboard, vendor domains, Shadow SaaS
-  requests and SRS score import pages keep their outline and load data, actions, styles and scripts from
-  `includes/pages/<page>/`. Each renders the same HTML.
+  requests, SRS score import, Shadow SaaS compliance, GRC monitors, FAIR analysis import, analysis result, ITDR and
+  documentation pages keep their outline and load data, actions, styles and scripts from `includes/pages/<page>/`.
+  Each renders the same HTML.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
@@ -1453,6 +1454,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+- **A GRC monitor toggle could report a change that never happened.** Enabling or disabling a monitor id that does not
+  exist, as from a hand-edited form, showed "Monitor enabled." It now changes and reports nothing, the same as
+  editing a missing monitor.
 - **An empty SRS score CSV upload gave a server error.** Uploading an empty file to the SRS score import returned an
   HTTP 500, and a file holding only a blank line was accepted as an import of nothing. Both now show "Unable to read
   CSV file." on the page.
