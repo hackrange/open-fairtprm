@@ -16,6 +16,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   user guide report 3.0.1. The schema file is now `sql_updates/v3.0.1.sql`. It
   holds the complete schema, so the in-app upgrader brings a 2.6.1 or 2.6.2
   install fully up to date in one step. It is safe to run again.
+- **Sidebar code layout:** the left menu (`includes/sidebar_nav.php`) is now a
+  short outline. Its setup, the stakeholder menu, the TPRM and GRC modules, the
+  utility links and its script live in `includes/sidebar/`. No behavior change.
 
 ## [2.6.2] - 2026-06-28
 

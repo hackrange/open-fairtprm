@@ -136,6 +136,8 @@ RUN set -e; \
     cp -rp $pp/includes/reports/. /var/www/html/includes/reports/; \
     mkdir -p /var/www/html/includes/init; \
     cp -rp $pp/includes/init/. /var/www/html/includes/init/; \
+    mkdir -p /var/www/html/includes/sidebar; \
+    cp -rp $pp/includes/sidebar/. /var/www/html/includes/sidebar/; \
     \
     cp -rp $pp/init-db/. /var/www/html/init-db/; \
     \
@@ -518,6 +520,7 @@ RUN set -e; \
         /var/www/html/includes/classes/ACL/Membership.php /var/www/html/includes/classes/Auth/Session.php /var/www/html/includes/classes/SAMLHandler/Login.php \
         /var/www/html/includes/classes/AssessmentXlsxWriter.php /var/www/html/includes/partials/assessment-import-helpers.php \
         /var/www/html/includes/init/access.php /var/www/html/includes/init/core.php /var/www/html/includes/init/risk.php /var/www/html/includes/init/ui.php \
+        /var/www/html/includes/sidebar/setup.php /var/www/html/includes/sidebar/tprm.php /var/www/html/includes/sidebar/script.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \

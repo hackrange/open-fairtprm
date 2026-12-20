@@ -25,6 +25,7 @@ web/
       style.php               The page's styles.
       cards/<card>.php        One file per card or section, in the order the page shows them.
     admin/                    Admin settings sections (admin.php?section=...).
+    sidebar_nav.php           The left menu's outline. Its setup, menus and script live in sidebar/.
     partials/                 Pieces shared by several pages (command palette, modals).
     i18n/<locale>.php         UI strings (en, es, fr, hi, it, pt, uk, zh-Hans).
   sql_updates/v3.0.1.sql      Schema changes for this release (idempotent).
