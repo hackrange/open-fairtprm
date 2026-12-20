@@ -1334,6 +1334,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Access control, sign-in and SAML classes split into traits:** ACL (membership, groups, group management, SAML
   sync), Auth (password login, two-factor, sessions, impersonation) and SAMLHandler (login, validation, attributes,
   logout, XML). Every method keeps its signature and body; the one re-pointed path loads the same SAML library.
+- **Assessment import, Excel download and GRC report endpoints slimmed:** the import's readers and answer mapping, the
+  GRC report builders and the `.xlsx` writer class move to `includes/partials/` and `includes/classes/`; the
+  endpoints load them before first use. Every function is unchanged.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
