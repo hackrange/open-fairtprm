@@ -1,0 +1,426 @@
+<?php /*
+   vendor-assessment.php: Page script, part 1: setup, autosave, file uploads, certificate form. Included in place;
+   runs in the page's scope.
+*/ ?>
+    <script nonce="<?php echo cspNonce(); ?>">
+    // ========================================================================
+    // AUTOSAVE SYSTEM
+    // Every time the vendor changes a field, we save it to the server after
+    // a 1-second debounce. This way they never lose their work, even if their
+    // browser crashes or their cat walks across the keyboard.
+    // ========================================================================
+    const assessmentUUID = <?php echo json_encode($uuid); ?>;
+    let csrfToken = <?php echo json_encode($csrfToken); ?>;
+    // Minimal certificate mode: the cert is one required step, not a shortcut that
+    // completes the assessment. After upload we move the vendor on to the questions.
+    const CERT_MINIMAL_MODE = <?php echo $isMinimal ? 'true' : 'false'; ?>;
+    const CERT_FIRST_QUESTION_SECTION = <?php echo json_encode(!empty($navIndexes) ? $navIndexes[0] : 0); ?>;
+
+    var MISSING_TXT = <?php echo json_encode([
+        'one'       => t('vendor-assessment.missing_count_one'),
+        'many'      => t('vendor-assessment.missing_count_many'),
+        'remaining' => t('vendor-assessment.missing_section_remaining'),
+        'followup'  => t('vendor-assessment.missing_followup'),
+        'here'      => t('vendor-assessment.missing_here'),
+        'hereWhy'   => t('vendor-assessment.missing_here_followup'),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
+    // "%s" / "%d" placeholders, filled in order.
+    function fillTxt(tpl) {
+        var args = Array.prototype.slice.call(arguments, 1), k = 0;
+        return String(tpl).replace(/%[sd]/g, function () { return k < args.length ? String(args[k++]) : ''; });
+    }
+    // If navigated here with ?highlight=questionId, scroll to and highlight that question
+    (function() {
+        var params = new URLSearchParams(window.location.search);
+        var highlightId = params.get("highlight");
+        if (highlightId) {
+            var el = /^\d+$/.test(highlightId) ? document.querySelector('.question[data-question-id="' + highlightId + '"]') : null;
+            if (el) {
+                el.classList.add("error");
+                el.style.scrollMarginTop = "20px";
+                // Say why this box is needed (follow-ups read alike), then put the cursor in it.
+                var info = null;
+                try { info = JSON.parse(sessionStorage.getItem('fairtprm_missing') || 'null'); sessionStorage.removeItem('fairtprm_missing'); } catch (e) {}
+                var note = document.createElement('div');
+                note.className = 'missing-note';
+                note.setAttribute('role', 'alert');
+                note.textContent = (info && info.id === highlightId && info.parentText)
+                    ? fillTxt(MISSING_TXT.hereWhy, info.answer, info.parentText) : MISSING_TXT.here;
+                var row = el.querySelector('.question-label-row');
+                if (row && row.parentNode) row.parentNode.insertBefore(note, row.nextSibling); else el.insertBefore(note, el.firstChild);
+                setTimeout(function() {
+                    el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    var field = el.querySelector('textarea, input:not([type="hidden"]):not([type="file"]), select, button, input[type="file"]');
+                    if (field) { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
+                }, 300);
+                // The note goes away once the box is answered.
+                el.addEventListener('change', function () { if (note.parentNode) note.parentNode.removeChild(note); }, { once: true });
+            }
+        }
+    })();
+    // "Clear previous answers": wipe all prefilled responses server-side, then reload
+    // to a freshly blank form. Uses the existing (whitelisted) autosave endpoint.
+    (function() {
+        var clearBtn = document.getElementById('clearPrevAnswersBtn');
+        if (!clearBtn) return;
+        clearBtn.addEventListener('click', function() {
+            if (!confirm('This will clear ALL answers on this assessment so you can start fresh. Continue?')) return;
+            clearBtn.disabled = true;
+            var fd = new FormData();
+            fd.append('action', 'clear_all');
+            fd.append('assessment_uuid', assessmentUUID);
+            fd.append('csrf_token', csrfToken);
+            fetch('api/assessment-autosave.php', { method: 'POST', body: fd })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                    if (res && res.success) {
+                        window.location.reload();
+                    } else {
+                        if (res && res.csrf_token) { csrfToken = res.csrf_token; }
+                        alert((res && res.message) || 'Could not clear answers. Please try again.');
+                        clearBtn.disabled = false;
+                    }
+                })
+                .catch(function() {
+                    alert('Could not clear answers. Please try again.');
+                    clearBtn.disabled = false;
+                });
+        });
+    })();
+
+    let autosaveTimeout = null;
+    let isSaving = false;
+    let autosavePromise = null; // Track in-flight autosave requests
+
+    // Update CSRF token when a new one is returned from the server
+    function updateCsrfToken(newToken) {
+        if (newToken) {
+            csrfToken = newToken;
+            // Update hidden form fields too
+            document.querySelectorAll('input[name="csrf_token"]').forEach(input => {
+                input.value = newToken;
+            });
+        }
+    }
+
+    // Mark a question as answered or not based on its value
+    function updateQuestionAnswered(questionElement, hasValue) {
+        if (hasValue) {
+            questionElement.classList.add('answered');
+        } else {
+            questionElement.classList.remove('answered');
+        }
+        // Clear any error state when answered
+        if (hasValue) {
+            questionElement.classList.remove('error');
+        }
+    }
+
+    // Check if a question has a valid answer
+    function checkQuestionValue(questionElement) {
+        const qid = questionElement.dataset.questionId;
+        const input = questionElement.querySelector('.autosave-input, .autosave-checkbox, .autosave-file');
+
+        if (!input) return false;
+
+        // Check based on input type
+        if (input.type === 'radio') {
+            const checked = questionElement.querySelector('input[type="radio"]:checked');
+            return checked !== null;
+        } else if (input.type === 'checkbox' || input.classList.contains('autosave-checkbox')) {
+            const checked = questionElement.querySelectorAll('input[type="checkbox"]:checked');
+            return checked.length > 0;
+        } else if (input.classList.contains('autosave-file')) {
+            const fileUpload = questionElement.querySelector('.file-upload');
+            return fileUpload && fileUpload.classList.contains('has-file');
+        } else {
+            return input.value.trim() !== '';
+        }
+    }
+
+    // Initialize answered state for all questions on page load
+    function initializeAnsweredState() {
+        document.querySelectorAll('.question[data-question-id]').forEach(q => {
+            updateQuestionAnswered(q, checkQuestionValue(q));
+        });
+    }
+
+    // Show/hide the autosave indicator toast
+    function showAutosave(status, text) {
+        const indicator = document.getElementById('autosaveIndicator');
+        indicator.className = 'autosave-indicator show ' + status;
+        indicator.querySelector('.indicator-text').textContent = text;
+
+        if (status === 'saved') {
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+    }
+
+    // Send a single question's answer to the server
+    async function autosave(questionId, value) {
+        if (isSaving) return;
+        isSaving = true;
+        showAutosave('saving', 'Saving...');
+
+        const doSave = async () => {
+            try {
+                const formData = new FormData();
+                formData.append('csrf_token', csrfToken);
+                formData.append('assessment_uuid', assessmentUUID);
+                formData.append('question_id', questionId);
+                formData.append('value', Array.isArray(value) ? JSON.stringify(value) : value);
+
+                const response = await fetch('/api/assessment-autosave.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showAutosave('saved', 'Saved');
+                    // Update CSRF token for next request
+                    updateCsrfToken(result.csrf_token);
+                    // Update answered state
+                    const questionEl = document.querySelector(`.question[data-question-id="${questionId}"]`);
+                    if (questionEl) {
+                        const hasValue = Array.isArray(value) ? value.length > 0 : value.trim() !== '';
+                        updateQuestionAnswered(questionEl, hasValue);
+                    }
+                } else {
+                    showAutosave('error', result.message || 'Error saving');
+                }
+            } catch (error) {
+                console.error('Autosave error:', error);
+                showAutosave('error', 'Error saving');
+            }
+
+            isSaving = false;
+        };
+
+        autosavePromise = doSave();
+        await autosavePromise;
+        autosavePromise = null;
+    }
+
+    // Debounced version for text inputs -- wait 1 second after typing stops
+    function debouncedAutosave(questionId, value) {
+        clearTimeout(autosaveTimeout);
+        autosaveTimeout = setTimeout(() => {
+            autosave(questionId, value);
+        }, 1000);
+    }
+
+    // Wire up autosave on all input fields
+    document.querySelectorAll('.autosave-input').forEach(input => {
+        if (input.type === 'radio') {
+            // Radios save immediately on click -- no debounce needed
+            input.addEventListener('change', function() {
+                // Immediately update UI state (don't wait for autosave)
+                const questionEl = this.closest('.question');
+                if (questionEl) {
+                    questionEl.classList.remove('error');
+                    questionEl.classList.add('answered');
+                }
+                // Handle both radio-group and button-group-container
+                const radioGroup = this.closest('.radio-group');
+                const buttonGroup = this.closest('.button-group-container');
+                if (radioGroup) {
+                    radioGroup.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
+                    this.closest('.radio-option')?.classList.add('selected');
+                }
+                if (buttonGroup) {
+                    buttonGroup.querySelectorAll('.button-group-option').forEach(opt => opt.classList.remove('selected'));
+                    this.closest('.button-group-option')?.classList.add('selected');
+                }
+                autosave(this.dataset.qid, this.value);
+            });
+        } else if (input.type === 'email') {
+            // Email -- validate before saving
+            input.addEventListener('input', function() {
+                var msgEl = this.parentElement.querySelector('.email-validation-msg');
+                if (this.value && !this.validity.valid) {
+                    if (msgEl) { msgEl.textContent = 'Please enter a valid email address'; msgEl.style.display = 'block'; }
+                    this.style.borderColor = '#ef4444';
+                } else {
+                    if (msgEl) { msgEl.style.display = 'none'; }
+                    this.style.borderColor = '';
+                    debouncedAutosave(this.dataset.qid, this.value);
+                }
+            });
+            input.addEventListener('change', function() {
+                var msgEl = this.parentElement.querySelector('.email-validation-msg');
+                if (this.value && !this.validity.valid) {
+                    if (msgEl) { msgEl.textContent = 'Please enter a valid email address'; msgEl.style.display = 'block'; }
+                    this.style.borderColor = '#ef4444';
+                } else {
+                    if (msgEl) { msgEl.style.display = 'none'; }
+                    this.style.borderColor = '';
+                    autosave(this.dataset.qid, this.value);
+                }
+            });
+        } else {
+            // Text/textarea/select -- debounce on input, immediate on change (blur).
+            // A domain box queues the cleaned domain, so a late debounced save
+            // never puts the pasted URL back.
+            var valueOf = function (el) {
+                return (el.hasAttribute('data-domain-input') && window.fairtprmNormalizeDomain) ? window.fairtprmNormalizeDomain(el.value) : el.value;
+            };
+            input.addEventListener('input', function() {
+                debouncedAutosave(this.dataset.qid, valueOf(this));
+            });
+            input.addEventListener('change', function() {
+                autosave(this.dataset.qid, valueOf(this));
+            });
+        }
+    });
+
+    // Checkbox autosave -- collect all checked values and save as JSON array
+    document.querySelectorAll('.autosave-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const qid = this.dataset.qid;
+            const questionEl = this.closest('.question');
+            const checkboxes = document.querySelectorAll(`input[data-qid="${qid}"]`);
+            const values = [];
+            checkboxes.forEach(cb => {
+                var parentLabel = cb.closest('.checkbox-option') || cb.closest('.button-group-option');
+                if (parentLabel) parentLabel.classList.toggle('selected', cb.checked);
+                if (cb.checked) values.push(cb.value);
+            });
+            // Immediately update UI state (don't wait for autosave)
+            if (questionEl) {
+                if (values.length > 0) {
+                    questionEl.classList.remove('error');
+                    questionEl.classList.add('answered');
+                } else {
+                    questionEl.classList.remove('answered');
+                }
+            }
+            autosave(qid, values);
+        });
+    });
+
+    // File upload zones -- click to browse or drag and drop
+    document.querySelectorAll('.file-upload').forEach(zone => {
+        zone.addEventListener('click', () => {
+            zone.querySelector('input[type="file"]').click();
+        });
+
+        zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zone.style.borderColor = 'var(--primary-color)';
+        });
+
+        zone.addEventListener('dragleave', () => {
+            zone.style.borderColor = '#d1d5db';
+        });
+
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.style.borderColor = '#d1d5db';
+            const input = zone.querySelector('input[type="file"]');
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event('change'));
+        });
+    });
+
+    // Handle file uploads via the autosave file inputs
+    document.querySelectorAll('.autosave-file').forEach(input => {
+        input.addEventListener('change', async function() {
+            if (!this.files.length) return;
+
+            const formData = new FormData();
+            formData.append('csrf_token', csrfToken);
+            formData.append('assessment_uuid', assessmentUUID);
+            formData.append('question_id', this.dataset.qid);
+            formData.append('file', this.files[0]);
+
+            showAutosave('saving', 'Uploading...');
+
+            try {
+                const response = await fetch('/api/assessment-file-upload.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showAutosave('saved', 'File uploaded');
+                    updateCsrfToken(result.csrf_token);
+                    this.closest('.file-upload').classList.add('has-file');
+                    this.closest('.file-upload').querySelector('.file-upload-text').innerHTML =
+                        '<strong>File uploaded</strong> - Click to replace';
+                    // Update answered state
+                    const questionEl = this.closest('.question');
+                    if (questionEl) {
+                        updateQuestionAnswered(questionEl, true);
+                    }
+                } else {
+                    showAutosave('error', result.message || 'Upload failed');
+                }
+            } catch (error) {
+                showAutosave('error', 'Upload failed');
+            }
+        });
+    });
+
+    // ========================================================================
+    // CERTIFICATE FORM (the in-page version, not the modal)
+    // ========================================================================
+    const certForm = document.getElementById('certificateForm');
+    if (certForm) {
+        const certInput = document.getElementById('certificateFile');
+        const certZone = document.getElementById('certUploadZone');
+
+        certInput.addEventListener('change', function() {
+            if (this.files.length) {
+                certZone.classList.add('has-file');
+                var ftEl = certZone.querySelector('.file-upload-text');
+                ftEl.textContent = '';
+                var s1 = document.createElement('strong'); s1.textContent = this.files[0].name;
+                ftEl.appendChild(s1); ftEl.appendChild(document.createElement('br'));
+                var sm1 = document.createElement('small'); sm1.textContent = 'Click to change';
+                ftEl.appendChild(sm1);
+            }
+        });
+
+        certForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            if (!certInput.files.length) {
+                alert('Please select a certificate file to upload.');
+                return;
+            }
+
+            showAutosave('saving', 'Uploading certificate...');
+
+            try {
+                const response = await fetch('/api/assessment-certificate-upload.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                updateCsrfToken(result.csrf_token);
+                if (result.success) {
+                    showAutosave('saved', 'Certificate uploaded');
+                    if (CERT_MINIMAL_MODE) {
+                        // Cert stored, but the assessment isn't done -- continue to the questions.
+                        window.location.href = '?token=' + encodeURIComponent(assessmentUUID) + '&section=' + CERT_FIRST_QUESTION_SECTION;
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    showAutosave('error', result.message || 'Upload failed');
+                    alert(result.message || 'Upload failed');
+                }
+            } catch (error) {
+                showAutosave('error', 'Upload failed');
+                alert('An error occurred while uploading the certificate.');
+            }
+        });
+    }
+

@@ -1289,6 +1289,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   tested reset recipe instead of a password that will not work.
 
 ### Changed
+- **Large pages and classes split into modules.** The SRS details and list pages, Shadow SaaS, the vendor
+  questionnaire, GRC assessments and audits, fourth-party risk, FAIR analysis, the cyber to-do list and the onboarding
+  list are now short outlines that include one file per form action, data load and page section
+  (`includes/pages/<page>/`). The SRS scanning client and the assessment service are split into traits by job
+  (`includes/classes/<Class>/`). No behavior change: every page renders the same HTML, and every method keeps its
+  signature and body.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 

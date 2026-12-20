@@ -489,7 +489,9 @@ RUN set -e; \
         /var/www/html/vendor-annual-reviews-list.php \
         /var/www/html/vendor-onboarding-export.php \
         /var/www/html/vendor-onboarding-import.php \
-        /var/www/html/vendor-srs-details.php \
+        /var/www/html/vendor-srs-details.php /var/www/html/includes/pages/vendor-srs-details/actions.php \
+        /var/www/html/includes/pages/vendor-srs-details/data.php /var/www/html/includes/pages/vendor-srs-details/view/findings/signals.php \
+        /var/www/html/includes/classes/ShodanClient/Config.php /var/www/html/includes/classes/VendorAssessmentService/Roles.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \
