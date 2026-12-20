@@ -1,12 +1,12 @@
 {
  "summary": {
-  "checked": "2026-12-20T18:36:56Z",
+  "checked": "2026-12-20T20:32:01Z",
   "database_built": "2026-12-20T06:18:31Z",
-  "image": "sha256:2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531",
+  "image": "sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42",
   "version": "v3.0.1",
   "result": "pass",
   "problems": [],
-  "advisories": 1750,
+  "advisories": 1746,
   "exceptions_in_use": [],
   "exceptions_unused": []
  },
@@ -1491,19 +1491,6 @@
    "fix_state": "wont-fix",
    "title": "AOMedia v3.0.0 to v3.5.0 was discovered to contain an invalid read memory access via the component assign_frame_buffer_p in av1/common/av1_common_int.h.",
    "url": "https://security-tracker.debian.org/tracker/CVE-2023-39616",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-104269",
-   "severity": "High",
-   "component": "libapache2-mod-security2",
-   "version": "2.9.7-1+deb12u2",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "ModSecurity is an open source, cross platform web application firewall (WAF) engine for Apache, IIS and Nginx. From 3.0.0 until 3.0.17, ModSecurity's multipart ",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-104269",
    "gate": null
   },
   {
@@ -6626,32 +6613,6 @@
    "fix_state": "wont-fix",
    "title": "GNU gzip contains a vulnerability in the gzexe utility related to insecure temporary file handling. When the mktemp utility is not available in the user\u2019s PATH,",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-41991",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-104259",
-   "severity": "Medium",
-   "component": "libapache2-mod-security2",
-   "version": "2.9.7-1+deb12u2",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "ModSecurity is an open source, cross platform web application firewall (WAF) engine for Apache, IIS and Nginx. Prior to 2.9.15 and 3.0.17, msre_fn_removeComment",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-104259",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-61812",
-   "severity": "Medium",
-   "component": "libapache2-mod-security2",
-   "version": "2.9.7-1+deb12u2",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "ModSecurity is an open source, cross platform web application firewall (WAF) engine for Apache, IIS and Nginx. Prior to 2.9.15 and 3.0.17, t:htmlEntityDecode re",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-61812",
    "gate": null
   },
   {
@@ -17481,19 +17442,6 @@
    "fix_state": "wont-fix",
    "title": "CMS (Cryptographic Message Syntax) parsing in gpgsm in GnuPG through 2.5.20 mishandles the CMS format for AES-GCM because aes-ICVlen is supposed to be 12 bytes ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-57062",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-61813",
-   "severity": "Low",
-   "component": "libapache2-mod-security2",
-   "version": "2.9.7-1+deb12u2",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "ModSecurity is an open source, cross platform web application firewall (WAF) engine for Apache, IIS and Nginx. Prior to 2.9.15 and 3.0.17, the HttpsClient::down",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-61813",
    "gate": null
   },
   {

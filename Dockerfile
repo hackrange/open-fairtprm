@@ -24,8 +24,9 @@
 # manifest is accepted by every deployed version. We are single-arch (linux/amd64),
 # so the index buys nothing here.
 #
-# Layer hygiene: this Dockerfile adds exactly TWO layers on top of the base
-# (one COPY per source tree, then one RUN that places every file). The
+# Layer hygiene: this Dockerfile adds few layers on top of the base (one COPY per
+# source tree, one COPY of the ModSecurity module built in the stage below, then
+# one RUN that places every file). The
 # previous per-file COPY pattern produced ~65 layers per build and tripped
 # Docker's storage-driver depth limit; consolidating keeps the image under
 # the 10-layer hygiene cap regardless of how many files are patched.
@@ -42,12 +43,46 @@
 # webroot. admin.php dispatches the guarded copy from includes/admin/, so
 # nothing references the docroot one.
 # =============================================================================
+# -----------------------------------------------------------------------------
+# Build stage: the ModSecurity Apache module from the upstream release.
+# Distribution packages trail upstream by many releases, and upstream security
+# fixes often ship without CVE numbers, so no package advisory feed shows them.
+# The version and checksum are pinned here; the advisory check (scan.py) fails
+# when upstream has a newer 2.9.x release, which is the signal to bump both.
+# Built without Lua: the product writes no Lua rules and the root helper refuses
+# them, so the Lua library does not have to be in the image.
+# Nothing from this stage reaches the image except /out.
+# -----------------------------------------------------------------------------
+FROM debian:bookworm AS modsec-build
+ARG MODSEC_VERSION=2.9.16
+ARG MODSEC_SHA256=e0b798bbbeaf301dc1731e584cafb74305995eb5e161214a8837681c3a7ea698
+RUN set -e; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get -y --no-install-recommends install ca-certificates curl build-essential pkgconf \
+        apache2-dev libxml2-dev libpcre2-dev libyajl-dev libcurl4-gnutls-dev; \
+    curl -fsSL -o /tmp/modsec.tar.gz \
+        "https://github.com/owasp-modsecurity/ModSecurity/releases/download/v${MODSEC_VERSION}/modsecurity-v${MODSEC_VERSION}.tar.gz"; \
+    echo "${MODSEC_SHA256}  /tmp/modsec.tar.gz" | sha256sum -c -; \
+    mkdir /src && tar -xzf /tmp/modsec.tar.gz -C /src --strip-components=1; \
+    cd /src; \
+    ./configure --with-pcre2 --without-lua --disable-mlogc; \
+    make -j"$(nproc)"; \
+    mkdir /out; \
+    so="$(find /src/apache2 -name mod_security2.so | head -n 1)"; \
+    install -m 0644 "$so" /out/mod_security2.so; \
+    install -m 0644 /src/unicode.mapping /out/unicode.mapping; \
+    grep -aq "ModSecurity for Apache/${MODSEC_VERSION} " /out/mod_security2.so; \
+    ! ldd /out/mod_security2.so | grep -qi lua; \
+    printf '%s\n' "${MODSEC_VERSION}" > /out/version
+
 FROM dockerregistry.fairtprm.com/fairtprm:v2.6.1
 
 # Layer 1: stage every patch input under /tmp/build. One COPY per source tree
 # (php_patches and icons live under different paths in persistent/).
 COPY persistent/php_patches /tmp/build/php_patches
 COPY persistent/icons       /tmp/build/icons
+COPY --from=modsec-build /out /tmp/build/modsec
 
 # Layer 2: place each file at its destination, set ownership, write VERSION,
 # verify the manifest, and remove the staging tree. set -e + cp's exit codes
@@ -76,6 +111,18 @@ RUN set -e; \
     apt-get -y --no-install-recommends install \
         libreoffice-writer python3-uno \
         fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea; \
+    # The WAF module comes from the build stage above. The distribution package is removed
+    # (its configuration files stay: "remove", not "purge"), so no later package upgrade can
+    # put an older module back, and Lua goes with it.
+    apt-get -y remove libapache2-mod-security2; \
+    apt-get -y purge liblua5.1-0; \
+    install -o root -g root -m 0644 /tmp/build/modsec/mod_security2.so /usr/lib/apache2/modules/mod_security2.so; \
+    test -f /etc/modsecurity/unicode.mapping || install -o root -g root -m 0644 /tmp/build/modsec/unicode.mapping /etc/modsecurity/unicode.mapping; \
+    test -f /etc/apache2/mods-available/security2.load; \
+    a2enmod -q unique_id security2; \
+    ! ldd /usr/lib/apache2/modules/mod_security2.so | grep -q 'not found'; \
+    mkdir -p /usr/local/share/fairtprm; \
+    cp /tmp/build/modsec/version /usr/local/share/fairtprm/modsecurity-version; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*; \
     pp=/tmp/build/php_patches; \

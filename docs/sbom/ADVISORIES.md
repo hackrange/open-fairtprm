@@ -1,6 +1,6 @@
 # Advisory check
 
-Image `fairtprm:v3.0.1` (`sha256:2bf41296e209`), checked 2026-12-20T18:36:56Z against an advisory database built 2026-12-20T06:18:31Z.
+Image `fairtprm:v3.0.1` (`sha256:54a746191cfe`), checked 2026-12-20T20:32:01Z against an advisory database built 2026-12-20T06:18:31Z.
 
 **Result: PASS.**
 
@@ -10,6 +10,7 @@ Image `fairtprm:v3.0.1` (`sha256:2bf41296e209`), checked 2026-12-20T18:36:56Z ag
 2. No Critical or High advisory in a PHP or front-end library, fixed or not.
 3. A named advisory can be excepted for a limited time with a written reason. An expired exception fails the check.
 4. The advisory database must be at most 3 days old.
+5. The ModSecurity module, built from source, must be the newest upstream 2.9.x release.
 
 The check runs before every release and whenever the test suite runs, because a component that was clean yesterday can have an advisory today.
 
@@ -19,12 +20,12 @@ No known advisories.
 
 ## Operating system packages
 
-1750 advisories match the 348 Debian packages in the image. 0 have a fixed package available: the image carries every security update Debian has published for them.
+1746 advisories match the 346 Debian packages in the image. 0 have a fixed package available: the image carries every security update Debian has published for them.
 The rest are open in Debian itself (`not-fixed`) or judged by Debian not to need a fix in this release (`wont-fix`). A release cannot remove those, so they are listed by how the application reaches the package.
 
 | Reachability of the package | Critical | High | Medium | Low | Negligible | Unknown |
 |---|---|---|---|---|---|---|
-| `direct` (started or called by the application) | 0 | 207 | 485 | 39 | 81 | 0 |
+| `direct` (started or called by the application) | 0 | 206 | 483 | 38 | 81 | 0 |
 | `loaded` (loaded into a running service or linked by a program the application starts) | 21 | 116 | 150 | 19 | 104 | 7 |
 | `dependency` (required by a used package, not seen loaded (data, configuration or helper)) | 11 | 62 | 227 | 56 | 103 | 2 |
 | `present` (installed, not reached by the application) | 8 | 19 | 12 | 1 | 17 | 3 |
@@ -75,7 +76,6 @@ The rest are open in Debian itself (`not-fixed`) or judged by Debian not to need
 | libstdc++6 | 12.2.0-14+deb12u1 | `loaded` | 2 | CVE-2026-102010, CVE-2026-95619 |
 | poppler-utils | 22.12.0-2+deb12u3 | `direct` | 2 | CVE-2026-107705, CVE-2026-131844 |
 | python3.11-minimal | 3.11.2-6+deb12u9 | `direct` | 2 | CVE-2026-11972, CVE-2026-7210 |
-| libapache2-mod-security2 | 2.9.7-1+deb12u2 | `direct` | 1 | CVE-2026-104269 |
 | libldap-2.5-0 | 2.5.13+dfsg-5 | `loaded` | 1 | CVE-2023-2953 |
 | libncurses6 | 6.4-4 | `loaded` | 1 | CVE-2025-69720 |
 | libtasn1-6 | 4.19.0-2+deb12u1 | `loaded` | 1 | CVE-2025-13151 |

@@ -70,6 +70,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
   carries attachments and a Reply-To address, as SMTP already did.
 
 ### Security
+- **WAF engine built from the upstream release:** the ModSecurity Apache
+  module is now compiled from the official 2.9.16 release (checksum pinned)
+  in the image build, replacing the distribution package (2.9.7). Upstream
+  2.9.16 closes 33 security advisories, most without CVE numbers, so package
+  advisory feeds do not show them. Built without Lua; the Lua library is no
+  longer in the image. The advisory check now fails when upstream publishes
+  a newer 2.9.x release, and the module is listed in the SBOM.
+- **Security evidence never older than 28 days:** when the SBOM or the
+  advisory report is 29 or more days old, the image is rebuilt with current
+  OS packages and both are regenerated and published.
 - **Security review fixes (static analysis findings, validated one by one):**
   the findings that were real are fixed; none removes a feature.
   - **The web user can no longer become root inside the container.** The sudo

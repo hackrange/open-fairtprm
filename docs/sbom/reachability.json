@@ -1,5 +1,5 @@
 {
- "image": "sha256:2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531",
+ "image": "sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42",
  "version": "v3.0.1",
  "classes": {
   "direct": "started or called by the application",
@@ -409,13 +409,6 @@
     "part of the apache runtime, loaded as plugins"
    ]
   },
-  "libapache2-mod-security2": {
-   "version": "2.9.7-1+deb12u2",
-   "class": "direct",
-   "evidence": [
-    "part of the apache runtime, loaded as plugins"
-   ]
-  },
   "libapr1": {
    "version": "1.7.2-3+deb12u1",
    "class": "loaded",
@@ -588,9 +581,9 @@
    "version": "2.36-9+deb12u15",
    "class": "loaded",
    "evidence": [
+    "/lib/x86_64-linux-gnu/libdl.so.2 linked by /usr/lib/libreoffice/program/soffice.bin",
     "/lib/x86_64-linux-gnu/libpthread.so.0 linked by /usr/lib/libreoffice/program/soffice.bin",
-    "/lib64/ld-linux-x86-64.so.2 linked by /usr/bin/bash",
-    "/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache mapped by running /usr/sbin/apache2"
+    "/lib64/ld-linux-x86-64.so.2 linked by /usr/bin/bash"
    ]
   },
   "libcairo2": {
@@ -1141,13 +1134,6 @@
    "class": "dependency",
    "evidence": [
     "required by librdf0"
-   ]
-  },
-  "liblua5.1-0": {
-   "version": "5.1.5-9",
-   "class": "loaded",
-   "evidence": [
-    "/usr/lib/x86_64-linux-gnu/liblua5.1.so.0.0.0 mapped by running /usr/sbin/apache2"
    ]
   },
   "liblua5.3-0": {
@@ -2933,6 +2919,16 @@
     "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
    ],
    "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "modsecurity",
+   "version": "2.9.16",
+   "license": "Apache-2.0",
+   "class": "called",
+   "evidence": [
+    "loaded by Apache (security2_module) on every request"
+   ],
+   "where": "/usr/lib/apache2/modules/mod_security2.so"
   }
  ],
  "other": []

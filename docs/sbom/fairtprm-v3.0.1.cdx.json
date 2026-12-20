@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:c361898e-344e-5914-8554-265b5c63354d",
+ "serialNumber": "urn:uuid:093ab070-3cb8-562a-a58e-23dce5c67549",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-20T18:33:33Z",
+  "timestamp": "2026-12-20T20:04:20Z",
   "tools": {
    "components": [
     {
@@ -25,16 +25,16 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.0.1",
-   "purl": "pkg:oci/fairtprm@sha256%3A2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.0.1"
+   "purl": "pkg:oci/fairtprm@sha256%3A54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.0.1"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531"
+    "value": "sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "1e1563ddf58e9b261d81b71eb26948145bb365e8a9dbe753583115987d987cb4"
+    "value": "e49129b856d37c7166557d8cebf92d65aca73e2b7e93109b1da27b9ff5ae0e8d"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
@@ -42,7 +42,7 @@
    },
    {
     "name": "fairtprm:inputs:bundled-sha256",
-    "value": "1ccc1320b827956c82bda8a2fec72febd8e442db6e163031c47a65d70167642a"
+    "value": "a4edf8d8447e2659d96890ad34e29b5b75678264cbe01f5607a7180703a7b7eb"
    }
   ]
  },
@@ -6418,91 +6418,6 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/debian/libapache2-mod-security2@2.9.7-1%2Bdeb12u2?arch=amd64&distro=debian-12.15&package-id=a9e27a250b2e4fc9&upstream=modsecurity-apache",
-   "type": "library",
-   "publisher": "Alberto Gonzalez Iniesta <agi@inittab.org>",
-   "name": "libapache2-mod-security2",
-   "version": "2.9.7-1+deb12u2",
-   "licenses": [
-    {
-     "license": {
-      "id": "Apache-2.0"
-     }
-    },
-    {
-     "license": {
-      "name": "ASLv2"
-     }
-    }
-   ],
-   "cpe": "cpe:2.3:a:libapache2-mod-security2:libapache2-mod-security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/debian/libapache2-mod-security2@2.9.7-1%2Bdeb12u2?arch=amd64&distro=debian-12.15&upstream=modsecurity-apache",
-   "externalReferences": [
-    {
-     "url": "pkg:deb/debian/modsecurity-apache@2.9.7-1%2Bdeb12u2?arch=source&distro=debian-12.15",
-     "type": "source-distribution"
-    }
-   ],
-   "properties": [
-    {
-     "name": "fairtprm:reachability",
-     "value": "direct"
-    },
-    {
-     "name": "fairtprm:reachability:evidence",
-     "value": "part of the apache runtime, loaded as plugins"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2-mod-security2:libapache2_mod_security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2-mod:libapache2-mod-security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2-mod:libapache2_mod_security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2:libapache2-mod-security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2:libapache2_mod_security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod:libapache2-mod-security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod:libapache2_mod_security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod_security2:libapache2-mod-security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod_security2:libapache2_mod_security2:2.9.7-1\\+deb12u2:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:package:foundBy",
-     "value": "dpkg-db-cataloger"
-    },
-    {
-     "name": "syft:package:metadataType",
-     "value": "dpkg-db-entry"
-    },
-    {
-     "name": "syft:package:type",
-     "value": "deb"
-    }
-   ]
-  },
-  {
    "bom-ref": "pkg:deb/debian/libapr1@1.7.2-3%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=da9e9d907c9fced8&upstream=apr",
    "type": "library",
    "publisher": "Debian Apache Maintainers <debian-apache@lists.debian.org>",
@@ -8547,15 +8462,15 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
+     "value": "/lib/x86_64-linux-gnu/libdl.so.2 linked by /usr/lib/libreoffice/program/soffice.bin"
+    },
+    {
+     "name": "fairtprm:reachability:evidence",
      "value": "/lib/x86_64-linux-gnu/libpthread.so.0 linked by /usr/lib/libreoffice/program/soffice.bin"
     },
     {
      "name": "fairtprm:reachability:evidence",
      "value": "/lib64/ld-linux-x86-64.so.2 linked by /usr/bin/bash"
-    },
-    {
-     "name": "fairtprm:reachability:evidence",
-     "value": "/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache mapped by running /usr/sbin/apache2"
     },
     {
      "name": "syft:package:foundBy",
@@ -14416,70 +14331,6 @@
     {
      "name": "fairtprm:reachability:evidence",
      "value": "required by librdf0"
-    },
-    {
-     "name": "syft:package:foundBy",
-     "value": "dpkg-db-cataloger"
-    },
-    {
-     "name": "syft:package:metadataType",
-     "value": "dpkg-db-entry"
-    },
-    {
-     "name": "syft:package:type",
-     "value": "deb"
-    }
-   ]
-  },
-  {
-   "bom-ref": "pkg:deb/debian/liblua5.1-0@5.1.5-9?arch=amd64&distro=debian-12.15&package-id=83f5b47654959fdc&upstream=lua5.1",
-   "type": "library",
-   "publisher": "Debian QA Group <packages@qa.debian.org>",
-   "name": "liblua5.1-0",
-   "version": "5.1.5-9",
-   "licenses": [
-    {
-     "license": {
-      "id": "MIT"
-     }
-    }
-   ],
-   "cpe": "cpe:2.3:a:liblua5.1-0:liblua5.1-0:5.1.5-9:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/debian/liblua5.1-0@5.1.5-9?arch=amd64&distro=debian-12.15&upstream=lua5.1",
-   "externalReferences": [
-    {
-     "url": "pkg:deb/debian/lua5.1@5.1.5-9?arch=source&distro=debian-12.15",
-     "type": "source-distribution"
-    }
-   ],
-   "properties": [
-    {
-     "name": "fairtprm:reachability",
-     "value": "loaded"
-    },
-    {
-     "name": "fairtprm:reachability:evidence",
-     "value": "/usr/lib/x86_64-linux-gnu/liblua5.1.so.0.0.0 mapped by running /usr/sbin/apache2"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:liblua5.1-0:liblua5.1_0:5.1.5-9:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:liblua5.1:liblua5.1-0:5.1.5-9:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:liblua5.1:liblua5.1_0:5.1.5-9:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:liblua5.1_0:liblua5.1-0:5.1.5-9:*:*:*:*:*:*:*"
-    },
-    {
-     "name": "syft:cpe23",
-     "value": "cpe:2.3:a:liblua5.1_0:liblua5.1_0:5.1.5-9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -25464,6 +25315,37 @@
    ]
   },
   {
+   "bom-ref": "bundled:modsecurity@2.9.16",
+   "type": "library",
+   "name": "modsecurity",
+   "version": "2.9.16",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "fairtprm:reachability",
+     "value": "called"
+    },
+    {
+     "name": "fairtprm:source",
+     "value": "built from the upstream release in the image build: /usr/lib/apache2/modules/mod_security2.so"
+    },
+    {
+     "name": "fairtprm:reachability:evidence",
+     "value": "loaded by Apache (security2_module) on every request"
+    },
+    {
+     "name": "fairtprm:note",
+     "value": "no package advisory feed covers this build; the advisory check compares it with the newest upstream 2.9.x release"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "purl": "pkg:github/owasp-modsecurity/ModSecurity@v2.9.16"
+  },
+  {
    "bom-ref": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&package-id=73a84521ffd80426&upstream=util-linux",
    "type": "library",
    "publisher": "util-linux packagers <util-linux@packages.debian.org>",
@@ -33961,6 +33843,7 @@
     "bundled:linearicons-free@1.0.0",
     "bundled:material-design-icons-webfont@1.4.57",
     "bundled:materialize-parallax@unversioned",
+    "bundled:modsecurity@2.9.16",
     "bundled:owl.carousel@2.2.1",
     "bundled:page-transition@1.1.3",
     "bundled:popper.js@1.16.1",
@@ -34045,7 +33928,6 @@
     "pkg:deb/debian/libaio1@0.3.113-4?arch=amd64&distro=debian-12.15&package-id=96a89b4909ddea1f&upstream=libaio",
     "pkg:deb/debian/libaom3@3.6.0-1%2Bdeb12u3?arch=amd64&distro=debian-12.15&package-id=6f138bead18d0d6b&upstream=aom",
     "pkg:deb/debian/libapache2-mod-php8.5@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=24dc928e6c89344f&upstream=php8.5",
-    "pkg:deb/debian/libapache2-mod-security2@2.9.7-1%2Bdeb12u2?arch=amd64&distro=debian-12.15&package-id=a9e27a250b2e4fc9&upstream=modsecurity-apache",
     "pkg:deb/debian/libapr1@1.7.2-3%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=da9e9d907c9fced8&upstream=apr",
     "pkg:deb/debian/libaprutil1-dbd-sqlite3@1.6.3-1%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=65ffdb0d07ede431&upstream=apr-util",
     "pkg:deb/debian/libaprutil1-ldap@1.6.3-1%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=412857870aceaca7&upstream=apr-util",
@@ -34149,7 +34031,6 @@
     "pkg:deb/debian/libldap-2.5-0@2.5.13%2Bdfsg-5?arch=amd64&distro=debian-12.15&package-id=692b9197d4b21a92&upstream=openldap",
     "pkg:deb/debian/liblerc4@4.0.0%2Bds-2?arch=amd64&distro=debian-12.15&package-id=63f594cc52fa7de8&upstream=lerc",
     "pkg:deb/debian/libltdl7@2.4.7-7~deb12u1?arch=amd64&distro=debian-12.15&package-id=4b396f29ba684774&upstream=libtool",
-    "pkg:deb/debian/liblua5.1-0@5.1.5-9?arch=amd64&distro=debian-12.15&package-id=83f5b47654959fdc&upstream=lua5.1",
     "pkg:deb/debian/liblua5.3-0@5.3.6-2?arch=amd64&distro=debian-12.15&package-id=151fb82591fba509&upstream=lua5.3",
     "pkg:deb/debian/liblz4-1@1.9.4-1?arch=amd64&distro=debian-12.15&package-id=7b6901adcac17545&upstream=lz4",
     "pkg:deb/debian/liblzma5@5.4.1-1%2Bdeb12u2?arch=amd64&distro=debian-12.15&package-id=9329fab94efdaef5&upstream=xz-utils",
@@ -34839,20 +34720,6 @@
     "pkg:deb/debian/tzdata@2026f-0%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=21977cee7efa4834",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80",
     "pkg:deb/debian/zlib1g@1%3A1.2.13.dfsg-1%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=362417e022ce6173&upstream=zlib"
-   ]
-  },
-  {
-   "ref": "pkg:deb/debian/libapache2-mod-security2@2.9.7-1%2Bdeb12u2?arch=amd64&distro=debian-12.15&package-id=a9e27a250b2e4fc9&upstream=modsecurity-apache",
-   "dependsOn": [
-    "pkg:deb/debian/apache2-bin@2.4.72-1~deb12u1?arch=amd64&distro=debian-12.15&package-id=d015731f13849666&upstream=apache2",
-    "pkg:deb/debian/libapr1@1.7.2-3%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=da9e9d907c9fced8&upstream=apr",
-    "pkg:deb/debian/libaprutil1@1.6.3-1%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=ab8c9bf4be23776a&upstream=apr-util",
-    "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
-    "pkg:deb/debian/libcurl3-gnutls@7.88.1-10%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f49af56f3a8f57c1&upstream=curl",
-    "pkg:deb/debian/liblua5.1-0@5.1.5-9?arch=amd64&distro=debian-12.15&package-id=83f5b47654959fdc&upstream=lua5.1",
-    "pkg:deb/debian/libpcre2-8-0@10.49-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=1a220a6741192881&upstream=pcre2",
-    "pkg:deb/debian/libxml2@2.9.14%2Bdfsg-1.3~deb12u6?arch=amd64&distro=debian-12.15&package-id=dee83f732098ecac",
-    "pkg:deb/debian/libyajl2@2.1.0-3%2Bdeb12u2?arch=amd64&distro=debian-12.15&package-id=3b36a7c7d63e3e06&upstream=yajl"
    ]
   },
   {
@@ -35669,13 +35536,6 @@
    "ref": "pkg:deb/debian/libltdl7@2.4.7-7~deb12u1?arch=amd64&distro=debian-12.15&package-id=4b396f29ba684774&upstream=libtool",
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc"
-   ]
-  },
-  {
-   "ref": "pkg:deb/debian/liblua5.1-0@5.1.5-9?arch=amd64&distro=debian-12.15&package-id=83f5b47654959fdc&upstream=lua5.1",
-   "dependsOn": [
-    "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
-    "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=c2f4fec51904a8ce&upstream=gcc-12"
    ]
   },
   {
