@@ -1,0 +1,89 @@
+<?php // Legal contract page, card #approvals. Page scope variables; see legal-contract.php. ?>
+                <div class="clm-card" id="approvals">
+                    <h2><?php echo e(t('contracts.ap_heading')); ?></h2>
+                    <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.ap_help')); ?></p>
+                    <?php if ($clmApCurrent && $clmApNewest): ?>
+                    <?php if ($clmApCurrent['status'] === 'approved' && (int)$clmApCurrent['version_id'] === (int)$clmApNewest['id']): ?>
+                    <div class="clm-banner clm-banner-ok" id="apState" data-state="approved"><?php echo e(t('contracts.ap_state_approved', (int)$clmApCurrent['version_no'])); ?></div>
+                    <?php elseif ($clmApCurrent['status'] === 'approved'): ?>
+                    <div class="clm-banner clm-banner-sign" id="apState" data-state="stale"><?php echo e(t('contracts.ap_state_stale', (int)$clmApCurrent['version_no'], (int)$clmApNewest['version_no'])); ?></div>
+                    <?php elseif ($clmApCurrent['status'] === 'rejected'): ?>
+                    <div class="clm-banner clm-banner-err" id="apState" data-state="rejected"><?php echo e(t('contracts.ap_state_rejected', (int)$clmApCurrent['version_no'])); ?></div>
+                    <?php elseif ((int)$clmApCurrent['version_id'] !== (int)$clmApNewest['id']): ?>
+                    <div class="clm-banner clm-banner-sign" id="apState" data-state="stale"><?php echo e(t('contracts.ap_state_open_stale', (int)$clmApCurrent['version_no'], (int)$clmApNewest['version_no'])); ?></div>
+                    <?php else: ?>
+                    <div class="clm-banner clm-banner-sign" id="apState" data-state="open"><?php echo e(t('contracts.ap_state_open', (int)$clmApCurrent['version_no'])); ?></div>
+                    <?php endif; ?>
+                    <?php else: ?>
+                    <p class="clm-small" id="apNone"><?php echo e(t('contracts.ap_none')); ?></p>
+                    <?php endif; ?>
+
+                    <?php foreach ($clmApPackages as $ap): $apMine = null;
+                          foreach ($ap['approvers'] as $apA) if ((int)$apA['user_id'] === (int)$clmCtx['uid'] && $apA['status'] === 'pending') $apMine = $apA; ?>
+                    <div class="clm-ap-pack" data-package="<?php echo (int)$ap['id']; ?>" data-status="<?php echo e($ap['status']); ?>" style="border-top:1px solid #e5e7eb; padding:12px 0;">
+                        <div><strong><?php echo e(t('contracts.ap_pack_title', (int)$ap['version_no'])); ?></strong>
+                            <span class="clm-pill clm-ap-<?php echo e($ap['status']); ?>"><?php echo e(t('contracts.ap_status_' . $ap['status'])); ?></span>
+                            <span class="clm-small"><?php echo e(t('contracts.ap_requested_by', $ap['requested_by_name'] ?: '-', ContractService::localTime($ap['created_at']))); ?></span></div>
+                        <div class="clm-small clm-mono" title="SHA-256"><?php echo e(substr((string)$ap['sha256'], 0, 16)); ?>&hellip;</div>
+                        <?php if ($ap['note'] !== ''): ?><div class="clm-small" style="margin-top:4px;"><?php echo nl2br(e($ap['note'])); ?></div><?php endif; ?>
+                        <?php if ($ap['status'] === 'withdrawn'): ?>
+                        <div class="clm-small" style="margin-top:4px;"><?php echo e(t('contracts.ap_withdrawn_by', $ap['closed_by_name'] ?: '-', ContractService::localTime($ap['closed_at']), (string)$ap['withdraw_reason'])); ?></div>
+                        <?php endif; ?>
+                        <ul style="font-size:13px; padding-left:18px; margin:8px 0;">
+                            <?php foreach ($ap['approvers'] as $apA): ?>
+                            <li data-approver="<?php echo (int)$apA['user_id']; ?>" data-decision="<?php echo e($apA['status']); ?>"><?php echo e($apA['full_name'] ?: $apA['username']); ?>:
+                                <strong><?php echo e(t('contracts.ap_decision_' . $apA['status'])); ?></strong>
+                                <?php if ($apA['decided_at']): ?><span class="clm-small"><?php echo e(ContractService::localTime($apA['decided_at'])); ?></span><?php endif; ?>
+                                <?php if ((string)$apA['comment'] !== ''): ?><div class="clm-small"><?php echo nl2br(e($apA['comment'])); ?></div><?php endif; ?>
+                            </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <?php if ($apMine && $ap['status'] === 'open'): ?>
+                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-ap-decide" style="background:#f9fafb; padding:10px 12px; border-radius:6px;">
+                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                            <input type="hidden" name="op" value="approval_decide">
+                            <input type="hidden" name="package_id" value="<?php echo (int)$ap['id']; ?>">
+                            <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.ap_decide_help', (int)$ap['version_no'])); ?>
+                                <a href="api/contract-file.php?contract_id=<?php echo (int)$clmId; ?>&amp;version_id=<?php echo (int)$ap['version_id']; ?>"><?php echo e(t('contracts.ap_download', (int)$ap['version_no'])); ?></a></p>
+                            <label for="ap_comment_<?php echo (int)$ap['id']; ?>" style="display:block; font-size:12px; font-weight:600; color:#555;"><?php echo e(t('contracts.ap_comment')); ?></label>
+                            <textarea id="ap_comment_<?php echo (int)$ap['id']; ?>" name="comment" maxlength="1000" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
+                            <button type="submit" name="decision" value="approved" class="clm-btn"><?php echo e(t('contracts.ap_approve')); ?></button>
+                            <button type="submit" name="decision" value="rejected" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.ap_reject')); ?></button>
+                        </form>
+                        <?php endif; ?>
+                        <?php if ($clmApCanManage && $clmApCurrent && (int)$clmApCurrent['id'] === (int)$ap['id']): ?>
+                        <details style="margin-top:8px;"><summary class="clm-small" style="cursor:pointer;"><?php echo e(t('contracts.ap_withdraw')); ?></summary>
+                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row clm-ap-withdraw" style="margin-top:6px;">
+                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                            <input type="hidden" name="op" value="approval_withdraw">
+                            <input type="hidden" name="package_id" value="<?php echo (int)$ap['id']; ?>">
+                            <div style="flex:1; min-width:240px;"><label for="ap_wr_<?php echo (int)$ap['id']; ?>"><?php echo e(t('contracts.ap_withdraw_reason')); ?></label>
+                                <input id="ap_wr_<?php echo (int)$ap['id']; ?>" name="reason" maxlength="1000" required minlength="10" style="width:100%;"></div>
+                            <button type="submit" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.ap_withdraw_btn')); ?></button>
+                        </form>
+                        <p class="clm-small"><?php echo e(t('contracts.ap_withdraw_help')); ?></p></details>
+                        <?php endif; ?>
+                    </div>
+                    <?php endforeach; ?>
+
+                    <?php if ($clmApCanManage && $clmApNewest && (!$clmApCurrent || $clmApCurrent['status'] !== 'open')): ?>
+                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="apRequestForm" style="border-top:1px solid #e5e7eb; padding-top:12px;">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="op" value="approval_request">
+                        <h3 style="margin:0 0 6px; font-size:14px;"><?php echo e(t('contracts.ap_request_heading', (int)$clmApNewest['version_no'])); ?></h3>
+                        <?php if ($clmApCandidates): ?>
+                        <fieldset style="border:0; padding:0; margin:0 0 8px;"><legend class="clm-small"><?php echo e(t('contracts.ap_pick')); ?></legend>
+                            <?php foreach ($clmApCandidates as $apU): ?>
+                            <label style="display:inline-block; margin:2px 14px 2px 0; font-size:13px;"><input type="checkbox" name="approvers[]" value="<?php echo (int)$apU['id']; ?>">
+                                <?php echo e($apU['full_name'] ?: $apU['username']); ?></label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <label for="ap_note" style="display:block; font-size:12px; font-weight:600; color:#555;"><?php echo e(t('contracts.ap_note')); ?></label>
+                        <textarea id="ap_note" name="note" maxlength="1000" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
+                        <button type="submit" class="clm-btn" id="apRequestBtn"><?php echo e(t('contracts.ap_request_btn')); ?></button>
+                        <?php else: ?>
+                        <p class="clm-small" id="apNoCandidates"><?php echo e(t('contracts.ap_no_candidates')); ?></p>
+                        <?php endif; ?>
+                    </form>
+                    <?php endif; ?>
+                </div>

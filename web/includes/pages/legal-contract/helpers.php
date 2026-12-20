@@ -43,10 +43,16 @@ function clmEventText(array $ev, array $userNames): string
             if (isset($d['signature_version'])) $s .= ' ' . t('contracts.ev_signature_version', (int)$d['signature_version']);
             if (!empty($d['unlocked_version_id'])) $s .= ' ' . t('contracts.ev_unlocked');
             if (($d['final_review'] ?? '') === 'passed') $s .= ' ' . t('contracts.ev_final_passed');
+            if (!empty($d['approval_package'])) $s .= ' ' . t('contracts.ev_ap_passed');
             if (!empty($d['note'])) $s .= ': ' . $d['note'];
             if (($d['final_review'] ?? '') === 'overridden') $s .= ' ' . t('contracts.ev_final_overridden', (string)($d['final_override'] ?? ''));
             if (($d['execution'] ?? '') === 'exception') $s .= ' ' . t('contracts.ev_exec_exception', (string)($d['execution_reason'] ?? ''));
             return $s;
+        case 'approval_requested':
+            return t('contracts.ev_ap_requested', (int)($d['version'] ?? 0), implode(', ', array_map(fn($u) => (string)($userNames[(int)$u] ?? ('#' . (int)$u)), (array)($d['approvers'] ?? []))));
+        case 'approval_approved': return t('contracts.ev_ap_approved', (int)($d['version'] ?? 0)) . (!empty($d['comment']) ? ': ' . $d['comment'] : '');
+        case 'approval_rejected': return t('contracts.ev_ap_rejected', (int)($d['version'] ?? 0), (string)($d['comment'] ?? ''));
+        case 'approval_withdrawn': return t('contracts.ev_ap_withdrawn', (string)($d['reason'] ?? ''));
         case 'execution_reviewed':
             return t('contracts.ev_exec_reviewed') . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'm365_sent': return t('contracts.ev_m365_sent', (int)($d['version'] ?? 0));

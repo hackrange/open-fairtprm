@@ -134,6 +134,9 @@ trait ContractServiceRecords
             if (!class_exists('ContractReviewService')) require_once __DIR__ . '/../ContractReviewService.php';
             // $finalCoveredBy: the agreed version a clean copy was made from (same text, changes accepted).
             $gate = (new ContractReviewService($this->db))->finalGate($c, $id, $finalCoveredBy ?: (int)$v['id'], $finalOverride, (bool)$finalCoveredBy);
+            if (!class_exists('ContractApprovalService')) require_once __DIR__ . '/../ContractApprovalService.php';
+            $approval = (new ContractApprovalService($this->db, $this))->gate($id, (int)$v['id'], $finalCoveredBy);
+            if ($approval['state'] === 'approved') $detail['approval_package'] = $approval['package'];
             $set['signature_version_id'] = (int)$v['id'];
             $detail += ['signature_version' => (int)$v['version_no'], 'sha256' => $v['sha256'], 'final_review' => $gate];
             if ($gate === 'overridden') $detail['final_override'] = mb_substr(trim((string)$finalOverride), 0, 1000);

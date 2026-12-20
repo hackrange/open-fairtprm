@@ -80,6 +80,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'letter_save': case 'letter_email': case 'letter_handoff': case 'letter_recall': case 'letter_cancel': case 'letter_complete':
                     require __DIR__ . '/letter-actions.php';
                     break;
+                case 'approval_request':
+                    (new ContractApprovalService($db, $clmSvc))->request($clmCtx, $clmId, (array)($_POST['approvers'] ?? []), (string)($_POST['note'] ?? ''));
+                    $flash = ['ok', 'contracts.ap_requested'];
+                    break;
+                case 'approval_decide':
+                    $apTo = (string)($_POST['decision'] ?? '');
+                    (new ContractApprovalService($db, $clmSvc))->decide($clmCtx, $clmId, (int)($_POST['package_id'] ?? 0), $apTo, (string)($_POST['comment'] ?? ''));
+                    $flash = ['ok', $apTo === 'rejected' ? 'contracts.ap_decided_rejected' : 'contracts.ap_decided_approved'];
+                    break;
+                case 'approval_withdraw':
+                    (new ContractApprovalService($db, $clmSvc))->withdraw($clmCtx, $clmId, (int)($_POST['package_id'] ?? 0), (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.ap_withdrawn'];
+                    break;
                 case 'delegate':
                     $clmSvc->delegate($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
                     $flash = ['ok', 'contracts.delegated'];

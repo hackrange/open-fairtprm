@@ -106,6 +106,9 @@ html[data-theme="dark"] .clm-rb-steps > li[data-state="wait"] .clm-rb-mark { bac
 html[data-theme="dark"] .clm-rb-steps > li[data-state="todo"] .clm-rb-mark { background: #161616; border: 2px solid #f59e0b; color: #ec864a }
 html[data-theme="dark"] .clm-vr-pos { color: #a5acb6 }
 html[data-theme="dark"] .clm-risk-high { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .clm-ap-approved { background: #102119; color: #8bd6b8 }
+html[data-theme="dark"] .clm-ap-rejected { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .clm-ap-open { background: #201b09; color: #ffb48f }
 html[data-theme="dark"] .clm-risk-medium { background: #201b09; color: #f89c70 }
 html[data-theme="dark"] .clm-risk-low { background: #1a1a1b; color: #a5acb6 }
 html[data-theme="dark"] .clm-quote { border-left: 3px solid #3a3f45; color: #acb6c5 }

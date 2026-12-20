@@ -90,7 +90,7 @@ RUN set -e; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     mkdir -p /var/www/html/app/css/dark; \
     cp -p  $pp/app/css/dark/*.css /var/www/html/app/css/dark/; \
     mkdir -p /var/www/html/app/flags; \
@@ -223,6 +223,19 @@ RUN set -e; \
     # vendor-supplied text, so this is reachable. Same major version, no API break.
     composer update dompdf/dompdf --no-dev --optimize-autoloader \
         --no-interaction --no-progress --working-dir=/var/www/html; \
+    \
+    # Composer is a build tool: nothing runs it after this point. Left in the
+    # image it is a component with its own advisories (2.9.7 had six), so it is
+    # removed. To add or update a PHP library, do it above this line.
+    rm -f /usr/local/bin/composer; \
+    # The website template the theme came from (demo pages, a second copy of
+    # every bundled script). No page uses it and Apache refuses to serve it.
+    # Only the three default branding images survive: entrypoint.sh copies them
+    # into /persistent/branding on first boot.
+    find /var/www/html/app/template -type f \
+        ! -path '*/site/images/logo-default-418x78.png' ! -path '*/site/images/logo-inverse-416x78.png' \
+        ! -path '*/site/images/favicon.ico' -delete; \
+    find /var/www/html/app/template -depth -type d -empty -delete; \
     \
     # includes/schema/*.sql are unreferenced reference copies (the live seeding
     # path is init-db/00-master_schema.sql, where entrypoint.sh substitutes a
@@ -529,6 +542,7 @@ RUN set -e; \
         /var/www/html/includes/classes/BlackKiteClient.php /var/www/html/includes/admin/srs/actions-providers.php \
         /var/www/html/includes/admin/srs/view/rating-provider.php \
         /var/www/html/includes/admin/home.php \
+        /var/www/html/includes/classes/ContractApprovalService.php /var/www/html/includes/pages/legal-contract/cards/approvals.php \
         /var/www/html/includes/pages/contact-fields/vat.php /var/www/html/includes/pages/admin/styles.php \
         /var/www/html/includes/pages/vendor-tasks-view/script.php /var/www/html/includes/partials/vendor-tasks-view.php \
         /var/www/html/includes/partials/generate-detailed-summary-prompt.php /var/www/html/includes/partials/enrich-fair-vendor-assessments.php \

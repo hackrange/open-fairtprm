@@ -1,0 +1,2929 @@
+{
+ "image": "sha256:bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba",
+ "version": "v3.0.1",
+ "classes": {
+  "direct": "started or called by the application",
+  "loaded": "loaded into a running service or linked by a program the application starts",
+  "dependency": "required by a used package, not seen loaded (data, configuration or helper)",
+  "present": "installed, not reached by the application",
+  "called": "loaded by pages and called by application code",
+  "loaded-not-called": "loaded by pages, no call found in application code",
+  "not-loaded": "in the webroot, not referenced by any page",
+  "build-only": "used while building the image, not at run time"
+ },
+ "os_packages": {
+  "adduser": {
+   "version": "3.134",
+   "class": "dependency",
+   "evidence": [
+    "required by apt, clamav-base, clamav-daemon"
+   ]
+  },
+  "apache2": {
+   "version": "2.4.72-1~deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/sbin/apachectl: graceful reload after upgrade"
+   ]
+  },
+  "apache2-bin": {
+   "version": "2.4.72-1~deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/sbin/apache2: web server, started by entrypoint.sh"
+   ]
+  },
+  "apache2-data": {
+   "version": "2.4.72-1~deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the apache runtime, loaded as plugins"
+   ]
+  },
+  "apache2-utils": {
+   "version": "2.4.72-1~deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the apache runtime, loaded as plugins"
+   ]
+  },
+  "apt": {
+   "version": "2.6.2",
+   "class": "present",
+   "evidence": []
+  },
+  "base-files": {
+   "version": "12.4+deb12u15",
+   "class": "dependency",
+   "evidence": [
+    "required by bash"
+   ]
+  },
+  "base-passwd": {
+   "version": "3.6.1",
+   "class": "present",
+   "evidence": []
+  },
+  "bash": {
+   "version": "5.2.15-2+b13",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/bash: entrypoint.sh"
+   ]
+  },
+  "bsdutils": {
+   "version": "1:2.38.1-5+deb12u4",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/logger: entrypoint.sh log forwarding"
+   ]
+  },
+  "ca-certificates": {
+   "version": "20250419~deb12u2",
+   "class": "present",
+   "evidence": []
+  },
+  "clamav": {
+   "version": "1.4.6+dfsg-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the clamav runtime, loaded as plugins"
+   ]
+  },
+  "clamav-base": {
+   "version": "1.4.6+dfsg-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the clamav runtime, loaded as plugins"
+   ]
+  },
+  "clamav-daemon": {
+   "version": "1.4.6+dfsg-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/sbin/clamd: upload virus scanning, started by entrypoint.sh"
+   ]
+  },
+  "clamav-freshclam": {
+   "version": "1.4.6+dfsg-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/freshclam: virus signature updates, started by entrypoint.sh"
+   ]
+  },
+  "coreutils": {
+   "version": "9.1-1",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/tee: crontab install (cron-jobs.php)",
+    "/usr/bin/timeout: time limits around document tools"
+   ]
+  },
+  "cron": {
+   "version": "3.0pl1-162",
+   "class": "direct",
+   "evidence": [
+    "/usr/sbin/cron: scheduled jobs, started by entrypoint.sh"
+   ]
+  },
+  "cron-daemon-common": {
+   "version": "3.0pl1-162",
+   "class": "dependency",
+   "evidence": [
+    "required by cron"
+   ]
+  },
+  "curl": {
+   "version": "7.88.1-10+deb12u15",
+   "class": "present",
+   "evidence": []
+  },
+  "dash": {
+   "version": "0.5.12-2",
+   "class": "present",
+   "evidence": []
+  },
+  "debconf": {
+   "version": "1.5.82",
+   "class": "dependency",
+   "evidence": [
+    "required by clamav-base, clamav-daemon, clamav-freshclam"
+   ]
+  },
+  "debian-archive-keyring": {
+   "version": "2023.3+deb12u2",
+   "class": "present",
+   "evidence": []
+  },
+  "debianutils": {
+   "version": "5.7-0.5~deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by bash, mariadb-client"
+   ]
+  },
+  "diffutils": {
+   "version": "1:3.8-4",
+   "class": "present",
+   "evidence": []
+  },
+  "dirmngr": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg, gpg-wks-client"
+   ]
+  },
+  "dpkg": {
+   "version": "1.21.23",
+   "class": "dependency",
+   "evidence": [
+    "required by clamav-daemon, clamav-freshclam, grep"
+   ]
+  },
+  "e2fsprogs": {
+   "version": "1.47.0-2+b2",
+   "class": "present",
+   "evidence": []
+  },
+  "findutils": {
+   "version": "4.9.0-4",
+   "class": "present",
+   "evidence": []
+  },
+  "fontconfig": {
+   "version": "2.14.1-4",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "fontconfig-config": {
+   "version": "2.14.1-4",
+   "class": "dependency",
+   "evidence": [
+    "required by fontconfig, libfontconfig1"
+   ]
+  },
+  "fonts-crosextra-caladea": {
+   "version": "20200211-1",
+   "class": "present",
+   "evidence": []
+  },
+  "fonts-crosextra-carlito": {
+   "version": "20220224-1",
+   "class": "present",
+   "evidence": []
+  },
+  "fonts-dejavu-core": {
+   "version": "2.37-6",
+   "class": "dependency",
+   "evidence": [
+    "required by fontconfig-config"
+   ]
+  },
+  "fonts-liberation2": {
+   "version": "2.1.5-1",
+   "class": "dependency",
+   "evidence": [
+    "required by fontconfig-config"
+   ]
+  },
+  "fonts-opensymbol": {
+   "version": "4:102.12+LibO7.4.7-1+deb12u14",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "galera-4": {
+   "version": "26.4.23-0+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "gawk": {
+   "version": "1:5.2.1-2",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "gcc-12-base": {
+   "version": "12.2.0-14+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libgcc-s1, libgomp1, libstdc++6"
+   ]
+  },
+  "gnupg": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by libgpgme11"
+   ]
+  },
+  "gnupg-l10n": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg"
+   ]
+  },
+  "gnupg-utils": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg"
+   ]
+  },
+  "gpg": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg, gpg-wks-client, gpg-wks-server"
+   ]
+  },
+  "gpg-agent": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg, gpg-wks-client, gpg-wks-server"
+   ]
+  },
+  "gpg-wks-client": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg"
+   ]
+  },
+  "gpg-wks-server": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg"
+   ]
+  },
+  "gpgconf": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by dirmngr, gpg, gpg-agent"
+   ]
+  },
+  "gpgsm": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg"
+   ]
+  },
+  "gpgv": {
+   "version": "2.2.40-1.1+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by gnupg"
+   ]
+  },
+  "grep": {
+   "version": "3.8-5",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/grep: WAF block count (lockdown.php)"
+   ]
+  },
+  "gzip": {
+   "version": "1.12-1",
+   "class": "present",
+   "evidence": []
+  },
+  "hostname": {
+   "version": "3.23+nmu1",
+   "class": "present",
+   "evidence": []
+  },
+  "init-system-helpers": {
+   "version": "1.65.2+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2, clamav-daemon, cron"
+   ]
+  },
+  "iproute2": {
+   "version": "6.1.0-3",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "iso-codes": {
+   "version": "4.15.0-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libgstreamer-plugins-base1.0-0"
+   ]
+  },
+  "libabsl20220623": {
+   "version": "20220623.1-1+deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libabsl_base.so.20220623.0.0 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20220623.0.0 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20220623.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libabw-0.1-1": {
+   "version": "0.1.3-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libacl1": {
+   "version": "2.3.1-3",
+   "class": "dependency",
+   "evidence": [
+    "required by coreutils, logrotate, rsync"
+   ]
+  },
+  "libaio1": {
+   "version": "0.3.113-4",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server-core"
+   ]
+  },
+  "libaom3": {
+   "version": "3.6.0-1+deb12u3",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libaom.so.3.6.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libapache2-mod-php8.5": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the apache runtime, loaded as plugins"
+   ]
+  },
+  "libapache2-mod-security2": {
+   "version": "2.9.7-1+deb12u2",
+   "class": "direct",
+   "evidence": [
+    "part of the apache runtime, loaded as plugins"
+   ]
+  },
+  "libapr1": {
+   "version": "1.7.2-3+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libapr-1.so.0.7.2 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libaprutil1": {
+   "version": "1.6.3-1+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libaprutil-1.so.0.6.3 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libaprutil1-dbd-sqlite3": {
+   "version": "1.6.3-1+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2-bin"
+   ]
+  },
+  "libaprutil1-ldap": {
+   "version": "1.6.3-1+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2-bin"
+   ]
+  },
+  "libapt-pkg6.0": {
+   "version": "2.6.2",
+   "class": "present",
+   "evidence": []
+  },
+  "libargon2-1": {
+   "version": "0~20171227-0.3+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libargon2.so.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libassuan0": {
+   "version": "2.5.5-5",
+   "class": "dependency",
+   "evidence": [
+    "required by dirmngr, gnupg-utils, gpg"
+   ]
+  },
+  "libattr1": {
+   "version": "1:2.5.1-4",
+   "class": "dependency",
+   "evidence": [
+    "required by coreutils"
+   ]
+  },
+  "libaudit-common": {
+   "version": "1:3.0.9-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libaudit1"
+   ]
+  },
+  "libaudit1": {
+   "version": "1:3.0.9-1",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libaudit.so.1 linked by /usr/bin/sudo"
+   ]
+  },
+  "libavahi-client3": {
+   "version": "0.8-10+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libcups2"
+   ]
+  },
+  "libavahi-common-data": {
+   "version": "0.8-10+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libavahi-common3"
+   ]
+  },
+  "libavahi-common3": {
+   "version": "0.8-10+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libavahi-client3, libcups2"
+   ]
+  },
+  "libavif15": {
+   "version": "0.11.1-1+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libavif.so.15.0.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libblkid1": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by libmount1, mount, util-linux"
+   ]
+  },
+  "libboost-filesystem1.74.0": {
+   "version": "1.74.0+ds1-21",
+   "class": "dependency",
+   "evidence": [
+    "required by liborcus-0.17-0, liborcus-parser-0.17-0"
+   ]
+  },
+  "libboost-iostreams1.74.0": {
+   "version": "1.74.0+ds1-21",
+   "class": "dependency",
+   "evidence": [
+    "required by liborcus-0.17-0"
+   ]
+  },
+  "libboost-locale1.74.0": {
+   "version": "1.74.0+ds1-21",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libboost-thread1.74.0": {
+   "version": "1.74.0+ds1-21",
+   "class": "dependency",
+   "evidence": [
+    "required by libboost-locale1.74.0"
+   ]
+  },
+  "libbpf1": {
+   "version": "1:1.1.2-0+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2"
+   ]
+  },
+  "libbrotli1": {
+   "version": "1.0.9-2+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.0.9 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.0.9 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libbsd0": {
+   "version": "0.11.7-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libbsd.so.0.11.7 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libbz2-1.0": {
+   "version": "1.0.8-5+b1",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libbz2.so.1.0 linked by /usr/bin/freshclam",
+    "/usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libc-bin": {
+   "version": "2.36-9+deb12u15",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/locale/C.utf8/LC_CTYPE mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libc6": {
+   "version": "2.36-9+deb12u15",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libpthread.so.0 linked by /usr/lib/libreoffice/program/soffice.bin",
+    "/lib64/ld-linux-x86-64.so.2 linked by /usr/bin/bash",
+    "/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libcairo2": {
+   "version": "1.16.0-7",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core, poppler-utils"
+   ]
+  },
+  "libcap-ng0": {
+   "version": "0.8.3-1+b3",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libcap-ng.so.0 linked by /usr/bin/sudo"
+   ]
+  },
+  "libcap2": {
+   "version": "1:2.66-4+deb12u3+b1",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libcap.so.2 linked by /usr/bin/logger"
+   ]
+  },
+  "libcap2-bin": {
+   "version": "1:2.66-4+deb12u3+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2, libgstreamer1.0-0"
+   ]
+  },
+  "libclamav12": {
+   "version": "1.4.6+dfsg-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the clamav runtime, loaded as plugins"
+   ]
+  },
+  "libclucene-contribs1v5": {
+   "version": "2.3.3.4+dfsg-1.1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libclucene-core1v5": {
+   "version": "2.3.3.4+dfsg-1.1",
+   "class": "dependency",
+   "evidence": [
+    "required by libclucene-contribs1v5, libreoffice-core"
+   ]
+  },
+  "libcom-err2": {
+   "version": "1.47.0-2+b2",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libcom_err.so.2 linked by /usr/bin/freshclam",
+    "/usr/lib/x86_64-linux-gnu/libcom_err.so.2.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libconfig-inifiles-perl": {
+   "version": "3.000003-2+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-client"
+   ]
+  },
+  "libcrypt1": {
+   "version": "1:4.4.33-2",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libcrypt.so.1 linked by /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libcups2": {
+   "version": "2.4.2-3+deb12u11",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libcurl3-gnutls": {
+   "version": "7.88.1-10+deb12u15",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.8.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libcurl4": {
+   "version": "7.88.1-10+deb12u15",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libcurl.so.4.8.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libdav1d6": {
+   "version": "1.0.0-2+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libdav1d.so.6.6.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libdb5.3": {
+   "version": "5.3.28+dfsg2-1",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2, libaprutil1, libpam-modules"
+   ]
+  },
+  "libdbi-perl": {
+   "version": "1.643-4+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "libdbus-1-3": {
+   "version": "1.14.10-1~deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libdbus-1.so.3 linked by /usr/lib/libreoffice/program/soffice.bin"
+   ]
+  },
+  "libdconf1": {
+   "version": "0.40.0-4",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libde265-0": {
+   "version": "1.0.11-1+deb12u4",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libde265.so.0.1.4 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libdebconfclient0": {
+   "version": "0.270",
+   "class": "present",
+   "evidence": []
+  },
+  "libdeflate0": {
+   "version": "1.14-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libdeflate.so.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libdw1": {
+   "version": "0.188-2.1",
+   "class": "dependency",
+   "evidence": [
+    "required by libgstreamer1.0-0"
+   ]
+  },
+  "libe-book-0.1-1": {
+   "version": "0.1.3-2+b2",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libedit2": {
+   "version": "3.1-20221030-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libedit.so.2.0.70 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libelf1": {
+   "version": "0.188-2.1",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2, libbpf1, libdw1"
+   ]
+  },
+  "libeot0": {
+   "version": "0.01-5+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libepoxy0": {
+   "version": "1.5.10-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libepubgen-0.1-1": {
+   "version": "0.1.1-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libetonyek-0.1-1": {
+   "version": "0.1.10-3+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libexpat1": {
+   "version": "2.5.0-1+deb12u6",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libexpat.so.1 linked by /usr/bin/pdftoppm",
+    "/usr/lib/x86_64-linux-gnu/libexpat.so.1.8.10 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libext2fs2": {
+   "version": "1.47.0-2+b2",
+   "class": "present",
+   "evidence": []
+  },
+  "libexttextcat-2.0-0": {
+   "version": "3.4.5-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libexttextcat-data": {
+   "version": "3.4.5-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libexttextcat-2.0-0"
+   ]
+  },
+  "libffi8": {
+   "version": "3.4.4-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.2 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libfontconfig1": {
+   "version": "2.14.1-4",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libfreetype6": {
+   "version": "2.12.1+dfsg-5+deb12u4",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libfreetype.so.6.18.3 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgav1-1": {
+   "version": "0.18.0-1+b1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgav1.so.1.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgcc-s1": {
+   "version": "12.2.0-14+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgcrypt20": {
+   "version": "1.10.1-3+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgd3": {
+   "version": "2.3.3-17+debsuryorg12.1+php+2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgd.so.3.0.11 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgdbm-compat4": {
+   "version": "1.23-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libperl5.36"
+   ]
+  },
+  "libgdbm6": {
+   "version": "1.23-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libaprutil1, libgdbm-compat4, libperl5.36"
+   ]
+  },
+  "libglib2.0-0": {
+   "version": "2.74.6-2+deb12u9",
+   "class": "dependency",
+   "evidence": [
+    "required by libdconf1, libgstreamer-plugins-base1.0-0, libgstreamer1.0-0"
+   ]
+  },
+  "libgmp10": {
+   "version": "2:6.2.1+dfsg1-1.1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgmp.so.10.4.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgnutls30": {
+   "version": "3.7.9-2+deb12u7",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgnutls.so.30.34.3 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgomp1": {
+   "version": "12.2.0-14+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgpg-error0": {
+   "version": "1.46-1",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libgpg-error.so.0 linked by /usr/bin/logger",
+    "/usr/lib/x86_64-linux-gnu/libgpg-error.so.0.33.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgpgme11": {
+   "version": "1.18.0-3+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libgpgmepp6"
+   ]
+  },
+  "libgpgmepp6": {
+   "version": "1.18.0-3+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libgraphite2-3": {
+   "version": "1.3.14-1+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libharfbuzz0b, libreoffice-core"
+   ]
+  },
+  "libgssapi-krb5-2": {
+   "version": "1.20.1-2+deb12u5",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libgstreamer-plugins-base1.0-0": {
+   "version": "1.22.0-3+deb12u7",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libgstreamer1.0-0": {
+   "version": "1.22.0-2+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libgstreamer-plugins-base1.0-0, libreoffice-core"
+   ]
+  },
+  "libharfbuzz-icu0": {
+   "version": "6.0.0+dfsg-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libharfbuzz0b": {
+   "version": "6.0.0+dfsg-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libharfbuzz-icu0, libreoffice-core"
+   ]
+  },
+  "libheif1": {
+   "version": "1.15.1-1+deb12u3",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libheif.so.1.15.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libhogweed6": {
+   "version": "3.8.1-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libhogweed.so.6.6 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libhunspell-1.7-0": {
+   "version": "1.7.1-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libhyphen0": {
+   "version": "2.8.8-7",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libice6": {
+   "version": "2:1.0.10-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core, libsm6"
+   ]
+  },
+  "libicu72": {
+   "version": "72.1-3+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libicudata.so.72.1 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libicui18n.so.72.1 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libicuio.so.72.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libidn2-0": {
+   "version": "2.3.3-1+b1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libidn2.so.0.3.8 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libimagequant0": {
+   "version": "2.17.0-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libimagequant.so.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libjansson4": {
+   "version": "2.14-2",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2-bin"
+   ]
+  },
+  "libjbig0": {
+   "version": "2.1-6.1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libjbig.so.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libjpeg62-turbo": {
+   "version": "1:2.1.5-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libjpeg.so.62.3.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libjson-c5": {
+   "version": "0.16-2",
+   "class": "dependency",
+   "evidence": [
+    "required by clamav, libclamav12"
+   ]
+  },
+  "libk5crypto3": {
+   "version": "1.20.1-2+deb12u5",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libkeyutils1": {
+   "version": "1.6.3-2",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libkeyutils.so.1 linked by /usr/bin/freshclam",
+    "/usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libkrb5-3": {
+   "version": "1.20.1-2+deb12u5",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libkrb5support0": {
+   "version": "1.20.1-2+deb12u5",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libksba8": {
+   "version": "1.6.3-2",
+   "class": "dependency",
+   "evidence": [
+    "required by dirmngr, gnupg-utils, gpgsm"
+   ]
+  },
+  "liblangtag-common": {
+   "version": "0.6.4-2",
+   "class": "dependency",
+   "evidence": [
+    "required by liblangtag1"
+   ]
+  },
+  "liblangtag1": {
+   "version": "0.6.4-2",
+   "class": "dependency",
+   "evidence": [
+    "required by libe-book-0.1-1, libetonyek-0.1-1, ure"
+   ]
+  },
+  "liblcms2-2": {
+   "version": "2.14-2+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libpoppler126, libreoffice-core, poppler-utils"
+   ]
+  },
+  "libldap-2.5-0": {
+   "version": "2.5.13+dfsg-5",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/liblber-2.5.so.0.1.8 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libldap-2.5.so.0.1.8 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "liblerc4": {
+   "version": "4.0.0+ds-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libLerc.so.4 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libltdl7": {
+   "version": "2.4.7-7~deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by librdf0"
+   ]
+  },
+  "liblua5.1-0": {
+   "version": "5.1.5-9",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/liblua5.1.so.0.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "liblua5.3-0": {
+   "version": "5.3.6-2",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2-bin"
+   ]
+  },
+  "liblz4-1": {
+   "version": "1.9.4-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libsystemd0, rsync"
+   ]
+  },
+  "liblzma5": {
+   "version": "5.4.1-1+deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/liblzma.so.5 linked by /usr/bin/freshclam",
+    "/usr/lib/x86_64-linux-gnu/liblzma.so.5.4.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libmariadb3": {
+   "version": "1:10.11.19-0+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-client-core"
+   ]
+  },
+  "libmd0": {
+   "version": "1.0.4-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libmd.so.0.0.5 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libmhash2": {
+   "version": "0.9.9.9-9",
+   "class": "dependency",
+   "evidence": [
+    "required by librasqal3"
+   ]
+  },
+  "libmnl0": {
+   "version": "1.0.4-3",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2"
+   ]
+  },
+  "libmount1": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by libglib2.0-0, mount, util-linux"
+   ]
+  },
+  "libmpfr6": {
+   "version": "4.2.0-1",
+   "class": "dependency",
+   "evidence": [
+    "required by gawk"
+   ]
+  },
+  "libmspack0": {
+   "version": "0.11-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libclamav12"
+   ]
+  },
+  "libmwaw-0.3-3": {
+   "version": "0.3.21-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libmythes-1.2-0": {
+   "version": "2:1.2.5-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libncurses6": {
+   "version": "6.4-4",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libncurses.so.6 linked by /usr/bin/mariadb"
+   ]
+  },
+  "libncursesw6": {
+   "version": "6.4-4",
+   "class": "dependency",
+   "evidence": [
+    "required by libpython3.11-stdlib, pinentry-curses, procps"
+   ]
+  },
+  "libnettle8": {
+   "version": "3.8.1-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libnettle.so.8.6 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libnghttp2-14": {
+   "version": "1.52.0-1+deb12u3",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libnghttp2.so.14.24.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libnpth0": {
+   "version": "1.6-3",
+   "class": "dependency",
+   "evidence": [
+    "required by dirmngr, gpg-agent"
+   ]
+  },
+  "libnsl2": {
+   "version": "1.3.0-2",
+   "class": "dependency",
+   "evidence": [
+    "required by libpython3.11-stdlib, libwrap0"
+   ]
+  },
+  "libnspr4": {
+   "version": "2:4.35-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libnss3, libpoppler126, libreoffice-core"
+   ]
+  },
+  "libnss3": {
+   "version": "2:3.87.1-1+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by libpoppler126, libreoffice-core, libxmlsec1-nss"
+   ]
+  },
+  "libnuma1": {
+   "version": "2.0.16-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libnuma.so.1.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libnumbertext-1.0-0": {
+   "version": "1.0.11-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libnumbertext-data": {
+   "version": "1.0.11-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libnumbertext-1.0-0, libreoffice-common"
+   ]
+  },
+  "libodfgen-0.1-1": {
+   "version": "0.1.8-2",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libonig5": {
+   "version": "6.9.8-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libonig.so.5.3.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libopenjp2-7": {
+   "version": "2.5.0-2+deb12u3",
+   "class": "dependency",
+   "evidence": [
+    "required by libpoppler126, libreoffice-core"
+   ]
+  },
+  "liborc-0.4-0": {
+   "version": "1:0.4.33-2",
+   "class": "dependency",
+   "evidence": [
+    "required by libgstreamer-plugins-base1.0-0"
+   ]
+  },
+  "liborcus-0.17-0": {
+   "version": "0.17.2-2+b2",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "liborcus-parser-0.17-0": {
+   "version": "0.17.2-2+b2",
+   "class": "dependency",
+   "evidence": [
+    "required by liborcus-0.17-0, libreoffice-core"
+   ]
+  },
+  "libp11-kit0": {
+   "version": "0.24.1-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libpam-modules": {
+   "version": "1.5.2-6+deb12u3",
+   "class": "dependency",
+   "evidence": [
+    "required by libpam-runtime, login, passwd"
+   ]
+  },
+  "libpam-modules-bin": {
+   "version": "1.5.2-6+deb12u3",
+   "class": "dependency",
+   "evidence": [
+    "required by libpam-modules"
+   ]
+  },
+  "libpam-runtime": {
+   "version": "1.5.2-6+deb12u3",
+   "class": "dependency",
+   "evidence": [
+    "required by cron, login"
+   ]
+  },
+  "libpam0g": {
+   "version": "1.5.2-6+deb12u3",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libpam.so.0 linked by /usr/sbin/cron"
+   ]
+  },
+  "libpcre2-8-0": {
+   "version": "10.49-1+debsuryorg12.1+1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.16.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libperl5.36": {
+   "version": "5.36.0-7+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by perl"
+   ]
+  },
+  "libpixman-1-0": {
+   "version": "0.42.2-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libcairo2"
+   ]
+  },
+  "libpng16-16": {
+   "version": "1.6.39-2+deb12u6",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libpng16.so.16.39.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libpoppler126": {
+   "version": "22.12.0-2+deb12u3",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core, poppler-utils"
+   ]
+  },
+  "libpopt0": {
+   "version": "1.19+dfsg-1",
+   "class": "dependency",
+   "evidence": [
+    "required by logrotate, rsync"
+   ]
+  },
+  "libproc2-0": {
+   "version": "2:4.0.2-3",
+   "class": "dependency",
+   "evidence": [
+    "required by procps"
+   ]
+  },
+  "libpsl5": {
+   "version": "0.21.2-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libpsl.so.5.3.4 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libpython3-stdlib": {
+   "version": "3.11.2-1+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by python3"
+   ]
+  },
+  "libpython3.11": {
+   "version": "3.11.2-6+deb12u9",
+   "class": "dependency",
+   "evidence": [
+    "required by python3-uno"
+   ]
+  },
+  "libpython3.11-minimal": {
+   "version": "3.11.2-6+deb12u9",
+   "class": "dependency",
+   "evidence": [
+    "required by libpython3.11-stdlib, python3.11-minimal"
+   ]
+  },
+  "libpython3.11-stdlib": {
+   "version": "3.11.2-6+deb12u9",
+   "class": "dependency",
+   "evidence": [
+    "required by libpython3-stdlib, libpython3.11, python3.11"
+   ]
+  },
+  "libraptor2-0": {
+   "version": "2.0.15-4+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by librasqal3, librdf0, libreoffice-core"
+   ]
+  },
+  "librasqal3": {
+   "version": "0.9.33-2",
+   "class": "dependency",
+   "evidence": [
+    "required by librdf0"
+   ]
+  },
+  "librav1e0": {
+   "version": "0.5.1-6",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/librav1e.so.0.5.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "librdf0": {
+   "version": "1.0.17-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libreadline8": {
+   "version": "8.2-1.3",
+   "class": "dependency",
+   "evidence": [
+    "required by gawk, gnupg-utils, gpg"
+   ]
+  },
+  "libreoffice-base-core": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libreoffice-common": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libreoffice-core": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "/usr/lib/libreoffice/program/soffice.bin: contract compare and PDF conversion (ContractOffice.php)"
+   ]
+  },
+  "libreoffice-style-colibre": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libreoffice-writer": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "librevenge-0.0-0": {
+   "version": "0.0.5-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libabw-0.1-1, libe-book-0.1-1, libepubgen-0.1-1"
+   ]
+  },
+  "librtmp1": {
+   "version": "2.4+20151223.gitfa8646d.1-2+b2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/librtmp.so.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libsasl2-2": {
+   "version": "2.1.28+dfsg-10+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libsasl2-modules-db": {
+   "version": "2.1.28+dfsg-10+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libsasl2-2"
+   ]
+  },
+  "libseccomp2": {
+   "version": "2.5.4-1+deb12u1",
+   "class": "present",
+   "evidence": []
+  },
+  "libselinux1": {
+   "version": "3.4-1+b6",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libselinux.so.1 linked by /usr/bin/sudo"
+   ]
+  },
+  "libsemanage-common": {
+   "version": "3.4-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libsemanage2"
+   ]
+  },
+  "libsemanage2": {
+   "version": "3.4-1+b5",
+   "class": "dependency",
+   "evidence": [
+    "required by passwd"
+   ]
+  },
+  "libsepol2": {
+   "version": "3.4-2.1",
+   "class": "dependency",
+   "evidence": [
+    "required by libsemanage2"
+   ]
+  },
+  "libsigsegv2": {
+   "version": "2.14-1",
+   "class": "dependency",
+   "evidence": [
+    "required by gawk"
+   ]
+  },
+  "libsm6": {
+   "version": "2:1.2.3-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libsmartcols1": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by mount, util-linux, util-linux-extra"
+   ]
+  },
+  "libsodium23": {
+   "version": "1.0.18-1+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libsodium.so.23.3.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libsqlite3-0": {
+   "version": "3.40.1-2+deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libss2": {
+   "version": "1.47.0-2+b2",
+   "class": "present",
+   "evidence": []
+  },
+  "libssh2-1": {
+   "version": "1.10.0-3+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libssh2.so.1.0.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libssl3": {
+   "version": "3.0.22-1~deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libcrypto.so.3 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libssl.so.3 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libstaroffice-0.0-0": {
+   "version": "0.0.7-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libstdc++6": {
+   "version": "12.2.0-14+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libsvtav1enc1": {
+   "version": "1.4.1+dfsg-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libSvtAv1Enc.so.1.4.1 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libsystemd0": {
+   "version": "252.39-1~deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by bsdutils, clamav-daemon, libdbus-1-3"
+   ]
+  },
+  "libtasn1-6": {
+   "version": "4.19.0-2+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.3 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libtiff6": {
+   "version": "4.5.0-6+deb12u5",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libtiff.so.6.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libtinfo6": {
+   "version": "6.4-4",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libtinfo.so.6 linked by /usr/bin/bash",
+    "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.4 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libtirpc-common": {
+   "version": "1.3.3+ds-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libtirpc3"
+   ]
+  },
+  "libtirpc3": {
+   "version": "1.3.3+ds-1",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2, libnsl2, libpython3.11-stdlib"
+   ]
+  },
+  "libudev1": {
+   "version": "252.39-1~deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by util-linux"
+   ]
+  },
+  "libunistring2": {
+   "version": "1.0-2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libunistring.so.2.2.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libuno-cppu3": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libuno-cppuhelpergcc3-3": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libuno-purpenvhelpergcc3-3": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libuno-sal3": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libuno-salhelpergcc3-3": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "libunwind8": {
+   "version": "1.6.2-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libgstreamer1.0-0"
+   ]
+  },
+  "liburing2": {
+   "version": "2.3-3",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server-core"
+   ]
+  },
+  "libuuid1": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libwebp7": {
+   "version": "1.2.4-0.2+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libwebp.so.7.1.5 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libwpd-0.10-10": {
+   "version": "0.10.3-2+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer, libwpg-0.3-3"
+   ]
+  },
+  "libwpg-0.3-3": {
+   "version": "0.3.3-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libwps-0.4-4": {
+   "version": "0.4.13-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-writer"
+   ]
+  },
+  "libwrap0": {
+   "version": "7.6.q-32",
+   "class": "dependency",
+   "evidence": [
+    "required by socat"
+   ]
+  },
+  "libx11-6": {
+   "version": "2:1.8.4-2+deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libX11.so.6.4.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libx11-data": {
+   "version": "2:1.8.4-2+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by libx11-6"
+   ]
+  },
+  "libx11-xcb1": {
+   "version": "2:1.8.4-2+deb12u2",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libx265-199": {
+   "version": "3.5-2+b1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libx265.so.199 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxau6": {
+   "version": "1:1.0.9-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libXau.so.6.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxcb-render0": {
+   "version": "1.15-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libcairo2"
+   ]
+  },
+  "libxcb-shm0": {
+   "version": "1.15-1",
+   "class": "dependency",
+   "evidence": [
+    "required by libcairo2"
+   ]
+  },
+  "libxcb1": {
+   "version": "1.15-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxdmcp6": {
+   "version": "1:1.1.2-3",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxext6": {
+   "version": "2:1.3.4-1+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by libcairo2, libreoffice-core, libxinerama1"
+   ]
+  },
+  "libxinerama1": {
+   "version": "2:1.1.4-3",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libxml2": {
+   "version": "2.9.14+dfsg-1.3~deb12u6",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxmlsec1": {
+   "version": "1.2.37-2",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core, libxmlsec1-nss"
+   ]
+  },
+  "libxmlsec1-nss": {
+   "version": "1.2.37-2",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libxpm4": {
+   "version": "1:3.5.12-1.1+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxrandr2": {
+   "version": "2:1.5.2-2+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "libxrender1": {
+   "version": "1:0.9.10-1.1",
+   "class": "dependency",
+   "evidence": [
+    "required by libcairo2, libreoffice-core, libxrandr2"
+   ]
+  },
+  "libxslt1.1": {
+   "version": "1.1.35-1+deb12u4",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libexslt.so.0.8.20 mapped by running /usr/sbin/apache2",
+    "/usr/lib/x86_64-linux-gnu/libxslt.so.1.1.35 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libxtables12": {
+   "version": "1.8.9-2",
+   "class": "dependency",
+   "evidence": [
+    "required by iproute2"
+   ]
+  },
+  "libxxhash0": {
+   "version": "0.8.1-1",
+   "class": "dependency",
+   "evidence": [
+    "required by rsync"
+   ]
+  },
+  "libyajl2": {
+   "version": "2.1.0-3+deb12u2",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libyajl.so.2.1.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libyuv0": {
+   "version": "0.0~git20230123.b2528b0-1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libyuv.so.0.0.1857 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libzip4": {
+   "version": "1.7.3-1+b1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libzip.so.4.0 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libzstd1": {
+   "version": "1.5.4+dfsg2-5+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.4 mapped by running /usr/sbin/apache2"
+   ]
+  },
+  "libzxing2": {
+   "version": "1.4.0-3+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by libreoffice-core"
+   ]
+  },
+  "login": {
+   "version": "1:4.13.1+dfsg1-0+deb12u1",
+   "class": "present",
+   "evidence": []
+  },
+  "logrotate": {
+   "version": "3.21.0-1",
+   "class": "dependency",
+   "evidence": [
+    "required by clamav-base, clamav-freshclam"
+   ]
+  },
+  "logsave": {
+   "version": "1.47.0-2+b2",
+   "class": "present",
+   "evidence": []
+  },
+  "lsb-release": {
+   "version": "12.0-1",
+   "class": "present",
+   "evidence": []
+  },
+  "lsof": {
+   "version": "4.95.0-1",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "mariadb-client": {
+   "version": "1:10.11.19-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the mariadb runtime, loaded as plugins"
+   ]
+  },
+  "mariadb-client-core": {
+   "version": "1:10.11.19-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/mariadb: backup restore and SQL updates"
+   ]
+  },
+  "mariadb-common": {
+   "version": "1:10.11.19-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "part of the mariadb runtime, loaded as plugins"
+   ]
+  },
+  "mariadb-server": {
+   "version": "1:10.11.19-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/mysqld_safe: database supervisor, started by entrypoint.sh"
+   ]
+  },
+  "mariadb-server-core": {
+   "version": "1:10.11.19-0+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/sbin/mariadbd: database, started by entrypoint.sh (mysqld_safe)"
+   ]
+  },
+  "mawk": {
+   "version": "1.3.4.20200120-3.1",
+   "class": "present",
+   "evidence": []
+  },
+  "media-types": {
+   "version": "10.0.0",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2, libapache2-mod-php8.5, libpython3.11-stdlib"
+   ]
+  },
+  "mount": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "present",
+   "evidence": []
+  },
+  "mysql-common": {
+   "version": "5.8+1.1.0",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-common"
+   ]
+  },
+  "ncurses-base": {
+   "version": "6.4-4",
+   "class": "present",
+   "evidence": []
+  },
+  "ncurses-bin": {
+   "version": "6.4-4",
+   "class": "present",
+   "evidence": []
+  },
+  "openssl": {
+   "version": "3.0.22-1~deb12u2",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/openssl: signing certificates and timestamps (ContractPdfSig.php, ContractSeal.php)"
+   ]
+  },
+  "passwd": {
+   "version": "1:4.13.1+dfsg1-0+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by adduser, mariadb-server"
+   ]
+  },
+  "perl": {
+   "version": "5.36.0-7+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2, apache2-bin, libdbi-perl"
+   ]
+  },
+  "perl-base": {
+   "version": "5.36.0-7+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by perl, perl-modules-5.36"
+   ]
+  },
+  "perl-modules-5.36": {
+   "version": "5.36.0-7+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by libperl5.36, perl"
+   ]
+  },
+  "php-common": {
+   "version": "2:108+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-cli": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/php: cron jobs and background syncs (cron-jobs.php, Grip sync)"
+   ]
+  },
+  "php8.5-common": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-curl": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-gd": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-intl": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-mbstring": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-mysql": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-readline": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-sqlite3": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-xml": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-xsl": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "php8.5-zip": {
+   "version": "8.5.14-1+debsuryorg12.1+1",
+   "class": "direct",
+   "evidence": [
+    "part of the php runtime, loaded as plugins"
+   ]
+  },
+  "pinentry-curses": {
+   "version": "1.2.1-1",
+   "class": "dependency",
+   "evidence": [
+    "required by gpg-agent"
+   ]
+  },
+  "poppler-utils": {
+   "version": "22.12.0-2+deb12u3",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/pdftoppm: signature page rendering (ContractPdfSig.php)",
+    "/usr/bin/pdftotext: document text extraction (pdftotext callers)",
+    "/usr/bin/pdfunite: signed PDF assembly"
+   ]
+  },
+  "procps": {
+   "version": "2:4.0.2-3",
+   "class": "dependency",
+   "evidence": [
+    "required by apache2, clamav-daemon, clamav-freshclam"
+   ]
+  },
+  "psmisc": {
+   "version": "23.6-1",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server, php-common"
+   ]
+  },
+  "python3": {
+   "version": "3.11.2-1+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by python3-uno"
+   ]
+  },
+  "python3-minimal": {
+   "version": "3.11.2-1+b1",
+   "class": "dependency",
+   "evidence": [
+    "required by python3"
+   ]
+  },
+  "python3-uno": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "python3.11": {
+   "version": "3.11.2-6+deb12u9",
+   "class": "dependency",
+   "evidence": [
+    "required by python3, python3-uno"
+   ]
+  },
+  "python3.11-minimal": {
+   "version": "3.11.2-6+deb12u9",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/python3: LibreOffice driver script clm_office.py (ContractOffice.php)"
+   ]
+  },
+  "readline-common": {
+   "version": "8.2-1.3",
+   "class": "dependency",
+   "evidence": [
+    "required by libreadline8"
+   ]
+  },
+  "rsync": {
+   "version": "3.5.0+ds1-0+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "sed": {
+   "version": "4.9-1+deb12u1",
+   "class": "present",
+   "evidence": []
+  },
+  "sensible-utils": {
+   "version": "0.0.17+nmu1",
+   "class": "dependency",
+   "evidence": [
+    "required by cron, ucf"
+   ]
+  },
+  "socat": {
+   "version": "1.7.4.4-2",
+   "class": "dependency",
+   "evidence": [
+    "required by mariadb-server"
+   ]
+  },
+  "sudo": {
+   "version": "1.9.13p3-1+deb12u4",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/sudo: crontab install and Apache reload (cron-jobs.php, version helpers)"
+   ]
+  },
+  "sysvinit-utils": {
+   "version": "3.06-4",
+   "class": "present",
+   "evidence": []
+  },
+  "tar": {
+   "version": "1.34+dfsg-1.2+deb12u1",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/tar: backup and in-app upgrade"
+   ]
+  },
+  "tzdata": {
+   "version": "2026f-0+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by libapache2-mod-php8.5, php8.5-cli"
+   ]
+  },
+  "ucf": {
+   "version": "3.0043+nmu1+deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by clamav-base, clamav-daemon, clamav-freshclam"
+   ]
+  },
+  "uno-libs-private": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "ure": {
+   "version": "4:7.4.7-1+deb12u14",
+   "class": "direct",
+   "evidence": [
+    "part of the libreoffice runtime, loaded as plugins"
+   ]
+  },
+  "usr-is-merged": {
+   "version": "37~deb12u1",
+   "class": "dependency",
+   "evidence": [
+    "required by init-system-helpers"
+   ]
+  },
+  "util-linux": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "direct",
+   "evidence": [
+    "/usr/bin/prlimit: resource limits around document tools"
+   ]
+  },
+  "util-linux-extra": {
+   "version": "2.38.1-5+deb12u4",
+   "class": "dependency",
+   "evidence": [
+    "required by util-linux"
+   ]
+  },
+  "x11-common": {
+   "version": "1:7.7+23",
+   "class": "dependency",
+   "evidence": [
+    "required by libice6"
+   ]
+  },
+  "zlib1g": {
+   "version": "1:1.2.13.dfsg-1+deb12u1",
+   "class": "loaded",
+   "evidence": [
+    "/lib/x86_64-linux-gnu/libz.so.1 linked by /usr/bin/freshclam",
+    "/usr/lib/x86_64-linux-gnu/libz.so.1.2.13 mapped by running /usr/sbin/apache2"
+   ]
+  }
+ },
+ "composer": {
+  "dompdf/dompdf": {
+   "version": "v3.1.6",
+   "class": "direct",
+   "evidence": [
+    "namespace Dompdf used in api/assessment-download-pdf.php, api/assessment-report-pdf.php, api/grc-assessment-report.php"
+   ]
+  },
+  "dompdf/php-font-lib": {
+   "version": "1.0.2",
+   "class": "dependency",
+   "evidence": [
+    "required by dompdf/dompdf"
+   ]
+  },
+  "dompdf/php-svg-lib": {
+   "version": "1.0.2",
+   "class": "dependency",
+   "evidence": [
+    "required by dompdf/dompdf"
+   ]
+  },
+  "masterminds/html5": {
+   "version": "2.10.0",
+   "class": "dependency",
+   "evidence": [
+    "required by dompdf/dompdf"
+   ]
+  },
+  "onelogin/php-saml": {
+   "version": "4.3.2",
+   "class": "direct",
+   "evidence": [
+    "namespace OneLogin used in includes/classes/SAMLHandler/Login.php"
+   ]
+  },
+  "phpmailer/phpmailer": {
+   "version": "v7.5.0",
+   "class": "direct",
+   "evidence": [
+    "namespace PHPMailer\\PHPMailer used in includes/classes/EmailService.php, includes/classes/EmailService/AdminSends.php, includes/classes/EmailService/Alerts.php"
+   ]
+  },
+  "robrichards/xmlseclibs": {
+   "version": "3.1.5",
+   "class": "dependency",
+   "evidence": [
+    "required by onelogin/php-saml"
+   ]
+  },
+  "sabberworm/php-css-parser": {
+   "version": "v9.3.0",
+   "class": "dependency",
+   "evidence": [
+    "required by dompdf/php-svg-lib"
+   ]
+  },
+  "thecodingmachine/safe": {
+   "version": "v3.4.0",
+   "class": "dependency",
+   "evidence": [
+    "required by sabberworm/php-css-parser"
+   ]
+  }
+ },
+ "bundled": [
+  {
+   "name": "chart.js",
+   "version": "4.4.1",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "referenced by grc-crosswalk.php, grc-dashboard.php, grc-fairscore.php",
+    "called in app/js/clm-dashboard.js, grc-crosswalk.php, includes/pages/grc-dashboard/view/script.php"
+   ],
+   "where": "app/js/chart.min.js"
+  },
+  {
+   "name": "select2",
+   "version": "4.0.13",
+   "license": "MIT",
+   "class": "not-loaded",
+   "evidence": [
+    "no page references app/js/vendor/select2-4.0.13.min.js"
+   ],
+   "where": "app/js/vendor/select2-4.0.13.min.js"
+  },
+  {
+   "name": "tinymce",
+   "version": "6.8.5",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "referenced by includes/admin/email/view/breach.php",
+    "called in includes/admin/email/view/script.php"
+   ],
+   "where": "app/vendor/tinymce"
+  },
+  {
+   "name": "bootstrap (CSS)",
+   "version": "4.1.3",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, admin.php, app/css/bootstrap.min.css"
+   ],
+   "where": "app/css/bootstrap.css, app/css/bootstrap.min.css"
+  },
+  {
+   "name": "template theme (style.css, fonts.css, script.js)",
+   "version": "unversioned",
+   "license": "NOASSERTION",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, fair-analysis.php, fair_import-analysis.php"
+   ],
+   "where": "app/css/style.css, app/css/fonts.css, app/js/script.js"
+  },
+  {
+   "name": "font-awesome",
+   "version": "4.7.0",
+   "license": "OFL-1.1 AND MIT",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+   ],
+   "where": "app/fonts/FontAwesome.otf, app/fonts/fontawesome-webfont.eot, app/fonts/fontawesome-webfont.svg, app/fonts/fontawesome-webfont.ttf, app/fonts/fontawesome-webfont.woff, app/fonts/fontawesome-webfont.woff2"
+  },
+  {
+   "name": "material-design-icons (webfont)",
+   "version": "1.4.57",
+   "license": "OFL-1.1",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+   ],
+   "where": "app/fonts/materialdesignicons-webfont.eot, app/fonts/materialdesignicons-webfont.svg, app/fonts/materialdesignicons-webfont.ttf, app/fonts/materialdesignicons-webfont.woff, app/fonts/materialdesignicons-webfont.woff2"
+  },
+  {
+   "name": "linearicons (free)",
+   "version": "1.0.0",
+   "license": "CC-BY-SA-4.0",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+   ],
+   "where": "app/fonts/Linearicons.eot, app/fonts/Linearicons.svg, app/fonts/Linearicons.ttf, app/fonts/Linearicons.woff"
+  },
+  {
+   "name": "lightgallery (icon font)",
+   "version": "1.6.2",
+   "license": "GPL-3.0-only",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+   ],
+   "where": "app/fonts/lg.eot, app/fonts/lg.svg, app/fonts/lg.ttf, app/fonts/lg.woff"
+  },
+  {
+   "name": "roboto (font)",
+   "version": "unversioned",
+   "license": "OFL-1.1",
+   "class": "called",
+   "evidence": [
+    "referenced by admin-users-import.php, admin.php, breach-alerts.php"
+   ],
+   "where": "app/fonts/roboto"
+  },
+  {
+   "name": "dancing-script (font)",
+   "version": "unversioned",
+   "license": "OFL-1.1",
+   "class": "called",
+   "evidence": [
+    "referenced by contract-sign.php, includes/classes/ContractSignSpots.php, includes/pages/signatures-pending/style.php"
+   ],
+   "where": "app/fonts/dancing-script"
+  },
+  {
+   "name": "flag-icons",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "referenced by includes/classes/LockdownService.php, includes/contact-fields.php"
+   ],
+   "where": "app/flags"
+  },
+  {
+   "name": "line icons (SVG set)",
+   "version": "unversioned",
+   "license": "NOASSERTION",
+   "class": "called",
+   "evidence": [
+    "referenced by admin.php, app/css/dark/base.css, app/js/vendor-search.js"
+   ],
+   "where": "app/icons"
+  },
+  {
+   "name": "jquery",
+   "version": "3.7.1",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "script.js and every plugin in the bundle run on it",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery-migrate",
+   "version": "3.0.0",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "patches jQuery as soon as the bundle loads",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery.cookie",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "device.js",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "sets device classes on <html> as soon as the bundle loads",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery-resize (Ben Alman)",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery.easing",
+   "version": "1.4.0",
+   "license": "BSD-3-Clause",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "popper.js",
+   "version": "unversioned (1.x)",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "used internally by bootstrap",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "bootstrap (JS)",
+   "version": "4.1.3",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery-touchswipe",
+   "version": "1.6.18",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "regula",
+   "version": "1.3.4",
+   "license": "BSD-3-Clause",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery-form",
+   "version": "3.51.0",
+   "license": "MIT OR GPL-2.0-only",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "rd-input-label",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "script.js starts it for markup found in includes/admin/embed-tokens.php, includes/pages/vendor-annual-review/view/styles.php, vendor-annual-review.php",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "owl.carousel",
+   "version": "2.2.1",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "isotope-layout",
+   "version": "2.2.2",
+   "license": "GPL-3.0-only",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "rd-navbar",
+   "version": "2.2.5",
+   "license": "NOASSERTION",
+   "class": "called",
+   "evidence": [
+    "script.js starts it for markup found in admin-users-import.php, fair_import-analysis.php, includes/pages/admin-users-import/view/styles.php",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "UItoTop",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "materialize parallax",
+   "version": "unversioned",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "lightgallery",
+   "version": "1.6.2",
+   "license": "GPL-3.0-only",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "wowjs",
+   "version": "1.1.3",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "script.js starts it for markup found in admin-users-import.php, documentation.php, fair_dashboard.php",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "page-transition",
+   "version": "1.1.3",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "script.js starts it for markup found in login.php",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "alpha modules (aUtil, aCounter, aProgressCircle, aCountdown, SimpleFilter, ScrollHandler, MultiToggles)",
+   "version": "0.1.x-1.2.x",
+   "license": "CC-BY-SA-4.0",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery-countdown (Keith Wood)",
+   "version": "2.0.2",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "jquery.duotone",
+   "version": "1.2.3",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "select2 (bundled copy)",
+   "version": "4.0.6-rc.1",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "slick-carousel",
+   "version": "1.6.0",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "formstone stepper",
+   "version": "3.0.8",
+   "license": "MIT",
+   "class": "called",
+   "evidence": [
+    "script.js starts it for markup found in grc-policies.php, includes/admin/ai-platform.php, includes/admin/api-integration/view/costs.php",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "rd-calendar",
+   "version": "1.2.0",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "no call found in application code",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  },
+  {
+   "name": "vide",
+   "version": "0.5.2",
+   "license": "MIT",
+   "class": "loaded-not-called",
+   "evidence": [
+    "script.js can start it, but no page has the markup it looks for",
+    "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+   ],
+   "where": "app/js/core.min.js (bundle)"
+  }
+ ],
+ "other": []
+}

@@ -156,6 +156,9 @@
         .clm-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
         .clm-vr-pos { font-size:12px; color:#4b5563; margin-top:6px; }
         .clm-risk-high { background:#fee2e2; color:#991b1b; }
+        .clm-ap-approved { background:#d1fae5; color:#065f46; }
+        .clm-ap-rejected { background:#fee2e2; color:#991b1b; }
+        .clm-ap-open { background:#fef3c7; color:#78350f; }
         .clm-risk-medium { background:#fef3c7; color:#92400e; }
         .clm-risk-low { background:#f3f4f6; color:#4b5563; }
         .clm-quote { border-left:3px solid #cbd5e1; padding:4px 10px; margin:6px 0; color:#334155; font-size:13px; }

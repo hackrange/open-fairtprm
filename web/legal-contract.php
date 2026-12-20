@@ -67,6 +67,13 @@ foreach ($clmVersions as $v) if ($v['source'] === 'internal') { $clmLatestOurs =
 $clmChain = $clmSvc->verifyChain($clmId);
 $clmEvents = $clmSvc->events($clmId, 300);
 $clmDelegates = $clmLegalSide ? $clmSvc->delegations($clmId) : [];
+// Approval packages: who approved which exact version.
+$clmApSvc = new ContractApprovalService($db, $clmSvc);
+$clmApPackages = $clmApSvc->forContract($clmId);
+$clmApCurrent = $clmApSvc->current($clmId);
+$clmApNewest = $clmVersions ? $clmVersions[0] : null;
+$clmApCanManage = $clmLegalSide && !in_array($clm['status'], ContractService::NO_UPLOAD, true);
+$clmApCandidates = $clmApCanManage ? array_filter($clmApSvc->candidates(), fn($u) => (int)$u['id'] !== (int)$clmCtx['uid']) : [];
 $clmProcurement = $clmLegalSide ? $clmSvc->groupMembers('procurement') : [];
 $clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
 $clmPartyNames = $clmCanEdit ? $clmSvc->counterpartySuggestions() : [];
@@ -257,7 +264,8 @@ if (!$cmpTo && count($clmVersions) >= 2) { $cmpTo = (int)$clmVersions[0]['id']; 
 
 $userNames = [];
 $userIds = array_unique(array_filter(array_merge(
-    array_map(fn($e) => (int)(json_decode((string)$e['detail'], true)['user_id'] ?? 0), $clmEvents))));
+    array_map(fn($e) => (int)(json_decode((string)$e['detail'], true)['user_id'] ?? 0), $clmEvents),
+    array_merge([], ...array_map(fn($p) => array_map(fn($a) => (int)$a['user_id'], $p['approvers']), $clmApPackages)))));
 if ($userIds) {
     foreach ($db->fetchAll("SELECT id, full_name, username FROM users WHERE id IN (" . implode(',', array_map('intval', $userIds)) . ")") as $u) {
         $userNames[(int)$u['id']] = $u['full_name'] ?: $u['username'];
@@ -410,6 +418,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <?php if ($clmExec && in_array($clm['status'], ContractService::CLOSED, true)): require __DIR__ . '/includes/pages/legal-contract/cards/execution.php'; endif; ?>
 
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/versions.php'; ?>
+<?php if ($clmVersions && ($clmApPackages || $clmApCanManage)): require __DIR__ . '/includes/pages/legal-contract/cards/approvals.php'; endif; ?>
 
 
                 <?php if ($clmCanResolve && ($clmRev['groups'] || $clmRevSilent)): $lv = (int)$clmLatest['version_no']; ?>

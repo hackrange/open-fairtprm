@@ -175,6 +175,16 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                     <?php if ($isAdmin): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
                 </div>
                 <p class="clm-note"><?php echo e(t('contracts.intro')); ?></p>
+                <?php $clmApMine = (new ContractApprovalService($db, $clmSvc))->pendingFor((int)$clmCtx['uid']); if ($clmApMine): ?>
+                <div id="apPending" role="status" style="background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:8px; padding:10px 14px; margin-bottom:14px;">
+                    <strong><?php echo e(t('contracts.ap_pending_heading')); ?></strong>
+                    <ul style="margin:6px 0 0; padding-left:18px;">
+                        <?php foreach ($clmApMine as $apRow): ?>
+                        <li><a href="legal-contract.php?id=<?php echo (int)$apRow['id']; ?>#approvals"><?php echo e(t('contracts.ap_pending_item', (string)$apRow['title'], (int)$apRow['version_no'])); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endif; ?>
 
                 <?php if ($clmError !== ''): ?>
                 <div class="clm-error" role="alert"><?php echo e($clmError); ?></div>

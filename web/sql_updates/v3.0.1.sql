@@ -8976,3 +8976,41 @@ CREATE TABLE IF NOT EXISTS coi_reminders (
     UNIQUE KEY uq_coi_reminder (coi_id, stage),
     CONSTRAINT fk_coirem_coi FOREIGN KEY (coi_id) REFERENCES vendor_coi (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CLM approval packages: named users approve one exact version (by SHA-256). A new version needs a new
+-- package. A contract with a package in play locks for signature only on an approved package for that file.
+CREATE TABLE IF NOT EXISTS `contract_approval_packages` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL,
+  `sha256` char(64) NOT NULL COMMENT 'hash of the version when approval was asked for',
+  `status` enum('open','approved','rejected','withdrawn') NOT NULL DEFAULT 'open',
+  `note` varchar(1000) NOT NULL DEFAULT '',
+  `withdraw_reason` varchar(1000) NOT NULL DEFAULT '',
+  `requested_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `closed_at` datetime DEFAULT NULL,
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cap_contract` (`contract_id`, `id`),
+  KEY `idx_cap_version` (`version_id`),
+  CONSTRAINT `fk_cap_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cap_version` FOREIGN KEY (`version_id`) REFERENCES `contract_versions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM approval packages, one exact version each';
+
+CREATE TABLE IF NOT EXISTS `contract_approvals` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `package_id` int(10) unsigned NOT NULL,
+  `contract_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `comment` varchar(1000) NOT NULL DEFAULT '',
+  `decided_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ca_package_user` (`package_id`, `user_id`),
+  KEY `idx_ca_user` (`user_id`, `status`),
+  KEY `idx_ca_contract` (`contract_id`),
+  CONSTRAINT `fk_ca_package` FOREIGN KEY (`package_id`) REFERENCES `contract_approval_packages` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM approval packages: one row per approver';

@@ -1,0 +1,106 @@
+# Software bill of materials
+
+What is inside the `fairtprm:v3.0.1` image, in the two common formats, with a label on every component that says whether the application reaches it.
+
+| File | Format |
+|---|---|
+| `fairtprm-v3.0.1.cdx.json` | CycloneDX 1.6 (JSON) |
+| `fairtprm-v3.0.1.spdx.json` | SPDX 2.3 (JSON) |
+| `reachability.json` | Reachability class and evidence for every component |
+| `ADVISORIES.md` | Result of the last advisory check against these components |
+
+Image: `sha256:bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba` (built 2026-12-20T15:47:13Z).
+
+## What is counted
+
+| Kind | Components | Source |
+|---|---|---|
+| Operating system packages (Debian) | 348 | package database in the image |
+| PHP libraries (Composer) | 9 | `vendor/composer/installed.json` |
+| Front-end libraries and fonts bundled in the webroot | 41 | hand-kept list, checked against the files in the image |
+
+## Reachability
+
+Each component carries one class. In CycloneDX it is the property `fairtprm:reachability`; in SPDX it is a package annotation.
+
+| Class | Meaning | OS | PHP | Front end |
+|---|---|---|---|---|
+| `direct` | started or called by the application | 54 | 3 |  |
+| `loaded` | loaded into a running service or linked by a program the application starts | 91 |  |  |
+| `dependency` | required by a used package, not seen loaded (data, configuration or helper) | 176 | 6 |  |
+| `present` | installed, not reached by the application | 27 |  |  |
+| `called` | loaded by pages and called by application code |  |  | 20 |
+| `loaded-not-called` | loaded by pages, no call found in application code |  |  | 20 |
+| `not-loaded` | in the webroot, not referenced by any page |  |  | 1 |
+
+How it is decided:
+
+- **OS packages.** `direct`: the package owns a service the entrypoint starts or a program the application runs (the list is in the build tool, each with the code that runs it). `loaded`: the package owns a shared library that a running service has mapped or that one of those programs links. `dependency`: required by a used package. `present`: none of these.
+- **PHP libraries.** `direct`: application code names the library's namespace. `dependency`: required by such a library.
+- **Front-end libraries.** `called`: a page loads the file and application code calls the library (or the theme script starts it for markup that a page really has). `loaded-not-called`: the browser downloads it, nothing calls it. `not-loaded`: no page references it.
+
+Limits: this is reachability of a component, not of a single vulnerable function inside it. It is static evidence plus one observation of a running container, so a component marked `present` or `loaded-not-called` is unlikely to be exercised, not proven impossible to exercise.
+
+## Front-end components
+
+| Component | Version | License | Reachability | Where |
+|---|---|---|---|---|
+| bootstrap (CSS) | 4.1.3 | MIT | `called` | `app/css/bootstrap.css, app/css/bootstrap.min.css` |
+| chart.js | 4.4.1 | MIT | `called` | `app/js/chart.min.js` |
+| dancing-script (font) | unversioned | OFL-1.1 | `called` | `app/fonts/dancing-script` |
+| device.js | unversioned | MIT | `called` | `app/js/core.min.js (bundle)` |
+| flag-icons | unversioned | MIT | `called` | `app/flags` |
+| font-awesome | 4.7.0 | OFL-1.1 AND MIT | `called` | `app/fonts/FontAwesome.otf, app/fonts/fontawesome-webfont.eot, app/fonts/fontawesome-webfont.svg, app/fonts/fontawesome-webfont.ttf, app/fonts/fontawesome-webfont.woff, app/fonts/fontawesome-webfont.woff2` |
+| formstone stepper | 3.0.8 | MIT | `called` | `app/js/core.min.js (bundle)` |
+| jquery | 3.7.1 | MIT | `called` | `app/js/core.min.js (bundle)` |
+| jquery-migrate | 3.0.0 | MIT | `called` | `app/js/core.min.js (bundle)` |
+| lightgallery (icon font) | 1.6.2 | GPL-3.0-only | `called` | `app/fonts/lg.eot, app/fonts/lg.svg, app/fonts/lg.ttf, app/fonts/lg.woff` |
+| line icons (SVG set) | unversioned | NOASSERTION | `called` | `app/icons` |
+| linearicons (free) | 1.0.0 | CC-BY-SA-4.0 | `called` | `app/fonts/Linearicons.eot, app/fonts/Linearicons.svg, app/fonts/Linearicons.ttf, app/fonts/Linearicons.woff` |
+| material-design-icons (webfont) | 1.4.57 | OFL-1.1 | `called` | `app/fonts/materialdesignicons-webfont.eot, app/fonts/materialdesignicons-webfont.svg, app/fonts/materialdesignicons-webfont.ttf, app/fonts/materialdesignicons-webfont.woff, app/fonts/materialdesignicons-webfont.woff2` |
+| page-transition | 1.1.3 | MIT | `called` | `app/js/core.min.js (bundle)` |
+| rd-input-label | unversioned | MIT | `called` | `app/js/core.min.js (bundle)` |
+| rd-navbar | 2.2.5 | NOASSERTION | `called` | `app/js/core.min.js (bundle)` |
+| roboto (font) | unversioned | OFL-1.1 | `called` | `app/fonts/roboto` |
+| template theme (style.css, fonts.css, script.js) | unversioned | NOASSERTION | `called` | `app/css/style.css, app/css/fonts.css, app/js/script.js` |
+| tinymce | 6.8.5 | MIT | `called` | `app/vendor/tinymce` |
+| wowjs | 1.1.3 | MIT | `called` | `app/js/core.min.js (bundle)` |
+| UItoTop | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| alpha modules (aUtil, aCounter, aProgressCircle, aCountdown, SimpleFilter, ScrollHandler, MultiToggles) | 0.1.x-1.2.x | CC-BY-SA-4.0 | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| bootstrap (JS) | 4.1.3 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| isotope-layout | 2.2.2 | GPL-3.0-only | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery-countdown (Keith Wood) | 2.0.2 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery-form | 3.51.0 | MIT OR GPL-2.0-only | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery-resize (Ben Alman) | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery-touchswipe | 1.6.18 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery.cookie | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery.duotone | 1.2.3 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| jquery.easing | 1.4.0 | BSD-3-Clause | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| lightgallery | 1.6.2 | GPL-3.0-only | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| materialize parallax | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| owl.carousel | 2.2.1 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| popper.js | unversioned (1.x) | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| rd-calendar | 1.2.0 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| regula | 1.3.4 | BSD-3-Clause | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| select2 (bundled copy) | 4.0.6-rc.1 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| slick-carousel | 1.6.0 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| vide | 0.5.2 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| select2 | 4.0.13 | MIT | `not-loaded` | `app/js/vendor/select2-4.0.13.min.js` |
+
+## PHP libraries
+
+| Library | Version | Reachability | Evidence |
+|---|---|---|---|
+| dompdf/dompdf | v3.1.6 | `direct` | namespace Dompdf used in api/assessment-download-pdf.php, api/assessment-report-pdf.php, api/grc-assessment-report.php |
+| dompdf/php-font-lib | 1.0.2 | `dependency` | required by dompdf/dompdf |
+| dompdf/php-svg-lib | 1.0.2 | `dependency` | required by dompdf/dompdf |
+| masterminds/html5 | 2.10.0 | `dependency` | required by dompdf/dompdf |
+| onelogin/php-saml | 4.3.2 | `direct` | namespace OneLogin used in includes/classes/SAMLHandler/Login.php |
+| phpmailer/phpmailer | v7.5.0 | `direct` | namespace PHPMailer\PHPMailer used in includes/classes/EmailService.php, includes/classes/EmailService/AdminSends.php, includes/classes/EmailService/Alerts.php |
+| robrichards/xmlseclibs | 3.1.5 | `dependency` | required by onelogin/php-saml |
+| sabberworm/php-css-parser | v9.3.0 | `dependency` | required by dompdf/php-svg-lib |
+| thecodingmachine/safe | v3.4.0 | `dependency` | required by sabberworm/php-css-parser |
+
+## Keeping it current
+
+The files are regenerated from the image whenever a dependency changes. The release checks refuse to pass when the image and these files disagree (OS package list, `composer.lock`, or any bundled front-end file), and when a component has a known advisory with a fix available.

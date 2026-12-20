@@ -23,6 +23,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
   cancel or void. Ending notices offer to set the renewal decision to
   Terminate so the contract does not auto-renew. Letter text is stored
   encrypted, and every step is on the contract's activity log.
+- **Contract approvals tied to a version:** the legal side can ask named
+  colleagues to approve the newest version of a contract. Each approval is
+  bound to that exact file by its SHA-256 and never carries over to a later
+  version. Once approval has been asked for, the contract moves to Ready for
+  signature only when every approver has approved the version being locked.
+  A rejection needs a reason and holds until a new request is approved;
+  withdrawing a request needs a reason and is written to the activity log.
+  Approvers see the contracts waiting on them at the top of the contracts
+  list and get an email. Contracts with no approval request work as before.
+- **Software bill of materials:** `docs/sbom` holds the SBOM of the image in
+  CycloneDX 1.6 and SPDX 2.3 (OS packages, PHP libraries, and the front-end
+  libraries and fonts bundled in the webroot), with a reachability label on
+  every component and the evidence for it. `ADVISORIES.md` in the same
+  folder is the result of the advisory check for the release.
 - **Settings home and breadcrumbs:** the admin page now opens on a settings
   home that lists every settings page by area (Platform, Identity and access,
   Vendor risk, Monitoring and integrations, Legal). Each settings page shows
@@ -54,6 +68,22 @@ project adheres to [Semantic Versioning](https://semver.org/).
   time it was sent; it is required when a letter is recorded as sent.
 - **Attachments and Reply-To over Microsoft 365 mail:** the Graph transport now
   carries attachments and a Reply-To address, as SMTP already did.
+
+### Security
+- **Advisory check on every release:** a release now has to pass a check of
+  every component against current advisories: nothing with a fixed version
+  available, and no Critical or High advisory in a PHP or front-end library.
+  An exception needs a written reason and an end date.
+- **Composer removed from the image:** it is a build tool, nothing runs it
+  in a running container, and the copy in the image (2.9.7) had six
+  advisories (CVE-2026-45793, CVE-2026-84361, CVE-2026-59944, CVE-2026-59946,
+  CVE-2026-59947, CVE-2026-59948).
+- **Swiper 3.4.2 removed:** the slider library sat unused in the bundled
+  script and carries GHSA-p3hc-fv2j-rp68 (prototype pollution). No page
+  used it.
+- **Unused website template removed from the image:** demo pages and a
+  second copy of every bundled script (about 31 MB). Apache already refused
+  to serve it; now it is gone. The three default branding images stay.
 
 ### Changed
 - **UpGuard monitoring is kept by default:** until now a vendor domain that

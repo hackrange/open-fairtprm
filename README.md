@@ -268,6 +268,14 @@ scheduler — with two named volumes for state. There is nothing to wire togethe
 
 ---
 
+### Software bill of materials
+
+[`docs/sbom`](docs/sbom/README.md) lists everything in the published image: OS packages, PHP libraries, and the front-end
+libraries and fonts bundled in the webroot. It comes in CycloneDX 1.6 and SPDX 2.3, and every component carries a
+reachability label that says whether the application runs it, loads it, or only has it installed.
+[`docs/sbom/ADVISORIES.md`](docs/sbom/ADVISORIES.md) is the advisory check for the current release: a release has to
+pass it, and any time-limited exception is listed there with its reason.
+
 ## Getting the Code
 
 Before you can deploy the application (via Docker or manually), you need to
