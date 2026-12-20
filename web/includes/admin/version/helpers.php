@@ -274,3 +274,68 @@ function getNewerDockerVersions(array $tags, string $currentVersion): array {
 
     return $newer;
 }
+
+/**
+ * Deletes directories an earlier version shipped and this one does not. An image built for this version never
+ * has them; an install upgraded in place still does, because that upgrade only adds and replaces files. The
+ * list is fixed here, each entry must resolve inside the webroot's app/vendor, and links are never followed.
+ * Returns the relative paths that were removed.
+ */
+function removeRetiredFiles(string $webRoot): array {
+    $retired = ['app/vendor/tinymce'];
+    $base = realpath($webRoot . '/app/vendor');
+    $removed = [];
+    foreach ($retired as $rel) {
+        $dir = $webRoot . '/' . $rel;
+        if ($base === false || is_link($dir) || !is_dir($dir)) continue;
+        $real = realpath($dir);
+        if ($real === false || strpos($real, $base . DIRECTORY_SEPARATOR) !== 0) continue;
+        $items = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($real, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($items as $item) {
+            if ($item->isDir() && !$item->isLink()) @rmdir($item->getPathname());
+            else @unlink($item->getPathname());
+        }
+        if (@rmdir($real)) $removed[] = $rel;
+    }
+    return $removed;
+}
+
+/**
+ * Whether this container's operating system packages belong to the same image build as its application files.
+ * The image records its build time twice: in includes/build-info.php (replaced by an in-place upgrade) and in
+ * /usr/local/share/fairtprm/image-build (never replaced). Files newer than the image, or an image too old to
+ * have the record, mean the container was upgraded in place and still runs the older image's OS packages.
+ * Returns ['in_place' => bool, 'files_built' => string, 'image_built' => string, 'packages' => string[]],
+ * the two times as UTC ISO strings ('' when unknown) and packages as "name version" lines.
+ */
+function versionImageState(string $webRoot, string $shareDir = '/usr/local/share/fairtprm'): array {
+    $iso = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/';
+    $info = is_file($webRoot . '/includes/build-info.php') ? @include $webRoot . '/includes/build-info.php' : null;
+    $files = is_array($info) ? (string)($info['build_date'] ?? '') : '';
+    if (!preg_match($iso, $files)) $files = '';
+    $image = trim((string)@file_get_contents($shareDir . '/image-build'));
+    if (!preg_match($iso, $image)) $image = '';
+    $packages = [];
+    foreach (preg_split('/\R/', (string)@file_get_contents($shareDir . '/runtime-versions')) as $line) {
+        if (preg_match('/^[A-Za-z0-9.+-]{1,60} [A-Za-z0-9.:+~-]{1,80}$/', $line)) $packages[] = $line;
+    }
+    // Same format on both sides, so a plain string comparison orders the two times.
+    $inPlace = $files !== '' && ($image === '' || strcmp($files, $image) > 0);
+    return ['in_place' => $inPlace, 'files_built' => $files, 'image_built' => $image, 'packages' => $packages];
+}
+
+/** A UTC ISO build time in the app's time zone for display, or '' when it is empty or malformed. */
+function versionBuildTimeLabel(string $isoUtc): string {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $isoUtc)) return '';
+    try {
+        return (new DateTime($isoUtc, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone(date_default_timezone_get()))
+            ->format('M j, Y g:i A T');
+    } catch (Exception $e) {
+        return '';
+    }
+}
+

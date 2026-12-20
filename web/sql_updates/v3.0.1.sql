@@ -8682,10 +8682,10 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
   'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `erp_supplier_id` varchar(100) DEFAULT NULL COMMENT ''the ERP or procurement system supplier ID'', ADD UNIQUE KEY `uq_vor_erp_supplier_id` (`erp_supplier_id`)', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
--- Appearance: NULL = light (default), 'dark', or 'system' (follow the device).
+-- Appearance: NULL = not chosen, which follows the device like 'system'; else 'light', 'dark' or 'system'.
 SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
    AND table_name = 'users' AND column_name = 'theme_mode') = 0,
-  'ALTER TABLE `users` ADD COLUMN `theme_mode` varchar(10) DEFAULT NULL COMMENT ''NULL = light, dark, or system (follow the device)''', 'DO 0');
+  'ALTER TABLE `users` ADD COLUMN `theme_mode` varchar(10) DEFAULT NULL COMMENT ''NULL or system = follow the device; light; dark''', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
 -- CLM runbooks: CCPA (service provider, third party, data source, high-risk

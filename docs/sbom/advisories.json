@@ -1,19 +1,13 @@
 {
  "summary": {
-  "checked": "2026-12-20T15:50:15Z",
+  "checked": "2026-12-20T17:37:05Z",
   "database_built": "2026-12-20T06:18:31Z",
-  "image": "sha256:bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba",
+  "image": "sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c",
   "version": "v3.0.1",
   "result": "pass",
   "problems": [],
-  "advisories": 1755,
-  "exceptions_in_use": [
-   "GHSA-5359-pvf2-pw78",
-   "GHSA-mh5m-5hw4-5c69",
-   "GHSA-q742-qvgc-gc2f",
-   "GHSA-v98h-vmpc-fpqv",
-   "GHSA-vg35-5wq7-3x7w"
-  ],
+  "advisories": 1750,
+  "exceptions_in_use": [],
   "exceptions_unused": []
  },
  "advisories": [
@@ -22766,86 +22760,6 @@
    "title": "",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-141999",
    "gate": null
-  },
-  {
-   "id": "GHSA-mh5m-5hw4-5c69",
-   "severity": "High",
-   "component": "tinymce",
-   "version": "6.8.5",
-   "kind": "web",
-   "reachability": "called",
-   "fixed_in": [
-    "7.1.0"
-   ],
-   "fix_state": "fixed",
-   "title": "TinyMCE Cross-Site Scripting (XSS) vulnerability using sanitization bypass through nested SVGs",
-   "url": "https://github.com/advisories/GHSA-mh5m-5hw4-5c69",
-   "gate": "a fixed version is available (7.1.0)",
-   "excepted_until": "2027-01-03"
-  },
-  {
-   "id": "GHSA-q742-qvgc-gc2f",
-   "severity": "High",
-   "component": "tinymce",
-   "version": "6.8.5",
-   "kind": "web",
-   "reachability": "called",
-   "fixed_in": [
-    "7.9.3"
-   ],
-   "fix_state": "fixed",
-   "title": "TinyMCE Cross-Site Scripting (XSS) vulnerability using through data-mce- prefixed src, href, style attributes",
-   "url": "https://github.com/advisories/GHSA-q742-qvgc-gc2f",
-   "gate": "a fixed version is available (7.9.3)",
-   "excepted_until": "2027-01-03"
-  },
-  {
-   "id": "GHSA-v98h-vmpc-fpqv",
-   "severity": "High",
-   "component": "tinymce",
-   "version": "6.8.5",
-   "kind": "web",
-   "reachability": "called",
-   "fixed_in": [
-    "7.9.3"
-   ],
-   "fix_state": "fixed",
-   "title": "TinyMCE Cross-Site Scripting (XSS) vulnerability through `mce:protected` comments",
-   "url": "https://github.com/advisories/GHSA-v98h-vmpc-fpqv",
-   "gate": "a fixed version is available (7.9.3)",
-   "excepted_until": "2027-01-03"
-  },
-  {
-   "id": "GHSA-vg35-5wq7-3x7w",
-   "severity": "High",
-   "component": "tinymce",
-   "version": "6.8.5",
-   "kind": "web",
-   "reachability": "called",
-   "fixed_in": [
-    "7.9.3"
-   ],
-   "fix_state": "fixed",
-   "title": "TinyMCE Cross-Site Scripting (XSS) vulnerability using media plugin `data-mce-object` injection",
-   "url": "https://github.com/advisories/GHSA-vg35-5wq7-3x7w",
-   "gate": "a fixed version is available (7.9.3)",
-   "excepted_until": "2027-01-03"
-  },
-  {
-   "id": "GHSA-5359-pvf2-pw78",
-   "severity": "Medium",
-   "component": "tinymce",
-   "version": "6.8.5",
-   "kind": "web",
-   "reachability": "called",
-   "fixed_in": [
-    "7.0.0"
-   ],
-   "fix_state": "fixed",
-   "title": "TinyMCE Cross-Site Scripting (XSS) vulnerability in handling external SVG files through Object or Embed elements",
-   "url": "https://github.com/advisories/GHSA-5359-pvf2-pw78",
-   "gate": "a fixed version is available (7.0.0)",
-   "excepted_until": "2027-01-03"
   }
  ]
 }

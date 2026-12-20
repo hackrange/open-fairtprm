@@ -272,9 +272,9 @@ function renderImpersonationBanner() {
 // ============================================================================
 
 /**
- * The signed-in user's appearance: 'light' (default), 'dark', or 'system'
- * (follow the device setting). Anything unexpected, no user, or a database
- * without the column yet, is 'light'.
+ * The signed-in user's appearance: 'system' (follow the device setting, the
+ * default for a user who has not chosen), 'light' or 'dark'. No signed-in
+ * user, or a database without the column yet, is 'light'.
  */
 function userThemeMode(): string {
     static $mode = null;
@@ -289,7 +289,7 @@ function userThemeMode(): string {
             $u = $auth->getUser();
             $row = Database::getInstance()->fetchOne('SELECT theme_mode FROM users WHERE id = :id', [':id' => (int)($u['id'] ?? 0)]);
             $m = (string)($row['theme_mode'] ?? '');
-            if (in_array($m, ['dark', 'system'], true)) $mode = $m;
+            $mode = in_array($m, ['light', 'dark'], true) ? $m : 'system';
         }
     } catch (Throwable $e) {
         $mode = 'light';

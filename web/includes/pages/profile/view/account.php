@@ -122,7 +122,7 @@
                             <p class="appearance-intro"><?php echo e(t('profile.appearance_intro')); ?></p>
                             <form method="POST" action="profile.php">
                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                                <?php $apMode = in_array((string)($userDetails['theme_mode'] ?? ''), ['dark', 'system'], true) ? (string)$userDetails['theme_mode'] : 'light'; ?>
+                                <?php $apMode = in_array((string)($userDetails['theme_mode'] ?? ''), ['light', 'dark'], true) ? (string)$userDetails['theme_mode'] : 'system'; ?>
                                 <div class="appearance-options" role="radiogroup" aria-label="<?php echo e(t('profile.appearance')); ?>">
                                     <?php foreach (['light' => t('profile.appearance_light'), 'dark' => t('profile.appearance_dark'), 'system' => t('profile.appearance_system')] as $apKey => $apLabel): ?>
                                     <label class="appearance-option<?php echo $apMode === $apKey ? ' selected' : ''; ?>">

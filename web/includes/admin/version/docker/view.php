@@ -43,6 +43,8 @@
     </div>
 </div>
 
+<?php require __DIR__ . '/upgrade-guide.php'; ?>
+
 <!-- Update Server -->
 <div class="card">
     <h3><?php echo e(t('admin_version.update_server_heading')); ?></h3>

@@ -70,6 +70,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
   carries attachments and a Reply-To address, as SMTP already did.
 
 ### Security
+- **Version page explains the upgrade that applies security patches:**
+  Admin > Version now says plainly that upgrading on the host (pull the new
+  image, recreate the container) upgrades the application and applies the
+  security patches to the operating system packages, and that the Upgrade
+  button on the page does not: it replaces only the application files. "Show
+  the upgrade steps" opens a dialog with the exact commands: find the
+  install's compose folder, back up the database by hand first, set the
+  image version, `docker compose pull`, `docker compose up -d`, check the
+  container is healthy, remove the old image. It warns never to run
+  `docker compose down -v`. The dialog stays open when you click outside
+  it, so it can be read beside a terminal.
+- **Warning on a container upgraded in place:** when the application files
+  are newer than the image the container was started from, the Version page
+  shows a warning with both build times and the packages the container
+  runs. The image now records its build time outside the webroot for this.
 - **Advisory check on every release:** a release now has to pass a check of
   every component against current advisories: nothing with a fixed version
   available, and no Critical or High advisory in a PHP or front-end library.
@@ -81,11 +96,31 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Swiper 3.4.2 removed:** the slider library sat unused in the bundled
   script and carries GHSA-p3hc-fv2j-rp68 (prototype pollution). No page
   used it.
+- **Email template editor replaced (TinyMCE removed):** the bundled
+  TinyMCE 6.8.5 has five open advisories (GHSA-5359-pvf2-pw78,
+  GHSA-q742-qvgc-gc2f, GHSA-v98h-vmpc-fpqv, GHSA-vg35-5wq7-3x7w,
+  GHSA-mh5m-5hw4-5c69) that are fixed only in the 7.x line, which is not
+  MIT licensed. Admin > Email now uses Jodit 4.22.3 (MIT, no known
+  advisories), served from the app with nothing fetched from outside. The
+  visual editor, Switch to Source Code and Preview work as before. A
+  template comes back out of the editor exactly as it went in: the doctype,
+  head and body tag are kept, and tokens that sit between table rows stay
+  where they are. TinyMCE is deleted from the image, and from an install
+  upgraded in place the first time an admin opens Admin > Version. The advisory check
+  now passes with no exceptions.
 - **Unused website template removed from the image:** demo pages and a
   second copy of every bundled script (about 31 MB). Apache already refused
   to serve it; now it is gone. The three default branding images stay.
 
 ### Changed
+- **Appearance defaults to Match system:** a user who has not chosen an
+  appearance in Profile now follows the device setting (dark on a dark
+  device, light on a light one) instead of always light. Light, Dark and
+  Match system can still be chosen in Profile > Appearance, and a choice of
+  Light is now stored so it holds on a dark device. Users who had picked
+  Light before this change were stored the same way as users who never
+  chose, so they follow the device until they pick Light again. Pages shown
+  before sign-in stay light.
 - **UpGuard monitoring is kept by default:** until now a vendor domain that
   the integration started monitoring to read a score was un-monitored again
   straight away. It now stays monitored unless the new un-monitor setting is

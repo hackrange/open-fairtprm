@@ -9,7 +9,7 @@ What is inside the `fairtprm:v3.0.1` image, in the two common formats, with a la
 | `reachability.json` | Reachability class and evidence for every component |
 | `ADVISORIES.md` | Result of the last advisory check against these components |
 
-Image: `sha256:bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba` (built 2026-12-20T15:47:13Z).
+Image: `sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c` (built 2026-12-20T17:34:09Z).
 
 ## What is counted
 
@@ -52,6 +52,7 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | flag-icons | unversioned | MIT | `called` | `app/flags` |
 | font-awesome | 4.7.0 | OFL-1.1 AND MIT | `called` | `app/fonts/FontAwesome.otf, app/fonts/fontawesome-webfont.eot, app/fonts/fontawesome-webfont.svg, app/fonts/fontawesome-webfont.ttf, app/fonts/fontawesome-webfont.woff, app/fonts/fontawesome-webfont.woff2` |
 | formstone stepper | 3.0.8 | MIT | `called` | `app/js/core.min.js (bundle)` |
+| jodit | 4.22.3 | MIT | `called` | `app/vendor/jodit/jodit.min.js, app/vendor/jodit/jodit.min.css, app/vendor/jodit/LICENSE.txt` |
 | jquery | 3.7.1 | MIT | `called` | `app/js/core.min.js (bundle)` |
 | jquery-migrate | 3.0.0 | MIT | `called` | `app/js/core.min.js (bundle)` |
 | lightgallery (icon font) | 1.6.2 | GPL-3.0-only | `called` | `app/fonts/lg.eot, app/fonts/lg.svg, app/fonts/lg.ttf, app/fonts/lg.woff` |
@@ -63,7 +64,6 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | rd-navbar | 2.2.5 | NOASSERTION | `called` | `app/js/core.min.js (bundle)` |
 | roboto (font) | unversioned | OFL-1.1 | `called` | `app/fonts/roboto` |
 | template theme (style.css, fonts.css, script.js) | unversioned | NOASSERTION | `called` | `app/css/style.css, app/css/fonts.css, app/js/script.js` |
-| tinymce | 6.8.5 | MIT | `called` | `app/vendor/tinymce` |
 | wowjs | 1.1.3 | MIT | `called` | `app/js/core.min.js (bundle)` |
 | UItoTop | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | alpha modules (aUtil, aCounter, aProgressCircle, aCountdown, SimpleFilter, ScrollHandler, MultiToggles) | 0.1.x-1.2.x | CC-BY-SA-4.0 | `loaded-not-called` | `app/js/core.min.js (bundle)` |

@@ -1,6 +1,6 @@
 # Advisory check
 
-Image `fairtprm:v3.0.1` (`sha256:bb336462c0c2`), checked 2026-12-20T15:50:15Z against an advisory database built 2026-12-20T06:18:31Z.
+Image `fairtprm:v3.0.1` (`sha256:3c55e696c567`), checked 2026-12-20T17:37:05Z against an advisory database built 2026-12-20T06:18:31Z.
 
 **Result: PASS.**
 
@@ -15,17 +15,7 @@ The check runs before every release and whenever the test suite runs, because a 
 
 ## PHP and front-end libraries
 
-| Advisory | Severity | Component | Reachability | Fixed in | Status |
-|---|---|---|---|---|---|
-| GHSA-mh5m-5hw4-5c69 | High | tinymce 6.8.5 | `called` | 7.1.0 | excepted until 2027-01-03 |
-| GHSA-q742-qvgc-gc2f | High | tinymce 6.8.5 | `called` | 7.9.3 | excepted until 2027-01-03 |
-| GHSA-v98h-vmpc-fpqv | High | tinymce 6.8.5 | `called` | 7.9.3 | excepted until 2027-01-03 |
-| GHSA-vg35-5wq7-3x7w | High | tinymce 6.8.5 | `called` | 7.9.3 | excepted until 2027-01-03 |
-| GHSA-5359-pvf2-pw78 | Medium | tinymce 6.8.5 | `called` | 7.0.0 | excepted until 2027-01-03 |
-
-### Exceptions
-
-- **tinymce** (GHSA-5359-pvf2-pw78, GHSA-q742-qvgc-gc2f, GHSA-v98h-vmpc-fpqv, GHSA-vg35-5wq7-3x7w, GHSA-mh5m-5hw4-5c69), until 2027-01-03. The fix is TinyMCE 7.9.3 or later, which is licensed GPL-2.0-or-later instead of MIT: the upgrade is waiting on a license decision. Exposure is limited: only the admin email template editor loads TinyMCE, so the content it handles is typed or pasted by an administrator.
+No known advisories.
 
 ## Operating system packages
 

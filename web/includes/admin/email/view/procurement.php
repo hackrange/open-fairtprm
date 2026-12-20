@@ -162,7 +162,7 @@
                             <button type="button" class="btn btn-sm btn-secondary email-preview-btn" data-source="htmlSource_p_<?php echo $tplId; ?>" style="font-size: 11px; padding: 3px 10px; margin-left: 4px;"><?php echo e(t('admin_email.btn_preview')); ?></button>
                         </div>
                         <div id="htmlEditor_p_<?php echo $tplId; ?>">
-                            <textarea name="email_body_html" class="form-control tinymce-email" id="htmlSource_p_<?php echo $tplId; ?>" rows="14"><?php echo e($tpl['email_body_html']); ?></textarea>
+                            <textarea name="email_body_html" class="form-control email-html-editor" id="htmlSource_p_<?php echo $tplId; ?>" rows="14"><?php echo e($tpl['email_body_html']); ?></textarea>
                         </div>
                         <div class="form-help"><?php echo e(t('admin_email.help_html_editor')); ?></div>
                     </div>

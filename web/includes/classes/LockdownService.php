@@ -72,7 +72,7 @@ class LockdownService
         '/app/fonts/',
         '/app/flags/',
         '/app/docs/',
-        '/app/vendor/tinymce/',
+        '/app/vendor/jodit/',
         '/errors/',
         '/app/template/',
     ];

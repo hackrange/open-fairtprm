@@ -1337,7 +1337,7 @@ docker_refactor_3.0.1/
     │   ├── icons/                    # Icon sets
     │   ├── images/                   # Logos, branding images
     │   ├── template/                 # HTML template sources (Pug/SCSS)
-    │   └── vendor/                   # Frontend libraries (TinyMCE)
+    │   └── vendor/                   # Frontend libraries (Jodit editor)
     │
     ├── config/                       # Application configuration
     │   ├── config.sample.php         # Config template (committed)

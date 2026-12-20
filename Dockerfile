@@ -91,6 +91,11 @@ RUN set -e; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
     cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
+    # The email template editor: Jodit (MIT), served from the webroot. It replaces
+    # TinyMCE 6.8.5, whose open advisories are fixed only in the GPL-licensed 7.x.
+    rm -rf /var/www/html/app/vendor/tinymce; \
+    mkdir -p /var/www/html/app/vendor/jodit; \
+    cp -p  $pp/app/vendor/jodit/jodit.min.js $pp/app/vendor/jodit/jodit.min.css $pp/app/vendor/jodit/LICENSE.txt /var/www/html/app/vendor/jodit/; \
     mkdir -p /var/www/html/app/css/dark; \
     cp -p  $pp/app/css/dark/*.css /var/www/html/app/css/dark/; \
     mkdir -p /var/www/html/app/flags; \
@@ -257,7 +262,8 @@ RUN set -e; \
     # Build time for Admin > Version. A PHP file under includes/ rather than a
     # plain file at the web root, so it is never served; the in-app upgrader
     # extracts /var/www/html, so an in-place upgrade carries the new date too.
-    printf "<?php\n// Written at image build time; read by Admin > Version.\nreturn ['build_date' => '%s'];\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /var/www/html/includes/build-info.php; \
+    built="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
+    printf "<?php\n// Written at image build time; read by Admin > Version.\nreturn ['build_date' => '%s'];\n" "$built" > /var/www/html/includes/build-info.php; \
     install -d -m 0755 /usr/local/lib/fairtprm; \
     install -m 0755 -o root -g root $pp/office/clm_office.py /usr/local/lib/fairtprm/clm_office.py; \
     mkdir -p /usr/local/share/fairtprm; \
@@ -265,6 +271,15 @@ RUN set -e; \
       dpkg-query -W -f='${Package} ${Version}\n' 'php*-cli' apache2 openssl libssl3 mariadb-server libc6 curl libreoffice-writer | awk 'NF == 2'; \
     } > /usr/local/share/fairtprm/runtime-versions; \
     cat /usr/local/share/fairtprm/runtime-versions; \
+    # The same build time, outside the webroot: the in-app upgrader never replaces
+    # it, so Admin > Version can tell a container whose files are newer than its
+    # image (upgraded in place, OS packages not updated). PHP may read this one
+    # directory; a container started from an older image cannot, which says the same.
+    printf '%s\n' "$built" > /usr/local/share/fairtprm/image-build; \
+    for ini in /etc/php/*/apache2/conf.d/99-hardening.ini /etc/php/*/fpm/conf.d/99-hardening.ini; do \
+        if [ -f "$ini" ] && ! grep -q '^open_basedir.*/usr/local/share/fairtprm' "$ini"; then sed -i '/^open_basedir[[:space:]]*=/ s#[[:space:]]*$#:/usr/local/share/fairtprm#' "$ini"; fi; \
+    done; \
+    grep -q '^open_basedir.*:/usr/local/share/fairtprm$' /etc/php/*/apache2/conf.d/99-hardening.ini; \
     chown -R www-data:www-data /var/www/html/; \
     rm -rf /tmp/build; \
     \
@@ -542,6 +557,8 @@ RUN set -e; \
         /var/www/html/includes/classes/BlackKiteClient.php /var/www/html/includes/admin/srs/actions-providers.php \
         /var/www/html/includes/admin/srs/view/rating-provider.php \
         /var/www/html/includes/admin/home.php \
+        /var/www/html/app/vendor/jodit/jodit.min.js /var/www/html/app/vendor/jodit/jodit.min.css \
+        /var/www/html/includes/admin/version/docker/upgrade-guide.php \
         /var/www/html/includes/classes/ContractApprovalService.php /var/www/html/includes/pages/legal-contract/cards/approvals.php \
         /var/www/html/includes/pages/contact-fields/vat.php /var/www/html/includes/pages/admin/styles.php \
         /var/www/html/includes/pages/vendor-tasks-view/script.php /var/www/html/includes/partials/vendor-tasks-view.php \

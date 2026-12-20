@@ -1,9 +1,9 @@
 <?php /*
-   includes/admin/email.php: The template editor script: branding preview, TinyMCE, tabs and provider presets.
+   includes/admin/email.php: The template editor script: branding preview, the visual editor (Jodit), tabs and provider presets.
    Included in place; runs in the page's scope.
 */ ?>
 <?php
-// Get branding colors for TinyMCE visual preview
+// Branding colors for the visual preview in the editor
 $emailBranding = EmailService::getEmailBrandingVars();
 ?>
 <script nonce="<?php echo cspNonce(); ?>">
@@ -16,12 +16,38 @@ var emailBranding = {
     logo_img: <?php echo json_encode($emailBranding['logo_img']); ?>
 };
 
-// Initialize TinyMCE on email template textareas when their parent becomes visible
-var tinymceInitialized = {};
+// Visual editors by textarea id, made when a template panel opens.
+var emailEditors = {};
+// What surrounds the body of a whole-document template, by textarea id (see initEmailEditor).
+var emailDocParts = {};
+
+// The full HTML of a template that is open in the visual editor.
+function emailEditorHtml(id) {
+    var p = emailDocParts[id] || { head: '', tail: '', tbody: true };
+    emailEditors[id].synchronizeValues();
+    var body = restoreTableTokens(emailEditors[id].value);
+    // Browsers add <tbody> to every table they parse. A template written without it is given back without it.
+    if (!p.tbody) body = body.replace(/<\/?tbody>/g, '');
+    return p.head + body + p.tail;
+}
+
+// A {{token}} placed between table rows or cells (a block of generated rows, or a {{#section}} around rows) is not
+// valid there, and a browser moves such text out of the table when it parses the HTML. While the template is in
+// the visual editor these tokens ride inside comments, which may sit anywhere in a table, and come back out after.
+var TABLE_TOKEN_BEFORE = '(<(?:table|tbody|thead|tfoot|tr)\\b[^>]*>|<\\/(?:tr|td|th|tbody|thead|tfoot)>|<!--tprm-token:[^>]*-->)';
+var TABLE_TOKEN_AFTER = '(?=\\s*(?:<(?:tr|td|th|tbody|thead|tfoot)\\b|<\\/(?:tr|tbody|thead|tfoot|table)>|\\{\\{[#\\/]?\\w+\\}\\}))';
+function protectTableTokens(html) {
+    var re = new RegExp(TABLE_TOKEN_BEFORE + '(\\s*)(\\{\\{[#\\/]?\\w+\\}\\})' + TABLE_TOKEN_AFTER, 'i');
+    for (var i = 0; i < 200 && re.test(html); i++) html = html.replace(re, '$1$2<!--tprm-token:$3-->');
+    return html;
+}
+function restoreTableTokens(html) {
+    return html.replace(/<!--tprm-token:(\{\{[#\/]?\w+\}\})-->/g, '$1');
+}
 
 // Replace branding placeholders with actual values for visual display
 function resolveBrandingPlaceholders(html) {
-    // Clean up any mce:protected corruption from previous TinyMCE protect option
+    // Templates saved with the earlier editor can carry its protect markers: turn them back into tokens.
     html = html.replace(/&lt;!--mce:protected %7[Bb]%7[Bb](\w+)%7[Dd]%7[Dd]--&gt;/g, '{{$1}}');
     html = html.replace(/<!--mce:protected %7[Bb]%7[Bb](\w+)%7[Dd]%7[Dd]-->/g, '{{$1}}');
 
@@ -64,46 +90,50 @@ function restoreBrandingPlaceholders(html) {
     return html;
 }
 
-function initTinyMCE(textareaId) {
-    if (tinymceInitialized[textareaId]) return;
+// One Jodit editor per template textarea, made when its panel opens. The editing area is an iframe, so the
+// page's own styles do not leak into the email, and nothing is fetched from outside: the source view is the
+// plain textarea (Jodit's own would load Ace from a CDN) and HTML beautifying (another CDN script) is off.
+function initEmailEditor(textareaId) {
+    if (emailEditors[textareaId]) return;
     var el = document.getElementById(textareaId);
-    if (!el) return;
+    if (!el || typeof Jodit === 'undefined') return;
 
     // Pre-resolve branding placeholders so colors render visually in the editor
-    var resolvedHtml = resolveBrandingPlaceholders(el.value);
-    el.value = resolvedHtml;
+    el.value = resolveBrandingPlaceholders(el.value);
 
-    tinymceInitialized[textareaId] = true;
-    tinymce.init({
-        selector: '#' + textareaId,
+    // A template that is a whole HTML document keeps its doctype, head and body tag: only what is inside the body
+    // goes to the editor, and the rest is put back around it, untouched, whenever the HTML is read out again.
+    var parts = /^([\s\S]*?<body[^>]*>)([\s\S]*?)(<\/body>[\s\S]*)$/i.exec(el.value);
+    emailDocParts[textareaId] = { head: parts ? parts[1] : '', tail: parts ? parts[3] : '', tbody: /<tbody[\s>]/i.test(el.value) };
+    el.value = protectTableTokens(parts ? parts[2] : el.value);
+    // The body tag's own inline style (background, font) is shown in the editing area too.
+    var bodyStyle = parts ? ((/<body[^>]*\sstyle="([^"]*)"/i.exec(parts[1]) || [])[1] || '') : '';
+    var editor = Jodit.make(el, {
         height: 450,
-        menubar: 'edit view insert format table',
-        plugins: 'code table link lists fullscreen preview searchreplace',
-        toolbar: 'undo redo | styles | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link table | removeformat | code fullscreen',
-        content_css: false,
-        content_style: 'body { font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; max-width: 600px; margin: 10px auto; background-color: #f4f4f4; }',
-        valid_elements: '*[*]',
-        valid_children: '+body[style|table|div|p|a|img|h1|h2|h3|h4|h5|h6|ul|ol|li|br|hr|strong|em|span]',
-        extended_valid_elements: 'table[*],tr[*],td[*],th[*],a[*],img[*],div[*],p[*],span[*],h1[*],h2[*],h3[*],ul[*],ol[*],li[*],strong[*],em[*],br,hr',
-        entity_encoding: 'raw',
-        verify_html: false,
-        convert_urls: false,
-        relative_urls: false,
-        remove_script_host: false,
-        forced_root_block: '',
-        setup: function(editor) {
-            editor.on('change', function() {
-                editor.save();
-            });
-            editor.on('init', function() {
-                // Force resolved HTML into editor after init to ensure colors render
-                editor.setContent(resolvedHtml);
-            });
-        }
+        iframe: true,
+        iframeStyle: 'html { margin: 0; padding: 0; } body { font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; max-width: 600px; margin: 10px auto; padding: 0; background-color: #f4f4f4; } table { border-collapse: separate; }' + (bodyStyle ? ' body { ' + bodyStyle.replace(/[{}<>]/g, '') + ' }' : ''),
+        iframeCSSLinks: [],
+        enter: 'br',
+        // The toolbar follows dark mode; the email itself is always shown on its own light background.
+        theme: (window.fairThemeIsDark && window.fairThemeIsDark()) ? 'dark' : 'default',
+        sourceEditor: 'area',
+        beautifyHTML: false,
+        toolbarAdaptive: false,
+        toolbarSticky: false,
+        hidePoweredByJodit: true,
+        showCharsCounter: false,
+        showWordsCounter: false,
+        showXPathInStatusbar: false,
+        spellcheck: true,
+        // Email HTML is kept as written: no tag rewriting, no dropped empty cells, no entity changes.
+        cleanHTML: { fillEmptyParagraph: false, removeEmptyElements: false, replaceNBSP: false, replaceOldTags: false, timeout: 0 },
+        disablePlugins: 'speech-recognize,ai-assistant,file,image,image-properties,image-processor,media,video,drag-and-drop,drag-and-drop-element,about,powered-by-jodit,source,print,spellcheck,class-span',
+        buttons: 'undo,redo,|,paragraph,|,bold,italic,underline,strikethrough,|,brush,|,left,center,right,|,ul,ol,|,link,table,|,eraser,|,find,fullsize'
     });
+    emailEditors[textareaId] = editor;
 }
 
-// Initialize TinyMCE when a template accordion is opened
+// The editor is made when a template accordion is opened
 var origToggle = typeof toggleEmailTemplate === 'function' ? toggleEmailTemplate : null;
 
 // Toggle between WYSIWYG and source code view
@@ -111,13 +141,15 @@ document.addEventListener('click', function(e) {
     var toggleBtn = e.target.closest('.email-editor-toggle');
     if (toggleBtn) {
         var sourceId = toggleBtn.getAttribute('data-source');
-        var editor = tinymce.get(sourceId);
+        var editor = emailEditors[sourceId];
         if (editor) {
-            // Switch to source code - remove TinyMCE
-            editor.save();
-            editor.remove();
-            delete tinymceInitialized[sourceId];
+            // Switch to source code: write the HTML back to the textarea and take the editor away.
+            var edited = emailEditorHtml(sourceId);
+            editor.destruct();
+            delete emailEditors[sourceId];
+            delete emailDocParts[sourceId];
             var ta = document.getElementById(sourceId);
+            if (ta) ta.value = edited;
             if (ta) {
                 // Restore {{placeholder}} tokens for source editing
                 ta.value = restoreBrandingPlaceholders(ta.value);
@@ -136,7 +168,7 @@ document.addEventListener('click', function(e) {
                 ta.style.fontSize = '';
                 ta.style.lineHeight = '';
             }
-            initTinyMCE(sourceId);
+            initEmailEditor(sourceId);
             toggleBtn.textContent = <?php echo json_encode(t('admin_email.btn_switch_source')); ?>;
         }
     }
@@ -145,8 +177,8 @@ document.addEventListener('click', function(e) {
     var previewBtn = e.target.closest('.email-preview-btn');
     if (previewBtn) {
         var sourceId = previewBtn.getAttribute('data-source');
-        var editor = tinymce.get(sourceId);
-        var html = editor ? editor.getContent() : document.getElementById(sourceId).value;
+        var editor = emailEditors[sourceId];
+        var html = editor ? emailEditorHtml(sourceId) : document.getElementById(sourceId).value;
         // Wrap in a proper HTML document if not already a full document
         if (html.indexOf('<html') === -1) {
             html = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0; padding:0; font-family: Arial, sans-serif; background-color: #f4f4f4;">' + html + '</body></html>';
@@ -166,13 +198,14 @@ document.getElementById('emailPreviewClose').addEventListener('click', function(
     document.getElementById('emailPreviewModal').style.display = 'none';
 });
 
-// Sync TinyMCE content before form submit and restore placeholders
+// Write each editor's HTML to its textarea before the form posts, then restore the placeholders
 document.addEventListener('submit', function(e) {
-    if (typeof tinymce !== 'undefined') {
-        tinymce.triggerSave();
-    }
+    Object.keys(emailEditors).forEach(function(id) {
+        var ta = document.getElementById(id);
+        if (ta) ta.value = emailEditorHtml(id);
+    });
     // Restore branding placeholders in all email template textareas before POST
-    document.querySelectorAll('.tinymce-email').forEach(function(ta) {
+    document.querySelectorAll('.email-html-editor').forEach(function(ta) {
         ta.value = restoreBrandingPlaceholders(ta.value);
     });
 });
@@ -206,10 +239,10 @@ function toggleEmailTemplate(id) {
     if (el.style.display === 'none') {
         el.style.display = 'block';
         if (arrow) arrow.innerHTML = '&#9650;';
-        // Auto-init TinyMCE on the textarea inside this panel
-        var ta = el.querySelector('.tinymce-email');
-        if (ta && ta.id && typeof tinymce !== 'undefined') {
-            setTimeout(function() { initTinyMCE(ta.id); }, 100);
+        // Make the visual editor for the textarea inside this panel
+        var ta = el.querySelector('.email-html-editor');
+        if (ta && ta.id && typeof Jodit !== 'undefined') {
+            setTimeout(function() { initEmailEditor(ta.id); }, 100);
         }
     } else {
         el.style.display = 'none';

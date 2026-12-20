@@ -3,16 +3,16 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "fairtprm-v3.0.1",
- "documentNamespace": "https://dockerregistry.fairtprm.com/spdx/fairtprm-v3.0.1-3d796eb7-52cb-579d-ae86-74cc7cd27313",
+ "documentNamespace": "https://dockerregistry.fairtprm.com/spdx/fairtprm-v3.0.1-1ff54192-470e-56b8-a262-6997b1c5e339",
  "creationInfo": {
-  "created": "2026-12-20T15:47:13Z",
+  "created": "2026-12-20T17:34:09Z",
   "creators": [
    "Tool: syft-1.58.0",
    "Tool: fairtprm-sbom-builder-1"
   ],
   "licenseListVersion": "3.29"
  },
- "comment": "image sha256:bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba; dpkg 1e1563ddf58e9b261d81b71eb26948145bb365e8a9dbe753583115987d987cb4; composer.lock 947bf33c6793178e09e73483dc76fc218f8110d2ff98e29aa9e6de786bb237f4; bundled 7b9cd8adc53d8aba31bf1801cae0e742a762f751ba99a74595f0fa4df6342745",
+ "comment": "image sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c; dpkg 1e1563ddf58e9b261d81b71eb26948145bb365e8a9dbe753583115987d987cb4; composer.lock 947bf33c6793178e09e73483dc76fc218f8110d2ff98e29aa9e6de786bb237f4; bundled e12f6e888ce9d45577be4976727eb2c9a6c13121cc01a2efd09846b0536d2d22",
  "packages": [
   {
    "SPDXID": "SPDXRef-Package-bundled-UItoTop-unversioned",
@@ -27,7 +27,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -62,7 +62,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apt, clamav-base, clamav-daemon"
@@ -82,7 +82,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -117,7 +117,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/sbin/apachectl: graceful reload after upgrade"
@@ -177,7 +177,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/sbin/apache2: web server, started by entrypoint.sh"
@@ -237,7 +237,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the apache runtime, loaded as plugins"
@@ -297,7 +297,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the apache runtime, loaded as plugins"
@@ -332,7 +332,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -393,7 +393,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by bash"
@@ -454,7 +454,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -490,7 +490,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/bash: entrypoint.sh"
@@ -510,7 +510,7 @@
    "sourceInfo": "bundled in the webroot: app/css/bootstrap.css, app/css/bootstrap.min.css",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, admin.php, app/css/bootstrap.min.css"
@@ -537,7 +537,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -579,7 +579,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/logger: entrypoint.sh log forwarding"
@@ -640,7 +640,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -660,7 +660,7 @@
    "sourceInfo": "bundled in the webroot: app/js/chart.min.js",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by grc-crosswalk.php, grc-dashboard.php, grc-fairscore.php; called in app/js/clm-dashboard.js, grc-crosswalk.php, includes/pages/grc-dashboard/view/script.php"
@@ -708,7 +708,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the clamav runtime, loaded as plugins"
@@ -768,7 +768,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the clamav runtime, loaded as plugins"
@@ -828,7 +828,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/sbin/clamd: upload virus scanning, started by entrypoint.sh"
@@ -888,7 +888,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/freshclam: virus signature updates, started by entrypoint.sh"
@@ -924,7 +924,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/tee: crontab install (cron-jobs.php); /usr/bin/timeout: time limits around document tools"
@@ -960,7 +960,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/sbin/cron: scheduled jobs, started by entrypoint.sh"
@@ -1041,7 +1041,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by cron"
@@ -1077,7 +1077,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1097,7 +1097,7 @@
    "sourceInfo": "bundled in the webroot: app/fonts/dancing-script",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by contract-sign.php, includes/classes/ContractSignSpots.php, includes/pages/signatures-pending/style.php"
@@ -1139,7 +1139,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1174,7 +1174,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by clamav-base, clamav-daemon, clamav-freshclam"
@@ -1254,7 +1254,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1290,7 +1290,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by bash, mariadb-client"
@@ -1310,7 +1310,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); sets device classes on <html> as soon as the bundle loads; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -1346,7 +1346,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1381,7 +1381,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg, gpg-wks-client"
@@ -1414,7 +1414,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); namespace Dompdf used in api/assessment-download-pdf.php, api/assessment-report-pdf.php, api/grc-assessment-report.php"
@@ -1492,7 +1492,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dompdf/dompdf"
@@ -1570,7 +1570,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dompdf/dompdf"
@@ -1605,7 +1605,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by clamav-daemon, clamav-freshclam, grep"
@@ -1641,7 +1641,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1677,7 +1677,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1697,7 +1697,7 @@
    "sourceInfo": "bundled in the webroot: app/flags",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by includes/classes/LockdownService.php, includes/contact-fields.php"
@@ -1723,7 +1723,7 @@
    "sourceInfo": "bundled in the webroot: app/fonts/FontAwesome.otf, app/fonts/fontawesome-webfont.eot, app/fonts/fontawesome-webfont.svg, app/fonts/fontawesome-webfont.ttf, app/fonts/fontawesome-webfont.woff, app/fonts/fontawesome-webfont.woff2",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, breach-alerts.php, documentation.php"
@@ -1765,7 +1765,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -1825,7 +1825,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by fontconfig, libfontconfig1"
@@ -1905,7 +1905,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -1985,7 +1985,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -2065,7 +2065,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by fontconfig-config"
@@ -2125,7 +2125,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by fontconfig-config"
@@ -2185,7 +2185,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -2205,7 +2205,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); script.js starts it for markup found in grc-policies.php, includes/admin/ai-platform.php, includes/admin/api-integration/view/costs.php; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -2265,7 +2265,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -2301,7 +2301,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -2381,7 +2381,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgcc-s1, libgomp1, libstdc++6"
@@ -2416,7 +2416,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgpgme11"
@@ -2476,7 +2476,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg"
@@ -2536,7 +2536,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg"
@@ -2571,7 +2571,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg, gpg-wks-client, gpg-wks-server"
@@ -2631,7 +2631,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg, gpg-wks-client, gpg-wks-server"
@@ -2711,7 +2711,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg"
@@ -2791,7 +2791,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg"
@@ -2826,7 +2826,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dirmngr, gpg, gpg-agent"
@@ -2861,7 +2861,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg"
@@ -2896,7 +2896,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gnupg"
@@ -2932,7 +2932,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/grep: WAF block count (lockdown.php)"
@@ -2968,7 +2968,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -3004,7 +3004,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -3084,7 +3084,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2, clamav-daemon, cron"
@@ -3119,7 +3119,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -3180,7 +3180,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgstreamer-plugins-base1.0-0"
@@ -3200,7 +3200,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3211,6 +3211,33 @@
      "referenceCategory": "PACKAGE-MANAGER",
      "referenceType": "purl",
      "referenceLocator": "pkg:npm/isotope-layout@2.2.2"
+    }
+   ]
+  },
+  {
+   "SPDXID": "SPDXRef-Package-bundled-jodit-4.22.3",
+   "name": "jodit",
+   "versionInfo": "4.22.3",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "supplier": "NOASSERTION",
+   "sourceInfo": "bundled in the webroot: app/vendor/jodit/jodit.min.js, app/vendor/jodit/jodit.min.css, app/vendor/jodit/LICENSE.txt",
+   "annotations": [
+    {
+     "annotationDate": "2026-12-20T17:34:09Z",
+     "annotationType": "OTHER",
+     "annotator": "Tool: fairtprm-sbom-builder-1",
+     "comment": "reachability: called (loaded by pages and called by application code); referenced by includes/admin/email/view/breach.php; called in includes/admin/email/view/script.php"
+    }
+   ],
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:npm/jodit@4.22.3"
     }
    ]
   },
@@ -3227,7 +3254,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); script.js and every plugin in the bundle run on it; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3254,7 +3281,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3274,7 +3301,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3301,7 +3328,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); patches jQuery as soon as the bundle loads; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3328,7 +3355,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3348,7 +3375,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3375,7 +3402,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3395,7 +3422,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3415,7 +3442,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -3458,7 +3485,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libabsl_base.so.20220623.0.0 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20220623.0.0 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20220623.0.0 mapped by running /usr/sbin/apache2"
@@ -3538,7 +3565,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -3574,7 +3601,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by coreutils, logrotate, rsync"
@@ -3610,7 +3637,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server-core"
@@ -3645,7 +3672,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libaom.so.3.6.0 mapped by running /usr/sbin/apache2"
@@ -3725,7 +3752,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the apache runtime, loaded as plugins"
@@ -3806,7 +3833,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the apache runtime, loaded as plugins"
@@ -3841,7 +3868,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libapr-1.so.0.7.2 mapped by running /usr/sbin/apache2"
@@ -3876,7 +3903,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libaprutil-1.so.0.6.3 mapped by running /usr/sbin/apache2"
@@ -3956,7 +3983,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2-bin"
@@ -4016,7 +4043,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2-bin"
@@ -4076,7 +4103,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -4137,7 +4164,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libargon2.so.1 mapped by running /usr/sbin/apache2"
@@ -4172,7 +4199,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dirmngr, gnupg-utils, gpg"
@@ -4208,7 +4235,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by coreutils"
@@ -4269,7 +4296,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libaudit1"
@@ -4305,7 +4332,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libaudit.so.1 linked by /usr/bin/sudo"
@@ -4365,7 +4392,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libcups2"
@@ -4445,7 +4472,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libavahi-common3"
@@ -4505,7 +4532,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libavahi-client3, libcups2"
@@ -4540,7 +4567,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libavif.so.15.0.1 mapped by running /usr/sbin/apache2"
@@ -4575,7 +4602,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libmount1, mount, util-linux"
@@ -4635,7 +4662,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by liborcus-0.17-0, liborcus-parser-0.17-0"
@@ -4695,7 +4722,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by liborcus-0.17-0"
@@ -4755,7 +4782,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -4815,7 +4842,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libboost-locale1.74.0"
@@ -4851,7 +4878,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2"
@@ -4887,7 +4914,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.0.9 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.0.9 mapped by running /usr/sbin/apache2"
@@ -4923,7 +4950,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libbsd.so.0.11.7 mapped by running /usr/sbin/apache2"
@@ -4984,7 +5011,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libbz2.so.1.0 linked by /usr/bin/freshclam; /usr/lib/x86_64-linux-gnu/libbz2.so.1.0.4 mapped by running /usr/sbin/apache2"
@@ -5044,7 +5071,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/locale/C.utf8/LC_CTYPE mapped by running /usr/sbin/apache2"
@@ -5079,7 +5106,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libpthread.so.0 linked by /usr/lib/libreoffice/program/soffice.bin; /lib64/ld-linux-x86-64.so.2 linked by /usr/bin/bash; /usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache mapped by running /usr/sbin/apache2"
@@ -5114,7 +5141,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core, poppler-utils"
@@ -5175,7 +5202,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libcap-ng.so.0 linked by /usr/bin/sudo"
@@ -5211,7 +5238,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libcap.so.2 linked by /usr/bin/logger"
@@ -5272,7 +5299,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2, libgstreamer1.0-0"
@@ -5307,7 +5334,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the clamav runtime, loaded as plugins"
@@ -5368,7 +5395,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -5429,7 +5456,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libclucene-contribs1v5, libreoffice-core"
@@ -5490,7 +5517,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libcom_err.so.2 linked by /usr/bin/freshclam; /usr/lib/x86_64-linux-gnu/libcom_err.so.2.1 mapped by running /usr/sbin/apache2"
@@ -5570,7 +5597,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-client"
@@ -5606,7 +5633,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libcrypt.so.1 linked by /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0 mapped by running /usr/sbin/apache2"
@@ -5641,7 +5668,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -5702,7 +5729,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.8.0 mapped by running /usr/sbin/apache2"
@@ -5738,7 +5765,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libcurl.so.4.8.0 mapped by running /usr/sbin/apache2"
@@ -5773,7 +5800,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libdav1d.so.6.6.0 mapped by running /usr/sbin/apache2"
@@ -5809,7 +5836,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2, libaprutil1, libpam-modules"
@@ -5869,7 +5896,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -5949,7 +5976,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libdbus-1.so.3 linked by /usr/lib/libreoffice/program/soffice.bin"
@@ -5984,7 +6011,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -6044,7 +6071,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libde265.so.0.1.4 mapped by running /usr/sbin/apache2"
@@ -6079,7 +6106,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -6114,7 +6141,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libdeflate.so.0 mapped by running /usr/sbin/apache2"
@@ -6149,7 +6176,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgstreamer1.0-0"
@@ -6249,7 +6276,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -6284,7 +6311,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libedit.so.2.0.70 mapped by running /usr/sbin/apache2"
@@ -6319,7 +6346,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2, libbpf1, libdw1"
@@ -6354,7 +6381,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -6389,7 +6416,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -6469,7 +6496,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -6549,7 +6576,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -6584,7 +6611,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libexpat.so.1 linked by /usr/bin/pdftoppm; /usr/lib/x86_64-linux-gnu/libexpat.so.1.8.10 mapped by running /usr/sbin/apache2"
@@ -6620,7 +6647,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -6700,7 +6727,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -6760,7 +6787,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libexttextcat-2.0-0"
@@ -6795,7 +6822,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libffi.so.8.1.2 mapped by running /usr/sbin/apache2"
@@ -6830,7 +6857,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libfontconfig.so.1.12.0 mapped by running /usr/sbin/apache2"
@@ -6866,7 +6893,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libfreetype.so.6.18.3 mapped by running /usr/sbin/apache2"
@@ -6926,7 +6953,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgav1.so.1.0.0 mapped by running /usr/sbin/apache2"
@@ -6986,7 +7013,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 mapped by running /usr/sbin/apache2"
@@ -7021,7 +7048,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.1 mapped by running /usr/sbin/apache2"
@@ -7056,7 +7083,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgd.so.3.0.11 mapped by running /usr/sbin/apache2"
@@ -7117,7 +7144,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libperl5.36"
@@ -7153,7 +7180,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libaprutil1, libgdbm-compat4, libperl5.36"
@@ -7213,7 +7240,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libdconf1, libgstreamer-plugins-base1.0-0, libgstreamer1.0-0"
@@ -7248,7 +7275,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgmp.so.10.4.1 mapped by running /usr/sbin/apache2"
@@ -7283,7 +7310,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgnutls.so.30.34.3 mapped by running /usr/sbin/apache2"
@@ -7318,7 +7345,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0 mapped by running /usr/sbin/apache2"
@@ -7378,7 +7405,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libgpg-error.so.0 linked by /usr/bin/logger; /usr/lib/x86_64-linux-gnu/libgpg-error.so.0.33.1 mapped by running /usr/sbin/apache2"
@@ -7413,7 +7440,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgpgmepp6"
@@ -7448,7 +7475,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -7508,7 +7535,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libharfbuzz0b, libreoffice-core"
@@ -7589,7 +7616,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2 mapped by running /usr/sbin/apache2"
@@ -7689,7 +7716,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -7749,7 +7776,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgstreamer-plugins-base1.0-0, libreoffice-core"
@@ -7809,7 +7836,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -7844,7 +7871,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libharfbuzz-icu0, libreoffice-core"
@@ -7879,7 +7906,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libheif.so.1.15.1 mapped by running /usr/sbin/apache2"
@@ -7915,7 +7942,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libhogweed.so.6.6 mapped by running /usr/sbin/apache2"
@@ -7995,7 +8022,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -8030,7 +8057,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -8065,7 +8092,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core, libsm6"
@@ -8100,7 +8127,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libicudata.so.72.1 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libicui18n.so.72.1 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libicuio.so.72.1 mapped by running /usr/sbin/apache2"
@@ -8161,7 +8188,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libidn2.so.0.3.8 mapped by running /usr/sbin/apache2"
@@ -8196,7 +8223,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libimagequant.so.0 mapped by running /usr/sbin/apache2"
@@ -8232,7 +8259,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2-bin"
@@ -8268,7 +8295,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libjbig.so.0 mapped by running /usr/sbin/apache2"
@@ -8329,7 +8356,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libjpeg.so.62.3.0 mapped by running /usr/sbin/apache2"
@@ -8390,7 +8417,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by clamav, libclamav12"
@@ -8426,7 +8453,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1 mapped by running /usr/sbin/apache2"
@@ -8462,7 +8489,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libkeyutils.so.1 linked by /usr/bin/freshclam; /usr/lib/x86_64-linux-gnu/libkeyutils.so.1.10 mapped by running /usr/sbin/apache2"
@@ -8523,7 +8550,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libkrb5.so.3.3 mapped by running /usr/sbin/apache2"
@@ -8559,7 +8586,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1 mapped by running /usr/sbin/apache2"
@@ -8594,7 +8621,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dirmngr, gnupg-utils, gpgsm"
@@ -8654,7 +8681,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by liblangtag1"
@@ -8689,7 +8716,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libe-book-0.1-1, libetonyek-0.1-1, ure"
@@ -8750,7 +8777,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpoppler126, libreoffice-core, poppler-utils"
@@ -8830,7 +8857,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/liblber-2.5.so.0.1.8 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libldap-2.5.so.0.1.8 mapped by running /usr/sbin/apache2"
@@ -8865,7 +8892,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libLerc.so.4 mapped by running /usr/sbin/apache2"
@@ -8901,7 +8928,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by librdf0"
@@ -8961,7 +8988,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/liblua5.1.so.0.0.0 mapped by running /usr/sbin/apache2"
@@ -9021,7 +9048,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2-bin"
@@ -9082,7 +9109,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libsystemd0, rsync"
@@ -9118,7 +9145,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/liblzma.so.5 linked by /usr/bin/freshclam; /usr/lib/x86_64-linux-gnu/liblzma.so.5.4.1 mapped by running /usr/sbin/apache2"
@@ -9153,7 +9180,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-client-core"
@@ -9189,7 +9216,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libmd.so.0.0.5 mapped by running /usr/sbin/apache2"
@@ -9225,7 +9252,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by librasqal3"
@@ -9260,7 +9287,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2"
@@ -9295,7 +9322,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libglib2.0-0, mount, util-linux"
@@ -9330,7 +9357,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gawk"
@@ -9365,7 +9392,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libclamav12"
@@ -9445,7 +9472,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -9525,7 +9552,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -9561,7 +9588,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libncurses.so.6 linked by /usr/bin/mariadb"
@@ -9597,7 +9624,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpython3.11-stdlib, pinentry-curses, procps"
@@ -9633,7 +9660,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libnettle.so.8.6 mapped by running /usr/sbin/apache2"
@@ -9694,7 +9721,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libnghttp2.so.14.24.1 mapped by running /usr/sbin/apache2"
@@ -9730,7 +9757,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dirmngr, gpg-agent"
@@ -9765,7 +9792,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpython3.11-stdlib, libwrap0"
@@ -9800,7 +9827,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libnss3, libpoppler126, libreoffice-core"
@@ -9835,7 +9862,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpoppler126, libreoffice-core, libxmlsec1-nss"
@@ -9871,7 +9898,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libnuma.so.1.0.0 mapped by running /usr/sbin/apache2"
@@ -9951,7 +9978,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -10011,7 +10038,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libnumbertext-1.0-0, libreoffice-common"
@@ -10091,7 +10118,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -10127,7 +10154,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libonig.so.5.3.0 mapped by running /usr/sbin/apache2"
@@ -10187,7 +10214,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpoppler126, libreoffice-core"
@@ -10267,7 +10294,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgstreamer-plugins-base1.0-0"
@@ -10347,7 +10374,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -10447,7 +10474,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by liborcus-0.17-0, libreoffice-core"
@@ -10507,7 +10534,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.0 mapped by running /usr/sbin/apache2"
@@ -10568,7 +10595,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpam-runtime, login, passwd"
@@ -10649,7 +10676,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpam-modules"
@@ -10710,7 +10737,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by cron, login"
@@ -10746,7 +10773,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libpam.so.0 linked by /usr/sbin/cron"
@@ -10827,7 +10854,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.16.1 mapped by running /usr/sbin/apache2"
@@ -10863,7 +10890,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by perl"
@@ -10943,7 +10970,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libcairo2"
@@ -11003,7 +11030,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libpng16.so.16.39.0 mapped by running /usr/sbin/apache2"
@@ -11038,7 +11065,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core, poppler-utils"
@@ -11074,7 +11101,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by logrotate, rsync"
@@ -11135,7 +11162,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by procps"
@@ -11171,7 +11198,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libpsl.so.5.3.4 mapped by running /usr/sbin/apache2"
@@ -11232,7 +11259,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by python3"
@@ -11268,7 +11295,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by python3-uno"
@@ -11329,7 +11356,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpython3.11-stdlib, python3.11-minimal"
@@ -11390,7 +11417,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libpython3-stdlib, libpython3.11, python3.11"
@@ -11450,7 +11477,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by librasqal3, librdf0, libreoffice-core"
@@ -11485,7 +11512,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by librdf0"
@@ -11520,7 +11547,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/librav1e.so.0.5.1 mapped by running /usr/sbin/apache2"
@@ -11555,7 +11582,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -11591,7 +11618,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gawk, gnupg-utils, gpg"
@@ -11671,7 +11698,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -11731,7 +11758,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -11791,7 +11818,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/lib/libreoffice/program/soffice.bin: contract compare and PDF conversion (ContractOffice.php)"
@@ -11871,7 +11898,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -11931,7 +11958,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -12011,7 +12038,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libabw-0.1-1, libe-book-0.1-1, libepubgen-0.1-1"
@@ -12046,7 +12073,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/librtmp.so.1 mapped by running /usr/sbin/apache2"
@@ -12106,7 +12133,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25 mapped by running /usr/sbin/apache2"
@@ -12186,7 +12213,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libsasl2-2"
@@ -12222,7 +12249,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -12257,7 +12284,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libselinux.so.1 linked by /usr/bin/sudo"
@@ -12317,7 +12344,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libsemanage2"
@@ -12352,7 +12379,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by passwd"
@@ -12387,7 +12414,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libsemanage2"
@@ -12422,7 +12449,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gawk"
@@ -12457,7 +12484,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -12492,7 +12519,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mount, util-linux, util-linux-extra"
@@ -12527,7 +12554,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libsodium.so.23.3.0 mapped by running /usr/sbin/apache2"
@@ -12587,7 +12614,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6 mapped by running /usr/sbin/apache2"
@@ -12623,7 +12650,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -12684,7 +12711,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libssh2.so.1.0.1 mapped by running /usr/sbin/apache2"
@@ -12719,7 +12746,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libcrypto.so.3 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libssl.so.3 mapped by running /usr/sbin/apache2"
@@ -12799,7 +12826,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -12834,7 +12861,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30 mapped by running /usr/sbin/apache2"
@@ -12869,7 +12896,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libSvtAv1Enc.so.1.4.1 mapped by running /usr/sbin/apache2"
@@ -12904,7 +12931,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by bsdutils, clamav-daemon, libdbus-1-3"
@@ -12964,7 +12991,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.3 mapped by running /usr/sbin/apache2"
@@ -12999,7 +13026,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libtiff.so.6.0.0 mapped by running /usr/sbin/apache2"
@@ -13035,7 +13062,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libtinfo.so.6 linked by /usr/bin/bash; /usr/lib/x86_64-linux-gnu/libtinfo.so.6.4 mapped by running /usr/sbin/apache2"
@@ -13096,7 +13123,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libtirpc3"
@@ -13132,7 +13159,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2, libnsl2, libpython3.11-stdlib"
@@ -13167,7 +13194,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by util-linux"
@@ -13203,7 +13230,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libunistring.so.2.2.0 mapped by running /usr/sbin/apache2"
@@ -13263,7 +13290,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -13343,7 +13370,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -13423,7 +13450,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -13483,7 +13510,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -13563,7 +13590,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -13599,7 +13626,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libgstreamer1.0-0"
@@ -13635,7 +13662,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server-core"
@@ -13670,7 +13697,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0 mapped by running /usr/sbin/apache2"
@@ -13706,7 +13733,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libwebp.so.7.1.5 mapped by running /usr/sbin/apache2"
@@ -13786,7 +13813,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer, libwpg-0.3-3"
@@ -13866,7 +13893,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -13946,7 +13973,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-writer"
@@ -13982,7 +14009,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by socat"
@@ -14042,7 +14069,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libX11.so.6.4.0 mapped by running /usr/sbin/apache2"
@@ -14102,7 +14129,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libx11-6"
@@ -14162,7 +14189,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -14222,7 +14249,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libx265.so.199 mapped by running /usr/sbin/apache2"
@@ -14257,7 +14284,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0 mapped by running /usr/sbin/apache2"
@@ -14317,7 +14344,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libcairo2"
@@ -14377,7 +14404,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libcairo2"
@@ -14412,7 +14439,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0 mapped by running /usr/sbin/apache2"
@@ -14447,7 +14474,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0 mapped by running /usr/sbin/apache2"
@@ -14482,7 +14509,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libcairo2, libreoffice-core, libxinerama1"
@@ -14517,7 +14544,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -14552,7 +14579,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14 mapped by running /usr/sbin/apache2"
@@ -14587,7 +14614,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core, libxmlsec1-nss"
@@ -14647,7 +14674,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -14682,7 +14709,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libXpm.so.4.11.0 mapped by running /usr/sbin/apache2"
@@ -14717,7 +14744,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -14752,7 +14779,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libcairo2, libreoffice-core, libxrandr2"
@@ -14787,7 +14814,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libexslt.so.0.8.20 mapped by running /usr/sbin/apache2; /usr/lib/x86_64-linux-gnu/libxslt.so.1.1.35 mapped by running /usr/sbin/apache2"
@@ -14822,7 +14849,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by iproute2"
@@ -14858,7 +14885,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by rsync"
@@ -14893,7 +14920,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libyajl.so.2.1.0 mapped by running /usr/sbin/apache2"
@@ -14928,7 +14955,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libyuv.so.0.0.1857 mapped by running /usr/sbin/apache2"
@@ -14964,7 +14991,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libzip.so.4.0 mapped by running /usr/sbin/apache2"
@@ -14999,7 +15026,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.4 mapped by running /usr/sbin/apache2"
@@ -15035,7 +15062,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreoffice-core"
@@ -15055,7 +15082,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -15082,7 +15109,7 @@
    "sourceInfo": "bundled in the webroot: app/fonts/lg.eot, app/fonts/lg.svg, app/fonts/lg.ttf, app/fonts/lg.woff",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, breach-alerts.php, documentation.php"
@@ -15102,7 +15129,7 @@
    "sourceInfo": "bundled in the webroot: app/icons",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin.php, app/css/dark/base.css, app/js/vendor-search.js"
@@ -15122,7 +15149,7 @@
    "sourceInfo": "bundled in the webroot: app/fonts/Linearicons.eot, app/fonts/Linearicons.svg, app/fonts/Linearicons.ttf, app/fonts/Linearicons.woff",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, breach-alerts.php, documentation.php"
@@ -15157,7 +15184,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -15193,7 +15220,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by clamav-base, clamav-freshclam"
@@ -15229,7 +15256,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -15290,7 +15317,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -15326,7 +15353,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -15386,7 +15413,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the mariadb runtime, loaded as plugins"
@@ -15466,7 +15493,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/mariadb: backup restore and SQL updates"
@@ -15526,7 +15553,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the mariadb runtime, loaded as plugins"
@@ -15586,7 +15613,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/mysqld_safe: database supervisor, started by entrypoint.sh"
@@ -15666,7 +15693,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/sbin/mariadbd: database, started by entrypoint.sh (mysqld_safe)"
@@ -15699,7 +15726,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dompdf/dompdf"
@@ -15719,7 +15746,7 @@
    "sourceInfo": "bundled in the webroot: app/fonts/materialdesignicons-webfont.eot, app/fonts/materialdesignicons-webfont.svg, app/fonts/materialdesignicons-webfont.ttf, app/fonts/materialdesignicons-webfont.woff, app/fonts/materialdesignicons-webfont.woff2",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, breach-alerts.php, documentation.php"
@@ -15746,7 +15773,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -15782,7 +15809,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -15842,7 +15869,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2, libapache2-mod-php8.5, libpython3.11-stdlib"
@@ -15877,7 +15904,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -15937,7 +15964,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-common"
@@ -15998,7 +16025,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -16059,7 +16086,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -16116,7 +16143,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); namespace OneLogin used in includes/classes/SAMLHandler/Login.php"
@@ -16151,7 +16178,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/openssl: signing certificates and timestamps (ContractPdfSig.php, ContractSeal.php)"
@@ -16171,7 +16198,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -16198,7 +16225,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); script.js starts it for markup found in login.php; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -16233,7 +16260,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by adduser, mariadb-server"
@@ -16269,7 +16296,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2, apache2-bin, libdbi-perl"
@@ -16330,7 +16357,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by perl, perl-modules-5.36"
@@ -16411,7 +16438,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libperl5.36, perl"
@@ -16471,7 +16498,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16506,7 +16533,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16566,7 +16593,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/php: cron jobs and background syncs (cron-jobs.php, Grip sync)"
@@ -16626,7 +16653,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16686,7 +16713,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16746,7 +16773,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16806,7 +16833,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16866,7 +16893,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16926,7 +16953,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -16986,7 +17013,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -17046,7 +17073,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -17106,7 +17133,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -17166,7 +17193,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -17226,7 +17253,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the php runtime, loaded as plugins"
@@ -17259,7 +17286,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); namespace PHPMailer\\PHPMailer used in includes/classes/EmailService.php, includes/classes/EmailService/AdminSends.php, includes/classes/EmailService/Alerts.php"
@@ -17319,7 +17346,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by gpg-agent"
@@ -17339,7 +17366,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; used internally by bootstrap; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -17399,7 +17426,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/pdftoppm: signature page rendering (ContractPdfSig.php); /usr/bin/pdftotext: document text extraction (pdftotext callers); /usr/bin/pdfunite: signed PDF assembly"
@@ -17435,7 +17462,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by apache2, clamav-daemon, clamav-freshclam"
@@ -17471,7 +17498,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server, php-common"
@@ -17507,7 +17534,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by python3-uno"
@@ -17568,7 +17595,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by python3"
@@ -17628,7 +17655,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -17664,7 +17691,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by python3, python3-uno"
@@ -17725,7 +17752,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/python3: LibreOffice driver script clm_office.py (ContractOffice.php)"
@@ -17745,7 +17772,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); no call found in application code; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -17765,7 +17792,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); script.js starts it for markup found in includes/admin/embed-tokens.php, includes/pages/vendor-annual-review/view/styles.php, vendor-annual-review.php; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -17785,7 +17812,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); script.js starts it for markup found in admin-users-import.php, fair_import-analysis.php, includes/pages/admin-users-import/view/styles.php; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -17846,7 +17873,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libreadline8"
@@ -17866,7 +17893,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -17886,7 +17913,7 @@
    "sourceInfo": "bundled in the webroot: app/fonts/roboto",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, admin.php, breach-alerts.php"
@@ -17924,7 +17951,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by onelogin/php-saml"
@@ -17960,7 +17987,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -18038,7 +18065,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by dompdf/php-svg-lib"
@@ -18074,7 +18101,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -18094,7 +18121,7 @@
    "sourceInfo": "bundled in the webroot: app/js/vendor/select2-4.0.13.min.js",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: not-loaded (in the webroot, not referenced by any page); no page references app/js/vendor/select2-4.0.13.min.js"
@@ -18127,7 +18154,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -18195,7 +18222,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by cron, ucf"
@@ -18205,7 +18232,7 @@
   {
    "name": "sha256",
    "SPDXID": "SPDXRef-DocumentRoot-Image-sha256",
-   "versionInfo": "bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba",
+   "versionInfo": "3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c",
    "supplier": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
    "filesAnalyzed": true,
@@ -18215,7 +18242,7 @@
    "checksums": [
     {
      "algorithm": "SHA256",
-     "checksumValue": "56ffb4c3efe4d3e1de079e11b87f67c80de3b4b9b22f92fda19f3103193252f8"
+     "checksumValue": "ff9733d2fe9020b0e10af49ce04c00181793da6323a29883f5f6495854c2bc30"
     }
    ],
    "licenseConcluded": "NOASSERTION",
@@ -18225,13 +18252,13 @@
     {
      "referenceCategory": "PACKAGE-MANAGER",
      "referenceType": "purl",
-     "referenceLocator": "pkg:oci/sha256@sha256%3A56ffb4c3efe4d3e1de079e11b87f67c80de3b4b9b22f92fda19f3103193252f8?arch=amd64&tag=bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba"
+     "referenceLocator": "pkg:oci/sha256@sha256%3Aff9733d2fe9020b0e10af49ce04c00181793da6323a29883f5f6495854c2bc30?arch=amd64&tag=3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c"
     }
    ],
    "primaryPackagePurpose": "CONTAINER",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); image or base operating system"
@@ -18251,7 +18278,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -18293,7 +18320,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by mariadb-server"
@@ -18328,7 +18355,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/sudo: crontab install and Apache reload (cron-jobs.php, version helpers)"
@@ -18388,7 +18415,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: present (installed, not reached by the application)"
@@ -18424,7 +18451,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/tar: backup and in-app upgrade"
@@ -18444,7 +18471,7 @@
    "sourceInfo": "bundled in the webroot: app/css/style.css, app/css/fonts.css, app/js/script.js",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); referenced by admin-users-import.php, fair-analysis.php, fair_import-analysis.php"
@@ -18476,43 +18503,10 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by sabberworm/php-css-parser"
-    }
-   ]
-  },
-  {
-   "SPDXID": "SPDXRef-Package-bundled-tinymce-6.8.5",
-   "name": "tinymce",
-   "versionInfo": "6.8.5",
-   "downloadLocation": "NOASSERTION",
-   "filesAnalyzed": false,
-   "licenseConcluded": "NOASSERTION",
-   "licenseDeclared": "MIT",
-   "copyrightText": "NOASSERTION",
-   "supplier": "NOASSERTION",
-   "sourceInfo": "bundled in the webroot: app/vendor/tinymce",
-   "annotations": [
-    {
-     "annotationDate": "2026-12-20T15:47:13Z",
-     "annotationType": "OTHER",
-     "annotator": "Tool: fairtprm-sbom-builder-1",
-     "comment": "reachability: called (loaded by pages and called by application code); referenced by includes/admin/email/view/breach.php; called in includes/admin/email/view/script.php"
-    }
-   ],
-   "externalRefs": [
-    {
-     "referenceCategory": "PACKAGE-MANAGER",
-     "referenceType": "purl",
-     "referenceLocator": "pkg:npm/tinymce@6.8.5"
-    }
-   ],
-   "checksums": [
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "c8566b15bb4a289e50f9bbb249839fddf7146ed44cc17ad05c03ea1cca8d991a"
     }
    ]
   },
@@ -18544,7 +18538,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libapache2-mod-php8.5, php8.5-cli"
@@ -18580,7 +18574,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by clamav-base, clamav-daemon, clamav-freshclam"
@@ -18660,7 +18654,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -18695,7 +18689,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); part of the libreoffice runtime, loaded as plugins"
@@ -18776,7 +18770,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by init-system-helpers"
@@ -18836,7 +18830,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: direct (started or called by the application); /usr/bin/prlimit: resource limits around document tools"
@@ -18916,7 +18910,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by util-linux"
@@ -18936,7 +18930,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded-not-called (loaded by pages, no call found in application code); script.js can start it, but no page has the markup it looks for; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -18963,7 +18957,7 @@
    "sourceInfo": "bundled in the webroot: app/js/core.min.js (bundle)",
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: called (loaded by pages and called by application code); script.js starts it for markup found in admin-users-import.php, documentation.php, fair_dashboard.php; inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
@@ -19030,7 +19024,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: dependency (required by a used package, not seen loaded (data, configuration or helper)); required by libice6"
@@ -19066,7 +19060,7 @@
    ],
    "annotations": [
     {
-     "annotationDate": "2026-12-20T15:47:13Z",
+     "annotationDate": "2026-12-20T17:34:09Z",
      "annotationType": "OTHER",
      "annotator": "Tool: fairtprm-sbom-builder-1",
      "comment": "reachability: loaded (loaded into a running service or linked by a program the application starts); /lib/x86_64-linux-gnu/libz.so.1 linked by /usr/bin/freshclam; /usr/lib/x86_64-linux-gnu/libz.so.1.2.13 mapped by running /usr/sbin/apache2"
@@ -19133,6 +19127,11 @@
   {
    "spdxElementId": "SPDXRef-DocumentRoot-Image-sha256",
    "relatedSpdxElement": "SPDXRef-Package-bundled-isotope-layout-2.2.2",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-sha256",
+   "relatedSpdxElement": "SPDXRef-Package-bundled-jodit-4.22.3",
    "relationshipType": "CONTAINS"
   },
   {
@@ -19268,11 +19267,6 @@
   {
    "spdxElementId": "SPDXRef-DocumentRoot-Image-sha256",
    "relatedSpdxElement": "SPDXRef-Package-bundled-template-theme-style.css-fonts.css-script.js--unversioned",
-   "relationshipType": "CONTAINS"
-  },
-  {
-   "spdxElementId": "SPDXRef-DocumentRoot-Image-sha256",
-   "relatedSpdxElement": "SPDXRef-Package-bundled-tinymce-6.8.5",
    "relationshipType": "CONTAINS"
   },
   {

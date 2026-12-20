@@ -1,5 +1,5 @@
 {
- "image": "sha256:bb336462c0c2c77d16d9d08b8aab0db955d369c205e91e42d04e1a9bec15b2ba",
+ "image": "sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c",
  "version": "v3.0.1",
  "classes": {
   "direct": "started or called by the application",
@@ -2505,15 +2505,15 @@
    "where": "app/js/vendor/select2-4.0.13.min.js"
   },
   {
-   "name": "tinymce",
-   "version": "6.8.5",
+   "name": "jodit",
+   "version": "4.22.3",
    "license": "MIT",
    "class": "called",
    "evidence": [
     "referenced by includes/admin/email/view/breach.php",
     "called in includes/admin/email/view/script.php"
    ],
-   "where": "app/vendor/tinymce"
+   "where": "app/vendor/jodit/jodit.min.js, app/vendor/jodit/jodit.min.css, app/vendor/jodit/LICENSE.txt"
   },
   {
    "name": "bootstrap (CSS)",

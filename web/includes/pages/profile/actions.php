@@ -206,7 +206,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = t('profile.appearance_invalid');
         } else {
             try {
-                $db->update('users', ['theme_mode' => $mode === 'light' ? null : $mode], 'id = :id', [':id' => $user['id']]);
+                // Light is stored as such: an empty value means the user has not chosen and follows the device.
+                $db->update('users', ['theme_mode' => $mode], 'id = :id', [':id' => $user['id']]);
                 // Reload so the page itself is drawn in the new appearance.
                 header('Location: profile.php?saved=appearance#appearanceCard', true, 303);
                 exit;

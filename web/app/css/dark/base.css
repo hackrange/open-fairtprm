@@ -398,6 +398,10 @@ html[data-theme="dark"] [style*="background:#fffbeb" i],
 html[data-theme="dark"] [style*="background: #fffbeb" i],
 html[data-theme="dark"] [style*="background:rgb(255, 251, 235)" i],
 html[data-theme="dark"] [style*="background: rgb(255, 251, 235)" i] { background-color: #191812 !important }
+html[data-theme="dark"] [style*="background:#ffffff" i],
+html[data-theme="dark"] [style*="background: #ffffff" i],
+html[data-theme="dark"] [style*="background:rgb(255, 255, 255)" i],
+html[data-theme="dark"] [style*="background: rgb(255, 255, 255)" i] { background-color: #161616 !important }
 html[data-theme="dark"] [style*="background-color:#f4f4f4" i],
 html[data-theme="dark"] [style*="background-color: #f4f4f4" i],
 html[data-theme="dark"] [style*="background-color:rgb(244, 244, 244)" i],

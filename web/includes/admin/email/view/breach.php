@@ -99,7 +99,7 @@
                             <button type="button" class="btn btn-sm btn-secondary email-preview-btn" data-source="htmlSource_ba_<?php echo $tplId; ?>" style="font-size: 11px; padding: 3px 10px; margin-left: 4px;"><?php echo e(t('admin_email.btn_preview')); ?></button>
                         </div>
                         <div id="htmlEditor_ba_<?php echo $tplId; ?>">
-                            <textarea name="email_body_html" class="form-control tinymce-email" id="htmlSource_ba_<?php echo $tplId; ?>" rows="14"><?php echo e($tpl['email_body_html']); ?></textarea>
+                            <textarea name="email_body_html" class="form-control email-html-editor" id="htmlSource_ba_<?php echo $tplId; ?>" rows="14"><?php echo e($tpl['email_body_html']); ?></textarea>
                         </div>
                         <div class="form-help"><?php echo e(t('admin_email.help_html_editor_short')); ?></div>
                     </div>
@@ -133,7 +133,8 @@
 </div>
 </div><!-- end emailSection_breach_alert -->
 
-<script nonce="<?php echo cspNonce(); ?>" src="<?php echo e(baseUrl('app/vendor/tinymce/tinymce.min.js')); ?>"></script>
+<link rel="stylesheet" href="app/vendor/jodit/jodit.min.css?v=4.22.3">
+<script nonce="<?php echo cspNonce(); ?>" src="app/vendor/jodit/jodit.min.js?v=4.22.3"></script>
 
 <!-- Email Preview Modal -->
 <div id="emailPreviewModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:10000; justify-content:center; align-items:center;">

@@ -41,6 +41,11 @@ $dockerImageName = 'fairtprm';
 if (!function_exists('fetchVersionsCsv')):
 require __DIR__ . '/version/helpers.php';
 
+// An in-place upgrade leaves behind what the new version no longer ships: clear it the first time this page runs.
+foreach (removeRetiredFiles($webRoot) as $retiredPath) {
+    error_log('Version: removed retired directory ' . $retiredPath);
+}
+
 /**
  * Encrypt a string for session storage using AES-256-GCM.
  * Key is derived from the session ID so ciphertext is useless outside this session.
