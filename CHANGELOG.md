@@ -1306,6 +1306,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **More split into modules:** the Admin Shadow SaaS (Grip/HERO), Users, Lockdown and AI integration sections, and
   the cyber to-do, SRS, vendor privacy review and FAIR calculator classes (the calculator's traits sit in
   `includes/FairCalculator/`). No behavior change. The duplicate copy of the AI integration section is removed too.
+- **Fillable assessment PDF:** its layout engine moved out of the download endpoint into its own class, split by job
+  (layout, inputs, finishing, fields). The PDFs come out byte for byte the same.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 

@@ -120,6 +120,7 @@ RUN set -e; \
            $pp/BackupService.php $pp/APIService.php $pp/PolicyService.php \
            $pp/ShadowSaasRequestService.php \
            $pp/OpenCtemClient.php $pp/OpenCtemEvidenceCollector.php $pp/OpenCtemEvidenceService.php \
+           $pp/AssessmentPdfBuilder.php \
            /var/www/html/includes/classes/; \
     \
     mkdir -p /var/www/html/includes/api-v2; \
@@ -505,6 +506,7 @@ RUN set -e; \
         /var/www/html/includes/FairCalculator/Model.php /var/www/html/includes/classes/SRSService/Scoring.php \
         /var/www/html/includes/classes/CyberTodoService/Sources.php /var/www/html/includes/classes/VendorPrivacyService/Review.php \
         /var/www/html/includes/admin/users/actions.php /var/www/html/includes/admin/lockdown/actions.php \
+        /var/www/html/includes/classes/AssessmentPdfBuilder/Inputs.php /var/www/html/includes/partials/assessment-pdf-helpers.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \
