@@ -90,6 +90,10 @@ if ($_anyCronEnabled) {
 <div style="display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 0; flex-wrap: wrap;">
     <button type="button" data-action="showSrsSection" data-arg="upguard" id="srsTab_upguard" class="srs-section-tab"
         style="padding: 8px 16px; border: none; border-bottom: 2px solid <?php echo $srsTab === 'upguard' ? 'var(--theme-header-color, #2563eb)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $srsTab === 'upguard' ? '600' : '500'; ?>; color: <?php echo $srsTab === 'upguard' ? 'var(--theme-header-color, #2563eb)' : '#6b7280'; ?>; margin-bottom: -2px;">UpGuard</button>
+<?php foreach (SrsRatingProviders::all() as $rpKey => $rpDef): if ($rpKey === 'upguard') continue; ?>
+    <button type="button" data-action="showSrsSection" data-arg="<?php echo e($rpKey); ?>" id="srsTab_<?php echo e($rpKey); ?>" class="srs-section-tab"
+        style="padding: 8px 16px; border: none; border-bottom: 2px solid <?php echo $srsTab === $rpKey ? 'var(--theme-header-color, #2563eb)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $srsTab === $rpKey ? '600' : '500'; ?>; color: <?php echo $srsTab === $rpKey ? 'var(--theme-header-color, #2563eb)' : '#6b7280'; ?>; margin-bottom: -2px;"><?php echo e($rpDef['label']); ?></button>
+<?php endforeach; ?>
     <button type="button" data-action="showSrsSection" data-arg="shodan" id="srsTab_shodan" class="srs-section-tab"
         style="padding: 8px 16px; border: none; border-bottom: 2px solid <?php echo $srsTab === 'shodan' ? 'var(--theme-header-color, #2563eb)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $srsTab === 'shodan' ? '600' : '500'; ?>; color: <?php echo $srsTab === 'shodan' ? 'var(--theme-header-color, #2563eb)' : '#6b7280'; ?>; margin-bottom: -2px;">Shodan</button>
     <button type="button" data-action="showSrsSection" data-arg="custom" id="srsTab_custom" class="srs-section-tab"
@@ -100,6 +104,7 @@ if ($_anyCronEnabled) {
 <!-- UPGUARD TAB -->
 <!-- ================================================================== -->
 <?php require __DIR__ . '/srs/view/upguard.php'; ?>
+<?php foreach (SrsRatingProviders::all() as $rpKey => $rpDef) { if ($rpKey !== 'upguard') require __DIR__ . '/srs/view/rating-provider.php'; } ?>
 <div id="srsSection_shodan" <?php echo $srsTab !== 'shodan' ? 'style="display: none;"' : ''; ?>>
 <?php echo $shodanContent; ?>
 </div><!-- end srsSection_shodan -->

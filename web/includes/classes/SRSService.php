@@ -15,6 +15,7 @@
  */
 
 require_once __DIR__ . '/UpGuardClient.php';
+require_once __DIR__ . '/SrsRatingProviders.php';
 require_once __DIR__ . '/SRSService/Scoring.php';
 require_once __DIR__ . '/SRSService/History.php';
 require_once __DIR__ . '/SRSService/Tiers.php';
@@ -27,7 +28,7 @@ class SRSService
         SRSServiceTiers;
 
     private Database $db;
-    private UpGuardClient $upguard;
+    private object $upguard;  // the active rating source's client (UpGuard unless another source was chosen)
     private ?array $scoringConfig = null;  // Cached so we don't hammer the DB on every call
 
     // Default tier rescoring intervals -- how often we bug UpGuard about each tier
@@ -65,7 +66,7 @@ class SRSService
     public function __construct()
     {
         $this->db = Database::getInstance();
-        $this->upguard = new UpGuardClient();
+        $this->upguard = SrsRatingProviders::client(SrsRatingProviders::active($this->db));
     }
 
     /**

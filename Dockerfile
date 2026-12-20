@@ -524,6 +524,10 @@ RUN set -e; \
         /var/www/html/includes/classes/SCIMHandler/Users.php /var/www/html/includes/partials/ai-queue-postprocess.php \
         /var/www/html/includes/classes/ContractNoticeLetter.php /var/www/html/includes/pages/legal-contract/cards/notice-letters.php \
         /var/www/html/includes/pages/legal-contract/letter-actions.php \
+        /var/www/html/includes/classes/SrsRatingClient.php /var/www/html/includes/classes/SrsRatingProviders.php \
+        /var/www/html/includes/classes/BitsightClient.php /var/www/html/includes/classes/SecurityScorecardClient.php \
+        /var/www/html/includes/classes/BlackKiteClient.php /var/www/html/includes/admin/srs/actions-providers.php \
+        /var/www/html/includes/admin/srs/view/rating-provider.php \
         /var/www/html/includes/pages/contact-fields/vat.php /var/www/html/includes/pages/admin/styles.php \
         /var/www/html/includes/pages/vendor-tasks-view/script.php /var/www/html/includes/partials/vendor-tasks-view.php \
         /var/www/html/includes/partials/generate-detailed-summary-prompt.php /var/www/html/includes/partials/enrich-fair-vendor-assessments.php \

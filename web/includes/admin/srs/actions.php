@@ -5,7 +5,7 @@
 // Determine active SRS tab
 // ============================================================================
 $srsTab = $_GET['srs_tab'] ?? 'upguard';
-if (!in_array($srsTab, ['upguard', 'shodan', 'custom'], true)) {
+if (!in_array($srsTab, ['upguard', 'bitsight', 'securityscorecard', 'blackkite', 'shodan', 'custom'], true)) {
     $srsTab = 'upguard';
 }
 
@@ -198,9 +198,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_upguardPostAction) {
         }
     } elseif (isset($_POST['test_srs_connection'])) {
         try {
-            require_once __DIR__ . '/../../classes/SRSService.php';
-            $srsService = new SRSService();
-            $result = $srsService->testConnection();
+            // This button sits on the UpGuard tab, so it tests UpGuard whichever rating source is active.
+            require_once __DIR__ . '/../../classes/UpGuardClient.php';
+            $result = (new UpGuardClient())->testConnection();
             if ($result['success']) {
                 $success = t('admin_srs.conn_test_prefix') . $result['message'];
             } else {
@@ -255,3 +255,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_upguardPostAction) {
         }
     }
 }
+
+require __DIR__ . '/actions-providers.php';

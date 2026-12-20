@@ -23,6 +23,18 @@ project adheres to [Semantic Versioning](https://semver.org/).
   cancel or void. Ending notices offer to set the renewal decision to
   Terminate so the contract does not auto-renew. Letter text is stored
   encrypted, and every step is on the contract's activity log.
+- **Bitsight, SecurityScorecard and Black Kite rating sources:** Admin > SRS
+  has a tab for each. One rating source is active at a time (UpGuard by
+  default); choosing another makes it the source of vendor security ratings
+  and sets the score scale, grade thresholds and display name to that
+  source's defaults. Each reads the rating, grade, category scores and finding
+  counts from the customer's own account. By default only companies the
+  account already monitors are scored: adding a company (which can use a
+  license) and removing it again after scoring are separate switches, both off
+  by default, each with a licensing disclaimer. Credentials are stored
+  encrypted and never shown again. Each tab credits the vendor's trademarks
+  and states that FairTPRM is not associated with that vendor. The clients
+  were written against the vendors' public API documentation.
 - **UpGuard un-monitor setting:** Admin > SRS > UpGuard has a new checkbox,
   off by default, that allows the integration to stop monitoring a vendor
   domain after reading its score. It carries a disclaimer that UpGuard may

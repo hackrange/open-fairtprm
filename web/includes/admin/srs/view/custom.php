@@ -28,7 +28,7 @@
 
 <script nonce="<?php echo cspNonce(); ?>">
 function showSrsSection(section) {
-    var sections = ['upguard', 'shodan', 'custom'];
+    var sections = ['upguard', 'bitsight', 'securityscorecard', 'blackkite', 'shodan', 'custom'];
     sections.forEach(function(s) {
         var el = document.getElementById('srsSection_' + s);
         var tab = document.getElementById('srsTab_' + s);

@@ -6,6 +6,9 @@
 <div class="card">
     <h3><?php echo e(t('admin_srs.upguard_integration_heading')); ?></h3>
     <p id="upguardNotAffiliated" style="font-size: 13px; color: #6b7280; margin: 0 0 16px 0;"><?php echo e(t('admin_srs.third_party_notice', 'UpGuard', 'UpGuard, Inc.')); ?></p>
+    <?php $rpActiveKey = SrsRatingProviders::active($db); if ($rpActiveKey !== 'upguard'): ?>
+    <div id="upguardOtherSource" style="margin: 0 0 16px 0; padding: 10px 14px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px; font-size: 13px; color: #92400e;"><?php echo e(t('admin_srs.rp_other_active', SrsRatingProviders::all()[$rpActiveKey]['label'])); ?></div>
+    <?php endif; ?>
     <form method="POST" action="admin.php?section=srs">
         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
         <div class="form-group">

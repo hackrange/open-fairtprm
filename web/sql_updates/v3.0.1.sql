@@ -2272,6 +2272,7 @@ INSERT IGNORE INTO `app_config` (`config_key`, `config_value`) VALUES
 ('shodan_category_weights', '{"tls_crypto":5,"network_security":15,"vuln_exposure":40,"email_security":20}'),
 ('upguard_enabled', '0'),
 ('upguard_allow_unmonitor', '0'),
+('srs_rating_provider', 'upguard'),
 ('upguard_display_name', 'UpGuard'),
 ('upguard_display_mode', 'percentage'),
 ('upguard_scoring_method', 'range'),
