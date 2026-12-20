@@ -69,13 +69,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                         $nPath = $f['tmp_name'];
                     }
-                    (new ContractNoticeService($db, $clmSvc))->record($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['kind', 'sent_on', 'method', 'sent_to', 'note'])),
+                    (new ContractNoticeService($db, $clmSvc))->record($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['kind', 'sent_on', 'sent_time', 'method', 'sent_to', 'note'])),
                                                                    $nPath, (string)($f['name'] ?? ''));
                     $flash = ['ok', 'contracts.nt_recorded'];
                     break;
                 case 'notice_void':
                     (new ContractNoticeService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['notice_id'] ?? 0), (string)($_POST['void_reason'] ?? ''));
                     $flash = ['ok', 'contracts.nt_voided'];
+                    break;
+                case 'letter_save': case 'letter_email': case 'letter_handoff': case 'letter_recall': case 'letter_cancel': case 'letter_complete':
+                    require __DIR__ . '/letter-actions.php';
                     break;
                 case 'delegate':
                     $clmSvc->delegate($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
@@ -323,6 +326,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))))));
     if (in_array($clmOp, ['renewal', 'renewal_decision'], true)) $clmAnchor = '#renewal';
     if (in_array($clmOp, ['notice_record', 'notice_void'], true)) $clmAnchor = '#notices';
+    if (str_starts_with($clmOp, 'letter_')) $clmAnchor = ($clmOp === 'letter_complete' || $clmOp === 'letter_email') && $flash[0] === 'ok' ? '#notices' : '#letters';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if ($clmOp === 'exec_review') $clmAnchor = '#execution';

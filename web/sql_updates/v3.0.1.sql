@@ -2271,6 +2271,7 @@ INSERT IGNORE INTO `app_config` (`config_key`, `config_value`) VALUES
 ('shodan_use_cron', '1'),
 ('shodan_category_weights', '{"tls_crypto":5,"network_security":15,"vuln_exposure":40,"email_security":20}'),
 ('upguard_enabled', '0'),
+('upguard_allow_unmonitor', '0'),
 ('upguard_display_name', 'UpGuard'),
 ('upguard_display_mode', 'percentage'),
 ('upguard_scoring_method', 'range'),
@@ -8840,6 +8841,42 @@ CREATE TABLE IF NOT EXISTS contract_notices (
     PRIMARY KEY (id),
     KEY idx_cnotice_contract (contract_id, voided_at),
     CONSTRAINT fk_cnotice_contract FOREIGN KEY (contract_id) REFERENCES contracts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Notices gain a time of day and a link to the letter that produced them.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_notices' AND column_name = 'sent_time') = 0,
+  'ALTER TABLE `contract_notices` ADD COLUMN `sent_time` TIME NULL COMMENT ''time of day in the app time zone; NULL = not recorded'' AFTER `sent_on`, ADD COLUMN `letter_id` INT UNSIGNED NULL COMMENT ''contract_notice_letters.id it came from'' AFTER `recorded_by`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- CLM notice letters: the formal letter Legal drafts, then emails, sends by hand, or hands to a procurement
+-- user to send. body and email_text are encrypted by the app. Cancelled rather than deleted.
+CREATE TABLE IF NOT EXISTS contract_notice_letters (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    contract_id INT UNSIGNED NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'draft' COMMENT 'draft, handed_off, sending, sent, cancelled',
+    recipient_name VARCHAR(200) NOT NULL,
+    recipient_email VARCHAR(255) NULL,
+    recipient_address VARCHAR(500) NULL,
+    subject VARCHAR(200) NOT NULL,
+    body MEDIUMTEXT NOT NULL,
+    email_text TEXT NULL,
+    letter_date DATE NOT NULL,
+    signer_name VARCHAR(200) NULL,
+    signer_title VARCHAR(200) NULL,
+    handoff_to INT UNSIGNED NULL,
+    handoff_by INT UNSIGNED NULL,
+    handoff_at DATETIME NULL COMMENT 'UTC',
+    notice_id INT UNSIGNED NULL,
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by INT UNSIGNED NULL,
+    updated_at DATETIME NULL COMMENT 'UTC',
+    PRIMARY KEY (id),
+    KEY idx_cnletter_contract (contract_id, status),
+    KEY idx_cnletter_handoff (handoff_to, status),
+    CONSTRAINT fk_cnletter_contract FOREIGN KEY (contract_id) REFERENCES contracts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- CLM signing authorities: people who sign contracts for the company in the app when Legal assigns them.

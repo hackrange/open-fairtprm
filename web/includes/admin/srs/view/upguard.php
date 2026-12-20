@@ -5,6 +5,7 @@
 <div id="srsSection_upguard" <?php echo $srsTab !== 'upguard' ? 'style="display: none;"' : ''; ?>>
 <div class="card">
     <h3><?php echo e(t('admin_srs.upguard_integration_heading')); ?></h3>
+    <p id="upguardNotAffiliated" style="font-size: 13px; color: #6b7280; margin: 0 0 16px 0;"><?php echo e(t('admin_srs.third_party_notice', 'UpGuard', 'UpGuard, Inc.')); ?></p>
     <form method="POST" action="admin.php?section=srs">
         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
         <div class="form-group">
@@ -20,6 +21,14 @@
                 <span><?php echo e(t('admin_srs.enable_vendor_domains_label')); ?></span>
             </label>
             <div class="form-help"><?php echo t('admin_srs.enable_vendor_domains_help'); ?></div>
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="upguard_allow_unmonitor" value="1" <?php echo ($srsConfig['allow_unmonitor'] ?? '0') === '1' ? 'checked' : ''; ?>>
+                <span><?php echo e(t('admin_srs.allow_unmonitor_label')); ?></span>
+            </label>
+            <div class="form-help"><?php echo e(t('admin_srs.allow_unmonitor_help')); ?></div>
+            <div id="upguardUnmonitorDisclaimer" style="margin-top: 8px; padding: 10px 14px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px; font-size: 13px; color: #92400e;"><?php echo e(t('admin_srs.allow_unmonitor_disclaimer')); ?></div>
         </div>
         <div class="form-group">
             <label class="checkbox-label">
@@ -243,6 +252,7 @@ document.getElementById('upguard_grade_d_min')?.addEventListener('input', functi
     <p style="color: #666; line-height: 1.6;">
         <?php echo t('admin_srs.about_upguard_body'); ?>
     </p>
+    <p style="color: #666; line-height: 1.6; margin-top: 12px;"><?php echo e(t('admin_srs.third_party_notice', 'UpGuard', 'UpGuard, Inc.')); ?></p>
     <p style="margin-top: 15px;">
         <a href="https://cyber-risk.upguard.com" target="_blank" style="color: var(--theme-header-color);"><?php echo t('admin_srs.about_upguard_learn_more'); ?></a>
     </p>

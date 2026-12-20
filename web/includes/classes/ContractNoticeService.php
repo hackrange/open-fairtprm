@@ -12,7 +12,8 @@
  * is logged on the contract's hash-chained activity log.
  *
  * Access: legal side records and voids; anyone who can open the contract can
- * see the notices and download proof.
+ * see the notices and download proof. A notice letter (ContractNoticeLetter)
+ * that Legal handed to a procurement user can be completed by that user only.
  */
 class ContractNoticeService
 {
@@ -23,6 +24,7 @@ class ContractNoticeService
     const PROOF_MAX = 10485760; // 10 MB
     const PROOF_TYPES = ['application/pdf' => 'pdf', 'image/png' => 'png', 'image/jpeg' => 'jpg', 'message/rfc822' => 'eml'];
     const VOID_MIN = 10;
+    const TIME_RE = '/^([01]\d|2[0-3]):[0-5]\d$/';
 
     private Database $db;
     private ContractService $svc;
@@ -43,9 +45,94 @@ class ContractNoticeService
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        $row = $this->checked($this->closedContract($contractId), $in, false);
+        if ($proofPath !== null) $row += $this->proof($proofPath, $proofName);
+        $this->db->beginTransaction();
+        try {
+            $id = $this->insert($c, $row);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollback();
+            throw $e;
+        }
+        $this->audit($c, $id, $row);
+        return $id;
+    }
+
+    /**
+     * Record the notice a letter produced and close the letter, in one transaction. For a letter sent by hand:
+     * the legal side (draft or handed off), or the procurement user it was handed to. The time of day is required.
+     */
+    public function completeLetter(array $c, int $contractId, int $letterId, array $in, ?string $proofPath = null, string $proofName = ''): int
+    {
+        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
+        if (!ContractService::canView($c)) throw new RuntimeException('contracts.err_denied');
+        $k = $this->closedContract($contractId);
+        // Checked before the file is scanned, and again under the row lock.
+        // "sending" is a letter whose email went out but was never recorded: only the legal side gets that far.
+        $states = ContractService::isLegalSide($c) ? ['draft', 'handed_off', 'sending'] : ['handed_off'];
+        $this->letterFor($c, $contractId, $letterId, $states, false);
+        $proof = $proofPath !== null ? $this->proof($proofPath, $proofName) : [];
+        return $this->closeLetter($c, $k, $letterId, $in, $proof, $states);
+    }
+
+    /** The same for a letter the app just emailed (status sending): legal side only, the PDF is the proof. */
+    public function completeEmailed(array $c, int $contractId, int $letterId, array $in, string $pdf, string $pdfName): int
+    {
+        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
+        if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        $proof = ['proof_name' => $pdfName, 'proof_mime' => 'application/pdf', 'proof_size' => strlen($pdf),
+                  'proof_sha256' => hash('sha256', $pdf), 'proof_data' => (new Encryption())->encryptRaw($pdf)];
+        return $this->closeLetter($c, $this->closedContract($contractId), $letterId, $in, $proof, ['sending']);
+    }
+
+    /**
+     * The letter row when this user may complete it. The legal side may complete any open letter; a procurement
+     * user only one that is handed off to them. Anything else is "not found" or "denied", never a hint.
+     */
+    private function letterFor(array $c, int $contractId, int $letterId, array $states, bool $lock): array
+    {
+        $l = $this->db->fetchOne("SELECT id, kind, status, handoff_to FROM contract_notice_letters WHERE id = :id AND contract_id = :c" . ($lock ? ' FOR UPDATE' : ''),
+                                 [':id' => $letterId, ':c' => $contractId]);
+        if (!$l) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!ContractService::isLegalSide($c)) {
+            $mine = !empty($c['procurement']) && (int)$c['uid'] > 0 && $l['status'] === 'handed_off' && (int)$l['handoff_to'] === (int)$c['uid'];
+            if (!$mine) throw new RuntimeException('contracts.err_denied');
+        }
+        if (!in_array($l['status'], $states, true)) throw new InvalidArgumentException('contracts.err_nl_state');
+        return $l;
+    }
+
+    private function closeLetter(array $c, array $k, int $letterId, array $in, array $proof, array $states): int
+    {
+        $contractId = (int)$k['id'];
+        $this->db->beginTransaction();
+        try {
+            $l = $this->letterFor($c, $contractId, $letterId, $states, true);
+            $row = $this->checked($k, ['kind' => $l['kind']] + $in, true) + $proof + ['letter_id' => $letterId];
+            $id = $this->insert($c, $row);
+            $this->db->update('contract_notice_letters', ['status' => 'sent', 'notice_id' => $id, 'updated_at' => gmdate('Y-m-d H:i:s'),
+                              'updated_by' => ((int)$c['uid']) ?: null], 'id = :id', [':id' => $letterId]);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollback();
+            throw $e;
+        }
+        $this->audit($c, $id, $row);
+        return $id;
+    }
+
+    private function closedContract(int $contractId): array
+    {
         $k = $this->svc->get($contractId);
         if (!$k) throw new InvalidArgumentException('contracts.err_not_found');
         if (!in_array($k['status'], ContractService::CLOSED, true)) throw new InvalidArgumentException('contracts.err_nt_status');
+        return $k;
+    }
+
+    /** Validated notice columns. The time of day is optional unless $needTime; never in the future. */
+    private function checked(array $k, array $in, bool $needTime): array
+    {
         $kind = (string)($in['kind'] ?? '');
         $method = (string)($in['method'] ?? '');
         if (!in_array($kind, self::KINDS, true) || !in_array($method, self::METHODS, true)) throw new InvalidArgumentException('contracts.err_generic');
@@ -53,25 +140,33 @@ class ContractNoticeService
         $dt = DateTime::createFromFormat('!Y-m-d', $on);
         if (!$dt || $dt->format('Y-m-d') !== $on) throw new InvalidArgumentException('contracts.err_date');
         if ($on > date('Y-m-d')) throw new InvalidArgumentException('contracts.err_nt_future');
+        $time = trim((string)($in['sent_time'] ?? ''));
+        if ($time === '' && $needTime) throw new InvalidArgumentException('contracts.err_nt_time');
+        if ($time !== '') {
+            if (!preg_match(self::TIME_RE, $time)) throw new InvalidArgumentException('contracts.err_nt_time');
+            if ($on === date('Y-m-d') && $time > date('H:i')) throw new InvalidArgumentException('contracts.err_nt_future');
+        }
         $to = self::clean((string)($in['sent_to'] ?? ''), 255);
         if ($to === '') throw new InvalidArgumentException('contracts.err_nt_to');
         $note = self::clean((string)($in['note'] ?? ''), 1000);
-        $row = ['contract_id' => $contractId, 'kind' => $kind, 'sent_on' => $on, 'method' => $method, 'sent_to' => $to,
-                'note' => $note === '' ? null : $note, 'deadline_then' => $k['notice_deadline'] ?: null, 'recorded_by' => ((int)$c['uid']) ?: null];
-        if ($proofPath !== null) $row += $this->proof($proofPath, $proofName);
-        $this->db->beginTransaction();
-        try {
-            $id = (int)$this->db->insert('contract_notices', $row);
-            $this->svc->logEvent($contractId, $c, 'notice_recorded', ['notice' => $id, 'kind' => $kind, 'sent_on' => $on, 'method' => $method,
-                'on_time' => self::onTime($row), 'proof_sha256' => $row['proof_sha256'] ?? null]);
-            $this->db->commit();
-        } catch (Throwable $e) {
-            $this->db->rollback();
-            throw $e;
-        }
-        Auth::recordEvent($c['uid'] ?: null, 'contract_notice_recorded', 'contracts', $contractId,
-                          ['new' => ['notice' => $id, 'kind' => $kind, 'sent_on' => $on, 'method' => $method]]);
+        return ['contract_id' => (int)$k['id'], 'kind' => $kind, 'sent_on' => $on, 'sent_time' => $time === '' ? null : $time . ':00', 'method' => $method,
+                'sent_to' => $to, 'note' => $note === '' ? null : $note, 'deadline_then' => $k['notice_deadline'] ?: null];
+    }
+
+    /** Insert the row and log it on the contract; the caller holds the transaction. */
+    private function insert(array $c, array $row): int
+    {
+        $id = (int)$this->db->insert('contract_notices', $row + ['recorded_by' => ((int)$c['uid']) ?: null]);
+        $this->svc->logEvent((int)$row['contract_id'], $c, 'notice_recorded', ['notice' => $id, 'kind' => $row['kind'], 'sent_on' => $row['sent_on'],
+            'sent_time' => $row['sent_time'] ? substr($row['sent_time'], 0, 5) : null, 'method' => $row['method'], 'on_time' => self::onTime($row),
+            'proof_sha256' => $row['proof_sha256'] ?? null, 'letter' => $row['letter_id'] ?? null]);
         return $id;
+    }
+
+    private function audit(array $c, int $id, array $row): void
+    {
+        Auth::recordEvent($c['uid'] ?: null, 'contract_notice_recorded', 'contracts', (int)$row['contract_id'],
+                          ['new' => ['notice' => $id, 'kind' => $row['kind'], 'sent_on' => $row['sent_on'], 'method' => $row['method'], 'letter' => $row['letter_id'] ?? null]]);
     }
 
     /** Checked, scanned and encrypted proof columns. */
@@ -128,11 +223,11 @@ class ContractNoticeService
     /** Notices for one contract, newest first, without the proof bytes. */
     public function forContract(int $contractId): array
     {
-        $rows = $this->db->fetchAll("SELECT n.id, n.kind, n.sent_on, n.method, n.sent_to, n.note, n.deadline_then, n.proof_name, n.proof_size, n.proof_sha256,
+        $rows = $this->db->fetchAll("SELECT n.id, n.kind, n.sent_on, n.sent_time, n.letter_id, n.method, n.sent_to, n.note, n.deadline_then, n.proof_name, n.proof_size, n.proof_sha256,
                                             n.created_at, n.voided_at, n.void_reason, u.full_name AS recorded_name, vu.full_name AS voided_name
                                        FROM contract_notices n
                                        LEFT JOIN users u ON u.id = n.recorded_by LEFT JOIN users vu ON vu.id = n.voided_by
-                                      WHERE n.contract_id = :c ORDER BY n.sent_on DESC, n.id DESC", [':c' => $contractId]);
+                                      WHERE n.contract_id = :c ORDER BY n.sent_on DESC, n.sent_time DESC, n.id DESC", [':c' => $contractId]);
         foreach ($rows as &$r) $r['on_time'] = self::onTime($r);
         unset($r);
         return $rows;

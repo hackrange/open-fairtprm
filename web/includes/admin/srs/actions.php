@@ -124,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_upguardPostAction) {
                 'upguard_grade_c_min' => max(0, intval($_POST['upguard_grade_c_min'] ?? 500)),
                 'upguard_grade_d_min' => max(0, intval($_POST['upguard_grade_d_min'] ?? 300)),
                 'upguard_vendor_domains' => isset($_POST['upguard_vendor_domains']) ? '1' : '0',
+                'upguard_allow_unmonitor' => isset($_POST['upguard_allow_unmonitor']) ? '1' : '0',
                 'upguard_org_domain' => strtolower(trim($_POST['upguard_org_domain'] ?? '')),
                 'upguard_use_cron' => isset($_POST['upguard_use_cron']) ? '1' : '0'
             ];

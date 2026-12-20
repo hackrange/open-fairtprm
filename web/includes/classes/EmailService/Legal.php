@@ -45,6 +45,35 @@ trait EmailServiceLegal
      * "{{" in a value is broken up so text from the other party can never
      * pull another template variable in.
      */
+    /**
+     * A notice letter to the other party: the text Legal wrote, escaped, with the letter attached as a PDF.
+     * Replies and a copy go to the legal user who sent it. No template variables are read from the text.
+     */
+    public function sendContractNoticeLetter(string $to, string $toName, string $subject, string $text, string $pdf, string $pdfName,
+                                             string $replyTo = '', string $replyName = ''): array
+    {
+        if (!$this->isEnabled()) return ['success' => false, 'error' => 'Email is disabled.'];
+        try {
+            $one = fn(string $s) => mb_substr(trim(preg_replace('/[\r\n]+/', ' ', $s)), 0, 200);
+            $mail = $this->createMailer();
+            $mail->addAddress($to, $one($toName));
+            if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+                $mail->addReplyTo($replyTo, $one($replyName));
+                if (strcasecmp($replyTo, $to) !== 0) $mail->addCC($replyTo, $one($replyName));
+            }
+            $mail->Subject = $one($subject);
+            $mail->Body    = '<div style="font-family: Arial, sans-serif; font-size: 14px; color: #222222; line-height: 1.6;">'
+                           . nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) . '</div>';
+            $mail->AltBody = $text;
+            $mail->addStringAttachment($pdf, $pdfName, 'base64', 'application/pdf');
+            $this->sendEmail($mail);
+            return ['success' => true];
+        } catch (Exception $e) {
+            error_log('Contract notice letter email error: ' . $e->getMessage());
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
     public function sendContractEmail(string $key, array $plain, string $recipientEmail): array
     {
         if (!in_array($key, ['contract_portal_link', 'contract_portal_code', 'contract_portal_activity',

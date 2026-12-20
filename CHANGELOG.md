@@ -11,7 +11,38 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > work happens. It ships to the `v3.0.1` image tag and to both the `master` and
 > `3.0.1` branches. `2.6.2` now receives security fixes only, on its own branch.
 
+### Added
+- **Notice letters (CLM):** on an executed contract, Legal drafts the formal
+  non-renewal, termination or renegotiation letter from standard wording, edits
+  it and downloads it as a PDF. The letter goes out one of three ways, and each
+  records the notice: Legal emails it from the app (the PDF is kept as proof),
+  Legal sends it by hand and records it, or Legal hands it to a Procurement
+  user with a proposed email text. That user sends it from their own mailbox
+  and records the recipient, date, time and method. Procurement can only
+  complete a letter handed to them; they cannot draft, edit, email, take back,
+  cancel or void. Ending notices offer to set the renewal decision to
+  Terminate so the contract does not auto-renew. Letter text is stored
+  encrypted, and every step is on the contract's activity log.
+- **UpGuard un-monitor setting:** Admin > SRS > UpGuard has a new checkbox,
+  off by default, that allows the integration to stop monitoring a vendor
+  domain after reading its score. It carries a disclaimer that UpGuard may
+  limit this depending on licensing.
+- **No-association notices on integration pages:** the UpGuard, Grip and HERO
+  settings pages now credit each company's trademarks and registered
+  trademarks to their owner and state that FairTPRM is an independent product,
+  not associated with, endorsed by or sponsored by that company.
+- **Time of day on notices:** a notice sent to the other party can carry the
+  time it was sent; it is required when a letter is recorded as sent.
+- **Attachments and Reply-To over Microsoft 365 mail:** the Graph transport now
+  carries attachments and a Reply-To address, as SMTP already did.
+
 ### Changed
+- **UpGuard monitoring is kept by default:** until now a vendor domain that
+  the integration started monitoring to read a score was un-monitored again
+  straight away. It now stays monitored unless the new un-monitor setting is
+  turned on. Installs that rely on score pulls without monitoring must turn the
+  setting on after upgrading. Domains that were already monitored are never
+  un-monitored, as before.
 - **Version 3.0.1:** the image is tagged `v3.0.1`, and the app, API docs and
   user guide report 3.0.1. The schema file is now `sql_updates/v3.0.1.sql`. It
   holds the complete schema, so the in-app upgrader brings a 2.6.1 or 2.6.2

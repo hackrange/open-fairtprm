@@ -522,6 +522,8 @@ RUN set -e; \
         /var/www/html/includes/init/access.php /var/www/html/includes/init/core.php /var/www/html/includes/init/risk.php /var/www/html/includes/init/ui.php \
         /var/www/html/includes/sidebar/setup.php /var/www/html/includes/sidebar/tprm.php /var/www/html/includes/sidebar/script.php \
         /var/www/html/includes/classes/SCIMHandler/Users.php /var/www/html/includes/partials/ai-queue-postprocess.php \
+        /var/www/html/includes/classes/ContractNoticeLetter.php /var/www/html/includes/pages/legal-contract/cards/notice-letters.php \
+        /var/www/html/includes/pages/legal-contract/letter-actions.php \
         /var/www/html/includes/pages/contact-fields/vat.php /var/www/html/includes/pages/admin/styles.php \
         /var/www/html/includes/pages/vendor-tasks-view/script.php /var/www/html/includes/partials/vendor-tasks-view.php \
         /var/www/html/includes/partials/generate-detailed-summary-prompt.php /var/www/html/includes/partials/enrich-fair-vendor-assessments.php \

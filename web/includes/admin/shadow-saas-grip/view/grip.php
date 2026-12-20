@@ -4,6 +4,7 @@
 */ ?>
 <div class="card">
     <h3><?php echo e(t('admin_shadow-saas-grip.grip_connection_heading')); ?></h3>
+    <p id="gripNotAffiliated" style="font-size: 13px; color: #6b7280; margin: 0 0 16px 0;"><?php echo e(t('admin_srs.third_party_notice', 'Grip', 'Grip Security')); ?></p>
     <form method="POST" action="admin.php?section=shadow-saas">
         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
         <input type="hidden" name="grip_form" value="connection">

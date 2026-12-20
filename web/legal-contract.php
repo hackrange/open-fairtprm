@@ -177,6 +177,11 @@ $clmFrReq = $clmAiOn && ContractReviewService::finalRequiredSetting();
 $clmExec = (new ContractExecutionService($db))->current($clmId);
 $clmNotices = (new ContractNoticeService($db, $clmSvc))->forContract($clmId);
 $clmNoticeEnding = ContractNoticeService::ending($clmNotices);
+// Notice letters: drafts are legal only; hand-off targets and the mail switch matter only to the legal side.
+$clmLetterSvc = new ContractNoticeLetter($db, $clmSvc);
+$clmLetters = in_array($clm['status'], ContractService::CLOSED, true) ? $clmLetterSvc->forContract($clmCtx, $clmId) : [];
+$clmLetterUsers = $clmLegalSide ? $clmLetterSvc->handoffCandidates() : [];
+$clmMailOn = $clmLegalSide && $clmLetterSvc->mailOn();
 
 // Word for the web: a version out for internal editing in SharePoint.
 $clmM365Ready = ContractSharePoint::ready();

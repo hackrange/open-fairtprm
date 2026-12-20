@@ -219,6 +219,16 @@ trait EmailServiceTransport
             $message['bccRecipients'] = $bccRecipients;
         }
 
+        foreach ($mail->getReplyToAddresses() as $addr) {
+            $message['replyTo'][] = ['emailAddress' => ['address' => $addr[0]] + (!empty($addr[1]) ? ['name' => $addr[1]] : [])];
+        }
+        // Attachments added from memory (addStringAttachment): [0] bytes, [2] name, [4] type, [5] true.
+        foreach ($mail->getAttachments() as $att) {
+            if (empty($att[5])) continue;
+            $message['attachments'][] = ['@odata.type' => '#microsoft.graph.fileAttachment', 'name' => (string)$att[2],
+                                         'contentType' => (string)$att[4], 'contentBytes' => base64_encode((string)$att[0])];
+        }
+
         $payload = json_encode(['message' => $message, 'saveToSentItems' => false]);
         $graphUrl = "https://graph.microsoft.com/v1.0/users/" . urlencode($sender) . "/sendMail";
 

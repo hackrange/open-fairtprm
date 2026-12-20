@@ -8,9 +8,9 @@
  * This class is the designated driver for all communication with the UpGuard
  * CyberRisk API. It handles vendor monitoring (watch/unwatch), fetching security
  * scores, and pulling risk details. The main workflow in scoreVendor() is:
- * check if vendor is monitored -> monitor if not -> grab score -> grab risks
- * -> unmonitor if we added them (no orphaned monitoring). Think of it as
- * borrowing a library book, reading it, and actually returning it on time.
+ * check if vendor is monitored -> monitor if not -> grab score -> grab risks.
+ * A domain we start monitoring stays monitored unless the admin turned on the un-monitor
+ * setting (upguard_allow_unmonitor): score pulls without monitoring depend on the UpGuard license.
  *
  * API docs: https://cyber-risk.upguard.com/api/public
  */
@@ -23,13 +23,10 @@ class UpGuardClient
     private ?string $apiKey = null;
     private bool $enabled = false;
     private ?string $orgDomain = null;  // Organization's own domain (uses /domains instead of /vendor/domains)
+    private bool $allowUnmonitor = false;  // Off unless the admin opted in; see releaseVendor()
     private ?string $lastError = null;  // Stores the last thing that went wrong for debugging
 
-    /**
-     * Constructor -- loads API key and enabled flag from the database.
-     * If the DB is down or the config is missing, we just silently disable ourselves.
-     * No API key, no party.
-     */
+    /** Loads the settings from the database. With the DB down or no config, the client stays disabled. */
     public function __construct()
     {
         $this->loadConfig();
@@ -63,6 +60,9 @@ class UpGuardClient
                         break;
                     case 'upguard_api_key':
                         $this->apiKey = $value ?: null;
+                        break;
+                    case 'upguard_allow_unmonitor':
+                        $this->allowUnmonitor = ($value === '1');
                         break;
                     case 'upguard_org_domain':
                         $this->orgDomain = $value ? strtolower(trim($value)) : null;
@@ -226,11 +226,7 @@ class UpGuardClient
         return $this->request('POST', '/vendor/monitor', $params, true);
     }
 
-    /**
-     * Tells UpGuard to stop monitoring a vendor domain.
-     * Used when we temporarily monitored a vendor just to get their score
-     * and now we're cleaning up after ourselves like responsible adults.
-     */
+    /** Tells UpGuard to stop monitoring a vendor domain. Callers go through releaseVendor(). */
     public function unwatchVendor(string $hostname): bool
     {
         // Same query-params-on-POST quirk as watchVendor
@@ -239,6 +235,12 @@ class UpGuardClient
         ], true);
 
         return $result !== null;
+    }
+
+    /** Removes monitoring scoreVendor() added, only when the admin allowed un-monitoring (off by default). */
+    private function releaseVendor(string $hostname): bool
+    {
+        return $this->allowUnmonitor && $this->unwatchVendor($hostname);
     }
 
     /**
@@ -324,11 +326,10 @@ class UpGuardClient
      * 4. Fetches their score and details (waits for scan if newly added)
      * 5. Fetches their detailed risk findings
      * 6. Counts up risks by severity level
-     * 7. If we added monitoring, removes it (clean up after yourself!)
+     * 7. If we added monitoring and un-monitoring is allowed in the settings, removes it
      * 8. Returns a comprehensive score data array
      *
-     * If anything fails mid-way and we added monitoring, we unmonitor
-     * to avoid leaving orphaned vendors in our UpGuard account. Tidy!
+     * If anything fails mid-way and we added monitoring, the same setting decides whether it is removed.
      */
     public function scoreVendor(string $hostname, ?string $vendorName = null, bool $fetchDomains = false): ?array
     {
@@ -365,7 +366,7 @@ class UpGuardClient
                 if ($freshDetails) {
                     $vendorDetails = $freshDetails;
                 } elseif (!$vendorDetails) {
-                    $this->unwatchVendor($hostname);
+                    $this->releaseVendor($hostname);
                     return null;
                 }
             }
@@ -504,11 +505,10 @@ class UpGuardClient
             }
         }
 
-        // Step 9: Clean up -- if we temporarily added monitoring, remove it now
-        // We don't want to leave vendors monitored when we were just doing a one-off score
-        // IMPORTANT: Only unmonitor if WE added the monitoring in step 2
+        // Step 9: if WE added the monitoring in step 2 and the admin allowed un-monitoring, remove it now.
+        // A domain that was already monitored is never un-monitored, whatever the setting says.
         if (!$wasAlreadyMonitored) {
-            $this->unwatchVendor($upguardHostname);
+            $this->releaseVendor($upguardHostname);
         }
 
         // Package everything up and ship it back

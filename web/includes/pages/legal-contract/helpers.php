@@ -106,6 +106,12 @@ function clmEventText(array $ev, array $userNames): string
         case 'notice_recorded': return t('contracts.ev_notice_recorded', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), t('contracts.nt_m_' . (string)($d['method'] ?? 'other')));
         case 'notice_voided': return t('contracts.ev_notice_voided', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), (string)($d['reason'] ?? ''));
         case 'notice_proof_downloaded': return t('contracts.ev_notice_proof');
+        case 'notice_letter_drafted': return t('contracts.ev_nl_drafted', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')));
+        case 'notice_letter_handed': return t('contracts.ev_nl_handed', $userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0)));
+        case 'notice_letter_recalled': return t('contracts.ev_nl_recalled');
+        case 'notice_letter_cancelled': return t('contracts.ev_nl_cancelled');
+        case 'notice_letter_emailed': return t('contracts.ev_nl_emailed', (string)($d['to'] ?? ''));
+        case 'notice_letter_downloaded': return t('contracts.ev_nl_downloaded');
         case 'filed_dates_synced': return t('contracts.ev_filed_synced', count((array)($d['documents'] ?? [])), (string)(((array)($d['documents'] ?? []))[0]['to'] ?? ''));
         case 'sign_request_created': return t('contracts.ev_sign_created', (int)($d['version'] ?? 0), count((array)($d['signers'] ?? [])));
         case 'sign_invited': return t('contracts.ev_sign_invited', (string)($d['email'] ?? ''));

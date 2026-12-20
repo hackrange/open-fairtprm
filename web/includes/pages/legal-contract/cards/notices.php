@@ -26,7 +26,7 @@ elseif ($clmNoticeEnding && $clmNoticeEnding['on_time'] === false) $ntWarn = 'nt
                             <td><strong><?php echo e(t('contracts.nt_kind_' . $n['kind'])); ?></strong>
                                 <?php if ($nVoid): ?><div><span class="clm-rn-pill"><?php echo e(t('contracts.nt_voided_pill')); ?></span></div>
                                 <div class="clm-small"><?php echo e(t('contracts.nt_voided_by', $n['voided_name'] ?: '-', $n['void_reason'])); ?></div><?php endif; ?></td>
-                            <td class="nowrap"><?php echo e($n['sent_on']); ?> · <?php echo e(t('contracts.nt_m_' . $n['method'])); ?>
+                            <td class="nowrap"><?php echo e($n['sent_on'] . ($n['sent_time'] ? ' ' . substr((string)$n['sent_time'], 0, 5) : '')); ?> · <?php echo e(t('contracts.nt_m_' . $n['method'])); ?>
                                 <?php if ($n['on_time'] !== null): ?><div class="clm-small" data-on-time="<?php echo $n['on_time'] ? '1' : '0'; ?>"><?php echo e(t($n['on_time'] ? 'contracts.nt_on_time' : 'contracts.nt_late', $n['deadline_then'])); ?></div><?php endif; ?>
                                 <div class="clm-small"><?php echo e(t('contracts.nt_recorded_by', $n['recorded_name'] ?: '-')); ?></div></td>
                             <td><?php echo e($n['sent_to']); ?><?php if ($n['note']): ?><div class="clm-small"><?php echo e($n['note']); ?></div><?php endif; ?></td>
@@ -47,6 +47,7 @@ elseif ($clmNoticeEnding && $clmNoticeEnding['on_time'] === false) $ntWarn = 'nt
                         </tbody>
                     </table>
                     <?php endif; ?>
+                    <?php require __DIR__ . '/notice-letters.php'; ?>
                     <?php if ($clmLegalSide): ?>
                     <details style="margin-top:8px;" id="ntRecord"<?php echo ($ntWarn === 'nt_warn_unsent') ? ' open' : ''; ?>>
                         <summary class="clm-btn clm-btn-outline clm-btn-sm"><?php echo e(t('contracts.nt_record')); ?></summary>
@@ -58,6 +59,7 @@ elseif ($clmNoticeEnding && $clmNoticeEnding['on_time'] === false) $ntWarn = 'nt
                                     <?php foreach (ContractNoticeService::KINDS as $nk): ?><option value="<?php echo e($nk); ?>"<?php echo ($ntDecTerminate && $nk === ($clm['renewal_type'] === 'auto' ? 'non_renewal' : 'termination')) ? ' selected' : ''; ?>><?php echo e(t('contracts.nt_kind_' . $nk)); ?></option><?php endforeach; ?>
                                 </select></div>
                                 <div><label for="nt_on"><?php echo e(t('contracts.nt_sent_on')); ?></label><input id="nt_on" type="date" name="sent_on" required max="<?php echo e(date('Y-m-d')); ?>" value="<?php echo e(date('Y-m-d')); ?>"></div>
+                                <div><label for="nt_time"><?php echo e(t('contracts.nt_sent_time_opt')); ?></label><input id="nt_time" type="time" name="sent_time"></div>
                                 <div><label for="nt_method"><?php echo e(t('contracts.nt_method')); ?></label><select id="nt_method" name="method">
                                     <?php foreach (ContractNoticeService::METHODS as $nm): ?><option value="<?php echo e($nm); ?>"><?php echo e(t('contracts.nt_m_' . $nm)); ?></option><?php endforeach; ?>
                                 </select></div>
