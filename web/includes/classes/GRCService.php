@@ -282,7 +282,7 @@ class GRCService {
              FROM grc_control_implementations ci
              JOIN grc_frameworks f ON f.id = ci.framework_id
              WHERE ci.control_id = :cid
-             ORDER BY f.sort_order',
+             ORDER BY f.sort_order, f.id',
             [':cid' => $id]
         );
 

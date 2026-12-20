@@ -95,7 +95,7 @@ class UnifiedAssessmentService {
              JOIN grc_frameworks f ON f.id = qfm.framework_id
              JOIN grc_framework_requirements fr ON fr.id = qfm.requirement_id
              WHERE qfm.question_id = :qid
-             ORDER BY f.sort_order, fr.sort_order',
+             ORDER BY f.sort_order, f.id, fr.sort_order',
             [':qid' => $questionId]
         );
     }
@@ -504,7 +504,7 @@ class UnifiedAssessmentService {
              FROM grc_assessment_domain_scores ds
              JOIN grc_security_domains d ON d.id = ds.domain_id
              WHERE ds.assessment_id = :aid
-             ORDER BY d.sort_order',
+             ORDER BY d.sort_order, d.id',
             [':aid' => $assessmentId]
         );
     }
@@ -519,7 +519,7 @@ class UnifiedAssessmentService {
              FROM grc_question_framework_map qfm
              JOIN grc_frameworks f ON f.id = qfm.framework_id
              WHERE f.is_active = 1
-             ORDER BY f.sort_order'
+             ORDER BY f.sort_order, f.id'
         );
 
         $results = [];
@@ -729,7 +729,7 @@ class UnifiedAssessmentService {
              FROM grc_maturity_targets mt
              JOIN grc_security_domains d ON d.id = mt.domain_id
              LEFT JOIN users u ON u.id = mt.assigned_to
-             ORDER BY d.sort_order'
+             ORDER BY d.sort_order, d.id'
         );
     }
 

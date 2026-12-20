@@ -133,6 +133,8 @@ RUN set -e; \
     cp -rp $pp/includes/classes/. /var/www/html/includes/classes/; \
     mkdir -p /var/www/html/includes/FairCalculator; \
     cp -rp $pp/includes/FairCalculator/. /var/www/html/includes/FairCalculator/; \
+    mkdir -p /var/www/html/includes/reports; \
+    cp -rp $pp/includes/reports/. /var/www/html/includes/reports/; \
     \
     cp -rp $pp/init-db/. /var/www/html/init-db/; \
     \
@@ -507,6 +509,7 @@ RUN set -e; \
         /var/www/html/includes/classes/CyberTodoService/Sources.php /var/www/html/includes/classes/VendorPrivacyService/Review.php \
         /var/www/html/includes/admin/users/actions.php /var/www/html/includes/admin/lockdown/actions.php \
         /var/www/html/includes/classes/AssessmentPdfBuilder/Inputs.php /var/www/html/includes/partials/assessment-pdf-helpers.php \
+        /var/www/html/includes/reports/grc-cyber-report/chart.php /var/www/html/includes/partials/grc-report-helpers.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \

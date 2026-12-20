@@ -1308,6 +1308,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
   `includes/FairCalculator/`). No behavior change. The duplicate copy of the AI integration section is removed too.
 - **Fillable assessment PDF:** its layout engine moved out of the download endpoint into its own class, split by job
   (layout, inputs, finishing, fields). The PDFs come out byte for byte the same.
+- **GRC Cyber Report PDF:** the report endpoint is now a short outline. The pages are built in modules under
+  `includes/reports/grc-cyber-report/` and its helpers in a partial. The PDF comes out byte for byte the same.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
@@ -1434,6 +1436,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+- **Framework order changed between views.** Several GRC frameworks share the same sort position, so the GRC Cyber
+  Report, the FAIR score page and control details could list them in a different order each time. Ties now fall
+  back to the framework's id, so the order stays the same.
 - **FAIR prefill** could take its answers from the most recent completed assessment of any kind; it now ignores the COI form.
 
 - **Search in the sidebar did nothing when clicked on many pages.** The shared sidebar script caught every click inside the sidebar to handle links, which also swallowed the Search button's click, so the search box never opened and typing went nowhere (the / and Ctrl+K shortcuts still worked). It now handles links only.
