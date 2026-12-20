@@ -492,6 +492,11 @@ RUN set -e; \
         /var/www/html/vendor-srs-details.php /var/www/html/includes/pages/vendor-srs-details/actions.php \
         /var/www/html/includes/pages/vendor-srs-details/data.php /var/www/html/includes/pages/vendor-srs-details/view/findings/signals.php \
         /var/www/html/includes/classes/ShodanClient/Config.php /var/www/html/includes/classes/VendorAssessmentService/Roles.php \
+        /var/www/html/includes/classes/GripService/Core.php /var/www/html/includes/classes/EmailService/Transport.php \
+        /var/www/html/includes/classes/Email/VendorTemplates.php /var/www/html/includes/classes/ShodanService/Config.php \
+        /var/www/html/includes/classes/LockdownService/Config.php /var/www/html/includes/classes/ContractService/Access.php \
+        /var/www/html/includes/classes/ContractDocx/Analyze.php /var/www/html/includes/classes/ContractReviewService/Run.php \
+        /var/www/html/includes/classes/AIPlatformService/Config.php /var/www/html/includes/classes/BreachAlertService/Alerts.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \

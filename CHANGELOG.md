@@ -1295,6 +1295,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   (`includes/pages/<page>/`). The SRS scanning client and the assessment service are split into traits by job
   (`includes/classes/<Class>/`). No behavior change: every page renders the same HTML, and every method keeps its
   signature and body.
+- **More classes split into traits by job:** the Grip integration, the email service, the SRS scoring service, the
+  WAF lockdown service, the contract service and its document, review and AI platform classes, and breach alerts. The
+  factory-default email templates now sit in one file per category under `includes/classes/Email/`, as the legal
+  ones already did. No behavior change.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 

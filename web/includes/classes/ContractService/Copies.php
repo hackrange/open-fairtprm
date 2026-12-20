@@ -1,0 +1,411 @@
+<?php
+// ContractService: Version names, drafts, external and shareable copies, stamps, revisions, agreement, restore. A trait
+// of ContractService: methods only; its constants and properties stay on the class.
+
+trait ContractServiceCopies
+{
+    /**
+     * File name for a version this app makes from another: the original name
+     * without any "_vNN" or suffix earlier steps added, then "_v" and the
+     * number the new version gets ("ACME.docx" -> "ACME_v20.docx", and
+     * "ACME-reviewed-protections.docx" or "ACME_v19.docx" -> "ACME_v20.docx").
+     */
+    public function versionName(int $contractId, string $original, int $max = 200): string
+    {
+        $base = preg_replace('/\.(docx|pdf)$/i', '', $original) ?? $original;
+        $re = '/(?:[-_ ](?:' . implode('|', array_map(fn($x) => preg_quote($x, '/'), self::NAME_SUFFIXES)) . ')|[-_ ]v\d+)$/i';
+        for ($i = 0; $i < 50 && preg_match($re, $base); $i++) $base = preg_replace($re, '', $base) ?? $base;
+        $base = trim($base) !== '' ? trim($base) : 'contract';
+        $next = (int)($this->db->fetchOne("SELECT COALESCE(MAX(version_no), 0) + 1 AS n FROM contract_versions WHERE contract_id = :c", [':c' => $contractId])['n'] ?? 1);
+        return mb_substr($base, 0, $max) . '_v' . $next . '.docx';
+    }
+
+    /** Clause keys added as protections (or replaced from the AI review), by the version number they were added in. */
+    /**
+     * The newest AI draft per playbook clause: key => [question_id, version (drafted on), edits (applicable),
+     * applied (version it went into, 0 if not applied)]. Built from the hash-chained activity log.
+     */
+    public function draftsByClause(int $contractId): array
+    {
+        $out = []; $applied = [];
+        foreach ($this->db->fetchAll("SELECT event, detail FROM contract_events WHERE contract_id = :c
+                                        AND event IN ('ai_edits_drafted', 'ai_suggestions_applied') ORDER BY id", [':c' => $contractId]) as $r) {
+            $d = json_decode((string)$r['detail'], true);
+            if (!is_array($d)) continue;
+            $qid = (int)($d['question_id'] ?? 0);
+            if ($r['event'] === 'ai_suggestions_applied') { if ($qid) $applied[$qid] = (int)($d['version'] ?? 0); continue; }
+            $k = is_string($d['key'] ?? null) ? $d['key'] : '';
+            if ($k === '' || !$qid) continue;
+            $out[$k] = ['question_id' => $qid, 'version' => (int)($d['version'] ?? 0), 'edits' => (int)($d['applicable'] ?? 0), 'applied' => 0];
+        }
+        foreach ($out as &$o) $o['applied'] = $applied[$o['question_id']] ?? 0;
+        unset($o);
+        return $out;
+    }
+
+    public function protectionsAdded(int $contractId): array
+    {
+        $out = [];
+        $drafted = []; // question id => clause key, for applied drafts logged before the key was recorded
+        foreach ($this->db->fetchAll("SELECT event, detail FROM contract_events WHERE contract_id = :c
+                                        AND event IN ('protections_added', 'clause_replaced', 'ai_edits_drafted', 'ai_suggestions_applied') ORDER BY id",
+                                     [':c' => $contractId]) as $r) {
+            $d = json_decode((string)$r['detail'], true);
+            if (!is_array($d)) continue;
+            if ($r['event'] === 'ai_edits_drafted') {
+                if (is_string($d['key'] ?? null) && $d['key'] !== '') $drafted[(int)($d['question_id'] ?? 0)] = $d['key'];
+                continue;
+            }
+            if ($r['event'] === 'ai_suggestions_applied') {
+                $k = (string)($d['key'] ?? ($drafted[(int)($d['question_id'] ?? 0)] ?? ''));
+                if ($k !== '' && (int)($d['count'] ?? 0) > 0) $out[$k] = (int)($d['version'] ?? 0);
+                continue;
+            }
+            foreach ($r['event'] === 'clause_replaced' ? [(string)($d['key'] ?? '')] : (array)($d['keys'] ?? []) as $k) if ($k !== '') $out[(string)$k] = (int)($d['version'] ?? 0);
+        }
+        return $out;
+    }
+
+    /**
+     * A copy of a Word version for the other party: every internal comment
+     * (and replies to it) removed. The stored file is not changed.
+     * Returns [bytes, removedCount, keptCount].
+     */
+    public function externalCopy(array $c, int $contractId, int $versionId): array
+    {
+        if (!self::canView($c)) throw new RuntimeException('contracts.err_denied');
+        $v = $this->version($contractId, $versionId);
+        if (!$v) throw new InvalidArgumentException('contracts.err_version');
+        [$bytes, $removed, $left] = $this->shareableCopy($contractId, $v);
+        $this->logEvent($contractId, $c, 'external_copy', ['version' => (int)$v['version_no'], 'removed' => count($removed), 'kept' => count($left)]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_external_copy', 'contracts', $contractId,
+                          ['new' => ['version' => (int)$v['version_no'], 'removed' => count($removed), 'kept' => count($left)]]);
+        return [$bytes, count($removed), count($left)];
+    }
+
+    /**
+     * The bytes the other party may see: a Word version with every internal
+     * comment (and replies to it) removed, Track Changes switched on, and
+     * stamped with its version. Does no
+     * access check: callers (externalCopy, the vendor portal) do.
+     * Returns [bytes, removedIds, keptComments].
+     */
+    public function shareableCopy(int $contractId, array $v): array
+    {
+        if ($v['mime_type'] === self::PDF) throw new InvalidArgumentException('contracts.err_apply_pdf');
+        $list = $this->comments($contractId, (int)$v['id']);
+        $internal = array_column(array_filter($list, fn($x) => $x['visibility'] === 'internal'), 'id');
+        [$bytes, $removed] = ContractDocx::removeComments($this->versionBytes($v), $internal);
+        $left = ContractDocx::listComments($bytes);
+        // Never hand out a file that still holds an internal comment.
+        if (array_intersect(array_column($left, 'id'), $internal)) throw new RuntimeException('contracts.err_generic');
+        // Track Changes on, so every edit the other party makes shows as a tracked change.
+        $bytes = ContractDocx::trackingOn($bytes);
+        // Stamp it, so the copy the other party sends back is matched to this version.
+        $bytes = ContractDocx::stamp($bytes, $this->stampFor($contractId, (int)$v['id']));
+        return [$bytes, $removed, $left];
+    }
+
+    /**
+     * The text of a returned Word file as the other party left it, for the
+     * silent-change check. Their tracked changes are rejected (they are listed
+     * separately), but tracked changes that were already pending in the version
+     * we sent are OURS, still waiting on them: those count as accepted, so an
+     * untracked edit inside one of them is seen in place, and a clause of ours
+     * they have not decided on is not "removed". A change is ours when its
+     * author and date match a tracked change in what we sent. Word keeps both
+     * but saves the date to the minute (22:15:12 comes back as 22:15:00), so
+     * dates are compared to the minute.
+     * Returns [paragraphs, set of our pending inserted paragraphs (normalized)].
+     */
+    private function asTheyLeftIt(array $base, string $newBytes, array $rejected): array
+    {
+        $key = function (array $g): string {
+            $t = strtotime((string)$g['date']);
+            return $g['author'] . "\0" . ($t ? gmdate('Y-m-d H:i', $t) : (string)$g['date']);
+        };
+        try {
+            $baseRev = ContractDocx::listRevisions($this->versionBytes($base))['groups'];
+            if (!$baseRev) return [$rejected, []];
+            $ours = []; $pending = [];
+            foreach ($baseRev as $g) {
+                $ours[$key($g)] = true;
+                if ($g['kind'] === 'insert' && trim($g['added']) !== '' && trim($g['added']) === trim($g['paragraph'])) {
+                    $pending[trim((string)preg_replace('/\s+/u', ' ', $g['added']))] = true;
+                }
+            }
+            $dec = [];
+            foreach (ContractDocx::listRevisions($newBytes)['groups'] as $i => $g) $dec[$i] = isset($ours[$key($g)]) ? 'accept' : 'reject';
+            if (!in_array('accept', $dec, true)) return [$rejected, $pending];
+            [$resolved] = ContractDocx::resolveRevisions($newBytes, $dec);
+            $t = tempnam(sys_get_temp_dir(), 'csl_');
+            try {
+                file_put_contents($t, $resolved);
+                $text = ContractDocx::analyze($t)['accepted'] ?? null;
+            } finally {
+                @unlink($t);
+            }
+            return [is_array($text) ? $text : $rejected, $pending];
+        } catch (Throwable $e) {
+            error_log('contract silent baseline: ' . $e->getMessage());
+            return [$rejected, []];
+        }
+    }
+
+    /** Per-install key for stamps; created on first use. */
+    private function stampKey(): string
+    {
+        $k = (string)getAppConfig('clm_stamp_key', '');
+        if (strlen($k) < 32) {
+            $this->db->query("INSERT IGNORE INTO app_config (config_key, config_value) VALUES ('clm_stamp_key', :v)", [':v' => bin2hex(random_bytes(32))]);
+            $k = (string)($this->db->fetchOne("SELECT config_value FROM app_config WHERE config_key = 'clm_stamp_key'")['config_value'] ?? '');
+            getAppConfig('x', null, true);
+        }
+        return $k;
+    }
+
+    /** "FT1.<contract>.<version>.<mac>": the mac stops anyone pointing a file at another version. */
+    public function stampFor(int $contractId, int $versionId): string
+    {
+        $body = "FT1.$contractId.$versionId";
+        return $body . '.' . substr(hash_hmac('sha256', $body, $this->stampKey()), 0, 32);
+    }
+
+    /** [contractId, versionId] from a genuine stamp, or null. */
+    public function readStamp(string $stamp): ?array
+    {
+        if (!preg_match('/^FT1\.(\d{1,10})\.(\d{1,10})\.([0-9a-f]{32})$/', $stamp, $m)) return null;
+        $want = substr(hash_hmac('sha256', "FT1.$m[1].$m[2]", $this->stampKey()), 0, 32);
+        return hash_equals($want, $m[3]) ? [(int)$m[1], (int)$m[2]] : null;
+    }
+
+    /** Tracked changes in a Word version that can be accepted / rejected one by one. */
+    public function revisions(int $contractId, int $versionId): array
+    {
+        $v = $this->version($contractId, $versionId);
+        if (!$v) throw new InvalidArgumentException('contracts.err_version');
+        if ($v['mime_type'] === self::PDF) return ['groups' => [], 'other' => 0];
+        return ContractDocx::listRevisions($this->versionBytes($v));
+    }
+
+    /** Who may approve / reject the other party's changes: legal, or a delegate while uploads are open. */
+    public function canResolve(array $c, array $contract): bool
+    {
+        return $this->canUpload($c, $contract)
+            && (self::isLegalSide($c) || $this->isDelegate((int)$contract['id'], (int)$c['uid']));
+    }
+
+    /**
+     * A tracked change that puts our wording back for one change made without
+     * track changes: [paragraph (their text), before (theirs), after (ours)],
+     * the smallest whole-word span that occurs once in their paragraph; null
+     * when it cannot be done here (a removed paragraph).
+     */
+    public static function revertEdit(array $ch): ?array
+    {
+        $theirs = (string)($ch['after'] ?? ''); $ours = (string)($ch['before'] ?? '');
+        if ($theirs === '' || ($ch['kind'] ?? '') === 'removed') return null;
+        if (($ch['kind'] ?? '') === 'added') return ['paragraph' => $theirs, 'before' => $theirs, 'after' => ''];
+        $tt = preg_split('/(\s+)/u', $theirs, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+        $to = preg_split('/(\s+)/u', $ours, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+        $n = count($tt); $m = count($to);
+        $p = 0; while ($p < $n && $p < $m && $tt[$p] === $to[$p]) $p++;
+        $q = 0; while ($q < $n - $p && $q < $m - $p && $tt[$n - 1 - $q] === $to[$m - 1 - $q]) $q++;
+        for (;;) {
+            $midT = implode('', array_slice($tt, $p, $n - $p - $q));
+            $midO = implode('', array_slice($to, $p, $m - $p - $q));
+            if (trim($midT) !== '' && mb_substr_count($theirs, $midT) === 1) break;
+            if ($p > 0) $p--; elseif ($q > 0) $q--; else return null;
+        }
+        return ['paragraph' => $theirs, 'before' => $midT, 'after' => $midO];
+    }
+
+    /**
+     * Approve or push back on the other party's version in one step: accept or
+     * reject each of their tracked changes ($decisions = [index => accept|reject])
+     * and put our wording back, as tracked changes in the user's name, for
+     * changes they made without track changes ($reverts = [index of the
+     * version's silent changes]). Saved as a NEW internal version based on
+     * theirs; their version is kept as received.
+     */
+    public function resolveChanges(array $c, int $id, int $versionId, array $decisions, array $reverts, array $proposals = []): int
+    {
+        if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
+        $contract = $this->get($id);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!$this->canResolve($c, $contract)) throw new RuntimeException('contracts.err_locked');
+        $v = $this->version($id, $versionId);
+        if (!$v) throw new InvalidArgumentException('contracts.err_version');
+        if ($v['mime_type'] === self::PDF) throw new InvalidArgumentException('contracts.err_apply_pdf');
+        $latest = $this->versions($id)[0] ?? null;
+        if (!$latest || (int)$latest['id'] !== (int)$v['id']) throw new InvalidArgumentException('contracts.err_apply_stale');
+        $bytes = $this->versionBytes($v);
+        if (!hash_equals((string)$v['sha256'], hash('sha256', $bytes))) throw new RuntimeException('contracts.err_integrity');
+
+        $dec = []; $prop = [];
+        foreach ($decisions as $i => $what) {
+            if ($what === '' || $what === null) continue;
+            if (!is_numeric($i) || !in_array($what, ['accept', 'reject', 'propose'], true)) throw new InvalidArgumentException('contracts.err_revision');
+            $dec[(int)$i] = $what;
+            if ($what === 'propose') {
+                // One paragraph's worth of plain text: line breaks become spaces, control characters go.
+                $w = trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)($proposals[$i] ?? ''))));
+                if ($w === '') throw new InvalidArgumentException('contracts.err_propose_empty');
+                if (mb_strlen($w) > 4000) throw new InvalidArgumentException('contracts.err_propose_long');
+                $prop[(int)$i] = $w;
+            }
+        }
+        $silent = $this->versionAnalysis($v)['silent']['changes'] ?? [];
+        $edits = [];
+        foreach (array_unique(array_map('intval', $reverts)) as $i) {
+            $e = isset($silent[$i]) ? self::revertEdit($silent[$i]) : null;
+            if (!$e) throw new InvalidArgumentException('contracts.err_revert');
+            $edits[] = $e;
+        }
+        if (!$dec && !$edits) throw new InvalidArgumentException('contracts.err_resolve_none');
+
+        $acc = $rej = $pro = 0;
+        if ($dec) {
+            try {
+                [$bytes, $acc, $rej, $pro] = ContractDocx::resolveRevisions($bytes, $dec, $prop, (string)$c['name'], gmdate('Y-m-d\TH:i:s\Z'));
+            } catch (ContractDocxException $e) {
+                throw new InvalidArgumentException($e->getMessage());
+            }
+        }
+        if ($edits) {
+            try {
+                $bytes = ContractDocx::applyEdits($bytes, $edits, (string)$c['name'], gmdate('Y-m-d\TH:i:s\Z'));
+            } catch (ContractDocxException $e) {
+                throw new InvalidArgumentException(in_array($e->getMessage(), ['contracts.err_apply_not_found', 'contracts.err_apply_complex', 'contracts.err_apply_theirs'], true) ? 'contracts.err_revert_complex' : $e->getMessage());
+            }
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'crv_');
+        try {
+            file_put_contents($tmp, $bytes);
+            $vid = $this->addVersion($c, $id, $tmp, $this->versionName($id, (string)$v['original_filename']), 'internal', (int)$v['id'],
+                                     $pro ? t('contracts.resolved_note_proposed', (int)$v['version_no'], $acc, $rej, $pro, count($edits))
+                                          : t('contracts.resolved_note', (int)$v['version_no'], $acc, $rej, count($edits)));
+        } finally {
+            @unlink($tmp);
+        }
+        $this->copyCommentFlags((int)$v['id'], $vid);
+        $new = $this->version($id, $vid);
+        $this->logEvent($id, $c, 'changes_resolved', ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'],
+                        'accepted' => $acc, 'rejected' => $rej, 'proposed' => $pro, 'reverted' => count($edits)]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_changes_resolved', 'contracts', $id,
+                          ['new' => ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'accepted' => $acc, 'rejected' => $rej, 'proposed' => $pro, 'reverted' => count($edits)]]);
+        return $vid;
+    }
+
+    /**
+     * The other party's latest "we agree" through the portal, while it still
+     * waits for legal: the contract is not yet Ready for Signature or closed.
+     * null when there is none (or it has been acted on). 'newer' = versions
+     * added after the one they agreed to.
+     */
+    public function pendingAgreement(array $contract): ?array
+    {
+        if ($contract['status'] === 'ready_for_signature' || in_array($contract['status'], self::CLOSED, true)) return null;
+        $a = $this->db->fetchOne(
+            "SELECT m.id, m.version_id, m.created_at, v.version_no, v.mime_type, l.recipient_email, l.recipient_name
+               FROM contract_portal_messages m
+               JOIN contract_portal_links l ON l.id = m.link_id
+               JOIN contract_versions v ON v.id = m.version_id AND v.contract_id = m.contract_id
+              WHERE m.contract_id = :c AND m.kind = 'agreed' ORDER BY m.id DESC LIMIT 1", [':c' => (int)$contract['id']]);
+        if (!$a) return null;
+        $a['newer'] = (int)$this->db->fetchOne("SELECT COUNT(*) n FROM contract_versions WHERE contract_id = :c AND version_no > :n",
+                                               [':c' => (int)$contract['id'], ':n' => (int)$a['version_no']])['n'];
+        return $a;
+    }
+
+    /**
+     * Prepare the version the other party agreed to for signature, in one
+     * step: a clean copy of it (every tracked change accepted, every Word
+     * comment removed, change tracking off) is added as a new internal version
+     * based on it, and the contract moves to Ready for Signature with that copy
+     * locked. A PDF is locked as it is. The agreed version itself is kept as
+     * received. Legal side only (Ready for Signature is theirs to set).
+     */
+    public function prepareAgreed(array $c, int $id, int $agreementId, ?string $finalOverride = null): int
+    {
+        if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
+        $contract = $this->get($id);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!self::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        $a = $this->pendingAgreement($contract);
+        if (!$a || (int)$a['id'] !== $agreementId) throw new InvalidArgumentException('contracts.err_agreement');
+        $v = $this->version($id, (int)$a['version_id']);
+        if (!$v) throw new InvalidArgumentException('contracts.err_version');
+        $who = $a['recipient_name'] !== '' ? $a['recipient_name'] : $a['recipient_email'];
+        // The final review gate is checked on the agreed version before any clean copy is made.
+        if (!class_exists('ContractReviewService')) require_once __DIR__ . '/../ContractReviewService.php';
+        (new ContractReviewService($this->db))->finalGate($c, $id, (int)$v['id'], $finalOverride, true);
+        // Already clean (or a PDF): lock the very version they agreed to.
+        if ($v['mime_type'] === self::PDF || !$this->finalityIssues($v)) {
+            $this->changeStatus($c, $id, 'ready_for_signature', (int)$v['id'], t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride);
+            return (int)$v['id'];
+        }
+        $bytes = $this->versionBytes($v);
+        if (!hash_equals((string)$v['sha256'], hash('sha256', $bytes))) throw new RuntimeException('contracts.err_integrity');
+        $flat = ContractDocx::flatten($bytes);
+        $ids = array_column(ContractDocx::listComments($flat), 'id');
+        if ($ids) [$flat] = ContractDocx::removeComments($flat, $ids);
+        $tmp = tempnam(sys_get_temp_dir(), 'cag_');
+        try {
+            file_put_contents($tmp, $flat);
+            $vid = $this->addVersion($c, $id, $tmp, $this->versionName($id, (string)$v['original_filename'], 190), 'internal', (int)$v['id'],
+                                     t('contracts.agreed_clean_note', (int)$v['version_no'], $who));
+        } finally {
+            @unlink($tmp);
+        }
+        $this->logEvent($id, $c, 'agreed_prepared', ['from' => (int)$v['version_no'], 'version' => (int)$this->version($id, $vid)['version_no'],
+                        'agreement' => (int)$a['id'], 'comments_removed' => count($ids)]);
+        // Anything a clean copy cannot fix (hidden text, outside content) still stops the lock, with the reasons shown.
+        $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id']);
+        return $vid;
+    }
+
+    /**
+     * Names for the counterparty field's suggestions: counterparties already
+     * used on contracts, and vendor names. Only for people who can create or
+     * edit contracts (who see every contract and vendor anyway).
+     */
+    public function counterpartySuggestions(): array
+    {
+        $rows = $this->db->fetchAll(
+            "SELECT n FROM (SELECT DISTINCT counterparty_name AS n FROM contracts WHERE counterparty_name <> ''
+              UNION SELECT DISTINCT vendor_name FROM vendor_onboarding_requests WHERE status NOT IN ('rejected') AND vendor_name <> '') u
+             ORDER BY n LIMIT 3000");
+        return array_values(array_unique(array_map(fn($r) => (string)$r['n'], $rows)));
+    }
+
+    /**
+     * Restore an earlier version: adds a NEW version that is a byte-for-byte
+     * copy of it. Nothing is deleted or overwritten, so the history keeps every
+     * step (including the versions after the one restored), and the same
+     * upload locks apply (legal review, Ready for Signature).
+     */
+    public function restoreVersion(array $c, int $id, int $fromVersionId): int
+    {
+        $from = $this->version($id, $fromVersionId);
+        if (!$from) throw new InvalidArgumentException('contracts.err_version');
+        $latest = $this->versions($id)[0] ?? null;
+        if ($latest && (int)$latest['id'] === (int)$from['id']) throw new InvalidArgumentException('contracts.err_restore_latest');
+        $bytes = $this->versionBytes($from);
+        if (!hash_equals((string)$from['sha256'], hash('sha256', $bytes))) throw new RuntimeException('contracts.err_integrity');
+        $tmp = tempnam(sys_get_temp_dir(), 'crs_');
+        try {
+            file_put_contents($tmp, $bytes);
+            $vid = $this->addVersion($c, $id, $tmp, (string)$from['original_filename'], 'internal', (int)$from['id'],
+                                     t('contracts.restored_note', (int)$from['version_no']));
+        } finally {
+            @unlink($tmp);
+        }
+        $this->copyCommentFlags((int)$from['id'], $vid);
+        $new = $this->version($id, $vid);
+        $this->logEvent($id, $c, 'version_restored', ['version' => (int)$new['version_no'], 'from' => (int)$from['version_no'], 'sha256' => (string)$from['sha256']]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_version_restore', 'contracts', $id,
+                          ['new' => ['version' => (int)$new['version_no'], 'from' => (int)$from['version_no']]]);
+        return $vid;
+    }
+}
