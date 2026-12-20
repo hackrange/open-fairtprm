@@ -23,6 +23,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   cancel or void. Ending notices offer to set the renewal decision to
   Terminate so the contract does not auto-renew. Letter text is stored
   encrypted, and every step is on the contract's activity log.
+- **Settings home and breadcrumbs:** the admin page now opens on a settings
+  home that lists every settings page by area (Platform, Identity and access,
+  Vendor risk, Monitoring and integrations, Legal). Each settings page shows
+  where it sits ("Settings > Area > Page"), and the admin menu is grouped by
+  the same areas. The home, the menu, the gear links and the command palette
+  all draw from one list. Old settings URLs keep working. Users who are not
+  admins see only the settings pages they may open.
 - **Bitsight, SecurityScorecard and Black Kite rating sources:** Admin > SRS
   has a tab for each. One rating source is active at a time (UpGuard by
   default); choosing another makes it the source of vendor security ratings

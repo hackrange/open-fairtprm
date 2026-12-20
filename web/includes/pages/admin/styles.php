@@ -186,6 +186,16 @@
             .main-content { padding: 20px; }
         }
         .page-title { font-size: 18px; font-weight: 600; color: #333; }
+        .settings-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #6b7280; margin: 0 0 14px; }
+        .settings-crumb a { color: var(--theme-header-color, #2563eb); text-decoration: none; }
+        .settings-crumb a:hover { text-decoration: underline; }
+        .settings-crumb [aria-current] { color: #374151; font-weight: 500; }
+        .settings-area-blurb { color: #666; margin: 0 0 14px; }
+        .settings-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+        .settings-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 6px; color: #374151;
+                         text-decoration: none; background: #fff; }
+        .settings-link:hover, .settings-link:focus-visible { border-color: var(--theme-header-color, #2563eb); color: var(--theme-header-color, #2563eb); }
+        .settings-home-link { margin-bottom: 6px; }
 
         /* Footer styling */
         .footer-modern, .bg-gray-13 {

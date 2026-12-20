@@ -528,6 +528,7 @@ RUN set -e; \
         /var/www/html/includes/classes/BitsightClient.php /var/www/html/includes/classes/SecurityScorecardClient.php \
         /var/www/html/includes/classes/BlackKiteClient.php /var/www/html/includes/admin/srs/actions-providers.php \
         /var/www/html/includes/admin/srs/view/rating-provider.php \
+        /var/www/html/includes/admin/home.php \
         /var/www/html/includes/pages/contact-fields/vat.php /var/www/html/includes/pages/admin/styles.php \
         /var/www/html/includes/pages/vendor-tasks-view/script.php /var/www/html/includes/partials/vendor-tasks-view.php \
         /var/www/html/includes/partials/generate-detailed-summary-prompt.php /var/www/html/includes/partials/enrich-fair-vendor-assessments.php \

@@ -21,6 +21,7 @@
  */
 
 require_once 'includes/init.php';
+require_once __DIR__ . '/includes/nav-settings.php';
 
 // Handle stop impersonation BEFORE requireAdmin() check.
 // This is important: if an admin is impersonating a non-admin user, they need
@@ -35,8 +36,8 @@ if (isset($_GET['stop_impersonation']) && $auth->isImpersonating()) {
 
 // Now that impersonation is handled, enforce the admin requirement.
 // Exception: cyber_tprm group members can access assessment-templates, field-reference, and workflows sections.
-$requestedSection = $_GET['section'] ?? 'general';
-if (in_array($requestedSection, ['assessment-templates', 'field-reference', 'workflows'])) {
+$requestedSection = is_string($_GET['section'] ?? null) ? $_GET['section'] : 'home';
+if (in_array($requestedSection, NAV_SETTINGS_OPEN_SECTIONS, true)) {
     requireAuth();
     $authCheck = Auth::getInstance();
     $aclCheck = ACL::getInstance();
@@ -62,7 +63,7 @@ $acl = ACL::getInstance();
 
 // Figure out which admin section we're looking at.
 // Default to 'general' because you gotta start somewhere.
-$section = $_GET['section'] ?? 'general';
+$section = $requestedSection;
 
 // Whitelist of valid sections -> file mappings.
 // If you're trying to sneak in a ../../../etc/passwd, think again.
@@ -73,6 +74,7 @@ if ($section === 'shodan') {
 }
 
 $sectionFiles = [
+    'home'      => 'home.php',
     'general'   => 'general.php',
     'features'  => 'features.php',
     'fair'      => 'fair-defaults.php',
@@ -257,58 +259,7 @@ if ($originalMethod !== 'POST' || !empty($success)) {
                 </div>
 
                 <div class="sidebar-content">
-                    <details class="sidebar-section"<?php echo in_array($section, ['general', 'features', 'fair', 'email', 'risk-scoring']) ? ' open' : ''; ?>>
-                        <summary class="sidebar-section-title"><?php echo e(t('admin.section_configuration')); ?></summary>
-                        <ul class="sidebar-nav">
-                            <li><a href="?section=general" class="<?php echo $section === 'general' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/settings-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_general')); ?></span></a></li>
-                            <li><a href="?section=features" class="<?php echo $section === 'features' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/lightning-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_features')); ?></span></a></li>
-                            <li><a href="?section=fair" class="<?php echo $section === 'fair' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/bar-chart-11.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_fair_defaults')); ?></span></a></li>
-                            <li><a href="?section=email" class="<?php echo $section === 'email' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/mail-04.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_email_settings')); ?></span></a></li>
-                            <li><a href="?section=risk-scoring" class="<?php echo $section === 'risk-scoring' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/bar-chart-11.svg" alt="" width="18" height="18"></span><span>Risk Scoring</span></a></li>
-                        </ul>
-                    </details>
-
-                    <details class="sidebar-section"<?php echo in_array($section, ['saml', 'openwebui', 'api', 'api-tokens', 'srs', 'shadow-saas', 'embed-tokens', 'open-ctem']) ? ' open' : ''; ?>>
-                        <summary class="sidebar-section-title"><?php echo e(t('admin.section_integrations')); ?></summary>
-                        <ul class="sidebar-nav">
-                            <li><a href="?section=saml" class="<?php echo $section === 'saml' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/users-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_saml_sso')); ?></span></a></li>
-                            <li><a href="?section=ai-integration" class="<?php echo in_array($section, ['ai-integration', 'api', 'openwebui']) ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/message-text-square-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_ai_integration')); ?></span></a></li>
-                            <li><a href="?section=api-management" class="<?php echo in_array($section, ['api-management', 'api-tokens']) ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/key-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_restful_api')); ?></span></a></li>
-                            <li><a href="?section=srs" class="<?php echo $section === 'srs' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/cube-outline.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_srs')); ?></span></a></li>
-                            <li><a href="?section=shadow-saas" class="<?php echo $section === 'shadow-saas' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/cube-outline.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_shadow_saas')); ?></span></a></li>
-                            <li><a href="?section=embed-tokens" class="<?php echo $section === 'embed-tokens' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/globe-01.svg" alt="" width="18" height="18"></span><span>Embed Tokens</span></a></li>
-                            <li><a href="?section=open-ctem" class="<?php echo $section === 'open-ctem' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/dataflow-02.svg" alt="" width="18" height="18"></span><span>open-ctem</span></a></li>
-                        </ul>
-                    </details>
-
-                    <details class="sidebar-section"<?php echo in_array($section, ['users', 'groups']) ? ' open' : ''; ?>>
-                        <summary class="sidebar-section-title"><?php echo e(t('admin.section_access_control')); ?></summary>
-                        <ul class="sidebar-nav">
-                            <li><a href="?section=users" class="<?php echo $section === 'users' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/user-03.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_users')); ?></span></a></li>
-                            <li><a href="?section=groups" class="<?php echo $section === 'groups' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/users-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_acl_groups')); ?></span></a></li>
-                        </ul>
-                    </details>
-
-                    <details class="sidebar-section"<?php echo in_array($section, ['assessment-templates', 'field-reference', 'workflows']) ? ' open' : ''; ?>>
-                        <summary class="sidebar-section-title"><?php echo e(t('admin.section_assessments')); ?></summary>
-                        <ul class="sidebar-nav">
-                            <li><a href="?section=assessment-templates" class="<?php echo $section === 'assessment-templates' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/layout-alt-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_template_builder')); ?></span></a></li>
-                            <li><a href="?section=field-reference" class="<?php echo $section === 'field-reference' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/file-03.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_field_reference')); ?></span></a></li>
-                            <li><a href="?section=workflows" class="<?php echo $section === 'workflows' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/dataflow-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_workflow_rules')); ?></span></a></li>
-                        </ul>
-                    </details>
-
-                    <details class="sidebar-section"<?php echo in_array($section, ['scheduler', 'lockdown', 'backup', 'updates', 'activity', 'version']) ? ' open' : ''; ?>>
-                        <summary class="sidebar-section-title"><?php echo e(t('admin.section_maintenance')); ?></summary>
-                        <ul class="sidebar-nav">
-                            <li><a href="?section=scheduler" class="<?php echo $section === 'scheduler' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/clock.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_scheduler')); ?></span></a></li>
-                            <li><a href="?section=lockdown" class="<?php echo $section === 'lockdown' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/file-shield-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_lockdown')); ?></span></a></li>
-                            <li><a href="?section=backup" class="<?php echo $section === 'backup' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/database-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_database_backup')); ?></span></a></li>
-                            <li><a href="?section=updates" class="<?php echo $section === 'updates' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/lightning-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_sql_updates')); ?></span></a></li>
-                            <li><a href="?section=activity" class="<?php echo $section === 'activity' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/file-03.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_activity_log')); ?></span></a></li>
-                            <li><a href="?section=version" class="<?php echo $section === 'version' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/git-branch-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_version')); ?></span></a></li>
-                        </ul>
-                    </details>
+                    <?php echo navSettingsMenu($section); ?>
 
                     <details class="sidebar-section" open>
                         <summary class="sidebar-section-title"><?php echo e(t('admin.section_navigation')); ?></summary>
@@ -336,6 +287,7 @@ if ($originalMethod !== 'POST' || !empty($success)) {
             </script>
 
             <main class="main-content">
+                <?php echo navSettingsCrumb($section); ?>
                 <?php if ($error): ?>
                     <div class="alert alert-danger"><?php echo e($error); ?></div>
                 <?php endif; ?>

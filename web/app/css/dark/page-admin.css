@@ -36,6 +36,12 @@ html[data-theme="dark"] .modal-content { background-color: #161616; border: 1px 
 html[data-theme="dark"] .close { color: #aaaaaa }
 html[data-theme="dark"] .close:hover { color: #e8e8e8 }
 html[data-theme="dark"] .page-title { color: #bcbcbc }
+html[data-theme="dark"] .settings-crumb { color: #9a9ea7 }
+html[data-theme="dark"] .settings-crumb a { color: var(--theme-header-color, #589cff) }
+html[data-theme="dark"] .settings-crumb [aria-current] { color: #aeb6c1 }
+html[data-theme="dark"] .settings-area-blurb { color: #a3a3a3 }
+html[data-theme="dark"] .settings-link { border: 1px solid #363739; color: #aeb6c1; background: #161616 }
+html[data-theme="dark"] .settings-link:hover, html[data-theme="dark"] .settings-link:focus-visible { border-color: var(--theme-header-color, #2563eb); color: var(--theme-header-color, #589cff) }
 html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
 html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }
 html[data-theme="dark"] .api-choice { border: 2px solid #363739 }
