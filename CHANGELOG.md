@@ -1328,6 +1328,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   requests, SRS score import, Shadow SaaS compliance, GRC monitors, FAIR analysis import, analysis result, ITDR and
   documentation pages keep their outline and load data, actions, styles and scripts from `includes/pages/<page>/`.
   Each renders the same HTML.
+- **Admin settings sections split:** Backup, SQL Updates, SAML, General and Risk Scoring move their form handlers
+  to `includes/admin/<section>/actions.php`, and the Scheduler drops its unused copies of the crontab helpers (the
+  shared `includes/cron-jobs.php` versions always load first). Each section renders the same HTML.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
@@ -1454,6 +1457,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
   retired ones. Localized in all eight locales.
 
 ### Fixed
+- **Admin > Risk Scoring did not save.** Save Settings (risk levels, colors and categories) and Save Maturity
+  Settings showed no message and stored nothing, so the defaults stayed in force. Both now save and confirm.
 - **A GRC monitor toggle could report a change that never happened.** Enabling or disabling a monitor id that does not
   exist, as from a hand-edited form, showed "Monitor enabled." It now changes and reports nothing, the same as
   editing a missing monitor.
