@@ -5,7 +5,7 @@
                     <div class="cover-rule"></div>
                     <h1>平台文档</h1>
                     <div class="cover-edition">Governance, Risk &amp; Compliance &bull; Third Party Risk Management</div>
-                    <div class="cover-version">版本 2.6.2</div>
+                    <div class="cover-version">版本 3.0.1</div>
                     <div class="cover-rule-bottom"></div>
                     <div class="cover-meta">
                         <strong>日期：</strong> <?php echo date('F j, Y'); ?><br>
@@ -54,7 +54,7 @@
                 <div class="doc-body">
 
                 <h1>平台文档</h1>
-                <p class="doc-subtitle">Fair TPRM &amp; GRC Platform &mdash; 版本 2.6.2 &mdash; 最后更新：<?php echo date('F j, Y'); ?></p>
+                <p class="doc-subtitle">Fair TPRM &amp; GRC Platform &mdash; 版本 3.0.1 &mdash; 最后更新：<?php echo date('F j, Y'); ?></p>
 
                 <div style="margin-bottom:20px;">
                     <button class="btn-doc" id="printBtn">下载 PDF</button>

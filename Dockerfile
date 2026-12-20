@@ -1,16 +1,16 @@
 # =============================================================================
-# Fair TPRM - v2.6.2 (bleeding-edge / pre-release)
+# Fair TPRM - v3.0.1 (current development line; v2.6.2 is security-fix only)
 #
-# Self-contained overlay build for the v2.6.2 line. The base is
-# dockerregistry.fairtprm.com/fairtprm:v2.6.1 — the published stable release, a
+# Self-contained overlay build for the v3.0.1 line. The base is
+# dockerregistry.fairtprm.com/fairtprm:v2.6.1 — a published release, a
 # single-layer flattened image that contains the full Fair TPRM filesystem (OS,
-# Apache, PHP, app code, vendor libs). This Dockerfile overlays the v2.6.2
-# changes onto that v2.6.1 base and tags the result v2.6.2.
+# Apache, PHP, app code, vendor libs). This Dockerfile overlays the current
+# code onto that v2.6.1 base and tags the result v3.0.1.
 #
 #     docker pull dockerregistry.fairtprm.com/fairtprm:v2.6.1
 #     docker buildx build --provenance=false --sbom=false \
-#         -t dockerregistry.fairtprm.com/fairtprm:v2.6.2 --load .
-#     docker push dockerregistry.fairtprm.com/fairtprm:v2.6.2
+#         -t dockerregistry.fairtprm.com/fairtprm:v3.0.1 --load .
+#     docker push dockerregistry.fairtprm.com/fairtprm:v3.0.1
 #     docker-compose down && docker-compose up -d
 #
 # Manifest format: ALWAYS build with --provenance=false --sbom=false and push
@@ -33,7 +33,7 @@
 # The RUN block is one logical shell line (Docker collapses \-continuations),
 # so it cannot contain `#` comments inside; the file groupings below are
 # organised by destination path, blank-line-separated for readability.
-# sql_updates is purged to a single authoritative schema file (v2.6.2.sql).
+# sql_updates is purged to a single authoritative schema file (v3.0.1.sql).
 #
 # Two docroot files inherited from the base image are deleted rather than
 # overwritten: lockdown.php, and updates.php -- a stale fork of the admin
@@ -178,9 +178,9 @@ RUN set -e; \
            $pp/vendor-srs-export.php $pp/vendor-srs-import.php \
            /var/www/html/; \
     \
-    cp -p  $pp/v2.6.2.sql /var/www/html/sql_updates/; \
+    cp -p  $pp/v3.0.1.sql /var/www/html/sql_updates/; \
     find /var/www/html/sql_updates -maxdepth 1 -type f \
-         ! -name 'v2.6.2.sql' ! -name 'index.html' -delete; \
+         ! -name 'v3.0.1.sql' ! -name 'index.html' -delete; \
     rm -rf /var/www/html/sql_updates/.applied_hashes; \
     \
     cp -p  $pp/grc-assessment-rules.conf /etc/modsecurity/grc-assessment-rules.conf; \
@@ -238,7 +238,7 @@ RUN set -e; \
     \
     cp -p  $pp/LICENSE.md /var/www/html/LICENSE.md; \
     \
-    echo 'v2.6.2' > /var/www/html/VERSION; \
+    echo 'v3.0.1' > /var/www/html/VERSION; \
     # Build time for Admin > Version. A PHP file under includes/ rather than a
     # plain file at the web root, so it is never served; the in-app upgrader
     # extracts /var/www/html, so an in-place upgrade carries the new date too.
@@ -529,7 +529,7 @@ RUN set -e; \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \
-        /var/www/html/sql_updates/v2.6.2.sql \
+        /var/www/html/sql_updates/v3.0.1.sql \
         /usr/local/bin/entrypoint.sh \
         /etc/mysql/mariadb.conf.d/99-fairtprm-tuning.cnf \
         /etc/apache2/conf-enabled/zz-fairtprm-timeout.conf \
@@ -542,6 +542,6 @@ RUN set -e; \
     ; do \
         if [ ! -f "$f" ]; then echo "MANIFEST FAIL: missing $f"; exit 1; fi; \
     done; \
-    stray="$(ls /var/www/html/sql_updates/*.sql 2>/dev/null | grep -v '/v2.6.2.sql$' || true)"; \
+    stray="$(ls /var/www/html/sql_updates/*.sql 2>/dev/null | grep -v '/v3.0.1.sql$' || true)"; \
     if [ -n "$stray" ]; then echo "CLEAN FAIL: stray schema files remain:"; echo "$stray"; exit 1; fi; \
-    echo "Manifest verification passed; sql_updates contains only v2.6.2.sql"
+    echo "Manifest verification passed; sql_updates contains only v3.0.1.sql"

@@ -5,7 +5,7 @@
                     <div class="cover-rule"></div>
                     <h1>Documentación de la Plataforma</h1>
                     <div class="cover-edition">Gobernanza, Riesgo &amp; Cumplimiento &bull; Gestión de Riesgos de Terceros</div>
-                    <div class="cover-version">Versión 2.6.2</div>
+                    <div class="cover-version">Versión 3.0.1</div>
                     <div class="cover-rule-bottom"></div>
                     <div class="cover-meta">
                         <strong>Fecha:</strong> <?php echo date('F j, Y'); ?><br>
@@ -54,7 +54,7 @@
                 <div class="doc-body">
 
                 <h1>Documentación de la Plataforma</h1>
-                <p class="doc-subtitle">Fair TPRM &amp; GRC Platform &mdash; Version 2.6.2 &mdash; Última actualización: <?php echo date('F j, Y'); ?></p>
+                <p class="doc-subtitle">Fair TPRM &amp; GRC Platform &mdash; Version 3.0.1 &mdash; Última actualización: <?php echo date('F j, Y'); ?></p>
 
                 <div style="margin-bottom:20px;">
                     <button class="btn-doc" id="printBtn">Descargar PDF</button>

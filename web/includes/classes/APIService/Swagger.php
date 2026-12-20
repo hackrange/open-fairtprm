@@ -13,7 +13,7 @@ trait APIServiceSwagger
             'info' => [
                 'title' => 'TPRM & GRC Unified API',
                 'description' => 'RESTful API for Third-Party Risk Management and Governance, Risk & Compliance.',
-                'version' => '2.6.2',
+                'version' => '3.0.1',
                 'contact' => ['name' => 'API Support'],
             ],
             'servers' => [['url' => rtrim($baseUrl, '/') . '/api/v2']],

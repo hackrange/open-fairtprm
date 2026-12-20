@@ -5,10 +5,23 @@ All notable changes to the Fair TPRM & GRC Platform will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
-## [2.6.2] - 2026-06-28 - Current
+## [3.0.1] - 2026-12-20 - Current
 
-> **Stable.** `2.6.2` is the current stable release, superseding `2.6.1`. It
-> ships to the `v2.6.2` image tag and to both the `master` and `2.6.2` branches.
+> **Current release.** `3.0.1` starts from the final `2.6.2` code and is where new
+> work happens. It ships to the `v3.0.1` image tag and to both the `master` and
+> `3.0.1` branches. `2.6.2` now receives security fixes only, on its own branch.
+
+### Changed
+- **Version 3.0.1:** the image is tagged `v3.0.1`, and the app, API docs and
+  user guide report 3.0.1. The schema file is now `sql_updates/v3.0.1.sql`. It
+  holds the complete schema, so the in-app upgrader brings a 2.6.1 or 2.6.2
+  install fully up to date in one step. It is safe to run again.
+
+## [2.6.2] - 2026-06-28
+
+> **Security fixes only.** `2.6.2` was the stable release before `3.0.1`. It
+> ships to the `v2.6.2` image tag and the `2.6.2` branch, and now receives
+> security fixes only.
 
 ### Security
 

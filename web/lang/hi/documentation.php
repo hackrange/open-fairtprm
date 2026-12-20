@@ -5,7 +5,7 @@
                     <div class="cover-rule"></div>
                     <h1>प्लेटफ़ॉर्म दस्तावेज़ीकरण</h1>
                     <div class="cover-edition">Governance, Risk &amp; Compliance &bull; Third Party Risk Management</div>
-                    <div class="cover-version">संस्करण 2.6.2</div>
+                    <div class="cover-version">संस्करण 3.0.1</div>
                     <div class="cover-rule-bottom"></div>
                     <div class="cover-meta">
                         <strong>दिनांक:</strong> <?php echo date('F j, Y'); ?><br>
@@ -54,7 +54,7 @@
                 <div class="doc-body">
 
                 <h1>प्लेटफ़ॉर्म दस्तावेज़ीकरण</h1>
-                <p class="doc-subtitle">Fair TPRM &amp; GRC Platform &mdash; Version 2.6.2 &mdash; अंतिम अपडेट: <?php echo date('F j, Y'); ?></p>
+                <p class="doc-subtitle">Fair TPRM &amp; GRC Platform &mdash; Version 3.0.1 &mdash; अंतिम अपडेट: <?php echo date('F j, Y'); ?></p>
 
                 <div style="margin-bottom:20px;">
                     <button class="btn-doc" id="printBtn">PDF डाउनलोड करें</button>
