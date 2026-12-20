@@ -1316,6 +1316,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Six more pages split into modules:** Contracts, FAIR dashboard, GRC policies, Annual Reviews, the assessment view
   and Cyber Review Status now keep their data, actions, styles, views and scripts in `includes/pages/<page>/`. Each
   renders the same HTML.
+- **More classes and pages split:** the contract seal, API token and breach evidence classes are split into traits,
+  and the GRC evidence, breach alerts, Grip app users, FAIR report and user import pages into modules. No behavior
+  change.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 

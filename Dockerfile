@@ -511,6 +511,8 @@ RUN set -e; \
         /var/www/html/includes/classes/AssessmentPdfBuilder/Inputs.php /var/www/html/includes/partials/assessment-pdf-helpers.php \
         /var/www/html/includes/reports/grc-cyber-report/chart.php /var/www/html/includes/partials/grc-report-helpers.php \
         /var/www/html/includes/classes/UnifiedAssessmentService/Scoring.php /var/www/html/includes/classes/GRCService/Catalog.php \
+        /var/www/html/includes/classes/ContractSeal/Signature.php /var/www/html/includes/classes/APIService/SwaggerPaths.php \
+        /var/www/html/includes/classes/BreachEvidenceValidator/Fetch.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \
