@@ -1,5 +1,5 @@
 # =============================================================================
-# Fair TPRM & GRC Platform - v3.0.1
+# Fair TPRM & GRC Platform - v3.1.0
 # =============================================================================
 
 services:
@@ -7,7 +7,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: dockerregistry.fairtprm.com/fairtprm:v3.0.1
+    image: dockerregistry.fairtprm.com/fairtprm:v3.1.0
     container_name: fairtprm
     privileged: true
     ports:

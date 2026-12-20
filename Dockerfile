@@ -1,66 +1,58 @@
 # =============================================================================
-# Fair TPRM - v3.0.1 (current development line; v2.6.2 is security-fix only)
+# Fair TPRM - v3.1.0 Docker image (Ubuntu 26.04 LTS)
 #
-# Self-contained overlay build for the v3.0.1 line. The base is
-# dockerregistry.fairtprm.com/fairtprm:v2.6.1 — a published release, a
-# single-layer flattened image that contains the full Fair TPRM filesystem (OS,
-# Apache, PHP, app code, vendor libs). This Dockerfile overlays the current
-# code onto that v2.6.1 base and tags the result v3.0.1.
+# Build and publish (single-arch linux/amd64):
 #
 #     docker pull dockerregistry.fairtprm.com/fairtprm:v2.6.1
 #     docker buildx build --provenance=false --sbom=false \
-#         -t dockerregistry.fairtprm.com/fairtprm:v3.0.1 --load .
-#     docker push dockerregistry.fairtprm.com/fairtprm:v3.0.1
-#     docker-compose down && docker-compose up -d
+#         -t dockerregistry.fairtprm.com/fairtprm:v3.1.0 --load .
+#     docker push dockerregistry.fairtprm.com/fairtprm:v3.1.0
 #
-# Manifest format: ALWAYS build with --provenance=false --sbom=false and push
-# from the local image store (--load then docker push). This publishes a single
-# Docker schema-2 manifest (application/vnd.docker.distribution.manifest.v2+json).
-# Do NOT let buildx publish an OCI image index (the default when attestations are
-# on): the in-app upgrader (admin.php?section=version) on deployed v2.5.x/v2.6.x
-# containers requests the manifest with a narrow Accept header that does NOT list
-# OCI index types, so an index makes the registry return 404 MANIFEST_UNKNOWN and
-# the "Upgrade" button fails with "Could not fetch manifest". A single schema-2
-# manifest is accepted by every deployed version. We are single-arch (linux/amd64),
-# so the index buys nothing here.
+# Manifest format: the published image must be one Docker schema-2 manifest,
+# not an OCI image index. buildx attaches provenance and SBOM attestations by
+# default and wraps the result in an index; the in-app upgrader of deployed
+# containers asks the registry for a schema-2 manifest only and would get
+# "404 MANIFEST_UNKNOWN". Always build with --provenance=false --sbom=false
+# and push from the local image store.
 #
-# Layer hygiene: this Dockerfile adds few layers on top of the base (one COPY per
-# source tree, one COPY of the ModSecurity module built in the stage below, then
-# one RUN that places every file). The
-# previous per-file COPY pattern produced ~65 layers per build and tripped
-# Docker's storage-driver depth limit; consolidating keeps the image under
-# the 10-layer hygiene cap regardless of how many files are patched.
+# Layers: the final image must stay at 10 layers or fewer. It has the Ubuntu
+# base layer, one package layer and one application layer.
 #
-# The RUN block is one logical shell line (Docker collapses \-continuations),
-# so it cannot contain `#` comments inside; the file groupings below are
-# organised by destination path, blank-line-separated for readability.
-# sql_updates is purged to a single authoritative schema file (v3.0.1.sql).
+# Stages:
+#   modsec-build  compiles the pinned ModSecurity 2.9.x release (version and
+#                 checksum below) against this release's libraries. The module
+#                 is not installed from the distribution, so a fix reaches the
+#                 image by bumping the two build arguments.
+#   base          the published v2.6.1 image. It only lends files: the webroot
+#                 that php_patches overlays, the Apache site, the PHP hardening
+#                 ini, the ModSecurity and ClamAV configuration, and Composer
+#                 (a build tool, removed again before the layer is written).
+#   final         ubuntu:26.04 + one package layer + one application layer.
 #
-# Two docroot files inherited from the base image are deleted rather than
-# overwritten: lockdown.php, and updates.php -- a stale fork of the admin
-# SQL-update page that carries the .sql upload/apply/delete handlers but none
-# of the ADMIN_DISPATCH guard, i.e. an unauthenticated SQL handler in the
-# webroot. admin.php dispatches the guarded copy from includes/admin/, so
-# nothing references the docroot one.
+# Why bind mounts: the application layer reads base, modsec-build and the build
+# context through "RUN --mount=type=bind" instead of COPY. A COPY would put
+# every inherited file into a layer of its own, and the files the build then
+# deletes (Composer, the old docroot updates.php, TinyMCE, the bundled
+# PHPMailer 5.2.9, the website template) would stay downloadable in that
+# layer. With mounts they never enter the image.
+#
+# Only persistent/php_patches and persistent/icons are read from the build
+# context. Never use "COPY .": .claude and other internal files must not reach
+# the image (.dockerignore lists them as a second guard).
+#
+# Checks are written as "if ...; then exit 1; fi" or as a plain test: a command
+# negated with "!" never stops a "set -e" shell.
 # =============================================================================
-# -----------------------------------------------------------------------------
-# Build stage: the ModSecurity Apache module from the upstream release.
-# Distribution packages trail upstream by many releases, and upstream security
-# fixes often ship without CVE numbers, so no package advisory feed shows them.
-# The version and checksum are pinned here; the advisory check (scan.py) fails
-# when upstream has a newer 2.9.x release, which is the signal to bump both.
-# Built without Lua: the product writes no Lua rules and the root helper refuses
-# them, so the Lua library does not have to be in the image.
-# Nothing from this stage reaches the image except /out.
-# -----------------------------------------------------------------------------
-FROM debian:bookworm AS modsec-build
+FROM ubuntu:26.04 AS modsec-build
 ARG MODSEC_VERSION=2.9.16
 ARG MODSEC_SHA256=e0b798bbbeaf301dc1731e584cafb74305995eb5e161214a8837681c3a7ea698
+# libcurl4-openssl-dev, not the GnuTLS flavor: the final image already carries
+# libcurl4t64 (curl, php8.5-curl), so the module needs no second copy of libcurl.
 RUN set -e; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
     apt-get -y --no-install-recommends install ca-certificates curl build-essential pkgconf \
-        apache2-dev libxml2-dev libpcre2-dev libyajl-dev libcurl4-gnutls-dev; \
+        apache2-dev libxml2-dev libpcre2-dev libyajl-dev libcurl4-openssl-dev; \
     curl -fsSL -o /tmp/modsec.tar.gz \
         "https://github.com/owasp-modsecurity/ModSecurity/releases/download/v${MODSEC_VERSION}/modsecurity-v${MODSEC_VERSION}.tar.gz"; \
     echo "${MODSEC_SHA256}  /tmp/modsec.tar.gz" | sha256sum -c -; \
@@ -73,58 +65,133 @@ RUN set -e; \
     install -m 0644 "$so" /out/mod_security2.so; \
     install -m 0644 /src/unicode.mapping /out/unicode.mapping; \
     grep -aq "ModSecurity for Apache/${MODSEC_VERSION} " /out/mod_security2.so; \
-    ! ldd /out/mod_security2.so | grep -qi lua; \
+    if ldd /out/mod_security2.so | grep -qi lua; then echo 'MODSEC FAIL: links Lua'; exit 1; fi; \
     printf '%s\n' "${MODSEC_VERSION}" > /out/version
 
-FROM dockerregistry.fairtprm.com/fairtprm:v2.6.1
+FROM dockerregistry.fairtprm.com/fairtprm:v2.6.1 AS base
 
-# Layer 1: stage every patch input under /tmp/build. One COPY per source tree
-# (php_patches and icons live under different paths in persistent/).
-COPY persistent/php_patches /tmp/build/php_patches
-COPY persistent/icons       /tmp/build/icons
-COPY --from=modsec-build /out /tmp/build/modsec
+FROM ubuntu:26.04
+LABEL maintainer="Tim Rice - Hack Range" version="3.1.0"
 
-# Layer 2: place each file at its destination, set ownership, write VERSION,
-# verify the manifest, and remove the staging tree. set -e + cp's exit codes
-# cause the build to fail fast on any missing source file.
+# Layer 1: operating system packages.
 #
-# LibreOffice Writer (no recommends) + python3-uno + metric-compatible fonts
-# for Calibri/Cambria/Arial/Times serve the CLM module: clean PDFs of Word
-# contracts and formatting-preserving redlines. Only the helper
-# /usr/local/lib/fairtprm/clm_office.py (outside the webroot) runs it, in a
-# throwaway profile with macros and link updates off. The in-app upgrader
-# replaces only /var/www/html, so an upgraded-in-place container lacks these
-# packages; ContractOffice detects that and the CLM pages fall back.
+# mysql and clamav are created first with the uid/gid they have in every image
+# so far (100:102 and 101:103). Existing /var/lib/mysql volumes are owned by
+# those numbers and entrypoint.sh does not re-own the data directory; the
+# package scripts would otherwise hand out different numbers on Ubuntu.
 #
-# dist-upgrade pulls the newest Debian and Sury PHP packages on every build, so
-# a rebuild can move PHP, Apache, OpenSSL or MariaDB with no code change. The
-# versions actually installed are written to
-# /usr/local/share/fairtprm/runtime-versions (outside the webroot, so it is not
-# served, and left untouched by the in-app upgrader, which only replaces
-# /var/www/html and keeps the old OS packages) and echoed in the build log.
-# Check it against the CHANGELOG before shipping:
-#     docker run --rm --entrypoint cat <image> /usr/local/share/fairtprm/runtime-versions
-RUN set -e; \
+# PHP 8.5 comes from the Ubuntu archive, so no third-party repository is
+# configured. The apt sources are cut to main and universe; universe supplies
+# php8.5-intl, php8.5-xsl, php8.5-zip (with libzip5) and the Carlito/Caladea
+# fonts. ModSecurity is not installed from the archive (see modsec-build), so
+# its Lua library (liblua5.1-0, universe) is not pulled in; libyajl2 is the one
+# library the module needs that nothing else installs. liblua5.4-0 stays: it is
+# a hard dependency of apache2-bin (mod_lua, never enabled here).
+#
+# The stock "ubuntu" login user is removed, and so is /usr/bin/pebble: a Go
+# service manager the base image ships outside dpkg, which apt never patches
+# and this container never runs.
+#
+# freshclam runs once so the image starts with virus signatures; clamd refuses
+# to start without a database and the entrypoint's freshclam needs the network.
+RUN set -eux; \
     export DEBIAN_FRONTEND=noninteractive; \
+    groupadd -r -g 102 mysql; \
+    useradd -r -u 100 -g 102 -d /nonexistent -s /bin/false -c 'MySQL Server' mysql; \
+    groupadd -r -g 103 clamav; \
+    useradd -r -u 101 -g 103 -d /var/lib/clamav -s /bin/false clamav; \
+    userdel -r ubuntu; \
+    sed -i 's/^Components: .*/Components: main universe/' /etc/apt/sources.list.d/ubuntu.sources; \
     apt-get update; \
-    apt-get -y -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef dist-upgrade; \
+    apt-get -y dist-upgrade; \
     apt-get -y --no-install-recommends install \
+        ca-certificates curl \
+        apache2 libapache2-mod-php8.5 libyajl2 \
+        php8.5-cli php8.5-curl php8.5-gd php8.5-intl php8.5-mbstring php8.5-mysql \
+        php8.5-readline php8.5-sqlite3 php8.5-xml php8.5-xsl php8.5-zip \
+        mariadb-server mariadb-client \
+        clamav-daemon clamav-freshclam \
+        cron sudo openssl socat procps poppler-utils \
         libreoffice-writer python3-uno \
-        fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea; \
-    # The WAF module comes from the build stage above. The distribution package is removed
-    # (its configuration files stay: "remove", not "purge"), so no later package upgrade can
-    # put an older module back, and Lua goes with it.
-    apt-get -y remove libapache2-mod-security2; \
-    apt-get -y purge liblua5.1-0; \
+        fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea; \
+    if dpkg-query -W -f='${Package} ${Status}\n' 2>/dev/null | grep -E '^(libapache2-mod-security2|liblua5\.1-0|modsecurity-crs) .*ok installed'; then \
+        echo 'PACKAGE FAIL: the distribution WAF package or its Lua library is installed'; exit 1; fi; \
+    [ "$(id -u mysql):$(id -g mysql)" = 100:102 ]; \
+    [ "$(id -u clamav):$(id -g clamav)" = 101:103 ]; \
+    rm -rf /usr/bin/pebble /var/lib/pebble; \
+    sed -i 's/^Checks[[:space:]].*/Checks 1/' /etc/clamav/freshclam.conf; \
+    freshclam --quiet; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
+
+# Layer 2: the application.
+#
+# First the files lent by the v2.6.1 base are put in place, with the settings
+# that base lineage carried (Apache modules, the port, PHP and ClamAV
+# settings). Then persistent/php_patches is laid over the webroot, file by
+# file, and the result is verified against a manifest.
+#
+# MariaDB data directory: Ubuntu builds MariaDB with /var/lib/mariadb as the
+# default. The volume, entrypoint.sh and every compose file use /var/lib/mysql,
+# so a server left on the default writes the database into the container layer
+# and a recreated container starts empty. 99-fairtprm-tuning.cnf (from
+# php_patches) pins datadir, the build fails if
+# the server would resolve anything else, and entrypoint.sh checks it again at
+# every start.
+RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
+    --mount=type=bind,from=modsec-build,source=/out,target=/mnt/modsec \
+    --mount=type=bind,source=persistent/php_patches,target=/mnt/src/php_patches \
+    --mount=type=bind,source=persistent/icons,target=/mnt/src/icons \
+    set -e; \
+    b=/mnt/base; \
+    mkdir -p /tmp/build; \
+    cp -a /mnt/src/php_patches /mnt/src/icons /tmp/build/; \
+    cp -a /mnt/modsec /tmp/build/modsec; \
+    \
+    rm -rf /var/www/html; \
+    cp -a $b/var/www/html /var/www/html; \
+    install -o root -g root -m 0755 $b/usr/local/bin/composer /usr/local/bin/composer; \
+    install -o root -g root -m 0644 $b/etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default.conf; \
+    install -o root -g root -m 0644 $b/etc/apache2/conf-available/security-hardening.conf /etc/apache2/conf-available/security-hardening.conf; \
+    install -o root -g root -m 0644 $b/etc/php/8.5/apache2/conf.d/99-hardening.ini /etc/php/8.5/apache2/conf.d/99-hardening.ini; \
+    install -o root -g root -m 0644 $b/etc/clamav/clamd.conf /etc/clamav/clamd.conf; \
+    install -d -o root -g root -m 0755 /etc/modsecurity; \
+    for f in modsecurity.conf lockdown-whitelist.conf scanner-detection.conf; do \
+        install -o root -g root -m 0644 $b/etc/modsecurity/$f /etc/modsecurity/$f; \
+    done; \
+    \
+    # The WAF module from the build stage, with the Apache module files the
+    # distribution package would have supplied.
     install -o root -g root -m 0644 /tmp/build/modsec/mod_security2.so /usr/lib/apache2/modules/mod_security2.so; \
-    test -f /etc/modsecurity/unicode.mapping || install -o root -g root -m 0644 /tmp/build/modsec/unicode.mapping /etc/modsecurity/unicode.mapping; \
-    test -f /etc/apache2/mods-available/security2.load; \
-    a2enmod -q unique_id security2; \
-    ! ldd /usr/lib/apache2/modules/mod_security2.so | grep -q 'not found'; \
+    install -o root -g root -m 0644 /tmp/build/modsec/unicode.mapping /etc/modsecurity/unicode.mapping; \
+    printf '%s\n' '# Depends: unique_id' 'LoadModule security2_module /usr/lib/apache2/modules/mod_security2.so' \
+        > /etc/apache2/mods-available/security2.load; \
+    printf '%s\n' '<IfModule security2_module>' \
+        '	# ModSecurity persistent data (collections used by the rate limit rules)' \
+        '	SecDataDir /var/cache/modsecurity' \
+        '	# The product rule files; the application rewrites three of them' \
+        '	IncludeOptional /etc/modsecurity/*.conf' \
+        '</IfModule>' > /etc/apache2/mods-available/security2.conf; \
+    install -d -o www-data -g root -m 0755 /var/cache/modsecurity; \
+    if ldd /usr/lib/apache2/modules/mod_security2.so | grep -Ei 'not found|lua'; then echo 'MODSEC FAIL: missing library or Lua'; exit 1; fi; \
     mkdir -p /usr/local/share/fairtprm; \
     cp /tmp/build/modsec/version /usr/local/share/fairtprm/modsecurity-version; \
-    apt-get clean; \
-    rm -rf /var/lib/apt/lists/*; \
+    \
+    a2enmod -q rewrite headers deflate remoteip unique_id security2; \
+    a2dismod -q -f status; \
+    a2enconf -q security-hardening; \
+    echo 'Listen 8080' > /etc/apache2/ports.conf; \
+    sed -i 's/^KeepAlive On$/KeepAlive Off/' /etc/apache2/apache2.conf; \
+    grep -q '^KeepAlive Off$' /etc/apache2/apache2.conf; \
+    sed -i 's/^expose_php = On/expose_php = Off/' /etc/php/8.5/apache2/php.ini; \
+    usermod -aG clamav www-data; \
+    mkdir -p /persistent/modsecurity/audit_log /persistent/modsecurity/rules /var/log/php \
+             /run/mysqld /run/clamav /var/log/clamav /var/lib/mysql; \
+    chown -R www-data:www-data /persistent/modsecurity /var/log/php; \
+    chown mysql:mysql /run/mysqld /var/lib/mysql; \
+    chown clamav:clamav /run/clamav /var/log/clamav; \
+    \
+    # The overlay: php_patches over the inherited webroot.
     pp=/tmp/build/php_patches; \
     \
     cp -rp $pp/api/.            /var/www/html/api/; \
@@ -232,9 +299,9 @@ RUN set -e; \
            $pp/vendor-srs-export.php $pp/vendor-srs-import.php \
            /var/www/html/; \
     \
-    cp -p  $pp/v3.0.1.sql /var/www/html/sql_updates/; \
+    cp -p  $pp/v3.1.0.sql /var/www/html/sql_updates/; \
     find /var/www/html/sql_updates -maxdepth 1 -type f \
-         ! -name 'v3.0.1.sql' ! -name 'index.html' -delete; \
+         ! -name 'v3.1.0.sql' ! -name 'index.html' -delete; \
     rm -rf /var/www/html/sql_updates/.applied_hashes; \
     \
     cp -p  $pp/grc-assessment-rules.conf /etc/modsecurity/grc-assessment-rules.conf; \
@@ -257,7 +324,7 @@ RUN set -e; \
     } > /etc/sudoers.d/modsecurity-writer; \
     chmod 0440 /etc/sudoers.d/crontab-writer /etc/sudoers.d/modsecurity-writer; \
     visudo -c -q; \
-    ! grep -rq 'tee' /etc/sudoers /etc/sudoers.d; \
+    if grep -rqw 'tee' /etc/sudoers /etc/sudoers.d; then echo 'SUDOERS FAIL: a rule still allows tee'; exit 1; fi; \
     sed -i 's/^expose_php = On/expose_php = Off/' /etc/php/*/cli/php.ini; \
     sed -i 's/^Checks[[:space:]].*/Checks 1/' /etc/clamav/freshclam.conf; \
     \
@@ -320,7 +387,7 @@ RUN set -e; \
     \
     cp -p  $pp/LICENSE.md /var/www/html/LICENSE.md; \
     \
-    echo 'v3.0.1' > /var/www/html/VERSION; \
+    echo 'v3.1.0' > /var/www/html/VERSION; \
     # Build time for Admin > Version. A PHP file under includes/ rather than a
     # plain file at the web root, so it is never served; the in-app upgrader
     # extracts /var/www/html, so an in-place upgrade carries the new date too.
@@ -330,9 +397,12 @@ RUN set -e; \
     install -m 0755 -o root -g root $pp/office/clm_office.py /usr/local/lib/fairtprm/clm_office.py; \
     mkdir -p /usr/local/share/fairtprm; \
     { echo "php $(php -r 'echo PHP_VERSION;')"; \
-      dpkg-query -W -f='${Package} ${Version}\n' 'php*-cli' apache2 openssl libssl3 mariadb-server libc6 curl libreoffice-writer | awk 'NF == 2'; \
+      dpkg-query -W -f='${Package} ${Version}\n' 'php*-cli' apache2 openssl libssl3t64 mariadb-server libc6 curl libreoffice-writer | awk 'NF == 2'; \
+      echo "modsecurity $(cat /usr/local/share/fairtprm/modsecurity-version)"; \
     } > /usr/local/share/fairtprm/runtime-versions; \
     cat /usr/local/share/fairtprm/runtime-versions; \
+    grep -q '^libssl3t64 ' /usr/local/share/fairtprm/runtime-versions; \
+    grep -q '^mariadb-server ' /usr/local/share/fairtprm/runtime-versions; \
     # The same build time, outside the webroot: the in-app upgrader never replaces
     # it, so Admin > Version can tell a container whose files are newer than its
     # image (upgraded in place, OS packages not updated). PHP may read this one
@@ -638,7 +708,7 @@ RUN set -e; \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \
-        /var/www/html/sql_updates/v3.0.1.sql \
+        /var/www/html/sql_updates/v3.1.0.sql \
         /usr/local/bin/entrypoint.sh \
         /usr/local/sbin/fairtprm-root-write /usr/local/share/fairtprm/root-write \
         /etc/mysql/mariadb.conf.d/99-fairtprm-tuning.cnf \
@@ -652,11 +722,24 @@ RUN set -e; \
     ; do \
         if [ ! -f "$f" ]; then echo "MANIFEST FAIL: missing $f"; exit 1; fi; \
     done; \
-    stray="$(ls /var/www/html/sql_updates/*.sql 2>/dev/null | grep -v '/v3.0.1.sql$' || true)"; \
+    stray="$(ls /var/www/html/sql_updates/*.sql 2>/dev/null | grep -v '/v3.1.0.sql$' || true)"; \
     if [ -n "$stray" ]; then echo "CLEAN FAIL: stray schema files remain:"; echo "$stray"; exit 1; fi; \
-    echo "Manifest verification passed; sql_updates contains only v3.0.1.sql"
+    echo "Manifest verification passed; sql_updates contains only v3.1.0.sql"; \
+    \
+    # The server must resolve the data directory to the volume path, and the
+    # package's own default directory must not exist to be used by mistake.
+    rm -rf /var/lib/mariadb; \
+    dd="$(my_print_defaults --mysqld | sed -n 's/^--datadir=//p' | tail -n 1)"; \
+    [ "${dd%/}" = /var/lib/mysql ] || { echo "DATADIR FAIL: MariaDB resolves datadir to '${dd}'"; exit 1; }; \
+    test ! -e /usr/local/bin/composer; \
+    test ! -e /usr/bin/pebble; \
+    test ! -e /tmp/build; \
+    apache2ctl -t
 
+EXPOSE 8080
+VOLUME ["/persistent", "/var/lib/mysql"]
 # The image reports its own health, so a plain "docker run" (no compose file) and
 # orchestrators see it too. The compose file carries the same check.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD curl -fsS -o /dev/null http://localhost:8080/login.php || exit 1
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -522,7 +522,7 @@ function generatePostmanCollection(array $swagger): array {
 
     return [
         'info' => [
-            'name' => 'TPRM & GRC API v3.0.1',
+            'name' => 'TPRM & GRC API v3.1.0',
             'schema' => 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
         ],
         'variable' => [

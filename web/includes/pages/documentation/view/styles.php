@@ -183,7 +183,7 @@
             /* Page setup & footer */
             @page {
                 margin: 2cm 2cm 2.8cm 2cm;
-                @bottom-left { content: "Fair TPRM & GRC Platform — v3.0.1"; font-size: 8px; color: #999; font-family: 'Roboto', sans-serif; }
+                @bottom-left { content: "Fair TPRM & GRC Platform — v3.1.0"; font-size: 8px; color: #999; font-family: 'Roboto', sans-serif; }
                 @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8px; color: #999; font-family: 'Roboto', sans-serif; }
             }
 

@@ -30,7 +30,7 @@
   <!-- ============ container ============ -->
   <rect x="520" y="56" width="716" height="470" rx="14" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
   <text x="544" y="86" font-size="14.5" font-weight="bold" fill="#0f172a">Docker container</text>
-  <text x="544" y="106" font-size="11.5" font-family="DejaVu Sans Mono, monospace" fill="#64748b">dockerregistry.fairtprm.com/fairtprm:v3.0.1</text>
+  <text x="544" y="106" font-size="11.5" font-family="DejaVu Sans Mono, monospace" fill="#64748b">dockerregistry.fairtprm.com/fairtprm:v3.1.0</text>
 
   <!-- Apache + PHP -->
   <rect x="552" y="132" width="316" height="132" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>

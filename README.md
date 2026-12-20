@@ -1,4 +1,4 @@
-# Fair TPRM & GRC Platform v3.0.1
+# Fair TPRM & GRC Platform v3.1.0
 
 Third-Party Risk Management and Governance, Risk & Compliance platform with
 FAIR (Factor Analysis of Information Risk) quantitative analysis. Built on
@@ -106,11 +106,11 @@ full control and is better for production servers you want to manage yourself.
 If you have a fresh **Ubuntu 22.04**, **24.04** or **26.04** server and just want
 to get up and running as fast as possible, run this single command. It installs
 everything (Git, Docker, Docker Compose), clones the repository to
-`/data/docker/fairtprm`, pulls the published `v3.0.1` image, and starts the
+`/data/docker/fairtprm`, pulls the published `v3.1.0` image, and starts the
 application:
 
 ```bash
-curl -fsSL https://git.hackrange.com/trice/open-fairtprm/-/raw/3.0.1/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
+curl -fsSL https://git.hackrange.com/trice/open-fairtprm/-/raw/3.1.0/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
 ```
 
 Or, if you already have the repository cloned:
@@ -136,8 +136,8 @@ Next it asks three questions, each with a safe default you can accept by
 pressing Enter:
 
 1. **Which version?** It lists the tags published in the registry. Enter a
-   number, or type `3.0.1` — a leading `v` is optional, so `3.0.1` and `v3.0.1`
-   both install `v3.0.1`. Default: `v3.0.1`.
+   number, or type `3.1.0` — a leading `v` is optional, so `3.1.0` and `v3.1.0`
+   both install `v3.1.0`. Default: `v3.1.0`.
 2. **Who can reach it?** `127.0.0.1` only (default), or the whole network.
 3. **Install an nginx reverse proxy?** Default: no.
 
@@ -146,7 +146,7 @@ pressing Enter:
 #### Step 3 — Install Docker, clone, and pull the image
 
 It installs Docker Engine and Compose v2 from Docker's official repository,
-clones the `3.0.1` branch to `/data/docker/fairtprm`, and pulls the `v3.0.1`
+clones the `3.1.0` branch to `/data/docker/fairtprm`, and pulls the `v3.1.0`
 image (about 400 MB) from `dockerregistry.fairtprm.com`:
 
 ![Docker is installed, the branch cloned, and the image pulled](docs/images/setup-3-pull.png)
@@ -172,7 +172,7 @@ terminal:
 
 | Option | What it does |
 |--------|--------------|
-| `-v, --version TAG` | Version to install. `3.0.1` and `v3.0.1` both mean `v3.0.1`. Default `v3.0.1` |
+| `-v, --version TAG` | Version to install. `3.1.0` and `v3.1.0` both mean `v3.1.0`. Default `v3.1.0` |
 | `-e, --expose MODE` | `host` publishes on `127.0.0.1` (default); `network` publishes on `0.0.0.0` |
 | `-p, --port PORT` | Host port to publish. Default `8080` |
 | `--nginx` / `--no-nginx` | Install an nginx reverse proxy on port 80. Default: no |
@@ -182,7 +182,7 @@ terminal:
 | `-h, --help` | Show the full help |
 
 ```bash
-# No prompts: v3.0.1, port 8080 on 127.0.0.1, no reverse proxy
+# No prompts: v3.1.0, port 8080 on 127.0.0.1, no reverse proxy
 sudo ./setup_docker_install.sh --yes
 
 # Reachable from every host on the LAN (plain HTTP -- see the warning below)
@@ -196,7 +196,7 @@ sudo ./setup_docker_install.sh --nginx --domain tprm.example.com --tls --email y
 ```
 
 When the script has no terminal to prompt on — `curl ... | bash`, cloud-init,
-Ansible — it silently uses the defaults: **`v3.0.1`, port 8080 on `127.0.0.1`,
+Ansible — it silently uses the defaults: **`v3.1.0`, port 8080 on `127.0.0.1`,
 no reverse proxy.**
 
 > **Why can't other machines reach port 8080?** By default the port is published
@@ -322,8 +322,8 @@ Now download the project files to your machine:
 # Navigate to where you want to store the project (e.g., your home directory)
 cd ~
 
-# Clone the repository and check out the v3.0.1 branch
-git clone -b 3.0.1 https://git.hackrange.com/trice/open-fairtprm.git
+# Clone the repository and check out the v3.1.0 branch
+git clone -b 3.1.0 https://git.hackrange.com/trice/open-fairtprm.git
 
 # Move into the project directory
 cd open-fairtprm
@@ -332,7 +332,7 @@ cd open-fairtprm
 > **What does `git clone` do?** It downloads a complete copy of the project
 > files from the server to your computer. You only need to do this once.
 > To get updates later, run `git pull` from inside the project directory.
-> The `-b 3.0.1` flag checks out the current v3.0.1 line; `master` points to the
+> The `-b 3.1.0` flag checks out the current v3.1.0 line; `master` points to the
 > same release, so omitting the flag gives you the same code. The previous v3.0.1
 > line is on the `3.0.1` branch and receives security fixes only.
 
@@ -423,7 +423,7 @@ Confirm it is healthy and reachable:
 ```bash
 docker compose ps
 # NAME      IMAGE                                         STATUS                   PORTS
-# fairtprm  dockerregistry.fairtprm.com/fairtprm:v3.0.1   Up 2 minutes (healthy)   127.0.0.1:8080->8080/tcp
+# fairtprm  dockerregistry.fairtprm.com/fairtprm:v3.1.0   Up 2 minutes (healthy)   127.0.0.1:8080->8080/tcp
 
 curl -o /dev/null -w '%{http_code}\n' http://localhost:8080/login.php   # -> 200
 ```
@@ -497,7 +497,7 @@ repository** — the `Dockerfile` overlays files from `persistent/php_patches` a
 **Pull a specific version:**
 
 ```bash
-docker pull dockerregistry.fairtprm.com/fairtprm:v3.0.1   # current release
+docker pull dockerregistry.fairtprm.com/fairtprm:v3.1.0   # current release
 docker pull dockerregistry.fairtprm.com/fairtprm:v3.0.1   # previous release (security fixes only)
 ```
 
@@ -517,7 +517,7 @@ docker run -d \
   -v fairtprm_persistent:/persistent \
   -v fairtprm_mariadb:/var/lib/mysql \
   --restart unless-stopped \
-  dockerregistry.fairtprm.com/fairtprm:v3.0.1
+  dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
 **Change the port binding without editing `docker-compose.yml`:** the setup
@@ -602,7 +602,7 @@ The simplest route is to re-run the setup script with the version you want. It
 keeps both volumes, so your database and configuration survive:
 
 ```bash
-sudo /data/docker/fairtprm/setup_docker_install.sh --version 3.0.1
+sudo /data/docker/fairtprm/setup_docker_install.sh --version 3.1.0
 ```
 
 By hand, the equivalent is:
@@ -610,12 +610,25 @@ By hand, the equivalent is:
 ```bash
 cd /data/docker/fairtprm
 docker compose down                                       # keeps your data
-docker pull dockerregistry.fairtprm.com/fairtprm:v3.0.1
+docker pull dockerregistry.fairtprm.com/fairtprm:v3.1.0
 docker compose up -d --no-build
 ```
 
 The entrypoint automatically detects new or changed SQL migration files using
 content hashes and applies them on startup.
+
+> **Upgrading from 3.0.1 or older to 3.1.0: back up first.** The 3.1.0 image is
+> built on Ubuntu 26.04 LTS and carries MariaDB 11.8 (older images: Debian 12 and
+> MariaDB 10.11). The first start on 3.1.0 upgrades the database files in the
+> `mariadb_data` volume, once and automatically. After that the older images can
+> no longer open that volume. Before you upgrade, open **Admin > Backup**, create
+> a backup and download it. If you ever need to go back, start the older image
+> on an empty database volume and restore that backup on the same page.
+>
+> The **Upgrade** button on the Version page replaces the application files
+> only. It does not change the operating system or the database server inside
+> the container: to move to the Ubuntu image, pull the new image and recreate
+> the container as shown above.
 
 > `docker compose down` keeps your volumes. Only `docker compose down -v`
 > destroys them. Never pass `-v` unless you intend to wipe the database.
@@ -635,7 +648,7 @@ manual execution.
 > to your server. If you haven't, run:
 > ```bash
 > sudo apt-get update && sudo apt-get install -y git
-> git clone -b 3.0.1 https://git.hackrange.com/trice/open-fairtprm.git
+> git clone -b 3.1.0 https://git.hackrange.com/trice/open-fairtprm.git
 > cd open-fairtprm
 > ```
 
@@ -1255,7 +1268,7 @@ sudo certbot --nginx -d tprm.example.com
 ## Directory Structure
 
 ```
-docker_refactor_3.0.1/
+docker_refactor_3.1.0/
 ├── setup_docker_install.sh           # One-command setup script (Ubuntu 22.04/24.04/26.04)
 ├── Dockerfile                        # Docker image build instructions
 ├── docker-compose.yml                # Docker Compose orchestration
@@ -1277,7 +1290,7 @@ docker_refactor_3.0.1/
 │
 └── web/                              # Application source (→ /var/www/html)
     ├── .htaccess                     # URL rewrites, PHP overrides, API routing
-    ├── VERSION                       # Version identifier (v3.0.1)
+    ├── VERSION                       # Version identifier (v3.1.0)
     ├── composer.json / composer.lock  # PHP dependency definitions
     ├── index.php / index.html        # Landing page
     ├── login.php / logout.php        # Authentication
@@ -1366,7 +1379,7 @@ docker_refactor_3.0.1/
     │   └── grant_remote_access.sql   # User grants + seed data
     │
     ├── sql_updates/                  # Versioned SQL migrations
-    │   └── v3.0.1.sql                # Current version migration
+    │   └── v3.1.0.sql                # Current version migration
     │
     ├── cron/                         # Cron job scripts
     │   ├── rescore-queue.php

@@ -1,21 +1,22 @@
 # Software bill of materials
 
-What is inside the `fairtprm:v3.0.1` image, in the two common formats, with a label on every component that says whether the application reaches it.
+What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a label on every component that says whether the application reaches it.
 
 | File | Format |
 |---|---|
-| `fairtprm-v3.0.1.cdx.json` | CycloneDX 1.6 (JSON) |
-| `fairtprm-v3.0.1.spdx.json` | SPDX 2.3 (JSON) |
+| `fairtprm-v3.1.0.cdx.json` | CycloneDX 1.6 (JSON) |
+| `fairtprm-v3.1.0.spdx.json` | SPDX 2.3 (JSON) |
 | `reachability.json` | Reachability class and evidence for every component |
+| `components.json` | Archive component (main, universe) of every operating system package |
 | `ADVISORIES.md` | Result of the last advisory check against these components |
 
-Image: `sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42` (built 2026-12-20T20:04:20Z).
+Image: `sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81` (built 2026-12-20T22:15:51Z).
 
 ## What is counted
 
 | Kind | Components | Source |
 |---|---|---|
-| Operating system packages (Debian) | 346 | package database in the image |
+| Operating system packages (Ubuntu) | 341 | package database in the image |
 | PHP libraries (Composer) | 9 | `vendor/composer/installed.json` |
 | Front-end libraries and fonts bundled in the webroot | 43 | hand-kept list, checked against the files in the image |
 
@@ -25,10 +26,10 @@ Each component carries one class. In CycloneDX it is the property `fairtprm:reac
 
 | Class | Meaning | OS | PHP | Front end |
 |---|---|---|---|---|
-| `direct` | started or called by the application | 53 | 3 |  |
-| `loaded` | loaded into a running service or linked by a program the application starts | 90 |  |  |
-| `dependency` | required by a used package, not seen loaded (data, configuration or helper) | 176 | 6 |  |
-| `present` | installed, not reached by the application | 27 |  |  |
+| `direct` | started or called by the application | 52 | 3 |  |
+| `loaded` | loaded into a running service or linked by a program the application starts | 132 |  |  |
+| `dependency` | required by a used package, not seen loaded (data, configuration or helper) | 128 | 6 |  |
+| `present` | installed, not reached by the application | 29 |  |  |
 | `called` | loaded by pages and called by application code |  |  | 22 |
 | `loaded-not-called` | loaded by pages, no call found in application code |  |  | 20 |
 | `not-loaded` | in the webroot, not referenced by any page |  |  | 1 |

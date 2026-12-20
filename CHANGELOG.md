@@ -5,11 +5,71 @@ All notable changes to the Fair TPRM & GRC Platform will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
-## [3.0.1] - 2026-12-20 - Current
+## [3.1.0] - 2026-12-20 - Current
 
-> **Current release.** `3.0.1` starts from the final `2.6.2` code and is where new
-> work happens. It ships to the `v3.0.1` image tag and to both the `master` and
-> `3.0.1` branches. `2.6.2` now receives security fixes only, on its own branch.
+> **Current release.** `3.1.0` starts from the final `3.0.1` code and moves the
+> image to Ubuntu 26.04 LTS. It ships to the `v3.1.0` image tag and to both the
+> `master` and `3.1.0` branches. `3.0.1` now receives security fixes only, on
+> its own branch.
+
+### Upgrade notes
+- **Back up before you upgrade.** The first start on the 3.1.0 image upgrades
+  the database folder for MariaDB 11.8, once and automatically. This cannot be
+  reversed: an older image (3.0.1 or earlier) can no longer open that folder.
+  Create a backup under Admin > Database Backup and download it first. That
+  backup restores on the previous image if you need to go back (start the
+  previous image on an empty database volume and restore it there). A backup
+  made on 3.1.0 restores on the previous image as well.
+- **Use the host upgrade.** The Upgrade button on the Version page replaces the
+  application files only. It does not move a container to the new operating
+  system or database server. To move, pull the new image on the host and
+  recreate the container; Admin > Version shows the steps. A container that
+  was upgraded with the button keeps working on its old operating system and
+  database server, and the Version page says so.
+
+### Changed
+- **Operating system: Ubuntu 26.04 LTS** (was Debian 12), with standard
+  security maintenance until 2031. The image has fewer open operating system
+  advisories: 214 distinct CVE entries matched its packages on the day of the
+  switch, against 505 for the previous image (5 against 22 rated Critical and
+  50 against 160 rated High by NVD). The image is also smaller (about 494 MB
+  against 653 MB) and has 4 layers.
+- **MariaDB 11.8** (was 10.11). The data directory is upgraded automatically
+  at the first start; see the upgrade notes above.
+- **PHP 8.5 from the Ubuntu archive** instead of a third-party repository, so
+  its security patches come from the distribution with the other packages.
+- **ModSecurity 2.9.16** is still built from the checksum-pinned upstream
+  release in our own image build, now against the Ubuntu libraries.
+- **LibreOffice 26.2** (was 7.4) for contract comparison and PDF conversion,
+  and **OpenSSL 3.5** (was 3.0).
+- **Version page:** the upgrade steps now say that the new image upgrades the
+  database folder and that a downloaded backup is the way back. A container
+  still on the older database server gets a notice that the Upgrade button
+  does not change the operating system.
+
+### Security
+- **Database location is fixed.** The server's data directory is stated in the
+  image configuration, and the container refuses to start, before creating
+  anything, if the server would keep its data outside the database volume. A
+  database created outside the volume would be lost when the container is
+  recreated.
+- **Collation is fixed.** The server and the `utf8mb4` default collation are
+  pinned to `utf8mb4_general_ci`, so a table created without a named collation
+  gets the same one on every server version. Existing tables are not changed.
+- **New installs have no anonymous database account and no `test` database.**
+- The stock `ubuntu` login user and the base image's unused service manager
+  binary are removed from the image.
+
+### Fixed
+- **Contract headers and footers:** a Word file whose header or footer is
+  stored in several parts (as LibreOffice 26 writes them) is read once, not
+  once per part, and comparing it with an older stored version no longer
+  reports a change that is not there.
+
+## [3.0.1] - 2026-12-20
+
+> `3.0.1` started from the final `2.6.2` code. It ships to the `v3.0.1` image
+> tag and the `3.0.1` branch, and now receives security fixes only.
 
 ### Added
 - **Notice letters (CLM):** on an executed contract, Legal drafts the formal

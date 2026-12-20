@@ -1,6 +1,8 @@
 <?php /*
    includes/admin/version.php: Docker mode: how to upgrade by replacing the container with the new image, and a
-   warning when this container was upgraded in place and so still runs an older image's OS packages. The steps
+   warning when this container was upgraded in place and so still runs an older image's OS packages. A container
+   on the older database server (MariaDB before 11) is told that newer images change the operating system and
+   the database server, which the Upgrade button does not do. The steps
    open in a dialog of their own, which closes only from its Close buttons or Escape, never from a click outside it.
    Included in place; runs in the page's scope.
 */
@@ -13,6 +15,8 @@ $ugImage = $registryHost . '/' . $dockerImageName . ':v' . ($ugTarget !== '' ? $
 $ugHost = preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/', (string)gethostname()) ? (string)gethostname() : 'CONTAINER';
 $ugFiles = versionBuildTimeLabel($ugState['files_built']);
 $ugImageBuilt = versionBuildTimeLabel($ugState['image_built']);
+// 3.1.0 moved the image to Ubuntu 26.04 with MariaDB 11.8; an image without the record is older than that.
+$ugOldDb = versionDbServerMajor($ugState['packages']) < 11;
 $ugCode = 'display:block; margin:6px 0 4px; padding:8px 12px; background:#0f172a; color:#e2e8f0; border-radius:6px; font-family:Menlo,Consolas,monospace; font-size:12.5px; white-space:pre-wrap; word-break:break-all;';
 ?>
 <div class="card" id="upgradeGuide" data-in-place="<?php echo $ugState['in_place'] ? '1' : '0'; ?>">
@@ -24,6 +28,12 @@ $ugCode = 'display:block; margin:6px 0 4px; padding:8px 12px; background:#0f172a
             ? t('admin_version.ug_warn_dated', $ugFiles, $ugImageBuilt)
             : t('admin_version.ug_warn_undated', $ugFiles)); ?>
         <?php echo e(t('admin_version.ug_warn_fix')); ?>
+    </div>
+    <?php endif; ?>
+    <?php if ($ugOldDb): ?>
+    <div class="alert alert-warning" id="upgradeGuideDbNotice" style="margin-bottom: 14px;">
+        <strong><?php echo e(t('admin_version.ug_db_title')); ?></strong><br>
+        <?php echo e(t('admin_version.ug_db_body')); ?>
     </div>
     <?php endif; ?>
     <p style="color: #555; font-size: 13px; margin: 0 0 12px;"><?php echo e(t('admin_version.ug_intro')); ?></p>
@@ -47,6 +57,10 @@ $ugCode = 'display:block; margin:6px 0 4px; padding:8px 12px; background:#0f172a
             </li>
             <li style="margin-bottom: 10px;"><?php echo e(t('admin_version.ug_step_backup')); ?>
                 <a href="admin.php?section=backup" target="_blank" rel="noopener" style="color: #2563eb; text-decoration: underline; font-weight: 600;"><?php echo e(t('admin.nav_database_backup')); ?></a>
+                <div id="upgradeGuideDbStep" style="margin-top: 8px; padding: 8px 12px; background: #fffbeb; border-left: 3px solid #d97706; border-radius: 4px;">
+                    <strong><?php echo e(t('admin_version.ug_step_db_title')); ?></strong>
+                    <?php echo e(t('admin_version.ug_step_db')); ?>
+                </div>
             </li>
             <li style="margin-bottom: 10px;"><?php echo e(t('admin_version.ug_step_tag')); ?>
                 <code style="<?php echo $ugCode; ?>">image: <?php echo e($ugImage); ?></code>

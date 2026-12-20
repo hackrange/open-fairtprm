@@ -28,7 +28,7 @@ web/
     sidebar_nav.php           The left menu's outline. Its setup, menus and script live in sidebar/.
     partials/                 Pieces shared by several pages (command palette, modals).
     i18n/<locale>.php         UI strings (en, es, fr, hi, it, pt, uk, zh-Hans).
-  sql_updates/v3.0.1.sql      Schema changes for this release (idempotent).
+  sql_updates/v3.1.0.sql      Schema changes for this release (idempotent).
   init-db/                    Schema for a fresh install.
 ```
 
@@ -74,7 +74,7 @@ only call services and print the result.
 
 ## Database and schema changes
 
-- Add schema changes to `sql_updates/v3.0.1.sql`. Every statement is idempotent ("create if missing", "add the
+- Add schema changes to `sql_updates/v3.1.0.sql`. Every statement is idempotent ("create if missing", "add the
   column if missing") and must run on both MySQL and MariaDB. Running the file twice must be a no-op.
 - Statements run in order: a column added to a table must come after that table's `CREATE`.
 - A no-op in a prepared-statement block is `DO 0`, not `SELECT 1`.
@@ -115,7 +115,7 @@ its verification list. Split into traits under `includes/classes/<Class>/` befor
 **An endpoint:** under `api/`; authenticate, authorize the object, allow only the methods it needs, send
 `nosniff` and the right content type. Add it to the lockdown allow list so it works when lockdown is on.
 
-**A schema change:** `sql_updates/v3.0.1.sql`, idempotent, MySQL and MariaDB, run twice to prove it.
+**A schema change:** `sql_updates/v3.1.0.sql`, idempotent, MySQL and MariaDB, run twice to prove it.
 
 ## Testing
 

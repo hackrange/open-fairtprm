@@ -327,6 +327,17 @@ function versionImageState(string $webRoot, string $shareDir = '/usr/local/share
     return ['in_place' => $inPlace, 'files_built' => $files, 'image_built' => $image, 'packages' => $packages];
 }
 
+/**
+ * Major version of the database server package the image was built with, from its runtime-versions lines
+ * ("mariadb-server 1:11.8.6-..."), or 0 when the image is too old to carry the record.
+ */
+function versionDbServerMajor(array $packages): int {
+    foreach ($packages as $line) {
+        if (preg_match('/^mariadb-server (?:\d+:)?(\d+)\./', (string)$line, $m)) return (int)$m[1];
+    }
+    return 0;
+}
+
 /** A UTC ISO build time in the app's time zone for display, or '' when it is empty or malformed. */
 function versionBuildTimeLabel(string $isoUtc): string {
     if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $isoUtc)) return '';

@@ -11,7 +11,7 @@
 #   4. Pulls the published application image and starts the container
 #
 # Usage (pick one):
-#   curl -fsSL https://git.hackrange.com/trice/open-fairtprm/-/raw/3.0.1/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
+#   curl -fsSL https://git.hackrange.com/trice/open-fairtprm/-/raw/3.1.0/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
 #   -- or --
 #   chmod +x setup_docker_install.sh && sudo ./setup_docker_install.sh
 #
@@ -20,7 +20,7 @@
 # With no options the script prompts for its choices when it has a terminal, and
 # falls back to the safe defaults below when it does not (e.g. `curl | bash`):
 #
-#   version v3.0.1,  port 8080 published on 127.0.0.1 only,  no reverse proxy
+#   version v3.1.0,  port 8080 published on 127.0.0.1 only,  no reverse proxy
 #
 # =============================================================================
 # The { } block forces bash to read the ENTIRE script into memory before
@@ -32,7 +32,7 @@
 set -euo pipefail
 
 # ---- Defaults (also the answers used when running non-interactively) ----
-DEFAULT_VERSION="v3.0.1"
+DEFAULT_VERSION="v3.1.0"
 DEFAULT_PORT="8080"
 
 INSTALL_DIR="${FAIRTPRM_DIR:-/data/docker/fairtprm}"
@@ -43,8 +43,8 @@ LOG_FILE="/tmp/fairtprm-setup-$(date +%Y%m%d-%H%M%S).log"
 
 # Named IMAGE_TAG, not VERSION: `. /etc/os-release` (used below to detect the
 # Ubuntu release) exports VERSION itself and would silently overwrite it.
-IMAGE_TAG=""          # normalized image tag, e.g. v3.0.1
-BRANCH=""             # git branch matching IMAGE_TAG, e.g. 3.0.1
+IMAGE_TAG=""          # normalized image tag, e.g. v3.1.0
+BRANCH=""             # git branch matching IMAGE_TAG, e.g. 3.1.0
 EXPOSE=""             # host | network
 HOST_PORT=""
 USE_NGINX=""          # true | false
@@ -90,8 +90,8 @@ Fair TPRM & GRC Platform - Docker setup
 Usage: sudo ./setup_docker_install.sh [OPTIONS]
 
 Options:
-  -v, --version TAG    Version to install. "3.0.1" and "v3.0.1" both mean v3.0.1.
-                       Default: v3.0.1
+  -v, --version TAG    Version to install. "3.1.0" and "v3.1.0" both mean v3.1.0.
+                       Default: v3.1.0
   -e, --expose MODE    Who can reach the app:
                          host     publish port on 127.0.0.1 only  (default)
                          network  publish on 0.0.0.0, reachable from the LAN
@@ -109,10 +109,10 @@ Examples:
       Prompt for version, exposure and reverse proxy (defaults in brackets).
 
   sudo ./setup_docker_install.sh --yes
-      No prompts: v3.0.1, port 8080 on 127.0.0.1, no reverse proxy.
+      No prompts: v3.1.0, port 8080 on 127.0.0.1, no reverse proxy.
 
-  sudo ./setup_docker_install.sh --version 3.0.1 --expose network
-      Install v3.0.1 and publish port 8080 to the whole network.
+  sudo ./setup_docker_install.sh --version 3.1.0 --expose network
+      Install v3.1.0 and publish port 8080 to the whole network.
 
   sudo ./setup_docker_install.sh --nginx --domain tprm.example.com --tls --email me@example.com
       Keep the app on 127.0.0.1 and serve it over HTTPS via nginx.
@@ -147,7 +147,7 @@ parse_args() {
 
 # ---- Version helpers ----
 
-# "3.0.1" and "v3.0.1" both normalize to "v3.0.1"; "latest" is left alone.
+# "3.1.0" and "v3.1.0" both normalize to "v3.1.0"; "latest" is left alone.
 normalize_version() {
     local v="$1"
     v="${v#"${v%%[![:space:]]*}"}"   # trim leading space
@@ -163,7 +163,7 @@ registry_tags() {
         | tr ',' '\n' | grep -oE '"v?[0-9][^"]*"|"latest"' | tr -d '"' | sort -Vr
 }
 
-# The git branch that matches an image tag: v3.0.1 -> 3.0.1, falling back to master.
+# The git branch that matches an image tag: v3.1.0 -> 3.1.0, falling back to master.
 branch_for_version() {
     local candidate="${1#v}"
     if git ls-remote --exit-code --heads "$REPO_URL" "$candidate" >/dev/null 2>&1; then
@@ -216,7 +216,7 @@ choose_version() {
         i=$((i + 1))
     done <<< "$tags"
     echo ""
-    echo "  Enter a number, or a version such as 3.0.1 or v3.0.1."
+    echo "  Enter a number, or a version such as 3.1.0 or v3.1.0."
     echo ""
 
     local reply
