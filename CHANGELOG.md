@@ -19,6 +19,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Sidebar code layout:** the left menu (`includes/sidebar_nav.php`) is now a
   short outline. Its setup, the stakeholder menu, the TPRM and GRC modules, the
   utility links and its script live in `includes/sidebar/`. No behavior change.
+- **File size pass finished:** the last oversized files are split: the AI queue
+  job, the vendor tasks view, the contact field helpers (VAT moved out), the
+  detailed summary and FAIR enrichment endpoints, the Administration layout
+  styles and the SCIM handler. Only two catalog data files remain over the
+  limit. No behavior change.
 
 ## [2.6.2] - 2026-06-28
 

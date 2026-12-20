@@ -521,6 +521,10 @@ RUN set -e; \
         /var/www/html/includes/classes/AssessmentXlsxWriter.php /var/www/html/includes/partials/assessment-import-helpers.php \
         /var/www/html/includes/init/access.php /var/www/html/includes/init/core.php /var/www/html/includes/init/risk.php /var/www/html/includes/init/ui.php \
         /var/www/html/includes/sidebar/setup.php /var/www/html/includes/sidebar/tprm.php /var/www/html/includes/sidebar/script.php \
+        /var/www/html/includes/classes/SCIMHandler/Users.php /var/www/html/includes/partials/ai-queue-postprocess.php \
+        /var/www/html/includes/pages/contact-fields/vat.php /var/www/html/includes/pages/admin/styles.php \
+        /var/www/html/includes/pages/vendor-tasks-view/script.php /var/www/html/includes/partials/vendor-tasks-view.php \
+        /var/www/html/includes/partials/generate-detailed-summary-prompt.php /var/www/html/includes/partials/enrich-fair-vendor-assessments.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \
