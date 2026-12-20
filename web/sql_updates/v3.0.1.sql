@@ -1270,6 +1270,13 @@ CREATE TABLE IF NOT EXISTS `saml_group_mappings` (
   KEY `idx_saml_group_name` (`saml_group_name`),
   CONSTRAINT `saml_group_mappings_ibfk_1` FOREIGN KEY (`acl_group_id`) REFERENCES `acl_groups` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `saml_used_assertions` (
+  `assertion_id` varchar(255) NOT NULL COMMENT 'sha256 of the IdP entity ID and the assertion ID',
+  `expires_at` datetime NOT NULL COMMENT 'UTC; the row can go after this time',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`assertion_id`),
+  KEY `idx_saml_used_expires` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS `score` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `Company` varchar(255) DEFAULT NULL COMMENT 'Vendor domain name',

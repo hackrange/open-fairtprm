@@ -14,7 +14,7 @@ if (isset($_GET['download_template'])) {
         'vendor_tier'
     ];
 
-    fputcsv($output, $headers);
+    fputcsv($output, $headers, ',', '"', '');
 
     // Sample data rows
     $sampleData = [
@@ -24,7 +24,7 @@ if (isset($_GET['download_template'])) {
     ];
 
     foreach ($sampleData as $row) {
-        fputcsv($output, $row);
+        fputcsv($output, $row, ',', '"', '');
     }
 
     fclose($output);

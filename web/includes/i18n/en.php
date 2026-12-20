@@ -2573,6 +2573,8 @@ This integration:<br><br>
     'admin_saml.user_provisioning_heading' => 'User Provisioning',
     'admin_saml.yes' => 'Yes',
     'admin_updates.apply_failed' => 'Failed to apply update. Check the error log for details.',
+    'admin_updates.err_apply_super_admin' => 'Only super administrators can apply SQL updates.',
+    'admin_updates.err_super_admin_only' => 'Only super administrators can upload, apply or delete SQL updates.',
     'admin_updates.apply_failed_sql' => 'SQL update failed. Check the error log for details.',
     'admin_updates.apply_success_prefix' => 'SQL update applied successfully: ',
     'admin_updates.available_heading' => 'Available Updates',

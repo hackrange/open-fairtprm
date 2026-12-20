@@ -8,6 +8,8 @@
  * Author: Tim Rice
  */
 
+require_once __DIR__ . '/ZipPartReader.php';
+
 class DocumentTextExtractor
 {
     /**
@@ -156,10 +158,12 @@ class DocumentTextExtractor
             if ($zip->open($tmpFile) !== true) {
                 return null;
             }
+            // Members are read with a limit on unpacked size; past it the document counts as unreadable.
+            $parts = new \ZipPartReader($zip);
 
             // Read shared strings table (XLSX stores cell text here)
             $sharedStrings = [];
-            $ssXml = $zip->getFromName('xl/sharedStrings.xml');
+            $ssXml = $parts->read('xl/sharedStrings.xml');
             if ($ssXml) {
                 $ss = @simplexml_load_string($ssXml);
                 if ($ss) {
@@ -182,7 +186,7 @@ class DocumentTextExtractor
             $allLines = [];
             $totalChars = 0;
             for ($sheetNum = 1; $sheetNum <= 10; $sheetNum++) {
-                $sheetXml = $zip->getFromName("xl/worksheets/sheet{$sheetNum}.xml");
+                $sheetXml = $parts->read("xl/worksheets/sheet{$sheetNum}.xml");
                 if (!$sheetXml) break;
 
                 $sheet = @simplexml_load_string($sheetXml);
@@ -221,6 +225,10 @@ class DocumentTextExtractor
             $zip->close();
 
             return !empty($allLines) ? implode("\n", $allLines) : null;
+        } catch (\ZipPartTooLargeException $e) {
+            error_log('DocumentTextExtractor: XLSX not read, ' . $e->getMessage());
+            $zip->close();
+            return null;
         } catch (\Exception $e) {
             return null;
         } finally {

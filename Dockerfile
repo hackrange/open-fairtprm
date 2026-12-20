@@ -196,6 +196,21 @@ RUN set -e; \
     \
     cp -p  $pp/entrypoint.sh /usr/local/bin/entrypoint.sh; \
     chmod 755 /usr/local/bin/entrypoint.sh; \
+    \
+    # www-data reaches root-owned files only through a helper that checks the content.
+    # The base image let it run "tee" on the cron file and the WAF files, which wrote
+    # anything: a root cron job, or an Apache directive that loads code as root.
+    install -o root -g root -m 0755 $pp/fairtprm-root-write /usr/local/sbin/fairtprm-root-write; \
+    php -l /usr/local/sbin/fairtprm-root-write >/dev/null; \
+    printf '%s\n' 'www-data ALL=(root) NOPASSWD: /usr/local/sbin/fairtprm-root-write /etc/cron.d/open-tprm' > /etc/sudoers.d/crontab-writer; \
+    { for f in /etc/modsecurity/modsecurity.conf /etc/modsecurity/lockdown-whitelist.conf /etc/modsecurity/scanner-detection.conf \
+               /persistent/modsecurity/audit_log/modsec_audit.json; do \
+          printf '%s\n' "www-data ALL=(root) NOPASSWD: /usr/local/sbin/fairtprm-root-write $f"; done; \
+      printf '%s\n' 'www-data ALL=(root) NOPASSWD: /usr/sbin/apachectl graceful' 'www-data ALL=(root) NOPASSWD: /usr/sbin/apachectl configtest'; \
+    } > /etc/sudoers.d/modsecurity-writer; \
+    chmod 0440 /etc/sudoers.d/crontab-writer /etc/sudoers.d/modsecurity-writer; \
+    visudo -c -q; \
+    ! grep -rq 'tee' /etc/sudoers /etc/sudoers.d; \
     sed -i 's/^expose_php = On/expose_php = Off/' /etc/php/*/cli/php.ini; \
     sed -i 's/^Checks[[:space:]].*/Checks 1/' /etc/clamav/freshclam.conf; \
     \
@@ -276,6 +291,8 @@ RUN set -e; \
     # image (upgraded in place, OS packages not updated). PHP may read this one
     # directory; a container started from an older image cannot, which says the same.
     printf '%s\n' "$built" > /usr/local/share/fairtprm/image-build; \
+    # Tells the application that this image has the checking helper (PHP cannot see /usr/local/sbin).
+    : > /usr/local/share/fairtprm/root-write; \
     for ini in /etc/php/*/apache2/conf.d/99-hardening.ini /etc/php/*/fpm/conf.d/99-hardening.ini; do \
         if [ -f "$ini" ] && ! grep -q '^open_basedir.*/usr/local/share/fairtprm' "$ini"; then sed -i '/^open_basedir[[:space:]]*=/ s#[[:space:]]*$#:/usr/local/share/fairtprm#' "$ini"; fi; \
     done; \
@@ -576,6 +593,7 @@ RUN set -e; \
         /var/www/html/api/template-question-save.php \
         /var/www/html/sql_updates/v3.0.1.sql \
         /usr/local/bin/entrypoint.sh \
+        /usr/local/sbin/fairtprm-root-write /usr/local/share/fairtprm/root-write \
         /etc/mysql/mariadb.conf.d/99-fairtprm-tuning.cnf \
         /etc/apache2/conf-enabled/zz-fairtprm-timeout.conf \
         /etc/apache2/conf-enabled/zz-fairtprm-reference-deny.conf \
@@ -590,3 +608,8 @@ RUN set -e; \
     stray="$(ls /var/www/html/sql_updates/*.sql 2>/dev/null | grep -v '/v3.0.1.sql$' || true)"; \
     if [ -n "$stray" ]; then echo "CLEAN FAIL: stray schema files remain:"; echo "$stray"; exit 1; fi; \
     echo "Manifest verification passed; sql_updates contains only v3.0.1.sql"
+
+# The image reports its own health, so a plain "docker run" (no compose file) and
+# orchestrators see it too. The compose file carries the same check.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -fsS -o /dev/null http://localhost:8080/login.php || exit 1

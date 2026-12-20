@@ -239,7 +239,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, [
+    csvPutRow($output, [
         'Vendor Name',
         'Status',
         'Security Score',
@@ -256,7 +256,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 
     // CSV Data
     foreach ($analyses as $analysis) {
-        fputcsv($output, [
+        csvPutRow($output, [
             $analysis['vendor_name'],
             ucfirst($analysis['status']),
             $analysis['security_score'] ?? 'N/A',

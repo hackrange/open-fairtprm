@@ -2,6 +2,8 @@
 // ShodanClient: Network helpers: CDN, multi-tenant, managed edge, public and enterprise cloud IPs, vuln filtering. A
 // trait of ShodanClient: methods only; its constants and properties stay on the class.
 
+require_once __DIR__ . '/../OutboundGuard.php';
+
 trait ShodanClientNetwork
 {
     /**
@@ -94,17 +96,14 @@ trait ShodanClientNetwork
     }
 
     /**
-     * True only for globally-routable IPs. RFC1918 private ranges, loopback,
-     * link-local, and other reserved ranges are unreachable from the Internet,
-     * so no remotely-exploitable finding can legitimately attach to them.
+     * True only for globally-routable IPs. RFC1918 private ranges, the shared
+     * 100.64.0.0/10 range, loopback, link-local, and other reserved ranges are
+     * unreachable from the Internet, so no remotely-exploitable finding can
+     * legitimately attach to them.
      */
     private function isPublicIp(string $ip): bool
     {
-        return filter_var(
-            $ip,
-            FILTER_VALIDATE_IP,
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-        ) !== false;
+        return OutboundGuard::isGlobalIp($ip);
     }
 
     /**

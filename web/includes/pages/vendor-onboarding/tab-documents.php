@@ -147,8 +147,16 @@
                                         <div style="margin-top: 8px; padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px;">
                                             <?php if (!empty($pricing['contractId'])): ?>
                                             <div style="color: #64748b; margin-bottom: 4px;"><?php echo e(t('vendor-onboarding.label_contract_id')); ?> <span style="color: #334155; font-weight: 500;"><?php echo e($pricing['contractId']); ?></span>
-                                                <?php if (!empty($pricing['systemOfRecordLink'])): ?>
-                                                    &middot; <a href="<?php echo e($pricing['systemOfRecordLink']); ?>" target="_blank" rel="noopener" style="color: #2563eb; text-decoration: none;"><?php echo e(t('vendor-onboarding.link_system_of_record')); ?></a>
+                                                <?php
+                                                    // A link only for an http(s) address: e() stops attribute breakout, not the scheme.
+                                                    // Any other stored value is shown as text.
+                                                    $sorLink = is_string($pricing['systemOfRecordLink'] ?? null) ? $pricing['systemOfRecordLink'] : '';
+                                                    $sorScheme = $sorLink !== '' ? strtolower((string)parse_url($sorLink, PHP_URL_SCHEME)) : '';
+                                                ?>
+                                                <?php if (in_array($sorScheme, ['http', 'https'], true)): ?>
+                                                    &middot; <a href="<?php echo e($sorLink); ?>" target="_blank" rel="noopener" style="color: #2563eb; text-decoration: none;"><?php echo e(t('vendor-onboarding.link_system_of_record')); ?></a>
+                                                <?php elseif ($sorLink !== ''): ?>
+                                                    &middot; <span class="sor-link-text"><?php echo e($sorLink); ?></span>
                                                 <?php endif; ?>
                                             </div>
                                             <?php endif; ?>

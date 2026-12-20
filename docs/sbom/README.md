@@ -9,7 +9,7 @@ What is inside the `fairtprm:v3.0.1` image, in the two common formats, with a la
 | `reachability.json` | Reachability class and evidence for every component |
 | `ADVISORIES.md` | Result of the last advisory check against these components |
 
-Image: `sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c` (built 2026-12-20T17:34:09Z).
+Image: `sha256:2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531` (built 2026-12-20T18:33:33Z).
 
 ## What is counted
 
@@ -17,7 +17,7 @@ Image: `sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c`
 |---|---|---|
 | Operating system packages (Debian) | 348 | package database in the image |
 | PHP libraries (Composer) | 9 | `vendor/composer/installed.json` |
-| Front-end libraries and fonts bundled in the webroot | 41 | hand-kept list, checked against the files in the image |
+| Front-end libraries and fonts bundled in the webroot | 42 | hand-kept list, checked against the files in the image |
 
 ## Reachability
 
@@ -29,7 +29,7 @@ Each component carries one class. In CycloneDX it is the property `fairtprm:reac
 | `loaded` | loaded into a running service or linked by a program the application starts | 91 |  |  |
 | `dependency` | required by a used package, not seen loaded (data, configuration or helper) | 176 | 6 |  |
 | `present` | installed, not reached by the application | 27 |  |  |
-| `called` | loaded by pages and called by application code |  |  | 20 |
+| `called` | loaded by pages and called by application code |  |  | 21 |
 | `loaded-not-called` | loaded by pages, no call found in application code |  |  | 20 |
 | `not-loaded` | in the webroot, not referenced by any page |  |  | 1 |
 
@@ -45,7 +45,8 @@ Limits: this is reachability of a component, not of a single vulnerable function
 
 | Component | Version | License | Reachability | Where |
 |---|---|---|---|---|
-| bootstrap (CSS) | 4.1.3 | MIT | `called` | `app/css/bootstrap.css, app/css/bootstrap.min.css` |
+| bootstrap-css | 4.1.3 | MIT | `called` | `app/css/bootstrap.css` |
+| bootstrap-css | 3.3.6 | MIT | `called` | `app/css/bootstrap.min.css` |
 | chart.js | 4.4.1 | MIT | `called` | `app/js/chart.min.js` |
 | dancing-script (font) | unversioned | OFL-1.1 | `called` | `app/fonts/dancing-script` |
 | device.js | unversioned | MIT | `called` | `app/js/core.min.js (bundle)` |
@@ -67,7 +68,7 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | wowjs | 1.1.3 | MIT | `called` | `app/js/core.min.js (bundle)` |
 | UItoTop | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | alpha modules (aUtil, aCounter, aProgressCircle, aCountdown, SimpleFilter, ScrollHandler, MultiToggles) | 0.1.x-1.2.x | CC-BY-SA-4.0 | `loaded-not-called` | `app/js/core.min.js (bundle)` |
-| bootstrap (JS) | 4.1.3 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| bootstrap | 4.6.2 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | isotope-layout | 2.2.2 | GPL-3.0-only | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | jquery-countdown (Keith Wood) | 2.0.2 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | jquery-form | 3.51.0 | MIT OR GPL-2.0-only | `loaded-not-called` | `app/js/core.min.js (bundle)` |
@@ -79,10 +80,10 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | lightgallery | 1.6.2 | GPL-3.0-only | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | materialize parallax | unversioned | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | owl.carousel | 2.2.1 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
-| popper.js | unversioned (1.x) | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| popper.js | 1.16.1 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | rd-calendar | 1.2.0 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | regula | 1.3.4 | BSD-3-Clause | `loaded-not-called` | `app/js/core.min.js (bundle)` |
-| select2 (bundled copy) | 4.0.6-rc.1 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
+| select2 | 4.0.13 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | slick-carousel | 1.6.0 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | vide | 0.5.2 | MIT | `loaded-not-called` | `app/js/core.min.js (bundle)` |
 | select2 | 4.0.13 | MIT | `not-loaded` | `app/js/vendor/select2-4.0.13.min.js` |

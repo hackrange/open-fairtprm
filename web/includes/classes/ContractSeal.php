@@ -4,6 +4,7 @@ require_once __DIR__ . '/ContractSeal/Stamp.php';
 require_once __DIR__ . '/ContractSeal/Signature.php';
 require_once __DIR__ . '/ContractSeal/PdfParser.php';
 require_once __DIR__ . '/ContractSeal/Process.php';
+require_once __DIR__ . '/OutboundGuard.php';
 
 /**
  * ContractSeal - seals an executed contract PDF with a digital signature.
@@ -55,7 +56,7 @@ class ContractSeal
     /**
      * Public addresses a TSA URL may be fetched from, or null when it must not
      * be: the host has to resolve, and only to public unicast addresses (no
-     * loopback, RFC 1918, link-local such as 169.254.169.254, or reserved).
+     * loopback, RFC 1918, shared 100.64/10, link-local such as 169.254.169.254, or reserved).
      */
     public static function tsaTarget(string $url): ?array
     {
@@ -64,21 +65,12 @@ class ContractSeal
             || isset($p['user']) || isset($p['pass'])) return null;
         $host = trim($p['host'], '[]');
         $port = (int)($p['port'] ?? (strtolower($p['scheme']) === 'https' ? 443 : 80));
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
-            $ips = [$host];
-        } else {
-            $ips = [];
-            foreach ((array)@dns_get_record($host, DNS_A | DNS_AAAA) as $r) {
-                if (isset($r['ip'])) $ips[] = $r['ip'];
-                if (isset($r['ipv6'])) $ips[] = $r['ipv6'];
-            }
-            if (!$ips) $ips = (array)@gethostbynamel($host);
-        }
-        $ips = array_values(array_unique(array_filter($ips)));
+        // Every A and AAAA answer in canonical form; alternate IPv4 spellings (integer, octal, hex) are refused.
+        $ips = OutboundGuard::hostAddresses($host);
         if (!$ips) return null;
         if (!self::$allowPrivateTsa || PHP_SAPI !== 'cli') {
             foreach ($ips as $ip) {
-                if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return null;
+                if (!OutboundGuard::isGlobalIp($ip)) return null;
             }
         }
         return ['host' => $host, 'port' => $port, 'ips' => $ips];

@@ -140,10 +140,50 @@ XML;
             throw new Exception('No NameID found in SAML Assertion');
         }
 
+        // A valid response signs in once. A second copy inside its validity window is a replay.
+        if (!$this->claimAssertion($response, (string)$xml)) {
+            Auth::recordEvent(null, 'saml_replay_refused', 'saml_used_assertions', null, ['name_id' => (string)$nameId]);
+            throw new Exception('SAML validation failed: this sign-in response was already used');
+        }
+
         return [
             'nameId'       => $nameId,
             'attributes'   => $this->normalizeAttributes($response->getAttributes()),
             'sessionIndex' => $response->getSessionIndex(),
         ];
+    }
+
+    /**
+     * Remember a validated assertion so the same one cannot sign in twice (the session cookie is SameSite=Strict,
+     * so the IdP's POST arrives without the session and InResponseTo alone cannot bind it). Returns false for a
+     * replay. A missing table (an upgrade whose SQL update is not applied yet) or any other storage error lets
+     * the login through and is logged: this check must never lock users out.
+     *
+     * @param object $response The validated OneLogin response
+     * @param string $xml The decoded response, the fallback key when the assertion carries no ID
+     */
+    private function claimAssertion($response, string $xml): bool
+    {
+        // The library accepts an assertion for a few minutes past NotOnOrAfter (clock drift): keep the row longer.
+        $keepPast = 600;
+        try {
+            $assertionId = (string)$response->getAssertionId();
+            $key = hash('sha256', $assertionId !== '' ? $this->idpEntityId . "\n" . $assertionId : $xml);
+            $now = time();
+            $notOnOrAfter = (int)$response->getAssertionNotOnOrAfter();
+            $expires = max($notOnOrAfter, $now) + $keepPast;
+
+            // All times are written and compared as UTC strings built here, whatever the app or database time zone.
+            $this->db->query('DELETE FROM saml_used_assertions WHERE expires_at < :now LIMIT 500', [':now' => gmdate('Y-m-d H:i:s', $now)]);
+            $stmt = $this->db->query(
+                'INSERT IGNORE INTO saml_used_assertions (assertion_id, expires_at, created_at) VALUES (:id, :expires, :created)',
+                [':id' => $key, ':expires' => gmdate('Y-m-d H:i:s', $expires), ':created' => gmdate('Y-m-d H:i:s', $now)]
+            );
+            // The primary key makes this atomic: no row written means the assertion was already there.
+            return $stmt->rowCount() > 0;
+        } catch (Throwable $e) {
+            error_log('SAML used-assertion store unavailable, replay check skipped: ' . $e->getMessage());
+            return true;
+        }
     }
 }

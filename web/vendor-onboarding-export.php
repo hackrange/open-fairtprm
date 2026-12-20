@@ -208,7 +208,7 @@ foreach ($customFieldNames as $fn) {
     $headers[] = 'custom:' . $fn;
 }
 
-fputcsv($output, $headers);
+csvPutRow($output, $headers);
 
 // Export each record as a CSV row -- null coalescing everywhere because
 // not every field is guaranteed to be populated
@@ -283,7 +283,7 @@ foreach ($requests as $req) {
         $row[] = $customByVendor[$req['id']][$fn] ?? '';
     }
 
-    fputcsv($output, array_map('csvSafeCell', $row)); // SECURITY: neutralize CSV formula injection
+    csvPutRow($output, $row);
 }
 
 fclose($output);

@@ -1146,6 +1146,8 @@ Questa integrazione:<br><br>
     'admin_srs.use_cron_help' => 'Se abilitato, i ricalcoli manuali vengono accodati ed elaborati da un processo cron in background invece di essere eseguiti in tempo reale. Questo evita che il browser resti in attesa durante il calcolo del punteggio.',
     'admin_srs.use_cron_label' => 'Usa Cron per il ricalcolo',
     'admin_updates.apply_failed' => 'Applicazione dell\'aggiornamento non riuscita. Consultare il registro degli errori per i dettagli.',
+    'admin_updates.err_apply_super_admin' => 'Solo i super amministratori possono applicare gli aggiornamenti SQL.',
+    'admin_updates.err_super_admin_only' => 'Solo i super amministratori possono caricare, applicare o eliminare gli aggiornamenti SQL.',
     'admin_updates.apply_failed_sql' => 'Aggiornamento SQL non riuscito. Consultare il registro degli errori per i dettagli.',
     'admin_updates.apply_success_prefix' => 'Aggiornamento SQL applicato con successo: ',
     'admin_updates.available_heading' => 'Aggiornamenti disponibili',

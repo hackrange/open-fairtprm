@@ -2,6 +2,8 @@
 // BreachEvidenceValidator: Incident wording, and fetching article text safely (public addresses only, pinned resolve,
 // time limits). A trait of BreachEvidenceValidator: methods only; its constants and properties stay on the class.
 
+require_once __DIR__ . '/../OutboundGuard.php';
+
 trait BreachEvidenceValidatorFetch
 {
     private function incidentLanguagePresent(string $text): bool {
@@ -17,39 +19,14 @@ trait BreachEvidenceValidatorFetch
     // =========================================================================
 
     /**
-     * Resolve a hostname and confirm every address is publicly routable.
-     * Private, loopback, link-local and reserved ranges are refused so a cited
-     * URL can never be used to reach internal infrastructure. Returns the
-     * validated address to pin, or null when the host must not be contacted.
+     * Resolve the host of a URL and confirm every address is globally routable.
+     * Private, loopback, link-local, shared (100.64/10) and reserved ranges are
+     * refused so a cited URL can never be used to reach internal infrastructure.
+     * Returns the checked target with its CURLOPT_RESOLVE pin, or null when the
+     * host must not be contacted.
      */
-    private function resolvePublicIp(string $host): ?string {
-        // A literal IP in the URL is checked directly.
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
-            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)
-                ? $host : null;
-        }
-
-        $addresses = [];
-        $v4 = @gethostbynamel($host);
-        if (is_array($v4)) $addresses = $v4;
-
-        $v6 = @dns_get_record($host, DNS_AAAA);
-        if (is_array($v6)) {
-            foreach ($v6 as $rec) {
-                if (!empty($rec['ipv6'])) $addresses[] = $rec['ipv6'];
-            }
-        }
-
-        if (empty($addresses)) return null;
-
-        // Every resolved address must be public - a host that resolves to both
-        // a public and a private address is a rebinding attempt, not a source.
-        foreach ($addresses as $ip) {
-            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return null;
-            }
-        }
-        return $addresses[0];
+    private function publicTarget(string $url): ?array {
+        return OutboundGuard::publicTarget($url);
     }
 
     /**
@@ -107,22 +84,19 @@ trait BreachEvidenceValidatorFetch
             if ($scheme !== 'http' && $scheme !== 'https') break;
 
             $host = $parts['host'];
-            $ip   = $this->resolvePublicIp($host);
-            if ($ip === null) {
+            $target = $this->publicTarget($current);
+            if ($target === null) {
                 error_log("BreachEvidenceValidator: refusing to fetch {$current} - host does not resolve to a public address");
                 break;
             }
-            $port = (int)($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
 
             $ch = curl_init($current);
-            curl_setopt_array($ch, [
+            curl_setopt_array($ch, OutboundGuard::curlOptions($target) + [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_HEADER         => true,
                 CURLOPT_TIMEOUT        => 15,
                 CURLOPT_CONNECTTIMEOUT => 7,
-                CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-                CURLOPT_RESOLVE        => [$host . ':' . $port . ':' . $ip],
                 CURLOPT_USERAGENT      => $this->userAgent,
                 CURLOPT_HTTP_VERSION   => $this->forceHttp11 ? CURL_HTTP_VERSION_1_1 : CURL_HTTP_VERSION_NONE,
                 CURLOPT_ENCODING       => '',

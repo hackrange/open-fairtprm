@@ -1152,6 +1152,8 @@ Esta integración:<br><br>
     'admin_srs.use_cron_help' => 'Cuando está habilitado, las recalificaciones manuales se ponen en cola y las procesa un trabajo cron en segundo plano en lugar de ejecutarse en tiempo real. Esto evita que el navegador tenga que esperar durante la puntuación.',
     'admin_srs.use_cron_label' => 'Usar Cron para la recalificación',
     'admin_updates.apply_failed' => 'No se pudo aplicar la actualización. Consulte el registro de errores para obtener más detalles.',
+    'admin_updates.err_apply_super_admin' => 'Solo los superadministradores pueden aplicar actualizaciones SQL.',
+    'admin_updates.err_super_admin_only' => 'Solo los superadministradores pueden cargar, aplicar o eliminar actualizaciones SQL.',
     'admin_updates.apply_failed_sql' => 'La actualización SQL falló. Consulte el registro de errores para obtener más detalles.',
     'admin_updates.apply_success_prefix' => 'Actualización SQL aplicada correctamente: ',
     'admin_updates.available_heading' => 'Actualizaciones disponibles',

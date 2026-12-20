@@ -38,6 +38,11 @@ $response = [
 
 if ($job['status'] === 'completed' && !empty($job['result_payload'])) {
     $response['result'] = json_decode($job['result_payload'], true);
+    // Report sections go into the report editor as HTML: clean them again here so results stored earlier are covered.
+    if ($job['job_type'] === 'grc_report' && is_array($response['result']) && is_array($response['result']['sections'] ?? null)) {
+        require_once __DIR__ . '/../includes/partials/ai-queue-postprocess.php';
+        $response['result']['sections'] = sanitizeGrcReportSections($response['result']['sections']);
+    }
 } elseif ($job['status'] === 'failed') {
     $response['error'] = $job['error_message'] ?: 'Processing failed. Please try again.';
 }

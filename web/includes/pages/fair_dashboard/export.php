@@ -40,7 +40,7 @@ if (isset($_GET['export_csv'])) {
         'insurance_premiums'
     ];
 
-    fputcsv($output, $headers);
+    csvPutRow($output, $headers);
 
     // Export each record
     foreach ($results as $result) {
@@ -78,7 +78,7 @@ if (isset($_GET['export_csv'])) {
             }
         }
 
-        fputcsv($output, $row);
+        csvPutRow($output, $row);
     }
 
     fclose($output);

@@ -61,7 +61,7 @@ if (isset($_GET['export_csv'])) {
         'insurance_premiums'
     ];
 
-    fputcsv($output, $headers);
+    csvPutRow($output, $headers);
 
     // Loop through each result and build a CSV row.
     // Most fields are encrypted at rest, so we decrypt on the fly.
@@ -102,7 +102,7 @@ if (isset($_GET['export_csv'])) {
             }
         }
 
-        fputcsv($output, $row);
+        csvPutRow($output, $row);
     }
 
     fclose($output);

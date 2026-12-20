@@ -141,59 +141,10 @@ require __DIR__ . '/../includes/reports/grc-cyber-report/pages-findings.php';
 
 require __DIR__ . '/../includes/reports/grc-cyber-report/scorecards.php';
 
-// ─── HEADER/FOOTER SCRIPT ───────────────────────────────────────────────────
-
-// SECURITY: $orgName comes from the user-supplied company_name. The header/footer
-// runs inside a Dompdf <script type="text/php"> block with isPhpEnabled=true, where
-// addslashes() is NOT sufficient — PHP evaluates ${...}/{$...} interpolation inside
-// double-quoted strings, allowing arbitrary code execution (SQLi/SSRF/RCE). Encode
-// user-controlled values as Base64 and decode them at render time so the bytes are
-// passed to page_text() as inert data and never re-parsed as PHP. The Base64 alphabet
-// ([A-Za-z0-9+/=]) contains none of " \ $ { }, so it cannot break out of the literal.
-$orgNameHeaderB64  = base64_encode($orgName . " \xc2\xb7 Cyber Report");
-$reportDateB64     = base64_encode($reportDate);
-
-// Brand colors for the page script (RGB 0-1 floats)
-$brandR = $brandRgb[0]; $brandG = $brandRgb[1]; $brandB = $brandRgb[2];
-$brandDkR = $brandDarkRgb[0]; $brandDkG = $brandDarkRgb[1]; $brandDkB = $brandDarkRgb[2];
-
-$pdfHtml .= '<script type="text/php">
-if (isset($pdf)) {
-    $fontNormal = $fontMetrics->getFont("Helvetica", "normal");
-    $fontBold = $fontMetrics->getFont("Helvetica", "bold");
-    $white = array(1, 1, 1);
-    $grey = array(0.6, 0.65, 0.7);
-    $lightGrey = array(0.9, 0.91, 0.92);
-    $brand = array(' . $brandR . ', ' . $brandG . ', ' . $brandB . ');
-    $brandDk = array(' . $brandDkR . ', ' . $brandDkG . ', ' . $brandDkB . ');
-
-    if ($PAGE_NUM == 1) {
-        // Cover decorations: left brand stripe + bottom brand bar
-        $pdf->filled_rectangle(0, 0, 6, 612, $brandDk);
-        $pdf->filled_rectangle(0, 572, 792, 40, $brandDk);
-        $pdf->page_text(36, 582, "Prepared by FairTPRM Cyber Report Engine", $fontNormal, 7, $white);
-        $confText = "Proprietary & Confidential";
-        $confW = $fontMetrics->getTextWidth($confText, $fontNormal, 7);
-        $pdf->page_text(756 - $confW, 582, $confText, $fontNormal, 7, $white);
-    } else {
-        // Header bar (brand color, 28pt tall, full width)
-        $pdf->filled_rectangle(0, 0, 792, 28, $brand);
-        $pdf->page_text(36, 9, base64_decode("' . $orgNameHeaderB64 . '"), $fontBold, 7, $white);
-        $fairText = "FairTPRM";
-        $fairW = $fontMetrics->getTextWidth($fairText, $fontBold, 8);
-        $pdf->page_text(756 - $fairW, 8, $fairText, $fontBold, 8, $white);
-
-        // Footer
-        $pdf->line(36, 578, 756, 578, $lightGrey, 0.5);
-        $pdf->page_text(36, 586, "Proprietary & Confidential", $fontNormal, 6.5, $grey);
-        $pageText = "Page {PAGE_NUM} of {PAGE_COUNT}";
-        $pdf->page_text(370, 586, $pageText, $fontNormal, 6.5, $grey);
-        $genText = base64_decode("' . $reportDateB64 . '");
-        $genW = $fontMetrics->getTextWidth($genText, $fontNormal, 6.5);
-        $pdf->page_text(756 - $genW, 586, $genText, $fontNormal, 6.5, $grey);
-    }
-}
-</script>';
+// ─── HEADER/FOOTER ──────────────────────────────────────────────────────────
+// Drawn on the canvas after rendering (grcCyberReportPageFurniture), so the document itself carries no PHP and
+// renders with isPhpEnabled off. $orgName comes from the user-supplied company name and is passed as data.
+require_once __DIR__ . '/../includes/reports/grc-pdf-page-furniture.php';
 
 $pdfHtml .= '</body></html>';
 
@@ -205,7 +156,7 @@ try {
     $options->set('isRemoteEnabled', false);
     $options->set('isHtml5ParserEnabled', true);
     $options->set('defaultFont', 'Helvetica');
-    $options->set('isPhpEnabled', true);
+    $options->set('isPhpEnabled', false);
     $options->set('isJavascriptEnabled', false);
     $options->set('chroot', '/var/www/html');
 
@@ -213,6 +164,7 @@ try {
     $dompdf->loadHtml($pdfHtml);
     $dompdf->setPaper('letter', 'landscape');
     $dompdf->render();
+    grcCyberReportPageFurniture($dompdf, $orgName . " \xc2\xb7 Cyber Report", (string)$reportDate, $brandRgb, $brandDarkRgb);
 
     $pdfData = $dompdf->output();
 

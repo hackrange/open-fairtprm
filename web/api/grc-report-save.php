@@ -324,7 +324,7 @@ em, i { font-style: italic; }
 
 $pdfHtml .= '</style></head><body>';
 
-// Header/footer rendered via page_text() API in the PHP script block below
+// Header/footer are drawn on the canvas after rendering (see grcAuditReportPageFurniture below)
 // No fixed-position HTML elements — this prevents dompdf layout interference
 
 // Cover page
@@ -387,60 +387,14 @@ foreach ($sanitizedSections as $s) {
     $pdfHtml .= '</div>';
 }
 
-// Render header, footer, and page numbers via dompdf page_text/page_line API
-// This avoids position:fixed HTML elements which can interfere with content width
+// Header, footer and page numbers are drawn on the canvas after rendering (grcAuditReportPageFurniture).
+// This avoids position:fixed HTML elements which can interfere with content width, and the document itself
+// carries no PHP, so it renders with isPhpEnabled off. The values below are passed as data.
+require_once __DIR__ . '/../includes/reports/grc-pdf-page-furniture.php';
 $headerLeft = $orgName . ' — ' . $frameworkName;
 $headerRight = 'CONFIDENTIAL';
 $footerLeft = $auditRef;
 $footerRight = 'Generated: ' . $reportDate;
-
-// SECURITY: these strings are emitted into a Dompdf <script type="text/php"> block
-// with isPhpEnabled=true. Neither htmlspecialchars() nor addslashes() neutralizes PHP
-// ${...}/{$...} interpolation inside the double-quoted literal, so any attacker-influenced
-// value (org name from app_config, framework/audit names from the DB) could execute PHP at
-// render time. Encode as Base64 and decode at render time: the Base64 alphabet
-// ([A-Za-z0-9+/=]) contains none of " \ $ { }, so the bytes reach page_text() as inert data.
-$headerLeftB64  = base64_encode($headerLeft);
-$headerRightB64 = base64_encode($headerRight);
-$footerLeftB64  = base64_encode($footerLeft);
-$footerRightB64 = base64_encode($footerRight);
-
-$pdfHtml .= '<script type="text/php">
-if (isset($pdf)) {
-    $fontNormal = $fontMetrics->getFont("Helvetica", "normal");
-    $fontBold = $fontMetrics->getFont("Helvetica", "bold");
-    $grey = array(0.61, 0.64, 0.69);
-    $dark = array(0.10, 0.10, 0.18);
-    $lightGrey = array(0.90, 0.91, 0.92);
-
-    // Page dimensions: letter = 612 x 792 pt
-    // @page margins: top 72, right 36, bottom 72, left 36
-    $leftX = 36;
-    $rightX = 576; // 612 - 36
-    $contentWidth = 540; // 612 - 36 - 36
-
-    // --- HEADER: 50pt from top ---
-    $headerY = 50;
-    $pdf->page_text($leftX, $headerY, base64_decode("' . $headerLeftB64 . '"), $fontNormal, 7, $grey);
-    // Right-align "CONFIDENTIAL"
-    $confWidth = $fontMetrics->getTextWidth(base64_decode("' . $headerRightB64 . '"), $fontBold, 6.5);
-    $pdf->page_text($rightX - $confWidth, $headerY, base64_decode("' . $headerRightB64 . '"), $fontBold, 6.5, $dark);
-
-    // --- FOOTER LINE: 738pt from top ---
-    $footerLineY = 738;
-    $pdf->line($leftX, $footerLineY, $rightX, $footerLineY, $lightGrey, 0.5);
-
-    // --- FOOTER TEXT: 746pt from top ---
-    $footerY = 746;
-    $pdf->page_text($leftX, $footerY, base64_decode("' . $footerLeftB64 . '"), $fontNormal, 7, $grey);
-    $genWidth = $fontMetrics->getTextWidth(base64_decode("' . $footerRightB64 . '"), $fontNormal, 7);
-    $pdf->page_text($rightX - $genWidth, $footerY, base64_decode("' . $footerRightB64 . '"), $fontNormal, 7, $grey);
-
-    // --- PAGE NUMBER: centered at 758pt ---
-    $pageText = "Page {PAGE_NUM} of {PAGE_COUNT}";
-    $pdf->page_text(($leftX + $rightX) / 2 - 30, 758, $pageText, $fontNormal, 7, $grey);
-}
-</script>';
 
 $pdfHtml .= '</body></html>';
 
@@ -452,7 +406,7 @@ try {
     $options->set('isRemoteEnabled', false);
     $options->set('isHtml5ParserEnabled', true);
     $options->set('defaultFont', 'Helvetica');
-    $options->set('isPhpEnabled', true);
+    $options->set('isPhpEnabled', false);
     $options->set('isJavascriptEnabled', false);
     $options->set('chroot', '/var/www/html');
 
@@ -460,6 +414,7 @@ try {
     $dompdf->loadHtml($pdfHtml);
     $dompdf->setPaper('letter', 'portrait');
     $dompdf->render();
+    grcAuditReportPageFurniture($dompdf, (string)$headerLeft, $headerRight, (string)$footerLeft, $footerRight);
 
     $pdfData = $dompdf->output();
 

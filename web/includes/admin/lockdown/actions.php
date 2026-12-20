@@ -196,10 +196,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         $out = fopen('php://output', 'w');
-        fputcsv($out, ['Blocked At', 'Client IP', 'URI', 'Method', 'Rule ID', 'Rule Message', 'Tag', 'Match Detail', 'Hostname', 'Rule File', 'User Agent', 'Resolved']);
+        csvPutRow($out, ['Blocked At', 'Client IP', 'URI', 'Method', 'Rule ID', 'Rule Message', 'Tag', 'Match Detail', 'Hostname', 'Rule File', 'User Agent', 'Resolved']);
         foreach ($rows as $row) {
             $details = json_decode($row['request_headers'] ?? '{}', true) ?: [];
-            fputcsv($out, [
+            csvPutRow($out, [
                 $row['blocked_at'],
                 $row['client_ip'],
                 $row['uri'],

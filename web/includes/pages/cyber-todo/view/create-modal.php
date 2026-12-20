@@ -199,7 +199,8 @@
                 function escapeHtml(text) {
                     const div = document.createElement('div');
                     div.textContent = text;
-                    return div.innerHTML;
+                    // The result also goes inside data-name="...": quotes must not end the attribute.
+                    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 }
 
                 // Form validation - require vendor selection

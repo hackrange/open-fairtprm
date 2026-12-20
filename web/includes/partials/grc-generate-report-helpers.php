@@ -118,6 +118,8 @@ function generateSOC2TemplateSections($orgName, $auditPeriod, $audit, $requireme
     $auditorName = htmlspecialchars($audit['lead_auditor_name'] ?? '[Lead Auditor Name]', ENT_QUOTES, 'UTF-8');
     $scopeName = htmlspecialchars($audit['scope_name'] ?? '[System Name]', ENT_QUOTES, 'UTF-8');
     $h = function($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
+    // The company name is typed by an admin and goes into section HTML below: encode it once here.
+    $orgName = $h((string)$orgName);
 
     $sections = [];
 
@@ -333,6 +335,9 @@ function generateGenericReport($audit, $requirements, $controls, $findings, $cat
     $h = function($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
     $auditorName = htmlspecialchars($audit['lead_auditor_name'] ?? '[Lead Auditor Name]', ENT_QUOTES, 'UTF-8');
     $scopeName = htmlspecialchars($audit['scope_name'] ?? '[System Name]', ENT_QUOTES, 'UTF-8');
+    // Company and framework names are user-typed and go into section HTML below: encode them once here.
+    $orgName = $h((string)$orgName);
+    $frameworkName = $h((string)$frameworkName);
 
     $sections = [];
 

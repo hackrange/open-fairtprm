@@ -1,6 +1,19 @@
 #!/bin/bash
 set -e
 
+# -------------------------------------------------------------------------
+# The webroot and /persistent belong to www-data (the in-app upgrader needs
+# that), so no file under them is ever executed or trusted as root here:
+#   as_web      runs application PHP as www-data, never as root.
+#   root_write  hands generated content to the checking helper, which writes
+#               only a fixed list of root-owned files and refuses anything
+#               the application does not generate (see fairtprm-root-write).
+# -------------------------------------------------------------------------
+as_web() { runuser -u www-data -- "$@"; }
+root_write() {
+    /usr/local/sbin/fairtprm-root-write "$1" || { echo "==> WARNING: $1 was not written (content refused or write failed); the existing file is kept."; return 0; }
+}
+
 PASSWORDS_FILE="/var/lib/mysql/.passwords"
 MY_CNF="/root/.my.cnf"
 
@@ -71,13 +84,13 @@ chown -R www-data:www-data /persistent/modsecurity
 
 # Restore WAF config from persistent storage (preserves mode across restarts)
 if [ -f /persistent/modsecurity/modsecurity.conf ]; then
-    cp /persistent/modsecurity/modsecurity.conf /etc/modsecurity/modsecurity.conf
+    root_write /etc/modsecurity/modsecurity.conf < /persistent/modsecurity/modsecurity.conf
 fi
 if [ -f /persistent/modsecurity/lockdown-whitelist.conf ]; then
-    cp /persistent/modsecurity/lockdown-whitelist.conf /etc/modsecurity/lockdown-whitelist.conf
+    root_write /etc/modsecurity/lockdown-whitelist.conf < /persistent/modsecurity/lockdown-whitelist.conf
 fi
 if [ -f /persistent/modsecurity/scanner-detection.conf ]; then
-    cp /persistent/modsecurity/scanner-detection.conf /etc/modsecurity/scanner-detection.conf
+    root_write /etc/modsecurity/scanner-detection.conf < /persistent/modsecurity/scanner-detection.conf
 fi
 
 # =========================================================================
@@ -194,8 +207,9 @@ if [ "$DB_EXISTS" = false ] && [ -f /persistent/config/config.php ] && \
    ! grep -q 'CHANGE_THIS_PASSWORD' /persistent/config/config.php 2>/dev/null; then
     echo "==> Existing /persistent with a fresh database volume - adopting its credentials..."
 
-    adopted_db_pass=$(php -r '$c = @require "/persistent/config/config.php"; echo $c["database"]["password"] ?? "";' 2>/dev/null)
-    adopted_key=$(php -r '$c = @require "/persistent/config/config.php"; echo $c["encryption"]["key"] ?? "";' 2>/dev/null)
+    chown www-data:www-data /persistent/config/config.php 2>/dev/null || true
+    adopted_db_pass=$(as_web php -r '$c = @require "/persistent/config/config.php"; echo $c["database"]["password"] ?? "";' 2>/dev/null || true)
+    adopted_key=$(as_web php -r '$c = @require "/persistent/config/config.php"; echo $c["encryption"]["key"] ?? "";' 2>/dev/null || true)
 
     if [ -n "$adopted_db_pass" ]; then
         MYSQL_USER_PASSWORD="$adopted_db_pass"
@@ -229,7 +243,7 @@ if [ -f /persistent/config/config.php ]; then
     if grep -q 'PDO::MYSQL_ATTR_INIT_COMMAND' /persistent/config/config.php 2>/dev/null && \
        ! grep -q 'Pdo.Mysql' /persistent/config/config.php 2>/dev/null; then
         echo "==> Updating config.php for PHP 8.5 PDO compatibility..."
-        php <<'MIGRATE_PDO'
+        as_web php <<'MIGRATE_PDO'
 <?php
 $f = '/persistent/config/config.php';
 $c = file_get_contents($f);
@@ -437,11 +451,11 @@ fi
 # =========================================================================
 if mysql -e "USE tprm" 2>/dev/null && mysql tprm -e "SELECT 1 FROM grc_frameworks LIMIT 1" 2>/dev/null; then
     echo "==> Seeding GRC catalog frameworks..."
-    php /var/www/html/includes/seed_catalog_frameworks.php 2>&1 || true
+    as_web php /var/www/html/includes/seed_catalog_frameworks.php 2>&1 || true
 
     # Seed unified assessment question bank and framework mappings
     echo "==> Seeding unified question bank..."
-    php /var/www/html/includes/seed_unified_questions.php 2>&1 || true
+    as_web php /var/www/html/includes/seed_unified_questions.php 2>&1 || true
 fi
 
 # =========================================================================
@@ -464,7 +478,7 @@ fi
 WAF_INIT_FLAG="/persistent/modsecurity/.waf_initialized"
 if [ ! -f "$WAF_INIT_FLAG" ] && mysql -e "USE tprm" 2>/dev/null; then
     echo "==> Initializing WAF security configuration..."
-    php -r "
+    as_web php -r "
         require '/var/www/html/includes/init.php';
         \$db = Database::getInstance();
         \$lockdown = new LockdownService(\$db);
@@ -477,7 +491,7 @@ if [ ! -f "$WAF_INIT_FLAG" ] && mysql -e "USE tprm" 2>/dev/null; then
     # Build scanner detection + modsecurity configs via PHP and write
     # directly. We can't call setScannerBlocking()/setMode() because
     # they reload Apache, which hasn't started yet.
-    php -r "
+    as_web php -r "
         require '/var/www/html/includes/init.php';
         \$db = Database::getInstance();
         \$lockdown = new LockdownService(\$db);
@@ -486,12 +500,12 @@ if [ ! -f "$WAF_INIT_FLAG" ] && mysql -e "USE tprm" 2>/dev/null; then
         \$method = new ReflectionMethod(\$lockdown, 'buildScannerDetectionConf');
         \$method->setAccessible(true);
         echo \$method->invoke(\$lockdown);
-    " 2>/dev/null | sudo tee /etc/modsecurity/scanner-detection.conf > /dev/null
+    " 2>/dev/null | root_write /etc/modsecurity/scanner-detection.conf
     cp /etc/modsecurity/scanner-detection.conf /persistent/modsecurity/scanner-detection.conf
     echo "    - Scanner blocking: enabled"
 
     # Build enforcing modsecurity.conf
-    php -r "
+    as_web php -r "
         require '/var/www/html/includes/init.php';
         \$db = Database::getInstance();
         \$lockdown = new LockdownService(\$db);
@@ -499,7 +513,7 @@ if [ ! -f "$WAF_INIT_FLAG" ] && mysql -e "USE tprm" 2>/dev/null; then
         \$method = new ReflectionMethod(\$lockdown, 'buildModSecConf');
         \$method->setAccessible(true);
         echo \$method->invoke(\$lockdown, 'On');
-    " 2>/dev/null | sudo tee /etc/modsecurity/modsecurity.conf > /dev/null
+    " 2>/dev/null | root_write /etc/modsecurity/modsecurity.conf
     cp /etc/modsecurity/modsecurity.conf /persistent/modsecurity/modsecurity.conf
     echo "    - WAF enforcing mode: enabled"
 
@@ -531,7 +545,7 @@ if mysql -e "USE tprm" 2>/dev/null; then
     # refuse to start). setAccessible(true) is a no-op in PHP 8.1+ and
     # deprecated in 8.5, so we don't call it — private-method reflection
     # works without it on this stack.
-    REGENERATED_CONF=$(php -d display_errors=0 -r "
+    REGENERATED_CONF=$(as_web php -d display_errors=0 -r "
         require '/var/www/html/includes/init.php';
         \$db = Database::getInstance();
         \$lockdown = new LockdownService(\$db);
@@ -542,7 +556,7 @@ if mysql -e "USE tprm" 2>/dev/null; then
     # Only overwrite if PHP produced a non-trivial conf (guards against DB
     # outage, autoloader failure, etc., which would otherwise blank the file).
     if [ "${#REGENERATED_CONF}" -gt 200 ]; then
-        echo "$REGENERATED_CONF" | sudo tee /etc/modsecurity/scanner-detection.conf > /dev/null
+        echo "$REGENERATED_CONF" | root_write /etc/modsecurity/scanner-detection.conf
         cp /etc/modsecurity/scanner-detection.conf /persistent/modsecurity/scanner-detection.conf
         echo "==> Regenerated scanner-detection.conf from current LockdownService code."
     fi
@@ -558,14 +572,14 @@ fi
 # =========================================================================
 if mysql -e "USE tprm" 2>/dev/null && [ -f /etc/modsecurity/lockdown-whitelist.conf ]; then
     WL=/etc/modsecurity/lockdown-whitelist.conf
-    WL_NEW=$(php -d display_errors=0 -r "
+    WL_NEW=$(as_web php -d display_errors=0 -r "
         require '/var/www/html/includes/init.php';
         echo (new LockdownService(Database::getInstance()))->buildWhitelistConf();
     " 2>/dev/null)
     if printf '%s' "$WL_NEW" | grep -q '^SecRule REQUEST_FILENAME "@streq /login.php"' \
        && printf '%s' "$WL_NEW" | grep -q '^SecRule &TX:lockdown_allowed "@eq 0"'; then
         cp "$WL" /tmp/lockdown-whitelist.prev
-        printf '%s\n' "$WL_NEW" > "$WL"
+        printf '%s\n' "$WL_NEW" | root_write "$WL"
         if apache2ctl -t >/dev/null 2>&1; then
             cp "$WL" /persistent/modsecurity/lockdown-whitelist.conf
             echo "==> Rewrote lockdown-whitelist.conf from current LockdownService code."
@@ -621,7 +635,7 @@ fi
 # =========================================================================
 if mysql -e "USE tprm" 2>/dev/null; then
     echo "==> Syncing crontab with database scheduler settings..."
-    php /var/www/html/cron/sync-crontab.php 2>&1 || echo "    - Warning: crontab sync failed, using image defaults"
+    as_web php /var/www/html/cron/sync-crontab.php 2>&1 || echo "    - Warning: crontab sync failed, using image defaults"
 fi
 
 # =========================================================================

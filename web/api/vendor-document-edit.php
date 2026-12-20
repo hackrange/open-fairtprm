@@ -73,6 +73,13 @@ try {
         echo json_encode(['success' => false, 'message' => 'Invalid document type']);
         exit;
     }
+    // The edit form offers procurement and legal users the contract type only. Hold the request to the same
+    // rule: leaving the contract type clears the contract fields and takes the document out of their view.
+    if ($isProcurement && !$isAdmin && !$isCyberTPRM && $documentType !== 'contract') {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Access denied. Procurement can only keep contract documents as contracts.']);
+        exit;
+    }
     $updates['document_type'] = $documentType;
 
     // Active status
@@ -104,7 +111,10 @@ try {
                         $cleanPricing[$f] = $security->cleanInput(trim($rawPricing[$f]));
                     }
                 }
-                if (!empty($rawPricing['systemOfRecordLink']) && filter_var($rawPricing['systemOfRecordLink'], FILTER_VALIDATE_URL)) {
+                // A link is kept only when it is a web address: FILTER_VALIDATE_URL alone accepts any scheme.
+                if (!empty($rawPricing['systemOfRecordLink']) && is_string($rawPricing['systemOfRecordLink'])
+                    && filter_var($rawPricing['systemOfRecordLink'], FILTER_VALIDATE_URL)
+                    && preg_match('#^https?://#i', $rawPricing['systemOfRecordLink'])) {
                     $cleanPricing['systemOfRecordLink'] = $rawPricing['systemOfRecordLink'];
                 }
                 foreach ($selectFields as $f => $allowed) {

@@ -1146,6 +1146,8 @@ return [
     'admin_srs.use_cron_help' => '启用后，手动重新评分将进入队列并由后台 cron 作业处理，而不是实时运行。这样可以避免浏览器在评分期间等待。',
     'admin_srs.use_cron_label' => '使用 Cron 进行重新评分',
     'admin_updates.apply_failed' => '应用更新失败。请查看错误日志了解详情。',
+    'admin_updates.err_apply_super_admin' => '只有超级管理员才能应用 SQL 更新。',
+    'admin_updates.err_super_admin_only' => '只有超级管理员可以上传、应用或删除 SQL 更新。',
     'admin_updates.apply_failed_sql' => 'SQL 更新失败。请查看错误日志了解详情。',
     'admin_updates.apply_success_prefix' => 'SQL 更新应用成功：',
     'admin_updates.available_heading' => '可用更新',

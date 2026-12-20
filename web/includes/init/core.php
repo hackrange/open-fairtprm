@@ -73,37 +73,62 @@ function e($string) {
  * with = + - @ (or a leading tab/CR), e.g. =HYPERLINK(...)/=cmd|'/c calc'!A1.
  * Since vendor-supplied fields (names, justifications, domains) end up in CSV
  * exports opened by admins, prefix any such cell with a single quote so it is
- * treated as literal text. Apply via: array_map('csvSafeCell', $row) before fputcsv.
+ * treated as literal text. Spreadsheets skip leading blanks and control characters
+ * before they decide, so the first visible character is the one that is checked; the
+ * full-width forms of the four characters count too. The text itself is never changed.
+ * Write rows with csvPutRow(), which applies this to every cell.
  */
 function csvSafeCell($value) {
     $s = (string)$value;
-    if ($s !== '' && strpos("=+-@\t\r", $s[0]) !== false) {
+    if ($s === '') {
+        return $s;
+    }
+    if ($s[0] === "\t" || $s[0] === "\r") {
+        return "'" . $s;
+    }
+    // Skip what a spreadsheet ignores at the start of a cell: ASCII blanks and control characters, the no-break
+    // space, the Unicode spaces and zero-width marks (U+2000 to U+200F, U+2028 to U+202F, U+205F to U+2064),
+    // the ideographic space and the byte order mark.
+    $t = preg_replace('/^(?:[\x00-\x20\x7F]|\xC2[\x80-\xA0]|\xC2\xAD|\xE2\x80[\x80-\x8F\xA8-\xAF]|\xE2\x81[\x9F-\xA4]'
+        . '|\xE3\x80\x80|\xEF\xBB\xBF)+/', '', $s);
+    if ($t === null) {
+        $t = ltrim($s, "\x00..\x20\x7F");
+    }
+    if ($t === '') {
+        return $s;
+    }
+    if (strpos('=+-@', $t[0]) !== false) {
+        return "'" . $s;
+    }
+    // Full-width = + - @ (U+FF1D, U+FF0B, U+FF0D, U+FF20) are read as their ASCII forms by some spreadsheets.
+    if (in_array(substr($t, 0, 3), ["\xEF\xBC\x9D", "\xEF\xBC\x8B", "\xEF\xBC\x8D", "\xEF\xBC\xA0"], true)) {
         return "'" . $s;
     }
     return $s;
 }
 
 /**
- * SECURITY (SSRF): validate an admin-configured outbound URL (AI / Grip / Zscaler
- * integration endpoints, whose requests carry bearer tokens). Rejects only cloud-metadata
- * (169.254.0.0/16) and loopback (127.0.0.0/8, ::1) hosts — the high-value SSRF / credential-
- * exfil destinations that are never legitimate integration targets. Private LAN ranges are
- * intentionally allowed, since on-prem AI/integration hosts are valid. Empty = allowed
- * (clearing the setting). Returns true if safe to save.
+ * Write one row of a CSV export: every cell goes through csvSafeCell(), and the row is written with no escape
+ * character, so a double quote inside a value is always doubled. With the default backslash escape a value
+ * holding \" is written with its quote undoubled, which ends the field early in a spreadsheet and lets the rest
+ * of the value start new cells. Import templates that hold only fixed sample text may call fputcsv() directly,
+ * with the same '' escape argument.
+ */
+function csvPutRow($handle, array $row) {
+    return fputcsv($handle, array_map('csvSafeCell', $row), ',', '"', '');
+}
+
+/**
+ * SECURITY (SSRF): validate an admin-configured outbound URL (AI / Grip / Zscaler integration endpoints, whose
+ * requests carry bearer tokens). Refuses loopback (127.0.0.0/8, ::1), link-local / cloud metadata
+ * (169.254.0.0/16, fe80::/10) and unspecified (0.0.0.0/8, ::) hosts in every spelling: IPv4-mapped and other
+ * IPv6 forms that carry such an address, and integer / octal / hex host forms. Private LAN ranges are allowed on
+ * purpose, since on-prem AI and integration hosts are valid. Empty = allowed (clearing the setting).
+ * Returns true if safe to save. The address logic lives in OutboundGuard.
  */
 function isConfigUrlHostSafe($url) {
-    $url = trim((string)$url);
-    if ($url === '') return true;
-    $host = parse_url($url, PHP_URL_HOST);
-    if (!$host) return false;
-    $host = trim($host, '[]');
-    $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (@gethostbynamel($host) ?: []);
-    foreach ($ips as $ip) {
-        if ($ip === '::1') return false;
-        if (strpos($ip, '127.') === 0) return false;     // loopback
-        if (strpos($ip, '169.254.') === 0) return false;  // link-local / cloud metadata
-    }
-    return true;
+    if (!class_exists('OutboundGuard')) require_once __DIR__ . '/../classes/OutboundGuard.php';
+    return OutboundGuard::isConfigUrlSafe((string)$url);
 }
 
 /**

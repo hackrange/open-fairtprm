@@ -50,13 +50,13 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv' && $tableExists) {
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="shadow-saas-export-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, $csvHeaders);
+    csvPutRow($out, $csvHeaders);
     foreach ($exportRows as $row) {
         $csvRow = [];
         foreach ($csvHeaders as $col) {
             $csvRow[] = $row[$col] ?? '';
         }
-        fputcsv($out, array_map('csvSafeCell', $csvRow)); // SECURITY: neutralize CSV formula injection
+        csvPutRow($out, $csvRow);
     }
     fclose($out);
     exit;

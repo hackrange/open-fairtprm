@@ -93,8 +93,13 @@ function downloadDockerBlob(string $registryHost, string $imageName, string $dig
         CURLOPT_FILE           => $fp,
         CURLOPT_TIMEOUT        => 600,
         CURLOPT_SSL_VERIFYPEER => true,  // SECURITY: verify registry TLS cert (prevents MITM of image/SQL artifacts)
+        // Registries answer a blob request with a redirect to their object storage, so redirects are followed:
+        // https only on every hop, and the registry credentials are never sent to another host.
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_MAXREDIRS      => 5,
+        CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
+        CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_UNRESTRICTED_AUTH => false,
     ]);
     if ($username !== null && $username !== '') {
         curl_setopt($ch, CURLOPT_USERPWD, $username . ':' . ($password ?? ''));
@@ -108,7 +113,19 @@ function downloadDockerBlob(string $registryHost, string $imageName, string $dig
         @unlink($destPath);
         return false;
     }
+    // A blob is named by its content hash: what arrived must be what the manifest asked for, wherever it came from.
+    if (!dockerBlobMatchesDigest($destPath, $digest)) {
+        @unlink($destPath);
+        return false;
+    }
     return true;
+}
+
+/** True when the file's hash equals a registry digest ("sha256:<hex>" or "sha512:<hex>"). */
+function dockerBlobMatchesDigest(string $path, string $digest): bool {
+    if (!preg_match('/^(sha256|sha512):([0-9a-f]+)$/', $digest, $m)) return false;
+    $actual = @hash_file($m[1], $path);
+    return is_string($actual) && hash_equals($m[2], $actual);
 }
 
 /**

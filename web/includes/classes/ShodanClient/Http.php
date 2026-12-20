@@ -2,6 +2,8 @@
 // ShodanClient: HTTP: header extraction, active probes, API requests, rescans and on-demand scan settings. A trait of
 // ShodanClient: methods only; its constants and properties stay on the class.
 
+require_once __DIR__ . '/../OutboundGuard.php';
+
 trait ShodanClientHttp
 {
     /**
@@ -87,17 +89,31 @@ trait ShodanClientHttp
             return [];
         }
 
+        // SECURITY (SSRF): the probed host chooses its own DNS answers and redirect targets. Every connection,
+        // the first one and each redirect hop, is checked once it is up and dropped before any request is sent
+        // when its address is not globally routable. Where this PHP/curl build cannot check connections, the
+        // host is checked and pinned up front and redirects are not followed.
+        $guardOpts = OutboundGuard::connectCheckOptions($perHopCheck);
+
         $multi = curl_multi_init();
         $handles = [];
         foreach ($hostnames as $hostname) {
+            $pinOpts = [];
+            if (!$perHopCheck) {
+                $target = OutboundGuard::publicTarget("https://{$hostname}/");
+                if ($target === null) continue;
+                $pinOpts = OutboundGuard::curlOptions($target);
+            }
             $ch = curl_init();
-            curl_setopt_array($ch, [
+            curl_setopt_array($ch, $guardOpts + $pinOpts + [
                 CURLOPT_URL            => "https://{$hostname}/",
                 CURLOPT_NOBODY         => true,   // HEAD
                 CURLOPT_HEADER         => true,
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_FOLLOWLOCATION => $perHopCheck,
                 CURLOPT_MAXREDIRS      => 3,
+                CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
                 CURLOPT_TIMEOUT        => 5,
                 CURLOPT_CONNECTTIMEOUT => 3,
                 CURLOPT_SSL_VERIFYPEER => false,

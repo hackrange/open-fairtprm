@@ -70,6 +70,47 @@ project adheres to [Semantic Versioning](https://semver.org/).
   carries attachments and a Reply-To address, as SMTP already did.
 
 ### Security
+- **Security review fixes (static analysis findings, validated one by one):**
+  the findings that were real are fixed; none removes a feature.
+  - **The web user can no longer become root inside the container.** The sudo
+    rules that let the web server account write any content to the scheduler
+    file and the WAF files are gone. A small root-owned helper now does those
+    writes and refuses anything but what the application generates (jobs that
+    run as the web user; the WAF directives the product uses). The container
+    start script no longer runs application PHP as root, and restores saved WAF
+    files through the same check. Containers upgraded in place keep working
+    with the older image until they are recreated.
+  - **Outbound requests:** one shared guard for favicon, breach evidence,
+    timestamp authority and attack-surface fetches. It refuses loopback,
+    link-local, shared (100.64.0.0/10) and private addresses in every written
+    form (IPv4-mapped IPv6, integer, octal, hex), pins the checked address for
+    the connection, and re-checks every redirect. Integration URLs set by an
+    administrator may still point at a private host, as before, but not at
+    loopback or cloud metadata addresses. Upgrade downloads follow https
+    redirects only and each layer is checked against its digest.
+  - **CSV exports:** every export neutralizes formula cells (also behind
+    leading blanks and control characters) and doubles quotes, so a value can
+    no longer split into a second, live formula cell. The activity log and WAF
+    block log exports are now covered.
+  - **Uploaded spreadsheets and documents:** unpacked size is capped per part
+    and per file before reading, so a crafted archive cannot exhaust memory.
+  - **PDF reports:** embedded PHP is switched off in the PDF renderer
+    everywhere; headers, footers and page numbers are drawn by the application
+    and look the same.
+  - **Single sign-on:** a SAML assertion can be used once; a replayed response
+    is refused and recorded. Sign-on started at the identity provider still
+    works.
+  - **Pages:** names are shown as text in the Assign To list; AI-written GRC
+    report sections are cleaned before they are stored and shown; a contract's
+    system-of-record link must be http or https.
+  - **Permissions:** uploading, applying or deleting a SQL update needs a super administrator;
+    applying is
+    recorded in the audit log; a procurement-only user can no longer move a
+    contract to another document type (the form never offered it).
+  - **Libraries:** Bootstrap JavaScript 4.6.2 (was 4.1.3), select2 4.0.13 and
+    Popper 1.16.1 in the theme bundle. The SBOM now names bundled libraries by
+    their package name, so the advisory check sees them.
+  - **Image:** built-in health check.
 - **Version page explains the upgrade that applies security patches:**
   Admin > Version now says plainly that upgrading on the host (pull the new
   image, recreate the container) upgrades the application and applies the

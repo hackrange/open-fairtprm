@@ -8,6 +8,8 @@
 
 class ImportError extends Exception {}
 
+require_once __DIR__ . '/../classes/ZipPartReader.php';
+
 /**
  * Apply a question_id => answer map (from XLSX/CSV) to the assessment. Answers
  * are validated per question type before saving, mirroring the PDF importer's
@@ -98,10 +100,24 @@ function parseXlsx($bytes) {
 
     $zip = new ZipArchive();
     if ($zip->open($tmp) !== true) { @unlink($tmp); throw new ImportError('This .xlsx file could not be opened.'); }
+    // Members are read with a limit on unpacked size. A file past it is refused like one that cannot be opened.
+    $parts = new ZipPartReader($zip);
+    try {
+        return readXlsxParts($zip, $parts);
+    } catch (ZipPartTooLargeException $e) {
+        error_log('Assessment import: xlsx refused, ' . $e->getMessage());
+        throw new ImportError('This .xlsx file could not be opened.');
+    } finally {
+        try { $zip->close(); } catch (Throwable $e) { /* already closed */ }
+        @unlink($tmp);
+    }
+}
 
+/** The body of parseXlsx(): reads the shared strings and every worksheet through the size-limited reader. */
+function readXlsxParts(ZipArchive $zip, ZipPartReader $parts) {
     // Shared strings (Excel writes string cells via this table on save).
     $shared = [];
-    $ssXml = $zip->getFromName('xl/sharedStrings.xml');
+    $ssXml = $parts->read('xl/sharedStrings.xml');
     if ($ssXml !== false && $ssXml !== '') {
         $sx = @simplexml_load_string($ssXml);
         if ($sx !== false) {
@@ -116,8 +132,8 @@ function parseXlsx($bytes) {
     // all of them and take the Reference from wherever it appears and the
     // answers from whichever sheet carries the question_id/Answer header.
     $reference = ''; $answers = [];
-    foreach (allSheetPaths($zip) as $path) {
-        $sheetXml = $zip->getFromName($path);
+    foreach (allSheetPaths($zip, $parts) as $path) {
+        $sheetXml = $parts->read($path);
         if ($sheetXml === false || $sheetXml === '') continue;
         $sx = @simplexml_load_string($sheetXml);
         if ($sx === false) continue;
@@ -137,9 +153,6 @@ function parseXlsx($bytes) {
         if ($reference === '' && $res['reference'] !== '') $reference = $res['reference'];
         if (empty($answers) && !empty($res['answers'])) $answers = $res['answers'];
     }
-
-    $zip->close();
-    @unlink($tmp);
 
     return ['reference' => $reference, 'answers' => $answers];
 }
@@ -168,11 +181,14 @@ function cellValue($c, array $shared) {
     return isset($c->v) ? (string)$c->v : '';
 }
 
+/** Most worksheets one import reads. The exporter writes two; a workbook past this is cut off, not refused. */
+const XLSX_IMPORT_MAX_SHEETS = 200;
+
 /** Paths of every worksheet part, resolved from the workbook rels (with an
- *  archive-scan fallback). */
-function allSheetPaths(ZipArchive $zip) {
+ *  archive-scan fallback). Each sheet is listed once, and at most XLSX_IMPORT_MAX_SHEETS of them. */
+function allSheetPaths(ZipArchive $zip, ?ZipPartReader $parts = null) {
     $paths = [];
-    $rels = $zip->getFromName('xl/_rels/workbook.xml.rels');
+    $rels = ($parts ?? new ZipPartReader($zip))->read('xl/_rels/workbook.xml.rels');
     if ($rels !== false) {
         $rx = @simplexml_load_string($rels);
         if ($rx !== false) {
@@ -190,7 +206,7 @@ function allSheetPaths(ZipArchive $zip) {
             if (preg_match('#^xl/worksheets/sheet\d+\.xml$#', $name)) $paths[] = $name;
         }
     }
-    return $paths;
+    return array_slice(array_values(array_unique($paths)), 0, XLSX_IMPORT_MAX_SHEETS);
 }
 
 /**

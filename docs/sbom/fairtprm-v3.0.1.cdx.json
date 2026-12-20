@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:1ff54192-470e-56b8-a262-6997b1c5e339",
+ "serialNumber": "urn:uuid:c361898e-344e-5914-8554-265b5c63354d",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-20T17:34:09Z",
+  "timestamp": "2026-12-20T18:33:33Z",
   "tools": {
    "components": [
     {
@@ -25,12 +25,12 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.0.1",
-   "purl": "pkg:oci/fairtprm@sha256%3A3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.0.1"
+   "purl": "pkg:oci/fairtprm@sha256%3A2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.0.1"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:3c55e696c567601be79a7455734fd2446fdedf5571e479ce619412bcb2e7cb7c"
+    "value": "sha256:2bf41296e2093cea710db77201fbd78f5f244980cf311b8ba64c65b05e620531"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
@@ -42,7 +42,7 @@
    },
    {
     "name": "fairtprm:inputs:bundled-sha256",
-    "value": "e12f6e888ce9d45577be4976727eb2c9a6c13121cc01a2efd09846b0536d2d22"
+    "value": "1ccc1320b827956c82bda8a2fec72febd8e442db6e163031c47a65d70167642a"
    }
   ]
  },
@@ -916,37 +916,10 @@
    ]
   },
   {
-   "bom-ref": "bundled:bootstrap-CSS@4.1.3",
+   "bom-ref": "bundled:bootstrap@4.6.2",
    "type": "library",
-   "name": "bootstrap (CSS)",
-   "version": "4.1.3",
-   "scope": "required",
-   "properties": [
-    {
-     "name": "fairtprm:reachability",
-     "value": "called"
-    },
-    {
-     "name": "fairtprm:source",
-     "value": "bundled in the webroot: app/css/bootstrap.css, app/css/bootstrap.min.css"
-    },
-    {
-     "name": "fairtprm:reachability:evidence",
-     "value": "referenced by admin-users-import.php, admin.php, app/css/bootstrap.min.css"
-    }
-   ],
-   "licenses": [
-    {
-     "expression": "MIT"
-    }
-   ],
-   "purl": "pkg:npm/bootstrap@4.1.3"
-  },
-  {
-   "bom-ref": "bundled:bootstrap-JS@4.1.3",
-   "type": "library",
-   "name": "bootstrap (JS)",
-   "version": "4.1.3",
+   "name": "bootstrap",
+   "version": "4.6.2",
    "scope": "optional",
    "properties": [
     {
@@ -971,7 +944,79 @@
      "expression": "MIT"
     }
    ],
-   "purl": "pkg:npm/bootstrap@4.1.3"
+   "purl": "pkg:npm/bootstrap@4.6.2"
+  },
+  {
+   "bom-ref": "bundled:bootstrap-css@3.3.6",
+   "type": "library",
+   "name": "bootstrap-css",
+   "version": "3.3.6",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "fairtprm:reachability",
+     "value": "called"
+    },
+    {
+     "name": "fairtprm:source",
+     "value": "bundled in the webroot: app/css/bootstrap.min.css"
+    },
+    {
+     "name": "fairtprm:reachability:evidence",
+     "value": "referenced by app/css/bootstrap.min.css"
+    },
+    {
+     "name": "fairtprm:note",
+     "value": "style sheet only, from bootstrap 3.3.6; no purl because every bootstrap advisory is in its JavaScript, which this file does not contain"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "eece6e0c65b7007ab0eb1b4998d36dafe381449525824349128efc3f86f4c91c"
+    }
+   ]
+  },
+  {
+   "bom-ref": "bundled:bootstrap-css@4.1.3",
+   "type": "library",
+   "name": "bootstrap-css",
+   "version": "4.1.3",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "fairtprm:reachability",
+     "value": "called"
+    },
+    {
+     "name": "fairtprm:source",
+     "value": "bundled in the webroot: app/css/bootstrap.css"
+    },
+    {
+     "name": "fairtprm:reachability:evidence",
+     "value": "referenced by admin-users-import.php, admin.php, app/css/mobile-responsive.css"
+    },
+    {
+     "name": "fairtprm:note",
+     "value": "style sheet only, from bootstrap 4.1.3; no purl because every bootstrap advisory is in its JavaScript, which this file does not contain"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "71c583a6ab3e0ae810f62e5d81fb5ca23d344b4bc93bf025fc778adafa79900a"
+    }
+   ]
   },
   {
    "bom-ref": "pkg:deb/debian/bsdutils@1%3A2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&package-id=0a75d9f2061f6844&upstream=util-linux%402.38.1-5%2Bdeb12u4",
@@ -31354,10 +31399,10 @@
    ]
   },
   {
-   "bom-ref": "bundled:popper.js@unversioned-1.x",
+   "bom-ref": "bundled:popper.js@1.16.1",
    "type": "library",
    "name": "popper.js",
-   "version": "unversioned (1.x)",
+   "version": "1.16.1",
    "scope": "optional",
    "properties": [
     {
@@ -31385,7 +31430,8 @@
     {
      "expression": "MIT"
     }
-   ]
+   ],
+   "purl": "pkg:npm/popper.js@1.16.1"
   },
   {
    "bom-ref": "pkg:deb/debian/poppler-utils@22.12.0-2%2Bdeb12u3?arch=amd64&distro=debian-12.15&package-id=31bb8f91949da29e&upstream=poppler",
@@ -32479,10 +32525,10 @@
    ]
   },
   {
-   "bom-ref": "bundled:select2-bundled-copy@4.0.6-rc.1",
+   "bom-ref": "bundled:select2@4.0.13-1e0bc7fc",
    "type": "library",
-   "name": "select2 (bundled copy)",
-   "version": "4.0.6-rc.1",
+   "name": "select2",
+   "version": "4.0.13",
    "scope": "optional",
    "properties": [
     {
@@ -32500,6 +32546,10 @@
     {
      "name": "fairtprm:reachability:evidence",
      "value": "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
+    },
+    {
+     "name": "fairtprm:note",
+     "value": "copy inside the theme bundle"
     }
    ],
    "licenses": [
@@ -32507,7 +32557,7 @@
      "expression": "MIT"
     }
    ],
-   "purl": "pkg:npm/select2@4.0.6-rc.1"
+   "purl": "pkg:npm/select2@4.0.13"
   },
   {
    "bom-ref": "pkg:deb/debian/sensible-utils@0.0.17%2Bnmu1?arch=all&distro=debian-12.15&package-id=78538699304ce6ef",
@@ -33885,8 +33935,9 @@
    "dependsOn": [
     "bundled:UItoTop@unversioned",
     "bundled:alpha-modules-aUtil-aCounter-aProgressCircle-aCountdown-SimpleFilter-ScrollHandler-MultiToggles@0.1.x-1.2.x",
-    "bundled:bootstrap-CSS@4.1.3",
-    "bundled:bootstrap-JS@4.1.3",
+    "bundled:bootstrap-css@3.3.6",
+    "bundled:bootstrap-css@4.1.3",
+    "bundled:bootstrap@4.6.2",
     "bundled:chart.js@4.4.1",
     "bundled:dancing-script-font@unversioned",
     "bundled:device.js@unversioned",
@@ -33912,14 +33963,14 @@
     "bundled:materialize-parallax@unversioned",
     "bundled:owl.carousel@2.2.1",
     "bundled:page-transition@1.1.3",
-    "bundled:popper.js@unversioned-1.x",
+    "bundled:popper.js@1.16.1",
     "bundled:rd-calendar@1.2.0",
     "bundled:rd-input-label@unversioned",
     "bundled:rd-navbar@2.2.5",
     "bundled:regula@1.3.4",
     "bundled:roboto-font@unversioned",
-    "bundled:select2-bundled-copy@4.0.6-rc.1",
     "bundled:select2@4.0.13",
+    "bundled:select2@4.0.13-1e0bc7fc",
     "bundled:slick-carousel@1.6.0",
     "bundled:template-theme-style.css-fonts.css-script.js@unversioned",
     "bundled:vide@0.5.2",

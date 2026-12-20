@@ -94,13 +94,26 @@
                 return u.name.toLowerCase().indexOf(query) !== -1 || u.username.toLowerCase().indexOf(query) !== -1;
             });
 
+            // Names come from profiles, SAML and SCIM: build the options as nodes so markup in a name stays text.
+            dropdown.textContent = '';
             if (matches.length === 0) {
-                dropdown.innerHTML = '<div class="no-results">' + <?php echo json_encode(t('cyber-todo.no_users_found')); ?> + '</div>';
+                var none = document.createElement('div');
+                none.className = 'no-results';
+                none.textContent = <?php echo json_encode(t('cyber-todo.no_users_found')); ?>;
+                dropdown.appendChild(none);
             } else {
-                dropdown.innerHTML = matches.map(function(u, i) {
-                    return '<div class="assign-option" data-id="' + u.id + '" data-name="' + u.name.replace(/"/g, '&quot;') + '">'
-                        + u.name + '<span class="assign-username">@' + u.username + '</span></div>';
-                }).join('');
+                matches.forEach(function(u) {
+                    var opt = document.createElement('div');
+                    opt.className = 'assign-option';
+                    opt.dataset.id = u.id;
+                    opt.dataset.name = u.name;
+                    opt.appendChild(document.createTextNode(u.name));
+                    var handle = document.createElement('span');
+                    handle.className = 'assign-username';
+                    handle.textContent = '@' + u.username;
+                    opt.appendChild(handle);
+                    dropdown.appendChild(opt);
+                });
             }
             dropdown.style.display = 'block';
         });

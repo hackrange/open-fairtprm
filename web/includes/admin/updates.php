@@ -35,6 +35,8 @@ require __DIR__ . '/updates/actions.php';
 // Data Loading
 // ============================================================================
 $updatesDir = $_appRoot . '/sql_updates';
+// Any admin can read this page; running a file is for super administrators (the handler checks again).
+$__canApplySql = (bool)$session->get('is_super_admin');
 
 // ============================================================================
 // HTML: SQL Updates UI
@@ -50,6 +52,7 @@ $updatesDir = $_appRoot . '/sql_updates';
     <p style="color: #666; margin-bottom: 15px;">
         <?php echo t('admin_updates.upload_desc'); ?>
     </p>
+<?php if ($__canApplySql): ?>
     <form method="POST" action="admin.php?section=updates" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
         <div class="form-group">
@@ -62,6 +65,9 @@ $updatesDir = $_appRoot . '/sql_updates';
         </div>
         <button type="submit" name="upload_sql_update" class="btn btn-primary"><?php echo e(t('admin_updates.upload_button')); ?></button>
     </form>
+    <?php else: ?>
+    <div class="form-help"><?php echo e(t('admin_updates.err_super_admin_only')); ?></div>
+    <?php endif; ?>
 </div>
 
 <div class="card">
@@ -153,12 +159,18 @@ $updatesDir = $_appRoot . '/sql_updates';
                     </td>
                     <td style="white-space: nowrap;">
                         <button type="button" class="btn btn-sm" style="background: #6366f1; color: white;" data-action="previewSqlUpdate" data-arg="<?php echo e($updateFile['filename']); ?>"><?php echo e(t('admin_updates.btn_preview')); ?></button>
+                        <?php if ($__canApplySql): ?>
                         <button type="button" class="btn btn-primary btn-sm" data-action="confirmApplyUpdate" data-arg="<?php echo e($updateFile['filename']); ?>"><?php echo e(t('admin_updates.btn_apply')); ?></button>
+                        <?php else: ?>
+                        <button type="button" class="btn btn-primary btn-sm" disabled style="opacity: 0.5; cursor: not-allowed;" title="<?php echo e(t('admin_updates.err_super_admin_only')); ?>"><?php echo e(t('admin_updates.btn_apply')); ?></button>
+                        <?php endif; ?>
+<?php if ($__canApplySql): ?>
                         <form method="POST" action="admin.php?section=updates" style="display: inline;">
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="update_filename" value="<?php echo e($updateFile['filename']); ?>">
                             <button type="submit" name="delete_sql_update" class="btn btn-sm" style="background: #dc2626; color: white;" data-confirm="<?php echo e(t('admin_updates.delete_confirm')); ?>"><?php echo e(t('admin_updates.btn_delete')); ?></button>
                         </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; ?>

@@ -290,7 +290,10 @@ function regenerateCrontab(Database $db, array $cronJobs): bool
     // /etc/cron.d/open-tprm must be owned by root (cron requirement).
     // Use sudo tee via proc_open (popen is disabled by php-hardening.ini).
     $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-    $proc = proc_open('sudo /usr/bin/tee /etc/cron.d/open-tprm', $descriptors, $pipes);
+    // The image's checking helper accepts only www-data jobs. An older image (container upgraded
+    // in place) has no helper, only the earlier sudo tee rule.
+    $cronTool = @is_file('/usr/local/share/fairtprm/root-write') ? '/usr/local/sbin/fairtprm-root-write' : '/usr/bin/tee';
+    $proc = proc_open('sudo ' . $cronTool . ' /etc/cron.d/open-tprm', $descriptors, $pipes);
     if (!is_resource($proc)) {
         return false;
     }

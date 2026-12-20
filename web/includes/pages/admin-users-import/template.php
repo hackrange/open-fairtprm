@@ -22,7 +22,7 @@ if (isset($_GET['download_template'])) {
         'status'
     ];
 
-    fputcsv($output, $headers);
+    fputcsv($output, $headers, ',', '"', '');
 
     // Throw in some sample rows so people get the idea
     $sampleData = [
@@ -45,7 +45,7 @@ if (isset($_GET['download_template'])) {
     ];
 
     foreach ($sampleData as $row) {
-        fputcsv($output, $row);
+        fputcsv($output, $row, ',', '"', '');
     }
 
     fclose($output);

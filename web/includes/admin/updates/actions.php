@@ -4,6 +4,16 @@
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('admin_updates.invalid_request');
+    } elseif (!$session->get('is_super_admin') && array_intersect_key($_POST, ['upload_sql_update' => 1, 'apply_sql_update' => 1, 'delete_sql_update' => 1])) {
+        // An update file can change any row, including the ones only a super administrator may change. Upload
+        // and delete are held to the same rule: otherwise another admin could swap the file that gets applied.
+        $__refusedFile = basename((string)($_POST['update_filename'] ?? ''));
+        $__refusedAct = isset($_POST['apply_sql_update']) ? 'apply' : (isset($_POST['delete_sql_update']) ? 'delete' : 'upload');
+        Auth::recordEvent(isset($user['id']) ? (int)$user['id'] : null, 'sql_update_' . $__refusedAct, 'sql_updates', null, [
+            'filename' => preg_match('/^[a-zA-Z0-9._-]+\.sql$/i', $__refusedFile) ? $__refusedFile : '', 'result' => 'refused',
+        ]);
+        $error = t('admin_updates.err_super_admin_only');
+
     } elseif (isset($_POST['upload_sql_update'])) {
         try {
             $updatesDir = $_appRoot . '/sql_updates';
@@ -83,6 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
     } elseif (isset($_POST['apply_sql_update'])) {
+        // What the audit entry will say: the file's name and hash and how it went, never the SQL itself.
+        $__sqlAudit = ['filename' => '', 'sha256' => null, 'result' => 'failed'];
         try {
             $updatesDir = $_appRoot . '/sql_updates';
             $requestedFile = basename($_POST['update_filename'] ?? '');
@@ -96,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('Invalid filename');
             }
 
+            $__sqlAudit['filename'] = $requestedFile;
             $filePath = $updatesDir . '/' . $requestedFile;
             if (!file_exists($filePath) || !is_file($filePath)) {
                 throw new Exception('Update file not found: ' . $requestedFile);
@@ -105,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($sqlContent === false || trim($sqlContent) === '') {
                 throw new Exception('Unable to read update file or file is empty');
             }
+            $__sqlAudit['sha256'] = hash('sha256', $sqlContent);
 
             // Execute the SQL update
             $dbConfig = $config->get('database');
@@ -239,14 +253,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
             file_put_contents($logFile, json_encode($log, JSON_PRETTY_PRINT));
 
+            $__sqlAudit['result'] = 'applied';
             $success = t('admin_updates.apply_success_prefix') . $requestedFile;
         } catch (PDOException $e) {
             error_log('SQL update execution error: ' . $e->getMessage());
+            $__sqlAudit['result'] = 'failed_sql';
             $error = t('admin_updates.apply_failed_sql');
         } catch (Exception $e) {
             error_log('Error applying SQL update: ' . $e->getMessage());
             $error = t('admin_updates.apply_failed');
         }
+        Auth::recordEvent(isset($user['id']) ? (int)$user['id'] : null, 'sql_update_apply', 'sql_updates', null, $__sqlAudit);
 
     } elseif (isset($_POST['delete_sql_update'])) {
         try {

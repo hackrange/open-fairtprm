@@ -25,7 +25,7 @@ if (isset($_GET['download_template'])) {
         'insurance_premiums'
     ];
 
-    fputcsv($output, $headers);
+    fputcsv($output, $headers, ',', '"', '');
 
     // A sample data row so users know what "good" data looks like.
     // This is basically a fictional vendor that has their act together.
@@ -49,7 +49,7 @@ if (isset($_GET['download_template'])) {
         '5000000', '250000', '100000', '50000', '75000', '25000'
     ];
 
-    fputcsv($output, $sampleData);
+    fputcsv($output, $sampleData, ',', '"', '');
     fclose($output);
     exit; // Template delivered. Our work here is done.
 }

@@ -105,7 +105,7 @@ $headers = [
     'Created At'
 ];
 
-fputcsv($output, $headers);
+csvPutRow($output, $headers);
 
 // Loop through each vendor and write a CSV row. We calculate the grade and
 // needs-rescore status on the fly since those aren't stored in the DB.
@@ -130,7 +130,7 @@ foreach ($vendors as $vendor) {
         $vendor['created_at'] ?? ''
     ];
 
-    fputcsv($output, array_map('csvSafeCell', $row)); // SECURITY: neutralize CSV formula injection
+    csvPutRow($output, $row);
 }
 
 fclose($output);

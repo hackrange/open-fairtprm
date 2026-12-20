@@ -76,8 +76,7 @@ if ($clmView === 'renewals') {
 // CSV of the list as filtered (spreadsheet formulas neutralized).
 if (($_GET['export'] ?? '') === 'csv') {
     $cell = function ($v): string {
-        $v = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)$v);
-        return ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false) ? "'" . $v : $v;
+        return (string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)$v);
     };
     $src = $clmView === 'renewals' ? $clmRenewals : $clmRows;
     Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_contracts_exported', 'contracts', null,
@@ -88,11 +87,11 @@ if (($_GET['export'] ?? '') === 'csv') {
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
     $cols = ['id', 'title', 'contract_type', 'status', 'party', 'external_ref', 'contract_value', 'currency', 'expiration_date', 'notice_deadline', 'renewal_type', 'owner', 'updated_at'];
-    fputcsv($out, $cols, ',', '"', '');
+    csvPutRow($out, $cols);
     foreach ($src as $r) {
-        fputcsv($out, array_map($cell, [(int)$r['id'], $r['title'], $r['contract_type'], $r['status'], $r['vendor_name'] ?: $r['counterparty_name'],
+        csvPutRow($out, array_map($cell, [(int)$r['id'], $r['title'], $r['contract_type'], $r['status'], $r['vendor_name'] ?: $r['counterparty_name'],
             $r['external_ref'] ?? '', $r['contract_value'] ?? '', $r['currency'] ?? '', $r['expiration_date'] ?? '', $r['notice_deadline'] ?? '',
-            $r['renewal_type'] ?? '', $r['owner_name'] ?? '', isset($r['updated_at']) ? ContractService::localTime($r['updated_at']) : '']), ',', '"', '');
+            $r['renewal_type'] ?? '', $r['owner_name'] ?? '', isset($r['updated_at']) ? ContractService::localTime($r['updated_at']) : '']));
     }
     fclose($out);
     exit;

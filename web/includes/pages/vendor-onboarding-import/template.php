@@ -69,7 +69,7 @@ if (isset($_GET['download_template'])) {
         $headers[] = 'custom:' . $fn;
     }
 
-    fputcsv($output, $headers);
+    fputcsv($output, $headers, ',', '"', '');
 
     // A realistic-looking sample row so people don't have to guess the format
     $sampleData = [
@@ -127,7 +127,7 @@ if (isset($_GET['download_template'])) {
         $sampleData[] = '';
     }
 
-    fputcsv($output, $sampleData);
+    fputcsv($output, $sampleData, ',', '"', '');
     fclose($output);
     exit;
 }

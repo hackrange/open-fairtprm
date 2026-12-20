@@ -1,0 +1,146 @@
+#!/usr/bin/php
+<?php
+/**
+ * fairtprm-root-write: the only way the web user (www-data) writes a root-owned file.
+ *
+ * Reads the new content on standard input and writes it to one of a fixed list of files,
+ * after checking that the content can only be what the application generates. It replaces
+ * the old "sudo tee" rules, which wrote any content and so let the web user become root
+ * (a cron job as root, or an Apache directive that loads code as root).
+ *
+ * Usage: fairtprm-root-write <absolute path>      exit 0 written, 2 refused, 1 error
+ * Installed root:root 0755 outside the webroot. Never make it writable by www-data.
+ */
+
+const AUDIT_LOG = '/persistent/modsecurity/audit_log/modsec_audit.json';
+const DEBUG_LOG = '/persistent/modsecurity/audit_log/modsec_debug.log';
+const TARGETS = [
+    '/etc/cron.d/open-tprm' => 'cron',
+    '/etc/modsecurity/modsecurity.conf' => 'modsec',
+    '/etc/modsecurity/lockdown-whitelist.conf' => 'modsec',
+    '/etc/modsecurity/scanner-detection.conf' => 'modsec',
+    AUDIT_LOG => 'empty',
+];
+const MAX_BYTES = 8388608;
+
+/** ModSecurity directives the application may write. Nothing here loads code or opens a pipe. */
+const MODSEC_DIRECTIVES = [
+    'SecRule', 'SecAction', 'SecMarker', 'SecDefaultAction', 'SecRuleEngine', 'SecRuleRemoveById',
+    'SecRuleRemoveByTag', 'SecRuleUpdateTargetById', 'SecRequestBodyAccess', 'SecRequestBodyLimit',
+    'SecRequestBodyNoFilesLimit', 'SecRequestBodyInMemoryLimit', 'SecRequestBodyLimitAction',
+    'SecRequestBodyJsonDepthLimit', 'SecArgumentsLimit', 'SecResponseBodyAccess', 'SecResponseBodyLimit',
+    'SecResponseBodyLimitAction', 'SecResponseBodyMimeType', 'SecAuditEngine', 'SecAuditLogRelevantStatus',
+    'SecAuditLogParts', 'SecAuditLogType', 'SecAuditLogFormat', 'SecAuditLog', 'SecDebugLog',
+    'SecDebugLogLevel', 'SecArgumentSeparator', 'SecCookieFormat', 'SecUnicodeMapFile', 'SecTmpDir',
+    'SecDataDir', 'SecPcreMatchLimit', 'SecPcreMatchLimitRecursion', 'SecCollectionTimeout',
+    'SecComponentSignature', 'SecStatusEngine',
+];
+/** Directives that name a file or directory, and the only values each may take. */
+const MODSEC_PATHS = [
+    'SecAuditLog' => [AUDIT_LOG],
+    'SecDebugLog' => [DEBUG_LOG],
+    'SecTmpDir' => ['/tmp/', '/tmp', '/var/cache/modsecurity', '/var/cache/modsecurity/'],
+    'SecDataDir' => ['/tmp/', '/tmp', '/var/cache/modsecurity', '/var/cache/modsecurity/'],
+    'SecUnicodeMapFile' => ['/etc/modsecurity/unicode.mapping'],
+];
+
+function refuse(string $why): never
+{
+    fwrite(STDERR, "fairtprm-root-write: refused: $why\n");
+    exit(2);
+}
+
+/** A cron.d file may only set the time zone or mail target and run jobs as www-data. */
+function checkCron(string $content): void
+{
+    foreach (explode("\n", $content) as $n => $line) {
+        $t = trim($line);
+        if ($t === '' || $t[0] === '#') {
+            continue;
+        }
+        if (preg_match('/^(CRON_TZ|TZ|MAILTO)=[A-Za-z0-9_\/+:.@"\' -]*$/', $t)) {
+            continue;
+        }
+        $field = '[0-9A-Za-z*\/,-]+';
+        if (preg_match('/^(@(hourly|daily|midnight|weekly|monthly|yearly|annually|reboot)|' . $field . '(\s+' . $field
+            . '){4})\s+www-data\s+\S/', $t)) {
+            continue;
+        }
+        refuse('cron line ' . ($n + 1) . ' is not a www-data job or a time zone setting');
+    }
+}
+
+/** Every directive must be on the list; a path directive must name a known file. */
+function checkModsec(string $content): void
+{
+    // Apache joins a line ending in a backslash with the next one.
+    $logical = preg_split('/\n/', preg_replace('/\\\\\n/', ' ', $content));
+    foreach ($logical as $line) {
+        $t = trim($line);
+        if ($t === '' || $t[0] === '#') {
+            continue;
+        }
+        if (!preg_match('/^([A-Za-z0-9]+)(\s+(.*))?$/s', $t, $m) || !in_array($m[1], MODSEC_DIRECTIVES, true)) {
+            refuse('directive not allowed: ' . substr($t, 0, 40));
+        }
+        $args = $m[3] ?? '';
+        if (isset(MODSEC_PATHS[$m[1]])) {
+            $value = trim(preg_split('/\s+/', trim($args))[0] ?? '', "\"'");
+            if (!in_array($value, MODSEC_PATHS[$m[1]], true)) {
+                refuse($m[1] . ' may not point at ' . substr($value, 0, 60));
+            }
+        }
+        // Rule features that run a program or read a file chosen by the rule text.
+        if (preg_match('/\bexec\s*:|@inspectFile|@\w*FromFile|@validate(DTD|Schema)|@geoLookup|@rbl|@gsbLookup/i', $args)) {
+            refuse('rule uses a feature that runs a program or reads a file: ' . substr($t, 0, 40));
+        }
+    }
+}
+
+if ($argc !== 2 || !isset(TARGETS[$argv[1]])) {
+    refuse('not a file this tool writes');
+}
+$path = $argv[1];
+$content = stream_get_contents(STDIN, MAX_BYTES + 1);
+if ($content === false || strlen($content) > MAX_BYTES) {
+    refuse('content missing or too large');
+}
+if (strpos($content, "\0") !== false || strpos($content, "\r") !== false) {
+    refuse('content has a NUL or carriage return');
+}
+switch (TARGETS[$path]) {
+    case 'cron':
+        checkCron($content);
+        break;
+    case 'modsec':
+        checkModsec($content);
+        break;
+    default:
+        if ($content !== '') {
+            refuse('this file can only be emptied');
+        }
+}
+
+if (TARGETS[$path] === 'empty') {
+    // Emptied in place so the running Apache keeps its handle. Never through a link.
+    if (is_link($path) || !is_file($path)) {
+        refuse('not a regular file');
+    }
+    $h = fopen($path, 'c');
+    if ($h === false || !ftruncate($h, 0)) {
+        fwrite(STDERR, "fairtprm-root-write: could not empty $path\n");
+        exit(1);
+    }
+    fclose($h);
+    exit(0);
+}
+
+// Written beside the target and renamed over it, so a reader never sees half a file
+// and a link planted at the target is replaced, not followed.
+$tmp = $path . '.new.' . getmypid();
+if (file_put_contents($tmp, $content) === false || !chmod($tmp, 0644) || !rename($tmp, $path)) {
+    @unlink($tmp);
+    fwrite(STDERR, "fairtprm-root-write: could not write $path\n");
+    exit(1);
+}
+exit(0);

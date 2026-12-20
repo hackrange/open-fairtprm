@@ -106,9 +106,9 @@ if ($exportCsv) {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="activity_log_' . date('Y-m-d_His') . '.csv"');
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['Date/Time', 'User', 'Action', 'Summary', 'Table', 'Record ID', 'IP Address', 'Old Values', 'New Values', 'User Agent']);
+    csvPutRow($output, ['Date/Time', 'User', 'Action', 'Summary', 'Table', 'Record ID', 'IP Address', 'Old Values', 'New Values', 'User Agent']);
     foreach ($exportRecords as $r) {
-        fputcsv($output, [
+        csvPutRow($output, [
             $r['created_at'],
             $r['user_name'] ?: ($r['username'] ?: 'System'),
             $r['action'],

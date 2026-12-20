@@ -1146,6 +1146,8 @@ Cette integration :<br><br>
     'admin_srs.use_cron_help' => 'Lorsque cette option est activée, les réévaluations manuelles sont mises en file d\'attente et traitées par une tâche cron en arrière-plan au lieu d\'être exécutées en temps réel. Cela évite que le navigateur attende pendant le scoring.',
     'admin_srs.use_cron_label' => 'Utiliser Cron pour la réévaluation',
     'admin_updates.apply_failed' => 'Echec de l\'application de la mise a jour. Consultez le journal des erreurs pour plus de details.',
+    'admin_updates.err_apply_super_admin' => 'Seuls les super administrateurs peuvent appliquer les mises a jour SQL.',
+    'admin_updates.err_super_admin_only' => 'Seuls les super administrateurs peuvent téléverser, appliquer ou supprimer des mises à jour SQL.',
     'admin_updates.apply_failed_sql' => 'Echec de la mise a jour SQL. Consultez le journal des erreurs pour plus de details.',
     'admin_updates.apply_success_prefix' => 'Mise a jour SQL appliquee avec succes : ',
     'admin_updates.available_heading' => 'Mises a jour disponibles',

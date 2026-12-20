@@ -190,14 +190,22 @@ CONF;
     }
 
     /**
-     * Write a file using proc_open + sudo tee (popen is disabled).
+     * Write one of the WAF files. The copies under /persistent belong to the web user and are
+     * written directly. The live files under /etc belong to root and go through the image's
+     * checking helper, which refuses anything but the directives this class generates.
+     * A container upgraded in place still has the older image, which has no helper: there the
+     * earlier sudo tee rule is the only one that exists, so it is used.
      */
     private function writeFileViaSudo(string $path, string $content): bool
     {
+        if (strncmp($path, '/persistent/', 12) === 0 && @file_put_contents($path, $content) !== false) {
+            return true;
+        }
         $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-        // tee echoes its input; discard it in the shell. Reading it back only
+        // The command's output is discarded in the shell. Reading it back only
         // after writing deadlocks once the file passes the 64 KB pipe buffer.
-        $proc = proc_open('sudo /usr/bin/tee ' . escapeshellarg($path) . ' >/dev/null', $descriptors, $pipes);
+        $tool = @is_file('/usr/local/share/fairtprm/root-write') ? '/usr/local/sbin/fairtprm-root-write' : '/usr/bin/tee';
+        $proc = proc_open('sudo ' . $tool . ' ' . escapeshellarg($path) . ' >/dev/null', $descriptors, $pipes);
         if (!is_resource($proc)) {
             return false;
         }

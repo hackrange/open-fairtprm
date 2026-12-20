@@ -131,6 +131,7 @@ $options = new \Dompdf\Options();
 $options->set('isFontSubsettingEnabled', false);
 $options->set('defaultFont', 'helvetica');
 $options->set('isRemoteEnabled', false);
+$options->set('isPhpEnabled', false);
 
 $dompdf = new \Dompdf\Dompdf($options);
 $dompdf->setPaper('letter', 'portrait');

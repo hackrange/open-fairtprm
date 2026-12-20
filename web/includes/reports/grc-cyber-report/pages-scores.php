@@ -7,7 +7,7 @@ $pdfHtml .= '<div class="page-break"></div>';
 
 // 4 stat boxes at top of page
 $pdfHtml .= '<div style="margin-bottom:12pt;">';
-$pdfHtml .= '<div class="stat-box"><div class="stat-label">CSF Maturity</div><div class="stat-value" style="color:' . scoreColor($sc) . ';">' . $h($overallScore) . '</div><div class="stat-label">' . scoreTier($sc) . '</div></div>';
+$pdfHtml .= '<div class="stat-box"><div class="stat-label">CSF Maturity</div><div class="stat-value" style="color:' . scoreColor($sc) . ';">' . $h($overallScore) . '</div><div class="stat-label">' . $h(scoreTier($sc)) . '</div></div>';
 $pdfHtml .= '<div class="stat-box"><div class="stat-label">Compliance</div><div class="stat-value" style="color:#3b82f6;">' . $compliancePct . '%</div><div class="stat-label">Overall Rate</div></div>';
 $pdfHtml .= '<div class="stat-box"><div class="stat-label">Questions</div><div class="stat-value" style="color:#374151;">' . $answered . '/' . $totalQuestions . '</div><div class="stat-label">Answered</div></div>';
 $pdfHtml .= '<div class="stat-box"><div class="stat-label">Gaps Found</div><div class="stat-value" style="color:' . ($gapCount > 0 ? '#dc3545' : '#059669') . ';">' . $gapCount . '</div><div class="stat-label">Non-Conformities</div></div>';
@@ -31,7 +31,7 @@ if (!empty($domainData)) {
         $pdfHtml .= '<td><span style="display:inline-block;width:6pt;height:6pt;background:' . $rowColor . ';margin-right:3pt;"></span><strong>' . $h($dCode) . '</strong></td>';
         $pdfHtml .= '<td>' . $h($d['name']) . '</td>';
         $pdfHtml .= '<td><span class="score-badge" style="background:' . $rowColor . ';">' . number_format($ds, 1) . '</span></td>';
-        $pdfHtml .= '<td style="font-size:7pt;">' . scoreTier($ds) . '</td>';
+        $pdfHtml .= '<td style="font-size:7pt;">' . $h(scoreTier($ds)) . '</td>';
         $pdfHtml .= '<td><div class="bar-outer"><div class="bar-inner" style="width:' . $barWidth . '%;background:' . $rowColor . ';"></div></div></td>';
         $pdfHtml .= '</tr>';
     }

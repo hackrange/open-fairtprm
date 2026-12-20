@@ -1146,6 +1146,8 @@ Esta integração:<br><br>
     'admin_srs.use_cron_help' => 'Quando ativado, os recálculos manuais são colocados numa fila e processados por uma tarefa cron em segundo plano em vez de serem executados em tempo real. Isto evita que o navegador tenha de aguardar durante a pontuação.',
     'admin_srs.use_cron_label' => 'Utilizar Cron para o Recálculo',
     'admin_updates.apply_failed' => 'Falha ao aplicar a atualizacao. Consulte o registo de erros para mais detalhes.',
+    'admin_updates.err_apply_super_admin' => 'Apenas os superadministradores podem aplicar atualizacoes SQL.',
+    'admin_updates.err_super_admin_only' => 'Apenas os superadministradores podem carregar, aplicar ou eliminar atualizações SQL.',
     'admin_updates.apply_failed_sql' => 'Falha na atualizacao SQL. Consulte o registo de erros para mais detalhes.',
     'admin_updates.apply_success_prefix' => 'Atualizacao SQL aplicada com sucesso: ',
     'admin_updates.available_heading' => 'Atualizacoes Disponiveis',

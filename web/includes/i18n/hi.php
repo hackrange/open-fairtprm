@@ -1146,6 +1146,8 @@ return [
     'admin_srs.use_cron_help' => 'सक्षम होने पर, मैन्युअल पुनर्स्कोर को कतारबद्ध किया जाता है और रीयल-टाइम में चलाने के बजाय पृष्ठभूमि cron जॉब द्वारा संसाधित किया जाता है। यह स्कोरिंग के दौरान ब्राउज़र को प्रतीक्षा करने से रोकता है।',
     'admin_srs.use_cron_label' => 'पुनर्स्कोरिंग के लिए Cron का उपयोग करें',
     'admin_updates.apply_failed' => 'अपडेट लागू करने में विफल। विवरण के लिए एरर लॉग जांचें।',
+    'admin_updates.err_apply_super_admin' => 'केवल सुपर व्यवस्थापक ही SQL अपडेट लागू कर सकते हैं।',
+    'admin_updates.err_super_admin_only' => 'केवल सुपर एडमिनिस्ट्रेटर ही SQL अपडेट अपलोड, लागू या हटा सकते हैं।',
     'admin_updates.apply_failed_sql' => 'SQL अपडेट विफल। विवरण के लिए एरर लॉग जांचें।',
     'admin_updates.apply_success_prefix' => 'SQL अपडेट सफलतापूर्वक लागू किया गया: ',
     'admin_updates.available_heading' => 'उपलब्ध अपडेट',

@@ -13,6 +13,8 @@
  * as a BLOB in the database -- no external requests needed after the initial fetch.
  */
 
+require_once __DIR__ . '/OutboundGuard.php';
+
 class FaviconService
 {
     private const GOOGLE_FAVICON_URL = 'https://www.google.com/s2/favicons?domain=%s&sz=32';
@@ -107,69 +109,33 @@ class FaviconService
     }
 
     /**
-     * SECURITY (SSRF guard): reject hosts that resolve to private / loopback /
-     * link-local / reserved IPs (cloud metadata 169.254.169.254, 127.0.0.1,
-     * 10/8, 172.16/12, 192.168/16, ::1, fc00::/7, ...). Fails closed when the
-     * host cannot be resolved.
+     * SECURITY (SSRF guard): a URL is fetchable only if it is http(s) and every address of its host is globally
+     * routable (no loopback, RFC 1918, shared 100.64/10, link-local / cloud metadata, reserved, or IPv6 forms
+     * that carry one). Fails closed when the host cannot be resolved. Returns the checked target with its
+     * CURLOPT_RESOLVE pin, or null.
      */
-    private function isBlockedHost(string $host): bool
+    private function safeTarget(string $url): ?array
     {
-        $host = trim($host, '[]'); // strip IPv6 brackets
-        $ips = [];
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
-            $ips[] = $host;
-        } else {
-            $records = @dns_get_record($host, DNS_A | DNS_AAAA);
-            if (is_array($records)) {
-                foreach ($records as $r) {
-                    if (!empty($r['ip']))   { $ips[] = $r['ip']; }
-                    if (!empty($r['ipv6'])) { $ips[] = $r['ipv6']; }
-                }
-            }
-            if (!$ips) {
-                $resolved = @gethostbynamel($host);
-                if (is_array($resolved)) { $ips = $resolved; }
-            }
-        }
-        if (!$ips) {
-            return true; // unresolvable -> fail closed
-        }
-        foreach ($ips as $ip) {
-            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return true; // private or reserved
-            }
-        }
-        return false;
-    }
-
-    /** URL is fetchable only if it is http(s) and its host is public. */
-    private function isSafeUrl(string $url): bool
-    {
-        $parts = parse_url($url);
-        if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
-            return false;
-        }
-        if (!in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
-            return false;
-        }
-        return !$this->isBlockedHost($parts['host']);
+        return OutboundGuard::publicTarget($url);
     }
 
     /**
      * cURL GET with the SSRF guard applied: HTTP(S) only (no file://, gopher://,
      * etc.), redirects followed manually so EACH hop's host is re-validated
-     * against private/reserved ranges before it is fetched.
+     * against private/reserved ranges before it is fetched, and each request is
+     * pinned to the addresses that were checked (no DNS rebinding window).
      * Returns ['body','httpCode','contentType'] or null.
      */
     private function curlGet(string $url, int $maxRedirects = 3): ?array
     {
         $redirects = 0;
         while (true) {
-            if (!$this->isSafeUrl($url)) {
+            $target = $this->safeTarget($url);
+            if ($target === null) {
                 return null;
             }
             $ch = curl_init();
-            curl_setopt_array($ch, [
+            curl_setopt_array($ch, OutboundGuard::curlOptions($target) + [
                 CURLOPT_URL => $url,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_TIMEOUT => self::TIMEOUT,
@@ -177,8 +143,6 @@ class FaviconService
                 CURLOPT_FOLLOWLOCATION => false, // followed manually with per-hop validation
                 CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; TPRM-FaviconFetcher/1.0)',
                 CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-                CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             ]);
             $body = curl_exec($ch);
             $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

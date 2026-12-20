@@ -357,8 +357,7 @@ function postProcessGrcAssistant(string $content, array $context): array
         $cleaned = preg_replace('/<\/?body[^>]*>/i', '', $cleaned);
         $cleaned = preg_replace('/<title[^>]*>.*?<\/title>/is', '', $cleaned);
         $allowed = '<h4><h5><p><ul><ol><li><strong><em><b><i><br><table><thead><tbody><tr><th><td>';
-        $cleaned = strip_tags(trim($cleaned), $allowed);
-        $cleaned = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $cleaned);
+        $cleaned = aiHtmlAllowList($cleaned, $allowed);
         return [
             'success' => true,
             'content' => $cleaned,
@@ -406,6 +405,42 @@ function postProcessGrcSuggestControl(string $content, array $context): array
 }
 
 /**
+ * Keep only the listed tags in AI-written HTML and drop every attribute from the tags that stay.
+ */
+function aiHtmlAllowList(string $html, string $allowed): string
+{
+    $html = strip_tags(trim($html), $allowed);
+    return (string)preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $html);
+}
+
+/**
+ * Sanitize GRC report sections written by the AI: plain-text titles, allow-listed tags without attributes.
+ * Also used when a stored job result is read back, so results saved before this check are covered.
+ */
+function sanitizeGrcReportSections(array $sections): array
+{
+    // The formatting the report editor and its PDF export keep; no links, images or styling.
+    $allowed = '<h1><h2><h3><h4><h5><h6><p><br><strong><em><b><i><u><ul><ol><li><table><thead><tbody><tr><th><td>'
+        . '<blockquote><hr><sub><sup>';
+    $clean = [];
+    foreach ($sections as $key => $section) {
+        if (!is_array($section) || !isset($section['content']) || !is_string($section['content'])) {
+            continue;
+        }
+        $content = aiHtmlAllowList($section['content'], $allowed);
+        if ($content === '') {
+            continue;
+        }
+        $title = isset($section['title']) && is_scalar($section['title']) ? trim(strip_tags((string)$section['title'])) : '';
+        $clean[$key] = [
+            'title' => $title !== '' ? $title : ucfirst(str_replace('_', ' ', strip_tags((string)$key))),
+            'content' => $content,
+        ];
+    }
+    return $clean;
+}
+
+/**
  * Post-process GRC report AI response (JSON with sections).
  */
 function postProcessGrcReport(string $content): array
@@ -415,17 +450,7 @@ function postProcessGrcReport(string $content): array
     $content = trim($content);
 
     $parsed = json_decode($content, true);
-    $sections = [];
-    if ($parsed && is_array($parsed)) {
-        foreach ($parsed as $key => $section) {
-            if (is_array($section) && !empty($section['content'])) {
-                $sections[$key] = [
-                    'title' => $section['title'] ?? ucfirst(str_replace('_', ' ', $key)),
-                    'content' => $section['content'],
-                ];
-            }
-        }
-    }
+    $sections = ($parsed && is_array($parsed)) ? sanitizeGrcReportSections($parsed) : [];
     return ['success' => true, 'sections' => $sections];
 }
 
@@ -476,8 +501,7 @@ function postProcessDetailedSummary(string $content): array
 
     // Sanitize: allow only safe tags
     $allowed = '<h3><h4><h5><p><ul><ol><li><strong><em><b><i><br><table><thead><tbody><tr><th><td>';
-    $content = strip_tags(trim($content), $allowed);
-    $content = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $content);
+    $content = aiHtmlAllowList($content, $allowed);
 
     return ['success' => true, 'summary' => $content];
 }

@@ -139,7 +139,10 @@ if ($documentType === 'contract') {
                     $cleanPricing[$f] = $security->cleanInput(trim($rawPricing[$f]));
                 }
             }
-            if (!empty($rawPricing['systemOfRecordLink']) && filter_var($rawPricing['systemOfRecordLink'], FILTER_VALIDATE_URL)) {
+            // A link is kept only when it is a web address: FILTER_VALIDATE_URL alone accepts any scheme.
+            if (!empty($rawPricing['systemOfRecordLink']) && is_string($rawPricing['systemOfRecordLink'])
+                && filter_var($rawPricing['systemOfRecordLink'], FILTER_VALIDATE_URL)
+                && preg_match('#^https?://#i', $rawPricing['systemOfRecordLink'])) {
                 $cleanPricing['systemOfRecordLink'] = $rawPricing['systemOfRecordLink'];
             }
             foreach ($selectFields as $f => $allowed) {
