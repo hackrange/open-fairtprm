@@ -513,6 +513,7 @@ RUN set -e; \
         /var/www/html/includes/classes/ContractSeal/Signature.php /var/www/html/includes/classes/APIService/SwaggerPaths.php \
         /var/www/html/includes/classes/BreachEvidenceValidator/Fetch.php /var/www/html/includes/classes/BackupService/Updates.php \
         /var/www/html/includes/classes/ContractRenewalService/Job.php /var/www/html/includes/classes/ShadowSaasRequestService/Respond.php \
+        /var/www/html/includes/classes/ACL/Membership.php /var/www/html/includes/classes/Auth/Session.php /var/www/html/includes/classes/SAMLHandler/Login.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \
