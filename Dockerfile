@@ -103,7 +103,6 @@ RUN set -e; \
            /var/www/html/includes/; \
     \
     cp -p  $pp/fair-defaults.php $pp/field-reference.php \
-           $pp/assessment-templates.php \
            $pp/embed-tokens.php \
            /var/www/html/includes/admin/; \
     \

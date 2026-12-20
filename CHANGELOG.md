@@ -1319,6 +1319,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **More classes and pages split:** the contract seal, API token and breach evidence classes are split into traits,
   and the GRC evidence, breach alerts, Grip app users, FAIR report and user import pages into modules. No behavior
   change.
+- **Admin sections split:** Security Rating Service (UpGuard and Shodan), API tokens, workflow rules and assessment
+  templates are short outlines over `includes/admin/<section>/`. The duplicate copy of the assessment templates
+  section in the patch tree is removed. Each renders the same HTML.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
