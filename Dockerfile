@@ -103,7 +103,7 @@ RUN set -e; \
            /var/www/html/includes/; \
     \
     cp -p  $pp/fair-defaults.php $pp/field-reference.php \
-           $pp/assessment-templates.php $pp/api-integration.php \
+           $pp/assessment-templates.php \
            $pp/embed-tokens.php \
            /var/www/html/includes/admin/; \
     \
@@ -130,6 +130,8 @@ RUN set -e; \
     mkdir -p /var/www/html/includes/pages; \
     cp -rp $pp/includes/pages/. /var/www/html/includes/pages/; \
     cp -rp $pp/includes/classes/. /var/www/html/includes/classes/; \
+    mkdir -p /var/www/html/includes/FairCalculator; \
+    cp -rp $pp/includes/FairCalculator/. /var/www/html/includes/FairCalculator/; \
     \
     cp -rp $pp/init-db/. /var/www/html/init-db/; \
     \
@@ -500,6 +502,9 @@ RUN set -e; \
         /var/www/html/includes/admin/email/data.php /var/www/html/includes/admin/version/helpers.php \
         /var/www/html/includes/pages/index/data.php /var/www/html/includes/pages/profile/actions.php \
         /var/www/html/includes/pages/vendor-assessments/actions.php /var/www/html/includes/pages/grc-controls/actions.php \
+        /var/www/html/includes/FairCalculator/Model.php /var/www/html/includes/classes/SRSService/Scoring.php \
+        /var/www/html/includes/classes/CyberTodoService/Sources.php /var/www/html/includes/classes/VendorPrivacyService/Review.php \
+        /var/www/html/includes/admin/users/actions.php /var/www/html/includes/admin/lockdown/actions.php \
         /var/www/html/vendor-srs-export.php \
         /var/www/html/vendor-srs-import.php \
         /var/www/html/includes/i18n/en.php \

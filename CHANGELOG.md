@@ -1303,6 +1303,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   reports, GRC controls, risks, frameworks and FairScore, the vendor onboarding import, the annual review page, Shadow
   SaaS posture, and the Admin email and version sections (`includes/admin/<section>/`). Every page renders the same
   HTML. The duplicate copy of the Admin email section in the patch tree is removed; the image already used the other.
+- **More split into modules:** the Admin Shadow SaaS (Grip/HERO), Users, Lockdown and AI integration sections, and
+  the cyber to-do, SRS, vendor privacy review and FAIR calculator classes (the calculator's traits sit in
+  `includes/FairCalculator/`). No behavior change. The duplicate copy of the AI integration section is removed too.
 - **Legal email templates** moved into their own file, so the email service is easier to read. No behavior change.
 - **Lockdown allowed-paths list** moved into its own file, so the lockdown service is easier to read. No behavior change.
 
