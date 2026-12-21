@@ -3,7 +3,10 @@
                     <h2><?php echo e(t('contracts.ap_heading')); ?></h2>
                     <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.ap_help')); ?></p>
                     <?php if ($clmApCurrent && $clmApNewest): ?>
-                    <?php if ($clmApCurrent['status'] === 'approved' && (int)$clmApCurrent['version_id'] === (int)$clmApNewest['id']): ?>
+                    <?php if ($clmApStanding !== ''): ?>
+                    <div class="clm-banner clm-banner-err" id="apState" data-state="<?php echo $clmApStanding === 'contracts.err_ap_stale_terms' ? 'stale-terms' : 'rule-gap'; ?>"><?php
+                        echo e(t($clmApStanding === 'contracts.err_ap_stale_terms' ? 'contracts.ap_state_stale_terms' : 'contracts.ap_state_rule_gap')); ?></div>
+                    <?php elseif ($clmApCurrent['status'] === 'approved' && (int)$clmApCurrent['version_id'] === (int)$clmApNewest['id']): ?>
                     <div class="clm-banner clm-banner-ok" id="apState" data-state="approved"><?php echo e(t('contracts.ap_state_approved', (int)$clmApCurrent['version_no'])); ?></div>
                     <?php elseif ($clmApCurrent['status'] === 'approved'): ?>
                     <div class="clm-banner clm-banner-sign" id="apState" data-state="stale"><?php echo e(t('contracts.ap_state_stale', (int)$clmApCurrent['version_no'], (int)$clmApNewest['version_no'])); ?></div>
@@ -16,10 +19,12 @@
                     <?php endif; ?>
                     <?php else: ?>
                     <p class="clm-small" id="apNone"><?php echo e(t('contracts.ap_none')); ?></p>
+                    <?php if ($clmApNeed): ?><div class="clm-banner clm-banner-sign" id="apRulesNeed"><?php echo e(t('contracts.ap_rules_need')); ?></div><?php endif; ?>
                     <?php endif; ?>
 
                     <?php foreach ($clmApPackages as $ap): $apMine = null;
-                          foreach ($ap['approvers'] as $apA) if ((int)$apA['user_id'] === (int)$clmCtx['uid'] && $apA['status'] === 'pending') $apMine = $apA; ?>
+                          foreach ($ap['approvers'] as $apA) if ((int)$apA['user_id'] === (int)$clmCtx['uid'] && $apA['status'] === 'pending'
+                                                                && (int)$apA['step_no'] <= (int)$ap['active_step']) $apMine = $apA; ?>
                     <div class="clm-ap-pack" data-package="<?php echo (int)$ap['id']; ?>" data-status="<?php echo e($ap['status']); ?>" style="border-top:1px solid #e5e7eb; padding:12px 0;">
                         <div><strong><?php echo e(t('contracts.ap_pack_title', (int)$ap['version_no'])); ?></strong>
                             <span class="clm-pill clm-ap-<?php echo e($ap['status']); ?>"><?php echo e(t('contracts.ap_status_' . $ap['status'])); ?></span>
@@ -31,8 +36,11 @@
                         <?php endif; ?>
                         <ul style="font-size:13px; padding-left:18px; margin:8px 0;">
                             <?php foreach ($ap['approvers'] as $apA): ?>
-                            <li data-approver="<?php echo (int)$apA['user_id']; ?>" data-decision="<?php echo e($apA['status']); ?>"><?php echo e(($apA['full_name'] ?: $apA['username']) ?: ('#' . (int)$apA['user_id'])); ?>:
+                            <li data-approver="<?php echo (int)$apA['user_id']; ?>" data-decision="<?php echo e($apA['status']); ?>" data-step="<?php echo (int)$apA['step_no']; ?>"
+                                data-waiting="<?php echo ($ap['status'] === 'open' && $apA['status'] === 'pending' && (int)$apA['step_no'] > (int)$ap['active_step']) ? 1 : 0; ?>"><?php
+                                if ($ap['steps'] > 1): ?><span class="clm-small"><?php echo e(t('contracts.ap_step_label', (int)$apA['step_no'])); ?></span> <?php endif; ?><?php echo e(($apA['full_name'] ?: $apA['username']) ?: ('#' . (int)$apA['user_id'])); ?>:
                                 <strong><?php echo e(t('contracts.ap_decision_' . $apA['status'])); ?></strong>
+                                <?php if ($ap['status'] === 'open' && $apA['status'] === 'pending' && (int)$apA['step_no'] > (int)$ap['active_step']): ?><span class="clm-small">(<?php echo e(t('contracts.ap_step_waiting')); ?>)</span><?php endif; ?>
                                 <?php if ($apA['status'] === 'reassigned'): ?><span class="clm-small" data-replaced="<?php echo $apA['replaced_by'] ? 1 : 0; ?>"><?php echo e($apA['replaced_by']
                                     ? t('contracts.ap_replaced_by', (string)($apA['replaced_by_name'] ?? '-')) : t('contracts.ap_waiting_replacement')); ?></span><?php endif; ?>
                                 <?php if ($apA['decided_at']): ?><span class="clm-small"><?php echo e(ContractService::localTime($apA['decided_at'])); ?></span><?php endif; ?>
@@ -73,8 +81,28 @@
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="approval_request">
                         <h3 style="margin:0 0 6px; font-size:14px;"><?php echo e(t('contracts.ap_request_heading', (int)$clmApNewest['version_no'])); ?></h3>
+                        <?php if ($clmApRules): ?>
+                        <div id="apRules" style="margin:0 0 10px;"><strong style="font-size:13px;"><?php echo e(t('contracts.ap_rules_heading')); ?></strong>
+                            <?php foreach ($clmApRules as $apR): ?>
+                            <div class="clm-ap-rule" data-rule="<?php echo (int)$apR['id']; ?>" data-step="<?php echo (int)$apR['step_no']; ?>" style="margin:6px 0; font-size:13px;">
+                                <div><?php echo e(t('contracts.ap_rule_line', (int)$apR['step_no'], (string)$apR['name'])); ?></div>
+                                <?php if ($apR['approver_user_id'] !== null): ?>
+                                <div class="clm-small"><?php echo e($apR['eligible'] ? t('contracts.ap_rule_named', (string)($apR['eligible'][0]['full_name'] ?: $apR['eligible'][0]['username'])) : t('contracts.ap_rule_nobody')); ?></div>
+                                <?php elseif (!$apR['eligible']): ?>
+                                <div class="clm-small clm-ap-rule-nobody"><?php echo e(t('contracts.ap_rule_nobody')); ?></div>
+                                <?php else: ?>
+                                <label class="clm-small" for="ap_rule_<?php echo (int)$apR['id']; ?>"><?php echo e(t('contracts.ap_rule_pick')); ?></label>
+                                <select id="ap_rule_<?php echo (int)$apR['id']; ?>" name="rule_pick[<?php echo (int)$apR['id']; ?>]" required>
+                                    <option value=""></option>
+                                    <?php foreach ($apR['eligible'] as $apE): ?><option value="<?php echo (int)$apE['id']; ?>"><?php echo e($apE['full_name'] ?: $apE['username']); ?></option><?php endforeach; ?>
+                                </select>
+                                <?php endif; ?>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
                         <?php if ($clmApCandidates): ?>
-                        <fieldset style="border:0; padding:0; margin:0 0 8px;"><legend class="clm-small"><?php echo e(t('contracts.ap_pick')); ?></legend>
+                        <fieldset style="border:0; padding:0; margin:0 0 8px;"><legend class="clm-small"><?php echo e(t($clmApRules ? 'contracts.ap_extra_pick' : 'contracts.ap_pick')); ?></legend>
                             <?php foreach ($clmApCandidates as $apU): ?>
                             <label style="display:inline-block; margin:2px 14px 2px 0; font-size:13px;"><input type="checkbox" name="approvers[]" value="<?php echo (int)$apU['id']; ?>">
                                 <?php echo e($apU['full_name'] ?: $apU['username']); ?></label>

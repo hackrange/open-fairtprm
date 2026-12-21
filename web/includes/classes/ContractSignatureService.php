@@ -130,7 +130,9 @@ class ContractSignatureService
         $v = $this->svc->version((int)$contract['id'], (int)$contract['signature_version_id']);
         if (!$v) return 'contracts.err_signature_version';
         if ($v['mime_type'] !== ContractService::PDF && !ContractOffice::available()) return 'contracts.err_sign_unavailable';
-        return '';
+        // Approval rules are checked again at the moment of sending, against the terms and rules as they are now.
+        if (!class_exists('ContractApprovalService')) require_once __DIR__ . '/ContractApprovalService.php';
+        return (new ContractApprovalService($this->db, $this->svc))->dispatchIssue($contract);
     }
 
     public function openRequest(int $contractId): ?array

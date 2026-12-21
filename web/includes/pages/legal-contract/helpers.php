@@ -71,6 +71,11 @@ function clmEventText(array $ev, array $userNames): string
             return t('contracts.ev_ds_' . substr($ev['event'], 9), (string)($d['envelope'] ?? ''), ($d['reason'] ?? '') !== '' ? t('contracts.ds_reason', (string)$d['reason']) : '');
         case 'docusign_unrecorded': return t('contracts.ev_ds_unrecorded', (string)($d['envelope'] ?? ''));
         case 'docusign_failed': return t('contracts.ev_ds_failed', preg_replace('/[^A-Za-z0-9_. ]/', '', (string)($d['error'] ?? '')));
+        case 'approval_step': return t('contracts.ev_ap_step', (int)($d['step'] ?? 0));
+        case 'execution_corrected': return t('contracts.ev_exec_corrected', (string)($d['reason'] ?? ''));
+        case 'execution_rescind_requested': return t('contracts.ev_exec_rescind_requested', (string)($d['reason'] ?? ''));
+        case 'execution_rescind_dropped': return t('contracts.ev_exec_rescind_dropped');
+        case 'execution_rescinded': return t('contracts.ev_exec_rescinded', (string)($d['reason'] ?? ''));
         case 'duty_unassigned':
             return t('contracts.ev_duty_unassigned', (string)($d['name'] ?? ''), t('contracts.duty_kind_' . clmDutyKey($d['duty'] ?? '')), t('contracts.duty_cause_' . clmCauseKey($d['cause'] ?? '')));
         case 'duty_reassigned':
@@ -124,7 +129,8 @@ function clmEventText(array $ev, array $userNames): string
         case 'portal_message': return t('contracts.ev_portal_message', (int)($d['version'] ?? 0));
         case 'executed_filed': return t('contracts.ev_executed_filed');
         case 'sign_recorded_external': return t('contracts.ev_sign_recorded_external', (string)(ContractSignatureService::EXTERNAL_SERVICES[$d['service'] ?? ''] ?? '-'),
-                                                  t('contracts.ext_verdict_' . (string)($d['verdict'] ?? 'none')), substr((string)($d['executed_sha256'] ?? ''), 0, 12));
+                                                  t('contracts.ext_verdict_' . (string)($d['verdict'] ?? 'none')), substr((string)($d['executed_sha256'] ?? ''), 0, 12))
+                                                  . (!empty($d['late']) ? ' ' . t('contracts.ev_exec_late') : '');
         case 'executed_file_failed': return t('contracts.ev_executed_file_failed');
         case 'portal_agreed': return t('contracts.ev_portal_agreed', (int)($d['version'] ?? 0));
         case 'agreed_prepared': return t('contracts.ev_agreed_prepared', (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));

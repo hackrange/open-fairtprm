@@ -25,6 +25,16 @@ $ceTone = ContractExecutionService::tone($ceA);
         <?php if ($clmExec['reviewed_by']): ?>
         <tr><th><?php echo e(t('contracts.exec_reviewed_by')); ?></th><td id="execReviewed"><?php echo e($ceWho($clmExec['reviewed_name'])); ?>, <?php echo e(ContractService::localTime($clmExec['reviewed_at'])); ?><?php if ($clmExec['review_note'] !== ''): ?>: <?php echo e($clmExec['review_note']); ?><?php endif; ?></td></tr>
         <?php endif; ?>
+        <?php if (($clmExec['request_method'] ?? '') === 'external'): ?>
+        <tr><th><?php echo e(t('contracts.exec_signed_on')); ?></th><td id="execSignedOn"><?php echo e((string)$clmExec['external_signed_on']); ?></td></tr>
+        <tr><th><?php echo e(t('contracts.exec_signers')); ?></th><td id="execSigners"><?php echo e((string)$clmExec['external_signers']); ?></td></tr>
+        <?php if ((string)$clmExec['external_ref'] !== ''): ?><tr><th><?php echo e(t('contracts.exec_reference')); ?></th><td id="execRef"><?php echo e((string)$clmExec['external_ref']); ?></td></tr><?php endif; ?>
+        <?php endif; ?>
+        <?php if ($ceA === 'rescinded'): ?>
+        <tr><th><?php echo e(t('contracts.exec_rescind_asked_by')); ?></th><td><?php echo e($ceWho($clmExec['rescind_requested_name'])); ?>, <?php echo e(ContractService::localTime($clmExec['rescind_requested_at'])); ?></td></tr>
+        <tr><th><?php echo e(t('contracts.exec_rescinded_by')); ?></th><td id="execRescinded"><?php echo e($ceWho($clmExec['rescinded_name'])); ?>, <?php echo e(ContractService::localTime($clmExec['rescinded_at'])); ?></td></tr>
+        <tr><th><?php echo e(t('contracts.exec_reason')); ?></th><td id="execRescindReason"><?php echo e((string)$clmExec['rescind_reason']); ?></td></tr>
+        <?php endif; ?>
     </table>
     <?php if (ContractExecutionService::canReview($clmCtx, $clmExec)): ?>
     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row" id="execReviewForm">
@@ -37,4 +47,5 @@ $ceTone = ContractExecutionService::tone($ceA);
     <?php elseif ($ceA === 'exception_pending'): ?>
     <p class="clm-small" id="execReviewWait"><?php echo e(t('contracts.exec_review_wait')); ?></p>
     <?php endif; ?>
+<?php require __DIR__ . '/execution-manage.php'; ?>
 </div>

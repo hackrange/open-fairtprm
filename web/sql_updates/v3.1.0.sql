@@ -9143,3 +9143,41 @@ CREATE TABLE IF NOT EXISTS `contract_docusign_events` (
   KEY `idx_cdev_received` (`received_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='CLM: DocuSign Connect messages already handled';
+
+-- CLM approval rules: approvals a contract needs by type and value, in steps. An approval row carries its step and
+-- the rule it answers; a package carries a fingerprint of the terms (type, value, currency) it was asked for.
+CREATE TABLE IF NOT EXISTS `contract_approval_rules` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `contract_type` varchar(30) DEFAULT NULL COMMENT 'NULL = any type',
+  `min_value` decimal(15,2) DEFAULT NULL COMMENT 'NULL = any value',
+  `currency` char(3) DEFAULT NULL COMMENT 'NULL = any currency',
+  `step_no` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `approver_group` varchar(50) DEFAULT NULL COMMENT 'any one member of this group',
+  `approver_user_id` int(10) unsigned DEFAULT NULL COMMENT 'or this person',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_car_active` (`is_active`, `step_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM approval rules';
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_approvals' AND column_name = 'step_no') = 0,
+  'ALTER TABLE `contract_approvals` ADD COLUMN `step_no` tinyint(3) unsigned NOT NULL DEFAULT 1 COMMENT ''steps run in order; same step = asked together'', ADD COLUMN `rule_id` int(10) unsigned DEFAULT NULL COMMENT ''approval rule this row answers'', ADD COLUMN `notified_at` datetime DEFAULT NULL COMMENT ''when the approver was asked''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_approval_packages' AND column_name = 'terms_hash') = 0,
+  'ALTER TABLE `contract_approval_packages` ADD COLUMN `terms_hash` char(64) DEFAULT NULL COMMENT ''SHA-256 of type, value and currency when approval was asked for''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- CLM execution evidence: rescission (asked for by one legal user, confirmed by another) and its own assurance value.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_execution_evidence' AND column_name = 'rescind_reason') = 0,
+  'ALTER TABLE `contract_execution_evidence` MODIFY COLUMN `assurance` enum(''verified'',''attested'',''overridden'',''exception_pending'',''exception_reviewed'',''unknown'',''rescinded'') NOT NULL, ADD COLUMN `rescind_reason` varchar(1000) NOT NULL DEFAULT '''', ADD COLUMN `rescind_requested_by` int unsigned DEFAULT NULL, ADD COLUMN `rescind_requested_at` datetime DEFAULT NULL, ADD COLUMN `rescinded_by` int unsigned DEFAULT NULL, ADD COLUMN `rescinded_at` datetime DEFAULT NULL',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

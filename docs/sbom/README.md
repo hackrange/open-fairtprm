@@ -15,7 +15,7 @@ What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a la
 | [HISTORY.md](HISTORY.md) | Earlier assessments, one line each; the records are in `history/` |
 | [manifest.json](manifest.json) | Provenance, feed timestamps and the SHA-256 of every file in this directory |
 
-Image: `sha256:f933fa88e17a6189ec0573441eb4952e2f9076443ffec1ef41c77c979bec4c7c` (built 2026-12-21T03:09:05Z).
+Image: `sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195` (built 2026-12-21T03:46:42Z).
 
 ## What is counted
 
@@ -117,7 +117,7 @@ The files here describe one image, identified by its digest. Before you apply th
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:f933fa88e17a6189ec0573441eb4952e2f9076443ffec1ef41c77c979bec4c7c`. A different digest is a different build: these files do not describe it.
+The output must contain `sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195`. A different digest is a different build: these files do not describe it.
 To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The files are not signed, and no build attestation is published.
 
 Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.

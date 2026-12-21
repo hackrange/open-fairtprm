@@ -164,7 +164,9 @@ trait ContractSignFinalize
      * contract becomes Executed, and the copy is filed with the vendor.
      * Legal side only; any status but closed.
      *
-     * $f: service, reference, signed_on (Y-m-d), signers, note.
+     * $f: service, reference, signed_on (Y-m-d), signers, note. With $f['late'] the copy belongs to a contract that
+     * is already Executed or Expired and has no signed copy on record (executed before evidence was kept, or marked
+     * executed with a reason): the copy and its evidence are added, the status is left as it is.
      */
     public function recordExternal(array $c, int $contractId, string $path, string $origName, array $f): int
     {
@@ -173,7 +175,12 @@ trait ContractSignFinalize
         if (!$this->connectorCall && !self::canManage($c)) throw new RuntimeException('contracts.err_denied');
         $contract = $this->svc->get($contractId);
         if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
-        if (in_array($contract['status'], ContractService::CLOSED, true)) throw new RuntimeException('contracts.err_ext_closed');
+        $late = !empty($f['late']) && !$this->connectorCall;
+        if ($late) {
+            if (!in_array($contract['status'], ['executed', 'expired'], true) || !$this->execution()->lacksCopy($contractId)) throw new RuntimeException('contracts.err_exec_late_state');
+        } elseif (in_array($contract['status'], ContractService::CLOSED, true)) {
+            throw new RuntimeException('contracts.err_ext_closed');
+        }
         if (!$this->connectorCall && $this->connectorOpen($contractId)) throw new RuntimeException('contracts.err_ds_open');
         $service = (string)($f['service'] ?? '');
         if (!isset(self::EXTERNAL_SERVICES[$service])) throw new InvalidArgumentException('contracts.err_ext_service');
@@ -217,7 +224,8 @@ trait ContractSignFinalize
         try {
             $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             $cur = $this->svc->get($contractId);
-            if (in_array($cur['status'], ContractService::CLOSED, true)) throw new RuntimeException('contracts.err_ext_closed');
+            if (!$late && in_array($cur['status'], ContractService::CLOSED, true)) throw new RuntimeException('contracts.err_ext_closed');
+            if ($late && (!in_array($cur['status'], ['executed', 'expired'], true) || !$this->execution()->lacksCopy($contractId))) throw new RuntimeException('contracts.err_exec_late_state');
             $this->voidOpenFor($c, $contractId, 'signed elsewhere: ' . self::EXTERNAL_SERVICES[$service]);
             $enc = $this->enc()->encryptRaw($pdf);
             $rid = (int)$this->db->insert('contract_signature_requests', [
@@ -231,17 +239,17 @@ trait ContractSignFinalize
                 'created_by' => (int)$c['uid'] ?: null, 'created_at' => $now, 'expires_at' => $now, 'completed_at' => $now,
                 'executed_pdf' => $enc, 'executed_sha256' => $sha,
             ]);
-            $this->db->update('contracts', ['status' => 'executed', 'status_changed_at' => $now], 'id = :id', [':id' => $contractId]);
+            if (!$late) $this->db->update('contracts', ['status' => 'executed', 'status_changed_at' => $now], 'id = :id', [':id' => $contractId]);
             $this->svc->logEvent($contractId, $c, 'sign_recorded_external', [
                 'request' => $rid, 'service' => $service, 'reference' => $ref, 'signed_on' => $on, 'signers' => $signers,
                 'executed_sha256' => $sha, 'digital_signature' => $hasSig, 'verdict' => $chk['verdict'],
                 'signed_by' => array_values(array_filter(array_map(fn($x) => trim($x['subject'] . ($x['organization'] !== '' ? ', ' . $x['organization'] : ''), ', '), $chk['signatures']))),
                 'override' => $override, 'file' => mb_substr(basename($origName), 0, 200),
-            ]);
+            ] + ($late ? ['late' => true] : []));
             // Already signed elsewhere, so not blocked; whether the final review passed is kept for the audit trail.
             if (!class_exists('ContractReviewService')) require_once dirname(__DIR__) . '/ContractReviewService.php';
             $fGate = (new ContractReviewService($this->db))->finalPassed($contractId, $vid) ? 'passed' : 'not_passed';
-            $this->svc->logEvent($contractId, $c, 'status_changed', ['from' => (string)$cur['status'], 'to' => 'executed', 'by' => 'external', 'request' => $rid,
+            if (!$late) $this->svc->logEvent($contractId, $c, 'status_changed', ['from' => (string)$cur['status'], 'to' => 'executed', 'by' => 'external', 'request' => $rid,
                                                                      'final_review' => $fGate]);
             $this->execution()->record($contractId, 'external', ContractExecutionService::externalAssurance($service, (string)$chk['verdict'], $override),
                                        $rid, $vid, $sha, $override, (int)$c['uid'] ?: null);
@@ -250,7 +258,7 @@ trait ContractSignFinalize
             $this->db->rollback();
             throw $e;
         }
-        Auth::recordEvent((int)$c['uid'] ?: null, 'contract_executed', 'contracts', $contractId,
+        Auth::recordEvent((int)$c['uid'] ?: null, $late ? 'contract_execution_recorded_late' : 'contract_executed', 'contracts', $contractId,
                           ['new' => ['request' => $rid, 'executed_sha256' => $sha, 'external_service' => $service]]);
         try {
             $this->fileWithVendor($c, $contractId, $rid);
@@ -287,7 +295,8 @@ trait ContractSignFinalize
             if (!$req || (int)$req['contract_id'] !== $contractId) throw new InvalidArgumentException('contracts.err_not_found');
             if ($req['status'] !== 'completed' || $req['executed_pdf'] === null) throw new RuntimeException('contracts.err_sign_not_done');
             $contract = $this->svc->get((int)$req['contract_id']);
-            if (!$contract || $contract['status'] !== 'executed') throw new RuntimeException('contracts.err_sign_not_done');
+            // Expired counts too: a signed copy found after the contract ran out is still filed with the vendor.
+            if (!$contract || !in_array($contract['status'], ['executed', 'expired'], true)) throw new RuntimeException('contracts.err_sign_not_done');
             if ($req['vendor_document_id'] !== null) { $this->db->commit(); return (int)$req['vendor_document_id']; }
             $vid = (int)($contract['vendor_request_id'] ?? 0);
             if (!$vid || !$this->db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = :v", [':v' => $vid])) {

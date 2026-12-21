@@ -71,6 +71,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: legal-clm-settings.php#policy');
                 exit;
             }
+            if (str_starts_with($op, 'aprule_')) {
+                // Approval rules: the same people who may configure the access policy.
+                $aprSvc = new ContractApprovalRouting($db);
+                if ($op === 'aprule_add') {
+                    $aprSvc->add($clmCtx, $_POST, (new ContractApprovalService($db))->candidates());
+                    $flash = ['ok', 'contracts.apr_saved_added', ''];
+                } elseif ($op === 'aprule_toggle' || $op === 'aprule_delete') {
+                    $aprSvc->change($clmCtx, (int)($_POST['rule_id'] ?? 0), substr($op, 7));
+                    $flash = ['ok', $op === 'aprule_delete' ? 'contracts.apr_saved_deleted' : 'contracts.apr_saved_toggled', ''];
+                } else {
+                    $flash = ['err', 'contracts.err_generic', ''];
+                }
+                $session->set('contracts_flash', $flash);
+                header('Location: legal-clm-settings.php#approvalRules');
+                exit;
+            }
             // Everything below is module configuration: administrators only.
             if (!$csAdmin) throw new RuntimeException('contracts.err_denied');
             if ($op === 'save') {
@@ -271,6 +287,7 @@ function csMsg(string $key, string $detail): string
                 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/pages/legal-clm-settings/policy-card.php'; ?>
+<?php require __DIR__ . '/includes/pages/legal-clm-settings/approval-rules-card.php'; ?>
 
                 <?php if ($csAdmin): ?>
                 <section class="cs-card" id="renewalSettings">

@@ -9,7 +9,13 @@
  * by its SHA-256, so it never carries over to a later version: a new version needs a new package. Once a contract
  * has a package, it moves to Ready for signature only with an approved package for the version being locked.
  * Contracts with no package behave as before. Withdrawing a package (with a reason, logged) lifts the requirement.
+ *
+ * Approval rules (ContractApprovalRouting) can require approvals by contract type and value, in steps: the approvers
+ * of a step are asked together, a later step only when the earlier one is done. A rule's requirement is not lifted by
+ * withdrawing a package, and is checked again when the version is locked and when it is sent for signature.
  */
+require_once __DIR__ . '/ContractApprovalRouting.php';
+
 class ContractApprovalService
 {
     const MAX_APPROVERS = 10;
@@ -66,20 +72,30 @@ class ContractApprovalService
               WHERE p.contract_id = :c ORDER BY p.id DESC LIMIT 50", [':c' => $contractId]);
         if (!$packs) return [];
         $rows = $this->db->fetchAll(
-            "SELECT a.id, a.package_id, a.user_id, a.status, a.comment, a.decided_at, a.replaced_by, a.released_at, a.released_cause,
+            "SELECT a.id, a.package_id, a.user_id, a.status, a.comment, a.decided_at, a.replaced_by, a.released_at, a.released_cause, a.step_no, a.rule_id,
                     COALESCE(u.full_name, t.former_name) AS full_name, u.username, COALESCE(u2.full_name, u2.username) AS replaced_by_name
                FROM contract_approvals a LEFT JOIN users u ON u.id = a.user_id
                LEFT JOIN contract_identity_tasks t ON t.kind = 'approval' AND t.ref_id = a.id AND t.former_user_id = a.user_id
                LEFT JOIN contract_approvals a2 ON a2.id = a.replaced_by LEFT JOIN users u2 ON u2.id = a2.user_id
-              WHERE a.contract_id = :c ORDER BY a.id", [':c' => $contractId]);
+              WHERE a.contract_id = :c ORDER BY a.step_no, a.id", [':c' => $contractId]);
         $by = [];
         foreach ($rows as $r) $by[(int)$r['package_id']][] = $r;
-        foreach ($packs as &$p) $p['approvers'] = $by[(int)$p['id']] ?? [];
+        foreach ($packs as &$p) {
+            $p['approvers'] = $by[(int)$p['id']] ?? [];
+            // The step being decided now: the lowest one with an approval still owed (0 = none owed).
+            $owed = array_filter($p['approvers'], fn($a) => $a['status'] === 'pending' || ($a['status'] === 'reassigned' && $a['replaced_by'] === null));
+            $p['active_step'] = $owed ? min(array_map(fn($a) => (int)$a['step_no'], $owed)) : 0;
+            $p['steps'] = count(array_unique(array_map(fn($a) => (int)$a['step_no'], $p['approvers'])));
+        }
         return $packs;
     }
 
     /** Ask for approval of the newest version. Legal side only; the requester is never one of the approvers. */
-    public function request(array $c, int $contractId, array $userIds, string $note = ''): int
+    /**
+     * Ask for approval of the newest version. $userIds: approvers the legal side adds (step 1). $picked: for each
+     * approval rule that applies, who answers for it (rule id => user id).
+     */
+    public function request(array $c, int $contractId, array $userIds, string $note = '', array $picked = []): int
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
@@ -90,7 +106,10 @@ class ContractApprovalService
         if (!$v) throw new InvalidArgumentException('contracts.err_ap_no_version');
         $ids = array_values(array_unique(array_filter(array_map('intval', array_filter($userIds, 'is_scalar')))));
         $can = $this->candidates();
+        $plan = (new ContractApprovalRouting($this->db))->plan($k, array_map('intval', array_filter($picked, 'is_scalar')), $ids, $can, (int)$c['uid']);
+        $ids = array_keys($plan);
         if (!$ids || count($ids) > self::MAX_APPROVERS) throw new InvalidArgumentException('contracts.err_ap_approvers');
+        $first = min(array_column($plan, 'step'));
         foreach ($ids as $u) if ($u === (int)$c['uid'] || !isset($can[$u])) throw new InvalidArgumentException('contracts.err_ap_approvers');
         $note = mb_substr(trim($note), 0, 1000);
         $this->db->beginTransaction();
@@ -101,21 +120,26 @@ class ContractApprovalService
                 throw new RuntimeException('contracts.err_ap_open');
             }
             $pid = (int)$this->db->insert('contract_approval_packages', ['contract_id' => $contractId, 'version_id' => (int)$v['id'], 'sha256' => (string)$v['sha256'],
-                'status' => 'open', 'note' => $note, 'requested_by' => (int)$c['uid'] ?: null]);
-            foreach ($ids as $u) $this->db->insert('contract_approvals', ['package_id' => $pid, 'contract_id' => $contractId, 'user_id' => $u, 'status' => 'pending']);
+                'status' => 'open', 'note' => $note, 'requested_by' => (int)$c['uid'] ?: null, 'terms_hash' => ContractApprovalRouting::termsHash($k)]);
+            foreach ($plan as $u => $pl) {
+                $this->db->insert('contract_approvals', ['package_id' => $pid, 'contract_id' => $contractId, 'user_id' => $u, 'status' => 'pending',
+                    'step_no' => $pl['step'], 'rule_id' => $pl['rule'], 'notified_at' => $pl['step'] === $first ? gmdate('Y-m-d H:i:s') : null]);
+            }
             // An approver of a restricted contract must be able to open it.
             if (!empty($k['restricted'])) {
                 $acc = new ContractAccessService($this->db, $this->svc);
                 foreach ($ids as $u) $acc->ensureListed($contractId, $u, 'Asked to approve version ' . (int)$v['version_no'], (int)$c['uid']);
             }
-            $this->svc->logEvent($contractId, $c, 'approval_requested', ['package' => $pid, 'version' => (int)$v['version_no'], 'sha256' => (string)$v['sha256'], 'approvers' => $ids]);
+            $this->svc->logEvent($contractId, $c, 'approval_requested', ['package' => $pid, 'version' => (int)$v['version_no'], 'sha256' => (string)$v['sha256'], 'approvers' => $ids,
+                                 'steps' => array_map(fn($pl) => $pl['step'], $plan), 'rules' => array_values(array_filter(array_column($plan, 'rule')))]);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
             throw $e;
         }
         Auth::recordEvent($c['uid'] ?: null, 'contract_approval_request', 'contracts', $contractId, ['new' => ['package' => $pid, 'version' => (int)$v['version_no'], 'approvers' => $ids]]);
-        foreach ($ids as $u) $this->tell($k, (string)$can[$u]['email'], (string)$c['name'], (int)$v['version_no']);
+        // Only the first step is asked now; a later step is asked when the one before it is done.
+        foreach ($plan as $u => $pl) if ($pl['step'] === $first) $this->tell($k, (string)$can[$u]['email'], (string)$c['name'], (int)$v['version_no']);
         return $pid;
     }
 
@@ -125,20 +149,33 @@ class ContractApprovalService
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::canView($c)) throw new RuntimeException('contracts.err_denied');
         // The decision is checked against the approver's roles as they are now, not as they were when asked.
-        $kk = $this->db->fetchOne("SELECT id, restricted, legal_owner_id FROM contracts WHERE id = :id", [':id' => $contractId]);
+        $kk = $this->db->fetchOne("SELECT id, title, counterparty_name, notice_deadline, expiration_date, restricted, legal_owner_id, contract_type, contract_value, currency
+                                    FROM contracts WHERE id = :id", [':id' => $contractId]);
         if (!$kk || !ContractPolicy::sees($this->db, $c, $kk)) throw new RuntimeException('contracts.err_denied');
         if (!in_array($decision, ['approved', 'rejected'], true)) throw new InvalidArgumentException('contracts.err_ap_decision');
         $comment = mb_substr(trim($comment), 0, 1000);
         if ($decision === 'rejected' && mb_strlen($comment) < self::REASON_MIN) throw new InvalidArgumentException('contracts.err_ap_reason');
         $p = $this->db->fetchOne(
-            "SELECT p.id, p.version_id, p.sha256, p.status, v.version_no, v.sha256 AS version_sha256 FROM contract_approval_packages p
+            "SELECT p.id, p.version_id, p.sha256, p.status, p.terms_hash, p.requested_by, v.version_no, v.sha256 AS version_sha256 FROM contract_approval_packages p
                JOIN contract_versions v ON v.id = p.version_id WHERE p.id = :p AND p.contract_id = :c", [':p' => $packageId, ':c' => $contractId]);
         if (!$p || $p['status'] !== 'open') throw new RuntimeException('contracts.err_ap_closed');
         // The approval is for one file: it must still be the newest version, byte for byte.
         $new = $this->newestVersion($contractId);
         if (!$new || (int)$new['id'] !== (int)$p['version_id'] || !hash_equals((string)$p['sha256'], (string)$p['version_sha256'])) throw new RuntimeException('contracts.err_ap_stale');
+        // And for the terms the approval rules look at: a changed value or type means asking again.
+        $routing = new ContractApprovalRouting($this->db);
+        if ($routing->matched($kk) && (string)($p['terms_hash'] ?? '') !== '' && !hash_equals((string)$p['terms_hash'], ContractApprovalRouting::termsHash($kk))) {
+            throw new RuntimeException('contracts.err_ap_stale_terms');
+        }
+        $ask = [];
         $this->db->beginTransaction();
         try {
+            // Steps run in order: a later step decides only when every earlier one is done.
+            $mine = $this->db->fetchOne("SELECT step_no FROM contract_approvals WHERE package_id = :p AND user_id = :u AND status = 'pending' FOR UPDATE",
+                                        [':p' => $packageId, ':u' => (int)$c['uid']]);
+            if (!$mine) throw new RuntimeException('contracts.err_ap_not_yours');
+            $active = $this->activeStep($packageId);
+            if ((int)$mine['step_no'] > $active) throw new RuntimeException('contracts.err_ap_wait');
             // Only this user's own pending row, only once.
             $st = $this->db->query("UPDATE contract_approvals SET status = :s, comment = :m, decided_at = UTC_TIMESTAMP()
                                      WHERE package_id = :p AND user_id = :u AND status = 'pending'",
@@ -154,13 +191,32 @@ class ContractApprovalService
             }
             $this->svc->logEvent($contractId, $c, 'approval_' . $decision, ['package' => $packageId, 'version' => (int)$p['version_no'], 'sha256' => (string)$p['sha256'],
                                  'package_status' => $to] + ($comment !== '' ? ['comment' => $comment] : []));
+            // The step is done and another one follows: its approvers are asked now, once.
+            $next = $to === 'open' ? $this->activeStep($packageId) : 0;
+            if ($next > $active) {
+                $ask = $this->db->fetchAll("SELECT a.id, u.email FROM contract_approvals a JOIN users u ON u.id = a.user_id
+                                            WHERE a.package_id = :p AND a.step_no = :s AND a.status = 'pending' AND a.notified_at IS NULL", [':p' => $packageId, ':s' => $next]);
+                $this->db->query("UPDATE contract_approvals SET notified_at = UTC_TIMESTAMP() WHERE package_id = :p AND step_no = :s AND notified_at IS NULL", [':p' => $packageId, ':s' => $next]);
+                $this->svc->logEvent($contractId, $c, 'approval_step', ['package' => $packageId, 'step' => $next]);
+            }
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
             throw $e;
         }
         Auth::recordEvent($c['uid'] ?: null, 'contract_approval_' . $decision, 'contracts', $contractId, ['new' => ['package' => $packageId, 'package_status' => $to]]);
+        if ($ask) {
+            $from = (string)($this->db->fetchOne("SELECT full_name FROM users WHERE id = :u", [':u' => (int)$p['requested_by']])['full_name'] ?? '');
+            foreach ($ask as $a) $this->tell($kk, (string)$a['email'], $from, (int)$p['version_no']);
+        }
         return $to;
+    }
+
+    /** The step being decided: the lowest one with an approval still owed (a released approval without a replacement counts). 0 = none. */
+    private function activeStep(int $packageId): int
+    {
+        return (int)($this->db->fetchOne("SELECT MIN(step_no) AS s FROM contract_approvals WHERE package_id = :p
+                                           AND (status = 'pending' OR (status = 'reassigned' AND replaced_by IS NULL))", [':p' => $packageId])['s'] ?? 0);
     }
 
     /**
@@ -204,7 +260,8 @@ class ContractApprovalService
         $can = $this->candidates();
         $taken = array_map('intval', array_column($this->db->fetchAll("SELECT user_id FROM contract_approvals WHERE package_id = :p", [':p' => (int)$a['package_id']]), 'user_id'));
         if (!isset($can[$newUserId]) || $newUserId === (int)$a['requested_by'] || in_array($newUserId, $taken, true)) throw new InvalidArgumentException('contracts.err_id_replacement');
-        $new = (int)$this->db->insert('contract_approvals', ['package_id' => (int)$a['package_id'], 'contract_id' => $cid, 'user_id' => $newUserId, 'status' => 'pending']);
+        $new = (int)$this->db->insert('contract_approvals', ['package_id' => (int)$a['package_id'], 'contract_id' => $cid, 'user_id' => $newUserId, 'status' => 'pending',
+                                      'step_no' => (int)$a['step_no'], 'rule_id' => $a['rule_id'], 'notified_at' => gmdate('Y-m-d H:i:s')]);
         $this->db->query("UPDATE contract_approvals SET replaced_by = :n WHERE id = :id AND replaced_by IS NULL", [':n' => $new, ':id' => $approvalId]);
         $k = $this->svc->get($cid);
         if ($k && !empty($k['restricted'])) (new ContractAccessService($this->db, $this->svc))->ensureListed($cid, $newUserId, 'Asked to approve version ' . (int)$a['version_no'], (int)$c['uid']);
@@ -248,10 +305,17 @@ class ContractApprovalService
     public function gate(int $contractId, int $versionId, ?int $coveredBy = null): array
     {
         $p = $this->current($contractId);
-        if (!$p) return ['state' => 'none'];
+        $routing = new ContractApprovalRouting($this->db);
+        $k = $this->db->fetchOne("SELECT id, contract_type, contract_value, currency FROM contracts WHERE id = :id", [':id' => $contractId]);
+        if (!$p) {
+            // A rule's requirement stands with no package, and after one was withdrawn.
+            if ($k && $routing->matched($k)) throw new RuntimeException('contracts.err_ap_required_rule');
+            return ['state' => 'none'];
+        }
         $ok = $p['status'] === 'approved' && hash_equals((string)$p['sha256'], (string)$p['version_sha256'])
             && ((int)$p['version_id'] === $versionId || ($coveredBy && (int)$p['version_id'] === $coveredBy));
         if (!$ok) throw new RuntimeException($p['status'] === 'approved' ? 'contracts.err_ap_gate_version' : 'contracts.err_ap_gate');
+        if ($k && ($why = $routing->standing($k, $p)) !== '') throw new RuntimeException($why);
         return ['state' => 'approved', 'package' => (int)$p['id'], 'version' => (int)$p['version_no'], 'sha256' => (string)$p['sha256']];
     }
 
@@ -263,7 +327,22 @@ class ContractApprovalService
             "SELECT k.id, k.title, k.counterparty_name, v.version_no, p.created_at FROM contract_approvals a
                JOIN contract_approval_packages p ON p.id = a.package_id AND p.status = 'open'
                JOIN contracts k ON k.id = p.contract_id JOIN contract_versions v ON v.id = p.version_id
-              WHERE a.user_id = :u AND a.status = 'pending' AND $w ORDER BY p.created_at LIMIT 100", [':u' => $uid] + $p);
+              WHERE a.user_id = :u AND a.status = 'pending' AND $w
+                AND a.step_no = (SELECT MIN(a2.step_no) FROM contract_approvals a2 WHERE a2.package_id = a.package_id
+                                  AND (a2.status = 'pending' OR (a2.status = 'reassigned' AND a2.replaced_by IS NULL)))
+              ORDER BY p.created_at LIMIT 100", [':u' => $uid] + $p);
+    }
+
+    /**
+     * Checked when a locked version is sent for signature: '' or why not (i18n key). With a rule that applies, the
+     * newest approved package must still stand for the contract's terms and the rules as they are now.
+     */
+    public function dispatchIssue(array $contract): string
+    {
+        $routing = new ContractApprovalRouting($this->db);
+        if (!$routing->matched($contract)) return '';
+        $p = $this->db->fetchOne("SELECT * FROM contract_approval_packages WHERE contract_id = :c AND status = 'approved' ORDER BY id DESC LIMIT 1", [':c' => (int)$contract['id']]);
+        return $p ? $routing->standing($contract, $p) : 'contracts.err_ap_required_rule';
     }
 
     /** Best effort: the request stands even when the email cannot be sent. */

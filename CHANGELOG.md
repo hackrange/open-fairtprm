@@ -121,6 +121,53 @@ project adheres to [Semantic Versioning](https://semver.org/).
   - Schema: `contract_docusign_envelopes`, `contract_docusign_events`
     (`v3.1.0.sql`).
 
+- **Approval rules and steps (CLM).** Legal > CLM Settings has a new card,
+  Approval rules, for the people who manage contracts. A rule says that
+  contracts of a type (or any type) worth at least an amount (or any amount)
+  need the approval of one named person, or of any one member of a group, at a
+  step from 1 to 5. With no rules nothing changes.
+  - Steps run in order. Approvers in the same step are asked together; a later
+    step is asked, and can decide, only when the earlier one is done.
+  - When approval is asked for, the form lists the rules that apply and who
+    can answer for each. A rule cannot be skipped: without an approver for
+    every rule the request is refused, the requester cannot answer for a rule,
+    and withdrawing a package does not lift what a rule requires.
+  - A contract with no value, or with a value in another currency than the
+    rule's, counts as over the amount.
+  - Approvals are tied to the contract's type, value and currency as well as
+    to the exact version. When one of them changes, the package no longer
+    counts and approval is asked for again.
+  - The rules are checked when the version is locked for signature and again
+    when it is sent for signature (built-in e-signature or DocuSign), against
+    the contract and the rules as they are at that moment.
+  - A replacement for an approver who left takes over the same step and rule.
+  - Adding, switching off and deleting a rule is written to the audit log.
+  - Schema: `contract_approval_rules`, `contract_approvals.step_no`,
+    `rule_id`, `notified_at`, `contract_approval_packages.terms_hash`
+    (`v3.1.0.sql`).
+
+- **Execution evidence after the fact (CLM).** The Execution evidence card on
+  a contract now lets the legal side put the record right.
+  - **Record the signed copy later.** An executed or expired contract with no
+    signed copy on record (executed before evidence was kept, or marked
+    executed with a reason) can take the PDF once it is found. The file gets
+    the same signature check as any copy signed elsewhere, becomes the
+    evidence in force and is filed with the vendor. The contract's status and
+    dates do not change.
+  - **Correct the details.** The signing date, the signers and the reference
+    typed in with a copy signed elsewhere can be corrected with a reason. The
+    file is never changed; old and new values go to the activity log and the
+    audit log.
+  - **Rescind.** When the record is wrong (wrong file, wrong contract, a
+    signature without authority), one legal user asks for a rescission with a
+    reason and a second legal user confirms it; the person who asked cannot
+    confirm, and the request can be dropped. An executed contract then goes
+    back to Negotiation, unlocked. An expired or terminated one keeps its
+    status. The file stays on record, marked as no longer the executed copy,
+    and the card keeps showing who rescinded it and why.
+  - Schema: `contract_execution_evidence` gets the `rescinded` value and the
+    `rescind_*` columns (`v3.1.0.sql`).
+
 ### Changed
 - **Operating system: Ubuntu 26.04 LTS** (was Debian 12), with standard
   security maintenance until 2031. The image has fewer open operating system

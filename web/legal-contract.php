@@ -110,6 +110,11 @@ $clmApCurrent = $clmApSvc->current($clmId);
 $clmApNewest = $clmVersions ? $clmVersions[0] : null;
 $clmApCanManage = $clmLegalSide && !in_array($clm['status'], ContractService::NO_UPLOAD, true);
 $clmApCandidates = $clmApCanManage ? array_filter($clmApSvc->candidates(), fn($u) => (int)$u['id'] !== (int)$clmCtx['uid']) : [];
+// Approval rules: what applies to this contract, who can answer for each rule, and whether an approved package still stands.
+$clmApRouting = new ContractApprovalRouting($db);
+$clmApRules = $clmApCanManage ? $clmApRouting->choices($clm, $clmApCandidates) : [];
+$clmApNeed = (bool)$clmApRouting->matched($clm);
+$clmApStanding = ($clmApCurrent && $clmApCurrent['status'] === 'approved') ? $clmApRouting->standing($clm, $clmApCurrent) : '';
 $clmProcurement = $clmLegalSide ? $clmSvc->groupMembers('procurement') : [];
 $clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
 $clmPartyNames = $clmCanEdit ? $clmSvc->counterpartySuggestions() : [];
@@ -459,7 +464,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/status-card.php'; ?>
                 <?php endif; ?>
 
-                <?php if ($clmExec && in_array($clm['status'], ContractService::CLOSED, true)): require __DIR__ . '/includes/pages/legal-contract/cards/execution.php'; endif; ?>
+                <?php if ($clmExec && (in_array($clm['status'], ContractService::CLOSED, true) || $clmExec['assurance'] === 'rescinded')): require __DIR__ . '/includes/pages/legal-contract/cards/execution.php'; endif; ?>
 
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/versions.php'; ?>
 <?php if ($clmVersions && ($clmApPackages || $clmApCanManage)): require __DIR__ . '/includes/pages/legal-contract/cards/approvals.php'; endif; ?>

@@ -40,6 +40,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractExecutionService($db))->review($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0), (string)($_POST['review_note'] ?? ''));
                     $flash = ['ok', 'contracts.exec_reviewed'];
                     break;
+                case 'exec_late':
+                    // The signed copy of a contract that is already executed, found later.
+                    $f = $_FILES['executed_file'] ?? null;
+                    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                        throw new InvalidArgumentException(($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($f['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE
+                            ? 'contracts.err_too_large' : 'contracts.err_file');
+                    }
+                    try {
+                        (new ContractSignatureService($db, $clmSvc))->recordExternal($clmCtx, $clmId, $f['tmp_name'], (string)$f['name'],
+                            ['service' => (string)($_POST['ext_service'] ?? ''), 'reference' => (string)($_POST['ext_reference'] ?? ''), 'signed_on' => (string)($_POST['ext_signed_on'] ?? ''),
+                             'signers' => (string)($_POST['ext_signers'] ?? ''), 'override' => (string)($_POST['ext_override'] ?? ''), 'late' => true]);
+                        $flash = ['ok', 'contracts.exec_late_saved'];
+                    } catch (ContractExternalCheck $x) {
+                        $flash = ['err', 'contracts.err_exec_late_check'];
+                    }
+                    break;
+                case 'exec_correct':
+                    (new ContractExecutionService($db))->correct($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0),
+                        ['signed_on' => (string)($_POST['signed_on'] ?? ''), 'signers' => (string)($_POST['signers'] ?? ''), 'reference' => (string)($_POST['reference'] ?? '')], (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.exec_corrected'];
+                    break;
+                case 'exec_rescind':
+                    (new ContractExecutionService($db))->requestRescind($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0), (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.exec_rescind_asked'];
+                    break;
+                case 'exec_rescind_confirm': case 'exec_rescind_drop':
+                    (new ContractExecutionService($db))->decideRescind($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0), $_POST['op'] === 'exec_rescind_confirm');
+                    $flash = ['ok', $_POST['op'] === 'exec_rescind_confirm' ? 'contracts.exec_rescind_done' : 'contracts.exec_rescind_dropped'];
+                    break;
                 case 'upload':
                     $f = $_FILES['contract_file'] ?? null;
                     if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
@@ -81,7 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     require __DIR__ . '/letter-actions.php';
                     break;
                 case 'approval_request':
-                    (new ContractApprovalService($db, $clmSvc))->request($clmCtx, $clmId, (array)($_POST['approvers'] ?? []), (string)($_POST['note'] ?? ''));
+                    (new ContractApprovalService($db, $clmSvc))->request($clmCtx, $clmId, (array)($_POST['approvers'] ?? []), (string)($_POST['note'] ?? ''),
+                        array_filter((array)($_POST['rule_pick'] ?? []), fn($v, $k) => is_int($k) && is_string($v) && ctype_digit($v), ARRAY_FILTER_USE_BOTH));
                     $flash = ['ok', 'contracts.ap_requested'];
                     break;
                 case 'approval_decide':
@@ -362,7 +392,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $msg = $e->getMessage();
             if (!str_starts_with($msg, 'contracts.')) { error_log('legal-contract: ' . $msg); $msg = 'contracts.err_generic'; }
-            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException) ? $e->detail : ''];
+            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException || $e instanceof ContractApprovalRuleError) ? $e->detail : ''];
         }
     }
     $session->set('contracts_flash', $flash);
@@ -388,7 +418,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (str_starts_with($clmOp, 'letter_')) $clmAnchor = ($clmOp === 'letter_complete' || $clmOp === 'letter_email') && $flash[0] === 'ok' ? '#notices' : '#letters';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
-    if ($clmOp === 'exec_review') $clmAnchor = '#execution';
+    if (str_starts_with($clmOp, 'exec_')) $clmAnchor = '#execution';
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
