@@ -1,0 +1,120 @@
+{
+ "schema_version": 1,
+ "product": "fairtprm",
+ "version": "v3.1.0",
+ "snapshot_id": "182daace8ccb3e44546e",
+ "scan_id": "20261220T235735Z-429d87686753",
+ "image": {
+  "id": "sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81",
+  "repo_digests": [
+   "dockerregistry.fairtprm.com/fairtprm@sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81"
+  ],
+  "platform": "linux/amd64",
+  "os": "Ubuntu 26.04",
+  "built": "2026-12-20T22:15:51Z"
+ },
+ "assessed": "2026-12-20T23:57:35Z",
+ "policy_revision": "2026-12-20.1",
+ "decision": "PASS",
+ "result": "pass",
+ "tools": {
+  "inventory": "syft 1.58.0",
+  "scanner": "grype 0.124.0",
+  "advisory_database_built": "2026-12-20T06:18:31Z"
+ },
+ "feeds": [
+  {
+   "name": "Advisory database",
+   "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
+   "status": "ok",
+   "retrieved": "2026-12-20T23:57:35Z",
+   "published": "2026-12-20T06:18:31Z",
+   "records": null,
+   "sha256": null,
+   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-20T00:17:58Z_1797747511.tar.zst"
+  },
+  {
+   "name": "CISA KEV",
+   "provider": "CISA Known Exploited Vulnerabilities catalog",
+   "status": "ok",
+   "retrieved": "2026-12-20T23:49:19Z",
+   "published": "2026-12-18T19:46:51Z",
+   "version": "2026.12.18",
+   "records": 1861,
+   "sha256": "995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1",
+   "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+   "error": null
+  },
+  {
+   "name": "FIRST EPSS",
+   "provider": "FIRST Exploit Prediction Scoring System",
+   "status": "ok",
+   "retrieved": "2026-12-20T23:49:19Z",
+   "published": "2026-12-20",
+   "version": null,
+   "records": 213,
+   "sha256": "28b1452b43c646d9ab7a186080a892375398a0d39ce40c1fa7f732c38c73f058",
+   "url": "https://api.first.org/data/v1/epss",
+   "error": null
+  },
+  {
+   "name": "Ubuntu release dates",
+   "provider": "distro-info-data package (ubuntu.csv)",
+   "status": "ok",
+   "retrieved": "2026-12-20T23:49:19Z",
+   "published": "2026.10.12-0ubuntu0.26.04.1",
+   "version": "2026.10.12-0ubuntu0.26.04.1",
+   "records": 46,
+   "sha256": "4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358",
+   "url": null,
+   "error": null
+  }
+ ],
+ "signing": "not done: no signature or build attestation is published",
+ "files": {
+  "ADVISORIES.md": {
+   "sha256": "dfb4ba1d9994c2ad5f8adb27bffb44758a70e6c08b9756f6bc3703c81a5c8bcf",
+   "bytes": 24185
+  },
+  "HISTORY.md": {
+   "sha256": "b086a06348044aac95c22fbccf634c7c3f3f0f9cc6ff7c89c23a3f26cc564ef5",
+   "bytes": 762
+  },
+  "README.md": {
+   "sha256": "daa5b33aa202e719a310920a5b2f0483b155a17fd82166520910a153d2290986",
+   "bytes": 10105
+  },
+  "SECURITY-POLICY.md": {
+   "sha256": "bcf4fccab41eb8856bc225e312cda98d99bd21673f8f3a5ac7545e250fee8252",
+   "bytes": 6853
+  },
+  "advisories.json": {
+   "sha256": "f404f953f1fcc225b5b47b265be6b916dbec7beee8da2ecfa1c66482c539fc24",
+   "bytes": 1225535
+  },
+  "components.json": {
+   "sha256": "4f3c3157c7427c4ee62cd5a9d7323c9d323a5731d7397eee35e707a313ced901",
+   "bytes": 8829
+  },
+  "fairtprm-v3.1.0.cdx.json": {
+   "sha256": "21bfba7730436c9df013f33501153b1c0760144952fe21e57bd72b97fcf9553c",
+   "bytes": 984646
+  },
+  "fairtprm-v3.1.0.spdx.json": {
+   "sha256": "ad070108fbd7d704c0273b075cb562d05d944344fa678f77390ede93b8b073db",
+   "bytes": 1103011
+  },
+  "history/20261220T235711Z-429d87686753.json": {
+   "sha256": "c6e232a1fb658267746665854f7ff631842572b79d882e31efb364f127d00e25",
+   "bytes": 30975
+  },
+  "reachability.json": {
+   "sha256": "02876d9efd8bd8d27e59e75f15ffe1d56822b62f67ae2db3243127152ba0436b",
+   "bytes": 85867
+  },
+  "vex.json": {
+   "sha256": "c0183d302302efba8b0d5e69748622948c7d3a45813ed0458e66707d006c383f",
+   "bytes": 63734
+  }
+ }
+}

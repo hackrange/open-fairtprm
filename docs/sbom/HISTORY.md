@@ -1,0 +1,9 @@
+# Assessment history
+
+One line per snapshot of the security assessment, oldest first. A snapshot belongs to one image digest. The small record behind each line (identity, headline figures and the list of matched advisories per package) is in `history/`.
+
+History starts with the first Ubuntu 26.04 image (v3.1.0). The earlier releases were built on Debian 12 and are not a comparable baseline.
+
+| Snapshot | Assessed (UTC) | Image digest | Decision | Package matches | Unique CVEs | Fix available | KEV | Compared with previous | Record |
+|---|---|---|---|---|---|---|---|---|---|
+| 20261220T235711Z-429d87686753 | 2026-12-20T23:57:11Z | `sha256:429d87686753` | PASS | 1190 | 214 | 0 | 0 | first snapshot | [record](history/20261220T235711Z-429d87686753.json) |

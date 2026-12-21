@@ -2,13 +2,18 @@
 
 What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a label on every component that says whether the application reaches it.
 
-| File | Format |
+| File | Content |
 |---|---|
-| `fairtprm-v3.1.0.cdx.json` | CycloneDX 1.6 (JSON) |
-| `fairtprm-v3.1.0.spdx.json` | SPDX 2.3 (JSON) |
-| `reachability.json` | Reachability class and evidence for every component |
-| `components.json` | Archive component (main, universe) of every operating system package |
-| `ADVISORIES.md` | Result of the last advisory check against these components |
+| [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json) | The inventory in CycloneDX 1.6 (JSON) |
+| [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | The inventory in SPDX 2.3 (JSON) |
+| [reachability.json](reachability.json) | Reachability class and evidence for every component |
+| [components.json](components.json) | Archive component (main, universe) of every operating system package |
+| [ADVISORIES.md](ADVISORIES.md) | The security assessment of this image: decision, open advisories, known exploitation, support, changes |
+| [advisories.json](advisories.json) | The same assessment as data: every match, every count and every check result |
+| `vex.json` | OpenVEX statements for this image, when the assessment has statements it can support |
+| [SECURITY-POLICY.md](SECURITY-POLICY.md) | The release rules, thresholds and definitions |
+| [HISTORY.md](HISTORY.md) | Earlier assessments, one line each; the records are in `history/` |
+| [manifest.json](manifest.json) | Provenance, feed timestamps and the SHA-256 of every file in this directory |
 
 Image: `sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81` (built 2026-12-20T22:15:51Z).
 
@@ -103,6 +108,19 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | robrichards/xmlseclibs | 3.1.5 | `dependency` | required by onelogin/php-saml |
 | sabberworm/php-css-parser | v9.3.0 | `dependency` | required by dompdf/php-svg-lib |
 | thecodingmachine/safe | v3.4.0 | `dependency` | required by sabberworm/php-css-parser |
+
+## Verifying your image
+
+The files here describe one image, identified by its digest. Before you apply them to an installation, compare:
+
+```
+docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
+```
+
+The output must contain `sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81`. A different digest is a different build: these files do not describe it.
+To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The files are not signed, and no build attestation is published.
+
+Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.
 
 ## Keeping it current
 

@@ -48,6 +48,15 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **Clearer security evidence:** `docs/sbom/ADVISORIES.md` now opens with the
+  exact image assessed, the release decision and what can be patched today. It
+  counts package matches and unique CVEs separately, shows the distribution's
+  severity and the NVD severity side by side, joins the CISA known-exploited
+  catalog and FIRST EPSS scores, and lists who maintains each major component
+  and until when. New files: `SECURITY-POLICY.md` (the release rules),
+  `manifest.json` (checksums and data sources), `HISTORY.md` and `vex.json`.
+  The enforced release rules are unchanged; the added checks are reported but
+  do not block a release yet.
 - **Database location is fixed.** The server's data directory is stated in the
   image configuration, and the container refuses to start, before creating
   anything, if the server would keep its data outside the database volume. A
