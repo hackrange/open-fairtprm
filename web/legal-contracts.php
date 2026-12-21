@@ -47,7 +47,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_contract'])) {
         $clmError = t('contracts.err_csrf');
     } else {
         try {
+            // The procurement owner is checked before anything is created, then set through the renewal service.
+            $clmPo = (int)($_POST['procurement_owner_id'] ?? 0);
+            if ($clmPo && (!ContractRenewalService::canManage($clmCtx)
+                || !in_array($clmPo, array_map(fn($u) => (int)$u['id'], (new ContractRenewalService($db, $clmSvc))->procurementOwnerCandidates()), true))) {
+                throw new InvalidArgumentException('contracts.err_owner');
+            }
             $newId = $clmSvc->create($clmCtx, $_POST);
+            if ($clmPo) (new ContractRenewalService($db, $clmSvc))->updateTerms($clmCtx, $newId, ['procurement_owner_id' => (string)$clmPo]);
             $session->set('contracts_flash', ['ok', 'contracts.created']);
             header('Location: legal-contract.php?id=' . (int)$newId);
             exit;
@@ -98,6 +105,7 @@ if (($_GET['export'] ?? '') === 'csv') {
 }
 $clmVendors = $db->fetchAll("SELECT id, vendor_name FROM vendor_onboarding_requests WHERE status NOT IN ('rejected') AND vendor_name <> '' ORDER BY vendor_name LIMIT 3000");
 $clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
+$clmProcOwners = ContractRenewalService::canManage($clmCtx) ? (new ContractRenewalService($db, $clmSvc))->procurementOwnerCandidates() : [];
 $clmPartyNames = $clmSvc->counterpartySuggestions();
 $csrfToken = $security->generateCSRFToken();
 $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
@@ -268,6 +276,17 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                                     <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
                                     <?php foreach ($clmOwners as $ow): ?>
                                     <option value="<?php echo (int)$ow['id']; ?>"<?php echo $fv('legal_owner_id') === (string)$ow['id'] ? ' selected' : ''; ?>><?php echo e($ow['full_name'] ?: $ow['username']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <?php endif; ?>
+                            <?php if ($clmProcOwners): ?>
+                            <div>
+                                <label for="c_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label>
+                                <select id="c_powner" name="procurement_owner_id">
+                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
+                                    <?php foreach ($clmProcOwners as $po): ?>
+                                    <option value="<?php echo (int)$po['id']; ?>"<?php echo $fv('procurement_owner_id') === (string)$po['id'] ? ' selected' : ''; ?>><?php echo e($po['full_name'] ?: $po['username']); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>

@@ -38,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
                 case 'details':
                     $clmSvc->updateDetails($clmCtx, $clmId, $_POST);
+                    if (array_key_exists('procurement_owner_id', $_POST) && ContractRenewalService::canManage($clmCtx)) {
+                        $clmRenewSvc->updateTerms($clmCtx, $clmId, ['procurement_owner_id' => (string)$_POST['procurement_owner_id']]);
+                    }
                     break;
                 case 'renewal':
                     $clmRenewSvc->updateTerms($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['renewal_type', 'renewal_term_months',

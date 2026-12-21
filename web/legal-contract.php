@@ -424,6 +424,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                             <?php if ($clm['vendor_request_id']): ?><a href="vendor-onboarding.php?id=<?php echo (int)$clm['vendor_request_id']; ?>"><?php echo e($clm['vendor_name']); ?></a><?php if ($clm['counterparty_name'] !== ''): ?> (<?php echo e($clm['counterparty_name']); ?>)<?php endif; ?>
                             <?php else: ?><?php echo e($clm['counterparty_name']); ?><?php endif; ?></dd></div>
                         <div><dt><?php echo e(t('contracts.f_owner')); ?></dt><dd><?php echo e($clm['owner_name'] ?: '-'); ?></dd></div>
+                        <div><dt><?php echo e(t('contracts.f_proc_owner')); ?></dt><dd id="sumProcOwner"><?php echo e($clm['procurement_owner_name'] ?: '-'); ?></dd></div>
                         <div><dt><?php echo e(t('contracts.requested_by')); ?></dt><dd><?php echo e($clm['requested_by_name'] ?: '-'); ?></dd></div>
                         <div><dt><?php echo e(t('contracts.f_value')); ?></dt><dd><?php echo $clm['contract_value'] !== null ? e(number_format((float)$clm['contract_value'], 2) . ' ' . $clm['currency']) : '-'; ?></dd></div>
                         <div><dt><?php echo e(t('contracts.f_effective')); ?></dt><dd><?php echo e($clm['effective_date'] ?: '-'); ?></dd></div>
@@ -459,6 +460,12 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                                 <div><label for="d_owner"><?php echo e(t('contracts.f_owner')); ?></label><select id="d_owner" name="legal_owner_id">
                                     <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
                                     <?php foreach ($clmOwners as $ow): ?><option value="<?php echo (int)$ow['id']; ?>"<?php echo (int)$clm['legal_owner_id'] === (int)$ow['id'] ? ' selected' : ''; ?>><?php echo e($ow['full_name'] ?: $ow['username']); ?></option><?php endforeach; ?>
+                                </select></div>
+                                <?php endif; ?>
+                                <?php if ($clmRenewCan): ?>
+                                <div><label for="d_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label><select id="d_powner" name="procurement_owner_id">
+                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
+                                    <?php foreach ($clmProcOwners as $po): ?><option value="<?php echo (int)$po['id']; ?>"<?php echo (int)$clm['procurement_owner_id'] === (int)$po['id'] ? ' selected' : ''; ?>><?php echo e($po['full_name'] ?: $po['username']); ?></option><?php endforeach; ?>
                                 </select></div>
                                 <?php endif; ?>
                                 <div class="wide"><label for="d_desc"><?php echo e(t('contracts.f_description')); ?></label><textarea id="d_desc" name="description" rows="3" maxlength="5000"><?php echo e((string)$clm['description']); ?></textarea></div>

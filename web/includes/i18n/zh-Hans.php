@@ -7558,7 +7558,7 @@ return [
     'contracts.rn_type_evergreen' => '长期有效（无结束日期）',
     'contracts.f_renewal_type' => '续约',
     'contracts.rn_term' => '续约 %d 个月',
-    'contracts.f_proc_owner' => '采购负责人',
+    'contracts.f_proc_owner' => '采购/寻源负责人',
     'contracts.f_external_ref' => 'ERP / 采购编号',
     'contracts.rn_decision' => '决定',
     'contracts.rn_dec_renew' => '续约',

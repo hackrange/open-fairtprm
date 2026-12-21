@@ -7558,7 +7558,7 @@ return [
     'contracts.rn_type_evergreen' => 'Безстроковий (без дати закінчення)',
     'contracts.f_renewal_type' => 'Поновлення',
     'contracts.rn_term' => 'Поновлюється на %d міс.',
-    'contracts.f_proc_owner' => 'Відповідальний із закупівель',
+    'contracts.f_proc_owner' => 'Відповідальний із закупівель/постачання',
     'contracts.f_external_ref' => 'Посилання ERP / закупівель',
     'contracts.rn_decision' => 'Рішення',
     'contracts.rn_dec_renew' => 'Поновити',

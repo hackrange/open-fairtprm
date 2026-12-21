@@ -92,6 +92,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
   contract whose legal owner was a Cyber TPRM user (and not also Legal or an
   administrator) gets a handover task on the account changes list, so a
   manager can take it over. The access policy texts and documentation say so.
+- **Procurement/Sourcing owner next to the legal owner.** A contract's
+  procurement owner, now labeled Procurement/Sourcing owner, can be set right
+  under the legal owner in Edit details and in the New contract form, and the
+  contract summary shows it. It follows the same rules as before (who may set
+  it, who may be chosen) and is recorded on the activity log.
 - **New: People who leave are handed over, not erased.** Removing a person in
   Admin > Users, or a SCIM DELETE from the identity provider, now keeps the
   account as departed: it can never sign in again (password, two-factor,
