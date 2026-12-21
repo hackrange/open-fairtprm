@@ -177,6 +177,11 @@
         <tr><td><strong><a href="#legal-contracts">Contracts (CLM)</a></strong></td><td>Contract statuses from Intake to Executed, every version kept exactly, Word redlines, detection of changes made without track changes, approve or push back on the other party's edits, internal comments, optional AI review, and a tamper-evident log.</td><td>Legal, Procurement</td></tr>
         <tr><td><strong><a href="#legal-contract-portal">Secure link for the other party</a></strong></td><td>Share a contract version through an expiring link protected by an emailed code; they download, upload their reply, message you or confirm they agree.</td><td>Legal</td></tr>
         <tr><td><strong><a href="#legal-contract-signature">Electronic signature</a></strong></td><td>Send the locked version for signature: emailed code, consent, open the PDF, type a name; a certificate of completion is added and the PDF is sealed, with an optional trusted timestamp.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Contract access policy</a></strong></td><td>One policy decides who reads, reviews and manages contracts: Small team or Enterprise, restricted contracts with a named access list, and exceptional access with a reason and a second-person review.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">Contract duties when an account changes</a></strong></td><td>When a person is deactivated, deleted or loses a role, their approvals, ownerships and signatures go to a queue for Legal; nothing is reassigned automatically.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">Approval rules and steps</a></strong></td><td>Rules by contract type and value name who must approve, in up to five ordered steps, before a version is locked or sent for signature.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">Execution evidence and corrections</a></strong></td><td>Record a signed copy found later, correct the signing details with a reason, or rescind a wrong record with a second person's confirmation.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">DocuSign connector</a></strong></td><td>Send the locked version through your own DocuSign account; the completed PDF is fetched, checked and filed, and the contract becomes Executed.</td><td>Legal, Admins</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Super-Admin account tier</a></strong></td><td>Only Super Admins can create, edit, or delete other administrator accounts.</td><td>Super Admins</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1467,6 +1472,128 @@
     <div class="callout callout-warning">
         <strong>About the legal standing:</strong> this is a simple electronic signature as recognized by the U.S. ESIGN Act and UETA and by eIDAS in the EU. Some documents (for example certain real estate, family or notarized documents, or contracts that require a qualified electronic signature) cannot be signed this way. Check with your counsel when in doubt.
     </div>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>Contract Access Policy <span class="new-badge">New in 3.1.0</span></h2>
+    <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">Access policy</span>.</p>
+    <table class="doc-table">
+        <tr><th>Setting</th><th>Who can do what</th></tr>
+        <tr><td><strong>Small team</strong> (default)</td><td>Administrators, Cyber TPRM and Legal manage contracts. Procurement works on intake and drafting and reads the rest. This is how contracts worked before the policy existed: nothing changes on upgrade.</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>Duties are separated. Only Legal manages contracts. Cyber TPRM reads and comments. Procurement works on intake and drafting. Auditors read. An administrator account has no access to contracts of its own. A version can be locked for signature only after an approval package was approved.</td></tr>
+    </table>
+    <p>Before you change the setting, the page shows what the change means for each person. <strong>Tightening</strong> the policy applies at once. <strong>Loosening</strong> it is only proposed: it takes effect when a second person from the Legal group confirms it. The policy revision in force is written to the activity log each time a version is locked for signature.</p>
+    <h3>Restricted contracts</h3>
+    <p>A contract can be restricted to its legal owner and a named access list, with a reason. For everyone else the contract is left out everywhere: lists, counts, the renewals view, linked agreements, the dashboard, name suggestions, renewal and insurance emails, file downloads and the API (an API token never reaches a restricted contract). Opening its address shows a notice that names nothing.</p>
+    <ul>
+        <li>Approvers, delegates and the person handed a notice letter are added to the access list automatically.</li>
+        <li>The last person who manages the contract cannot be removed from the list.</li>
+        <li>A person without a contracts role can be added to read one contract only.</li>
+    </ul>
+    <h3>Exceptional access</h3>
+    <p>Someone who manages contracts, or an administrator, can open a contract they are not allowed to see only by giving a written reason. The access:</p>
+    <ul>
+        <li>ends by itself after a set number of hours (4 by default; 1 to 24, set on the Access policy card);</li>
+        <li>is written to the contract's activity log and to the audit log;</li>
+        <li>is reported by email to the legal owner and the access list;</li>
+        <li>stays on a review list until a second person has reviewed it;</li>
+        <li>gives reading rights only, for someone whose role does not manage contracts.</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>Good to know:</strong> the dashboard keeps its cached figures apart for each audience, so a count never reveals that a restricted contract exists.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>Contract Duties When an Account Changes <span class="new-badge">New in 3.1.0</span></h2>
+    <p>When an account is deactivated or deleted (through SCIM, by an administrator, or by a scheduled action), or loses the role a duty needs, FairTPRM takes care of that person's contract duties. A daily check catches changes made anywhere else. <strong>Nothing is reassigned automatically:</strong> a person from Legal decides who takes over.</p>
+    <table class="doc-table">
+        <tr><th>The person was</th><th>What happens</th></tr>
+        <tr><td>An approver with a pending approval</td><td>The approval is released. The approval package stays open and the contract cannot be locked for signature until Legal names a replacement or withdraws the package. Decisions already made stay on the record, and the replacement sees them.</td></tr>
+        <tr><td>The legal owner or procurement owner of an open contract</td><td>The contract goes to a queue on the contracts list. Legal names the successor on the contract page.</td></tr>
+        <tr><td>A signer who still owes an in-app signature</td><td>The signature goes to the same queue. A signer is never replaced by the system.</td></tr>
+        <tr><td>Holding edit rights, an access list entry, a notice letter, or a proposed policy change</td><td>These are taken back.</td></tr>
+    </table>
+    <p>An identity provider often reports the same change more than once: a repeated report creates no second task. Activating the account again restores nothing; duties are assigned again by a person. Every step is written to the contract's activity log and the audit log, and the people who manage contracts get one email per change.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-approval-rules">
+    <h2>Approval Rules and Steps <span class="new-badge">New in 3.1.0</span></h2>
+    <p>Approval rules say who must approve a contract before it can be signed. They are kept under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">Approval rules</span> by the people who manage contracts. With no rules, nothing changes.</p>
+    <p>A rule reads: contracts of <em>a type</em> (or any type) worth <em>at least an amount</em> (or any amount) need the approval of <em>one named person</em>, or of <em>any one member of a group</em>, at <em>a step</em> from 1 to 5.</p>
+    <ol class="steps">
+        <li>On the Approval rules card, choose the contract type, the amount and its currency, the approver (a person or a group) and the step, and add the rule.</li>
+        <li>When someone asks for approval of a version, the form lists the rules that apply and who can answer for each. An approver must be named for every rule.</li>
+        <li>Steps run in order. Approvers in the same step are asked together. A later step is asked, and can decide, only when the earlier step is done.</li>
+        <li>When every step has approved, the version can be locked for signature.</li>
+    </ol>
+    <h3>What the rules guarantee</h3>
+    <ul>
+        <li><strong>A rule cannot be skipped.</strong> Without an approver for every rule the request is refused, the requester cannot answer for a rule, and withdrawing a package does not lift what a rule requires.</li>
+        <li><strong>Unknown value counts as over the amount.</strong> A contract with no value, or with a value in another currency than the rule's, is treated as needing the approval.</li>
+        <li><strong>Approval is tied to the terms.</strong> It covers the exact version and the contract's type, value and currency. When one of them changes, the package no longer counts and approval is asked for again.</li>
+        <li><strong>Checked twice.</strong> The rules are checked when the version is locked for signature and again when it is sent for signature (built-in e-signature or DocuSign), against the contract and the rules as they are at that moment.</li>
+        <li><strong>Replacements keep their place.</strong> A replacement for an approver who left takes over the same step and rule.</li>
+    </ul>
+    <p>Adding, switching off and deleting a rule is written to the audit log.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-execution-evidence">
+    <h2>Execution Evidence and Corrections <span class="new-badge">New in 3.1.0</span></h2>
+    <p>The <span class="field-label">Execution evidence</span> card on a contract shows how the contract was signed and how well that is proven: sealed by the built-in e-signature, a signed copy whose signature was verified, a copy accepted with a written reason, or no copy on record. Legal can put the record right after the fact. The stored file is never changed, and every action is written to the activity log and the audit log with the old and new values.</p>
+    <h3>Record the signed copy later</h3>
+    <p>An executed or expired contract with no signed copy on record (executed before evidence was kept, or marked executed with a reason) can take the PDF once it is found. The file gets the same signature check as any copy signed elsewhere, becomes the evidence in force and is filed with the vendor. The contract's status and dates do not change.</p>
+    <h3>Correct the details</h3>
+    <p>The signing date, the signers and the reference typed in with a copy signed elsewhere can be corrected, with a reason.</p>
+    <h3>Rescind a wrong record</h3>
+    <p>When the record itself is wrong (wrong file, wrong contract, a signature without authority):</p>
+    <ol class="steps">
+        <li>One Legal user asks for the rescission and gives the reason.</li>
+        <li>A <strong>second</strong> Legal user confirms it. The person who asked cannot confirm their own request; the request can also be dropped.</li>
+        <li>An executed contract goes back to <strong>Negotiation</strong>, unlocked. An expired or terminated contract keeps its status.</li>
+    </ol>
+    <p>The file stays on record, marked as no longer the executed copy, and the card keeps showing who rescinded it and why. A correct copy can be recorded afterwards.</p>
+    <div class="callout callout-info">
+        <strong>About signature checks:</strong> a signed PDF is checked for an intact digital signature and for changes made after signing. Validation data that a signing service adds after its signature (certificates and revocation answers, as in a DocuSign PDF) is not a change. A signature that is intact but issued by a certificate authority this server does not know is shown as valid but not trusted.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>DocuSign Connector <span class="new-badge">New in 3.1.0</span></h2>
+    <p>The version locked for signature can be sent through your own DocuSign account instead of the built-in e-signature. Sending uses the same checks, the same locked version and exactly the same PDF. Signers get DocuSign's own email and sign there. When the envelope is completed, FairTPRM downloads the combined PDF (documents and certificate of completion), keeps it byte for byte, checks it like any signed copy, files it with the vendor and moves the contract to <strong>Executed</strong>.</p>
+    <h3>Connecting your DocuSign account</h3>
+    <p>An administrator does this once, under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">DocuSign</span>. You need a DocuSign account with API access; a free developer account is enough for a trial.</p>
+    <ol class="steps">
+        <li><strong>Create an app.</strong> In DocuSign, open <span class="menu-label">Apps and Keys</span> and add an app. If DocuSign asks for the kind of integration, choose the one for an integration your own organization uses (shown as <em>Private custom integration</em>), not a partner or reseller type. Copy the app's <strong>integration key</strong>.</li>
+        <li><strong>Add a key pair.</strong> In the app, under Service Integration, generate an RSA key pair and copy the <strong>private key</strong> at once: DocuSign shows it only one time. No secret key is needed.</li>
+        <li><strong>Add a redirect URI.</strong> In the app, add the address of your CLM Settings page (shown on the DocuSign card) as a redirect URI. It is used only for the consent step below.</li>
+        <li><strong>Find the user ID.</strong> On the Apps and Keys page, copy the <strong>User ID</strong> of the DocuSign user the contracts are sent as.</li>
+        <li><strong>Enter the values.</strong> On the DocuSign card, choose the environment (developer or production), enter the integration key, the user ID and the private key, and save. The connection is tested at once.</li>
+        <li><strong>Grant consent once.</strong> The first test answers that consent is required. Click <span class="btn-label">Open the DocuSign consent page</span>, sign in as that DocuSign user (or as a DocuSign administrator) and accept. You come back to CLM Settings, which tests the connection again and shows the result.</li>
+    </ol>
+    <p>The private key, the Connect key and the access token are stored encrypted and are never shown again. The server must be able to reach <code>account.docusign.com</code> (production) or <code>account-d.docusign.com</code> (developer) and <code>*.docusign.net</code> over HTTPS.</p>
+    <h3>Optional: status messages from DocuSign (Connect)</h3>
+    <p>Without this, a scheduled job (<span class="field-label">CLM DocuSign Status</span>, every 15 minutes) reads each open envelope. With it, DocuSign tells FairTPRM about a signature within seconds. Your FairTPRM address must be reachable from the internet over HTTPS.</p>
+    <ol class="steps">
+        <li>In DocuSign, open the admin pages, then <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, and add a secret key. Copy it at once.</li>
+        <li>On the DocuSign card, enter it as the <span class="field-label">Connect HMAC key</span> and tick <span class="field-label">Receive status messages from DocuSign (Connect)</span>.</li>
+    </ol>
+    <p>No Connect configuration is needed in DocuSign: each envelope carries the address to notify. A message is accepted only when its HMAC-SHA256 signature matches the stored key, a repeated message is handled once, and nothing in a message is believed: it only makes FairTPRM read that envelope from DocuSign.</p>
+    <h3>Sending and following an envelope</h3>
+    <ol class="steps">
+        <li>Lock the version for signature and add the signers, as for the built-in e-signature.</li>
+        <li>Under <span class="field-label">Send with</span>, choose <strong>DocuSign</strong>, then click <span class="btn-label">Send for signature</span>. Signature fields come from the signature spots in the document; a signer without one gets a field at the foot of the last page. Signers sign in order or all at once, and the envelope expires after the number of days you chose.</li>
+        <li>The Signatures card shows the envelope's status. Legal can read the status on request or void the envelope with a reason.</li>
+    </ol>
+    <ul>
+        <li>No envelope is sent twice: when an answer from DocuSign is lost, the envelope is looked up before anything is sent again.</li>
+        <li>Declined, voided and expired envelopes close with the reason and leave the contract ready to be sent again.</li>
+        <li>While an envelope is out, the contract cannot be unlocked, sent again or recorded as signed elsewhere. Void the envelope first.</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>Limits of this version:</strong> one PDF per envelope, no embedded signing, and no DocuSign templates. Moving from a developer account to production follows DocuSign's own go-live review of the app.
+    </div>
+    <p>DocuSign is a trademark of Docusign, Inc. FairTPRM is not affiliated with or endorsed by Docusign, Inc.</p>
 </div>
 
 <div class="doc-section" id="dashboard-modules">

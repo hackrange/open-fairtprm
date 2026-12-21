@@ -176,6 +176,11 @@
         <tr><td><strong><a href="#legal-contracts">Contrats (CLM)</a></strong></td><td>Statuts de contrat de Réception à Signé, chaque version conservée à l'identique, versions comparées Word, détection des modifications faites sans suivi des modifications, acceptation ou contestation des modifications du cocontractant, commentaires internes, analyse IA facultative et journal infalsifiable.</td><td>Juridique, Approvisionnement</td></tr>
         <tr><td><strong><a href="#legal-contract-portal">Lien sécurisé pour le cocontractant</a></strong></td><td>Partagez une version du contrat par un lien à durée limitée protégé par un code envoyé par e-mail ; le cocontractant télécharge, dépose sa réponse, vous écrit ou confirme son accord.</td><td>Juridique</td></tr>
         <tr><td><strong><a href="#legal-contract-signature">Signature électronique</a></strong></td><td>Envoyez la version verrouillée pour signature : code envoyé par e-mail, consentement, ouverture du PDF, saisie du nom ; un certificat d'achèvement est ajouté et le PDF est scellé, avec un horodatage de confiance facultatif.</td><td>Juridique</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Politique d'accès aux contrats</a></strong></td><td>Une seule politique décide qui lit, examine et gère les contrats : Small team ou Enterprise, contrats restreints avec une liste d'accès nominative, et accès exceptionnel avec un motif et une revue par une deuxième personne.</td><td>Juridique, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">Tâches liées aux contrats lorsqu'un compte change</a></strong></td><td>Lorsqu'une personne est désactivée, supprimée ou perd un rôle, ses approbations, ses responsabilités et ses signatures vont dans une file d'attente pour le Juridique ; rien n'est réattribué automatiquement.</td><td>Juridique, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">Règles et étapes d'approbation</a></strong></td><td>Des règles par type et valeur de contrat nomment qui doit approuver, en cinq étapes ordonnées au plus, avant qu'une version soit verrouillée ou envoyée pour signature.</td><td>Juridique</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">Preuves de signature et corrections</a></strong></td><td>Enregistrez un exemplaire signé retrouvé plus tard, corrigez les informations de signature avec un motif, ou annulez un enregistrement erroné avec la confirmation d'une deuxième personne.</td><td>Juridique</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">Connecteur DocuSign</a></strong></td><td>Envoyez la version verrouillée par votre propre compte DocuSign ; le PDF terminé est récupéré, vérifié et classé, et le contrat passe au statut Signé.</td><td>Juridique, Admins</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Niveau super-administrateur</a></strong></td><td>Deux niveaux de comptes administrateur : seuls les super-administrateurs peuvent créer, modifier ou supprimer d'autres comptes administrateur, empêchant ainsi l'escalade des privilèges.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">Utilisation et coûts IA</a></strong></td><td>Suivez l'utilisation des jetons IA par plateforme, configurez les taux de coût et définissez une limite budgétaire mensuelle pour mettre automatiquement en pause les fonctionnalités IA en cas de dépassement.</td><td>Admins</td></tr>
     </table>
@@ -1467,6 +1472,128 @@
     <div class="callout callout-warning">
         <strong>À propos de la valeur juridique :</strong> il s'agit d'une signature électronique simple telle que reconnue aux États-Unis par l'ESIGN Act et l'UETA, et dans l'UE par le règlement eIDAS. Certains documents (par exemple certains actes immobiliers, familiaux ou notariés, ou les contrats qui exigent une signature électronique qualifiée) ne peuvent pas être signés de cette façon. En cas de doute, consultez votre conseil juridique.
     </div>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>Politique d'accès aux contrats <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>Une seule politique décide qui peut lire, examiner et gérer les contrats. Chaque page, liste, téléchargement de fichier, chiffre du tableau de bord, e-mail et appel d'API interroge la même politique : une personne ne voit donc jamais à un endroit ce qui lui est refusé à un autre. Définissez-la dans <span class="menu-label">Juridique</span> &rarr; <span class="menu-label">Paramètres CLM</span> &rarr; <span class="field-label">Politique d'accès</span>.</p>
+    <table class="doc-table">
+        <tr><th>Réglage</th><th>Qui peut faire quoi</th></tr>
+        <tr><td><strong>Small team</strong> (par défaut)</td><td>Les administrateurs, Cyber TPRM et le Juridique gèrent les contrats. L'Approvisionnement travaille sur la réception et la rédaction et lit le reste. C'est ainsi que les contrats fonctionnaient avant l'existence de la politique : rien ne change à la mise à niveau.</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>Les fonctions sont séparées. Seul le Juridique gère les contrats. Cyber TPRM lit et commente. L'Approvisionnement travaille sur la réception et la rédaction. Les auditeurs lisent. Un compte administrateur n'a, à lui seul, aucun accès aux contrats. Une version ne peut être verrouillée pour signature qu'après l'approbation d'un dossier d'approbation.</td></tr>
+    </table>
+    <p>Avant que vous ne changiez le réglage, la page montre ce que le changement signifie pour chaque personne. <strong>Durcir</strong> la politique s'applique immédiatement. <strong>L'assouplir</strong> n'est que proposé : le changement prend effet lorsqu'une deuxième personne du groupe Juridique le confirme. La révision de la politique en vigueur est inscrite dans le journal d'activité chaque fois qu'une version est verrouillée pour signature.</p>
+    <h3>Contrats restreints</h3>
+    <p>Un contrat peut être restreint à son responsable juridique et à une liste d'accès nominative, avec un motif. Pour toutes les autres personnes, le contrat est omis partout : listes, compteurs, vue des renouvellements, accords liés, tableau de bord, suggestions de noms, e-mails de renouvellement et d'assurance, téléchargements de fichiers et API (un jeton d'API n'atteint jamais un contrat restreint). L'ouverture de son adresse affiche un avis qui ne nomme rien.</p>
+    <ul>
+        <li>Les approbateurs, les délégués et la personne à qui une lettre de notification est remise sont ajoutés automatiquement à la liste d'accès.</li>
+        <li>La dernière personne qui gère le contrat ne peut pas être retirée de la liste.</li>
+        <li>Une personne sans rôle lié aux contrats peut être ajoutée pour lire un seul contrat.</li>
+    </ul>
+    <h3>Accès exceptionnel</h3>
+    <p>Une personne qui gère les contrats, ou un administrateur, ne peut ouvrir un contrat qu'elle n'est pas autorisée à voir qu'en donnant un motif écrit. Cet accès :</p>
+    <ul>
+        <li>prend fin de lui-même après un nombre d'heures défini (4 par défaut ; de 1 à 24, défini dans la carte Politique d'accès) ;</li>
+        <li>est inscrit dans le journal d'activité du contrat et dans le journal d'audit ;</li>
+        <li>est signalé par e-mail au responsable juridique et à la liste d'accès ;</li>
+        <li>reste sur une liste de revue jusqu'à ce qu'une deuxième personne l'ait examiné ;</li>
+        <li>ne donne que des droits de lecture à une personne dont le rôle ne gère pas les contrats.</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>Bon à savoir :</strong> le tableau de bord garde ses chiffres en cache séparément pour chaque public, de sorte qu'un compteur ne révèle jamais l'existence d'un contrat restreint.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>Tâches liées aux contrats lorsqu'un compte change <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>Lorsqu'un compte est désactivé ou supprimé (par SCIM, par un administrateur ou par une action planifiée), ou perd le rôle qu'une tâche exige, FairTPRM prend en charge les tâches de cette personne liées aux contrats. Un contrôle quotidien repère les changements faits ailleurs. <strong>Rien n'est réattribué automatiquement :</strong> une personne du Juridique décide qui prend le relais.</p>
+    <table class="doc-table">
+        <tr><th>La personne était</th><th>Ce qui se passe</th></tr>
+        <tr><td>Un approbateur avec une approbation en attente</td><td>L'approbation est libérée. Le dossier d'approbation reste ouvert et le contrat ne peut pas être verrouillé pour signature tant que le Juridique n'a pas nommé un remplaçant ou retiré le dossier. Les décisions déjà prises restent enregistrées, et le remplaçant les voit.</td></tr>
+        <tr><td>Le responsable juridique ou le responsable achats d'un contrat ouvert</td><td>Le contrat va dans une file d'attente sur la liste des contrats. Le Juridique nomme le successeur sur la page du contrat.</td></tr>
+        <tr><td>Un signataire qui doit encore une signature dans l'application</td><td>La signature va dans la même file d'attente. Un signataire n'est jamais remplacé par le système.</td></tr>
+        <tr><td>Titulaire de droits de modification, d'une entrée dans une liste d'accès, d'une lettre de notification ou d'un changement de politique proposé</td><td>Ces éléments sont repris.</td></tr>
+    </table>
+    <p>Un fournisseur d'identité signale souvent le même changement plus d'une fois : un signalement répété ne crée pas de seconde tâche. Réactiver le compte ne rétablit rien ; les tâches sont attribuées de nouveau par une personne. Chaque étape est inscrite dans le journal d'activité du contrat et dans le journal d'audit, et les personnes qui gèrent les contrats reçoivent un e-mail par changement.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-approval-rules">
+    <h2>Règles et étapes d'approbation <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>Les règles d'approbation indiquent qui doit approuver un contrat avant qu'il puisse être signé. Elles sont tenues dans <span class="menu-label">Juridique</span> &rarr; <span class="menu-label">Paramètres CLM</span> &rarr; <span class="field-label">Règles d'approbation</span> par les personnes qui gèrent les contrats. Sans règle, rien ne change.</p>
+    <p>Une règle se lit ainsi : les contrats d'<em>un type</em> (ou de tout type) d'une valeur d'<em>au moins un montant</em> (ou de tout montant) nécessitent l'approbation d'<em>une personne nommée</em>, ou de <em>n'importe quel membre d'un groupe</em>, à <em>une étape</em> de 1 à 5.</p>
+    <ol class="steps">
+        <li>Dans la carte Règles d'approbation, choisissez le type de contrat, le montant et sa devise, l'approbateur (une personne ou un groupe) et l'étape, puis ajoutez la règle.</li>
+        <li>Lorsque quelqu'un demande l'approbation d'une version, le formulaire énumère les règles qui s'appliquent et qui peut répondre pour chacune. Un approbateur doit être nommé pour chaque règle.</li>
+        <li>Les étapes se déroulent dans l'ordre. Les approbateurs d'une même étape sont sollicités ensemble. Une étape ultérieure n'est sollicitée, et ne peut décider, que lorsque l'étape précédente est terminée.</li>
+        <li>Lorsque toutes les étapes ont approuvé, la version peut être verrouillée pour signature.</li>
+    </ol>
+    <h3>Ce que les règles garantissent</h3>
+    <ul>
+        <li><strong>Une règle ne peut pas être contournée.</strong> Sans approbateur pour chaque règle, la demande est refusée, le demandeur ne peut pas répondre pour une règle, et retirer un dossier ne lève pas ce qu'une règle exige.</li>
+        <li><strong>Une valeur inconnue compte comme supérieure au montant.</strong> Un contrat sans valeur, ou dont la valeur est dans une autre devise que celle de la règle, est traité comme nécessitant l'approbation.</li>
+        <li><strong>L'approbation est liée aux conditions.</strong> Elle couvre la version exacte ainsi que le type, la valeur et la devise du contrat. Lorsque l'un d'eux change, le dossier ne compte plus et l'approbation est demandée de nouveau.</li>
+        <li><strong>Vérifié deux fois.</strong> Les règles sont vérifiées lorsque la version est verrouillée pour signature, puis de nouveau lorsqu'elle est envoyée pour signature (signature électronique intégrée ou DocuSign), par rapport au contrat et aux règles tels qu'ils sont à ce moment-là.</li>
+        <li><strong>Les remplaçants gardent leur place.</strong> Le remplaçant d'un approbateur parti reprend la même étape et la même règle.</li>
+    </ul>
+    <p>L'ajout, la désactivation et la suppression d'une règle sont inscrits dans le journal d'audit.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-execution-evidence">
+    <h2>Preuves de signature et corrections <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>La carte <span class="field-label">Preuves de signature</span> d'un contrat montre comment le contrat a été signé et dans quelle mesure cela est prouvé : scellé par la signature électronique intégrée, un exemplaire signé dont la signature a été vérifiée, un exemplaire accepté avec un motif écrit, ou aucun exemplaire enregistré. Le Juridique peut rectifier l'enregistrement après coup. Le fichier stocké n'est jamais modifié, et chaque action est inscrite dans le journal d'activité et dans le journal d'audit avec les anciennes et les nouvelles valeurs.</p>
+    <h3>Enregistrer l'exemplaire signé plus tard</h3>
+    <p>Un contrat signé ou expiré sans exemplaire signé enregistré (signé avant que les preuves ne soient conservées, ou marqué comme signé avec un motif) peut recevoir le PDF une fois celui-ci retrouvé. Le fichier subit la même vérification de signature que tout exemplaire signé ailleurs, devient la preuve en vigueur et est classé avec le fournisseur. Le statut et les dates du contrat ne changent pas.</p>
+    <h3>Corriger les informations</h3>
+    <p>La date de signature, les signataires et la référence saisis avec un exemplaire signé ailleurs peuvent être corrigés, avec un motif.</p>
+    <h3>Annuler un enregistrement erroné</h3>
+    <p>Lorsque l'enregistrement lui-même est erroné (mauvais fichier, mauvais contrat, signature sans pouvoir) :</p>
+    <ol class="steps">
+        <li>Un utilisateur du Juridique demande la rescision et en donne le motif.</li>
+        <li>Un <strong>deuxième</strong> utilisateur du Juridique la confirme. La personne qui a fait la demande ne peut pas confirmer sa propre demande ; la demande peut aussi être abandonnée.</li>
+        <li>Un contrat signé revient en <strong>Négociation</strong>, déverrouillé. Un contrat expiré ou résilié garde son statut.</li>
+    </ol>
+    <p>Le fichier reste enregistré, marqué comme n'étant plus l'exemplaire signé, et la carte continue d'indiquer qui l'a annulé et pourquoi. Un exemplaire correct peut être enregistré par la suite.</p>
+    <div class="callout callout-info">
+        <strong>À propos des vérifications de signature :</strong> dans un PDF signé, on vérifie que la signature numérique est intacte et qu'aucune modification n'a été faite après la signature. Les données de validation qu'un service de signature ajoute après sa signature (certificats et réponses de révocation, comme dans un PDF DocuSign) ne sont pas une modification. Une signature intacte mais émise par une autorité de certification que ce serveur ne connaît pas est affichée comme valide mais non approuvée.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>Connecteur DocuSign <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>La version verrouillée pour signature peut être envoyée par votre propre compte DocuSign au lieu de la signature électronique intégrée. L'envoi utilise les mêmes vérifications, la même version verrouillée et exactement le même PDF. Les signataires reçoivent l'e-mail propre à DocuSign et signent là-bas. Lorsque l'enveloppe est terminée, FairTPRM télécharge le PDF combiné (documents et certificat d'achèvement), le conserve octet pour octet, le vérifie comme tout exemplaire signé, le classe avec le fournisseur et fait passer le contrat au statut <strong>Signé</strong>.</p>
+    <h3>Connecter votre compte DocuSign</h3>
+    <p>Un administrateur le fait une seule fois, dans <span class="menu-label">Juridique</span> &rarr; <span class="menu-label">Paramètres CLM</span> &rarr; <span class="field-label">DocuSign</span>. Il vous faut un compte DocuSign avec accès à l'API ; un compte développeur gratuit suffit pour un essai.</p>
+    <ol class="steps">
+        <li><strong>Créez une application.</strong> Dans DocuSign, ouvrez <span class="menu-label">Apps and Keys</span> et ajoutez une application. Si DocuSign demande le type d'intégration, choisissez celui d'une intégration utilisée par votre propre organisation (affiché sous le nom <em>Private custom integration</em>), et non un type partenaire ou revendeur. Copiez la <strong>clé d'intégration</strong> de l'application.</li>
+        <li><strong>Ajoutez une paire de clés.</strong> Dans l'application, sous Service Integration, générez une paire de clés RSA et copiez la <strong>clé privée</strong> immédiatement : DocuSign ne l'affiche qu'une seule fois. Aucune clé secrète n'est nécessaire.</li>
+        <li><strong>Ajoutez un URI de redirection.</strong> Dans l'application, ajoutez l'adresse de votre page Paramètres CLM (affichée sur la carte DocuSign) comme URI de redirection. Elle ne sert qu'à l'étape de consentement ci-dessous.</li>
+        <li><strong>Trouvez l'ID utilisateur.</strong> Sur la page Apps and Keys, copiez le <strong>User ID</strong> de l'utilisateur DocuSign au nom duquel les contrats sont envoyés.</li>
+        <li><strong>Saisissez les valeurs.</strong> Sur la carte DocuSign, choisissez l'environnement (développeur ou production), saisissez la clé d'intégration, l'ID utilisateur et la clé privée, puis enregistrez. La connexion est testée immédiatement.</li>
+        <li><strong>Donnez le consentement une fois.</strong> Le premier test répond que le consentement est requis. Cliquez sur <span class="btn-label">Ouvrir la page de consentement DocuSign</span>, connectez-vous en tant que cet utilisateur DocuSign (ou en tant qu'administrateur DocuSign) et acceptez. Vous revenez aux Paramètres CLM, qui testent de nouveau la connexion et affichent le résultat.</li>
+    </ol>
+    <p>La clé privée, la clé Connect et le jeton d'accès sont stockés chiffrés et ne sont plus jamais affichés. Le serveur doit pouvoir joindre <code>account.docusign.com</code> (production) ou <code>account-d.docusign.com</code> (développeur) et <code>*.docusign.net</code> en HTTPS.</p>
+    <h3>Facultatif : messages d'état de DocuSign (Connect)</h3>
+    <p>Sans cela, une tâche planifiée (<span class="field-label">CLM DocuSign Status</span>, toutes les 15 minutes) lit chaque enveloppe ouverte. Avec cela, DocuSign informe FairTPRM d'une signature en quelques secondes. Votre adresse FairTPRM doit être joignable depuis Internet en HTTPS.</p>
+    <ol class="steps">
+        <li>Dans DocuSign, ouvrez les pages d'administration, puis <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, et ajoutez une clé secrète. Copiez-la immédiatement.</li>
+        <li>Sur la carte DocuSign, saisissez-la comme <span class="field-label">Clé HMAC Connect</span> et cochez <span class="field-label">Recevoir les messages d'état de DocuSign (Connect)</span>.</li>
+    </ol>
+    <p>Aucune configuration Connect n'est nécessaire dans DocuSign : chaque enveloppe porte l'adresse à notifier. Un message n'est accepté que si sa signature HMAC-SHA256 correspond à la clé stockée, un message répété est traité une seule fois, et rien de ce que contient un message n'est tenu pour vrai : il amène seulement FairTPRM à lire cette enveloppe auprès de DocuSign.</p>
+    <h3>Envoyer et suivre une enveloppe</h3>
+    <ol class="steps">
+        <li>Verrouillez la version pour signature et ajoutez les signataires, comme pour la signature électronique intégrée.</li>
+        <li>Sous <span class="field-label">Envoyer avec</span>, choisissez <strong>DocuSign</strong>, puis cliquez sur <span class="btn-label">Envoyer pour signature</span>. Les champs de signature proviennent des emplacements de signature du document ; un signataire qui n'en a pas reçoit un champ au bas de la dernière page. Les signataires signent dans l'ordre ou tous en même temps, et l'enveloppe expire après le nombre de jours que vous avez choisi.</li>
+        <li>La carte Signatures affiche le statut de l'enveloppe. Le Juridique peut lire le statut à la demande ou annuler l'enveloppe avec un motif.</li>
+    </ol>
+    <ul>
+        <li>Aucune enveloppe n'est envoyée deux fois : lorsqu'une réponse de DocuSign est perdue, l'enveloppe est recherchée avant tout nouvel envoi.</li>
+        <li>Les enveloppes refusées, annulées et expirées se ferment avec le motif et laissent le contrat prêt à être envoyé de nouveau.</li>
+        <li>Tant qu'une enveloppe est en cours, le contrat ne peut pas être déverrouillé, envoyé de nouveau ni enregistré comme signé ailleurs. Annulez d'abord l'enveloppe.</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>Limites de cette version :</strong> un seul PDF par enveloppe, pas de signature intégrée (embedded signing) et pas de modèles DocuSign. Le passage d'un compte développeur à la production suit la revue de mise en production (go-live) de l'application, propre à DocuSign.
+    </div>
+    <p>DocuSign est une marque de Docusign, Inc. FairTPRM n'est ni affilié à Docusign, Inc. ni approuvé par cette société.</p>
 </div>
 
 <div class="doc-section" id="dashboard-modules">

@@ -15,7 +15,7 @@ What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a la
 | [HISTORY.md](HISTORY.md) | Earlier assessments, one line each; the records are in `history/` |
 | [manifest.json](manifest.json) | Provenance, feed timestamps and the SHA-256 of every file in this directory |
 
-Image: `sha256:3f76f1338a652533189864da7584da4bfbc00482f71600086af78c547958ca5c` (built 2026-12-21T10:02:41Z).
+Image: `sha256:3c3f01a0b3e4259c37bd937b5ca3ed5123da98819eb0b502a3178e7379c546f6` (built 2026-12-21T11:16:24Z).
 
 ## What is counted
 
@@ -34,7 +34,7 @@ Each component carries one class. In CycloneDX it is the property `fairtprm:reac
 | `direct` | started or called by the application | 52 | 3 |  |
 | `loaded` | loaded into a running service or linked by a program the application starts | 132 |  |  |
 | `dependency` | required by a used package, not seen loaded (data, configuration or helper) | 128 | 6 |  |
-| `present` | installed, not reached by the application | 29 |  |  |
+| `present` | part of the base system; not called by the application code (the system itself may use it) | 29 |  |  |
 | `called` | loaded by pages and called by application code |  |  | 22 |
 | `loaded-not-called` | loaded by pages, no call found in application code |  |  | 20 |
 | `not-loaded` | in the webroot, not referenced by any page |  |  | 1 |
@@ -117,7 +117,7 @@ The files here describe one image, identified by its digest. Before you apply th
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:3f76f1338a652533189864da7584da4bfbc00482f71600086af78c547958ca5c`. A different digest is a different build: these files do not describe it.
+The output must contain `sha256:3c3f01a0b3e4259c37bd937b5ca3ed5123da98819eb0b502a3178e7379c546f6`. A different digest is a different build: these files do not describe it.
 To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The files are not signed, and no build attestation is published.
 
 Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.

@@ -149,6 +149,8 @@ return [
     'admin_backup.label_source_key' => 'Cle de chiffrement source <span style="font-weight: normal; color: #666;">(facultatif)</span>',
     'admin_backup.restore_failed_prefix' => 'Echec de la restauration de la base de donnees : ',
     'admin_backup.restore_key_mismatch' => 'Base de donnees restauree, mais les donnees chiffrees ont ete creees avec une cle de chiffrement differente. Tous les champs chiffres (analyse FAIR, cles d\'API, secrets TOTP) echoueront au dechiffrement jusqu\'a ce que vous les re-chiffriez. Veuillez restaurer a nouveau et fournir la cle de chiffrement de l\'instance source.',
+    'admin_backup.restore_key_wrong' => 'Base de donnees restauree, mais la cle de chiffrement saisie ne permet pas de lire ses donnees chiffrees. Verifiez la cle (la cle de chiffrement dans config/config.php de l\'instance d\'ou provient la sauvegarde), puis restaurez a nouveau.',
+    'admin_backup.restore_reenc_failed' => ' Certaines tables n\'ont pas pu etre rechiffrees et utilisent encore l\'ancienne cle : ',
     'admin_backup.restore_modal_from_label' => 'Vous etes sur le point de restaurer depuis :',
     'admin_backup.restore_modal_warning' => 'La restauration d\'une sauvegarde va <strong>ecraser toutes les donnees actuelles</strong> de la base de donnees. Une sauvegarde de securite de l\'etat actuel sera creee automatiquement avant la restauration.',
     'admin_backup.restore_reenc_1' => 'Base de donnees restauree depuis : ',

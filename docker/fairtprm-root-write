@@ -13,7 +13,10 @@
  */
 
 const AUDIT_LOG = '/persistent/modsecurity/audit_log/modsec_audit.json';
-const DEBUG_LOG = '/persistent/modsecurity/audit_log/modsec_debug.log';
+// Apache's parent (root) must not open a file in a directory the web user owns: the audit log goes through a
+// program that writes it as the web user, and the debug log lives in Apache's own log directory.
+const AUDIT_SINK = '|/usr/local/sbin/fairtprm-audit-sink';
+const DEBUG_LOG = '/var/log/apache2/modsec_debug.log';
 const TARGETS = [
     '/etc/cron.d/open-tprm' => 'cron',
     '/etc/modsecurity/modsecurity.conf' => 'modsec',
@@ -23,7 +26,7 @@ const TARGETS = [
 ];
 const MAX_BYTES = 8388608;
 
-/** ModSecurity directives the application may write. Nothing here loads code or opens a pipe. */
+/** ModSecurity directives the application may write. Nothing here loads code; the one pipe allowed is AUDIT_SINK. */
 const MODSEC_DIRECTIVES = [
     'SecRule', 'SecAction', 'SecMarker', 'SecDefaultAction', 'SecRuleEngine', 'SecRuleRemoveById',
     'SecRuleRemoveByTag', 'SecRuleUpdateTargetById', 'SecRequestBodyAccess', 'SecRequestBodyLimit',
@@ -37,7 +40,7 @@ const MODSEC_DIRECTIVES = [
 ];
 /** Directives that name a file or directory, and the only values each may take. */
 const MODSEC_PATHS = [
-    'SecAuditLog' => [AUDIT_LOG],
+    'SecAuditLog' => [AUDIT_SINK],
     'SecDebugLog' => [DEBUG_LOG],
     'SecTmpDir' => ['/tmp/', '/tmp', '/var/cache/modsecurity', '/var/cache/modsecurity/'],
     'SecDataDir' => ['/tmp/', '/tmp', '/var/cache/modsecurity', '/var/cache/modsecurity/'],
@@ -89,6 +92,10 @@ function checkModsec(string $content): void
             if (!in_array($value, MODSEC_PATHS[$m[1]], true)) {
                 refuse($m[1] . ' may not point at ' . substr($value, 0, 60));
             }
+            // A program is named whole: nothing may follow it.
+            if ($value !== '' && $value[0] === '|' && trim($args, " \t\"'") !== $value) {
+                refuse($m[1] . ' takes the program alone');
+            }
         }
         // Rule features that run a program or read a file chosen by the rule text.
         if (preg_match('/\bexec\s*:|@inspectFile|@\w*FromFile|@validate(DTD|Schema)|@geoLookup|@rbl|@gsbLookup/i', $args)) {
@@ -122,7 +129,15 @@ switch (TARGETS[$path]) {
 }
 
 if (TARGETS[$path] === 'empty') {
-    // Emptied in place so the running Apache keeps its handle. Never through a link.
+    // Emptied in place so the writer keeps its handle. The file belongs to the web user and sits in that user's
+    // directory, so this is done as that user: a link swapped in between the check and the open gains nothing.
+    $web = function_exists('posix_getpwnam') ? posix_getpwnam('www-data') : false;
+    if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+        if (!$web || !posix_initgroups('www-data', $web['gid']) || !posix_setgid($web['gid']) || !posix_setuid($web['uid'])) {
+            fwrite(STDERR, "fairtprm-root-write: could not drop to the web user\n");
+            exit(1);
+        }
+    }
     if (is_link($path) || !is_file($path)) {
         refuse('not a regular file');
     }

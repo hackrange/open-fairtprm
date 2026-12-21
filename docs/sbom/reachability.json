@@ -1,12 +1,12 @@
 {
- "image": "sha256:3f76f1338a652533189864da7584da4bfbc00482f71600086af78c547958ca5c",
+ "image": "sha256:3c3f01a0b3e4259c37bd937b5ca3ed5123da98819eb0b502a3178e7379c546f6",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
   "direct": "started or called by the application",
   "loaded": "loaded into a running service or linked by a program the application starts",
   "dependency": "required by a used package, not seen loaded (data, configuration or helper)",
-  "present": "installed, not reached by the application",
+  "present": "part of the base system; not called by the application code (the system itself may use it)",
   "called": "loaded by pages and called by application code",
   "loaded-not-called": "loaded by pages, no call found in application code",
   "not-loaded": "in the webroot, not referenced by any page",

@@ -177,6 +177,11 @@
         <tr><td><strong><a href="#legal-contracts">Contratos (CLM)</a></strong></td><td>Estados de contrato desde Recepción hasta Firmado, cada versión conservada exactamente, comparaciones de Word con control de cambios, detección de cambios hechos sin control de cambios, aprobar o rechazar las ediciones de la contraparte, comentarios internos, revisión opcional con IA y un registro a prueba de manipulaciones.</td><td>Legal, Compras</td></tr>
         <tr><td><strong><a href="#legal-contract-portal">Enlace seguro para la contraparte</a></strong></td><td>Comparta una versión del contrato mediante un enlace con caducidad protegido por un código enviado por correo; la contraparte descarga, sube su respuesta, le envía mensajes o confirma que está de acuerdo.</td><td>Legal</td></tr>
         <tr><td><strong><a href="#legal-contract-signature">Firma electrónica</a></strong></td><td>Envíe la versión bloqueada para firma: código por correo, consentimiento, apertura del PDF y nombre escrito; se añade un certificado de finalización y se sella el PDF, con un sello de tiempo de confianza opcional.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Política de acceso a los contratos</a></strong></td><td>Una sola política decide quién lee, revisa y gestiona los contratos: Small team o Enterprise, contratos restringidos con una lista de acceso nominal y acceso excepcional con un motivo y la revisión de una segunda persona.</td><td>Legal, Administradores</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">Tareas de contratos cuando cambia una cuenta</a></strong></td><td>Cuando una persona se desactiva, se elimina o pierde un rol, sus aprobaciones, responsabilidades y firmas pasan a una cola para Legal; nada se reasigna automáticamente.</td><td>Legal, Administradores</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">Reglas y pasos de aprobación</a></strong></td><td>Reglas por tipo y valor del contrato indican quién debe aprobar, en hasta cinco pasos ordenados, antes de que una versión se bloquee o se envíe para firma.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">Evidencia de firma y correcciones</a></strong></td><td>Registre una copia firmada encontrada más tarde, corrija los datos de la firma con un motivo o rescinda un registro erróneo con la confirmación de una segunda persona.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">Conector de DocuSign</a></strong></td><td>Envíe la versión bloqueada a través de su propia cuenta de DocuSign; el PDF completado se descarga, se comprueba y se archiva, y el contrato pasa a Firmado.</td><td>Legal, Administradores</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Nivel de superadministrador</a></strong></td><td>Solo los Superadministradores pueden crear, editar o eliminar otras cuentas de administrador.</td><td>Superadministradores</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1467,6 +1472,128 @@
     <div class="callout callout-warning">
         <strong>Sobre la validez legal:</strong> se trata de una firma electrónica simple, reconocida por la ESIGN Act y la UETA en EE. UU. y por eIDAS en la UE. Algunos documentos (por ejemplo, ciertos documentos inmobiliarios, de derecho de familia o notariales, o los contratos que exigen una firma electrónica cualificada) no pueden firmarse de esta forma. En caso de duda, consulte con su asesor jurídico.
     </div>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>Política de acceso a los contratos <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>Una sola política decide quién puede leer, revisar y gestionar los contratos. Cada página, lista, descarga de archivo, cifra del panel, correo y llamada a la API consulta la misma política, de modo que una persona nunca ve en un lugar lo que se le niega en otro. Configúrela en <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Configuración de CLM</span> &rarr; <span class="field-label">Política de acceso</span>.</p>
+    <table class="doc-table">
+        <tr><th>Opción</th><th>Quién puede hacer qué</th></tr>
+        <tr><td><strong>Small team</strong> (por defecto)</td><td>Los administradores, Cyber TPRM y Legal gestionan los contratos. Compras trabaja en la recepción y la redacción y lee el resto. Así funcionaban los contratos antes de que existiera la política: nada cambia al actualizar.</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>Las funciones están separadas. Solo Legal gestiona los contratos. Cyber TPRM lee y comenta. Compras trabaja en la recepción y la redacción. Los auditores leen. Una cuenta de administrador no tiene por sí misma acceso a los contratos. Una versión solo puede bloquearse para firma después de que se haya aprobado un paquete de aprobación.</td></tr>
+    </table>
+    <p>Antes de que cambie la opción, la página muestra lo que el cambio supone para cada persona. <strong>Endurecer</strong> la política se aplica de inmediato. <strong>Relajarla</strong> solo queda propuesto: surte efecto cuando una segunda persona del grupo Legal lo confirma. La revisión de la política en vigor se escribe en el registro de actividad cada vez que se bloquea una versión para firma.</p>
+    <h3>Contratos restringidos</h3>
+    <p>Un contrato puede restringirse a su responsable legal y a una lista de acceso nominal, con un motivo. Para todos los demás, el contrato se omite en todas partes: listas, recuentos, la vista de renovaciones, acuerdos vinculados, el panel, sugerencias de nombres, correos de renovación y de seguros, descargas de archivos y la API (un token de API nunca llega a un contrato restringido). Al abrir su dirección se muestra un aviso que no nombra nada.</p>
+    <ul>
+        <li>Los aprobadores, los delegados y la persona a la que se entrega una carta de aviso se añaden automáticamente a la lista de acceso.</li>
+        <li>La última persona que gestiona el contrato no puede quitarse de la lista.</li>
+        <li>Se puede añadir a una persona sin un rol de contratos para que lea un único contrato.</li>
+    </ul>
+    <h3>Acceso excepcional</h3>
+    <p>Alguien que gestiona contratos, o un administrador, puede abrir un contrato que no tiene permitido ver solo si da un motivo por escrito. El acceso:</p>
+    <ul>
+        <li>termina por sí solo tras un número fijado de horas (4 por defecto; de 1 a 24, se fija en la tarjeta Política de acceso);</li>
+        <li>se escribe en el registro de actividad del contrato y en el registro de auditoría;</li>
+        <li>se comunica por correo al responsable legal y a la lista de acceso;</li>
+        <li>permanece en una lista de revisión hasta que una segunda persona lo haya revisado;</li>
+        <li>da solo derechos de lectura a alguien cuyo rol no gestiona contratos.</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>Conviene saber:</strong> el panel mantiene sus cifras en caché separadas para cada audiencia, de modo que un recuento nunca revela que existe un contrato restringido.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>Tareas de contratos cuando cambia una cuenta <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>Cuando una cuenta se desactiva o se elimina (mediante SCIM, por un administrador o por una acción programada), o pierde el rol que una tarea necesita, FairTPRM se ocupa de las tareas de contratos de esa persona. Una comprobación diaria detecta los cambios hechos en cualquier otro lugar. <strong>Nada se reasigna automáticamente:</strong> una persona de Legal decide quién toma el relevo.</p>
+    <table class="doc-table">
+        <tr><th>La persona era</th><th>Qué ocurre</th></tr>
+        <tr><td>Un aprobador con una aprobación pendiente</td><td>La aprobación se libera. El paquete de aprobación sigue abierto y el contrato no puede bloquearse para firma hasta que Legal nombre a un sustituto o retire el paquete. Las decisiones ya tomadas quedan registradas, y el sustituto las ve.</td></tr>
+        <tr><td>El responsable legal o el responsable de compras de un contrato abierto</td><td>El contrato pasa a una cola en la lista de contratos. Legal nombra al sucesor en la página del contrato.</td></tr>
+        <tr><td>Un firmante que aún debe una firma dentro de la aplicación</td><td>La firma pasa a la misma cola. El sistema nunca sustituye a un firmante.</td></tr>
+        <tr><td>Titular de derechos de edición, de una entrada en la lista de acceso, de una carta de aviso o de un cambio de política propuesto</td><td>Estos se retiran.</td></tr>
+    </table>
+    <p>Un proveedor de identidad suele comunicar el mismo cambio más de una vez: una comunicación repetida no crea una segunda tarea. Volver a activar la cuenta no restaura nada; una persona asigna de nuevo las tareas. Cada paso se escribe en el registro de actividad del contrato y en el registro de auditoría, y las personas que gestionan contratos reciben un correo por cada cambio.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-approval-rules">
+    <h2>Reglas y pasos de aprobación <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>Las reglas de aprobación indican quién debe aprobar un contrato antes de que pueda firmarse. Las mantienen en <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Configuración de CLM</span> &rarr; <span class="field-label">Reglas de aprobación</span> las personas que gestionan contratos. Sin reglas, nada cambia.</p>
+    <p>Una regla dice: los contratos de <em>un tipo</em> (o de cualquier tipo) con un valor de <em>al menos un importe</em> (o de cualquier importe) necesitan la aprobación de <em>una persona concreta</em>, o de <em>cualquier miembro de un grupo</em>, en <em>un paso</em> del 1 al 5.</p>
+    <ol class="steps">
+        <li>En la tarjeta Reglas de aprobación, elija el tipo de contrato, el importe y su moneda, el aprobador (una persona o un grupo) y el paso, y añada la regla.</li>
+        <li>Cuando alguien pide la aprobación de una versión, el formulario enumera las reglas que se aplican y quién puede responder por cada una. Debe nombrarse un aprobador para cada regla.</li>
+        <li>Los pasos se ejecutan en orden. A los aprobadores del mismo paso se les pregunta a la vez. A un paso posterior se le pregunta, y puede decidir, solo cuando el paso anterior ha terminado.</li>
+        <li>Cuando todos los pasos han aprobado, la versión puede bloquearse para firma.</li>
+    </ol>
+    <h3>Qué garantizan las reglas</h3>
+    <ul>
+        <li><strong>Una regla no puede saltarse.</strong> Sin un aprobador para cada regla la solicitud se rechaza, el solicitante no puede responder por una regla, y retirar un paquete no levanta lo que una regla exige.</li>
+        <li><strong>Un valor desconocido cuenta como superior al importe.</strong> Un contrato sin valor, o con un valor en una moneda distinta de la de la regla, se trata como si necesitara la aprobación.</li>
+        <li><strong>La aprobación está ligada a los términos.</strong> Cubre la versión exacta y el tipo, el valor y la moneda del contrato. Cuando uno de ellos cambia, el paquete deja de contar y la aprobación se pide de nuevo.</li>
+        <li><strong>Se comprueba dos veces.</strong> Las reglas se comprueban cuando la versión se bloquea para firma y otra vez cuando se envía para firma (firma electrónica integrada o DocuSign), con el contrato y las reglas tal como están en ese momento.</li>
+        <li><strong>Los sustitutos conservan su lugar.</strong> El sustituto de un aprobador que se ha ido asume el mismo paso y la misma regla.</li>
+    </ul>
+    <p>Añadir, desactivar y eliminar una regla se escribe en el registro de auditoría.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-execution-evidence">
+    <h2>Evidencia de firma y correcciones <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>La tarjeta <span class="field-label">Evidencia de firma</span> de un contrato muestra cómo se firmó el contrato y hasta qué punto está probado: sellado por la firma electrónica integrada, una copia firmada cuya firma se verificó, una copia aceptada con un motivo por escrito, o ninguna copia registrada. Legal puede corregir el registro a posteriori. El archivo guardado nunca se modifica, y cada acción se escribe en el registro de actividad y en el registro de auditoría con los valores antiguos y nuevos.</p>
+    <h3>Registrar la copia firmada más tarde</h3>
+    <p>Un contrato firmado o vencido sin copia firmada registrada (firmado antes de que se conservara la evidencia, o marcado como firmado con un motivo) puede recibir el PDF cuando se encuentre. El archivo pasa la misma comprobación de firma que cualquier copia firmada en otro lugar, se convierte en la evidencia en vigor y se archiva con el proveedor. El estado y las fechas del contrato no cambian.</p>
+    <h3>Corregir los datos</h3>
+    <p>La fecha de firma, los firmantes y la referencia introducidos con una copia firmada en otro lugar pueden corregirse, con un motivo.</p>
+    <h3>Rescindir un registro erróneo</h3>
+    <p>Cuando el propio registro es erróneo (archivo equivocado, contrato equivocado, una firma sin autoridad):</p>
+    <ol class="steps">
+        <li>Un usuario de Legal solicita la rescisión e indica el motivo.</li>
+        <li>Un <strong>segundo</strong> usuario de Legal la confirma. La persona que la solicitó no puede confirmar su propia solicitud; la solicitud también puede abandonarse.</li>
+        <li>Un contrato firmado vuelve a <strong>Negociación</strong>, desbloqueado. Un contrato vencido o rescindido conserva su estado.</li>
+    </ol>
+    <p>El archivo sigue registrado, marcado como que ya no es la copia firmada, y la tarjeta sigue mostrando quién lo rescindió y por qué. Después puede registrarse una copia correcta.</p>
+    <div class="callout callout-info">
+        <strong>Sobre las comprobaciones de firma:</strong> en un PDF firmado se comprueba que la firma digital esté intacta y si hubo cambios hechos después de firmar. Los datos de validación que un servicio de firma añade después de su firma (certificados y respuestas de revocación, como en un PDF de DocuSign) no son un cambio. Una firma que está intacta pero fue emitida por una autoridad de certificación que este servidor no conoce se muestra como válida pero no de confianza.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>Conector de DocuSign <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>La versión bloqueada para firma puede enviarse a través de su propia cuenta de DocuSign en lugar de la firma electrónica integrada. El envío usa las mismas comprobaciones, la misma versión bloqueada y exactamente el mismo PDF. Los firmantes reciben el correo propio de DocuSign y firman allí. Cuando el sobre se completa, FairTPRM descarga el PDF combinado (documentos y certificado de finalización), lo conserva byte por byte, lo comprueba como cualquier copia firmada, lo archiva con el proveedor y pasa el contrato a <strong>Firmado</strong>.</p>
+    <h3>Conectar su cuenta de DocuSign</h3>
+    <p>Un administrador lo hace una sola vez, en <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Configuración de CLM</span> &rarr; <span class="field-label">DocuSign</span>. Necesita una cuenta de DocuSign con acceso a la API; una cuenta gratuita de desarrollador basta para una prueba.</p>
+    <ol class="steps">
+        <li><strong>Cree una aplicación.</strong> En DocuSign, abra <span class="menu-label">Apps and Keys</span> y añada una aplicación. Si DocuSign pregunta por el tipo de integración, elija el de una integración que usa su propia organización (se muestra como <em>Private custom integration</em>), no un tipo de socio o revendedor. Copie la <strong>clave de integración</strong> de la aplicación.</li>
+        <li><strong>Añada un par de claves.</strong> En la aplicación, en Service Integration, genere un par de claves RSA y copie la <strong>clave privada</strong> de inmediato: DocuSign la muestra una sola vez. No se necesita ninguna clave secreta.</li>
+        <li><strong>Añada un URI de redirección.</strong> En la aplicación, añada la dirección de su página Configuración de CLM (se muestra en la tarjeta DocuSign) como URI de redirección. Se usa únicamente para el paso de consentimiento de más abajo.</li>
+        <li><strong>Busque el ID de usuario.</strong> En la página Apps and Keys, copie el <strong>User ID</strong> del usuario de DocuSign en cuyo nombre se envían los contratos.</li>
+        <li><strong>Introduzca los valores.</strong> En la tarjeta DocuSign, elija el entorno (desarrollador o producción), introduzca la clave de integración, el ID de usuario y la clave privada, y guarde. La conexión se prueba de inmediato.</li>
+        <li><strong>Conceda el consentimiento una vez.</strong> La primera prueba responde que se requiere consentimiento. Haga clic en <span class="btn-label">Abrir la página de consentimiento de DocuSign</span>, inicie sesión como ese usuario de DocuSign (o como administrador de DocuSign) y acepte. Vuelve a Configuración de CLM, que prueba la conexión otra vez y muestra el resultado.</li>
+    </ol>
+    <p>La clave privada, la clave de Connect y el token de acceso se guardan cifrados y nunca vuelven a mostrarse. El servidor debe poder acceder a <code>account.docusign.com</code> (producción) o <code>account-d.docusign.com</code> (desarrollador) y a <code>*.docusign.net</code> por HTTPS.</p>
+    <h3>Opcional: mensajes de estado de DocuSign (Connect)</h3>
+    <p>Sin esto, una tarea programada (<span class="field-label">CLM DocuSign Status</span>, cada 15 minutos) lee cada sobre abierto. Con ello, DocuSign informa a FairTPRM de una firma en cuestión de segundos. Su dirección de FairTPRM debe ser accesible desde internet por HTTPS.</p>
+    <ol class="steps">
+        <li>En DocuSign, abra las páginas de administración, luego <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, y añada una clave secreta. Cópiela de inmediato.</li>
+        <li>En la tarjeta DocuSign, introdúzcala como <span class="field-label">Clave HMAC de Connect</span> y marque <span class="field-label">Recibir mensajes de estado de DocuSign (Connect)</span>.</li>
+    </ol>
+    <p>No se necesita ninguna configuración de Connect en DocuSign: cada sobre lleva la dirección a la que notificar. Un mensaje solo se acepta cuando su firma HMAC-SHA256 coincide con la clave guardada, un mensaje repetido se trata una sola vez, y no se da por cierto nada de lo que dice un mensaje: solo hace que FairTPRM lea ese sobre en DocuSign.</p>
+    <h3>Enviar un sobre y seguirlo</h3>
+    <ol class="steps">
+        <li>Bloquee la versión para firma y añada a los firmantes, igual que para la firma electrónica integrada.</li>
+        <li>En <span class="field-label">Enviar con</span>, elija <strong>DocuSign</strong> y haga clic en <span class="btn-label">Enviar para firma</span>. Los campos de firma salen de los lugares de firma del documento; un firmante que no tiene ninguno recibe un campo al pie de la última página. Los firmantes firman en orden o todos a la vez, y el sobre caduca tras el número de días que usted eligió.</li>
+        <li>La tarjeta Firmas muestra el estado del sobre. Legal puede leer el estado a petición o anular el sobre con un motivo.</li>
+    </ol>
+    <ul>
+        <li>Ningún sobre se envía dos veces: cuando se pierde una respuesta de DocuSign, el sobre se busca antes de volver a enviar nada.</li>
+        <li>Los sobres rechazados, anulados y caducados se cierran con el motivo y dejan el contrato listo para enviarse de nuevo.</li>
+        <li>Mientras un sobre está en curso, el contrato no puede desbloquearse, enviarse de nuevo ni registrarse como firmado en otro lugar. Anule primero el sobre.</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>Límites de esta versión:</strong> un PDF por sobre, sin firma incrustada y sin plantillas de DocuSign. El paso de una cuenta de desarrollador a producción sigue la revisión de puesta en producción (go-live) de la aplicación que hace el propio DocuSign.
+    </div>
+    <p>DocuSign es una marca comercial de Docusign, Inc. FairTPRM no está afiliado a Docusign, Inc. ni cuenta con su respaldo.</p>
 </div>
 
 <div class="doc-section" id="dashboard-modules">

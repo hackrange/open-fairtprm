@@ -83,7 +83,13 @@ mkdir -p /persistent/modsecurity/audit_log /persistent/modsecurity/rules
 chown -R www-data:www-data /persistent/modsecurity
 
 # Restore WAF config from persistent storage (preserves mode across restarts)
-if [ -f /persistent/modsecurity/modsecurity.conf ]; then
+if [ -f /persistent/modsecurity/modsecurity.conf ] && [ ! -L /persistent/modsecurity/modsecurity.conf ]; then
+    # A configuration saved by an earlier version names the log files inside the web user's directory, where
+    # Apache's root process must not open anything. Point it at the audit sink and Apache's own log directory.
+    as_web sed -i -E \
+        -e 's#^([[:space:]]*SecAuditLog)[[:space:]]+"?/persistent/modsecurity/audit_log/modsec_audit\.json"?[[:space:]]*$#\1 "|/usr/local/sbin/fairtprm-audit-sink"#' \
+        -e 's#^([[:space:]]*SecDebugLog)[[:space:]]+"?/persistent/modsecurity/audit_log/modsec_debug\.log"?[[:space:]]*$#\1 /var/log/apache2/modsec_debug.log#' \
+        /persistent/modsecurity/modsecurity.conf
     root_write /etc/modsecurity/modsecurity.conf < /persistent/modsecurity/modsecurity.conf
 fi
 if [ -f /persistent/modsecurity/lockdown-whitelist.conf ]; then
@@ -571,7 +577,7 @@ if [ ! -f "$WAF_INIT_FLAG" ] && mysql -e "USE tprm" 2>/dev/null; then
         \$method->setAccessible(true);
         echo \$method->invoke(\$lockdown);
     " 2>/dev/null | root_write /etc/modsecurity/scanner-detection.conf
-    cp /etc/modsecurity/scanner-detection.conf /persistent/modsecurity/scanner-detection.conf
+    as_web cp /etc/modsecurity/scanner-detection.conf /persistent/modsecurity/scanner-detection.conf
     echo "    - Scanner blocking: enabled"
 
     # Build enforcing modsecurity.conf
@@ -584,7 +590,7 @@ if [ ! -f "$WAF_INIT_FLAG" ] && mysql -e "USE tprm" 2>/dev/null; then
         \$method->setAccessible(true);
         echo \$method->invoke(\$lockdown, 'On');
     " 2>/dev/null | root_write /etc/modsecurity/modsecurity.conf
-    cp /etc/modsecurity/modsecurity.conf /persistent/modsecurity/modsecurity.conf
+    as_web cp /etc/modsecurity/modsecurity.conf /persistent/modsecurity/modsecurity.conf
     echo "    - WAF enforcing mode: enabled"
 
     # Set DB config values
@@ -627,7 +633,7 @@ if mysql -e "USE tprm" 2>/dev/null; then
     # outage, autoloader failure, etc., which would otherwise blank the file).
     if [ "${#REGENERATED_CONF}" -gt 200 ]; then
         echo "$REGENERATED_CONF" | root_write /etc/modsecurity/scanner-detection.conf
-        cp /etc/modsecurity/scanner-detection.conf /persistent/modsecurity/scanner-detection.conf
+        as_web cp /etc/modsecurity/scanner-detection.conf /persistent/modsecurity/scanner-detection.conf
         echo "==> Regenerated scanner-detection.conf from current LockdownService code."
     fi
 fi
@@ -648,16 +654,16 @@ if mysql -e "USE tprm" 2>/dev/null && [ -f /etc/modsecurity/lockdown-whitelist.c
     " 2>/dev/null)
     if printf '%s' "$WL_NEW" | grep -q '^SecRule REQUEST_FILENAME "@streq /login.php"' \
        && printf '%s' "$WL_NEW" | grep -q '^SecRule &TX:lockdown_allowed "@eq 0"'; then
-        cp "$WL" /tmp/lockdown-whitelist.prev
+        cp "$WL" /run/lockdown-whitelist.prev
         printf '%s\n' "$WL_NEW" | root_write "$WL"
         if apache2ctl -t >/dev/null 2>&1; then
-            cp "$WL" /persistent/modsecurity/lockdown-whitelist.conf
+            as_web cp "$WL" /persistent/modsecurity/lockdown-whitelist.conf
             echo "==> Rewrote lockdown-whitelist.conf from current LockdownService code."
         else
-            cp /tmp/lockdown-whitelist.prev "$WL"
+            cp /run/lockdown-whitelist.prev "$WL"
             echo "==> WARNING: new lockdown-whitelist.conf failed apache2ctl -t; kept the previous file."
         fi
-        rm -f /tmp/lockdown-whitelist.prev
+        rm -f /run/lockdown-whitelist.prev
     fi
 fi
 
@@ -775,10 +781,13 @@ trap shutdown_handler SIGTERM SIGINT
 # 13. Start Apache in the foreground
 # =========================================================================
 echo "==> Starting Apache on port 8080..."
-# Pre-create audit log files so ModSecurity doesn't create them as root
-touch /persistent/modsecurity/audit_log/modsec_audit.json /persistent/modsecurity/audit_log/modsec_debug.log
-chown www-data:www-data /persistent/modsecurity/audit_log/modsec_audit.json /persistent/modsecurity/audit_log/modsec_debug.log
-chmod 640 /persistent/modsecurity/audit_log/modsec_audit.json /persistent/modsecurity/audit_log/modsec_debug.log
+# The audit log is written by the audit sink as the web user. It is created here as that user too: root does not
+# touch, own or open anything in this directory, so a link planted there can never be followed with root's rights.
+as_web touch /persistent/modsecurity/audit_log/modsec_audit.json
+as_web chmod 640 /persistent/modsecurity/audit_log/modsec_audit.json
+# The debug log (off by default) is opened by Apache's root process: it lives in Apache's own log directory.
+touch /var/log/apache2/modsec_debug.log
+chmod 640 /var/log/apache2/modsec_debug.log
 
 # Grant www-data read access to Apache error log for WAF intercept counting.
 # Only this specific directory — NOT the adm group (which exposes syslog, auth.log, etc.)

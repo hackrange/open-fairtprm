@@ -2337,6 +2337,10 @@ INSERT IGNORE INTO `app_config` (`config_key`, `config_value`) VALUES
 ('cron_breach_monitor_enabled', '1'),
 ('cron_breach_monitor_schedule', '0 7 * * *');
 
+-- INSERT IGNORE never refreshes a row that exists: an installation that started on an older version kept that
+-- version here. Keep the row at the version this file belongs to.
+UPDATE `app_config` SET `config_value` = 'v3.1.0' WHERE `config_key` = 'app_version' AND `config_value` <> 'v3.1.0';
+
 -- Onboarding Scheduled Actions processor (Action Plan tab). Daily at 7 AM.
 INSERT IGNORE INTO `app_config` (`config_key`, `config_value`) VALUES
 ('cron_onboarding_scheduled_actions_enabled', '1'),

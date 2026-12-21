@@ -170,6 +170,11 @@
         <tr><td><strong><a href="#legal-contracts">合同 (CLM)</a></strong></td><td>从“受理”到“已签署”的合同状态，每个版本原样保存，Word 修订对比稿，检测未使用修订模式所做的更改，批准或驳回合同相对方的修改，内部批注，可选的 AI 审查，以及防篡改日志。</td><td>Legal、Procurement</td></tr>
         <tr><td><strong><a href="#legal-contract-portal">供合同相对方使用的安全链接</a></strong></td><td>通过受邮件验证码保护且会过期的链接共享合同版本；对方可以下载、上传回复、给您发消息或确认同意。</td><td>Legal</td></tr>
         <tr><td><strong><a href="#legal-contract-signature">电子签名</a></strong></td><td>将锁定的版本发送签署：邮件验证码、同意、打开 PDF、输入姓名；系统会添加完成证书并为 PDF 加盖印章，还可选择添加可信时间戳。</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">合同访问策略</a></strong></td><td>由一项策略决定谁阅读、审查和管理合同：Small team 或 Enterprise，带指名访问列表的受限合同，以及需注明原因并由第二人审查的例外访问。</td><td>Legal、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">账户变更时的合同职责</a></strong></td><td>当人员被停用、删除或失去角色时，其审批、负责人身份和签名会进入法务的队列；不会自动重新分配任何内容。</td><td>Legal、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">审批规则和步骤</a></strong></td><td>按合同类型和价值制定的规则指定在版本锁定或发送签署之前必须由谁审批，最多五个有序步骤。</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">签署证据和更正</a></strong></td><td>记录事后找到的已签署副本，注明原因更正签署详细信息，或经第二人确认撤销错误的记录。</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">DocuSign 连接器</a></strong></td><td>通过您自己的 DocuSign 账户发送锁定的版本；完成的 PDF 会被取回、检查并归档，合同变为“已签署”。</td><td>Legal、管理员</td></tr>
         <tr><td><strong><a href="#admin-super-admin">超级管理员层级</a></strong></td><td>独立的超级管理员层级；只有超级管理员可以创建、编辑或删除其他管理员账户，从而防止权限提升。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">AI 使用与成本</a></strong></td><td>按平台追踪令牌使用量，输入每千令牌费率，设置月度 USD 预算限额——达到限额时自动暂停 AI 功能。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#admin-acl-groups">自定义访问控制群组</a></strong></td><td>创建您自己的 ACL 群组，从现有群组克隆权限，并按模块设置只读或读/写权限。随附的群组受到保护。</td><td>管理员</td></tr>
@@ -1467,6 +1472,128 @@
     <div class="callout callout-warning">
         <strong>关于法律效力：</strong>这是一种简单电子签名，受美国 ESIGN Act 和 UETA 以及欧盟 eIDAS 认可。某些文档（例如某些房地产、家庭或经公证的文档，或要求使用合格电子签名的合同）不能以这种方式签署。如有疑问，请咨询您的法律顾问。
     </div>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">访问策略</span> 中设置。</p>
+    <table class="doc-table">
+        <tr><th>设置</th><th>谁可以做什么</th></tr>
+        <tr><td><strong>Small team</strong>（默认）</td><td>管理员、Cyber TPRM 和 Legal 管理合同。Procurement 处理受理和起草，其余内容只能阅读。这就是该策略出现之前合同的运作方式：升级后没有任何变化。</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>职责分离。只有 Legal 管理合同。Cyber TPRM 阅读和评论。Procurement 处理受理和起草。审计人员阅读。管理员账户本身没有合同访问权限。只有在审批包获得批准之后，版本才能锁定以待签署。</td></tr>
+    </table>
+    <p>在您更改设置之前，页面会显示这一更改对每个人意味着什么。<strong>收紧</strong>策略立即生效。<strong>放宽</strong>策略只是提议：在 Legal 组的第二个人确认后才生效。每次锁定版本以待签署时，当时有效的策略修订号都会写入活动日志。</p>
+    <h3>受限合同</h3>
+    <p>可以将合同限制为仅其法务负责人和一份指名的访问列表可以访问，并注明原因。对其他所有人，该合同在各处都不显示：列表、计数、续约视图、关联协议、仪表板、名称建议、续约和保险邮件、文件下载以及 API（API 令牌永远无法访问受限合同）。打开其地址只会显示一条不透露任何名称的提示。</p>
+    <ul>
+        <li>审批人、代理人以及被交付通知函的人员会自动添加到访问列表。</li>
+        <li>管理该合同的最后一人不能从列表中移除。</li>
+        <li>可以添加没有合同角色的人员，使其只能阅读一份合同。</li>
+    </ul>
+    <h3>例外访问</h3>
+    <p>管理合同的人员或管理员，只有在提供书面原因后，才能打开自己无权查看的合同。这种访问：</p>
+    <ul>
+        <li>在设定的小时数后自动结束（默认 4 小时；1 到 24 小时，在访问策略卡片上设置）；</li>
+        <li>会写入合同的活动日志和审计日志；</li>
+        <li>会通过邮件报告给法务负责人和访问列表中的人员；</li>
+        <li>会保留在审查列表中，直到第二个人完成审查；</li>
+        <li>对于角色不管理合同的人员，只授予阅读权限。</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>须知：</strong>仪表板为每类受众分别保存缓存的数字，因此计数永远不会暴露受限合同的存在。
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>账户变更时的合同职责 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>当账户被停用或删除（通过 SCIM、由管理员或由计划操作），或者失去某项职责所需的角色时，FairTPRM 会处理该人员的合同职责。每日检查会发现在其他任何地方所做的更改。<strong>不会自动重新分配任何内容：</strong>由法务人员决定谁来接手。</p>
+    <table class="doc-table">
+        <tr><th>该人员原为</th><th>会发生什么</th></tr>
+        <tr><td>有待处理审批的审批人</td><td>该审批被释放。审批包保持打开，在法务指定替代人或撤回审批包之前，合同不能锁定以待签署。已作出的决定保留在记录中，替代人可以看到。</td></tr>
+        <tr><td>未结合同的法务负责人或采购负责人</td><td>合同进入合同列表上的队列。法务在合同页面上指定继任者。</td></tr>
+        <tr><td>仍需完成应用内签名的签署人</td><td>该签名进入同一队列。系统绝不会替换签署人。</td></tr>
+        <tr><td>持有编辑权限、访问列表条目、通知函或已提议的策略更改</td><td>这些都会被收回。</td></tr>
+    </table>
+    <p>身份提供商经常多次报告同一更改：重复的报告不会创建第二个任务。重新激活账户不会恢复任何内容；职责由人员重新分配。每个步骤都会写入合同的活动日志和审计日志，管理合同的人员每次更改会收到一封邮件。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-approval-rules">
+    <h2>审批规则和步骤 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>审批规则规定在合同可以签署之前必须由谁审批。规则由管理合同的人员在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">审批规则</span> 中维护。没有规则时，一切不变。</p>
+    <p>一条规则的含义是：<em>某一类型</em>（或任何类型）且价值<em>至少达到某一金额</em>（或任何金额）的合同，需要在第 1 到第 5 步中的<em>某一步</em>，由<em>一位指名的人员</em>或<em>某个组的任意一名成员</em>审批。</p>
+    <ol class="steps">
+        <li>在审批规则卡片上，选择合同类型、金额及其币种、审批人（个人或组）和步骤，然后添加规则。</li>
+        <li>当有人申请审批某个版本时，表单会列出适用的规则以及每条规则可以由谁答复。每条规则都必须指定一位审批人。</li>
+        <li>步骤按顺序进行。同一步骤中的审批人会同时收到请求。只有在前一步骤完成后，后一步骤才会收到请求并可以作出决定。</li>
+        <li>所有步骤都批准后，版本即可锁定以待签署。</li>
+    </ol>
+    <h3>规则保证什么</h3>
+    <ul>
+        <li><strong>规则不能跳过。</strong>如果不是每条规则都有审批人，申请会被拒绝；申请人不能为规则作答；撤回审批包也不会解除规则的要求。</li>
+        <li><strong>未知价值视为超过金额。</strong>没有价值的合同，或价值的币种与规则币种不同的合同，视为需要审批。</li>
+        <li><strong>审批与条款绑定。</strong>审批涵盖确切的版本以及合同的类型、价值和币种。其中任何一项发生变化时，审批包不再有效，需要重新申请审批。</li>
+        <li><strong>检查两次。</strong>在版本锁定以待签署时检查规则，在发送签署时（内置电子签名或 DocuSign）再次检查，依据的是合同和规则在当时的状态。</li>
+        <li><strong>替代人保留原位置。</strong>接替已离开审批人的替代人接手相同的步骤和规则。</li>
+    </ul>
+    <p>添加、关闭和删除规则都会写入审计日志。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-execution-evidence">
+    <h2>签署证据和更正 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>合同上的 <span class="field-label">签署证据</span> 卡片显示合同是如何签署的以及证明的充分程度：由内置电子签名加盖印章、签名已通过验证的已签署副本、附书面原因接受的副本，或没有记录在案的副本。法务可以在事后更正记录。已存储的文件绝不会被更改，每项操作都会连同旧值和新值写入活动日志和审计日志。</p>
+    <h3>事后记录已签署副本</h3>
+    <p>已签署或已到期但没有记录已签署副本的合同（在开始保存证据之前签署，或附原因标记为已签署），可以在找到 PDF 后补录。该文件会接受与任何在别处签署的副本相同的签名检查，成为有效的证据，并归档到供应商名下。合同的状态和日期不变。</p>
+    <h3>更正详细信息</h3>
+    <p>随在别处签署的副本一起录入的签署日期、签署人和参考编号可以更正，但需注明原因。</p>
+    <h3>撤销错误的记录</h3>
+    <p>当记录本身有误时（文件错误、合同错误、无权限的签名）：</p>
+    <ol class="steps">
+        <li>一位法务用户申请撤销并说明原因。</li>
+        <li><strong>第二位</strong>法务用户予以确认。申请人不能确认自己的申请；申请也可以放弃。</li>
+        <li>已签署的合同回到<strong>谈判</strong>，并解除锁定。已到期或已终止的合同保持其状态。</li>
+    </ol>
+    <p>该文件保留在记录中，标记为不再是已签署副本，卡片会继续显示是谁撤销了它以及原因。之后可以记录正确的副本。</p>
+    <div class="callout callout-info">
+        <strong>关于签名检查：</strong>系统会检查已签署的 PDF 是否带有完好的数字签名，以及签署后是否有更改。签署服务在其签名之后添加的验证数据（证书和吊销应答，如 DocuSign PDF 中的那样）不算更改。签名完好但由本服务器不认识的证书颁发机构签发时，显示为有效但不受信任。
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>DocuSign 连接器 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>锁定以待签署的版本可以通过您自己的 DocuSign 账户发送，而不使用内置电子签名。发送时使用相同的检查、相同的锁定版本和完全相同的 PDF。签署人会收到 DocuSign 自己的邮件并在那里签署。信封完成后，FairTPRM 会下载合并的 PDF（文档和完成证书），逐字节原样保存，像检查任何已签署副本一样检查它，将其归档到供应商名下，并将合同转为<strong>已签署</strong>。</p>
+    <h3>连接您的 DocuSign 账户</h3>
+    <p>管理员只需在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">DocuSign</span> 中操作一次。您需要一个具有 API 访问权限的 DocuSign 账户；免费的开发者账户足以用于试用。</p>
+    <ol class="steps">
+        <li><strong>创建应用。</strong>在 DocuSign 中打开 <span class="menu-label">Apps and Keys</span> 并添加一个应用。如果 DocuSign 询问集成的类型，请选择供您自己的组织使用的集成类型（显示为 <em>Private custom integration</em>），而不是合作伙伴或经销商类型。复制该应用的<strong>集成密钥</strong>。</li>
+        <li><strong>添加密钥对。</strong>在该应用的 Service Integration 下生成一个 RSA 密钥对，并立即复制<strong>私钥</strong>：DocuSign 只显示一次。不需要密钥（secret key）。</li>
+        <li><strong>添加重定向 URI。</strong>在该应用中，将您的 CLM 设置页面的地址（显示在 DocuSign 卡片上）添加为重定向 URI。它只用于下面的同意步骤。</li>
+        <li><strong>查找用户 ID。</strong>在 Apps and Keys 页面上，复制用来发送合同的 DocuSign 用户的 <strong>User ID</strong>。</li>
+        <li><strong>输入各项值。</strong>在 DocuSign 卡片上选择环境（开发者或生产），输入集成密钥、用户 ID 和私钥，然后保存。系统会立即测试连接。</li>
+        <li><strong>授予一次同意。</strong>第一次测试会回复需要同意。点击 <span class="btn-label">打开 DocuSign 同意页面</span>，以该 DocuSign 用户（或 DocuSign 管理员）身份登录并接受。您会回到 CLM 设置，该页面会再次测试连接并显示结果。</li>
+    </ol>
+    <p>私钥、Connect 密钥和访问令牌以加密方式存储，且不会再次显示。服务器必须能够通过 HTTPS 访问 <code>account.docusign.com</code>（生产）或 <code>account-d.docusign.com</code>（开发者）以及 <code>*.docusign.net</code>。</p>
+    <h3>可选：来自 DocuSign 的状态消息 (Connect)</h3>
+    <p>不启用此项时，由一个计划任务（<span class="field-label">CLM DocuSign Status</span>，每 15 分钟一次）读取每个未结信封。启用后，DocuSign 会在几秒内把签署情况告知 FairTPRM。您的 FairTPRM 地址必须可以从互联网通过 HTTPS 访问。</p>
+    <ol class="steps">
+        <li>在 DocuSign 中打开管理页面，然后依次进入 <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>，添加一个密钥（secret key）。请立即复制。</li>
+        <li>在 DocuSign 卡片上，将其输入为 <span class="field-label">Connect HMAC 密钥</span>，并勾选 <span class="field-label">接收来自 DocuSign 的状态消息 (Connect)</span>。</li>
+    </ol>
+    <p>无需在 DocuSign 中进行任何 Connect 配置：每个信封都带有要通知的地址。只有当消息的 HMAC-SHA256 签名与存储的密钥匹配时才会接受该消息，重复的消息只处理一次，并且消息中的任何内容都不会被采信：它只会让 FairTPRM 从 DocuSign 读取该信封。</p>
+    <h3>发送和跟踪信封</h3>
+    <ol class="steps">
+        <li>锁定版本以待签署并添加签署人，与内置电子签名相同。</li>
+        <li>在 <span class="field-label">发送方式</span> 下选择 <strong>DocuSign</strong>，然后点击 <span class="btn-label">发送签署</span>。签名字段来自文档中的签名位置；没有签名位置的签署人会在最后一页的页脚处获得一个字段。签署人按顺序签署或同时签署，信封在您选择的天数后过期。</li>
+        <li>签名卡片显示信封的状态。法务可以按需读取状态，或注明原因后作废信封。</li>
+    </ol>
+    <ul>
+        <li>任何信封都不会发送两次：当来自 DocuSign 的应答丢失时，会先查找该信封，然后才会再次发送任何内容。</li>
+        <li>已拒绝、已作废和已过期的信封会连同原因一起关闭，合同可以再次发送。</li>
+        <li>信封尚未结束期间，合同不能解除锁定、再次发送或记录为在别处签署。请先作废信封。</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>此版本的限制：</strong>每个信封一个 PDF，不支持嵌入式签署，不支持 DocuSign 模板。从开发者账户转到生产环境需遵循 DocuSign 自己对该应用的上线 (go-live) 审核。
+    </div>
+    <p>DocuSign 是 Docusign, Inc. 的商标。FairTPRM 与 Docusign, Inc. 没有关联，也未获得其认可。</p>
 </div>
 
 <div class="doc-section" id="dashboard-modules">

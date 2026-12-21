@@ -1,0 +1,7 @@
+#!/bin/sh
+# Receives the firewall (ModSecurity) audit log from Apache on standard input and appends it to the log file as
+# the web user. Apache's parent runs as root and the log directory belongs to the web user; a root process that
+# opened a file there could be pointed at any file on the system by a link planted in that directory. With this
+# in between, root opens nothing there, and a planted link reaches only what the web user could write anyway.
+exec /usr/bin/setpriv --reuid www-data --regid www-data --clear-groups \
+    /bin/sh -c 'exec cat >> /persistent/modsecurity/audit_log/modsec_audit.json'

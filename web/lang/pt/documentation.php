@@ -177,6 +177,11 @@
         <tr><td><strong><a href="#legal-contracts">Contratos (CLM)</a></strong></td><td>Status de contrato de Recebimento até Assinado, cada versão mantida exatamente, redlines do Word, detecção de alterações feitas sem controlar alterações, aprovar ou contestar as edições da contraparte, comentários internos, revisão opcional com IA e um log à prova de adulteração.</td><td>Jurídico, Procurement</td></tr>
         <tr><td><strong><a href="#legal-contract-portal">Link seguro para a contraparte</a></strong></td><td>Compartilhe uma versão do contrato por meio de um link com prazo de validade protegido por um código enviado por e-mail; a contraparte baixa, envia sua resposta, manda mensagens ou confirma que concorda.</td><td>Jurídico</td></tr>
         <tr><td><strong><a href="#legal-contract-signature">Assinatura eletrônica</a></strong></td><td>Envie a versão bloqueada para assinatura: código enviado por e-mail, consentimento, abertura do PDF e digitação do nome; um certificado de conclusão é adicionado e o PDF é selado, com um carimbo do tempo confiável opcional.</td><td>Jurídico</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Política de acesso a contratos</a></strong></td><td>Uma única política decide quem lê, revisa e gerencia contratos: Small team ou Enterprise, contratos restritos com uma lista de acesso nominal e acesso excepcional com um motivo e a revisão de uma segunda pessoa.</td><td>Jurídico, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">Atribuições de contratos quando uma conta muda</a></strong></td><td>Quando uma pessoa é desativada, excluída ou perde um papel, suas aprovações, responsabilidades e assinaturas vão para uma fila do Jurídico; nada é reatribuído automaticamente.</td><td>Jurídico, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">Regras e etapas de aprovação</a></strong></td><td>Regras por tipo e valor do contrato indicam quem deve aprovar, em até cinco etapas ordenadas, antes que uma versão seja bloqueada ou enviada para assinatura.</td><td>Jurídico</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">Evidência de assinatura e correções</a></strong></td><td>Registre uma cópia assinada encontrada mais tarde, corrija os dados da assinatura com um motivo ou rescinda um registro errado com a confirmação de uma segunda pessoa.</td><td>Jurídico</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">Conector do DocuSign</a></strong></td><td>Envie a versão bloqueada pela sua própria conta do DocuSign; o PDF concluído é baixado, verificado e arquivado, e o contrato passa a Assinado.</td><td>Jurídico, Admins</td></tr>
         <tr><td><strong><a href="#admin-super-admin">Nível de conta super-administrador</a></strong></td><td>Somente Super Admins podem criar, editar ou excluir outras contas de administrador.</td><td>Super Admins</td></tr>
     </table>
     <div class="callout callout-info">
@@ -1467,6 +1472,128 @@
     <div class="callout callout-warning">
         <strong>Sobre a validade jurídica:</strong> trata-se de uma assinatura eletrônica simples, conforme reconhecida pelo ESIGN Act e pela UETA nos EUA e pelo eIDAS na UE. Alguns documentos (por exemplo, certos documentos imobiliários, de família ou autenticados em cartório, ou contratos que exigem uma assinatura eletrônica qualificada) não podem ser assinados dessa forma. Em caso de dúvida, consulte seu assessor jurídico.
     </div>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>Política de acesso a contratos <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>Uma única política decide quem pode ler, revisar e gerenciar contratos. Cada página, lista, download de arquivo, número do painel, e-mail e chamada de API consulta a mesma política, de modo que uma pessoa nunca vê em um lugar o que lhe é negado em outro. Defina-a em <span class="menu-label">Jurídico</span> &rarr; <span class="menu-label">Configurações do CLM</span> &rarr; <span class="field-label">Política de acesso</span>.</p>
+    <table class="doc-table">
+        <tr><th>Opção</th><th>Quem pode fazer o quê</th></tr>
+        <tr><td><strong>Small team</strong> (padrão)</td><td>Administradores, Cyber TPRM e Jurídico gerenciam os contratos. Compras trabalha no recebimento e na elaboração e lê o restante. Era assim que os contratos funcionavam antes de a política existir: nada muda na atualização.</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>As funções são separadas. Somente o Jurídico gerencia os contratos. Cyber TPRM lê e comenta. Compras trabalha no recebimento e na elaboração. Auditores leem. Uma conta de administrador não tem, por si só, acesso a contratos. Uma versão só pode ser bloqueada para assinatura depois que um pacote de aprovação foi aprovado.</td></tr>
+    </table>
+    <p>Antes de você alterar a opção, a página mostra o que a alteração significa para cada pessoa. <strong>Restringir</strong> a política vale imediatamente. <strong>Afrouxá-la</strong> fica apenas proposto: passa a valer quando uma segunda pessoa do grupo Jurídico confirma. A revisão da política em vigor é gravada no log de atividades cada vez que uma versão é bloqueada para assinatura.</p>
+    <h3>Contratos restritos</h3>
+    <p>Um contrato pode ser restrito ao seu responsável jurídico e a uma lista de acesso nominal, com um motivo. Para todas as outras pessoas, o contrato é omitido em todos os lugares: listas, contagens, a visão de renovações, acordos vinculados, o painel, sugestões de nomes, e-mails de renovação e de seguro, downloads de arquivos e a API (um token de API nunca alcança um contrato restrito). Abrir o endereço dele mostra um aviso que não cita nada.</p>
+    <ul>
+        <li>Aprovadores, delegados e a pessoa a quem uma carta de notificação é entregue são adicionados automaticamente à lista de acesso.</li>
+        <li>A última pessoa que gerencia o contrato não pode ser removida da lista.</li>
+        <li>Uma pessoa sem um papel de contratos pode ser adicionada para ler apenas um contrato.</li>
+    </ul>
+    <h3>Acesso excepcional</h3>
+    <p>Alguém que gerencia contratos, ou um administrador, só pode abrir um contrato que não tem permissão para ver informando um motivo por escrito. O acesso:</p>
+    <ul>
+        <li>termina sozinho após um número definido de horas (4 por padrão; de 1 a 24, definido no cartão Política de acesso);</li>
+        <li>é gravado no log de atividades do contrato e no log de auditoria;</li>
+        <li>é informado por e-mail ao responsável jurídico e à lista de acesso;</li>
+        <li>fica em uma lista de revisão até que uma segunda pessoa o tenha revisado;</li>
+        <li>dá apenas direitos de leitura a alguém cujo papel não gerencia contratos.</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>Bom saber:</strong> o painel mantém seus números em cache separados para cada público, de modo que uma contagem nunca revela que existe um contrato restrito.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>Atribuições de contratos quando uma conta muda <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>Quando uma conta é desativada ou excluída (por SCIM, por um administrador ou por uma ação agendada), ou perde o papel que uma atribuição exige, o FairTPRM cuida das atribuições de contratos dessa pessoa. Uma verificação diária detecta alterações feitas em qualquer outro lugar. <strong>Nada é reatribuído automaticamente:</strong> uma pessoa do Jurídico decide quem assume.</p>
+    <table class="doc-table">
+        <tr><th>A pessoa era</th><th>O que acontece</th></tr>
+        <tr><td>Um aprovador com uma aprovação pendente</td><td>A aprovação é liberada. O pacote de aprovação continua aberto e o contrato não pode ser bloqueado para assinatura até que o Jurídico indique um substituto ou retire o pacote. As decisões já tomadas permanecem registradas, e o substituto as vê.</td></tr>
+        <tr><td>O responsável jurídico ou o responsável de compras de um contrato aberto</td><td>O contrato vai para uma fila na lista de contratos. O Jurídico indica o sucessor na página do contrato.</td></tr>
+        <tr><td>Um signatário que ainda deve uma assinatura no aplicativo</td><td>A assinatura vai para a mesma fila. Um signatário nunca é substituído pelo sistema.</td></tr>
+        <tr><td>Titular de direitos de edição, de uma entrada em lista de acesso, de uma carta de notificação ou de uma alteração de política proposta</td><td>Esses itens são retirados.</td></tr>
+    </table>
+    <p>Um provedor de identidade muitas vezes informa a mesma alteração mais de uma vez: um aviso repetido não cria uma segunda tarefa. Ativar a conta novamente não restaura nada; as atribuições são feitas de novo por uma pessoa. Cada etapa é gravada no log de atividades do contrato e no log de auditoria, e as pessoas que gerenciam contratos recebem um e-mail por alteração.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-approval-rules">
+    <h2>Regras e etapas de aprovação <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>As regras de aprovação dizem quem deve aprovar um contrato antes que ele possa ser assinado. Elas são mantidas em <span class="menu-label">Jurídico</span> &rarr; <span class="menu-label">Configurações do CLM</span> &rarr; <span class="field-label">Regras de aprovação</span> pelas pessoas que gerenciam contratos. Sem regras, nada muda.</p>
+    <p>Uma regra diz: contratos de <em>um tipo</em> (ou de qualquer tipo) com valor de <em>pelo menos uma quantia</em> (ou de qualquer quantia) precisam da aprovação de <em>uma pessoa indicada</em>, ou de <em>qualquer membro de um grupo</em>, em <em>uma etapa</em> de 1 a 5.</p>
+    <ol class="steps">
+        <li>No cartão Regras de aprovação, escolha o tipo de contrato, a quantia e sua moeda, o aprovador (uma pessoa ou um grupo) e a etapa, e adicione a regra.</li>
+        <li>Quando alguém pede a aprovação de uma versão, o formulário lista as regras que se aplicam e quem pode responder por cada uma. Um aprovador deve ser indicado para cada regra.</li>
+        <li>As etapas ocorrem em ordem. Os aprovadores da mesma etapa são consultados juntos. Uma etapa posterior é consultada, e pode decidir, somente quando a etapa anterior está concluída.</li>
+        <li>Quando todas as etapas tiverem aprovado, a versão pode ser bloqueada para assinatura.</li>
+    </ol>
+    <h3>O que as regras garantem</h3>
+    <ul>
+        <li><strong>Uma regra não pode ser pulada.</strong> Sem um aprovador para cada regra a solicitação é recusada, o solicitante não pode responder por uma regra, e retirar um pacote não dispensa o que uma regra exige.</li>
+        <li><strong>Valor desconhecido conta como acima da quantia.</strong> Um contrato sem valor, ou com valor em uma moeda diferente da moeda da regra, é tratado como se precisasse da aprovação.</li>
+        <li><strong>A aprovação está vinculada aos termos.</strong> Ela cobre a versão exata e o tipo, o valor e a moeda do contrato. Quando um deles muda, o pacote deixa de contar e a aprovação é pedida novamente.</li>
+        <li><strong>Verificado duas vezes.</strong> As regras são verificadas quando a versão é bloqueada para assinatura e novamente quando ela é enviada para assinatura (assinatura eletrônica integrada ou DocuSign), em relação ao contrato e às regras como estão naquele momento.</li>
+        <li><strong>Substitutos mantêm seu lugar.</strong> O substituto de um aprovador que saiu assume a mesma etapa e a mesma regra.</li>
+    </ul>
+    <p>Adicionar, desativar e excluir uma regra é gravado no log de auditoria.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-execution-evidence">
+    <h2>Evidência de assinatura e correções <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>O cartão <span class="field-label">Evidência de assinatura</span> de um contrato mostra como o contrato foi assinado e quão bem isso está comprovado: selado pela assinatura eletrônica integrada, uma cópia assinada cuja assinatura foi verificada, uma cópia aceita com um motivo por escrito, ou nenhuma cópia registrada. O Jurídico pode corrigir o registro posteriormente. O arquivo armazenado nunca é alterado, e cada ação é gravada no log de atividades e no log de auditoria com os valores antigos e novos.</p>
+    <h3>Registrar a cópia assinada mais tarde</h3>
+    <p>Um contrato assinado ou vencido sem cópia assinada registrada (assinado antes de a evidência ser guardada, ou marcado como assinado com um motivo) pode receber o PDF quando ele for encontrado. O arquivo passa pela mesma verificação de assinatura de qualquer cópia assinada em outro lugar, torna-se a evidência em vigor e é arquivado com o fornecedor. O status e as datas do contrato não mudam.</p>
+    <h3>Corrigir os dados</h3>
+    <p>A data de assinatura, os signatários e a referência digitados com uma cópia assinada em outro lugar podem ser corrigidos, com um motivo.</p>
+    <h3>Rescindir um registro errado</h3>
+    <p>Quando o próprio registro está errado (arquivo errado, contrato errado, uma assinatura sem poderes):</p>
+    <ol class="steps">
+        <li>Um usuário do Jurídico solicita a rescisão e informa o motivo.</li>
+        <li>Um <strong>segundo</strong> usuário do Jurídico a confirma. A pessoa que solicitou não pode confirmar a própria solicitação; a solicitação também pode ser abandonada.</li>
+        <li>Um contrato assinado volta para <strong>Negociação</strong>, desbloqueado. Um contrato vencido ou rescindido mantém seu status.</li>
+    </ol>
+    <p>O arquivo permanece registrado, marcado como não sendo mais a cópia assinada final, e o cartão continua mostrando quem o rescindiu e por quê. Uma cópia correta pode ser registrada depois.</p>
+    <div class="callout callout-info">
+        <strong>Sobre as verificações de assinatura:</strong> em um PDF assinado, verifica-se se a assinatura digital está intacta e se houve alterações feitas após a assinatura. Os dados de validação que um serviço de assinatura adiciona depois de sua assinatura (certificados e respostas de revogação, como em um PDF do DocuSign) não são uma alteração. Uma assinatura intacta, mas emitida por uma autoridade certificadora que este servidor não conhece, é mostrada como válida, mas não confiável.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>Conector do DocuSign <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>A versão bloqueada para assinatura pode ser enviada pela sua própria conta do DocuSign em vez da assinatura eletrônica integrada. O envio usa as mesmas verificações, a mesma versão bloqueada e exatamente o mesmo PDF. Os signatários recebem o e-mail do próprio DocuSign e assinam lá. Quando o envelope é concluído, o FairTPRM baixa o PDF combinado (documentos e certificado de conclusão), guarda-o byte por byte, verifica-o como qualquer cópia assinada, arquiva-o com o fornecedor e move o contrato para <strong>Assinado</strong>.</p>
+    <h3>Conectando sua conta do DocuSign</h3>
+    <p>Um administrador faz isso uma única vez, em <span class="menu-label">Jurídico</span> &rarr; <span class="menu-label">Configurações do CLM</span> &rarr; <span class="field-label">DocuSign</span>. Você precisa de uma conta do DocuSign com acesso à API; uma conta gratuita de desenvolvedor basta para um teste.</p>
+    <ol class="steps">
+        <li><strong>Crie um aplicativo.</strong> No DocuSign, abra <span class="menu-label">Apps and Keys</span> e adicione um aplicativo. Se o DocuSign perguntar o tipo de integração, escolha o de uma integração usada pela sua própria organização (mostrado como <em>Private custom integration</em>), não um tipo de parceiro ou revendedor. Copie a <strong>chave de integração</strong> do aplicativo.</li>
+        <li><strong>Adicione um par de chaves.</strong> No aplicativo, em Service Integration, gere um par de chaves RSA e copie a <strong>chave privada</strong> imediatamente: o DocuSign a mostra uma única vez. Nenhuma chave secreta é necessária.</li>
+        <li><strong>Adicione um URI de redirecionamento.</strong> No aplicativo, adicione o endereço da sua página Configurações do CLM (mostrado no cartão DocuSign) como URI de redirecionamento. Ele é usado apenas na etapa de consentimento abaixo.</li>
+        <li><strong>Encontre o ID de usuário.</strong> Na página Apps and Keys, copie o <strong>User ID</strong> do usuário do DocuSign em cujo nome os contratos são enviados.</li>
+        <li><strong>Informe os valores.</strong> No cartão DocuSign, escolha o ambiente (desenvolvedor ou produção), informe a chave de integração, o ID de usuário e a chave privada, e salve. A conexão é testada imediatamente.</li>
+        <li><strong>Conceda o consentimento uma vez.</strong> O primeiro teste responde que o consentimento é necessário. Clique em <span class="btn-label">Abrir a página de consentimento do DocuSign</span>, entre como esse usuário do DocuSign (ou como um administrador do DocuSign) e aceite. Você volta para Configurações do CLM, que testa a conexão novamente e mostra o resultado.</li>
+    </ol>
+    <p>A chave privada, a chave do Connect e o token de acesso são armazenados criptografados e nunca mais são mostrados. O servidor precisa conseguir acessar <code>account.docusign.com</code> (produção) ou <code>account-d.docusign.com</code> (desenvolvedor) e <code>*.docusign.net</code> por HTTPS.</p>
+    <h3>Opcional: mensagens de status do DocuSign (Connect)</h3>
+    <p>Sem isso, uma tarefa agendada (<span class="field-label">CLM DocuSign Status</span>, a cada 15 minutos) lê cada envelope aberto. Com isso, o DocuSign avisa o FairTPRM sobre uma assinatura em segundos. Seu endereço do FairTPRM precisa ser acessível pela internet por HTTPS.</p>
+    <ol class="steps">
+        <li>No DocuSign, abra as páginas de administração, depois <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, e adicione uma chave secreta. Copie-a imediatamente.</li>
+        <li>No cartão DocuSign, informe-a como <span class="field-label">Chave HMAC do Connect</span> e marque <span class="field-label">Receber mensagens de status do DocuSign (Connect)</span>.</li>
+    </ol>
+    <p>Nenhuma configuração do Connect é necessária no DocuSign: cada envelope leva o endereço a ser notificado. Uma mensagem só é aceita quando sua assinatura HMAC-SHA256 corresponde à chave armazenada, uma mensagem repetida é tratada uma única vez, e nada do que está em uma mensagem é tomado como verdade: ela apenas faz o FairTPRM ler esse envelope no DocuSign.</p>
+    <h3>Enviando e acompanhando um envelope</h3>
+    <ol class="steps">
+        <li>Bloqueie a versão para assinatura e adicione os signatários, como na assinatura eletrônica integrada.</li>
+        <li>Em <span class="field-label">Enviar com</span>, escolha <strong>DocuSign</strong> e clique em <span class="btn-label">Enviar para assinatura</span>. Os campos de assinatura vêm dos campos de assinatura marcados no documento; um signatário sem um deles recebe um campo no rodapé da última página. Os signatários assinam em ordem ou todos ao mesmo tempo, e o envelope expira após o número de dias que você escolheu.</li>
+        <li>O cartão Assinaturas mostra o status do envelope. O Jurídico pode ler o status sob demanda ou anular o envelope com um motivo.</li>
+    </ol>
+    <ul>
+        <li>Nenhum envelope é enviado duas vezes: quando uma resposta do DocuSign se perde, o envelope é procurado antes que algo seja enviado de novo.</li>
+        <li>Envelopes recusados, anulados e expirados são encerrados com o motivo e deixam o contrato pronto para ser enviado novamente.</li>
+        <li>Enquanto um envelope está em andamento, o contrato não pode ser desbloqueado, enviado novamente nem registrado como assinado em outro lugar. Anule o envelope primeiro.</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>Limites desta versão:</strong> um PDF por envelope, sem assinatura incorporada (embedded signing) e sem modelos do DocuSign. A passagem de uma conta de desenvolvedor para produção segue a revisão de go-live do aplicativo feita pelo próprio DocuSign.
+    </div>
+    <p>DocuSign é uma marca comercial da Docusign, Inc. O FairTPRM não é afiliado à Docusign, Inc. nem endossado por ela.</p>
 </div>
 
 <div class="doc-section" id="dashboard-modules">

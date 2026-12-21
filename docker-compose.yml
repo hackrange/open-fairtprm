@@ -14,6 +14,19 @@ services:
     volumes:
       - persistent_data:/persistent
       - mariadb_data:/var/lib/mysql
+    # Least privilege: every kernel capability is dropped, then the six the image needs are given back.
+    # CHOWN, DAC_OVERRIDE, FOWNER: the entrypoint prepares the volumes for the database and web users.
+    # SETUID, SETGID: the database, the antivirus, the scheduler's jobs and the web server's workers run as
+    # their own users. KILL: the entrypoint stops those services on shutdown.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+      - KILL
     restart: unless-stopped
     stop_grace_period: 30s
     healthcheck:

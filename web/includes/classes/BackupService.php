@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/BackupService/Dump.php';
 require_once __DIR__ . '/BackupService/Restore.php';
 require_once __DIR__ . '/BackupService/Updates.php';
+require_once __DIR__ . '/BackupService/ReEncrypt.php';
 
 /**
  * Database Backup & Restore Service
@@ -28,12 +29,16 @@ class BackupService
 {
     use BackupServiceDump,
         BackupServiceRestore,
-        BackupServiceUpdates;
+        BackupServiceUpdates,
+        BackupServiceReEncrypt;
 
     // 100 rows per INSERT batch -- enough to be efficient, not enough to blow up memory
     private const BATCH_SIZE = 100;
 
     private array $dbConfig;
+
+    /** What the last reEncryptData() did: total, per "table.column" counts, and tables that failed. */
+    public array $lastReEncrypt = ['total' => 0, 'columns' => [], 'failed' => []];
 
     public function __construct(array $dbConfig)
     {

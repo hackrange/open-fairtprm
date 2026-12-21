@@ -110,10 +110,10 @@ SecAuditEngine {$auditEngine}
 {$auditRelevant}
 SecAuditLogParts ABCFHZ
 SecAuditLogType Serial
-SecAuditLog /persistent/modsecurity/audit_log/modsec_audit.json
+SecAuditLog "|/usr/local/sbin/fairtprm-audit-sink"
 
 # -- Debug Log --
-SecDebugLog /persistent/modsecurity/audit_log/modsec_debug.log
+SecDebugLog /var/log/apache2/modsec_debug.log
 SecDebugLogLevel 0
 
 # -- Misc --

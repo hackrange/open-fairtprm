@@ -149,6 +149,8 @@ return [
     'admin_backup.label_source_key' => 'Chave de Encriptação de Origem <span style="font-weight: normal; color: #666;">(opcional)</span>',
     'admin_backup.restore_failed_prefix' => 'Falha ao restaurar a base de dados: ',
     'admin_backup.restore_key_mismatch' => 'Base de dados restaurada, mas os dados encriptados foram criados com uma chave de encriptação diferente. Todos os campos encriptados (análise FAIR, chaves de API, segredos TOTP) não serão desencriptados até que os reencripte. Restaure novamente e forneça a chave de encriptação da instância de origem.',
+    'admin_backup.restore_key_wrong' => 'Base de dados restaurada, mas a chave de encriptação introduzida não consegue ler os seus dados encriptados. Verifique a chave (a chave de encriptação em config/config.php da instância de onde veio a cópia de segurança) e restaure novamente.',
+    'admin_backup.restore_reenc_failed' => ' Algumas tabelas não puderam ser reencriptadas e ainda usam a chave antiga: ',
     'admin_backup.restore_modal_from_label' => 'Está prestes a restaurar a partir de:',
     'admin_backup.restore_modal_warning' => 'Restaurar uma cópia de segurança irá <strong>substituir todos os dados atuais</strong> na base de dados. Uma cópia de segurança de proteção do estado atual será criada automaticamente antes de restaurar.',
     'admin_backup.restore_reenc_1' => 'Base de dados restaurada a partir de: ',

@@ -111,57 +111,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Re-apply SQL migrations to bring schema up to date
             $backupService->applySqlUpdates();
 
-            // Detect encryption key mismatch: try decrypting a sample value
-            $encKeyMismatch = false;
+            // A backup of another instance uses that instance's encryption key: move its values to this one's.
+            $keyOutcome = ['state' => 'ok', 'count' => 0, 'failed' => []];
             try {
-                $testPdo = new PDO(
-                    sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-                        $config->get('database.host'),
-                        $config->get('database.port', 3306),
-                        $config->get('database.database')),
-                    $config->get('database.username'),
-                    $config->get('database.password'),
-                    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-                );
-                $sample = $testPdo->query(
-                    "SELECT config_value FROM app_config WHERE is_encrypted = 1 AND config_value IS NOT NULL AND config_value != '' LIMIT 1"
-                )->fetchColumn();
-                if ($sample) {
-                    $testEnc = new Encryption();
-                    try {
-                        $testEnc->decrypt($sample);
-                    } catch (Exception $hmacEx) {
-                        $encKeyMismatch = true;
-                    }
-                }
-            } catch (Exception $detectEx) {
-                error_log('Encryption mismatch detection error: ' . $detectEx->getMessage());
+                $keyOutcome = $backupService->settleKeys((string)($_POST['source_encryption_key'] ?? ''));
+            } catch (Throwable $keyEx) {
+                error_log('Key check after restore failed: ' . $keyEx->getMessage());
             }
 
-            if ($encKeyMismatch) {
-                $sourceKey = trim($_POST['source_encryption_key'] ?? '');
-                if ($sourceKey !== '') {
-                    // Re-encrypt with the provided source key
-                    $reEncCount = $backupService->reEncryptData($sourceKey);
-                    try {
-                        $auth->audit($user['id'], 'backup_restore', 'database', null, [
-                            'new' => ['restored_from' => $requestedFile, 'safety_backup' => basename($preRestoreFile), 're_encrypted' => $reEncCount]
-                        ]);
-                    } catch (Exception $e) {
-                        error_log('Audit after restore failed: ' . $e->getMessage());
-                    }
-                    while (ob_get_level()) ob_end_clean();
-                    $_SESSION['flash_success'] = t('admin_backup.restore_reenc_1') . $requestedFile . t('admin_backup.restore_reenc_2') . $reEncCount . t('admin_backup.restore_reenc_3') . basename($preRestoreFile) . '.';
-                    header('Location: admin.php?section=backup');
-                    exit;
-                } else {
-                    // No source key provided — ask the user for it
-                    while (ob_get_level()) ob_end_clean();
-                    $_SESSION['flash_error'] = t('admin_backup.restore_key_mismatch');
-                    $_SESSION['flash_needs_key'] = true;
-                    header('Location: admin.php?section=backup');
-                    exit;
+            if ($keyOutcome['state'] === 'reencrypted') {
+                $reEncCount = $keyOutcome['count'];
+                try {
+                    $auth->audit($user['id'], 'backup_restore', 'database', null, [
+                        'new' => ['restored_from' => $requestedFile, 'safety_backup' => basename($preRestoreFile), 're_encrypted' => $reEncCount, 'tables_failed' => array_keys($keyOutcome['failed'])]
+                    ]);
+                } catch (Exception $e) {
+                    error_log('Audit after restore failed: ' . $e->getMessage());
                 }
+                while (ob_get_level()) ob_end_clean();
+                $_SESSION['flash_success'] = t('admin_backup.restore_reenc_1') . $requestedFile . t('admin_backup.restore_reenc_2') . $reEncCount . t('admin_backup.restore_reenc_3') . basename($preRestoreFile) . '.';
+                if ($keyOutcome['failed']) {
+                    $_SESSION['flash_error'] = t('admin_backup.restore_reenc_failed') . implode(', ', array_keys($keyOutcome['failed']));
+                }
+                header('Location: admin.php?section=backup');
+                exit;
+            }
+            if ($keyOutcome['state'] === 'needs_key' || $keyOutcome['state'] === 'wrong_key') {
+                // Without the right source key the restored data stays unreadable: ask for it.
+                while (ob_get_level()) ob_end_clean();
+                $_SESSION['flash_error'] = t($keyOutcome['state'] === 'wrong_key' ? 'admin_backup.restore_key_wrong' : 'admin_backup.restore_key_mismatch');
+                $_SESSION['flash_needs_key'] = true;
+                header('Location: admin.php?section=backup');
+                exit;
             }
 
             try {
@@ -272,55 +253,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Re-apply SQL migrations to bring schema up to date
             $backupService->applySqlUpdates();
 
-            // Detect encryption key mismatch: try decrypting a sample value
-            $encKeyMismatch = false;
+            // A backup of another instance uses that instance's encryption key: move its values to this one's.
+            $keyOutcome = ['state' => 'ok', 'count' => 0, 'failed' => []];
             try {
-                $testPdo = new PDO(
-                    sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-                        $config->get('database.host'),
-                        $config->get('database.port', 3306),
-                        $config->get('database.database')),
-                    $config->get('database.username'),
-                    $config->get('database.password'),
-                    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-                );
-                $sample = $testPdo->query(
-                    "SELECT config_value FROM app_config WHERE is_encrypted = 1 AND config_value IS NOT NULL AND config_value != '' LIMIT 1"
-                )->fetchColumn();
-                if ($sample) {
-                    $testEnc = new Encryption();
-                    try {
-                        $testEnc->decrypt($sample);
-                    } catch (Exception $hmacEx) {
-                        $encKeyMismatch = true;
-                    }
-                }
-            } catch (Exception $detectEx) {
-                error_log('Encryption mismatch detection error: ' . $detectEx->getMessage());
+                $keyOutcome = $backupService->settleKeys((string)($_POST['source_encryption_key'] ?? ''));
+            } catch (Throwable $keyEx) {
+                error_log('Key check after restore failed: ' . $keyEx->getMessage());
             }
 
-            if ($encKeyMismatch) {
-                $sourceKey = trim($_POST['source_encryption_key'] ?? '');
-                if ($sourceKey !== '') {
-                    $reEncCount = $backupService->reEncryptData($sourceKey);
-                    try {
-                        $auth->audit($user['id'], 'backup_upload_restore', 'database', null, [
-                            'new' => ['uploaded_file' => $originalName, 'saved_as' => $savedName, 're_encrypted' => $reEncCount]
-                        ]);
-                    } catch (Exception $e) {
-                        error_log('Audit after upload restore failed: ' . $e->getMessage());
-                    }
-                    while (ob_get_level()) ob_end_clean();
-                    $_SESSION['flash_success'] = t('admin_backup.upload_restore_reenc_1') . $originalName . t('admin_backup.upload_restore_reenc_2') . $reEncCount . t('admin_backup.upload_restore_reenc_3') . $savedName . '.';
-                    header('Location: admin.php?section=backup');
-                    exit;
-                } else {
-                    while (ob_get_level()) ob_end_clean();
-                    $_SESSION['flash_error'] = t('admin_backup.restore_key_mismatch');
-                    $_SESSION['flash_needs_key'] = true;
-                    header('Location: admin.php?section=backup');
-                    exit;
+            if ($keyOutcome['state'] === 'reencrypted') {
+                $reEncCount = $keyOutcome['count'];
+                try {
+                    $auth->audit($user['id'], 'backup_upload_restore', 'database', null, [
+                        'new' => ['uploaded_file' => $originalName, 'saved_as' => $savedName, 're_encrypted' => $reEncCount, 'tables_failed' => array_keys($keyOutcome['failed'])]
+                    ]);
+                } catch (Exception $e) {
+                    error_log('Audit after upload restore failed: ' . $e->getMessage());
                 }
+                while (ob_get_level()) ob_end_clean();
+                $_SESSION['flash_success'] = t('admin_backup.upload_restore_reenc_1') . $originalName . t('admin_backup.upload_restore_reenc_2') . $reEncCount . t('admin_backup.upload_restore_reenc_3') . $savedName . '.';
+                if ($keyOutcome['failed']) {
+                    $_SESSION['flash_error'] = t('admin_backup.restore_reenc_failed') . implode(', ', array_keys($keyOutcome['failed']));
+                }
+                header('Location: admin.php?section=backup');
+                exit;
+            }
+            if ($keyOutcome['state'] === 'needs_key' || $keyOutcome['state'] === 'wrong_key') {
+                // Without the right source key the restored data stays unreadable: ask for it.
+                while (ob_get_level()) ob_end_clean();
+                $_SESSION['flash_error'] = t($keyOutcome['state'] === 'wrong_key' ? 'admin_backup.restore_key_wrong' : 'admin_backup.restore_key_mismatch');
+                $_SESSION['flash_needs_key'] = true;
+                header('Location: admin.php?section=backup');
+                exit;
             }
 
             try {

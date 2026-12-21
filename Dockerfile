@@ -315,6 +315,8 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     # The base image let it run "tee" on the cron file and the WAF files, which wrote
     # anything: a root cron job, or an Apache directive that loads code as root.
     install -o root -g root -m 0755 $pp/fairtprm-root-write /usr/local/sbin/fairtprm-root-write; \
+    install -o root -g root -m 0755 $pp/fairtprm-audit-sink /usr/local/sbin/fairtprm-audit-sink; \
+    sh -n /usr/local/sbin/fairtprm-audit-sink; \
     php -l /usr/local/sbin/fairtprm-root-write >/dev/null; \
     printf '%s\n' 'www-data ALL=(root) NOPASSWD: /usr/local/sbin/fairtprm-root-write /etc/cron.d/open-tprm' > /etc/sudoers.d/crontab-writer; \
     { for f in /etc/modsecurity/modsecurity.conf /etc/modsecurity/lockdown-whitelist.conf /etc/modsecurity/scanner-detection.conf \
@@ -677,7 +679,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/reports/grc-cyber-report/chart.php /var/www/html/includes/partials/grc-report-helpers.php \
         /var/www/html/includes/classes/UnifiedAssessmentService/Scoring.php /var/www/html/includes/classes/GRCService/Catalog.php \
         /var/www/html/includes/classes/ContractSeal/Signature.php /var/www/html/includes/classes/APIService/SwaggerPaths.php \
-        /var/www/html/includes/classes/BreachEvidenceValidator/Fetch.php /var/www/html/includes/classes/BackupService/Updates.php \
+        /var/www/html/includes/classes/BreachEvidenceValidator/Fetch.php /var/www/html/includes/classes/BackupService/Updates.php /var/www/html/includes/classes/BackupService/ReEncrypt.php \
         /var/www/html/includes/classes/ContractRenewalService/Job.php /var/www/html/includes/classes/ShadowSaasRequestService/Respond.php \
         /var/www/html/includes/classes/ACL/Membership.php /var/www/html/includes/classes/Auth/Session.php /var/www/html/includes/classes/SAMLHandler/Login.php \
         /var/www/html/includes/classes/AssessmentXlsxWriter.php /var/www/html/includes/partials/assessment-import-helpers.php \
@@ -710,7 +712,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/api/template-question-save.php \
         /var/www/html/sql_updates/v3.1.0.sql \
         /usr/local/bin/entrypoint.sh \
-        /usr/local/sbin/fairtprm-root-write /usr/local/share/fairtprm/root-write \
+        /usr/local/sbin/fairtprm-root-write /usr/local/share/fairtprm/root-write /usr/local/sbin/fairtprm-audit-sink \
         /etc/mysql/mariadb.conf.d/99-fairtprm-tuning.cnf \
         /etc/apache2/conf-enabled/zz-fairtprm-timeout.conf \
         /etc/apache2/conf-enabled/zz-fairtprm-reference-deny.conf \

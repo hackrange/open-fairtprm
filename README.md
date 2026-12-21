@@ -515,9 +515,19 @@ docker run -d \
   -p 127.0.0.1:8080:8080 \
   -v fairtprm_persistent:/persistent \
   -v fairtprm_mariadb:/var/lib/mysql \
+  --cap-drop ALL \
+  --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
+  --cap-add SETGID --cap-add SETUID --cap-add KILL \
   --restart unless-stopped \
   dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
+
+The container runs unprivileged and with six kernel capabilities instead of
+Docker's default fourteen (`docker-compose.yml` sets the same list). It needs
+them to prepare its volumes and to run the database, the antivirus, the
+scheduler and the web server under their own users. Do not add
+`--security-opt no-new-privileges`: the web user changes the scheduler and
+firewall rule files through two narrow `sudo` rules, which that option blocks.
 
 **Change the port binding without editing `docker-compose.yml`:** the setup
 script writes a `docker-compose.override.yml` that Compose picks up

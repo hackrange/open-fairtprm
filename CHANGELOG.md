@@ -84,6 +84,77 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **Fixed: dark mode, expanded details of a Shadow SaaS application.** On
+  the New applications page the opened details stayed light until the pointer
+  moved over them, then turned dark with dark text that was hard to read. The
+  details are now a steady gray one step lighter than the rows, the same with
+  the pointer over them or away, with readable text, on both Shadow SaaS
+  application lists.
+- **Documentation:** the in-app documentation has new pages, in all eight
+  languages, for the contract access policy (with restricted contracts and
+  exceptional access), contract duties when an account changes, approval
+  rules and steps, execution evidence and corrections, and the DocuSign
+  connector with its setup steps. The translations of the upgrade steps on
+  the Version page were reviewed and corrected.
+- **Security: the firewall's audit log is no longer opened by a root
+  process.** Apache's parent process runs as root and opened the ModSecurity
+  audit log inside a directory that belongs to the web user. A link planted
+  there by code running as the web user was followed with root's rights at
+  the next reload, which could create or append to any file in the container.
+  - The audit log now goes through a small program
+    (`/usr/local/sbin/fairtprm-audit-sink`) that writes the same file as the
+    web user. The debug log (off by default) moved to Apache's own log
+    directory.
+  - The helper that writes the firewall configuration refuses a log file in
+    the web user's directory and any program but the audit sink, and empties
+    the log as the web user.
+  - The entrypoint no longer creates, owns or copies files in that directory
+    as root, and a configuration saved by an earlier version is pointed at
+    the audit sink at the next start. The audit log's content and location
+    do not change.
+- **The container runs with six kernel capabilities instead of Docker's
+  default fourteen.** `docker-compose.yml` and the `docker run` example in the
+  README drop every capability and give back CHOWN, DAC_OVERRIDE, FOWNER,
+  SETGID, SETUID and KILL: what the entrypoint needs to prepare the volumes
+  and what the database, the antivirus, the scheduler and the web server need
+  to run under their own users. Raw network sockets, device nodes, chroot and
+  low ports are no longer available to the container. On an existing
+  installation add the `cap_drop` and `cap_add` lines from the new
+  `docker-compose.yml` and recreate the container. `no-new-privileges` is not
+  set: the web user changes the scheduler and firewall files through two
+  narrow `sudo` rules.
+- **Fixed: the stored version value stayed at the version of the first
+  installation.** `app_config.app_version` was written once and never
+  refreshed; the schema file now sets it.
+- **SBOM wording:** the usage class `present` is now described as part of the
+  base system that the application code does not call (the system itself may
+  use it), not as "not reached", which read as removable.
+
+- **Fixed: a backup restored on another instance kept most data on the old
+  encryption key.** Restoring a backup on an instance with a different
+  encryption key asks for the source key and re-encrypts the data. That step
+  covered three tables only (FAIR results, protected settings, two-factor
+  secrets). Everything else stayed unreadable: contract files and their
+  analysis, signatures, vendor documents, uploaded evidence, mirrored Shadow
+  SaaS records and more (in our test copy, 64 of 1.5 million values were
+  moved).
+  - Re-encryption no longer works from a list of columns. It reads every text
+    and binary column of every table and re-encrypts a value only when its
+    authentication code verifies with the source key, whether the ciphertext
+    is the whole value, sits inside JSON or a serialized array, follows a
+    prefix, or is raw binary. Ordinary data cannot verify and is never
+    touched; a row's own "last updated" stamp is kept.
+  - A wrong source key is now refused with its own message instead of
+    reporting success with nothing re-encrypted.
+  - Entering the source key always scans everything, so a restore that
+    stopped half way, or one made by an earlier version, is completed by
+    restoring again with the key. A second run finds nothing left to do.
+  - The success message counts the values moved, and tables that could not
+    be written are named.
+  - Tested by restoring a 270 MB backup into a new instance with another key,
+    through Admin > Backup: 1,527,625 values in 52 columns of 16 tables moved
+    in about three minutes, with decrypted contents identical to the source.
+
 - **Fixed: genuine DocuSign copies were reported as changed after signing.**
   DocuSign adds validation data (certificates and revocation answers for
   long-term validation) after its signature. The signature check treated
