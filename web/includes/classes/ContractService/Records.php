@@ -116,6 +116,11 @@ trait ContractServiceRecords
         if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
         if (!in_array($to, $this->allowedTransitions($c, $contract), true)) throw new RuntimeException('contracts.err_transition');
         $note = mb_substr(trim($note), 0, 1000);
+        // An envelope out through a connector is for the locked version: void it first (that is a call to the service).
+        if ($contract['status'] === 'ready_for_signature' && $to !== 'ready_for_signature') {
+            require_once __DIR__ . '/../ContractSignatureService.php';
+            if ((new ContractSignatureService($this->db, $this))->connectorOpen($id)) throw new RuntimeException('contracts.err_ds_open');
+        }
         // Executed by hand (no signature record) is an exception: a reason now, a second legal user reviews it.
         // Signing in FairTPRM or recording a copy signed elsewhere are the evidence paths.
         $exec = null;

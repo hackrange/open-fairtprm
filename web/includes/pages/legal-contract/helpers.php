@@ -64,6 +64,13 @@ function clmEventText(array $ev, array $userNames): string
         case 'approval_approved': return t('contracts.ev_ap_approved', (int)($d['version'] ?? 0)) . (!empty($d['comment']) ? ': ' . $d['comment'] : '');
         case 'approval_rejected': return t('contracts.ev_ap_rejected', (int)($d['version'] ?? 0), (string)($d['comment'] ?? ''));
         case 'approval_withdrawn': return t('contracts.ev_ap_withdrawn', (string)($d['reason'] ?? ''));
+        case 'docusign_requested': return t('contracts.ev_ds_requested', (int)($d['version'] ?? 0), (int)($d['signers'] ?? 0));
+        case 'docusign_sent': case 'docusign_delivered': case 'docusign_completed':
+            return t('contracts.ev_ds_' . substr($ev['event'], 9), (string)($d['envelope'] ?? ''));
+        case 'docusign_declined': case 'docusign_voided':
+            return t('contracts.ev_ds_' . substr($ev['event'], 9), (string)($d['envelope'] ?? ''), ($d['reason'] ?? '') !== '' ? t('contracts.ds_reason', (string)$d['reason']) : '');
+        case 'docusign_unrecorded': return t('contracts.ev_ds_unrecorded', (string)($d['envelope'] ?? ''));
+        case 'docusign_failed': return t('contracts.ev_ds_failed', preg_replace('/[^A-Za-z0-9_. ]/', '', (string)($d['error'] ?? '')));
         case 'duty_unassigned':
             return t('contracts.ev_duty_unassigned', (string)($d['name'] ?? ''), t('contracts.duty_kind_' . clmDutyKey($d['duty'] ?? '')), t('contracts.duty_cause_' . clmCauseKey($d['cause'] ?? '')));
         case 'duty_reassigned':

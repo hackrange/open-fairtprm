@@ -169,10 +169,12 @@ trait ContractSignFinalize
     public function recordExternal(array $c, int $contractId, string $path, string $origName, array $f): int
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
-        if (!self::canManage($c)) throw new RuntimeException('contracts.err_denied');
+        // The connector records a copy it downloaded itself: there is no person to check (see recordFromConnector).
+        if (!$this->connectorCall && !self::canManage($c)) throw new RuntimeException('contracts.err_denied');
         $contract = $this->svc->get($contractId);
         if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
         if (in_array($contract['status'], ContractService::CLOSED, true)) throw new RuntimeException('contracts.err_ext_closed');
+        if (!$this->connectorCall && $this->connectorOpen($contractId)) throw new RuntimeException('contracts.err_ds_open');
         $service = (string)($f['service'] ?? '');
         if (!isset(self::EXTERNAL_SERVICES[$service])) throw new InvalidArgumentException('contracts.err_ext_service');
         $ref = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($f['reference'] ?? '')));
@@ -278,7 +280,7 @@ trait ContractSignFinalize
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         $system = (int)($c['uid'] ?? 0) === 0 && ($c['name'] ?? '') === 'system';
-        if (!$system && !self::canManage($c)) throw new RuntimeException('contracts.err_denied');
+        if (!$system && !$this->connectorCall && !self::canManage($c)) throw new RuntimeException('contracts.err_denied');
         $this->db->beginTransaction();
         try {
             $req = $this->db->fetchOne("SELECT * FROM contract_signature_requests WHERE id = :id FOR UPDATE", [':id' => $requestId]);

@@ -36,10 +36,11 @@ require_once __DIR__ . '/ContractSignature/SignerFlow.php';
 require_once __DIR__ . '/ContractSignature/Layout.php';
 require_once __DIR__ . '/ContractSignature/Finalize.php';
 require_once __DIR__ . '/ContractSignature/Authority.php';
+require_once __DIR__ . '/ContractSignature/Connector.php';
 
 class ContractSignatureService
 {
-    use ContractSignerFlow, ContractSignLayout, ContractSignFinalize, ContractSignAuthority;
+    use ContractSignerFlow, ContractSignLayout, ContractSignFinalize, ContractSignAuthority, ContractSignConnector;
 
     use ContractOtp;
 
@@ -124,6 +125,7 @@ class ContractSignatureService
     {
         if ((string)$contract['status'] !== 'ready_for_signature' || empty($contract['signature_version_id'])) return 'contracts.err_sign_status';
         if ($this->openRequest((int)$contract['id'])) return 'contracts.err_sign_open';
+        if ($this->connectorOpen((int)$contract['id'])) return 'contracts.err_ds_open';
         if (!ContractSeal::available()) return 'contracts.err_sign_unavailable';
         $v = $this->svc->version((int)$contract['id'], (int)$contract['signature_version_id']);
         if (!$v) return 'contracts.err_signature_version';

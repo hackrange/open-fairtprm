@@ -87,6 +87,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($cfg['enabled'] === '1') $op = 'test';
                 }
             }
+            if (str_starts_with($op, 'ds_')) {
+                // DocuSign connector (the card is in includes/pages/legal-clm-settings/docusign-card.php).
+                if ($op === 'ds_save') {
+                    $dsErrs = DocuSignClient::saveSettings($db, $_POST);
+                    if ($dsErrs) {
+                        $flash = ['err', $dsErrs[0], ''];
+                        $session->set('clm_settings_errors', $dsErrs);
+                    } else {
+                        $dsCfg = DocuSignClient::config();
+                        Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_docusign_settings_saved', 'app_config', null,
+                            ['enabled' => $dsCfg['enabled'], 'env' => $dsCfg['env'], 'integration_key' => $dsCfg['integration_key'], 'user_id' => $dsCfg['user_id'],
+                             'account_id' => $dsCfg['account_id'], 'webhook' => $dsCfg['webhook'],
+                             'key_changed' => trim((string)($_POST['private_key'] ?? '')) !== '', 'hmac_changed' => trim((string)($_POST['hmac_key'] ?? '')) !== '']);
+                        $flash = ['ok', 'contracts.ds_saved', ''];
+                        if ($dsCfg['enabled'] === '1') $op = 'ds_test';
+                    }
+                }
+                if ($op === 'ds_test') {
+                    $dsRes = (new DocuSignClient($db))->testConnection();
+                    $flash = $dsRes['ok'] ? ['ok', 'contracts.ds_test_ok', ''] : ['err', (string)$dsRes['error'], (string)$dsRes['detail']];
+                } elseif ($op === 'ds_clear') {
+                    if (empty($_POST['confirm_clear'])) throw new InvalidArgumentException('contracts.cs_err_confirm');
+                    DocuSignClient::clearCredentials($db);
+                    Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_docusign_credentials_cleared', 'app_config', null, []);
+                    $flash = ['ok', 'contracts.ds_cleared', ''];
+                } elseif ($op !== 'ds_save') {
+                    $flash = ['err', 'contracts.err_generic', ''];
+                }
+                $session->set('contracts_flash', $flash);
+                header('Location: legal-clm-settings.php#docusign');
+                exit;
+            }
             if ($op === 'renewals') {
                 $rsErrs = (new ContractRenewalService($db))->saveSettings($_POST);
                 if ($rsErrs) {
@@ -126,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $msg = $e->getMessage();
             if (!str_starts_with($msg, 'contracts.')) { error_log('legal-clm-settings: ' . $msg); $msg = 'contracts.err_generic'; }
-            $flash = ['err', $msg, $e instanceof ContractSharePointException ? $e->detail : ''];
+            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException) ? $e->detail : ''];
         }
     }
     $session->set('contracts_flash', $flash);
@@ -361,6 +393,7 @@ function csMsg(string $key, string $detail): string
                         <li><?php echo e(t('contracts.cs_step6')); ?></li>
                     </ol>
                 </details>
+<?php require __DIR__ . '/includes/pages/legal-clm-settings/docusign-card.php'; ?>
                 <?php endif; ?>
             </main>
         </div>

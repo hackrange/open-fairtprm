@@ -84,6 +84,43 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **DocuSign connector (CLM).** The version locked for signature can be sent
+  through your own DocuSign account instead of the built-in e-signature. An
+  administrator connects it in Legal > CLM Settings (integration key, user ID
+  and RSA private key of a DocuSign app, developer or production environment;
+  saving tests the connection at once). The private key, the Connect HMAC key
+  and the access token are stored encrypted and never shown again.
+  - Sending uses the same checks, the same locked version and exactly the same
+    PDF as the built-in e-signature. Signature fields come from the signature
+    spots in the document; a signer without one gets a field at the foot of
+    the last page. Signers get DocuSign's own email and sign there, in order
+    or all at once, and the envelope expires after the chosen number of days.
+  - No envelope is sent twice. A transaction ID is stored before DocuSign is
+    called; when the answer is lost or DocuSign is unavailable, the envelope
+    is looked up by that ID first and only then posted again with the same
+    ID, a limited number of times.
+  - A new scheduled job (CLM DocuSign Status, every 15 minutes) reads each
+    open envelope at most once in 15 minutes. Optionally DocuSign Connect
+    posts status messages to `api/docusign-connect.php`: a message is accepted
+    only when its HMAC-SHA256 matches the stored key, a repeated message is
+    handled once, and nothing in a message is believed: it only makes the
+    connector read that envelope from the DocuSign API.
+  - When the envelope is completed, the combined PDF (documents and
+    certificate of completion) is downloaded, kept byte for byte, checked like
+    an uploaded signed copy, filed, and the contract becomes Executed with
+    execution evidence. Declined, voided and expired envelopes close with the
+    reason and leave the contract ready to be sent again. The legal side can
+    void an envelope with a reason and read the status on request.
+  - While an envelope is out, the contract cannot be unlocked, sent again or
+    recorded as signed elsewhere; void the envelope first.
+  - Limits of this version: one PDF per envelope, no embedded signing, no
+    DocuSign templates, and the outgoing hosts `account.docusign.com`,
+    `account-d.docusign.com` and `*.docusign.net` must be reachable. DocuSign
+    is a trademark of Docusign, Inc.; this product is not affiliated with or
+    endorsed by Docusign, Inc.
+  - Schema: `contract_docusign_envelopes`, `contract_docusign_events`
+    (`v3.1.0.sql`).
+
 ### Changed
 - **Operating system: Ubuntu 26.04 LTS** (was Debian 12), with standard
   security maintenance until 2031. The image has fewer open operating system

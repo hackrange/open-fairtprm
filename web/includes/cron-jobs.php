@@ -89,6 +89,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '15 6 * * *',
             'history_key'     => 'clm-renewals',
         ],
+        'clm_docusign' => [
+            'name'            => 'CLM DocuSign Status',
+            'description'     => 'Reads the status of contracts out for signature through DocuSign, brings back signed copies, and finishes sends whose answer was lost',
+            'script'          => 'clm-docusign.php',
+            'log'             => '/var/log/php/cron-clm-docusign.log',
+            'default_schedule' => '*/15 * * * *',
+            'history_key'     => 'clm-docusign',
+        ],
         'coi_reminders' => [
             'name'            => 'COI Expiry Reminders',
             'description'     => 'Asks vendors for a renewed certificate of insurance 30 days before it expires and emails the COI recipients, again on expiry',

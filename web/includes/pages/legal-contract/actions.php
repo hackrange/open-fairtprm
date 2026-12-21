@@ -274,12 +274,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     foreach ((array)($_POST['signers'] ?? []) as $r) {
                         if (is_array($r)) $rows[] = array_map(fn($x) => is_string($x) ? $x : '', $r);
                     }
+                    $spotMap = array_filter(array_map(fn($x) => is_string($x) ? $x : 'auto', (array)($_POST['spot_map'] ?? [])),
+                                     fn($x, $k) => is_string($k) && preg_match('/^[A-Za-z0-9]{1,40}$/', $k) && preg_match('/^(auto|none|\d{1,2})$/', $x), ARRAY_FILTER_USE_BOTH);
+                    if (($_POST['via'] ?? '') === 'docusign') {
+                        // Through the DocuSign connector. A lost answer is not an error to repeat: the envelope is looked up later.
+                        try {
+                            (new ContractDocuSignService($db, $clmSvc))->send($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1', (int)($_POST['days'] ?? 0),
+                                                                             (string)($_POST['message'] ?? ''), $spotMap);
+                            $flash = ['ok', 'contracts.ds_sent_flash'];
+                        } catch (DocuSignException $dx) {
+                            if (!($dx->status === 0 || $dx->status >= 500 || $dx->status === 429) || !(new ContractSignatureService($db, $clmSvc))->connectorOpen($clmId)) throw $dx;
+                            $flash = ['ok', 'contracts.ds_pending_flash'];
+                        }
+                        break;
+                    }
                     $sRes = (new ContractSignatureService($db, $clmSvc))->create($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1',
-                        (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''),
-                        array_filter(array_map(fn($x) => is_string($x) ? $x : 'auto', (array)($_POST['spot_map'] ?? [])),
-                                     fn($x, $k) => is_string($k) && preg_match('/^[A-Za-z0-9]{1,40}$/', $k) && preg_match('/^(auto|none|\d{1,2})$/', $x), ARRAY_FILTER_USE_BOTH));
+                        (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''), $spotMap);
                     $clmSignLinks($sRes['links']);
                     $flash = ['ok', array_filter($sRes['links'], fn($l) => !$l['emailed']) ? 'contracts.sign_sent_email_failed' : 'contracts.sign_sent'];
+                    break;
+                case 'ds_check':
+                    (new ContractDocuSignService($db, $clmSvc))->check($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0));
+                    $flash = ['ok', 'contracts.ds_checked_flash'];
+                    break;
+                case 'ds_void':
+                    (new ContractDocuSignService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0), (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.ds_voided_flash'];
                     break;
                 case 'sign_resend':
                     $clmSignLinks([(new ContractSignatureService($db, $clmSvc))->resend($clmCtx, $clmId, (int)($_POST['signer_id'] ?? 0))]);
@@ -342,7 +362,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $msg = $e->getMessage();
             if (!str_starts_with($msg, 'contracts.')) { error_log('legal-contract: ' . $msg); $msg = 'contracts.err_generic'; }
-            $flash = ['err', $msg, $e instanceof ContractSharePointException ? $e->detail : ''];
+            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException) ? $e->detail : ''];
         }
     }
     $session->set('contracts_flash', $flash);

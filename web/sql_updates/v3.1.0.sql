@@ -9092,3 +9092,54 @@ CREATE TABLE IF NOT EXISTS `contract_identity_tasks` (
   CONSTRAINT `fk_cit_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='CLM: duties waiting for a new person after an account change';
+
+-- CLM DocuSign connector: one row per envelope sent from a contract. transaction_id is stored before DocuSign is
+-- called, so an envelope whose answer was lost is found again and never sent twice. contract_docusign_events keeps
+-- the SHA-256 of each webhook message, so a message delivered twice is handled once.
+CREATE TABLE IF NOT EXISTS `contract_docusign_envelopes` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL,
+  `document_sha256` char(64) NOT NULL COMMENT 'the PDF that was sent',
+  `transaction_id` char(36) NOT NULL,
+  `envelope_id` char(36) DEFAULT NULL,
+  `status` enum('creating','sent','delivered','completed','declined','voided','failed') NOT NULL DEFAULT 'creating',
+  `ds_status` varchar(30) NOT NULL DEFAULT '' COMMENT 'status text as DocuSign gave it',
+  `environment` varchar(12) NOT NULL DEFAULT 'demo',
+  `account_id` char(36) NOT NULL DEFAULT '',
+  `subject` varchar(100) NOT NULL DEFAULT '',
+  `sequential` tinyint(1) NOT NULL DEFAULT 0,
+  `expire_days` smallint(5) unsigned NOT NULL DEFAULT 30,
+  `signers` mediumtext DEFAULT NULL COMMENT 'encrypted JSON: name, email, party, order, status',
+  `request_body` mediumtext DEFAULT NULL COMMENT 'encrypted JSON without the document, kept while creating for a safe retry',
+  `attempts` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `error` varchar(200) NOT NULL DEFAULT '',
+  `void_reason` varchar(200) NOT NULL DEFAULT '',
+  `request_id` int(10) unsigned DEFAULT NULL COMMENT 'contract_signature_requests row of the recorded signed copy',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'UTC',
+  `sent_at` datetime DEFAULT NULL,
+  `status_at` datetime DEFAULT NULL COMMENT 'when DocuSign last changed the status',
+  `checked_at` datetime DEFAULT NULL COMMENT 'when the status was last read from DocuSign',
+  `completing_at` datetime DEFAULT NULL COMMENT 'claim while the signed copy is being downloaded',
+  `completed_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cde_transaction` (`transaction_id`),
+  UNIQUE KEY `uq_cde_envelope` (`envelope_id`),
+  KEY `idx_cde_contract` (`contract_id`, `status`),
+  KEY `idx_cde_open` (`status`, `checked_at`),
+  CONSTRAINT `fk_cde_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: envelopes sent through the DocuSign connector';
+
+CREATE TABLE IF NOT EXISTS `contract_docusign_events` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `event_key` char(64) NOT NULL COMMENT 'SHA-256 of the message body',
+  `envelope_id` char(36) NOT NULL DEFAULT '',
+  `event` varchar(60) NOT NULL DEFAULT '',
+  `received_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cdev_key` (`event_key`),
+  KEY `idx_cdev_received` (`received_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: DocuSign Connect messages already handled';

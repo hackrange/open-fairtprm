@@ -124,6 +124,7 @@
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>
+<?php require __DIR__ . '/docusign.php'; ?>
                     <?php if ($clmSigCan && $clmSigBlock === ''): ?>
                     <?php $clmDesign = $clmSigSvc->designer($clm); ?>
                     <?php if ($clmDesign): ?>
@@ -170,6 +171,13 @@
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="signForm" data-disable-on-submit>
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="sign_create">
+                            <?php if (ContractDocuSignService::ready()): ?>
+                            <fieldset id="signVia" style="border:0; padding:0; margin:6px 0;"><legend style="font-size:13px; font-weight:500;"><?php echo e(t('contracts.ds_via_label')); ?></legend>
+                                <label style="font-weight:normal; margin-right:14px;"><input type="radio" name="via" value="builtin" id="signViaBuiltin" checked> <?php echo e(t('contracts.ds_via_builtin')); ?></label>
+                                <label style="font-weight:normal;"><input type="radio" name="via" value="docusign" id="signViaDocusign"> <?php echo e(t('contracts.ds_via_docusign')); ?></label>
+                                <div class="clm-small"><?php echo e(t('contracts.ds_via_help')); ?></div>
+                            </fieldset>
+                            <?php endif; ?>
                             <p class="clm-small" style="margin:6px 0;"><?php echo e(t('contracts.sign_signers_help')); ?></p>
                             <p class="clm-small" style="margin:6px 0;" id="signRowsHelp"><?php echo e(t('contracts.sign_rows_help')); ?></p>
                             <?php $clmAuthorities = (new ContractSigningAuthority($db))->authorities(); ?>

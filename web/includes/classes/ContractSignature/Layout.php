@@ -79,6 +79,12 @@ trait ContractSignLayout
         return ['pdf' => $pdf, 'spots' => $spots, 'sizes' => $sizes];
     }
 
+    /** The exact PDF bytes that are sent for signature for this version (for a connector that retries a send). */
+    public function signingPdf(array $v): string
+    {
+        return $this->signCache($v)['pdf'];
+    }
+
     /** The designer fields saved for this version (checked again against its pages). */
     private function layoutFields(array $v, array $sizes): array
     {
