@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checked": "2026-12-21T03:49:25Z",
-  "database_built": "2026-12-20T06:18:31Z",
+  "checked": "2026-12-21T08:34:17Z",
+  "database_built": "2026-12-21T06:26:26Z",
   "image": "sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195",
   "version": "v3.1.0",
   "result": "pass",
@@ -26,8 +26,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261221T034925Z-a252645fb5bd",
-  "snapshot_id": "ccec45e04cc4152ce560",
+  "scan_id": "20261221T083417Z-a252645fb5bd",
+  "snapshot_id": "6cb3de10bb53d923c1f9",
   "unique_cves": 214
  },
  "advisories": [
@@ -35735,8 +35735,8 @@
   }
  ],
  "snapshot": {
-  "id": "ccec45e04cc4152ce560",
-  "scan_id": "20261221T034925Z-a252645fb5bd",
+  "id": "6cb3de10bb53d923c1f9",
+  "scan_id": "20261221T083417Z-a252645fb5bd",
   "product": "fairtprm",
   "version": "v3.1.0",
   "image_id": "sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195",
@@ -35746,13 +35746,13 @@
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
   "image_built": "2026-12-21T03:46:42Z",
-  "scanned": "2026-12-21T03:49:25Z",
+  "scanned": "2026-12-21T08:34:17Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
   },
   "database": {
-   "built": "2026-12-20T06:18:31Z",
+   "built": "2026-12-21T06:26:26Z",
    "schema": "v6.1.11",
    "age_days": 0
   },
@@ -35986,17 +35986,17 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-21T03:49:25Z",
-   "published": "2026-12-20T06:18:31Z",
+   "retrieved": "2026-12-21T08:34:17Z",
+   "published": "2026-12-21T06:26:26Z",
    "records": null,
    "sha256": null,
-   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-20T00:17:58Z_1797747511.tar.zst"
+   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-21T00:21:05Z_1797834386.tar.zst"
   },
   {
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-20T23:49:19Z",
+   "retrieved": "2026-12-21T08:34:17Z",
    "published": "2026-12-18T19:46:51Z",
    "version": "2026.12.18",
    "records": 1861,
@@ -36008,7 +36008,7 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-20T23:49:19Z",
+   "retrieved": "2026-12-21T08:34:17Z",
    "published": "2026-12-20",
    "version": null,
    "records": 213,
@@ -36054,7 +36054,7 @@
    "mode": "enforced",
    "result": "pass",
    "count": 0,
-   "detail": "2 in use, 0 unused, 0 expired",
+   "detail": "19 in use, 0 unused, 0 expired",
    "exceptions": []
   },
   {
@@ -36063,7 +36063,7 @@
    "mode": "enforced",
    "result": "pass",
    "count": 0,
-   "detail": "built 2026-12-20T06:18:31Z, 0 whole days before the check",
+   "detail": "built 2026-12-21T06:26:26Z, 0 whole days before the check",
    "exceptions": []
   },
   {
@@ -36097,9 +36097,9 @@
    "id": "G08",
    "title": "No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads",
    "mode": "reporting",
-   "result": "review",
-   "count": 50,
-   "detail": "0 KEV matches with applicability not yet decided; 50 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 5 more with the risk accepted for a limited time (see the exception register)",
+   "result": "pass",
+   "count": 0,
+   "detail": "0 KEV matches with applicability not yet decided; 0 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 55 more with the risk accepted for a limited time (see the exception register)",
    "exceptions": []
   },
   {
@@ -36117,7 +36117,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 55 now, 55 at 20261221T031113Z-f933fa88e17a (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 55 now, 55 at 20261221T034925Z-a252645fb5bd (same image, newer advisory data)",
    "exceptions": []
   },
   {
@@ -36125,8 +36125,8 @@
    "title": "No component within 180 days of support end, no exception within 30 days of expiry",
    "mode": "reporting",
    "result": "warn",
-   "count": 2,
-   "detail": "exception RA-001, exception RA-002",
+   "count": 19,
+   "detail": "exception RA-001, exception RA-002, exception RA-003, exception RA-004, exception RA-005, exception RA-006, exception RA-007, exception RA-008, exception RA-009, exception RA-010, exception RA-011, exception RA-012, exception RA-013, exception RA-014, exception RA-015, exception RA-016, exception RA-017, exception RA-018, exception RA-019",
    "exceptions": []
   },
   {
@@ -36159,7 +36159,7 @@
  ],
  "kev": {
   "status": "ok",
-  "retrieved": "2026-12-20T23:49:19Z",
+  "retrieved": "2026-12-21T08:34:17Z",
   "published": "2026-12-18T19:46:51Z",
   "version": "2026.12.18",
   "records": 1861,
@@ -36171,7 +36171,7 @@
  },
  "epss": {
   "status": "ok",
-  "retrieved": "2026-12-20T23:49:19Z",
+  "retrieved": "2026-12-21T08:34:17Z",
   "published": "2026-12-20",
   "records": 213,
   "sha256": "28b1452b43c646d9ab7a186080a892375398a0d39ce40c1fa7f732c38c73f058",
@@ -36203,14 +36203,16 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-015)",
    "packages": [
     "libpoppler156 26.01.0-2ubuntu0.3",
     "poppler-utils 26.01.0-2ubuntu0.3"
    ],
    "source_packages": [
     "poppler"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-015"
   },
   {
    "cve": "CVE-2019-9545",
@@ -36223,14 +36225,16 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-015)",
    "packages": [
     "libpoppler156 26.01.0-2ubuntu0.3",
     "poppler-utils 26.01.0-2ubuntu0.3"
    ],
    "source_packages": [
     "poppler"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-015"
   },
   {
    "cve": "CVE-2026-92262",
@@ -36268,7 +36272,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36278,7 +36282,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-97380",
@@ -36291,7 +36297,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36301,7 +36307,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-107821",
@@ -36314,7 +36322,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36324,7 +36332,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-85748",
@@ -36408,7 +36418,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36418,7 +36428,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-147812",
@@ -36431,13 +36443,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-013)",
    "packages": [
     "libopenjp2-7 2.5.4-1ubuntu0.2"
    ],
    "source_packages": [
     "openjpeg2"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-013"
   },
   {
    "cve": "CVE-2026-107823",
@@ -36450,7 +36464,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36460,7 +36474,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-102523",
@@ -36473,7 +36489,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36483,7 +36499,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-11940",
@@ -36496,13 +36514,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-016)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-016"
   },
   {
    "cve": "CVE-2026-144714",
@@ -36515,7 +36535,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-008)",
    "packages": [
     "libgssapi-krb5-2 1.22.1-2ubuntu4.3",
     "libk5crypto3 1.22.1-2ubuntu4.3",
@@ -36524,7 +36544,9 @@
    ],
    "source_packages": [
     "krb5"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-008"
   },
   {
    "cve": "CVE-2026-154165",
@@ -36537,13 +36559,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-005)",
    "packages": [
     "libexpat1 2.7.4-1ubuntu0.5"
    ],
    "source_packages": [
     "expat"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-005"
   },
   {
    "cve": "CVE-2026-144663",
@@ -36556,7 +36580,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36566,7 +36590,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-136911",
@@ -36579,14 +36605,16 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-004)",
    "packages": [
     "libboost-locale1.90.0 1.90.0-6ubuntu1",
     "libboost-thread1.90.0 1.90.0-6ubuntu1"
    ],
    "source_packages": [
     "boost1.90"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-004"
   },
   {
    "cve": "CVE-2026-7210",
@@ -36599,13 +36627,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-016)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-016"
   },
   {
    "cve": "CVE-2026-19445",
@@ -36639,13 +36669,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-016)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-016"
   },
   {
    "cve": "CVE-2026-107814",
@@ -36658,7 +36690,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36668,7 +36700,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-101679",
@@ -36681,7 +36715,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36691,7 +36725,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-119170",
@@ -36704,13 +36740,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-016)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-016"
   },
   {
    "cve": "CVE-2025-7425",
@@ -36723,13 +36761,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-011)",
    "packages": [
     "libxslt1.1 1.1.45-0.1"
    ],
    "source_packages": [
     "libxslt"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-011"
   },
   {
    "cve": "CVE-2026-101770",
@@ -36742,7 +36782,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36752,7 +36792,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-11972",
@@ -36765,13 +36807,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-016)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-016"
   },
   {
    "cve": "CVE-2025-71436",
@@ -36784,13 +36828,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-017)",
    "packages": [
     "libraptor2-0 2.0.16-6build1"
    ],
    "source_packages": [
     "raptor2"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-017"
   },
   {
    "cve": "CVE-2026-144713",
@@ -36803,7 +36849,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-008)",
    "packages": [
     "libgssapi-krb5-2 1.22.1-2ubuntu4.3",
     "libk5crypto3 1.22.1-2ubuntu4.3",
@@ -36812,7 +36858,9 @@
    ],
    "source_packages": [
     "krb5"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-008"
   },
   {
    "cve": "CVE-2026-107818",
@@ -36825,7 +36873,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36835,7 +36883,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-154740",
@@ -36848,13 +36898,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-018)",
    "packages": [
     "libsqlite3-0 3.46.1-9ubuntu0.5"
    ],
    "source_packages": [
     "sqlite3"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-018"
   },
   {
    "cve": "CVE-2026-131844",
@@ -36867,14 +36919,16 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-015)",
    "packages": [
     "libpoppler156 26.01.0-2ubuntu0.3",
     "poppler-utils 26.01.0-2ubuntu0.3"
    ],
    "source_packages": [
     "poppler"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-015"
   },
   {
    "cve": "CVE-2026-17545",
@@ -36887,7 +36941,7 @@
    "status": [
     "vendor-wont-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-014)",
    "packages": [
     "libapache2-mod-php8.5 8.5.4-0ubuntu1.8",
     "php8.5-cli 8.5.4-0ubuntu1.8",
@@ -36905,7 +36959,9 @@
    ],
    "source_packages": [
     "php8.5"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-014"
   },
   {
    "cve": "CVE-2026-154739",
@@ -36918,13 +36974,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-018)",
    "packages": [
     "libsqlite3-0 3.46.1-9ubuntu0.5"
    ],
    "source_packages": [
     "sqlite3"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-018"
   },
   {
    "cve": "CVE-2026-146837",
@@ -36937,14 +36995,16 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-006)",
    "packages": [
     "libc-bin 2.43-2ubuntu2.8",
     "libc6 2.43-2ubuntu2.8"
    ],
    "source_packages": [
     "glibc"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-006"
   },
   {
    "cve": "CVE-2026-101892",
@@ -36957,7 +37017,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -36977,7 +37037,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-101775",
@@ -36990,7 +37052,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -37000,7 +37062,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-63277",
@@ -37013,7 +37077,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37033,7 +37097,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-104920",
@@ -37046,7 +37112,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37066,7 +37132,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-104692",
@@ -37079,7 +37147,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37099,7 +37167,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-101796",
@@ -37112,7 +37182,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -37122,7 +37192,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-101797",
@@ -37135,7 +37207,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-012)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -37145,7 +37217,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-012"
   },
   {
    "cve": "CVE-2026-137326",
@@ -37158,13 +37232,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-007)",
    "packages": [
     "libicu78 78.2-2ubuntu1.1"
    ],
    "source_packages": [
     "icu"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-007"
   },
   {
    "cve": "CVE-2026-104007",
@@ -37177,7 +37253,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37197,7 +37273,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-146838",
@@ -37210,14 +37288,16 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-006)",
    "packages": [
     "libc-bin 2.43-2ubuntu2.8",
     "libc6 2.43-2ubuntu2.8"
    ],
    "source_packages": [
     "glibc"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-006"
   },
   {
    "cve": "CVE-2026-78410",
@@ -37230,7 +37310,7 @@
    "status": [
     "vendor-wont-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-019)",
    "packages": [
     "libblkid1 2.41.3-3ubuntu2.4",
     "libmount1 2.41.3-3ubuntu2.4",
@@ -37240,7 +37320,9 @@
    ],
    "source_packages": [
     "util-linux"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-019"
   },
   {
    "cve": "CVE-2026-82049",
@@ -37253,13 +37335,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-016)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-016"
   },
   {
    "cve": "CVE-2026-100101",
@@ -37272,7 +37356,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37292,7 +37376,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-101352",
@@ -37305,7 +37391,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37325,7 +37411,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-101930",
@@ -37338,7 +37426,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37358,7 +37446,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-84443",
@@ -37371,7 +37461,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37391,7 +37481,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-108169",
@@ -37404,7 +37496,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-009)",
    "packages": [
     "libreoffice-base-core 4:26.2.7.3-0ubuntu0.26.04.1",
     "libreoffice-common 4:26.2.7.3-0ubuntu0.26.04.1",
@@ -37424,7 +37516,9 @@
    ],
    "source_packages": [
     "libreoffice"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-009"
   },
   {
    "cve": "CVE-2026-54369",
@@ -37437,13 +37531,15 @@
    "status": [
     "vendor-wont-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-003)",
    "packages": [
     "libacl1 2.3.2-2"
    ],
    "source_packages": [
     "acl"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-003"
   },
   {
    "cve": "CVE-2026-11979",
@@ -37456,13 +37552,15 @@
    "status": [
     "vendor-wont-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-010)",
    "packages": [
     "libxml2-16 2.15.2+dfsg-0.1ubuntu0.3"
    ],
    "source_packages": [
     "libxml2"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-010"
   },
   {
    "cve": "CVE-2026-54370",
@@ -37475,13 +37573,15 @@
    "status": [
     "vendor-wont-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-003)",
    "packages": [
     "libacl1 2.3.2-2"
    ],
    "source_packages": [
     "acl"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-003"
   }
  ],
  "lifecycle": {
@@ -37722,20 +37822,308 @@
     "in_use": true,
     "expired": false,
     "expiring_soon": true
+   },
+   {
+    "id": "RA-003",
+    "advisories": [
+     "CVE-2026-54369",
+     "CVE-2026-54370"
+    ],
+    "component": "acl",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-004",
+    "advisories": [
+     "CVE-2026-136911"
+    ],
+    "component": "boost1.90",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-005",
+    "advisories": [
+     "CVE-2026-154165"
+    ],
+    "component": "expat",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-006",
+    "advisories": [
+     "CVE-2026-146837",
+     "CVE-2026-146838"
+    ],
+    "component": "glibc",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-007",
+    "advisories": [
+     "CVE-2026-137326"
+    ],
+    "component": "icu",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-008",
+    "advisories": [
+     "CVE-2026-144713",
+     "CVE-2026-144714"
+    ],
+    "component": "krb5",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-009",
+    "advisories": [
+     "CVE-2026-100101",
+     "CVE-2026-101352",
+     "CVE-2026-101892",
+     "CVE-2026-101930",
+     "CVE-2026-104007",
+     "CVE-2026-104692",
+     "CVE-2026-104920",
+     "CVE-2026-108169",
+     "CVE-2026-63277",
+     "CVE-2026-84443"
+    ],
+    "component": "libreoffice",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-010",
+    "advisories": [
+     "CVE-2026-11979"
+    ],
+    "component": "libxml2",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-011",
+    "advisories": [
+     "CVE-2025-7425"
+    ],
+    "component": "libxslt",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-012",
+    "advisories": [
+     "CVE-2026-101679",
+     "CVE-2026-101770",
+     "CVE-2026-101775",
+     "CVE-2026-101796",
+     "CVE-2026-101797",
+     "CVE-2026-102523",
+     "CVE-2026-107814",
+     "CVE-2026-107815",
+     "CVE-2026-107818",
+     "CVE-2026-107821",
+     "CVE-2026-107823",
+     "CVE-2026-144663",
+     "CVE-2026-86047",
+     "CVE-2026-97380"
+    ],
+    "component": "mariadb",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-013",
+    "advisories": [
+     "CVE-2026-147812"
+    ],
+    "component": "openjpeg2",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-014",
+    "advisories": [
+     "CVE-2026-17545"
+    ],
+    "component": "php8.5",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-015",
+    "advisories": [
+     "CVE-2019-9543",
+     "CVE-2019-9545",
+     "CVE-2026-131844"
+    ],
+    "component": "poppler",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-016",
+    "advisories": [
+     "CVE-2026-119170",
+     "CVE-2026-11940",
+     "CVE-2026-11972",
+     "CVE-2026-19553",
+     "CVE-2026-7210",
+     "CVE-2026-82049"
+    ],
+    "component": "python3.14",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-017",
+    "advisories": [
+     "CVE-2025-71436"
+    ],
+    "component": "raptor2",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-018",
+    "advisories": [
+     "CVE-2026-154739",
+     "CVE-2026-154740"
+    ],
+    "component": "sqlite3",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-019",
+    "advisories": [
+     "CVE-2026-78410"
+    ],
+    "component": "util-linux",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
    }
   ],
-  "in_use": 2,
+  "in_use": 19,
   "unused": 0,
-  "expiring_within_30_days": 2,
+  "expiring_within_30_days": 19,
   "expired": 0
  },
  "changes": {
-  "baseline": "20261221T031113Z-f933fa88e17a",
-  "baseline_image": "sha256:f933fa88e17a6189ec0573441eb4952e2f9076443ffec1ef41c77c979bec4c7c",
-  "baseline_checked": "2026-12-21T03:11:13Z",
-  "basis": "image changed (same tag, new digest)",
+  "baseline": "20261221T034925Z-a252645fb5bd",
+  "baseline_image": "sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195",
+  "baseline_checked": "2026-12-21T03:49:25Z",
+  "basis": "same image, newer advisory data",
   "comparable": true,
-  "image_changed": true,
+  "image_changed": false,
   "decision_reused": false,
   "new": 0,
   "removed": 0,
@@ -37743,7 +38131,7 @@
   "new_unique_cves": 0,
   "removed_unique_cves": 0,
   "baseline_critical_high_nvd": 55,
-  "note": "The image changed. New and removed rows mix software changes with advisory changes; the earlier image was not rescanned with today's data."
+  "note": "Only the advisory data changed: new rows are new disclosures, removed rows are withdrawn or re-scoped advisories, not patches."
  },
  "reachability_classes": {
   "direct": "started or called by the application",
@@ -37768,7 +38156,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261221T034925Z-a252645fb5bd.json",
+  "record": "history/20261221T083417Z-a252645fb5bd.json",
   "repeat_of_recorded_snapshot": false
  }
 }

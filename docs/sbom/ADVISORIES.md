@@ -8,15 +8,15 @@
 | Image digest | `sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195` |
 | Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c006180a7b8d68e1338195` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-21T03:46:42Z / 2026-12-21T03:49:25Z |
-| Advisory database | built 2026-12-20T06:18:31Z (grype 0.124.0) |
+| Image built / assessed (UTC) | 2026-12-21T03:46:42Z / 2026-12-21T08:34:17Z |
+| Advisory database | built 2026-12-21T06:26:26Z (grype 0.124.0) |
 | Policy revision | 2026-12-21.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
-| Checks in reporting mode | REVIEW: 3 checks that are not yet enforced ask for attention (G08, G09, G11); they do not change the decision |
+| Checks in reporting mode | REVIEW: 2 checks that are not yet enforced ask for attention (G09, G11); they do not change the decision |
 | Patches available today | 0 package matches have a fixed package published by Ubuntu and not installed |
-| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.18, retrieved 2026-12-20T23:49:19Z) |
+| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.18, retrieved 2026-12-21T08:34:17Z) |
 | Open advisories | 1190 package matches, 214 unique CVEs, none with an applicable fix to install |
-| Exceptions in use | 2 |
+| Exceptions in use | 19 |
 | Next customer action | None required. Confirm that your installed image digest is the one above (section 9). |
 
 ## 2. Executive summary
@@ -32,10 +32,10 @@
 | Direct or loaded OS packages | 940 package matches, 204 unique CVEs (NVD: 5 Critical, 50 High) |
 | Fix available and not installed | 0 package matches, 0 unique CVEs, 0 package upgrades |
 | Known exploited (CISA KEV) | 0 unique CVEs, 0 in direct or loaded packages |
-| EPSS above 1% / 10% / 50% | 11 / 0 / 0 of 213 scored CVEs (retrieved 2026-12-20T23:49:19Z) |
+| EPSS above 1% / 10% / 50% | 11 / 0 / 0 of 213 scored CVEs (retrieved 2026-12-21T08:34:17Z) |
 | PHP and front-end library matches | 0 PHP, 0 front-end |
-| Exceptions | 2 in use, 0 unused, 2 expiring within 30 days, 0 expired |
-| Evidence freshness | advisory database built 2026-12-20T06:18:31Z; KEV retrieved 2026-12-20T23:49:19Z; EPSS retrieved 2026-12-20T23:49:19Z |
+| Exceptions | 19 in use, 0 unused, 19 expiring within 30 days, 0 expired |
+| Evidence freshness | advisory database built 2026-12-21T06:26:26Z; KEV retrieved 2026-12-21T08:34:17Z; EPSS retrieved 2026-12-21T08:34:17Z |
 
 ## 3. How to read this report
 
@@ -55,15 +55,15 @@ Checks marked *enforced* decide the release. Checks marked *reporting only* are 
 |---|---|---|---|---|---|---|
 | G01 | No advisory with a fixed version available, any severity, any component | enforced | PASS | 0 | no installed component has a fixed version available | none |
 | G02 | No Critical or High advisory in a PHP or front-end library, fixed or not | enforced | PASS | 0 | no Critical or High advisory matches a PHP or front-end library | none |
-| G03 | Every exception in use is still valid | enforced | PASS | 0 | 2 in use, 0 unused, 0 expired | none |
-| G04 | Advisory database at most 3 days old | enforced | PASS | 0 | built 2026-12-20T06:18:31Z, 0 whole days before the check | none |
+| G03 | Every exception in use is still valid | enforced | PASS | 0 | 19 in use, 0 unused, 0 expired | none |
+| G04 | Advisory database at most 3 days old | enforced | PASS | 0 | built 2026-12-21T06:26:26Z, 0 whole days before the check | none |
 | G05 | No applicable known-exploited (CISA KEV) vulnerability left unresolved | reporting only, not yet enforced | PASS | 0 | no KEV entry is confirmed applicable; 0 matched by CVE id (see G08) | none |
 | G06 | No essential runtime past its support end | reporting only, not yet enforced | PASS | 0 | no runtime is past a verified support end; 2 rows have no verified date | none |
 | G07 | Inventory, scan and image identity agree | reporting only, not yet enforced | PASS | 0 | SBOM, reachability report, archive components and the local image name the same image | none |
-| G08 | No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads | reporting only, not yet enforced | REVIEW | 50 | 0 KEV matches with applicability not yet decided; 50 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 5 more with the risk accepted for a limited time (see the exception register) | none |
+| G08 | No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads | reporting only, not yet enforced | PASS | 0 | 0 KEV matches with applicability not yet decided; 0 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 55 more with the risk accepted for a limited time (see the exception register) | none |
 | G09 | Mandatory intelligence complete and component coverage known | reporting only, not yet enforced | REVIEW | 1 | used packages without distribution security updates: libzip5 | none |
-| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 55 now, 55 at 20261221T031113Z-f933fa88e17a (image changed (same tag, new digest)) | none |
-| G11 | No component within 180 days of support end, no exception within 30 days of expiry | reporting only, not yet enforced | WARN | 2 | exception RA-001, exception RA-002 | none |
+| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 55 now, 55 at 20261221T034925Z-a252645fb5bd (same image, newer advisory data) | none |
+| G11 | No component within 180 days of support end, no exception within 30 days of expiry | reporting only, not yet enforced | WARN | 19 | exception RA-001, exception RA-002, exception RA-003, exception RA-004, exception RA-005, exception RA-006, exception RA-007, exception RA-008, exception RA-009, exception RA-010, exception RA-011, exception RA-012, exception RA-013, exception RA-014, exception RA-015, exception RA-016, exception RA-017, exception RA-018, exception RA-019 | none |
 | G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-20 | none |
 | G13 | ModSecurity (built from source) is the newest upstream 2.9.x release | enforced | PASS | 0 | installed 2.9.16, newest upstream 2.9.16 | none |
 | G14 | Published SBOM and advisory report under 29 days old | enforced by the age check | PASS | 0 | image and SBOM are 0 days old at this check; the report is new | none |
@@ -74,11 +74,11 @@ Decision under the enforced checks: **PASS**. With the reporting-only checks cou
 
 ### CISA Known Exploited Vulnerabilities
 
-Catalog version 2026.12.18, released 2026-12-18T19:46:51Z, 1861 records, retrieved 2026-12-20T23:49:19Z. Matched by CVE id against all 214 unique CVEs of this image: **0** known-exploited CVEs.
+Catalog version 2026.12.18, released 2026-12-18T19:46:51Z, 1861 records, retrieved 2026-12-21T08:34:17Z. Matched by CVE id against all 214 unique CVEs of this image: **0** known-exploited CVEs.
 
 ### FIRST EPSS
 
-Scores dated 2026-12-20 (retrieved 2026-12-20T23:49:19Z). 213 of 214 unique CVEs have a score; without a score: 1.
+Scores dated 2026-12-20 (retrieved 2026-12-21T08:34:17Z). 213 of 214 unique CVEs have a score; without a score: 1.
 
 | Probability | Unique CVEs above it |
 |---|---|
@@ -96,31 +96,31 @@ Known-exploited CVEs first, then CVEs rated Critical or High by NVD in packages 
 
 | # | CVE | KEV | NVD | NVD score | Ubuntu priority | EPSS | Usage | Source package | Packages | Fix status | Next action |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | CVE-2019-9543 | no | High | 8.8 | Negligible | 3.31% | `direct` | poppler | 2 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 2 | CVE-2019-9545 | no | High | 8.8 | Negligible | 1.69% | `direct` | poppler | 2 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 1 | CVE-2019-9543 | no | High | 8.8 | Negligible | 3.31% | `direct` | poppler | 2 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-015) |
+| 2 | CVE-2019-9545 | no | High | 8.8 | Negligible | 1.69% | `direct` | poppler | 2 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-015) |
 | 3 | CVE-2026-92262 | no | Critical | 9.9 | Medium | 1.45% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-001) |
-| 4 | CVE-2026-107815 | no | High | 8.5 | Medium | 1.38% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 5 | CVE-2026-97380 | no | High | 8.8 | Medium | 1.28% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 6 | CVE-2026-107821 | no | High | 8 | Medium | 1.20% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 4 | CVE-2026-107815 | no | High | 8.5 | Medium | 1.38% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 5 | CVE-2026-97380 | no | High | 8.8 | Medium | 1.28% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 6 | CVE-2026-107821 | no | High | 8 | Medium | 1.20% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
 | 7 | CVE-2026-85748 | no | Critical | 9.9 | Medium | 1.18% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-001) |
 | 8 | CVE-2026-85746 | no | Critical | 9.9 | Medium | 0.97% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-001) |
 | 9 | CVE-2026-115557 | no | Critical | 9.4 | Medium | 0.87% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-002) |
-| 10 | CVE-2026-86047 | no | High | 7.7 | Medium | 0.86% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 11 | CVE-2026-147812 | no | High | 8.7 | Medium | 0.82% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 12 | CVE-2026-107823 | no | High | 7.2 | Medium | 0.79% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 13 | CVE-2026-102523 | no | High | 8 | Medium | 0.75% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 14 | CVE-2026-11940 | no | High | 7.8 | Medium | 0.75% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 15 | CVE-2026-144714 | no | High | 8.6 | Medium | 0.74% | `loaded` | krb5 | 4 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 16 | CVE-2026-154165 | no | High | 8.8 | Medium | 0.74% | `loaded` | expat | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 17 | CVE-2026-144663 | no | High | 7.7 | Medium | 0.73% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 18 | CVE-2026-136911 | no | High | 8.2 | Medium | 0.68% | `loaded` | boost1.90 | 2 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 19 | CVE-2026-7210 | no | High | 7.5 | Medium | 0.68% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 10 | CVE-2026-86047 | no | High | 7.7 | Medium | 0.86% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 11 | CVE-2026-147812 | no | High | 8.7 | Medium | 0.82% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-013) |
+| 12 | CVE-2026-107823 | no | High | 7.2 | Medium | 0.79% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 13 | CVE-2026-102523 | no | High | 8 | Medium | 0.75% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 14 | CVE-2026-11940 | no | High | 7.8 | Medium | 0.75% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
+| 15 | CVE-2026-144714 | no | High | 8.6 | Medium | 0.74% | `loaded` | krb5 | 4 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-008) |
+| 16 | CVE-2026-154165 | no | High | 8.8 | Medium | 0.74% | `loaded` | expat | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-005) |
+| 17 | CVE-2026-144663 | no | High | 7.7 | Medium | 0.73% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 18 | CVE-2026-136911 | no | High | 8.2 | Medium | 0.68% | `loaded` | boost1.90 | 2 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-004) |
+| 19 | CVE-2026-7210 | no | High | 7.5 | Medium | 0.68% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
 | 20 | CVE-2026-19445 | no | Critical | 9.2 | Medium | 0.68% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-002) |
-| 21 | CVE-2026-19553 | no | High | 7.6 | Medium | 0.57% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 22 | CVE-2026-107814 | no | High | 8.4 | Medium | 0.49% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 23 | CVE-2026-101679 | no | High | 7.5 | Medium | 0.48% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 24 | CVE-2026-119170 | no | High | 8.2 | Medium | 0.47% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 25 | CVE-2025-7425 | no | High | 7.8 | Medium | 0.46% | `loaded` | libxslt | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 21 | CVE-2026-19553 | no | High | 7.6 | Medium | 0.57% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
+| 22 | CVE-2026-107814 | no | High | 8.4 | Medium | 0.49% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 23 | CVE-2026-101679 | no | High | 7.5 | Medium | 0.48% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 24 | CVE-2026-119170 | no | High | 8.2 | Medium | 0.47% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
+| 25 | CVE-2025-7425 | no | High | 7.8 | Medium | 0.46% | `loaded` | libxslt | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-011) |
 
 Showing 25 of 55 CVEs in the review order. The full list is the `prioritized` array in [advisories.json](advisories.json).
 
@@ -217,18 +217,35 @@ A support end date is printed only when it was read from the distribution's own 
 
 ## 7. Exceptions and remediation
 
-Exceptions: 2 in use, 0 unused, 2 expiring within 30 days, 0 expired.
+Exceptions: 19 in use, 0 unused, 19 expiring within 30 days, 0 expired.
 
 | Id | Advisory | Component | Version | Check | Reason | Expires | State |
 |---|---|---|---|---|---|---|---|
 | RA-001 | CVE-2026-85746, CVE-2026-85748, CVE-2026-92262 | mariadb | any | G08 | No fixed package is published by the distribution, which rates the issue Medium. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
 | RA-002 | CVE-2026-115557, CVE-2026-19445 | python3.14 | any | G08 | No fixed package is published by the distribution, which rates the issue Medium. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-003 | CVE-2026-54369, CVE-2026-54370 | acl | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-004 | CVE-2026-136911 | boost1.90 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-005 | CVE-2026-154165 | expat | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-006 | CVE-2026-146837, CVE-2026-146838 | glibc | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-007 | CVE-2026-137326 | icu | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-008 | CVE-2026-144713, CVE-2026-144714 | krb5 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-009 | CVE-2026-100101, CVE-2026-101352, CVE-2026-101892, CVE-2026-101930, CVE-2026-104007, CVE-2026-104692, CVE-2026-104920, CVE-2026-108169, CVE-2026-63277, CVE-2026-84443 | libreoffice | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-010 | CVE-2026-11979 | libxml2 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-011 | CVE-2025-7425 | libxslt | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-012 | CVE-2026-101679, CVE-2026-101770, CVE-2026-101775, CVE-2026-101796, CVE-2026-101797, CVE-2026-102523, CVE-2026-107814, CVE-2026-107815, CVE-2026-107818, CVE-2026-107821, CVE-2026-107823, CVE-2026-144663, CVE-2026-86047, CVE-2026-97380 | mariadb | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-013 | CVE-2026-147812 | openjpeg2 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-014 | CVE-2026-17545 | php8.5 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-015 | CVE-2019-9543, CVE-2019-9545, CVE-2026-131844 | poppler | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-016 | CVE-2026-119170, CVE-2026-11940, CVE-2026-11972, CVE-2026-19553, CVE-2026-7210, CVE-2026-82049 | python3.14 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-017 | CVE-2025-71436 | raptor2 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-018 | CVE-2026-154739, CVE-2026-154740 | sqlite3 | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
+| RA-019 | CVE-2026-78410 | util-linux | any | G08 | No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published. | 2027-01-20 | in use |
 
 Remediation: a fixed package from Ubuntu is installed by rebuilding the image, which happens at every release and at the latest every 28 days. For the advisories that have no fixed package there is nothing to install; they stay listed, and the review order in section 5 says which are looked at first.
 
 ## 8. Changes since the last assessment
 
-Compared with snapshot `20261221T031113Z-f933fa88e17a` (assessed 2026-12-21T03:11:13Z). Basis: **image changed (same tag, new digest)**.
+Compared with snapshot `20261221T034925Z-a252645fb5bd` (assessed 2026-12-21T03:49:25Z). Basis: **same image, newer advisory data**.
 
 | Change | Package matches | Unique CVEs |
 |---|---|---|
@@ -236,7 +253,7 @@ Compared with snapshot `20261221T031113Z-f933fa88e17a` (assessed 2026-12-21T03:1
 | Fixed or removed | 0 | 0 |
 | Unchanged | 1190 | - |
 
-The image changed. New and removed rows mix software changes with advisory changes; the earlier image was not rescanned with today's data.
+Only the advisory data changed: new rows are new disclosures, removed rows are withdrawn or re-scoped advisories, not patches.
 
 Earlier snapshots are listed in [HISTORY.md](HISTORY.md).
 
@@ -252,7 +269,7 @@ The output must contain `sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c00618
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `ccec45e04cc4152ce560`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `6cb3de10bb53d923c1f9`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -263,9 +280,9 @@ The output must contain `sha256:a252645fb5bdde4ec24dd8ed6df6556dea33488501c00618
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-21T03:49:25Z | 2026-12-20T06:18:31Z | - | - |
-| CISA KEV | retrieved 2026-12-20T23:49:19Z | 2026.12.18 | 1861 | `995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1` |
-| FIRST EPSS | retrieved 2026-12-20T23:49:19Z | 2026-12-20 | 213 | `28b1452b43c646d9ab7a186080a892375398a0d39ce40c1fa7f732c38c73f058` |
+| Advisory database | retrieved 2026-12-21T08:34:17Z | 2026-12-21T06:26:26Z | - | - |
+| CISA KEV | retrieved 2026-12-21T08:34:17Z | 2026.12.18 | 1861 | `995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1` |
+| FIRST EPSS | retrieved 2026-12-21T08:34:17Z | 2026-12-20 | 213 | `28b1452b43c646d9ab7a186080a892375398a0d39ce40c1fa7f732c38c73f058` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |
 
 Not done: the files are not signed and no build attestation is published. The checksums in `manifest.json` detect an altered file, not a replaced set of files.
