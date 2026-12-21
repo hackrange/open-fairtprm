@@ -1479,7 +1479,7 @@
     <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">访问策略</span> 中设置。</p>
     <table class="doc-table">
         <tr><th>设置</th><th>谁可以做什么</th></tr>
-        <tr><td><strong>Small team</strong>（默认）</td><td>管理员、Cyber TPRM 和 Legal 管理合同。Procurement 处理受理和起草，其余内容只能阅读。这就是该策略出现之前合同的运作方式：升级后没有任何变化。</td></tr>
+        <tr><td><strong>Small team</strong>（默认）</td><td>管理员和 Legal 管理合同。Cyber TPRM 可阅读和评论。Procurement 处理受理和起草，其余内容只能阅读。</td></tr>
         <tr><td><strong>Enterprise</strong></td><td>职责分离。只有 Legal 管理合同。Cyber TPRM 阅读和评论。Procurement 处理受理和起草。审计人员阅读。管理员账户本身没有合同访问权限。只有在审批包获得批准之后，版本才能锁定以待签署。</td></tr>
     </table>
     <p>在您更改设置之前，页面会显示这一更改对每个人意味着什么。<strong>收紧</strong>策略立即生效。<strong>放宽</strong>策略只是提议：在 Legal 组的第二个人确认后才生效。每次锁定版本以待签署时，当时有效的策略修订号都会写入活动日志。</p>

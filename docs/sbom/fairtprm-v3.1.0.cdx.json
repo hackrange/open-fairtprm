@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:8d211620-bb56-5f05-8f6d-e90435d55555",
+ "serialNumber": "urn:uuid:c6ba4b58-14cf-58f5-98a6-3ab03589dbb5",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-21T14:48:00Z",
+  "timestamp": "2026-12-21T15:50:42Z",
   "tools": {
    "components": [
     {
@@ -25,16 +25,16 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3Ae42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3A3ff8435702bd412726692f9662ea1c52a8621e37264ff56dac7090f2dad42ad8?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:e42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa"
+    "value": "sha256:3ff8435702bd412726692f9662ea1c52a8621e37264ff56dac7090f2dad42ad8"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "c95c6e2f20f2c3cfbefdfc7c445d3b3b4b23c3706d1d6d8f43c19c61c0541987"
+    "value": "62f79fe2143a1c414e651d8d754819d8eab141143f7a80eb7cdb4c6f1266c963"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
@@ -5600,11 +5600,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=60640e27a8e1a02a&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=310c003030e631e9&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libapache2-mod-php8.5",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -5702,11 +5702,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libapache2-mod-php8.5:libapache2-mod-php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:libapache2-mod-php8.5:libapache2-mod-php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -5721,39 +5721,39 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2-mod-php8.5:libapache2_mod_php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2-mod-php8.5:libapache2_mod_php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2-mod:libapache2-mod-php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2-mod:libapache2-mod-php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2-mod:libapache2_mod_php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2-mod:libapache2_mod_php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2:libapache2-mod-php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2:libapache2-mod-php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2:libapache2_mod_php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2:libapache2_mod_php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod:libapache2-mod-php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2_mod:libapache2-mod-php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod:libapache2_mod_php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2_mod:libapache2_mod_php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod_php8.5:libapache2-mod-php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2_mod_php8.5:libapache2-mod-php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libapache2_mod_php8.5:libapache2_mod_php8.5:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libapache2_mod_php8.5:libapache2_mod_php8.5:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -11875,11 +11875,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+   "bom-ref": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libgssapi-krb5-2",
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "licenses": [
     {
      "license": {
@@ -11887,11 +11887,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libgssapi-krb5-2:libgssapi-krb5-2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
+   "cpe": "cpe:2.3:a:libgssapi-krb5-2:libgssapi-krb5-2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.3?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.4?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -11910,39 +11910,39 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi-krb5-2:libgssapi_krb5_2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi-krb5-2:libgssapi_krb5_2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi-krb5:libgssapi-krb5-2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi-krb5:libgssapi-krb5-2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi-krb5:libgssapi_krb5_2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi-krb5:libgssapi_krb5_2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi:libgssapi-krb5-2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi:libgssapi-krb5-2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi:libgssapi_krb5_2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi:libgssapi_krb5_2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi_krb5:libgssapi-krb5-2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi_krb5:libgssapi-krb5-2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi_krb5:libgssapi_krb5_2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi_krb5:libgssapi_krb5_2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi_krb5_2:libgssapi-krb5-2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi_krb5_2:libgssapi-krb5-2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libgssapi_krb5_2:libgssapi_krb5_2:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libgssapi_krb5_2:libgssapi_krb5_2:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -13425,11 +13425,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=c42edac18ffac5fe&upstream=krb5",
+   "bom-ref": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libk5crypto3",
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "licenses": [
     {
      "license": {
@@ -13437,11 +13437,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libk5crypto3:libk5crypto3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
+   "cpe": "cpe:2.3:a:libk5crypto3:libk5crypto3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.3?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.4?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -13536,11 +13536,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=adf390cc6fd01971&upstream=krb5",
+   "bom-ref": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=f49fc9d6deec3bb6&upstream=krb5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libkrb5-3",
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "licenses": [
     {
      "license": {
@@ -13548,11 +13548,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libkrb5-3:libkrb5-3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
+   "cpe": "cpe:2.3:a:libkrb5-3:libkrb5-3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.3?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.4?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -13571,23 +13571,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libkrb5-3:libkrb5_3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libkrb5-3:libkrb5_3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libkrb5:libkrb5-3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libkrb5:libkrb5-3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libkrb5:libkrb5_3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libkrb5:libkrb5_3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libkrb5_3:libkrb5-3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libkrb5_3:libkrb5-3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libkrb5_3:libkrb5_3:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libkrb5_3:libkrb5_3:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -13604,11 +13604,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=166f72357319b2ca&upstream=krb5",
+   "bom-ref": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libkrb5support0",
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "licenses": [
     {
      "license": {
@@ -13616,11 +13616,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libkrb5support0:libkrb5support0:1.22.1-2ubuntu4.3:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
+   "cpe": "cpe:2.3:a:libkrb5support0:libkrb5support0:1.22.1-2ubuntu4.4:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.3?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/krb5@1.22.1-2ubuntu4.4?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -26860,11 +26860,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=b7c89ab1fc41185d&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b15c115af8731a91&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-cli",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -26962,11 +26962,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-cli:php8.5-cli:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-cli:php8.5-cli:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -26981,23 +26981,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-cli:php8.5_cli:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-cli:php8.5_cli:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-cli:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-cli:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_cli:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_cli:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_cli:php8.5-cli:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_cli:php8.5-cli:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_cli:php8.5_cli:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_cli:php8.5_cli:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27014,11 +27014,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-common",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -27116,11 +27116,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-common:php8.5-common:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-common:php8.5-common:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -27135,23 +27135,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-common:php8.5_common:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-common:php8.5_common:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-common:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-common:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_common:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_common:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_common:php8.5-common:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_common:php8.5-common:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_common:php8.5_common:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_common:php8.5_common:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27168,11 +27168,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=0d62727ce58a77b0&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b6d831f0d2831d43&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-curl",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -27270,11 +27270,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-curl:php8.5-curl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-curl:php8.5-curl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -27289,23 +27289,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-curl:php8.5_curl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-curl:php8.5_curl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-curl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-curl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_curl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_curl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_curl:php8.5-curl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_curl:php8.5-curl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_curl:php8.5_curl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_curl:php8.5_curl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27322,11 +27322,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=6341bb2a5e40e96f&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=25b1073553ec089d&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-gd",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -27424,11 +27424,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-gd:php8.5-gd:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-gd:php8.5-gd:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -27443,23 +27443,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-gd:php8.5_gd:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-gd:php8.5_gd:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-gd:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-gd:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_gd:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_gd:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_gd:php8.5-gd:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_gd:php8.5-gd:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_gd:php8.5_gd:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_gd:php8.5_gd:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27476,11 +27476,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=28b40bffd184d758&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=d5440e7eee0de769&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-intl",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -27578,11 +27578,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-intl:php8.5-intl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-intl:php8.5-intl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -27597,23 +27597,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-intl:php8.5_intl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-intl:php8.5_intl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-intl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-intl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_intl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_intl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_intl:php8.5-intl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_intl:php8.5-intl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_intl:php8.5_intl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_intl:php8.5_intl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27630,11 +27630,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=2a026b01221a80f0&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=2a163bc53fd6c434&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-mbstring",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -27732,11 +27732,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-mbstring:php8.5-mbstring:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-mbstring:php8.5-mbstring:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -27751,23 +27751,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-mbstring:php8.5_mbstring:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-mbstring:php8.5_mbstring:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-mbstring:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-mbstring:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_mbstring:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_mbstring:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_mbstring:php8.5-mbstring:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_mbstring:php8.5-mbstring:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_mbstring:php8.5_mbstring:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_mbstring:php8.5_mbstring:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27784,11 +27784,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d43f7cd1a623465c&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=94079c90c57bd9a5&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-mysql",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -27886,11 +27886,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-mysql:php8.5-mysql:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-mysql:php8.5-mysql:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -27905,23 +27905,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-mysql:php8.5_mysql:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-mysql:php8.5_mysql:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-mysql:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-mysql:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_mysql:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_mysql:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_mysql:php8.5-mysql:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_mysql:php8.5-mysql:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_mysql:php8.5_mysql:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_mysql:php8.5_mysql:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -27938,11 +27938,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=e42d7828752176a3&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=33e9f7fa28feb2a7&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-readline",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -28040,11 +28040,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-readline:php8.5-readline:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-readline:php8.5-readline:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -28059,23 +28059,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-readline:php8.5_readline:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-readline:php8.5_readline:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-readline:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-readline:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_readline:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_readline:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_readline:php8.5-readline:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_readline:php8.5-readline:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_readline:php8.5_readline:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_readline:php8.5_readline:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -28092,11 +28092,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=9a53e7b699df7e20&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=51c8d84d3ecbb5ca&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-sqlite3",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -28194,11 +28194,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-sqlite3:php8.5-sqlite3:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-sqlite3:php8.5-sqlite3:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -28213,23 +28213,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-sqlite3:php8.5_sqlite3:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-sqlite3:php8.5_sqlite3:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-sqlite3:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-sqlite3:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_sqlite3:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_sqlite3:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_sqlite3:php8.5-sqlite3:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_sqlite3:php8.5-sqlite3:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_sqlite3:php8.5_sqlite3:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_sqlite3:php8.5_sqlite3:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -28246,11 +28246,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d16083e2d8b895b4&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=e6dee4f6fb41281d&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-xml",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -28348,11 +28348,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-xml:php8.5-xml:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-xml:php8.5-xml:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -28367,23 +28367,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-xml:php8.5_xml:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-xml:php8.5_xml:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-xml:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-xml:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_xml:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_xml:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_xml:php8.5-xml:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_xml:php8.5-xml:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_xml:php8.5_xml:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_xml:php8.5_xml:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -28400,11 +28400,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.8?arch=all&distro=ubuntu-26.04&package-id=77e79c045fd36227&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.9?arch=all&distro=ubuntu-26.04&package-id=87c315a312dbf949&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-xsl",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -28502,11 +28502,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-xsl:php8.5-xsl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.8?arch=all&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-xsl:php8.5-xsl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.9?arch=all&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -28521,23 +28521,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-xsl:php8.5_xsl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-xsl:php8.5_xsl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-xsl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-xsl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_xsl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_xsl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_xsl:php8.5-xsl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_xsl:php8.5-xsl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_xsl:php8.5_xsl:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_xsl:php8.5_xsl:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -28554,11 +28554,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=4eacb38829a40851&upstream=php8.5",
+   "bom-ref": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=700f14f00645f450&upstream=php8.5",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "php8.5-zip",
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "licenses": [
     {
      "license": {
@@ -28656,11 +28656,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php8.5-zip:php8.5-zip:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
+   "cpe": "cpe:2.3:a:php8.5-zip:php8.5-zip:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/php8.5@8.5.4-0ubuntu1.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -28675,23 +28675,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5-zip:php8.5_zip:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5-zip:php8.5_zip:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5-zip:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5-zip:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5:php8.5_zip:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5:php8.5_zip:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_zip:php8.5-zip:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_zip:php8.5-zip:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php8.5_zip:php8.5_zip:8.5.4-0ubuntu1.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php8.5_zip:php8.5_zip:8.5.4-0ubuntu1.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -31579,7 +31579,7 @@
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
     "pkg:deb/ubuntu/libaio1t64@0.3.113-8build1?arch=amd64&distro=ubuntu-26.04&package-id=1b22dbb557fd2283&upstream=libaio",
     "pkg:deb/ubuntu/libaom3@3.13.1-2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=cbe719f2c781364f&upstream=aom",
-    "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=60640e27a8e1a02a&upstream=php8.5",
+    "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=310c003030e631e9&upstream=php8.5",
     "pkg:deb/ubuntu/libapparmor1@5.0.2-0ubuntu1~26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=aca053b31a76d10f&upstream=apparmor",
     "pkg:deb/ubuntu/libapr1t64@1.7.6-3?arch=amd64&distro=ubuntu-26.04&package-id=bdc30a06dc82a50e&upstream=apr",
     "pkg:deb/ubuntu/libaprutil1-dbd-sqlite3@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=db88cea40b77ace7&upstream=apr-util",
@@ -31652,7 +31652,7 @@
     "pkg:deb/ubuntu/libgpgme45@2.0.1-2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=e5f19ced50ccf0f9&upstream=gpgme1.0",
     "pkg:deb/ubuntu/libgpgmepp7@2.0.0-2?arch=amd64&distro=ubuntu-26.04&package-id=f724441c8b8bb8c8&upstream=gpgmepp",
     "pkg:deb/ubuntu/libgraphite2-3@1.3.14-11ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=86e351bfeea38fe0&upstream=graphite2",
-    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libgstreamer-plugins-base1.0-0@1.28.2-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=332b53a3546140bf&upstream=gst-plugins-base1.0",
     "pkg:deb/ubuntu/libgstreamer1.0-0@1.28.2-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=27d3bfa9cb8ef174&upstream=gstreamer1.0",
     "pkg:deb/ubuntu/libharfbuzz-icu0@12.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=37714c40060adce2&upstream=harfbuzz",
@@ -31671,10 +31671,10 @@
     "pkg:deb/ubuntu/libjpeg-turbo8@2.1.5-4ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=d91603f9b213058a&upstream=libjpeg-turbo",
     "pkg:deb/ubuntu/libjpeg8@8c-2ubuntu12?arch=amd64&distro=ubuntu-26.04&package-id=2ad2d8386ddd7974&upstream=libjpeg8-empty",
     "pkg:deb/ubuntu/libjson-c5@0.18%2Bds-3?arch=amd64&distro=ubuntu-26.04&package-id=d375879e2236757d&upstream=json-c",
-    "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=c42edac18ffac5fe&upstream=krb5",
+    "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
     "pkg:deb/ubuntu/libkeyutils1@1.6.3-6ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=5e1d4232d21275e6&upstream=keyutils",
-    "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=adf390cc6fd01971&upstream=krb5",
-    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=166f72357319b2ca&upstream=krb5",
+    "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=f49fc9d6deec3bb6&upstream=krb5",
+    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5",
     "pkg:deb/ubuntu/libksba8@1.6.7-2build1?arch=amd64&distro=ubuntu-26.04&package-id=6032924ee5e3f698&upstream=libksba",
     "pkg:deb/ubuntu/liblangtag-common@0.6.8-2?arch=all&distro=ubuntu-26.04&package-id=3adcb549b26d0b86&upstream=liblangtag",
     "pkg:deb/ubuntu/liblangtag1@0.6.8-2?arch=amd64&distro=ubuntu-26.04&package-id=6eaf0af5bcebe78c&upstream=liblangtag",
@@ -31826,18 +31826,18 @@
     "pkg:deb/ubuntu/perl-modules-5.40@5.40.1-7ubuntu0.7?arch=all&distro=ubuntu-26.04&package-id=680f2c71aaeb8c18&upstream=perl",
     "pkg:deb/ubuntu/perl@5.40.1-7ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=e4a2a7c481de4d1a",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=b7c89ab1fc41185d&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=0d62727ce58a77b0&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=6341bb2a5e40e96f&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=28b40bffd184d758&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=2a026b01221a80f0&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d43f7cd1a623465c&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=e42d7828752176a3&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=9a53e7b699df7e20&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d16083e2d8b895b4&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.8?arch=all&distro=ubuntu-26.04&package-id=77e79c045fd36227&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=4eacb38829a40851&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b15c115af8731a91&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b6d831f0d2831d43&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=25b1073553ec089d&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=d5440e7eee0de769&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=2a163bc53fd6c434&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=94079c90c57bd9a5&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=33e9f7fa28feb2a7&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=51c8d84d3ecbb5ca&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=e6dee4f6fb41281d&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.9?arch=all&distro=ubuntu-26.04&package-id=87c315a312dbf949&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=700f14f00645f450&upstream=php8.5",
     "pkg:deb/ubuntu/pinentry-curses@1.3.2-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=177be8e1027c5c09&upstream=pinentry",
     "pkg:deb/ubuntu/poppler-utils@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=0bf40d3ff6e79dab&upstream=poppler",
     "pkg:deb/ubuntu/procps@2%3A4.0.4-9ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=65bd6a20e1af9f10",
@@ -32308,7 +32308,7 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=60640e27a8e1a02a&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=310c003030e631e9&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/apache2-bin@2.4.66-2ubuntu2.10?arch=amd64&distro=ubuntu-26.04&package-id=d56dc2f5f6a2a8f8&upstream=apache2",
     "pkg:deb/ubuntu/libargon2-1@0~20190702%2Bdfsg-5?arch=amd64&distro=ubuntu-26.04&package-id=8fffdbcc13fe7fb1&upstream=argon2",
@@ -32319,8 +32319,8 @@
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
     "pkg:deb/ubuntu/media-types@14.0.0build1?arch=all&distro=ubuntu-26.04&package-id=f1e37fa844de04e1",
-    "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=b7c89ab1fc41185d&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b15c115af8731a91&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/tzdata@2026f-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04&package-id=75d2bd457809334b",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -32598,7 +32598,7 @@
     "pkg:deb/ubuntu/libavahi-common3@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=bd73dc6530f7f01d&upstream=avahi",
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
-    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
   },
@@ -32608,7 +32608,7 @@
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
-    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
     "pkg:deb/ubuntu/libldap2@2.6.13%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=664321494226fc74&upstream=openldap",
     "pkg:deb/ubuntu/libnettle8t64@3.10.2-1?arch=amd64&distro=ubuntu-26.04&package-id=b325a0f904e92f67&upstream=nettle",
@@ -32625,7 +32625,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
-    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
     "pkg:deb/ubuntu/libldap2@2.6.13%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=664321494226fc74&upstream=openldap",
     "pkg:deb/ubuntu/libnghttp2-14@1.68.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=71b7a9a95bc231b3&upstream=nghttp2",
@@ -32895,13 +32895,13 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+   "ref": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs",
-    "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=c42edac18ffac5fe&upstream=krb5",
-    "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=adf390cc6fd01971&upstream=krb5",
-    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=166f72357319b2ca&upstream=krb5"
+    "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
+    "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=f49fc9d6deec3bb6&upstream=krb5",
+    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5"
    ]
   },
   {
@@ -33047,10 +33047,10 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=c42edac18ffac5fe&upstream=krb5",
+   "ref": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
-    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=166f72357319b2ca&upstream=krb5"
+    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5"
    ]
   },
   {
@@ -33060,18 +33060,18 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=adf390cc6fd01971&upstream=krb5",
+   "ref": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=f49fc9d6deec3bb6&upstream=krb5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs",
-    "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=c42edac18ffac5fe&upstream=krb5",
+    "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
     "pkg:deb/ubuntu/libkeyutils1@1.6.3-6ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=5e1d4232d21275e6&upstream=keyutils",
-    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=166f72357319b2ca&upstream=krb5",
+    "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=166f72357319b2ca&upstream=krb5",
+   "ref": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
    ]
@@ -33830,7 +33830,7 @@
    "ref": "pkg:deb/ubuntu/libtirpc3t64@1.3.7-0.1?arch=amd64&distro=ubuntu-26.04&package-id=5280e800b6813f21&upstream=libtirpc",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
-    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.3?arch=amd64&distro=ubuntu-26.04&package-id=258dea4bcfbdddd7&upstream=krb5",
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libtirpc-common@1.3.7-0.1?arch=all&distro=ubuntu-26.04&package-id=a4c08556febfed08&upstream=libtirpc"
    ]
   },
@@ -34297,7 +34297,7 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=b7c89ab1fc41185d&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b15c115af8731a91&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libargon2-1@0~20190702%2Bdfsg-5?arch=amd64&distro=ubuntu-26.04&package-id=8fffdbcc13fe7fb1&upstream=argon2",
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
@@ -34308,15 +34308,15 @@
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
     "pkg:deb/ubuntu/media-types@14.0.0build1?arch=all&distro=ubuntu-26.04&package-id=f1e37fa844de04e1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=e42d7828752176a3&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=33e9f7fa28feb2a7&upstream=php8.5",
     "pkg:deb/ubuntu/tzdata@2026f-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04&package-id=75d2bd457809334b",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libffi8@3.5.2-4?arch=amd64&distro=ubuntu-26.04&package-id=8544d682c257a426&upstream=libffi",
@@ -34326,103 +34326,103 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=0d62727ce58a77b0&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b6d831f0d2831d43&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=6341bb2a5e40e96f&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=25b1073553ec089d&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libgd3@2.3.3-13ubuntu2.1?arch=amd64&distro=ubuntu-26.04&package-id=7c93e02188616d5c&upstream=libgd2",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=28b40bffd184d758&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=d5440e7eee0de769&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=2a026b01221a80f0&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=2a163bc53fd6c434&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libonig5@6.9.10-1build1?arch=amd64&distro=ubuntu-26.04&package-id=fe9b4e74e9c5e76a&upstream=libonig",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d43f7cd1a623465c&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=94079c90c57bd9a5&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=e42d7828752176a3&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=33e9f7fa28feb2a7&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libedit2@3.1-20251016-1?arch=amd64&distro=ubuntu-26.04&package-id=0acc57e7b74b439d&upstream=libedit",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=9a53e7b699df7e20&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=51c8d84d3ecbb5ca&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d16083e2d8b895b4&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=e6dee4f6fb41281d&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
     "pkg:deb/ubuntu/libxslt1.1@1.1.45-0.1?arch=amd64&distro=ubuntu-26.04&package-id=c4a3bdcc47725f63&upstream=libxslt",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.8?arch=all&distro=ubuntu-26.04&package-id=77e79c045fd36227&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-xsl@8.5.4-0ubuntu1.9?arch=all&distro=ubuntu-26.04&package-id=87c315a312dbf949&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
-    "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=d16083e2d8b895b4&upstream=php8.5"
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=e6dee4f6fb41281d&upstream=php8.5"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=4eacb38829a40851&upstream=php8.5",
+   "ref": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=700f14f00645f450&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
     "pkg:deb/ubuntu/libzip5@1.11.4-2?arch=amd64&distro=ubuntu-26.04&package-id=43ff48a51c966bf6&upstream=libzip",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
-    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.8?arch=amd64&distro=ubuntu-26.04&package-id=614534588260245a&upstream=php8.5",
+    "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"
    ]
   },

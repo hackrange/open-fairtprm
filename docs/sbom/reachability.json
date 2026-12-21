@@ -1,5 +1,5 @@
 {
- "image": "sha256:e42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa",
+ "image": "sha256:3ff8435702bd412726692f9662ea1c52a8621e37264ff56dac7090f2dad42ad8",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -418,7 +418,7 @@
    "source": "aom"
   },
   "libapache2-mod-php8.5": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the apache runtime, loaded as plugins"
@@ -1019,7 +1019,7 @@
    "source": "graphite2"
   },
   "libgssapi-krb5-2": {
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2 linked by /usr/bin/freshclam",
@@ -1178,7 +1178,7 @@
    "source": "json-c"
   },
   "libk5crypto3": {
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/libk5crypto.so.3 linked by /usr/bin/freshclam",
@@ -1196,7 +1196,7 @@
    "source": "keyutils"
   },
   "libkrb5-3": {
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/libkrb5.so.3 linked by /usr/bin/freshclam",
@@ -1205,7 +1205,7 @@
    "source": "krb5"
   },
   "libkrb5support0": {
-   "version": "1.22.1-2ubuntu4.3",
+   "version": "1.22.1-2ubuntu4.4",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/libkrb5support.so.0 linked by /usr/bin/freshclam",
@@ -2445,7 +2445,7 @@
    "source": "php-defaults"
   },
   "php8.5-cli": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "/usr/bin/php: cron jobs and background syncs (cron-jobs.php, Grip sync)"
@@ -2453,7 +2453,7 @@
    "source": "php8.5"
   },
   "php8.5-common": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2461,7 +2461,7 @@
    "source": "php8.5"
   },
   "php8.5-curl": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2469,7 +2469,7 @@
    "source": "php8.5"
   },
   "php8.5-gd": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2477,7 +2477,7 @@
    "source": "php8.5"
   },
   "php8.5-intl": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2485,7 +2485,7 @@
    "source": "php8.5"
   },
   "php8.5-mbstring": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2493,7 +2493,7 @@
    "source": "php8.5"
   },
   "php8.5-mysql": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2501,7 +2501,7 @@
    "source": "php8.5"
   },
   "php8.5-readline": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2509,7 +2509,7 @@
    "source": "php8.5"
   },
   "php8.5-sqlite3": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2517,7 +2517,7 @@
    "source": "php8.5"
   },
   "php8.5-xml": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2525,7 +2525,7 @@
    "source": "php8.5"
   },
   "php8.5-xsl": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"
@@ -2534,7 +2534,7 @@
    "empty": true
   },
   "php8.5-zip": {
-   "version": "8.5.4-0ubuntu1.8",
+   "version": "8.5.4-0ubuntu1.9",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"

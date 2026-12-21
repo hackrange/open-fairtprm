@@ -47,12 +47,12 @@ trait ContractServiceRecords
         return $out;
     }
 
-    /** Legal owners: the people who manage contracts. Legal, plus admins and Cyber TPRM in the small-team preset. */
+    /** Legal owners: the people who manage contracts. Legal, plus administrators in the small-team preset. */
     public function ownerCandidates(): array
     {
         $seen = [];
         $small = ContractPolicy::preset() !== 'enterprise';
-        foreach ($small ? ['legal', 'cyber_tprm', 'administrator'] : ['legal'] as $g) {
+        foreach ($small ? ['legal', 'administrator'] : ['legal'] as $g) {
             foreach ($this->groupMembers($g) as $u) $seen[(int)$u['id']] = $u;
         }
         if ($small) foreach ($this->db->fetchAll("SELECT id, full_name, username FROM users WHERE is_admin = 1 AND is_active = 1") as $u) $seen[(int)$u['id']] = $u;

@@ -28,7 +28,7 @@ class ContractPolicy
 {
     const PRESETS = ['small_team', 'enterprise'];
     /** Revision of the rules in this file. Recorded with decisions, with the preset and its change counter. */
-    const RULES = '2026-12-21.1';
+    const RULES = '2026-12-21.2';
     const REASON_MIN = 20;
     // Temporary read access (ContractAccessService::delegateRead) runs to a day at most this far ahead.
     const READ_MAX_DAYS = 30;
@@ -84,10 +84,11 @@ class ContractPolicy
             }
             return false;
         }
-        $side = $admin || $cyber || $legal;
+        // Small team: administrators and Legal manage contracts; Cyber TPRM reads and comments, as in enterprise.
         switch ($cap) {
-            case 'manage': case 'review': return $side;
-            case 'intake': case 'view':   return $side || $proc;
+            case 'manage': return $admin || $legal;
+            case 'review': return $admin || $legal || $cyber;
+            case 'intake': case 'view': return $admin || $legal || $cyber || $proc;
         }
         return false;
     }

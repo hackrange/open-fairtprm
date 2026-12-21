@@ -1479,7 +1479,7 @@
     <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">Access policy</span>.</p>
     <table class="doc-table">
         <tr><th>Setting</th><th>Who can do what</th></tr>
-        <tr><td><strong>Small team</strong> (default)</td><td>Administrators, Cyber TPRM and Legal manage contracts. Procurement works on intake and drafting and reads the rest. This is how contracts worked before the policy existed: nothing changes on upgrade.</td></tr>
+        <tr><td><strong>Small team</strong> (default)</td><td>Administrators and Legal manage contracts. Cyber TPRM reads and comments. Procurement works on intake and drafting and reads the rest.</td></tr>
         <tr><td><strong>Enterprise</strong></td><td>Duties are separated. Only Legal manages contracts. Cyber TPRM reads and comments. Procurement works on intake and drafting. Auditors read. An administrator account has no access to contracts of its own. A version can be locked for signature only after an approval package was approved.</td></tr>
     </table>
     <p>Before you change the setting, the page shows what the change means for each person. <strong>Tightening</strong> the policy applies at once. <strong>Loosening</strong> it is only proposed: it takes effect when a second person from the Legal group confirms it. The policy revision in force is written to the activity log each time a version is locked for signature.</p>

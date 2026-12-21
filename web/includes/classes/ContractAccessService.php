@@ -338,8 +338,8 @@ class ContractAccessService
 
     /**
      * Change the preset. Tightening (to enterprise) takes effect at once, and needs at least one active Legal
-     * user, or nobody could manage contracts. Loosening (to small_team) gives administrators and Cyber TPRM
-     * access to contracts, so it is proposed by one person and confirmed by a second person in the Legal group.
+     * user, or nobody could manage contracts. Loosening (to small_team) lets administrators manage contracts, so
+     * it is proposed by one person and confirmed by a second person in the Legal group.
      * With no active Legal user left, an administrator's change applies at once (recovery), and is logged as such.
      * Returns 'applied' or 'pending'.
      */

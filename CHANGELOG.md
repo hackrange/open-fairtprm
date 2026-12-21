@@ -84,6 +84,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **Changed: Cyber TPRM no longer manages contracts under the Small team
+  access policy.** Administrators and Legal manage contracts; Cyber TPRM reads
+  and comments, as under Enterprise, and can still be asked to approve.
+  Cyber TPRM can no longer edit, upload, change a status, restrict a contract,
+  change an access list, take exceptional access or be the legal owner. A
+  contract whose legal owner was a Cyber TPRM user (and not also Legal or an
+  administrator) gets a handover task on the account changes list, so a
+  manager can take it over. The access policy texts and documentation say so.
 - **New: Temporary read access to a contract.** Legal, Procurement and
   administrators can let one person read a contract they can open themselves,
   with its files and history, until a chosen day at most 30 days away. It is
