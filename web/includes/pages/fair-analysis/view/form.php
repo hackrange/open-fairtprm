@@ -64,13 +64,7 @@
 
                     <!-- AI Override hidden fields (populated by applyAIEstimates JS) -->
                     <input type="hidden" name="ai_override_applied" id="ai_override_applied" value="">
-                    <input type="hidden" name="ai_ale" id="ai_ale" value="">
-                    <input type="hidden" name="ai_lef" id="ai_lef" value="">
-                    <input type="hidden" name="ai_primary_loss" id="ai_primary_loss" value="">
-                    <input type="hidden" name="ai_secondary_loss" id="ai_secondary_loss" value="">
-                    <input type="hidden" name="ai_loss_magnitude" id="ai_loss_magnitude" value="">
-                    <input type="hidden" name="ai_recommended_liability" id="ai_recommended_liability" value="">
-                    <input type="hidden" name="ai_risk_level" id="ai_risk_level" value="">
+                    <input type="hidden" name="ai_job_id" id="ai_job_id" value="">
 
                     <!-- Vendor Information -->
                     <div class="section-header">

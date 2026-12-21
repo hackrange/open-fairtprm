@@ -79,10 +79,11 @@ if ($showSRSModule) {
     }
 }
 
-// Handle snooze POST before loading items (Auditors cannot snooze)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['snooze_todo']) && !$isAuditor) {
+// Handle snooze POST before loading items. Only admins and Cyber TPRM manage the to-do list (as on cyber-todo.php);
+// anyone else (auditors included) is sent back with nothing written.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['snooze_todo'])) {
     $security = Security::getInstance();
-    if ($security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
+    if (($isAdmin || $isCyberTPRM) && $security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
         $snoozeDays = intval($_POST['snooze_days'] ?? 0);
         if (in_array($snoozeDays, [5, 10, 30])) {
             $dbSnooze = Database::getInstance();

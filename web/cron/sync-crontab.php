@@ -102,9 +102,13 @@ $content = implode("\n", $lines);
 // Write to /etc/cron.d/open-tprm (requires root via sudo)
 // -------------------------------------------------------------------------
 $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-// The image's checking helper accepts only www-data jobs. An older image (container upgraded
-// in place) has no helper, only the earlier sudo tee rule.
-$cronTool = @is_file('/usr/local/share/fairtprm/root-write') ? '/usr/local/sbin/fairtprm-root-write' : '/usr/bin/tee';
+// Only the image's checking helper writes the file: it accepts nothing but www-data jobs. There is no
+// fallback to a plain copy tool; an image without the helper must be rebuilt.
+$cronTool = '/usr/local/sbin/fairtprm-root-write';
+if (!@is_file($cronTool)) {
+    fwrite(STDERR, "Root write helper missing; rebuild the image\n");
+    exit(1);
+}
 $proc = proc_open('sudo ' . $cronTool . ' /etc/cron.d/open-tprm', $descriptors, $pipes);
 if (!is_resource($proc)) {
     // Fallback: try direct write (works when running as root in entrypoint)

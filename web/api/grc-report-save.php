@@ -93,15 +93,16 @@ if (empty($sections) || !is_array($sections)) {
     exit;
 }
 
-// Sanitize section content - allow safe HTML tags only (no div/span to prevent styled containers)
-$allowedTags = '<p><br><strong><em><b><i><u><ul><ol><li><table><thead><tbody><tr><th><td><h1><h2><h3><h4><h5><h6><a><blockquote><hr><sub><sup>';
+// Section content: the editor's tags only, every attribute removed (no links, handlers or styling).
+require_once __DIR__ . '/../includes/partials/ai-queue-postprocess.php';
+$allowedTags = '<p><br><strong><em><b><i><u><ul><ol><li><table><thead><tbody><tr><th><td><h1><h2><h3><h4><h5><h6><blockquote><hr><sub><sup>';
 $sanitizedSections = [];
 foreach ($sections as $section) {
     if (!is_array($section) || empty($section['key'])) continue;
     $sanitizedSections[] = [
         'key' => preg_replace('/[^a-zA-Z0-9_]/', '', $section['key']),
         'title' => htmlspecialchars(strip_tags($section['title'] ?? ''), ENT_QUOTES, 'UTF-8'),
-        'content' => strip_tags($section['content'] ?? '', $allowedTags),
+        'content' => aiHtmlAllowList(is_string($section['content'] ?? null) ? $section['content'] : '', $allowedTags),
     ];
 }
 

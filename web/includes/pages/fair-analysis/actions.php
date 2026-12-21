@@ -87,14 +87,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     $fairResults = FairCalculator::calculate($decryptedData, $vendorOnboardingId);
 
                     // If AI estimates were applied, override FairCalculator financial results
-                    if (isset($_POST['ai_override_applied']) && $_POST['ai_override_applied'] === '1') {
-                        $fairResults['annualized_loss_expectancy'] = floatval($_POST['ai_ale'] ?? 0);
-                        $fairResults['loss_event_frequency'] = floatval($_POST['ai_lef'] ?? 0);
-                        $fairResults['primary_loss'] = floatval($_POST['ai_primary_loss'] ?? 0);
-                        $fairResults['secondary_loss'] = floatval($_POST['ai_secondary_loss'] ?? 0);
-                        $fairResults['loss_magnitude'] = floatval($_POST['ai_loss_magnitude'] ?? 0);
-                        $fairResults['recommended_liability'] = floatval($_POST['ai_recommended_liability'] ?? 0);
-                        $fairResults['risk_level'] = trim($_POST['ai_risk_level'] ?? '');
+                    $aiUsed = null;
+                    $aiJob = ($_POST['ai_override_applied'] ?? '') === '1' && (int)($_POST['ai_job_id'] ?? 0) > 0
+                        ? $db->fetchOne(
+                            "SELECT id, result_payload FROM ai_job_queue WHERE id = :id AND user_id = :u AND job_type = 'fair_analysis'
+                             AND status = 'completed' AND completed_at > NOW() - INTERVAL 1 DAY",
+                            [':id' => (int)$_POST['ai_job_id'], ':u' => (int)$user['id']]
+                        ) : null;
+                    $aiEst = $aiJob ? (json_decode((string)$aiJob['result_payload'], true)['ai_estimates'] ?? null) : null;
+                    if (is_array($aiEst)) {
+                        $aiNum = fn($k) => max(0.0, (float)($aiEst[$k] ?? 0));
+                        $fairResults['annualized_loss_expectancy'] = $aiNum('annualized_loss_expectancy');
+                        $fairResults['loss_event_frequency'] = $aiNum('loss_event_frequency');
+                        $fairResults['primary_loss'] = $aiNum('primary_loss_magnitude');
+                        $fairResults['secondary_loss'] = $aiNum('secondary_loss_magnitude');
+                        $fairResults['loss_magnitude'] = $fairResults['primary_loss'] + $fairResults['secondary_loss'];
+                        $fairResults['recommended_liability'] = $aiNum('recommended_cyber_insurance');
+                        $aiLevel = (string)($aiEst['risk_level'] ?? '');
+                        $fairResults['risk_level'] = in_array($aiLevel, ['Very Low', 'Low', 'Medium', 'High', 'Very High', 'Critical'], true)
+                            ? $aiLevel : $fairResults['risk_level'];
+                        $aiUsed = ['ai_job_id' => (int)$aiJob['id'], 'ale' => $fairResults['annualized_loss_expectancy'],
+                            'risk_level' => $fairResults['risk_level']];
 
                         // Tier-based LEF reduction also applies to AI-generated estimates.
                         // Tier 2: LEF x 0.30, Tier 3: LEF x 0.10. Recompute ALE from reduced LEF.
@@ -140,13 +153,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                 if ($editMode) {
                     $db->update('tprm_results', $encryptedData, 'id = :id', [':id' => $analysisId]);
                     $auth->audit($user['id'], 'fair_analysis_update', 'tprm_results', $analysisId, [
-                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status]
+                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status] + (!empty($aiUsed) ? ['ai_estimates' => $aiUsed] : [])
                     ]);
                     $success = t('fair-analysis.update_success');
                 } else {
                     $db->insert('tprm_results', $encryptedData);
                     $auth->audit($user['id'], 'fair_analysis_create', 'tprm_results', null, [
-                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status]
+                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status] + (!empty($aiUsed) ? ['ai_estimates' => $aiUsed] : [])
                     ]);
                     $success = t('fair-analysis.save_success');
                 }

@@ -7,6 +7,7 @@
         // ================================================================
         var fairAiCsrf = <?php echo json_encode($csrfToken); ?>;
         var lastAiEstimates = null;
+        var lastAiJobId = 0;
 
         function runAIAnalysis() {
             var btn = document.getElementById('aiAnalysisBtn');
@@ -97,6 +98,7 @@
 
                         if (data.result.ai_estimates) {
                             lastAiEstimates = data.result.ai_estimates;
+                            lastAiJobId = jobId;
                             displayAIResults(data.result.ai_estimates);
                         }
                     } else if (data.status === 'failed') {
@@ -165,17 +167,9 @@
         function applyAIEstimates() {
             if (!lastAiEstimates) return;
 
-            // Populate hidden form fields so AI values survive form submission
+            // The server reads the figures from the stored AI job; the form only names the job.
             document.getElementById('ai_override_applied').value = '1';
-            document.getElementById('ai_ale').value = lastAiEstimates.annualized_loss_expectancy || 0;
-            document.getElementById('ai_lef').value = lastAiEstimates.loss_event_frequency || 0;
-            document.getElementById('ai_primary_loss').value = lastAiEstimates.primary_loss_magnitude || 0;
-            document.getElementById('ai_secondary_loss').value = lastAiEstimates.secondary_loss_magnitude || 0;
-            document.getElementById('ai_loss_magnitude').value =
-                (parseFloat(lastAiEstimates.primary_loss_magnitude) || 0) +
-                (parseFloat(lastAiEstimates.secondary_loss_magnitude) || 0);
-            document.getElementById('ai_recommended_liability').value = lastAiEstimates.recommended_cyber_insurance || 0;
-            document.getElementById('ai_risk_level').value = lastAiEstimates.risk_level || '';
+            document.getElementById('ai_job_id').value = String(lastAiJobId || '');
 
             // Also store the AI recommendation as a note in the threat_intelligence field
             var threatInput = document.getElementById('threat_intelligence');

@@ -92,6 +92,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
   contract whose legal owner was a Cyber TPRM user (and not also Legal or an
   administrator) gets a handover task on the account changes list, so a
   manager can take it over. The access policy texts and documentation say so.
+- **Security review fixes.** A stakeholder handing their role to a colleague now
+  searches by name or email only (at least 3 characters, 5 results, rate
+  limited) and no longer sees usernames; full user search is unchanged for
+  admins, procurement and legal. Only admins and Cyber TPRM can snooze a to-do
+  item from the home page, as on the To-Do page. A FAIR analysis that uses the
+  AI estimates now takes the figures from the stored AI result (the same
+  user's, at most a day old) instead of numbers sent by the browser, and the
+  audit log records which result was used. GRC report sections are saved with
+  every HTML attribute removed. The crontab sync writes only through the
+  image's checking helper, with no fallback to a plain copy tool.
 - **Vendor search on the contract forms.** The vendor on New contract and in
   Edit details is now a type-ahead instead of a long list. It finds a vendor by
   company name, domain (sister domains included), primary contact email or

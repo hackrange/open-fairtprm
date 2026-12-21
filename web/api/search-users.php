@@ -58,6 +58,7 @@ $canAssignStakeholders = $acl->hasPermission('onboarding.assign_stakeholder') ||
 // Sneaky backdoor: if you're already a stakeholder on this specific request,
 // you can search for users too (so you can reassign your role to someone else)
 $requestId = isset($_GET['request_id']) ? intval($_GET['request_id']) : 0;
+$vsScoped = false;
 if ($requestId > 0 && !$canAssignStakeholders) {
     // Alternate stakeholders are read-only on the vendor: they may not reassign it,
     // so they do not get user search through this path.
@@ -67,6 +68,8 @@ if ($requestId > 0 && !$canAssignStakeholders) {
     );
     if (!empty($stakeholderCheck)) {
         $canAssignStakeholders = true;
+        // A stakeholder hands their role to a colleague: a narrow search, not a directory listing.
+        $vsScoped = true;
     }
 }
 
@@ -91,9 +94,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // return half the company and bring the DB to its knees.
 $query = isset($_GET['q']) ? trim($_GET['q']) : '';
 
-if (strlen($query) < 2) {
+if (strlen($query) < ($vsScoped ? 3 : 2)) {
     echo json_encode(['success' => true, 'users' => []]);
     exit;
+}
+if ($vsScoped) {
+    // 30 searches in 5 minutes is plenty to find a colleague, and too few to walk the directory.
+    $vsNow = time();
+    $vsHits = array_values(array_filter((array)$session->get('user_search_hits'), fn($t) => is_int($t) && $t > $vsNow - 300));
+    if (count($vsHits) >= 30) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => 'Too many searches. Wait a few minutes and try again.']);
+        exit;
+    }
+    $vsHits[] = $vsNow;
+    $session->set('user_search_hits', $vsHits);
 }
 
 try {
@@ -112,7 +127,17 @@ try {
 
     $filterGroups = isset($_GET['groups']) ? array_filter(array_map('trim', explode(',', $_GET['groups']))) : [];
 
-    if (!empty($filterGroups)) {
+    if ($vsScoped) {
+        // Full name or email only (no usernames), five at most.
+        $users = $db->fetchAll(
+            "SELECT id, '' AS username, full_name, email
+             FROM users
+             WHERE is_active = 1 AND (full_name LIKE :search1 OR email LIKE :search2)
+             ORDER BY CASE WHEN full_name LIKE :exact1 THEN 1 ELSE 2 END, full_name ASC
+             LIMIT 5",
+            [':search1' => $searchTerm, ':search2' => $searchTerm, ':exact1' => $query . '%']
+        );
+    } elseif (!empty($filterGroups)) {
         // Build individual placeholders for each group
         $groupPlaceholders = [];
         $params = [];
@@ -178,9 +203,13 @@ try {
     // ---------------------------------------------------------------
     $results = [];
     foreach ($users as $u) {
-        $displayName = !empty($u['full_name'])
-            ? $u['full_name'] . ' (' . $u['username'] . ')'
-            : $u['username'];
+        if ($vsScoped) {
+            $displayName = (string)($u['full_name'] !== '' && $u['full_name'] !== null ? $u['full_name'] : $u['email']);
+        } else {
+            $displayName = !empty($u['full_name'])
+                ? $u['full_name'] . ' (' . $u['username'] . ')'
+                : $u['username'];
+        }
 
         $results[] = [
             'id' => $u['id'],

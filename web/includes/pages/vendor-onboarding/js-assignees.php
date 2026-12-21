@@ -446,7 +446,7 @@
                 });
             }
             function search(q) {
-                if (q.length < 2) { box.style.display = 'none'; return; }
+                if (q.length < 3) { box.style.display = 'none'; return; }
                 box.innerHTML = msgs.searching; box.style.display = 'block';
                 fetch('api/search-users.php?q=' + encodeURIComponent(q) + '&request_id=<?php echo (int)$requestId; ?>', { credentials: 'same-origin' })
                     .then(function(r) { return r.json(); })

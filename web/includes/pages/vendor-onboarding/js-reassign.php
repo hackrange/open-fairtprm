@@ -69,7 +69,7 @@
 
             // Typeahead search
             function searchUsers(query) {
-                if (query.length < 2) { suggestionsBox.style.display = 'none'; return; }
+                if (query.length < 3) { suggestionsBox.style.display = 'none'; return; }
                 suggestionsBox.innerHTML = <?php echo json_encode(t('vendor-onboarding.js_searching_html')); ?>;
                 suggestionsBox.style.display = 'block';
 
