@@ -7,3 +7,4 @@ History starts with the first Ubuntu 26.04 image (v3.1.0). The earlier releases 
 | Snapshot | Assessed (UTC) | Image digest | Decision | Package matches | Unique CVEs | Fix available | KEV | Compared with previous | Record |
 |---|---|---|---|---|---|---|---|---|---|
 | 20261220T235711Z-429d87686753 | 2026-12-20T23:57:11Z | `sha256:429d87686753` | PASS | 1190 | 214 | 0 | 0 | first snapshot | [record](history/20261220T235711Z-429d87686753.json) |
+| 20261221T011336Z-429d87686753 | 2026-12-21T01:13:36Z | `sha256:429d87686753` | PASS | 1190 | 214 | 0 | 0 | same image, newer advisory data: 0 new, 0 removed, 1190 unchanged | [record](history/20261221T011336Z-429d87686753.json) |

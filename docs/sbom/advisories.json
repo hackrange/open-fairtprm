@@ -1,6 +1,6 @@
 {
  "summary": {
-  "checked": "2026-12-21T00:51:04Z",
+  "checked": "2026-12-21T01:13:36Z",
   "database_built": "2026-12-20T06:18:31Z",
   "image": "sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81",
   "version": "v3.1.0",
@@ -25,9 +25,9 @@
   "schema_version": 2,
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
-  "policy_revision": "2026-12-20.1",
-  "scan_id": "20261221T005104Z-429d87686753",
-  "snapshot_id": "56550833f2fbdc65c619",
+  "policy_revision": "2026-12-21.1",
+  "scan_id": "20261221T011336Z-429d87686753",
+  "snapshot_id": "0f66573f030170b2306f",
   "unique_cves": 214
  },
  "advisories": [
@@ -35735,8 +35735,8 @@
   }
  ],
  "snapshot": {
-  "id": "56550833f2fbdc65c619",
-  "scan_id": "20261221T005104Z-429d87686753",
+  "id": "0f66573f030170b2306f",
+  "scan_id": "20261221T011336Z-429d87686753",
   "product": "fairtprm",
   "version": "v3.1.0",
   "image_id": "sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81",
@@ -35746,7 +35746,7 @@
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
   "image_built": "2026-12-20T22:15:51Z",
-  "scanned": "2026-12-21T00:51:04Z",
+  "scanned": "2026-12-21T01:13:36Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
@@ -35757,7 +35757,7 @@
    "age_days": 0
   },
   "sbom_tool": "syft 1.58.0",
-  "policy_revision": "2026-12-20.1",
+  "policy_revision": "2026-12-21.1",
   "identity_mismatches": [],
   "identity_unverified": []
  },
@@ -35986,7 +35986,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-21T00:51:04Z",
+   "retrieved": "2026-12-21T01:13:36Z",
    "published": "2026-12-20T06:18:31Z",
    "records": null,
    "sha256": null,
@@ -36054,7 +36054,7 @@
    "mode": "enforced",
    "result": "pass",
    "count": 0,
-   "detail": "0 in use, 0 unused, 0 expired",
+   "detail": "2 in use, 0 unused, 0 expired",
    "exceptions": []
   },
   {
@@ -36098,8 +36098,8 @@
    "title": "No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads",
    "mode": "reporting",
    "result": "review",
-   "count": 55,
-   "detail": "0 KEV matches with applicability not yet decided; 55 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review",
+   "count": 50,
+   "detail": "0 KEV matches with applicability not yet decided; 50 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 5 more with the risk accepted for a limited time (see the exception register)",
    "exceptions": []
   },
   {
@@ -36115,18 +36115,18 @@
    "id": "G10",
    "title": "No jump in unique Critical and High CVEs against a comparable earlier build",
    "mode": "reporting",
-   "result": "review",
-   "count": null,
-   "detail": "no comparable baseline: this snapshot is the initial baseline and needs a first review",
+   "result": "pass",
+   "count": 0,
+   "detail": "Critical and High (NVD): 55 now, 55 at 20261220T235711Z-429d87686753 (same image, newer advisory data)",
    "exceptions": []
   },
   {
    "id": "G11",
    "title": "No component within 180 days of support end, no exception within 30 days of expiry",
    "mode": "reporting",
-   "result": "pass",
-   "count": 0,
-   "detail": "nothing is close to a verified end date",
+   "result": "warn",
+   "count": 2,
+   "detail": "exception RA-001, exception RA-002",
    "exceptions": []
   },
   {
@@ -36243,7 +36243,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-001)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36253,7 +36253,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-001"
   },
   {
    "cve": "CVE-2026-107815",
@@ -36335,7 +36337,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-001)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36345,7 +36347,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-001"
   },
   {
    "cve": "CVE-2026-85746",
@@ -36358,7 +36362,7 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-001)",
    "packages": [
     "mariadb-client 1:11.8.6-5ubuntu0.1",
     "mariadb-client-core 1:11.8.6-5ubuntu0.1",
@@ -36368,7 +36372,9 @@
    ],
    "source_packages": [
     "mariadb"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-001"
   },
   {
    "cve": "CVE-2026-115557",
@@ -36381,13 +36387,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-002)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-002"
   },
   {
    "cve": "CVE-2026-86047",
@@ -36610,13 +36618,15 @@
    "status": [
     "affected-no-fix"
    ],
-   "next_action": "no distribution fix to install; applicability under investigation",
+   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-002)",
    "packages": [
     "python3.14-minimal 3.14.4-1ubuntu0.2"
    ],
    "source_packages": [
     "python3.14"
-   ]
+   ],
+   "accepted_until": "2027-01-20",
+   "exception": "RA-002"
   },
   {
    "cve": "CVE-2026-19553",
@@ -37679,18 +37689,61 @@
   }
  },
  "exceptions": {
-  "items": [],
-  "in_use": 0,
+  "items": [
+   {
+    "id": "RA-001",
+    "advisories": [
+     "CVE-2026-85746",
+     "CVE-2026-85748",
+     "CVE-2026-92262"
+    ],
+    "component": "mariadb",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution, which rates the issue Medium. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   },
+   {
+    "id": "RA-002",
+    "advisories": [
+     "CVE-2026-115557",
+     "CVE-2026-19445"
+    ],
+    "component": "python3.14",
+    "version": "any",
+    "gate": "G08",
+    "reason": "No fixed package is published by the distribution, which rates the issue Medium. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
+    "expires": "2027-01-20",
+    "state": "in use",
+    "in_use": true,
+    "expired": false,
+    "expiring_soon": true
+   }
+  ],
+  "in_use": 2,
   "unused": 0,
-  "expiring_within_30_days": 0,
+  "expiring_within_30_days": 2,
   "expired": 0
  },
  "changes": {
-  "baseline": null,
-  "basis": "no comparable baseline",
-  "comparable": false,
+  "baseline": "20261220T235711Z-429d87686753",
+  "baseline_image": "sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81",
+  "baseline_checked": "2026-12-20T23:57:11Z",
+  "basis": "same image, newer advisory data",
+  "comparable": true,
+  "image_changed": false,
   "decision_reused": false,
-  "note": "This is the first snapshot of the Ubuntu 26.04 image line. The previous release (v3.0.1) was built on Debian 12: a different distribution with different packages and advisory sources, so its figures are not a baseline. History starts here."
+  "new": 0,
+  "removed": 0,
+  "unchanged": 1190,
+  "new_unique_cves": 0,
+  "removed_unique_cves": 0,
+  "baseline_critical_high_nvd": 55,
+  "note": "Only the advisory data changed: new rows are new disclosures, removed rows are withdrawn or re-scoped advisories, not patches."
  },
  "reachability_classes": {
   "direct": "started or called by the application",
@@ -37715,7 +37768,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261220T235711Z-429d87686753.json",
-  "repeat_of_recorded_snapshot": true
+  "record": "history/20261221T011336Z-429d87686753.json",
+  "repeat_of_recorded_snapshot": false
  }
 }

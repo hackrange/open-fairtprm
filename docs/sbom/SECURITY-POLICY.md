@@ -1,6 +1,6 @@
 # FairTPRM security release policy
 
-Policy revision 2026-12-20.1. This file states the rules a FairTPRM image must meet to be released, how the figures in [ADVISORIES.md](ADVISORIES.md) are counted, and how exceptions work.
+Policy revision 2026-12-21.1. This file states the rules a FairTPRM image must meet to be released, how the figures in [ADVISORIES.md](ADVISORIES.md) are counted, and how exceptions work.
 
 ## Release checks
 
@@ -53,6 +53,8 @@ The advisory check runs before every release. Published evidence is never older 
 ## Exceptions
 
 The rule is to fix, not to except. An exception names one advisory, one component and the check it lifts (G01 or G02), carries a written reason and an end date at most 30 days out, and is published in the report with its expiry. It cannot lift G03, G04 or the identity and freshness checks. An exception that is not needed by any match is listed as unused and never changes a decision.
+
+A risk acceptance is the second kind of entry (check G08, reporting only). It records that an advisory with no fixed version available was reviewed and its risk accepted until the end date, at most 30 days out. It never changes the release decision and never covers an advisory once a fixed version exists: that fails G01 like any other. When it ends, the advisory returns to the review list.
 
 ## What customers need
 

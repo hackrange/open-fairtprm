@@ -48,6 +48,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **Risk acceptances in the advisory report:** an advisory that has no fixed
+  version can now carry a recorded, time-limited risk acceptance (at most 30
+  days). It is published in the exception register of `docs/sbom/ADVISORIES.md`
+  and shown in the review order. It is reporting only: it never changes the
+  release decision and never covers an advisory once a fix exists. Five
+  advisories rated Critical by NVD (Medium by the distribution, no fix
+  published) are accepted until 2027-01-20.
 - **The container no longer starts in privileged mode.** `docker-compose.yml`
   and the `docker run` example in the README asked for it, which gave the
   container every kernel capability and all host devices and turned off the

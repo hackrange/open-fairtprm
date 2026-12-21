@@ -2,8 +2,8 @@
  "schema_version": 1,
  "product": "fairtprm",
  "version": "v3.1.0",
- "snapshot_id": "56550833f2fbdc65c619",
- "scan_id": "20261221T005104Z-429d87686753",
+ "snapshot_id": "0f66573f030170b2306f",
+ "scan_id": "20261221T011336Z-429d87686753",
  "image": {
   "id": "sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81",
   "repo_digests": [
@@ -13,8 +13,8 @@
   "os": "Ubuntu 26.04",
   "built": "2026-12-20T22:15:51Z"
  },
- "assessed": "2026-12-21T00:51:04Z",
- "policy_revision": "2026-12-20.1",
+ "assessed": "2026-12-21T01:13:36Z",
+ "policy_revision": "2026-12-21.1",
  "decision": "PASS",
  "result": "pass",
  "tools": {
@@ -27,7 +27,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-21T00:51:04Z",
+   "retrieved": "2026-12-21T01:13:36Z",
    "published": "2026-12-20T06:18:31Z",
    "records": null,
    "sha256": null,
@@ -73,24 +73,24 @@
  "signing": "not done: no signature or build attestation is published",
  "files": {
   "ADVISORIES.md": {
-   "sha256": "43f15f7702cbdaf62147380733364793680cd52c74165c82affa11d44028763e",
-   "bytes": 24185
+   "sha256": "24ce1c19268105f11449fe13b1218d41badebb68407db3be63c962a722037509",
+   "bytes": 25082
   },
   "HISTORY.md": {
-   "sha256": "b086a06348044aac95c22fbccf634c7c3f3f0f9cc6ff7c89c23a3f26cc564ef5",
-   "bytes": 762
+   "sha256": "36d4f25da91cb18b9d80b0b0c62bc4cb9c6c3495577da65e04146faeb5b11e3c",
+   "bytes": 994
   },
   "README.md": {
    "sha256": "daa5b33aa202e719a310920a5b2f0483b155a17fd82166520910a153d2290986",
    "bytes": 10105
   },
   "SECURITY-POLICY.md": {
-   "sha256": "bcf4fccab41eb8856bc225e312cda98d99bd21673f8f3a5ac7545e250fee8252",
-   "bytes": 6853
+   "sha256": "e3133df450662e24ff8f569f3ddc30166c51b888cf8d2a1683a945c56b14d1fb",
+   "bytes": 7247
   },
   "advisories.json": {
-   "sha256": "4db2ce3c108bf478c73794ea12293b80c6d6458053eb5d69befaf7e7a7a3f6db",
-   "bytes": 1225535
+   "sha256": "d2d91fbd82c4b5f53101d8cbe666235c475330f428731531931681024aa4e915",
+   "bytes": 1227223
   },
   "components.json": {
    "sha256": "4f3c3157c7427c4ee62cd5a9d7323c9d323a5731d7397eee35e707a313ced901",
@@ -108,12 +108,16 @@
    "sha256": "c6e232a1fb658267746665854f7ff631842572b79d882e31efb364f127d00e25",
    "bytes": 30975
   },
+  "history/20261221T011336Z-429d87686753.json": {
+   "sha256": "85282c8ec7b0c42d77da7c7735f084e3945dc4dcf53c8440416c256877c1a79c",
+   "bytes": 30975
+  },
   "reachability.json": {
    "sha256": "02876d9efd8bd8d27e59e75f15ffe1d56822b62f67ae2db3243127152ba0436b",
    "bytes": 85867
   },
   "vex.json": {
-   "sha256": "2d229ea8e5cf3ca2905646456e25b57fb15f9de222bafbe5d1a8405f3f8f33c3",
+   "sha256": "ab6dd6eb787b175bf66c96288e0290162e6b75a48bf6043d19d337a939799f09",
    "bytes": 63734
   }
  }
