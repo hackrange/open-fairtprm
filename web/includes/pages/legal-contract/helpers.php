@@ -33,6 +33,17 @@ function clmRiskText(string $code): string
     return $code;
 }
 
+/** Stored duty and cause codes, limited to the ones that have a label. */
+function clmDutyKey($v): string
+{
+    return in_array($v, ContractIdentityService::KINDS, true) ? (string)$v : 'approval';
+}
+
+function clmCauseKey($v): string
+{
+    return in_array($v, ['deactivated', 'deleted', 'entitlement'], true) ? (string)$v : 'deactivated';
+}
+
 function clmEventText(array $ev, array $userNames): string
 {
     $d = json_decode((string)$ev['detail'], true) ?: [];
@@ -53,6 +64,18 @@ function clmEventText(array $ev, array $userNames): string
         case 'approval_approved': return t('contracts.ev_ap_approved', (int)($d['version'] ?? 0)) . (!empty($d['comment']) ? ': ' . $d['comment'] : '');
         case 'approval_rejected': return t('contracts.ev_ap_rejected', (int)($d['version'] ?? 0), (string)($d['comment'] ?? ''));
         case 'approval_withdrawn': return t('contracts.ev_ap_withdrawn', (string)($d['reason'] ?? ''));
+        case 'duty_unassigned':
+            return t('contracts.ev_duty_unassigned', (string)($d['name'] ?? ''), t('contracts.duty_kind_' . clmDutyKey($d['duty'] ?? '')), t('contracts.duty_cause_' . clmCauseKey($d['cause'] ?? '')));
+        case 'duty_reassigned':
+            $dutyTo = (int)($d['user_id'] ?? 0);
+            return $dutyTo
+                ? t('contracts.ev_duty_reassigned', t('contracts.duty_kind_' . clmDutyKey($d['duty'] ?? '')), (string)($d['name'] ?? ''), (string)($userNames[$dutyTo] ?? ('#' . $dutyTo)))
+                : t('contracts.ev_duty_closed', t('contracts.duty_kind_' . clmDutyKey($d['duty'] ?? '')), (string)($d['name'] ?? ''), (string)($d['note'] ?? ''));
+        case 'approval_released':
+            return t('contracts.ev_ap_released', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), t('contracts.duty_cause_' . clmCauseKey($d['cause'] ?? '')));
+        case 'approval_reassigned':
+            return t('contracts.ev_ap_reassigned', (string)(($d['name'] ?? '') !== '' ? $d['name'] : ($userNames[(int)($d['from'] ?? 0)] ?? ('#' . (int)($d['from'] ?? 0)))),
+                     (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_restricted': return t('contracts.ev_acc_restricted', (string)($d['reason'] ?? ''));
         case 'access_unrestricted': return t('contracts.ev_acc_unrestricted', (string)($d['reason'] ?? ''));
         case 'access_granted': return t('contracts.ev_acc_granted', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['reason'] ?? ''));

@@ -63,6 +63,27 @@ project adheres to [Semantic Versioning](https://semver.org/).
   and stays on a review list until a second person has reviewed it. It gives
   reading rights only to someone whose role does not manage contracts.
 
+- **Contract duties follow account changes (CLM).** When an account is
+  deactivated or deleted (through SCIM, by an administrator, or by a scheduled
+  action) or loses the role a duty needs, one handler takes care of that
+  person's contract duties, and a daily check catches changes made anywhere
+  else. Nothing is reassigned automatically:
+  - A pending approval is released. The approval package stays open and the
+    contract cannot be locked for signature until the legal side names a
+    replacement or withdraws the package. Decisions already made stay on the
+    record, and the replacement sees them.
+  - A legal owner or procurement owner of an open contract, and an in-app
+    signature still owed, go to a queue on the contracts list. The legal side
+    names the successor on the contract page; a signer is never replaced by
+    the system.
+  - Edit rights, access list entries, a notice letter handed to that person
+    and a policy change they proposed are taken back.
+  - Reporting the same change again (an identity provider often repeats it)
+    creates no second task. Activating the account again restores nothing:
+    duties are assigned again by a person.
+  Every step is written to the contract's activity log and the audit log, and
+  the people who manage contracts get one email per change.
+
 ### Changed
 - **Operating system: Ubuntu 26.04 LTS** (was Debian 12), with standard
   security maintenance until 2031. The image has fewer open operating system

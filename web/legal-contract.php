@@ -92,6 +92,10 @@ foreach ($clmVersions as $v) if ($v['source'] === 'internal') { $clmLatestOurs =
 $clmChain = $clmSvc->verifyChain($clmId);
 $clmEvents = $clmSvc->events($clmId, 300);
 $clmDelegates = $clmLegalSide ? $clmSvc->delegations($clmId) : [];
+// Duties whose holder can no longer act (account deactivated, deleted or out of the role): the legal side reassigns.
+$clmDutySvc = new ContractIdentityService($db, $clmSvc);
+$clmDuties = $clmLegalSide ? $clmDutySvc->forContract($clmId) : [];
+if ($clmDuties && $clmDutySvc->tidy() > 0) $clmDuties = $clmDutySvc->forContract($clmId);
 // Access: restricted or not, who is on the access list, and whether this user is here on exceptional access.
 $clmAccSvc = new ContractAccessService($db, $clmSvc);
 $clmAccList = $clmAccSvc->accessList($clmId);
@@ -378,6 +382,9 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 </div>
                 <?php endif; ?>
 
+                <?php if ($clmDuties): ?>
+<?php require __DIR__ . '/includes/pages/legal-contract/cards/duties.php'; ?>
+                <?php endif; ?>
                 <?php if ($clmAccMine): ?>
                 <div class="clm-banner clm-banner-lock" id="clmExceptional"><?php echo e(t('contracts.xa_banner', ContractService::localTime($clmAccMine['expires_at']))); ?></div>
                 <?php endif; ?>

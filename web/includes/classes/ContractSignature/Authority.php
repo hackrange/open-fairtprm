@@ -20,6 +20,8 @@ trait ContractSignAuthority
         if (!(new ContractSigningAuthority($this->db))->isAuthority($uid)) throw new RuntimeException('contracts.err_denied');
         $s = $this->db->fetchOne("SELECT * FROM contract_signers WHERE id = :id AND user_id = :u", [':id' => $signerId, ':u' => $uid]);
         if (!$s) throw new InvalidArgumentException('contracts.err_not_found');
+        // The signer's account changed since the request went out: held until the legal side sends a new request.
+        if ((new ContractIdentityService($this->db))->signerHeld($signerId)) throw new RuntimeException('contracts.err_sa_held');
         // Their turn has come only once they are invited (sequential order); before that there is nothing to open.
         if ($s['invited_at'] === null) throw new RuntimeException('contracts.err_sa_not_yet');
         return $s;

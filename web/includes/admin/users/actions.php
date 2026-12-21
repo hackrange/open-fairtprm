@@ -138,6 +138,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
+                // Contract duties the account can no longer carry go to the reassignment queue.
+                ContractIdentityService::notify($db, (int)$userId, 'admin');
                 $success = t('admin_users.user_updated') . (!empty($newPassword) ? t('admin_users.password_reset_suffix') : '');
             }
         } catch (Exception $e) {
@@ -240,6 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            if ($toRemove) ContractIdentityService::notify($db, (int)$userId, 'admin');
             if (empty($error)) {
                 $changes = count($toAdd) + count($toRemove) + $__tenantChanges;
                 $success = $changes > 0 ? t('admin_users.user_groups_updated') : t('admin_users.no_group_changes');
@@ -300,6 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'old' => ['is_active' => $targetUser['is_active']],
                         'new' => ['is_active' => $newActive]
                     ]);
+                    if (!$newActive) ContractIdentityService::notify($db, (int)$toggleUserId, 'admin');
                     $success = 'User "' . $targetUser['full_name'] . '" has been ' . ($newActive ? 'activated' : 'deactivated');
                 }
             }
@@ -369,6 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $db->query('DELETE FROM users WHERE id = :id', [':id' => $deleteUserId]);
 
                     $db->commit();
+                    ContractIdentityService::notify($db, (int)$deleteUserId, 'admin', (string)($userToDelete['full_name'] ?: $userToDelete['username']));
 
                     $auth->audit($user['id'], 'user_delete', 'users', $deleteUserId, [
                         'old' => ['username' => $userToDelete['username'], 'full_name' => $userToDelete['full_name'], 'reassigned_to' => $reassignUserId ?: null, 'reassigned_vendors' => $reassignedVendors, 'reassigned_stakeholders' => $reassignedStakeholders]

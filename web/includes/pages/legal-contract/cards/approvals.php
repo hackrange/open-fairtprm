@@ -31,8 +31,10 @@
                         <?php endif; ?>
                         <ul style="font-size:13px; padding-left:18px; margin:8px 0;">
                             <?php foreach ($ap['approvers'] as $apA): ?>
-                            <li data-approver="<?php echo (int)$apA['user_id']; ?>" data-decision="<?php echo e($apA['status']); ?>"><?php echo e($apA['full_name'] ?: $apA['username']); ?>:
+                            <li data-approver="<?php echo (int)$apA['user_id']; ?>" data-decision="<?php echo e($apA['status']); ?>"><?php echo e(($apA['full_name'] ?: $apA['username']) ?: ('#' . (int)$apA['user_id'])); ?>:
                                 <strong><?php echo e(t('contracts.ap_decision_' . $apA['status'])); ?></strong>
+                                <?php if ($apA['status'] === 'reassigned'): ?><span class="clm-small" data-replaced="<?php echo $apA['replaced_by'] ? 1 : 0; ?>"><?php echo e($apA['replaced_by']
+                                    ? t('contracts.ap_replaced_by', (string)($apA['replaced_by_name'] ?? '-')) : t('contracts.ap_waiting_replacement')); ?></span><?php endif; ?>
                                 <?php if ($apA['decided_at']): ?><span class="clm-small"><?php echo e(ContractService::localTime($apA['decided_at'])); ?></span><?php endif; ?>
                                 <?php if ((string)$apA['comment'] !== ''): ?><div class="clm-small"><?php echo nl2br(e($apA['comment'])); ?></div><?php endif; ?>
                             </li>

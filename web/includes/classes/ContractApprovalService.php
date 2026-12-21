@@ -66,8 +66,12 @@ class ContractApprovalService
               WHERE p.contract_id = :c ORDER BY p.id DESC LIMIT 50", [':c' => $contractId]);
         if (!$packs) return [];
         $rows = $this->db->fetchAll(
-            "SELECT a.id, a.package_id, a.user_id, a.status, a.comment, a.decided_at, u.full_name, u.username
-               FROM contract_approvals a JOIN users u ON u.id = a.user_id WHERE a.contract_id = :c ORDER BY a.id", [':c' => $contractId]);
+            "SELECT a.id, a.package_id, a.user_id, a.status, a.comment, a.decided_at, a.replaced_by, a.released_at, a.released_cause,
+                    COALESCE(u.full_name, t.former_name) AS full_name, u.username, COALESCE(u2.full_name, u2.username) AS replaced_by_name
+               FROM contract_approvals a LEFT JOIN users u ON u.id = a.user_id
+               LEFT JOIN contract_identity_tasks t ON t.kind = 'approval' AND t.ref_id = a.id AND t.former_user_id = a.user_id
+               LEFT JOIN contract_approvals a2 ON a2.id = a.replaced_by LEFT JOIN users u2 ON u2.id = a2.user_id
+              WHERE a.contract_id = :c ORDER BY a.id", [':c' => $contractId]);
         $by = [];
         foreach ($rows as $r) $by[(int)$r['package_id']][] = $r;
         foreach ($packs as &$p) $p['approvers'] = $by[(int)$p['id']] ?? [];
@@ -140,7 +144,9 @@ class ContractApprovalService
                                      WHERE package_id = :p AND user_id = :u AND status = 'pending'",
                                    [':s' => $decision, ':m' => $comment, ':p' => $packageId, ':u' => (int)$c['uid']]);
             if ($st->rowCount() !== 1) throw new RuntimeException('contracts.err_ap_not_yours');
-            $left = (int)$this->db->fetchOne("SELECT COUNT(*) AS n FROM contract_approvals WHERE package_id = :p AND status = 'pending'", [':p' => $packageId])['n'];
+            // A released approval with no replacement yet still counts: the package does not close without it.
+            $left = (int)$this->db->fetchOne("SELECT COUNT(*) AS n FROM contract_approvals WHERE package_id = :p
+                                               AND (status = 'pending' OR (status = 'reassigned' AND replaced_by IS NULL))", [':p' => $packageId])['n'];
             $to = $decision === 'rejected' ? 'rejected' : ($left === 0 ? 'approved' : 'open');
             if ($to !== 'open') {
                 $this->db->query("UPDATE contract_approval_packages SET status = :s, closed_at = UTC_TIMESTAMP(), closed_by = :u WHERE id = :p AND status = 'open'",
@@ -155,6 +161,57 @@ class ContractApprovalService
         }
         Auth::recordEvent($c['uid'] ?: null, 'contract_approval_' . $decision, 'contracts', $contractId, ['new' => ['package' => $packageId, 'package_status' => $to]]);
         return $to;
+    }
+
+    /**
+     * An approver who can no longer act (account deactivated, deleted or out of the role): the pending approval is
+     * released. The package stays open and waits for a replacement; what others decided is kept.
+     */
+    public function release(int $approvalId, string $cause, array $actor): bool
+    {
+        $a = $this->db->fetchOne("SELECT a.id, a.package_id, a.contract_id, a.user_id, v.version_no FROM contract_approvals a
+                                   JOIN contract_approval_packages p ON p.id = a.package_id JOIN contract_versions v ON v.id = p.version_id
+                                  WHERE a.id = :id", [':id' => $approvalId]);
+        if (!$a) return false;
+        $this->db->beginTransaction();
+        try {
+            $n = $this->db->query("UPDATE contract_approvals SET status = 'reassigned', released_at = UTC_TIMESTAMP(), released_cause = :c
+                                    WHERE id = :id AND status = 'pending'", [':c' => $cause, ':id' => $approvalId])->rowCount();
+            if ($n === 1) {
+                $this->svc->logEvent((int)$a['contract_id'], $actor, 'approval_released', ['package' => (int)$a['package_id'], 'version' => (int)$a['version_no'],
+                                     'user_id' => (int)$a['user_id'], 'cause' => $cause]);
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollback();
+            throw $e;
+        }
+        return $n === 1;
+    }
+
+    /**
+     * Legal side names the person who takes over a released approval. Runs inside the caller's transaction. The new
+     * approver gets a pending approval of the same package and sees everything decided so far; the released row stays.
+     */
+    public function replaceApprover(array $c, int $approvalId, int $newUserId, string $cause, string $formerName = ''): int
+    {
+        if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        $a = $this->db->fetchOne("SELECT a.*, p.status AS package_status, p.requested_by, p.version_id, v.version_no FROM contract_approvals a
+                                   JOIN contract_approval_packages p ON p.id = a.package_id JOIN contract_versions v ON v.id = p.version_id
+                                  WHERE a.id = :id FOR UPDATE", [':id' => $approvalId]);
+        if (!$a || $a['status'] !== 'reassigned' || $a['replaced_by'] !== null || $a['package_status'] !== 'open') throw new RuntimeException('contracts.err_id_task');
+        $cid = (int)$a['contract_id'];
+        $can = $this->candidates();
+        $taken = array_map('intval', array_column($this->db->fetchAll("SELECT user_id FROM contract_approvals WHERE package_id = :p", [':p' => (int)$a['package_id']]), 'user_id'));
+        if (!isset($can[$newUserId]) || $newUserId === (int)$a['requested_by'] || in_array($newUserId, $taken, true)) throw new InvalidArgumentException('contracts.err_id_replacement');
+        $new = (int)$this->db->insert('contract_approvals', ['package_id' => (int)$a['package_id'], 'contract_id' => $cid, 'user_id' => $newUserId, 'status' => 'pending']);
+        $this->db->query("UPDATE contract_approvals SET replaced_by = :n WHERE id = :id AND replaced_by IS NULL", [':n' => $new, ':id' => $approvalId]);
+        $k = $this->svc->get($cid);
+        if ($k && !empty($k['restricted'])) (new ContractAccessService($this->db, $this->svc))->ensureListed($cid, $newUserId, 'Asked to approve version ' . (int)$a['version_no'], (int)$c['uid']);
+        $this->svc->logEvent($cid, $c, 'approval_reassigned', ['package' => (int)$a['package_id'], 'version' => (int)$a['version_no'], 'from' => (int)$a['user_id'],
+                             'name' => $formerName, 'user_id' => $newUserId, 'cause' => $cause]);
+        if ($k) $this->tell($k, (string)$can[$newUserId]['email'], (string)($c['name'] ?? ''), (int)$a['version_no']);
+        return $new;
     }
 
     /** Legal side withdraws a package, with a reason. With none left in play, the contract no longer needs approval. */

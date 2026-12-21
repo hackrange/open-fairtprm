@@ -122,6 +122,7 @@ class ContractSigningAuthority
                LEFT JOIN users u ON u.id = r.created_by
               WHERE s.user_id = :u AND s.signed_at IS NULL AND s.declined_at IS NULL AND s.locked_at IS NULL
                 AND r.status = 'out' AND r.expires_at > :now
+                AND NOT EXISTS (SELECT 1 FROM contract_identity_tasks t WHERE t.kind = 'signer' AND t.ref_id = s.id AND t.status = 'open')
               ORDER BY r.expires_at, s.id", [':u' => $uid, ':now' => gmdate('Y-m-d H:i:s')]);
         $out = [];
         foreach ($rows as $r) {

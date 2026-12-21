@@ -93,6 +93,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractApprovalService($db, $clmSvc))->withdraw($clmCtx, $clmId, (int)($_POST['package_id'] ?? 0), (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.ap_withdrawn'];
                     break;
+                case 'duty_reassign':
+                    // The task must belong to this contract: the page the user is on is the one they may open.
+                    $dutyId = (int)($_POST['task_id'] ?? 0);
+                    $dutySvc = new ContractIdentityService($db, $clmSvc);
+                    $dutyMine = false;
+                    foreach ($dutySvc->forContract($clmId) as $dutyRows) foreach ($dutyRows as $dutyRow) if ((int)$dutyRow['id'] === $dutyId) $dutyMine = $dutyRow['kind'];
+                    if ($dutyMine === false) throw new RuntimeException('contracts.err_id_task');
+                    $dutySvc->resolve($clmCtx, $dutyId, (int)($_POST['user_id'] ?? 0), (string)($_POST['note'] ?? ''));
+                    $flash = ['ok', $dutyMine === 'signer' ? 'contracts.duty_closed' : 'contracts.duty_saved'];
+                    break;
                 case 'access_restrict':
                     (new ContractAccessService($db, $clmSvc))->restrict($clmCtx, $clmId, (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.acc_saved_restricted'];
@@ -360,6 +370,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if ($clmOp === 'exec_review') $clmAnchor = '#execution';
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
+    if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;

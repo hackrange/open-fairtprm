@@ -9058,3 +9058,37 @@ SELECT seed.k, seed.v, seed.d FROM (
   UNION ALL SELECT 'clm_exceptional_hours', '4', 'CLM: how many hours exceptional access to a restricted contract lasts (1 to 24)'
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM `app_config` a WHERE a.`config_key` = seed.k);
+
+-- CLM identity changes: what happens to contract duties when an account is deactivated, deleted or moved out of a
+-- role. A pending approval is released (status reassigned) and waits for a replacement named by the legal side;
+-- contract_identity_tasks is the queue. open_key is 1 while a task is open and NULL afterwards, so the unique key
+-- allows one open task per duty and person however often the change is reported.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_approvals' AND column_name = 'replaced_by') = 0,
+  'ALTER TABLE `contract_approvals` MODIFY COLUMN `status` enum(''pending'',''approved'',''rejected'',''reassigned'') NOT NULL DEFAULT ''pending'', ADD COLUMN `replaced_by` int(10) unsigned DEFAULT NULL COMMENT ''the approval row of the replacement'', ADD COLUMN `released_at` datetime DEFAULT NULL COMMENT ''UTC'', ADD COLUMN `released_cause` varchar(20) NOT NULL DEFAULT ''''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+CREATE TABLE IF NOT EXISTS `contract_identity_tasks` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `kind` enum('approval','legal_owner','procurement_owner','signer') NOT NULL,
+  `ref_id` int(10) unsigned NOT NULL COMMENT 'approval row, contract or signer row, by kind',
+  `former_user_id` int(10) unsigned NOT NULL,
+  `former_name` varchar(200) NOT NULL DEFAULT '' COMMENT 'kept for the record when the account is deleted',
+  `cause` enum('deactivated','deleted','entitlement') NOT NULL,
+  `source` varchar(20) NOT NULL DEFAULT '' COMMENT 'scim, admin, sweep',
+  `status` enum('open','resolved','closed') NOT NULL DEFAULT 'open',
+  `open_key` tinyint(1) DEFAULT 1 COMMENT '1 while open, NULL afterwards',
+  `replacement_user_id` int(10) unsigned DEFAULT NULL,
+  `resolved_by` int(10) unsigned DEFAULT NULL,
+  `resolved_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `note` varchar(1000) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cit_open` (`kind`, `ref_id`, `former_user_id`, `open_key`),
+  KEY `idx_cit_status` (`status`, `contract_id`),
+  KEY `idx_cit_contract` (`contract_id`),
+  CONSTRAINT `fk_cit_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: duties waiting for a new person after an account change';

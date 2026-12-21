@@ -184,6 +184,18 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                     <?php if ($clmXaOpen): ?><div><a href="legal-clm-settings.php#policyReview" id="xaReviewLink"><?php echo e(t('contracts.pol_list_review', count($clmXaOpen))); ?></a></div><?php endif; ?>
                 </div>
                 <?php endif; ?>
+                <?php $clmDutyQ = $clmLegalSide ? (new ContractIdentityService($db, $clmSvc))->queue($clmCtx) : []; if ($clmDutyQ): ?>
+                <div id="identityQueue" role="status" data-count="<?php echo count($clmDutyQ); ?>" style="background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:8px; padding:10px 14px; margin-bottom:14px;">
+                    <strong><?php echo e(t('contracts.duty_queue_heading', count($clmDutyQ))); ?></strong>
+                    <ul style="margin:6px 0 0; padding-left:18px;">
+                        <?php foreach ($clmDutyQ as $dq): ?>
+                        <li data-task="<?php echo (int)$dq['id']; ?>" data-kind="<?php echo e($dq['kind']); ?>"><?php echo e(t('contracts.duty_kind_' . $dq['kind'])); ?>: <?php echo e($dq['former_name']); ?>
+                            <span class="clm-small">(<?php echo e(t('contracts.duty_cause_' . $dq['cause'])); ?>)</span>
+                            <a href="legal-contract.php?id=<?php echo (int)$dq['contract_id']; ?>#duties" title="<?php echo e(t('contracts.duty_queue_open')); ?>"><?php echo e($dq['title']); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endif; ?>
                 <?php $clmApMine = (new ContractApprovalService($db, $clmSvc))->pendingFor((int)$clmCtx['uid']); if ($clmApMine): ?>
                 <div id="apPending" role="status" style="background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:8px; padding:10px 14px; margin-bottom:14px;">
                     <strong><?php echo e(t('contracts.ap_pending_heading')); ?></strong>

@@ -187,6 +187,8 @@ trait SCIMHandlerUsers
         $this->db->update('users', $updateData, 'id = :id', [':id' => $user['id']]);
 
         $this->logAudit('scim_user_updated', $user['id'], $updateData);
+        // Contract duties of a deactivated account go to the reassignment queue (safe to repeat).
+        if (!$isActive) ContractIdentityService::notify($this->db, (int)$user['id'], 'scim');
 
         $updated = $this->db->fetchOne('SELECT * FROM users WHERE id = :id', [':id' => $user['id']]);
         $this->sendJson(200, $this->formatUser($updated));
@@ -276,6 +278,7 @@ trait SCIMHandlerUsers
         if (!empty($updateData)) {
             $this->db->update('users', $updateData, 'id = :id', [':id' => $user['id']]);
             $this->logAudit('scim_user_patched', $user['id'], $updateData);
+            if (isset($updateData['is_active']) && !$updateData['is_active']) ContractIdentityService::notify($this->db, (int)$user['id'], 'scim');
         }
 
         $updated = $this->db->fetchOne('SELECT * FROM users WHERE id = :id', [':id' => $user['id']]);
@@ -297,6 +300,7 @@ trait SCIMHandlerUsers
         $this->db->update('users', ['is_active' => 0], 'id = :id', [':id' => $user['id']]);
 
         $this->logAudit('scim_user_deactivated', $user['id'], ['username' => $user['username']]);
+        ContractIdentityService::notify($this->db, (int)$user['id'], 'scim');
 
         http_response_code(204);
         exit;

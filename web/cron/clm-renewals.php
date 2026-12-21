@@ -64,6 +64,14 @@ try {
     CronHelper::info(sprintf('%sRolled %d, expired %d, alerts %d (%d emails), already sent %d, errors %d',
         $dryRun ? '[DRY RUN] ' : '', $st['rolled'], $st['expired'], $st['alerts'], $st['emails'], $st['skipped'], count($st['errors'])));
     foreach ($st['errors'] as $err) CronHelper::warn($err);
+    // Duties held by accounts that were deactivated, deleted or moved out of a role since the last run.
+    if (!$dryRun) {
+        $idn = (new ContractIdentityService($db))->sweep();
+        if ($idn['tasks'] || $idn['released'] || $idn['removed'] || $idn['closed']) {
+            CronHelper::info(sprintf('Account changes: %d accounts, %d duties queued, %d approvals released, %d access entries removed, %d tasks closed',
+                $idn['users'], $idn['tasks'], $idn['released'], $idn['removed'], $idn['closed']));
+        }
+    }
     $cron->logExecutionComplete($db, $st['rolled'] + $st['expired'] + $st['alerts'], $st['emails'], count($st['errors']), $st['errors']);
 } catch (Throwable $e) {
     CronHelper::error('Fatal error: ' . $e->getMessage());
