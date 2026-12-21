@@ -84,6 +84,18 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **Fixed: genuine DocuSign copies were reported as changed after signing.**
+  DocuSign adds validation data (certificates and revocation answers for
+  long-term validation) after its signature. The signature check treated
+  those bytes as a change, so a real DocuSign PDF was held back until a
+  reason was given, and a copy fetched by the DocuSign connector was recorded
+  as "Accepted over a failed check". The check now recognizes validation
+  data and nothing else: the added bytes must parse completely, may replace
+  only the catalog, the Info entry and the metadata, must leave every other
+  catalog entry as signed, and must not remap or free a signed object. Any
+  other addition after a signature is still reported as modified. Found in
+  the first test against the DocuSign service itself.
+
 - **Fixed: admin dialogs closed on a click outside them.** In Admin > Users
   (Create, Edit, Assign Groups, Delete), Admin > Groups (Create, Edit,
   Permissions) and the UpGuard schedule help in Admin > SRS, a click on the

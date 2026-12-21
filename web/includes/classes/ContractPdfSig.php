@@ -8,7 +8,10 @@
  *  - integrity: the CMS signature verifies over exactly the bytes it covers
  *    (any change to the signed bytes fails this);
  *  - coverage: whether bytes were added after the signature (an
- *    incremental update after signing: a change, or just a later signature);
+ *    incremental update after signing: a change, or just a later signature).
+ *    One kind of addition is not a change: the validation data (certificates
+ *    and revocation answers, a /DSS entry) that signing services append for
+ *    long-term validation. ContractPdfTail decides that, strictly;
  *  - certificate: who signed (subject, issuer, validity) and whether the
  *    chain reaches a public root in the system trust store;
  *  - the signing time from the signature dictionary (/M) and its /Name, /Reason.
@@ -19,12 +22,15 @@
  *   valid_untrusted  as valid, but a certificate chain could not be confirmed
  *                    (not a public CA, or the certificate has since expired)
  *   modified         intact, but the file was changed after the last signature
+ *                    (anything but validation data, see above)
  *   invalid          a signature does not match the bytes it covers (tampered)
  *   unsupported      a signature format this check cannot read
  *   none             no digital signature (a scanned or printed copy)
  *
  * Pure PHP + openssl; no network (no revocation or online checks).
  */
+require_once __DIR__ . '/ContractPdfTail.php';
+
 class ContractPdfSig
 {
     const MAX_SIGS = 20;
@@ -46,10 +52,16 @@ class ContractPdfSig
         $verdict = 'none';
         if ($sigs) {
             $last = end($sigs);
+            // Bytes after the last signature that are only validation data do not count as a change.
+            $covered = $last['covers_all'];
+            if (!$covered && $last['integrity'] === 'ok' && ContractPdfTail::validationOnly($pdf, (int)$last['covered_to'])) {
+                $covered = true;
+                $sigs[array_key_last($sigs)]['validation_added'] = true;
+            }
             if (array_filter($sigs, fn($s) => $s['integrity'] === 'unsupported')) $verdict = 'unsupported';
             if (array_filter($sigs, fn($s) => $s['integrity'] === 'fail')) $verdict = 'invalid';
             elseif ($verdict !== 'unsupported') {
-                if (!$last['covers_all']) $verdict = 'modified';
+                if (!$covered) $verdict = 'modified';
                 else $verdict = array_filter($sigs, fn($s) => !$s['trusted'] && !$s['timestamp']) ? 'valid_untrusted' : 'valid';
             }
         }

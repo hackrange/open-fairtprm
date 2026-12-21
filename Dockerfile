@@ -480,7 +480,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/ContractSignature/Finalize.php \
         /var/www/html/includes/classes/ContractSeal.php \
         /var/www/html/includes/classes/ContractOtp.php \
-        /var/www/html/includes/classes/ContractPdfSig.php \
+        /var/www/html/includes/classes/ContractPdfSig.php /var/www/html/includes/classes/ContractPdfTail.php \
         /var/www/html/includes/classes/ContractSignSpots.php \
         /var/www/html/includes/classes/ContractExecutionService.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
