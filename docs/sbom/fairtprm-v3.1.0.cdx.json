@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:1332b8b9-cc58-57f8-94e3-d585a4ffc6ba",
+ "serialNumber": "urn:uuid:3459f63e-e5a9-5736-a60d-fba29d662d60",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-21T20:30:55Z",
+  "timestamp": "2026-12-21T21:49:51Z",
   "tools": {
    "components": [
     {
@@ -25,12 +25,12 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3A5e47b0b6a52e39d8c9ad339b69f94cac14592ee962c62cf0faae8628c49bfd20?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3A017a016c7a351e94d76fcdced291d7cd82610d8345eb4cf5e9ebc33b2aa22ebc?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:5e47b0b6a52e39d8c9ad339b69f94cac14592ee962c62cf0faae8628c49bfd20"
+    "value": "sha256:017a016c7a351e94d76fcdced291d7cd82610d8345eb4cf5e9ebc33b2aa22ebc"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
@@ -42,7 +42,7 @@
    },
    {
     "name": "fairtprm:inputs:bundled-sha256",
-    "value": "a4edf8d8447e2659d96890ad34e29b5b75678264cbe01f5607a7180703a7b7eb"
+    "value": "baa1100d535b35c5c669e3d7f1d4c0c344a86a95cdeadaecb10d4a383b91ee88"
    }
   ]
  },
@@ -25548,10 +25548,10 @@
    ]
   },
   {
-   "bom-ref": "bundled:modsecurity@2.9.16",
+   "bom-ref": "bundled:modsecurity@2.9.17",
    "type": "library",
    "name": "modsecurity",
-   "version": "2.9.16",
+   "version": "2.9.17",
    "scope": "required",
    "properties": [
     {
@@ -25576,7 +25576,7 @@
      "expression": "Apache-2.0"
     }
    ],
-   "purl": "pkg:github/owasp-modsecurity/ModSecurity@v2.9.16"
+   "purl": "pkg:github/owasp-modsecurity/ModSecurity@v2.9.17"
   },
   {
    "bom-ref": "pkg:deb/ubuntu/mount@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=6b7aa94dd853ffe1&upstream=util-linux",
@@ -31500,7 +31500,7 @@
     "bundled:linearicons-free@1.0.0",
     "bundled:material-design-icons-webfont@1.4.57",
     "bundled:materialize-parallax@unversioned",
-    "bundled:modsecurity@2.9.16",
+    "bundled:modsecurity@2.9.17",
     "bundled:owl.carousel@2.2.1",
     "bundled:page-transition@1.1.3",
     "bundled:popper.js@1.16.1",

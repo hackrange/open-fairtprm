@@ -97,6 +97,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '*/15 * * * *',
             'history_key'     => 'clm-docusign',
         ],
+        'clm_adobesign' => [
+            'name'            => 'CLM Acrobat Sign Status',
+            'description'     => 'Reads the status of contracts out for signature through Acrobat Sign, brings back signed copies, and finishes sends whose answer was lost',
+            'script'          => 'clm-adobesign.php',
+            'log'             => '/var/log/php/cron-clm-adobesign.log',
+            'default_schedule' => '*/15 * * * *',
+            'history_key'     => 'clm-adobesign',
+        ],
         'clm_import' => [
             'name'            => 'CLM Contract Import',
             'description'     => 'Imports the executed contracts of an import batch confirmed on Legal > Contracts > Import executed contracts',

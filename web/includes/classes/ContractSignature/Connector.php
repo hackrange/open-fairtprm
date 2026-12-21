@@ -1,6 +1,6 @@
 <?php
 /**
- * What an outside e-signature connector (DocuSign) needs from the signature service.
+ * What an outside e-signature connector (DocuSign, Acrobat Sign) needs from the signature service.
  * Part of ContractSignatureService (a trait so the class stays readable); uses its helpers and constants.
  *
  * Author: Tim Rice
@@ -18,7 +18,8 @@ trait ContractSignConnector
     /** True while an envelope sent through a connector is still out for this contract. */
     public function connectorOpen(int $contractId): bool
     {
-        return (bool)$this->db->fetchOne("SELECT 1 FROM contract_docusign_envelopes WHERE contract_id = :c AND status IN ('creating', 'sent', 'delivered') LIMIT 1", [':c' => $contractId]);
+        return (bool)$this->db->fetchOne("SELECT 1 FROM contract_docusign_envelopes WHERE contract_id = :c AND status IN ('creating', 'sent', 'delivered') LIMIT 1", [':c' => $contractId])
+            || (bool)$this->db->fetchOne("SELECT 1 FROM contract_adobesign_agreements WHERE contract_id = :c AND status IN ('creating', 'sent') LIMIT 1", [':c' => $contractId]);
     }
 
     /**

@@ -9148,6 +9148,61 @@ CREATE TABLE IF NOT EXISTS `contract_docusign_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='CLM: DocuSign Connect messages already handled';
 
+-- CLM Acrobat Sign connector: one row per agreement sent through Adobe Acrobat Sign. external_id is stored before
+-- Acrobat Sign is called (it is the agreement's externalId and is written into its name), so an agreement whose
+-- answer was lost is found again and never sent twice. contract_adobesign_events keeps the webhook messages
+-- already handled, so a repeat is ignored.
+CREATE TABLE IF NOT EXISTS `contract_adobesign_agreements` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL,
+  `document_sha256` char(64) NOT NULL COMMENT 'the PDF that was sent',
+  `external_id` char(36) NOT NULL,
+  `agreement_id` varchar(120) DEFAULT NULL,
+  `status` enum('creating','sent','completed','cancelled','expired','failed') NOT NULL DEFAULT 'creating',
+  `as_status` varchar(40) NOT NULL DEFAULT '' COMMENT 'status text as Acrobat Sign gave it',
+  `api_base` varchar(120) NOT NULL DEFAULT '',
+  `account_email` varchar(200) NOT NULL DEFAULT '',
+  `name` varchar(255) NOT NULL DEFAULT '',
+  `sequential` tinyint(1) NOT NULL DEFAULT 0,
+  `expire_days` smallint(5) unsigned NOT NULL DEFAULT 30,
+  `signers` mediumtext DEFAULT NULL COMMENT 'encrypted JSON: name, email, party, order, status',
+  `request_body` mediumtext DEFAULT NULL COMMENT 'encrypted JSON without the document, kept while creating for a safe retry',
+  `transient_id` text DEFAULT NULL COMMENT 'encrypted id of the uploaded document, kept while creating',
+  `transient_at` datetime DEFAULT NULL,
+  `attempts` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `error` varchar(200) NOT NULL DEFAULT '',
+  `close_reason` varchar(200) NOT NULL DEFAULT '',
+  `request_id` int(10) unsigned DEFAULT NULL COMMENT 'contract_signature_requests row of the recorded signed copy',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'UTC',
+  `sent_at` datetime DEFAULT NULL,
+  `status_at` datetime DEFAULT NULL COMMENT 'when the status last changed',
+  `checked_at` datetime DEFAULT NULL COMMENT 'when the status was last read from Acrobat Sign',
+  `due_at` datetime DEFAULT NULL COMMENT 'a webhook message asked for a read',
+  `completing_at` datetime DEFAULT NULL COMMENT 'claim while the signed copy is being downloaded',
+  `completed_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_caa_external` (`external_id`),
+  UNIQUE KEY `uq_caa_agreement` (`agreement_id`),
+  KEY `idx_caa_contract` (`contract_id`, `status`),
+  KEY `idx_caa_open` (`status`, `checked_at`),
+  CONSTRAINT `fk_caa_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: agreements sent through the Acrobat Sign connector';
+
+CREATE TABLE IF NOT EXISTS `contract_adobesign_events` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `event_key` char(64) NOT NULL COMMENT 'SHA-256 of the notification id, or of the body',
+  `agreement_id` varchar(120) NOT NULL DEFAULT '',
+  `event` varchar(60) NOT NULL DEFAULT '',
+  `received_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_caev_key` (`event_key`),
+  KEY `idx_caev_received` (`received_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: Acrobat Sign webhook messages already handled';
+
 -- CLM approval rules: approvals a contract needs by type and value, in steps. An approval row carries its step and
 -- the rule it answers; a package carries a fingerprint of the terms (type, value, currency) it was asked for.
 CREATE TABLE IF NOT EXISTS `contract_approval_rules` (

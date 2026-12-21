@@ -1,5 +1,5 @@
 {
- "image": "sha256:5e47b0b6a52e39d8c9ad339b69f94cac14592ee962c62cf0faae8628c49bfd20",
+ "image": "sha256:017a016c7a351e94d76fcdced291d7cd82610d8345eb4cf5e9ebc33b2aa22ebc",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -3284,7 +3284,7 @@
   },
   {
    "name": "modsecurity",
-   "version": "2.9.16",
+   "version": "2.9.17",
    "license": "Apache-2.0",
    "class": "called",
    "evidence": [

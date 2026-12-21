@@ -92,6 +92,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
   contract whose legal owner was a Cyber TPRM user (and not also Legal or an
   administrator) gets a handover task on the account changes list, so a
   manager can take it over. The access policy texts and documentation say so.
+- **ModSecurity 2.9.17.** The web application firewall module is built from
+  the new upstream release (checksum pinned), as the advisory check requires.
+- **New: Adobe Acrobat Sign connector.** Contracts can be sent for signature
+  through your own Acrobat Sign account, beside the built-in e-signature and
+  DocuSign. Only the sender needs an Acrobat Sign license. An administrator
+  enters the API application's ID and secret under Legal > CLM Settings and
+  connects once by signing in to Acrobat Sign (OAuth). The connector sends the
+  same locked PDF, never sends an agreement twice when an answer is lost,
+  reads the status every 15 minutes (or within a minute with the optional
+  webhook), and brings the signed copy with its audit report back into the
+  contract, which becomes Executed. Declined, cancelled and expired agreements
+  close and leave the contract ready to send again; legal can cancel an
+  agreement from the contract with a reason. The client secret and the
+  sign-in are stored encrypted. New scheduled job: CLM Acrobat Sign Status.
 - **Procurement/Sourcing owner next to the legal owner.** A contract's
   procurement owner, now labeled Procurement/Sourcing owner, can be set right
   under the legal owner in Edit details and in the New contract form, and the

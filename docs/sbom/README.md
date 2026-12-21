@@ -15,7 +15,7 @@ What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a la
 | [HISTORY.md](HISTORY.md) | Earlier assessments, one line each; the records are in `history/` |
 | [manifest.json](manifest.json) | Provenance, feed timestamps and the SHA-256 of every file in this directory |
 
-Image: `sha256:5e47b0b6a52e39d8c9ad339b69f94cac14592ee962c62cf0faae8628c49bfd20` (built 2026-12-21T20:30:55Z).
+Image: `sha256:017a016c7a351e94d76fcdced291d7cd82610d8345eb4cf5e9ebc33b2aa22ebc` (built 2026-12-21T21:49:51Z).
 
 ## What is counted
 
@@ -66,7 +66,7 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | line icons (SVG set) | unversioned | NOASSERTION | `called` | `app/icons` |
 | linearicons (free) | 1.0.0 | CC-BY-SA-4.0 | `called` | `app/fonts/Linearicons.eot, app/fonts/Linearicons.svg, app/fonts/Linearicons.ttf, app/fonts/Linearicons.woff` |
 | material-design-icons (webfont) | 1.4.57 | OFL-1.1 | `called` | `app/fonts/materialdesignicons-webfont.eot, app/fonts/materialdesignicons-webfont.svg, app/fonts/materialdesignicons-webfont.ttf, app/fonts/materialdesignicons-webfont.woff, app/fonts/materialdesignicons-webfont.woff2` |
-| modsecurity | 2.9.16 | Apache-2.0 | `called` | `/usr/lib/apache2/modules/mod_security2.so` |
+| modsecurity | 2.9.17 | Apache-2.0 | `called` | `/usr/lib/apache2/modules/mod_security2.so` |
 | page-transition | 1.1.3 | MIT | `called` | `app/js/core.min.js (bundle)` |
 | rd-input-label | unversioned | MIT | `called` | `app/js/core.min.js (bundle)` |
 | rd-navbar | 2.2.5 | NOASSERTION | `called` | `app/js/core.min.js (bundle)` |
@@ -117,7 +117,7 @@ The files here describe one image, identified by its digest. Before you apply th
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:5e47b0b6a52e39d8c9ad339b69f94cac14592ee962c62cf0faae8628c49bfd20`. A different digest is a different build: these files do not describe it.
+The output must contain `sha256:017a016c7a351e94d76fcdced291d7cd82610d8345eb4cf5e9ebc33b2aa22ebc`. A different digest is a different build: these files do not describe it.
 To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The files are not signed, and no build attestation is published.
 
 Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.

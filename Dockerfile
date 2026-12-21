@@ -44,8 +44,8 @@
 # negated with "!" never stops a "set -e" shell.
 # =============================================================================
 FROM ubuntu:26.04 AS modsec-build
-ARG MODSEC_VERSION=2.9.16
-ARG MODSEC_SHA256=e0b798bbbeaf301dc1731e584cafb74305995eb5e161214a8837681c3a7ea698
+ARG MODSEC_VERSION=2.9.17
+ARG MODSEC_SHA256=cddb4e76b70287a028ea5613ea7dc1a96ac1650f00273db90cb07e1d2e04f976
 # libcurl4-openssl-dev, not the GnuTLS flavor: the final image already carries
 # libcurl4t64 (curl, php8.5-curl), so the module needs no second copy of libcurl.
 RUN set -e; \
@@ -497,6 +497,10 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/ContractDeletion/Purge.php /var/www/html/includes/pages/legal-contract/cards/deletion.php \
         /var/www/html/includes/classes/UserDepartureService.php /var/www/html/includes/classes/UserDeparture/Items.php \
         /var/www/html/includes/classes/UserDeparture/Reassign.php /var/www/html/includes/admin/handover.php \
+        /var/www/html/includes/classes/AdobeSignClient.php /var/www/html/includes/classes/ContractAdobeSignService.php \
+        /var/www/html/api/adobesign-webhook.php /var/www/html/cron/clm-adobesign.php \
+        /var/www/html/includes/pages/legal-clm-settings/adobesign-card.php /var/www/html/includes/pages/legal-clm-settings/adobesign-actions.php \
+        /var/www/html/includes/pages/legal-contract/cards/adobesign.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \

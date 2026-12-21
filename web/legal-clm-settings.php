@@ -8,7 +8,8 @@
  * Microsoft 365: the SharePoint site and library where legal edits Word
  * versions together in Word for the web (ContractSharePoint). The client
  * secret and the certificate's private key are stored encrypted and never
- * shown again. Other CLM switches stay in Admin > Features.
+ * shown again. Also the DocuSign and Acrobat Sign connectors. Other CLM
+ * switches stay in Admin > Features.
  *
  * POSTs are CSRF-checked and redirect back (post/redirect/get).
  */
@@ -103,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($cfg['enabled'] === '1') $op = 'test';
                 }
             }
+            if (str_starts_with($op, 'as_')) require __DIR__ . '/includes/pages/legal-clm-settings/adobesign-actions.php';
             if (str_starts_with($op, 'ds_')) {
                 // DocuSign connector (the card is in includes/pages/legal-clm-settings/docusign-card.php).
                 if ($op === 'ds_save') {
@@ -182,6 +184,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Off to the Acrobat Sign sign-in page, or back from it (our own state starts with "as-").
+if ($csAdmin && $_SERVER['REQUEST_METHOD'] === 'GET' && (isset($_GET['as_connect']) || str_starts_with(is_string($_GET['state'] ?? null) ? $_GET['state'] : '', 'as-'))) {
+    require __DIR__ . '/includes/pages/legal-clm-settings/adobesign-actions.php';
+}
 // Back from DocuSign's consent page: test the connection at once and show the result on the DocuSign card. The
 // code DocuSign appends is not used (the connector signs in with its key) and is dropped from the address.
 if ($csAdmin && $_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['state'] ?? '') === DocuSignClient::CONSENT_STATE && (isset($_GET['code']) || isset($_GET['error']))) {
@@ -428,6 +434,7 @@ function csMsg(string $key, string $detail): string
                     </ol>
                 </details>
 <?php require __DIR__ . '/includes/pages/legal-clm-settings/docusign-card.php'; ?>
+<?php require __DIR__ . '/includes/pages/legal-clm-settings/adobesign-card.php'; ?>
                 <?php endif; ?>
             </main>
         </div>

@@ -71,6 +71,14 @@ function clmEventText(array $ev, array $userNames): string
             return t('contracts.ev_ds_' . substr($ev['event'], 9), (string)($d['envelope'] ?? ''), ($d['reason'] ?? '') !== '' ? t('contracts.ds_reason', (string)$d['reason']) : '');
         case 'docusign_unrecorded': return t('contracts.ev_ds_unrecorded', (string)($d['envelope'] ?? ''));
         case 'docusign_failed': return t('contracts.ev_ds_failed', preg_replace('/[^A-Za-z0-9_. ]/', '', (string)($d['error'] ?? '')));
+        case 'adobesign_requested': return t('contracts.ev_as_requested', (int)($d['version'] ?? 0), (int)($d['signers'] ?? 0));
+        case 'adobesign_sent': case 'adobesign_completed': case 'adobesign_expired': case 'adobesign_unrecorded':
+            return t('contracts.ev_as_' . substr($ev['event'], 10), (string)($d['agreement'] ?? ''));
+        case 'adobesign_cancelled':
+            $asWhy = (string)($d['reason'] ?? '');
+            $asWhy = in_array($asWhy, ['declined', 'cancelled'], true) ? t('contracts.as_reason_' . $asWhy) : $asWhy;
+            return t('contracts.ev_as_cancelled', (string)($d['agreement'] ?? ''), $asWhy !== '' ? t('contracts.ds_reason', $asWhy) : '');
+        case 'adobesign_failed': return t('contracts.ev_as_failed', preg_replace('/[^A-Za-z0-9_. ]/', '', (string)($d['error'] ?? '')));
         case 'approval_step': return t('contracts.ev_ap_step', (int)($d['step'] ?? 0));
         case 'execution_corrected': return t('contracts.ev_exec_corrected', (string)($d['reason'] ?? ''));
         case 'execution_rescind_requested': return t('contracts.ev_exec_rescind_requested', (string)($d['reason'] ?? ''));

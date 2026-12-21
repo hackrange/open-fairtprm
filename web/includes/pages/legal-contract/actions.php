@@ -370,6 +370,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                         break;
                     }
+                    if (($_POST['via'] ?? '') === 'adobesign') {
+                        // Through the Acrobat Sign connector; a lost answer is looked up later, never sent again.
+                        try {
+                            (new ContractAdobeSignService($db, $clmSvc))->send($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1', (int)($_POST['days'] ?? 0),
+                                                                              (string)($_POST['message'] ?? ''));
+                            $flash = ['ok', 'contracts.as_sent_flash'];
+                        } catch (AdobeSignException $ax) {
+                            if (!($ax->status === 0 || $ax->status >= 500 || $ax->status === 429) || !(new ContractSignatureService($db, $clmSvc))->connectorOpen($clmId)) throw $ax;
+                            $flash = ['ok', 'contracts.as_pending_flash'];
+                        }
+                        break;
+                    }
                     $sRes = (new ContractSignatureService($db, $clmSvc))->create($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1',
                         (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''), $spotMap);
                     $clmSignLinks($sRes['links']);
@@ -382,6 +394,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'ds_void':
                     (new ContractDocuSignService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0), (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.ds_voided_flash'];
+                    break;
+                case 'as_check':
+                    (new ContractAdobeSignService($db, $clmSvc))->check($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0));
+                    $flash = ['ok', 'contracts.as_checked_flash'];
+                    break;
+                case 'as_cancel':
+                    (new ContractAdobeSignService($db, $clmSvc))->cancel($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0), (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.as_cancelled_flash'];
                     break;
                 case 'sign_resend':
                     $clmSignLinks([(new ContractSignatureService($db, $clmSvc))->resend($clmCtx, $clmId, (int)($_POST['signer_id'] ?? 0))]);

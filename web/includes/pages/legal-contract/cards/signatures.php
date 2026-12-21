@@ -125,6 +125,7 @@
                     </div>
                     <?php endforeach; ?>
 <?php require __DIR__ . '/docusign.php'; ?>
+<?php require __DIR__ . '/adobesign.php'; ?>
                     <?php if ($clmSigCan && $clmSigBlock === ''): ?>
                     <?php $clmDesign = $clmSigSvc->designer($clm); ?>
                     <?php if ($clmDesign): ?>
@@ -171,10 +172,11 @@
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="signForm" data-disable-on-submit>
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="sign_create">
-                            <?php if (ContractDocuSignService::ready()): ?>
+                            <?php $clmViaDs = ContractDocuSignService::ready(); $clmViaAs = ContractAdobeSignService::ready(); if ($clmViaDs || $clmViaAs): ?>
                             <fieldset id="signVia" style="border:0; padding:0; margin:6px 0;"><legend style="font-size:13px; font-weight:500;"><?php echo e(t('contracts.ds_via_label')); ?></legend>
                                 <label style="font-weight:normal; margin-right:14px;"><input type="radio" name="via" value="builtin" id="signViaBuiltin" checked> <?php echo e(t('contracts.ds_via_builtin')); ?></label>
-                                <label style="font-weight:normal;"><input type="radio" name="via" value="docusign" id="signViaDocusign"> <?php echo e(t('contracts.ds_via_docusign')); ?></label>
+                                <?php if ($clmViaDs): ?><label style="font-weight:normal; margin-right:14px;"><input type="radio" name="via" value="docusign" id="signViaDocusign"> <?php echo e(t('contracts.ds_via_docusign')); ?></label><?php endif; ?>
+                                <?php if ($clmViaAs): ?><label style="font-weight:normal;"><input type="radio" name="via" value="adobesign" id="signViaAdobesign"> <?php echo e(t('contracts.ds_via_adobesign')); ?></label><?php endif; ?>
                                 <div class="clm-small"><?php echo e(t('contracts.ds_via_help')); ?></div>
                             </fieldset>
                             <?php endif; ?>
