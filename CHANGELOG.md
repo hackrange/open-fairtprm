@@ -92,6 +92,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   contract whose legal owner was a Cyber TPRM user (and not also Legal or an
   administrator) gets a handover task on the account changes list, so a
   manager can take it over. The access policy texts and documentation say so.
+- **Vendor search on the contract forms.** The vendor on New contract and in
+  Edit details is now a type-ahead instead of a long list. It finds a vendor by
+  company name, domain (sister domains included), primary contact email or
+  primary contact name, and shows the contact that matched. Text that is not
+  chosen from the list links no vendor, and the form says so. The same vendors
+  as before are offered (every vendor that is not rejected), only to people who
+  may file or edit the contract.
 - **ModSecurity 2.9.17.** The web application firewall module is built from
   the new upstream release (checksum pinned), as the advisory check requires.
 - **New: Adobe Acrobat Sign connector.** Contracts can be sent for signature

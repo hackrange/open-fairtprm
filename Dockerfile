@@ -204,7 +204,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/vendor-picker.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     # The email template editor: Jodit (MIT), served from the webroot. It replaces
     # TinyMCE 6.8.5, whose open advisories are fixed only in the GPL-licensed 7.x.
     rm -rf /var/www/html/app/vendor/tinymce; \
@@ -501,6 +501,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/api/adobesign-webhook.php /var/www/html/cron/clm-adobesign.php \
         /var/www/html/includes/pages/legal-clm-settings/adobesign-card.php /var/www/html/includes/pages/legal-clm-settings/adobesign-actions.php \
         /var/www/html/includes/pages/legal-contract/cards/adobesign.php \
+        /var/www/html/api/contract-vendor-search.php /var/www/html/app/js/vendor-picker.js /var/www/html/includes/pages/legal-contract/vendor-picker.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \

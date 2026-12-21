@@ -136,7 +136,6 @@ $clmApStanding = ($clmApCurrent && $clmApCurrent['status'] === 'approved') ? $cl
 $clmProcurement = $clmLegalSide ? $clmSvc->groupMembers('procurement') : [];
 $clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
 $clmPartyNames = $clmCanEdit ? $clmSvc->counterpartySuggestions() : [];
-$clmVendors = $clmCanEdit ? $db->fetchAll("SELECT id, vendor_name FROM vendor_onboarding_requests WHERE status NOT IN ('rejected') AND vendor_name <> '' ORDER BY vendor_name LIMIT 3000") : [];
 $clmOffice = ContractOffice::available();
 // Renewal: key dates, the decision, and related agreements.
 $clmRenewCan = ContractRenewalService::canManage($clmCtx);
@@ -446,10 +445,9 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                                 <div><label for="d_type"><?php echo e(t('contracts.f_type')); ?></label><select id="d_type" name="contract_type">
                                     <?php foreach (ContractService::TYPES as $ty): ?><option value="<?php echo e($ty); ?>"<?php echo $clm['contract_type'] === $ty ? ' selected' : ''; ?>><?php echo e(t('contracts.type_' . $ty)); ?></option><?php endforeach; ?>
                                 </select></div>
-                                <div><label for="d_vendor"><?php echo e(t('contracts.f_vendor')); ?></label><select id="d_vendor" name="vendor_request_id">
-                                    <option value=""><?php echo e(t('contracts.f_vendor_none')); ?></option>
-                                    <?php foreach ($clmVendors as $vv): ?><option value="<?php echo (int)$vv['id']; ?>"<?php echo (int)$clm['vendor_request_id'] === (int)$vv['id'] ? ' selected' : ''; ?>><?php echo e($vv['vendor_name']); ?></option><?php endforeach; ?>
-                                </select></div>
+                                <div><label for="d_vendor"><?php echo e(t('contracts.f_vendor')); ?></label>
+                                <?php $vpId = 'd_vendor'; $vpVendorId = (int)$clm['vendor_request_id']; $vpContract = $clmId; $vpVendorName = (string)($clm['vendor_name'] ?? '');
+                                require __DIR__ . '/includes/pages/legal-contract/vendor-picker.php'; ?></div>
                                 <div><label for="d_party"><?php echo e(t('contracts.f_counterparty')); ?></label><input id="d_party" name="counterparty_name" maxlength="255" list="d_party_list" autocomplete="off" value="<?php echo e($clm['counterparty_name']); ?>">
                                     <datalist id="d_party_list"><?php foreach ($clmPartyNames as $pn): ?><option value="<?php echo e($pn); ?>"></option><?php endforeach; ?></datalist></div>
                                 <div><label for="d_value"><?php echo e(t('contracts.f_value')); ?></label><input id="d_value" name="contract_value" inputmode="decimal" value="<?php echo e((string)$clm['contract_value']); ?>"></div>
@@ -542,6 +540,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
     <script src="app/js/contract-sign-designer.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/vendor-picker.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
 </body>
 </html>

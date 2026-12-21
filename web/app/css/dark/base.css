@@ -78,6 +78,15 @@ html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7)
 @media (max-width: 992px) {
   html[data-theme="dark"] .sidebar-nav li a:hover, html[data-theme="dark"] .sidebar-nav li a.active { background: rgba(255, 255, 255, 0.2) }
 }
+html[data-theme="dark"] .clm-vp-clear { border: 1px solid #3c3e41; background: #161616; color: #9a9ea7 }
+html[data-theme="dark"] .clm-vp-clear:hover { color: #c5cbd8; background: #1a1a1b }
+html[data-theme="dark"] .clm-vp-list { background: #161616; border: 1px solid #3c3e41; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) }
+html[data-theme="dark"] .clm-vp-list li[aria-selected="true"], html[data-theme="dark"] .clm-vp-list li[role="option"]:hover { background: #181a1e }
+html[data-theme="dark"] .clm-vp-list li.clm-vp-empty { color: #9a9ea7 }
+html[data-theme="dark"] .clm-vp-name { color: #c5cbd8 }
+html[data-theme="dark"] .clm-vp-meta { color: #9a9ea7 }
+html[data-theme="dark"] .clm-vp-status[data-state="linked"] { color: #64c19c }
+html[data-theme="dark"] .clm-vp-status[data-state="unlinked"] { color: #ec864a }
 html[data-theme="dark"] .detail-row > td { background: #181818; border-bottom: 1px solid #363739 }
 html[data-theme="dark"] .detail-grid .detail-label { color: #9a9ea7 }
 html[data-theme="dark"] .detail-grid .detail-value { color: #aeb6c1 }

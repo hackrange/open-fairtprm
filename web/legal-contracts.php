@@ -103,7 +103,6 @@ if (($_GET['export'] ?? '') === 'csv') {
     fclose($out);
     exit;
 }
-$clmVendors = $db->fetchAll("SELECT id, vendor_name FROM vendor_onboarding_requests WHERE status NOT IN ('rejected') AND vendor_name <> '' ORDER BY vendor_name LIMIT 3000");
 $clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
 $clmProcOwners = ContractRenewalService::canManage($clmCtx) ? (new ContractRenewalService($db, $clmSvc))->procurementOwnerCandidates() : [];
 $clmPartyNames = $clmSvc->counterpartySuggestions();
@@ -241,12 +240,9 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                             </div>
                             <div>
                                 <label for="c_vendor"><?php echo e(t('contracts.f_vendor')); ?></label>
-                                <select id="c_vendor" name="vendor_request_id">
-                                    <option value=""><?php echo e(t('contracts.f_vendor_none')); ?></option>
-                                    <?php foreach ($clmVendors as $vv): ?>
-                                    <option value="<?php echo (int)$vv['id']; ?>"<?php echo $fv('vendor_request_id') === (string)$vv['id'] ? ' selected' : ''; ?>><?php echo e($vv['vendor_name']); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <?php $vpId = 'c_vendor'; $vpVendorId = (int)$fv('vendor_request_id'); $vpContract = 0;
+                                $vpVendorName = $vpVendorId ? (string)($db->fetchOne("SELECT vendor_name FROM vendor_onboarding_requests WHERE id = :id", [':id' => $vpVendorId])['vendor_name'] ?? '') : '';
+                                require __DIR__ . '/includes/pages/legal-contract/vendor-picker.php'; ?>
                             </div>
                             <div>
                                 <label for="c_party"><?php echo e(t('contracts.f_counterparty')); ?></label>
@@ -399,5 +395,6 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
         </div>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
+    <script src="app/js/vendor-picker.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

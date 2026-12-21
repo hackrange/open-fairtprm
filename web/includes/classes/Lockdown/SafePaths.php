@@ -67,6 +67,7 @@ trait LockdownSafePaths
         '/api/contract-file.php',
         '/api/docusign-connect.php',
         '/api/adobesign-webhook.php',
+        '/api/contract-vendor-search.php',
         // Pages and endpoints added in 2.6.x that the list had missed
         '/breach-alerts.php',
         '/documentation.php',

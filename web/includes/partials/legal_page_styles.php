@@ -346,4 +346,20 @@
             .main-content { padding: 20px 15px; }
             .vendor-table { display: block; overflow-x: auto; }
         }
+            /* Vendor type-ahead on the contract forms (includes/pages/legal-contract/vendor-picker.php) */
+        .clm-vp { position:relative; }
+        .clm-vp-row { display:flex; gap:4px; align-items:center; position:relative; }
+        .clm-vp-row input { flex:1; min-width:0; }
+        .clm-vp-clear { border:1px solid #d1d5db; background:#fff; color:#6b7280; border-radius:6px; width:30px; height:30px; line-height:1; cursor:pointer; font-size:16px; }
+        .clm-vp-clear:hover { color:#111827; background:#f3f4f6; }
+        .clm-vp-list { position:absolute; z-index:30; left:0; right:0; top:100%; margin:2px 0 0; padding:4px 0; list-style:none; background:#fff;
+                       border:1px solid #d1d5db; border-radius:6px; box-shadow:0 6px 16px rgba(0,0,0,0.12); max-height:280px; overflow-y:auto; }
+        .clm-vp-list li { padding:6px 10px; cursor:pointer; display:flex; flex-direction:column; gap:1px; }
+        .clm-vp-list li[aria-selected="true"], .clm-vp-list li[role="option"]:hover { background:#eff6ff; }
+        .clm-vp-list li.clm-vp-empty { cursor:default; color:#6b7280; }
+        .clm-vp-name { font-weight:500; color:#111827; }
+        .clm-vp-meta { color:#6b7280; }
+        .clm-vp-status { font-size:12px; line-height:1.4; margin-top:3px; }
+        .clm-vp-status[data-state="linked"] { color:#047857; }
+        .clm-vp-status[data-state="unlinked"] { color:#b45309; }
     </style>
