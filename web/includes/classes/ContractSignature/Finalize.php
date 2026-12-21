@@ -297,6 +297,8 @@ trait ContractSignFinalize
             $contract = $this->svc->get((int)$req['contract_id']);
             // Expired counts too: a signed copy found after the contract ran out is still filed with the vendor.
             if (!$contract || !in_array($contract['status'], ['executed', 'expired'], true)) throw new RuntimeException('contracts.err_sign_not_done');
+            // An imported contract that is not activated yet is filed with the vendor when it is activated.
+            if (!empty($contract['inactive'])) { $this->db->commit(); return null; }
             if ($req['vendor_document_id'] !== null) { $this->db->commit(); return (int)$req['vendor_document_id']; }
             $vid = (int)($contract['vendor_request_id'] ?? 0);
             if (!$vid || !$this->db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = :v", [':v' => $vid])) {

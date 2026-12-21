@@ -87,9 +87,13 @@ trait ContractRenewalServiceLinks
     public function validParent(int $contractId, int $parentId): ?int
     {
         if ($parentId <= 0) return null;
-        // Only an agreement the user may open can be chosen (an existing link to a hidden one is kept: Terms).
-        [$vis, $vp] = ContractPolicy::actorScope('c');
-        if (!$this->db->fetchOne("SELECT c.id FROM contracts c WHERE c.id = :id AND $vis", [':id' => $parentId] + $vp)) throw new InvalidArgumentException('contracts.err_parent');
+        // Only an agreement the user may open can be chosen (an existing link to a hidden one is kept: Terms). An inactive
+        // (imported, not activated) agreement is a parent only of another inactive contract, as an import makes them.
+        $par = $this->db->fetchOne("SELECT id, restricted, legal_owner_id, inactive, requested_by FROM contracts WHERE id = :id", [':id' => $parentId]);
+        if (!$par || !ContractPolicy::sees($this->db, ContractPolicy::actor(), $par)) throw new InvalidArgumentException('contracts.err_parent');
+        if (!empty($par['inactive']) && (!$contractId || (int)($this->db->fetchOne("SELECT inactive FROM contracts WHERE id = :c", [':c' => $contractId])['inactive'] ?? 0) !== 1)) {
+            throw new InvalidArgumentException('contracts.err_parent');
+        }
         if ($contractId) {
             // Walk up from the proposed parent: reaching this contract means a loop.
             $seen = [];

@@ -48,6 +48,10 @@ if ($clm && ContractPolicy::readOnly($db, $clmCtx, $clm)) {
     $clmCtx = ContractPolicy::readerCtx($clmCtx);
     ContractPolicy::setActor($clmCtx);
 }
+// Imported, not activated yet (only its importer and administrators get here): read only, with Activate and Delete.
+$clmCtxFull = $clmCtx;
+$clmInactive = $clm && !empty($clm['inactive']);
+if ($clmInactive) $clmCtx = ContractPolicy::readerCtx($clmCtx) + ['inactive_view' => true];
 if (!$clm) {
     // The contract exists but this user may not open it: a notice that names nothing, and exceptional access.
     $clmStub = $clmId ? $clmSvc->stub($clmId) : null;
@@ -475,6 +479,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/vendor-risk.php'; ?>
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/insurance.php'; ?>
 
+<?php require __DIR__ . '/includes/pages/legal-contract/cards/deletion.php'; ?>
                 <?php if ($clmTransitions): ?>
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/status-card.php'; ?>
                 <?php endif; ?>

@@ -97,6 +97,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '*/15 * * * *',
             'history_key'     => 'clm-docusign',
         ],
+        'clm_import' => [
+            'name'            => 'CLM Contract Import',
+            'description'     => 'Imports the executed contracts of an import batch confirmed on Legal > Contracts > Import executed contracts',
+            'script'          => 'clm-import.php',
+            'log'             => '/var/log/php/cron-clm-import.log',
+            'default_schedule' => '* * * * *',
+            'history_key'     => 'clm-import',
+        ],
         'coi_reminders' => [
             'name'            => 'COI Expiry Reminders',
             'description'     => 'Asks vendors for a renewed certificate of insurance 30 days before it expires and emails the COI recipients, again on expiry',

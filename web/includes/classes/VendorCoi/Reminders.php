@@ -43,7 +43,7 @@ trait VendorCoiReminders
     private function insuredContracts(int $vendorRequestId): array
     {
         return $this->db->fetchAll("SELECT c.id, c.title, c.legal_owner_id, c.requested_by, c.restricted FROM contracts c
-                 WHERE c.vendor_request_id = :v AND c.status NOT IN ('expired', 'terminated')
+                 WHERE c.vendor_request_id = :v AND c.inactive = 0 AND c.status NOT IN ('expired', 'terminated')
                    AND EXISTS (SELECT 1 FROM contract_insurance_requirements r WHERE r.contract_id = c.id) ORDER BY c.id", [':v' => $vendorRequestId]);
     }
 
@@ -94,7 +94,7 @@ trait VendorCoiReminders
         $horizon = date('Y-m-d', strtotime($today . ' +' . self::REMIND_DAYS . ' days'));
         $send = $send ?? [$this, 'reminderEmail'];
         $vids = array_column($this->db->fetchAll("SELECT DISTINCT c.vendor_request_id v FROM contracts c
-                 WHERE c.vendor_request_id IS NOT NULL AND c.status NOT IN ('expired', 'terminated')
+                 WHERE c.vendor_request_id IS NOT NULL AND c.inactive = 0 AND c.status NOT IN ('expired', 'terminated')
                    AND EXISTS (SELECT 1 FROM contract_insurance_requirements r WHERE r.contract_id = c.id)"), 'v');
         foreach ($vids as $vid) {
             $vid = (int)$vid;

@@ -9247,3 +9247,134 @@ SET @sql = IF(
   'DO 0'
 );
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Import of executed contracts from a legacy system (ContractImportService): one batch per upload, previewed before
+-- anything is created. A row keeps its file encrypted until it is imported or the batch is discarded.
+CREATE TABLE IF NOT EXISTS `contract_import_batches` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `file_name` varchar(255) NOT NULL DEFAULT '',
+  `file_sha256` char(64) NOT NULL DEFAULT '',
+  `status` enum('preview','queued','imported','discarded') NOT NULL DEFAULT 'preview' COMMENT 'queued: confirmed, the import job runs it',
+  `row_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `ready_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `imported_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `imported_by` int(10) unsigned DEFAULT NULL,
+  `imported_at` datetime DEFAULT NULL,
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cib_status` (`status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `contract_import_rows` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `batch_id` int(10) unsigned NOT NULL,
+  `row_no` int(10) unsigned NOT NULL,
+  `status` enum('ready','error','imported','failed') NOT NULL DEFAULT 'ready',
+  `fields` mediumtext NOT NULL COMMENT 'JSON: the cleaned values of the row',
+  `errors` text NOT NULL COMMENT 'JSON: error keys with arguments',
+  `vendor_request_id` int(10) unsigned DEFAULT NULL,
+  `vendor_match` varchar(20) NOT NULL DEFAULT '' COMMENT 'vendor_id, erp_supplier_id, domain, name, chosen, none, ambiguous',
+  `vendor_candidates` text NOT NULL COMMENT 'JSON: vendor ids when more than one matched',
+  `file_name` varchar(255) NOT NULL DEFAULT '',
+  `file_sha256` char(64) NOT NULL DEFAULT '',
+  `file_size` int(10) unsigned NOT NULL DEFAULT 0,
+  `signature_verdict` varchar(20) NOT NULL DEFAULT '',
+  `staged_data` longblob DEFAULT NULL COMMENT 'encrypted file until imported or discarded',
+  `contract_id` int(10) unsigned DEFAULT NULL,
+  `message` varchar(255) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cir_batch_row` (`batch_id`, `row_no`),
+  KEY `idx_cir_contract` (`contract_id`),
+  CONSTRAINT `fk_cir_batch` FOREIGN KEY (`batch_id`) REFERENCES `contract_import_batches` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Imported contracts start inactive: seen only by the importer and administrators, in no list, count, job or API,
+-- until activated. An inactive contract may be deleted at once; an active one only through a deletion request.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'contracts' AND column_name = 'inactive') = 0,
+  'ALTER TABLE `contracts` ADD COLUMN `inactive` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''1: imported, not activated yet''',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'contracts' AND column_name = 'activated_by') = 0,
+  'ALTER TABLE `contracts` ADD COLUMN `activated_by` int(10) unsigned DEFAULT NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'contracts' AND column_name = 'activated_at') = 0,
+  'ALTER TABLE `contracts` ADD COLUMN `activated_at` datetime DEFAULT NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.statistics
+   WHERE table_schema = DATABASE() AND table_name = 'contracts' AND index_name = 'idx_contracts_inactive') = 0,
+  'ALTER TABLE `contracts` ADD KEY `idx_contracts_inactive` (`inactive`, `requested_by`)',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Auto Attribution (AI): the vendor proposed for an import row, shown until it is accepted or replaced.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'contract_import_rows' AND column_name = 'proposed_vendor_id') = 0,
+  'ALTER TABLE `contract_import_rows` ADD COLUMN `proposed_vendor_id` int(10) unsigned DEFAULT NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'contract_import_rows' AND column_name = 'proposal') = 0,
+  'ALTER TABLE `contract_import_rows` ADD COLUMN `proposal` text DEFAULT NULL COMMENT ''JSON: confidence, reason, by, at''',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Deleting an active contract takes two people: Legal asks and an administrator deletes, or an administrator asks
+-- and the contract's legal owner or someone in Legal deletes. A request waits 14 days at most.
+CREATE TABLE IF NOT EXISTS `contract_deletion_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL COMMENT 'no foreign key: the request outlives the contract',
+  `contract_title` varchar(255) NOT NULL DEFAULT '',
+  `requested_by` int(10) unsigned NOT NULL,
+  `requester_side` enum('legal','admin') NOT NULL COMMENT 'legal: an administrator decides; admin: the legal owner or Legal decides',
+  `reason` text NOT NULL,
+  `disclaimer` varchar(40) NOT NULL DEFAULT '' COMMENT 'version of the disclaimer the requester accepted',
+  `status` enum('pending','approved','rejected','cancelled','expired') NOT NULL DEFAULT 'pending',
+  `created_at` datetime NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `decided_by` int(10) unsigned DEFAULT NULL,
+  `decided_at` datetime DEFAULT NULL,
+  `decision_note` text DEFAULT NULL,
+  `decision_disclaimer` varchar(40) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_cdr_contract` (`contract_id`, `status`),
+  KEY `idx_cdr_status` (`status`, `expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- What is kept of a deleted contract: who, why, and the checksum of every file, never the content.
+CREATE TABLE IF NOT EXISTS `contract_deletions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `kind` enum('workflow','inactive_import','import_failed') NOT NULL,
+  `request_id` int(10) unsigned DEFAULT NULL,
+  `title` varchar(255) NOT NULL DEFAULT '',
+  `external_ref` varchar(100) NOT NULL DEFAULT '',
+  `contract_type` varchar(40) NOT NULL DEFAULT '',
+  `status` varchar(40) NOT NULL DEFAULT '',
+  `restricted` tinyint(1) NOT NULL DEFAULT 0,
+  `vendor_request_id` int(10) unsigned DEFAULT NULL,
+  `vendor_name` varchar(255) NOT NULL DEFAULT '',
+  `counterparty_name` varchar(255) NOT NULL DEFAULT '',
+  `effective_date` date DEFAULT NULL,
+  `expiration_date` date DEFAULT NULL,
+  `contract_created_at` datetime DEFAULT NULL,
+  `requested_by` int(10) unsigned DEFAULT NULL,
+  `reason` text NOT NULL,
+  `deleted_by` int(10) unsigned DEFAULT NULL,
+  `decision_note` text DEFAULT NULL,
+  `disclaimers` varchar(100) NOT NULL DEFAULT '',
+  `files` mediumtext NOT NULL COMMENT 'JSON: version number, file name, size and SHA-256 of every file',
+  `event_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `deleted_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cdel_contract` (`contract_id`),
+  KEY `idx_cdel_at` (`deleted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Permanent record of deleted contracts; rows are never changed or removed';

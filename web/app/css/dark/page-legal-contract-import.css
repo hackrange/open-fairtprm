@@ -1,0 +1,16 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .clm-back { color: #9a9ea7 }
+html[data-theme="dark"] .clm-note { color: #9a9ea7 }
+html[data-theme="dark"] .imp-card { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .imp-row label { color: #ababab }
+html[data-theme="dark"] .imp-table th { color: #9a9ea7; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .imp-table td { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .clm-pill { background: #1a1a1b; color: #aeb6c1 }
+html[data-theme="dark"] .clm-good { background: #102119; color: #8bd6b8 }
+html[data-theme="dark"] .clm-warn { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .clm-bad { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .clm-btn { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .clm-btn-outline { background: #161616; color: #aeb6c1; border: 1px solid #3c3e41 }
+html[data-theme="dark"] .clm-small { color: #9a9ea7 }
+html[data-theme="dark"] .clm-banner-ok { background: #141b18; border-color: #254134; color: #8bd6b8 }
+html[data-theme="dark"] .clm-banner-err { background: #1d1919; border-color: #4e3535; color: #ff9386 }

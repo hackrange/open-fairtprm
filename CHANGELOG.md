@@ -92,6 +92,59 @@ project adheres to [Semantic Versioning](https://semver.org/).
   contract whose legal owner was a Cyber TPRM user (and not also Legal or an
   administrator) gets a handover task on the account changes list, so a
   manager can take it over. The access policy texts and documentation say so.
+- **New: Import executed contracts from another system.** Contracts > Import
+  executed contracts takes a ZIP holding `contracts.csv` and the contract
+  files, or a CSV alone whose `file` column holds https links. Each row is
+  matched to a vendor by vendor ID, ERP supplier ID, domain (sister domains
+  included) or exact name; where two vendors share a name, the row waits for
+  you to choose one. A preview shows every row with its vendor, its file, the
+  digital signature check and anything to fix, and nothing is created until
+  you confirm it. The import then runs in the background (a job every minute)
+  as the person who confirmed it: each contract is created as executed,
+  expired or terminated, with its file as version 1, its execution evidence,
+  its renewal terms and notice deadline, a master agreement linked by its
+  legacy reference, and restriction when asked. A row without a file is
+  recorded as executed without a signed copy; a row that fails half way
+  leaves no contract behind. A file must be a PDF of at most 10 MB and pass
+  the malware scan; a digital service whose signature does not check needs a
+  written override reason. Links are fetched over https from public addresses
+  only. Importing the same file again skips every contract already imported.
+  A template ZIP with an example `contracts.csv`, a README of every column and
+  two sample PDFs can be downloaded from the page and imported as it is to
+  try it. Only people who manage contracts may import, and an upload's
+  preview is seen and confirmed only by the person who uploaded it.
+- **New: Imported contracts start inactive.** An imported contract is seen
+  only by the person who imported it and by administrators, and it is in no
+  list, count, dashboard, report, reminder, renewal job or API until it is
+  activated. The import page lists the contracts waiting for activation;
+  select several (or all) and activate them together. A contract under a
+  master agreement is activated with or after its master. On activation the
+  signed copy is filed with the vendor. Until then an inactive contract can
+  be deleted at once by its importer or an administrator, after accepting a
+  disclaimer; the contracts list says how many wait for activation.
+- **New: Deleting a contract takes two people.** An active contract can now
+  be deleted, never by one person alone. When Legal asks, an administrator
+  decides; when an administrator asks, the contract's legal owner or someone
+  in Legal decides. The requester never decides their own request. Both
+  accept a disclaimer, the request needs a reason, it ends after 14 days
+  without a decision, the second person can turn it down with a note, and
+  the requester can withdraw it. The people who may decide are emailed and
+  find the request on the contracts list. A contract that other contracts
+  sit under, or that relations or terms of other contracts point to, cannot
+  be deleted until those are moved or removed. Every deletion keeps a
+  permanent record (title, reference, vendor, the people, reasons and
+  disclaimers, and the SHA-256 of every file, never the content), is in the
+  audit log, and leaves the signed copy filed in the vendor's documents.
+- **New: Auto Attribution for imported contracts.** When the AI platform is
+  enabled, the import page offers Auto Attribution: select rows of a preview,
+  or contracts waiting for activation, and the AI proposes the vendor each
+  one belongs to, from every vendor in the database whatever its status,
+  with its confidence and reason. The AI sees the row's facts, the start of
+  the contract's text (none for a restricted contract) and a shortlist of
+  likely vendors, and only a vendor from that shortlist is accepted. Nothing
+  changes until you accept the proposals you agree with; an accepted vendor
+  on an inactive contract is on its activity log. The usage log and monthly
+  limit apply. Without the AI platform the button is not shown.
 - **New: Temporary read access to a contract.** Legal, Procurement and
   administrators can let one person read a contract they can open themselves,
   with its files and history, until a chosen day at most 30 days away. It is

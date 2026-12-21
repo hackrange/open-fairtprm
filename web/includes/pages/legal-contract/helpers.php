@@ -90,6 +90,14 @@ function clmEventText(array $ev, array $userNames): string
                      (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_restricted': return t('contracts.ev_acc_restricted', (string)($d['reason'] ?? ''));
         case 'access_unrestricted': return t('contracts.ev_acc_unrestricted', (string)($d['reason'] ?? ''));
+        case 'activated': return t('contracts.ev_activated');
+        case 'vendor_attributed': return t('contracts.ev_vendor_attributed', (string)($d['reason'] ?? '') !== '' ? (string)$d['reason'] : '-');
+        case 'delete_requested': return t('contracts.ev_delete_requested', (string)($d['reason'] ?? ''));
+        case 'delete_rejected': return t('contracts.ev_delete_rejected', (string)($d['note'] ?? ''));
+        case 'delete_cancelled': return t('contracts.ev_delete_cancelled');
+        case 'delete_expired': return t('contracts.ev_delete_expired');
+        case 'imported': return t('contracts.ev_imported', (int)($d['batch'] ?? 0), (int)($d['row'] ?? 0), ((string)($d['external_ref'] ?? '')) ?: '-');
+        case 'import_failed': return t('contracts.ev_import_failed', (int)($d['batch'] ?? 0), (int)($d['row'] ?? 0), t((string)($d['error'] ?? 'contracts.err_generic')));
         case 'access_read_given': return t('contracts.ev_access_read_given', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))),
             ContractService::localTime((string)($d['until'] ?? '')), (string)($d['reason'] ?? ''));
         case 'access_read_ended': return t('contracts.ev_access_read_ended', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));

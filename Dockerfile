@@ -204,7 +204,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     # The email template editor: Jodit (MIT), served from the webroot. It replaces
     # TinyMCE 6.8.5, whose open advisories are fixed only in the GPL-licensed 7.x.
     rm -rf /var/www/html/app/vendor/tinymce; \
@@ -283,7 +283,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
            $pp/grc-framework-report.php $pp/grc-frameworks.php $pp/grc-gaps.php \
            $pp/grc-monitors.php $pp/grc-policies.php $pp/grc-risks.php \
            $pp/grc-tasks.php $pp/admin.php $pp/index.php $pp/login.php $pp/profile.php \
-           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/signatures-pending.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/legal-clm-dashboard.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
+           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-import.php $pp/signatures-pending.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/legal-clm-dashboard.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
            $pp/vendor-assessment.php $pp/vendor-assessments.php \
            $pp/vendor-assessment-view.php $pp/vendor-detailed-summary.php \
            $pp/vendor-domains.php $pp/vendor-onboarding-list.php \
@@ -488,6 +488,13 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/ContractTermsService.php \
         /var/www/html/includes/classes/ContractTerms/Records.php \
         /var/www/html/includes/classes/ContractAccess/ReadAccess.php \
+        /var/www/html/includes/classes/ContractImportService.php /var/www/html/includes/classes/ContractImport/Reader.php \
+        /var/www/html/includes/classes/ContractImport/Check.php /var/www/html/includes/classes/ContractImport/Run.php \
+        /var/www/html/includes/classes/ContractImport/Template.php /var/www/html/cron/clm-import.php \
+        /var/www/html/legal-contract-import.php /var/www/html/includes/pages/legal-contract-import/view.php \
+        /var/www/html/includes/pages/legal-contract-import/waiting.php /var/www/html/includes/classes/ContractImport/Activate.php \
+        /var/www/html/includes/classes/ContractImport/Attribution.php /var/www/html/includes/classes/ContractDeletionService.php \
+        /var/www/html/includes/classes/ContractDeletion/Purge.php /var/www/html/includes/pages/legal-contract/cards/deletion.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
@@ -708,7 +715,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \

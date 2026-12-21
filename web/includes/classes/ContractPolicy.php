@@ -28,7 +28,7 @@ class ContractPolicy
 {
     const PRESETS = ['small_team', 'enterprise'];
     /** Revision of the rules in this file. Recorded with decisions, with the preset and its change counter. */
-    const RULES = '2026-12-21.2';
+    const RULES = '2026-12-21.3';
     const REASON_MIN = 20;
     // Temporary read access (ContractAccessService::delegateRead) runs to a day at most this far ahead.
     const READ_MAX_DAYS = 30;
@@ -187,6 +187,11 @@ class ContractPolicy
     public static function sees(Database $db, ?array $c, array $contract): bool
     {
         if ($c === null) return true;
+        // An imported contract that is not activated yet: only its importer and administrators (see inactiveSql).
+        if (!array_key_exists('inactive', $contract) || !array_key_exists('requested_by', $contract)) {
+            $contract += $db->fetchOne("SELECT inactive, requested_by FROM contracts WHERE id = :id", [':id' => (int)($contract['id'] ?? 0)]) ?: [];
+        }
+        if (!empty($contract['inactive']) && !self::handlesInactive($c, $contract)) return false;
         $restricted = !empty($contract['restricted']);
         // An API token acts with its user's roles and never reaches a restricted contract.
         if (!empty($c['api'])) return !$restricted && self::roleCan($c, 'view');
@@ -205,15 +210,40 @@ class ContractPolicy
     public static function scope(?array $c, string $a = 'c', bool $write = false): array
     {
         // $write: contracts this user may change, if their role allows it; temporary read access does not count.
-        if ($c === null) return ['1 = 1', []];
-        if (!empty($c['api'])) return [self::roleCan($c, 'view') ? "$a.restricted = 0" : '0 = 1', []];
+        // Inactive (imported, not activated) contracts are in no list, count or report: see inactiveSql().
+        if ($c === null) return ["$a.inactive = 0", []];
+        if (!empty($c['api'])) return [self::roleCan($c, 'view') ? "$a.restricted = 0 AND $a.inactive = 0" : '0 = 1', []];
         $uid = (int)($c['uid'] ?? 0);
         $n = ++self::$seq;
         $listed = "EXISTS (SELECT 1 FROM contract_access_grants pg$n WHERE pg$n.contract_id = $a.id AND pg$n.user_id = :pgu$n
                            AND pg$n.revoked_at IS NULL AND (pg$n.expires_at IS NULL OR pg$n.expires_at > UTC_TIMESTAMP())"
                 . ($write ? " AND pg$n.kind <> 'read'" : '') . ")";
-        if (!self::roleCan($c, 'view')) return [$listed, [":pgu$n" => $uid]];
-        return ["($a.restricted = 0 OR $a.legal_owner_id = :pou$n OR $listed)", [":pou$n" => $uid, ":pgu$n" => $uid]];
+        if (!self::roleCan($c, 'view')) return ["$a.inactive = 0 AND $listed", [":pgu$n" => $uid]];
+        return ["$a.inactive = 0 AND ($a.restricted = 0 OR $a.legal_owner_id = :pou$n OR $listed)", [":pou$n" => $uid, ":pgu$n" => $uid]];
+    }
+
+    /**
+     * May $c see, activate or delete an inactive contract (imported, not activated)? Its importer while they still
+     * manage contracts, and administrators. Never an API token or someone with temporary read access.
+     */
+    public static function handlesInactive(?array $c, array $contract): bool
+    {
+        if ($c === null) return true;
+        // The read-only view of an inactive contract, made by legal-contract.php once the real user passed this check.
+        if (!empty($c['inactive_view']) && empty($c['api'])) return true;
+        if (!empty($c['api']) || !empty($c['read_only']) || (int)($c['uid'] ?? 0) <= 0) return false;
+        if (!empty($c['admin'])) return true;
+        return (int)($contract['requested_by'] ?? 0) === (int)$c['uid'] && self::roleCan($c, 'manage');
+    }
+
+    /** The inactive contracts $c handles, as SQL: [condition, params]. $a is the alias of `contracts`. */
+    public static function inactiveSql(array $c, string $a = 'c'): array
+    {
+        if (!empty($c['api']) || !empty($c['read_only']) || (int)($c['uid'] ?? 0) <= 0) return ['0 = 1', []];
+        if (!empty($c['admin'])) return ["$a.inactive = 1", []];
+        if (!self::roleCan($c, 'manage')) return ['0 = 1', []];
+        $n = ++self::$seq;
+        return ["$a.inactive = 1 AND $a.requested_by = :inu$n", [":inu$n" => (int)$c['uid']]];
     }
 
     /** scope() for the actor of this request. */

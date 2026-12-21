@@ -11,12 +11,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     };
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $flash = ['err', 'contracts.err_csrf'];
+    } elseif ($clmInactive) {
+        // An imported contract that is not activated yet changes only by Activate or Delete (legal-contract-import.php).
+        $flash = ['err', 'contracts.act_err_edit'];
     } elseif (!empty($clmCtx['read_only'])) {
         // Temporary read access: nothing on this page may be changed (ContractService::logEvent refuses it too).
         $flash = ['err', 'contracts.err_read_only'];
     } else {
         try {
             switch ((string)($_POST['op'] ?? '')) {
+                case 'delete_request':
+                    (new ContractDeletionService($db, $clmSvc))->request($clmCtxFull, $clmId, (string)($_POST['delete_reason'] ?? ''), !empty($_POST['del_ok']));
+                    $flash = ['ok', 'contracts.del_requested'];
+                    break;
+                case 'delete_approve':
+                    (new ContractDeletionService($db, $clmSvc))->approve($clmCtxFull, (int)($_POST['request_id'] ?? 0), (string)($_POST['decision_note'] ?? ''), !empty($_POST['del_ok']));
+                    $flash = ['ok', 'contracts.del_deleted'];
+                    break;
+                case 'delete_reject':
+                    (new ContractDeletionService($db, $clmSvc))->reject($clmCtxFull, (int)($_POST['request_id'] ?? 0), (string)($_POST['decision_note'] ?? ''));
+                    $flash = ['ok', 'contracts.del_rejected'];
+                    break;
+                case 'delete_cancel':
+                    (new ContractDeletionService($db, $clmSvc))->cancel($clmCtxFull, (int)($_POST['request_id'] ?? 0));
+                    $flash = ['ok', 'contracts.del_cancelled'];
+                    break;
                 case 'details':
                     $clmSvc->updateDetails($clmCtx, $clmId, $_POST);
                     break;
@@ -453,6 +472,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';
+    if (str_starts_with($clmOp, 'delete_')) $clmAnchor = '#deletion';
+    // Deleted: the contract page is gone, the list says so.
+    if ($clmOp === 'delete_approve' && $flash[0] === 'ok') { header('Location: legal-contracts.php'); exit; }
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }

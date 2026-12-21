@@ -27,7 +27,7 @@ trait ContractRenewalServiceJob
         $sys = self::systemCtx();
         $rows = $this->db->fetchAll("SELECT c.*, v.vendor_name FROM contracts c
                   LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
-                 WHERE c.status = 'executed' AND (c.expiration_date IS NOT NULL OR c.notice_deadline IS NOT NULL)");
+                 WHERE c.status = 'executed' AND c.inactive = 0 AND (c.expiration_date IS NOT NULL OR c.notice_deadline IS NOT NULL)");
         $alertDays = $this->alertDays();
         $enabled = $this->alertsEnabled();
         // Terms that lapsed before renewals were tracked are left for people to review
