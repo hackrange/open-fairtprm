@@ -9021,3 +9021,40 @@ CREATE TABLE IF NOT EXISTS `contract_approvals` (
   CONSTRAINT `fk_ca_package` FOREIGN KEY (`package_id`) REFERENCES `contract_approval_packages` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='CLM approval packages: one row per approver';
+
+-- CLM access policy: restricted contracts. A restricted contract is open only to its legal owner and the users on
+-- its access list. kind = exceptional is time-limited access taken with a reason, reviewed afterwards by someone else.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contracts' AND column_name = 'restricted') = 0,
+  'ALTER TABLE `contracts` ADD COLUMN `restricted` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''1 = only the legal owner and the access list may open it'', ADD COLUMN `restricted_by` int(10) unsigned DEFAULT NULL, ADD COLUMN `restricted_at` datetime DEFAULT NULL, ADD KEY `idx_contracts_restricted` (`restricted`)',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+CREATE TABLE IF NOT EXISTS `contract_access_grants` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `kind` enum('grant','exceptional') NOT NULL DEFAULT 'grant',
+  `reason` varchar(1000) NOT NULL DEFAULT '',
+  `granted_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `expires_at` datetime DEFAULT NULL COMMENT 'UTC; NULL = until revoked',
+  `revoked_at` datetime DEFAULT NULL,
+  `revoked_by` int(10) unsigned DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL COMMENT 'exceptional access: when a second person reviewed it',
+  `reviewed_by` int(10) unsigned DEFAULT NULL,
+  `review_note` varchar(1000) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_cag_contract_user` (`contract_id`, `user_id`, `revoked_at`),
+  KEY `idx_cag_user` (`user_id`, `revoked_at`),
+  KEY `idx_cag_review` (`kind`, `reviewed_at`),
+  CONSTRAINT `fk_cag_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: who may open a restricted contract, and exceptional access';
+
+INSERT INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT seed.k, seed.v, seed.d FROM (
+  SELECT 'clm_policy_preset' AS k, 'small_team' AS v, 'CLM access policy: small_team (admins, Cyber TPRM and Legal manage contracts) or enterprise (only Legal manages)' AS d
+  UNION ALL SELECT 'clm_exceptional_hours', '4', 'CLM: how many hours exceptional access to a restricted contract lasts (1 to 24)'
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `app_config` a WHERE a.`config_key` = seed.k);

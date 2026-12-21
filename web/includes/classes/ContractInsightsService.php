@@ -32,24 +32,32 @@ class ContractInsightsService
     /** Currencies in use, most common first (for the selector). */
     public function currencies(): array
     {
-        return array_column($this->db->fetchAll("SELECT currency, COUNT(*) n FROM contracts WHERE contract_value IS NOT NULL
-                                                  GROUP BY currency ORDER BY n DESC, currency LIMIT 50"), 'currency');
+        [$vis, $vp] = ContractPolicy::actorScope('c');
+        return array_column($this->db->fetchAll("SELECT c.currency, COUNT(*) n FROM contracts c WHERE c.contract_value IS NOT NULL AND $vis
+                                                  GROUP BY c.currency ORDER BY n DESC, c.currency LIMIT 50", $vp), 'currency');
     }
 
     /**
      * summary() reused for CACHE_SECONDS per currency, so reloading the page
      * does not recompute it each time. Any change to contracts, their
      * activity, reviews or insurance (and a new day) changes the signature and
-     * recomputes at once.
+     * recomputes at once. A summary is shared only by users who see the same
+     * contracts (ContractPolicy::scopeKey): restricting a contract or changing an
+     * access list changes the key, so a cached summary never outlives a revocation.
      */
     public function cached(string $currency): array
     {
         $cur = preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'USD';
         $key = 'summary_' . $cur . '_' . (ContractReviewService::optionOn() ? 'ai' : 'noai');
+        // No restricted contract in play: one shared summary, as before. Otherwise one per group of users who
+        // see the same contracts (the key column holds 32 characters, so the longer name is hashed).
+        $scope = ContractPolicy::scopeKey($this->db, ContractPolicy::actor());
+        if ($scope !== 'system' && strncmp($scope, 'all/', 4) !== 0) $key = md5($key . '|' . $scope);
         try {
             $sig = md5(json_encode([ContractRenewalService::today(),
                 $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u, MAX(status_changed_at) s FROM contracts"),
                 $this->db->fetchOne("SELECT MAX(id) e FROM contract_events"),
+                $this->db->fetchOne("SELECT COUNT(*) n, MAX(id) i, MAX(revoked_at) r, MAX(reviewed_at) w FROM contract_access_grants"),
                 $this->db->fetchOne("SELECT MAX(id) r FROM contract_ai_reviews"),
                 // Insurance needs attention when a certificate or a requirement changes.
                 $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u FROM contract_insurance_requirements"),
@@ -66,6 +74,8 @@ class ContractInsightsService
             $this->db->query("INSERT INTO clm_insights_cache (cache_key, payload, created_at) VALUES (:k, :p, :t)
                               ON DUPLICATE KEY UPDATE payload = VALUES(payload), created_at = VALUES(created_at)",
                              [':k' => $key, ':p' => json_encode(['sig' => $sig, 'data' => $out], JSON_INVALID_UTF8_SUBSTITUTE), ':t' => gmdate('Y-m-d H:i:s')]);
+            // One row per currency and group of users who see the same contracts: drop the ones no longer in use.
+            $this->db->query("DELETE FROM clm_insights_cache WHERE created_at < :old", [':old' => gmdate('Y-m-d H:i:s', time() - 86400)]);
         } catch (Throwable $e) {
             error_log('CLM insights cache: ' . $e->getMessage());
         }
@@ -77,22 +87,27 @@ class ContractInsightsService
         $today = $today ?: ContractRenewalService::today();
         $t = new DateTime($today);
         $cur = preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'USD';
+        // Every figure counts only contracts this user may open (restricted contracts: ContractPolicy).
+        $vis = fn() => ContractPolicy::actorScope('c');
 
         // ---- status counts ----
         $byStatus = array_fill_keys(ContractService::STATUSES, 0);
-        foreach ($this->db->fetchAll("SELECT status, COUNT(*) n FROM contracts GROUP BY status") as $r) {
+        [$w, $wp] = $vis();
+        foreach ($this->db->fetchAll("SELECT c.status, COUNT(*) n FROM contracts c WHERE $w GROUP BY c.status", $wp) as $r) {
             if (isset($byStatus[$r['status']])) $byStatus[$r['status']] = (int)$r['n'];
         }
         $active = array_sum(array_diff_key($byStatus, array_flip(ContractService::CLOSED)));
 
         $byType = array_fill_keys(ContractService::TYPES, 0);
-        foreach ($this->db->fetchAll("SELECT contract_type, COUNT(*) n FROM contracts WHERE status NOT IN ('expired', 'terminated') GROUP BY contract_type") as $r) {
+        [$w, $wp] = $vis();
+        foreach ($this->db->fetchAll("SELECT c.contract_type, COUNT(*) n FROM contracts c WHERE c.status NOT IN ('expired', 'terminated') AND $w GROUP BY c.contract_type", $wp) as $r) {
             if (isset($byType[$r['contract_type']])) $byType[$r['contract_type']] = (int)$r['n'];
         }
         $byType = array_filter($byType);
 
-        $inForce = $this->db->fetchOne("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN currency = :c THEN contract_value END), 0) v,
-                   SUM(contract_value IS NOT NULL AND currency <> :c2) other FROM contracts WHERE status = 'executed'", [':c' => $cur, ':c2' => $cur]);
+        [$w, $wp] = $vis();
+        $inForce = $this->db->fetchOne("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN c.currency = :c THEN c.contract_value END), 0) v,
+                   SUM(c.contract_value IS NOT NULL AND c.currency <> :c2) other FROM contracts c WHERE c.status = 'executed' AND $w", [':c' => $cur, ':c2' => $cur] + $wp);
 
         // ---- renewals ----
         $renew = new ContractRenewalService($this->db);
@@ -112,9 +127,10 @@ class ContractInsightsService
             $months[$k] = ['expirations' => 0, 'notices' => 0, 'value' => 0.0];
         }
         $end = (clone $m0)->modify('+12 months')->format('Y-m-d');
-        foreach ($this->db->fetchAll("SELECT expiration_date, notice_deadline, contract_value, currency FROM contracts
-                 WHERE status = 'executed' AND ((expiration_date >= :a1 AND expiration_date < :e1) OR (notice_deadline >= :a2 AND notice_deadline < :e2))",
-                 [':a1' => $m0->format('Y-m-d'), ':e1' => $end, ':a2' => $m0->format('Y-m-d'), ':e2' => $end]) as $r) {
+        [$w, $wp] = $vis();
+        foreach ($this->db->fetchAll("SELECT c.expiration_date, c.notice_deadline, c.contract_value, c.currency FROM contracts c
+                 WHERE c.status = 'executed' AND ((c.expiration_date >= :a1 AND c.expiration_date < :e1) OR (c.notice_deadline >= :a2 AND c.notice_deadline < :e2)) AND $w",
+                 [':a1' => $m0->format('Y-m-d'), ':e1' => $end, ':a2' => $m0->format('Y-m-d'), ':e2' => $end] + $wp) as $r) {
             $em = $r['expiration_date'] ? substr($r['expiration_date'], 0, 7) : null;
             $nm = $r['notice_deadline'] ? substr($r['notice_deadline'], 0, 7) : null;
             if ($em && isset($months[$em])) {
@@ -126,10 +142,12 @@ class ContractInsightsService
 
         // ---- activity: stage times, executed per month, cycle time ----
         $since = (clone $t)->modify('-12 months')->format('Y-m-d 00:00:00');
+        [$w, $wp] = $vis();
         $evs = $this->db->fetchAll("SELECT e.contract_id, e.event, e.detail, e.created_at FROM contract_events e
                  WHERE e.event IN ('created', 'status_changed') AND e.contract_id IN (
                        SELECT DISTINCT contract_id FROM contract_events WHERE created_at >= :s)
-                 ORDER BY e.contract_id, e.id LIMIT 50000", [':s' => $since]);
+                   AND e.contract_id IN (SELECT c.id FROM contracts c WHERE $w)
+                 ORDER BY e.contract_id, e.id LIMIT 50000", [':s' => $since] + $wp);
         $stageSum = array_fill_keys(self::STAGES, 0.0);
         $stageN = array_fill_keys(self::STAGES, 0);
         $executed = [];
@@ -165,20 +183,22 @@ class ContractInsightsService
         foreach (self::STAGES as $s) $stageDays[$s] = $stageN[$s] ? round($stageSum[$s] / $stageN[$s], 1) : null;
 
         // ---- value by vendor ----
+        [$tw, $twp] = $vis();
         $topVendors = array_map(fn($r) => ['name' => (string)$r['name'], 'value' => (float)$r['v'], 'vendor_id' => $r['vid'] === null ? null : (int)$r['vid']],
             $this->db->fetchAll("SELECT c.vendor_request_id vid, COALESCE(v.vendor_name, c.counterparty_name) name, SUM(c.contract_value) v
                    FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
-                  WHERE c.status = 'executed' AND c.currency = :c AND c.contract_value IS NOT NULL
-                  GROUP BY c.vendor_request_id, COALESCE(v.vendor_name, c.counterparty_name) ORDER BY v DESC LIMIT 10", [':c' => $cur]));
+                  WHERE c.status = 'executed' AND c.currency = :c AND c.contract_value IS NOT NULL AND $tw
+                  GROUP BY c.vendor_request_id, COALESCE(v.vendor_name, c.counterparty_name) ORDER BY v DESC LIMIT 10", [':c' => $cur] + $twp));
 
         // ---- playbook deviations: the latest completed AI review of each open or in-force contract ----
         $dev = [];
         $reviewed = 0;
         // Only while AI review is on (the contract page hides reviews otherwise).
+        [$lw, $lwp] = $vis();
         $latest = !ContractReviewService::optionOn() ? [] : $this->db->fetchAll("SELECT r.id, r.contract_id FROM contract_ai_reviews r
                  JOIN (SELECT contract_id, MAX(id) mid FROM contract_ai_reviews WHERE status = 'completed' GROUP BY contract_id) x ON x.mid = r.id
                  JOIN contracts c ON c.id = r.contract_id AND c.status NOT IN ('expired', 'terminated')
-                 ORDER BY r.id DESC LIMIT " . self::REVIEW_SAMPLE);
+                 WHERE $lw ORDER BY r.id DESC LIMIT " . self::REVIEW_SAMPLE, $lwp);
         if ($latest) {
             $rs = new ContractReviewService($this->db);
             $titles = array_column($this->db->fetchAll("SELECT clause_key, title FROM contract_playbook"), 'title', 'clause_key');
@@ -209,11 +229,12 @@ class ContractInsightsService
                 $attention[] = ['id' => (int)$r['id'], 'title' => $r['title'], 'party' => $r['vendor_name'] ?: $r['counterparty_name'], 'reason' => 'expiry', 'date' => $s['date'], 'days' => $s['days']];
             }
         }
+        [$sw, $swp] = $vis();
         $stale = $this->db->fetchAll("SELECT c.id, c.title, c.status, c.status_changed_at, COALESCE(v.vendor_name, c.counterparty_name) party
                  FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                 WHERE c.status IN ('legal_review', 'negotiation', 'approval', 'ready_for_signature') AND c.status_changed_at IS NOT NULL
-                  AND c.status_changed_at < :cut ORDER BY c.status_changed_at LIMIT 20",
-                [':cut' => gmdate('Y-m-d H:i:s', strtotime($now) - 30 * 86400)]);
+                  AND c.status_changed_at < :cut AND $sw ORDER BY c.status_changed_at LIMIT 20",
+                [':cut' => gmdate('Y-m-d H:i:s', strtotime($now) - 30 * 86400)] + $swp);
         foreach ($stale as $r) {
             $attention[] = ['id' => (int)$r['id'], 'title' => $r['title'], 'party' => $r['party'], 'reason' => 'stalled_' . $r['status'],
                             'date' => substr(ContractService::localTime($r['status_changed_at']), 0, 10),
@@ -221,10 +242,11 @@ class ContractInsightsService
         }
         // ---- insurance: a contract that requires cover whose vendor's certificate is missing, expired or short ----
         $coiSvc = new VendorCoiService($this->db);
+        [$iw, $iwp] = $vis();
         foreach ($this->db->fetchAll("SELECT c.id, c.title, c.vendor_request_id vid, COALESCE(v.vendor_name, c.counterparty_name) party
                  FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                 WHERE c.status NOT IN ('expired', 'terminated') AND EXISTS (SELECT 1 FROM contract_insurance_requirements r WHERE r.contract_id = c.id)
-                ORDER BY c.id DESC LIMIT 200") as $r) {
+                  AND $iw ORDER BY c.id DESC LIMIT 200", $iwp) as $r) {
             $coi = $coiSvc->latest((int)$r['vid']);
             $g = VendorCoiService::blocking($coiSvc->gaps($coiSvc->requirements((int)$r['id']), $coi));
             if (!$g) continue;

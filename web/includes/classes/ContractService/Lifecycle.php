@@ -158,6 +158,9 @@ trait ContractServiceLifecycle
         $this->db->beginTransaction();
         try {
             $this->db->insert('contract_delegations', ['contract_id' => $id, 'user_id' => $userId, 'granted_by' => $c['uid'] ?: null]);
+            // A delegate of a restricted contract must be able to open it.
+            $k = $this->db->fetchOne("SELECT restricted FROM contracts WHERE id = :id", [':id' => $id]);
+            if (!empty($k['restricted'])) (new ContractAccessService($this->db, $this))->ensureListed($id, $userId, 'Delegated edit rights', (int)$c['uid']);
             $this->logEvent($id, $c, 'delegated', ['user_id' => $userId]);
             $this->db->commit();
         } catch (Throwable $e) {

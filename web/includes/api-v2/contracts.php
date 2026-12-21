@@ -53,8 +53,13 @@ function apiClmCtx(Database $db, array $token, string $ip): ?array {
         'cyber' => in_array('cyber_tprm', $groups, true),
         'legal' => in_array('legal', $groups, true),
         'procurement' => in_array('procurement', $groups, true),
+        'auditor' => in_array('auditor', $groups, true),
+        // An API token never reaches a restricted contract, whatever its user may open in the app.
+        'api' => true,
     ];
-    return ContractService::canView($c) ? $c : null;
+    if (!ContractPolicy::roleCan($c, 'view')) return null;
+    ContractPolicy::setActor($c);
+    return $c;
 }
 
 /** A UTC DATETIME as ISO 8601 with Z. */
@@ -232,6 +237,8 @@ if ($method === 'GET' && $sub === null) {
     }
     $limit = min(200, max(1, (int)($_GET['limit'] ?? 50)));
     $offset = min(1000000, max(0, (int)($_GET['offset'] ?? 0)));
+    [$vis, $vp] = ContractPolicy::actorScope('c');
+    $where[] = $vis; $p += $vp;
     $w = implode(' AND ', $where);
     $rows = $db->fetchAll(API_CLM_SELECT . " WHERE $w ORDER BY c.updated_at ASC, c.id ASC LIMIT $limit OFFSET $offset", $p);
     $total = (int)($db->fetchOne("SELECT COUNT(*) n FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id WHERE $w", $p)['n'] ?? 0);
@@ -245,7 +252,8 @@ if ($method === 'GET' && $sub === 'renewals') {
     $ids = array_map(fn($r) => (int)$r['id'], $clmRenew->upcoming((int)$within));
     $rows = [];
     if ($ids) {
-        $byId = array_column($db->fetchAll(API_CLM_SELECT . ' WHERE c.id IN (' . implode(',', $ids) . ')'), null, 'id');
+        [$vis, $vp] = ContractPolicy::actorScope('c');
+        $byId = array_column($db->fetchAll(API_CLM_SELECT . ' WHERE c.id IN (' . implode(',', $ids) . ") AND $vis", $vp), null, 'id');
         foreach ($ids as $id) if (isset($byId[$id])) $rows[] = apiClmOut($byId[$id]);
     }
     apiSuccess(['data' => $rows, 'total' => count($rows), 'within_days' => (int)$within]);
@@ -256,7 +264,8 @@ if (isset($segments[2])) apiError(404, 'Contract resource not found');
 $cid = $sub !== null ? (int)$sub : 0;
 
 if ($method === 'GET' && $cid) {
-    $r = $db->fetchOne(API_CLM_SELECT . ' WHERE c.id = :id', [':id' => $cid]);
+    [$vis, $vp] = ContractPolicy::actorScope('c');
+    $r = $db->fetchOne(API_CLM_SELECT . " WHERE c.id = :id AND $vis", [':id' => $cid] + $vp);
     if (!$r) apiError(404, 'Contract not found');
     $rel = $clmRenew->related($cid);
     $latest = $clmSvc->versions($cid)[0] ?? null;

@@ -93,6 +93,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractApprovalService($db, $clmSvc))->withdraw($clmCtx, $clmId, (int)($_POST['package_id'] ?? 0), (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.ap_withdrawn'];
                     break;
+                case 'access_restrict':
+                    (new ContractAccessService($db, $clmSvc))->restrict($clmCtx, $clmId, (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.acc_saved_restricted'];
+                    break;
+                case 'access_unrestrict':
+                    (new ContractAccessService($db, $clmSvc))->unrestrict($clmCtx, $clmId, (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.acc_saved_unrestricted'];
+                    break;
+                case 'access_grant':
+                    (new ContractAccessService($db, $clmSvc))->grant($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0), (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.acc_saved_granted'];
+                    break;
+                case 'access_revoke':
+                    (new ContractAccessService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['entry_id'] ?? 0));
+                    $flash = ['ok', 'contracts.acc_saved_revoked'];
+                    break;
                 case 'delegate':
                     $clmSvc->delegate($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
                     $flash = ['ok', 'contracts.delegated'];
@@ -343,6 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_final_required') $clmAnchor = $clmOp === 'prepare_agreed' ? '#clmAgreed' : '#statusCard';
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if ($clmOp === 'exec_review') $clmAnchor = '#execution';
+    if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;

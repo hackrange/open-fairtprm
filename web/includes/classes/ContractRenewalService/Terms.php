@@ -116,7 +116,13 @@ trait ContractRenewalServiceTerms
             }
             $out['procurement_owner_id'] = $o ?: null;
         }
-        if (array_key_exists('parent_contract_id', $in)) $out['parent_contract_id'] = $this->validParent($id, (int)$in['parent_contract_id']);
+        if (array_key_exists('parent_contract_id', $in)) {
+            // A link to an agreement this user may not open was not on their form: it is kept, never dropped or changed.
+            $cur = (int)($this->db->fetchOne("SELECT parent_contract_id p FROM contracts WHERE id = :id", [':id' => $id])['p'] ?? 0);
+            $curRow = $cur ? $this->db->fetchOne("SELECT id, restricted, legal_owner_id FROM contracts WHERE id = :id", [':id' => $cur]) : null;
+            $hidden = $curRow && !ContractPolicy::sees($this->db, ContractPolicy::actor(), $curRow);
+            if (!$hidden && (int)$in['parent_contract_id'] !== $cur) $out['parent_contract_id'] = $this->validParent($id, (int)$in['parent_contract_id']);
+        }
         if (array_key_exists('external_ref', $in)) {
             $ref = trim((string)$in['external_ref']);
             if (!mb_check_encoding($ref, 'UTF-8') || mb_strlen($ref) > 100 || preg_match('/[\x00-\x1f\x7f]/u', $ref)) throw new InvalidArgumentException('contracts.err_external_ref');

@@ -42,7 +42,7 @@ trait VendorCoiReminders
     /** The vendor's open or in-force contracts that require insurance. */
     private function insuredContracts(int $vendorRequestId): array
     {
-        return $this->db->fetchAll("SELECT c.id, c.title, c.legal_owner_id, c.requested_by FROM contracts c
+        return $this->db->fetchAll("SELECT c.id, c.title, c.legal_owner_id, c.requested_by, c.restricted FROM contracts c
                  WHERE c.vendor_request_id = :v AND c.status NOT IN ('expired', 'terminated')
                    AND EXISTS (SELECT 1 FROM contract_insurance_requirements r WHERE r.contract_id = c.id) ORDER BY c.id", [':v' => $vendorRequestId]);
     }
@@ -171,8 +171,10 @@ trait VendorCoiReminders
             'insurer' => (string)($coi['insurer'] ?? '-'),
             'expiration' => (string)$coi['expiration_date'],
         ];
-        $inapp = $plain + ['contracts' => implode("\n", array_map(fn($c) => (string)$c['title'], $contracts)),
-                           'contract_url' => baseUrl('legal-contract.php?id=' . (int)$contracts[0]['id'] . '#insurance')];
+        // A restricted contract is not named in an email that goes to a group.
+        $open = array_values(array_filter($contracts, fn($c) => empty($c['restricted'])));
+        $inapp = $plain + ['contracts' => implode("\n", array_map(fn($c) => (string)$c['title'], $open)),
+                           'contract_url' => $open ? baseUrl('legal-contract.php?id=' . (int)$open[0]['id'] . '#insurance') : ''];
         $outside = $plain + ['contracts' => '', 'contract_url' => ''];
         $sent = 0;
         foreach ($to as $r) {

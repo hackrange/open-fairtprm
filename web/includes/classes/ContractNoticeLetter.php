@@ -281,6 +281,8 @@ class ContractNoticeLetter
                     'updated_at' => gmdate('Y-m-d H:i:s'), 'updated_by' => ((int)$c['uid']) ?: null];
             if ($text !== '') $set['email_text'] = $this->enc()->encrypt($text);
             $this->db->update('contract_notice_letters', $set, 'id = :id', [':id' => $letterId]);
+            // Whoever sends the letter for a restricted contract must be able to open it.
+            if (!empty($k['restricted'])) (new ContractAccessService($this->db, $this->svc))->ensureListed($contractId, $userId, 'Handed a notice letter to send', (int)$c['uid']);
             $this->svc->logEvent($contractId, $c, 'notice_letter_handed', ['letter' => $letterId, 'kind' => $l['kind'], 'user_id' => $userId]);
             $this->db->commit();
         } catch (Throwable $e) {

@@ -117,10 +117,11 @@ class ContractExecutionService
     /** Counts by assurance for executed and expired contracts (newest row per contract; none = unknown). */
     public function summary(): array
     {
+        [$vis, $vp] = ContractPolicy::actorScope('c');
         $rows = $this->db->fetchAll(
             "SELECT COALESCE(e.assurance, 'unknown') a, COUNT(*) n FROM contracts c
                LEFT JOIN contract_execution_evidence e ON e.id = (SELECT MAX(x.id) FROM contract_execution_evidence x WHERE x.contract_id = c.id)
-              WHERE c.status IN ('executed', 'expired') GROUP BY a");
+              WHERE c.status IN ('executed', 'expired') AND $vis GROUP BY a", $vp);
         $out = array_fill_keys(self::ASSURANCE, 0);
         foreach ($rows as $r) $out[$r['a']] = (int)$r['n'];
         return $out;

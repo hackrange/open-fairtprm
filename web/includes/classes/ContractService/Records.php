@@ -47,14 +47,15 @@ trait ContractServiceRecords
         return $out;
     }
 
-    /** Legal owners: legal group members, plus admins and Cyber TPRM. */
+    /** Legal owners: the people who manage contracts. Legal, plus admins and Cyber TPRM in the small-team preset. */
     public function ownerCandidates(): array
     {
         $seen = [];
-        foreach (['legal', 'cyber_tprm', 'administrator'] as $g) {
+        $small = ContractPolicy::preset() !== 'enterprise';
+        foreach ($small ? ['legal', 'cyber_tprm', 'administrator'] : ['legal'] as $g) {
             foreach ($this->groupMembers($g) as $u) $seen[(int)$u['id']] = $u;
         }
-        foreach ($this->db->fetchAll("SELECT id, full_name, username FROM users WHERE is_admin = 1 AND is_active = 1") as $u) $seen[(int)$u['id']] = $u;
+        if ($small) foreach ($this->db->fetchAll("SELECT id, full_name, username FROM users WHERE is_admin = 1 AND is_active = 1") as $u) $seen[(int)$u['id']] = $u;
         uasort($seen, fn($a, $b) => strcasecmp((string)$a['full_name'], (string)$b['full_name']));
         return array_values($seen);
     }
@@ -62,7 +63,7 @@ trait ContractServiceRecords
     public function create(array $c, array $in): int
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
-        if (!self::canView($c)) throw new RuntimeException('contracts.err_denied');
+        if (!self::canIntake($c)) throw new RuntimeException('contracts.err_denied');
         $row = $this->cleanDetails($c, $in, self::isLegalSide($c));
         $row['status'] = 'intake';
         $row['requested_by'] = $c['uid'] ?: null;
@@ -136,7 +137,10 @@ trait ContractServiceRecords
             $gate = (new ContractReviewService($this->db))->finalGate($c, $id, $finalCoveredBy ?: (int)$v['id'], $finalOverride, (bool)$finalCoveredBy);
             if (!class_exists('ContractApprovalService')) require_once __DIR__ . '/../ContractApprovalService.php';
             $approval = (new ContractApprovalService($this->db, $this))->gate($id, (int)$v['id'], $finalCoveredBy);
+            // Enterprise preset: no version is locked for signature without an approved package.
+            if ($approval['state'] === 'none' && ContractPolicy::approvalRequired()) throw new RuntimeException('contracts.err_ap_required');
             if ($approval['state'] === 'approved') $detail['approval_package'] = $approval['package'];
+            $detail['policy'] = ContractPolicy::revision();
             $set['signature_version_id'] = (int)$v['id'];
             $detail += ['signature_version' => (int)$v['version_no'], 'sha256' => $v['sha256'], 'final_review' => $gate];
             if ($gate === 'overridden') $detail['final_override'] = mb_substr(trim((string)$finalOverride), 0, 1000);

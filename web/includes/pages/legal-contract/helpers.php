@@ -53,6 +53,13 @@ function clmEventText(array $ev, array $userNames): string
         case 'approval_approved': return t('contracts.ev_ap_approved', (int)($d['version'] ?? 0)) . (!empty($d['comment']) ? ': ' . $d['comment'] : '');
         case 'approval_rejected': return t('contracts.ev_ap_rejected', (int)($d['version'] ?? 0), (string)($d['comment'] ?? ''));
         case 'approval_withdrawn': return t('contracts.ev_ap_withdrawn', (string)($d['reason'] ?? ''));
+        case 'access_restricted': return t('contracts.ev_acc_restricted', (string)($d['reason'] ?? ''));
+        case 'access_unrestricted': return t('contracts.ev_acc_unrestricted', (string)($d['reason'] ?? ''));
+        case 'access_granted': return t('contracts.ev_acc_granted', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['reason'] ?? ''));
+        case 'access_revoked': return t('contracts.ev_acc_revoked', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
+        case 'access_exceptional': return t('contracts.ev_acc_exceptional', ContractService::localTime($d['until'] ?? null), (string)($d['reason'] ?? ''));
+        case 'access_exceptional_reviewed':
+            return t('contracts.ev_acc_exceptional_reviewed', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['note'] ?? ''));
         case 'execution_reviewed':
             return t('contracts.ev_exec_reviewed') . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'm365_sent': return t('contracts.ev_m365_sent', (int)($d['version'] ?? 0));

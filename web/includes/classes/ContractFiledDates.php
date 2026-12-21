@@ -60,6 +60,9 @@ class ContractFiledDates
     public function report(int $limit = 200): array
     {
         $lim = max(1, min(500, $limit));
+        // Restricted contracts the reader may not open are left out of both lists.
+        [$w1, $p1] = ContractPolicy::actorScope('c');
+        [$w2, $p2] = ContractPolicy::actorScope('c');
         $linked = $this->db->fetchAll("SELECT c.id AS contract_id, c.title, c.status, c.expiration_date AS clm_exp,
                                               vd.id AS doc_id, vd.contract_name, vd.contract_expiration_date AS doc_exp, vd.is_active,
                                               vd.vendor_request_id, v.vendor_name
@@ -67,9 +70,9 @@ class ContractFiledDates
                                          JOIN contracts c ON c.id = s.contract_id
                                          JOIN vendor_documents vd ON vd.id = s.vendor_document_id
                                          LEFT JOIN vendor_onboarding_requests v ON v.id = vd.vendor_request_id
-                                        WHERE NOT (vd.contract_expiration_date <=> c.expiration_date)
-                                           OR (c.status = 'terminated' AND vd.is_active = 1)
-                                        ORDER BY c.expiration_date IS NULL, c.expiration_date, c.id LIMIT $lim");
+                                        WHERE (NOT (vd.contract_expiration_date <=> c.expiration_date)
+                                               OR (c.status = 'terminated' AND vd.is_active = 1)) AND $w1
+                                        ORDER BY c.expiration_date IS NULL, c.expiration_date, c.id LIMIT $lim", $p1);
         foreach ($linked as &$r) {
             $r['issue'] = (string)$r['doc_exp'] !== (string)$r['clm_exp'] ? 'date_differs' : 'ended_still_active';
         }
@@ -80,9 +83,9 @@ class ContractFiledDates
                                            FROM vendor_documents vd
                                            JOIN contracts c ON c.vendor_request_id = vd.vendor_request_id AND c.status = 'executed'
                                            LEFT JOIN vendor_onboarding_requests v ON v.id = vd.vendor_request_id
-                                          WHERE vd.document_type = 'contract' AND vd.is_active = 1
+                                          WHERE vd.document_type = 'contract' AND vd.is_active = 1 AND $w2
                                             AND NOT EXISTS (SELECT 1 FROM contract_signature_requests s WHERE s.vendor_document_id = vd.id)
-                                          ORDER BY v.vendor_name, vd.contract_expiration_date LIMIT $lim");
+                                          ORDER BY v.vendor_name, vd.contract_expiration_date LIMIT $lim", $p2);
         foreach ($unlinked as &$r) $r['issue'] = (string)$r['doc_exp'] === (string)$r['clm_exp'] ? 'unlinked_same' : 'unlinked_differs';
         unset($r);
         return ['linked' => $linked, 'unlinked' => $unlinked];
@@ -93,10 +96,11 @@ class ContractFiledDates
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        [$w, $p] = ContractPolicy::scope($c, 'c');
         $ids = array_map('intval', array_column($this->db->fetchAll("SELECT DISTINCT s.contract_id
                   FROM contract_signature_requests s JOIN contracts c ON c.id = s.contract_id
                   JOIN vendor_documents vd ON vd.id = s.vendor_document_id
-                 WHERE NOT (vd.contract_expiration_date <=> c.expiration_date)"), 'contract_id'));
+                 WHERE NOT (vd.contract_expiration_date <=> c.expiration_date) AND $w", $p), 'contract_id'));
         $n = 0;
         foreach ($ids as $cid) {
             $this->db->beginTransaction();

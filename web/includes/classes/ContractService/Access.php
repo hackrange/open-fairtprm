@@ -39,25 +39,45 @@ trait ContractServiceAccess
         $u = $auth->getUser() ?: [];
         $ip = '';
         try { $ip = (string)Security::getInstance()->getClientIP(); } catch (Throwable $e) {}
-        return [
+        $c = [
             'uid' => (int)($u['id'] ?? 0),
             'name' => (string)($u['full_name'] ?? $u['username'] ?? ''),
             'admin' => (bool)($session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator')),
             'cyber' => hasGroup('cyber_tprm'),
             'legal' => hasGroup('legal'),
             'procurement' => hasGroup('procurement'),
+            'auditor' => hasGroup('auditor'),
             'ip' => $ip,
         ];
+        // On someone's access list: may reach the pages without a CLM role, and sees only those contracts.
+        $c['listed'] = !ContractPolicy::roleCan($c, 'view') && ContractPolicy::listedAnywhere(Database::getInstance(), $c['uid']);
+        // From here on this request reads contracts as this user (restricted contracts: ContractPolicy).
+        ContractPolicy::setActor($c);
+        return $c;
     }
 
+    /** Manages contracts: the legal side. Which roles that is depends on the access policy preset. */
     public static function isLegalSide(array $c): bool
     {
-        return !empty($c['admin']) || !empty($c['cyber']) || !empty($c['legal']);
+        return ContractPolicy::roleCan($c, 'manage');
     }
 
+    /** Reads and comments without managing (enterprise preset: Cyber TPRM). */
+    public static function canReview(array $c): bool
+    {
+        return ContractPolicy::roleCan($c, 'review');
+    }
+
+    /** May reach the contract pages at all. One contract: ContractPolicy::sees(), applied by get(). */
     public static function canView(array $c): bool
     {
-        return self::isLegalSide($c) || !empty($c['procurement']);
+        return ContractPolicy::roleCan($c, 'view') || !empty($c['listed']);
+    }
+
+    /** May create contracts and work on them in intake and drafting. */
+    public static function canIntake(array $c): bool
+    {
+        return ContractPolicy::roleCan($c, 'intake');
     }
 
     public function isDelegate(int $contractId, int $userId): bool
@@ -69,6 +89,7 @@ trait ContractServiceAccess
 
     public function canEdit(array $c, array $contract): bool
     {
+        if (!ContractPolicy::sees($this->db, $c, $contract)) return false;
         if (self::isLegalSide($c)) return true;
         if (empty($c['procurement'])) return false;
         $st = (string)$contract['status'];
@@ -86,6 +107,7 @@ trait ContractServiceAccess
     public function allowedTransitions(array $c, array $contract): array
     {
         $st = (string)$contract['status'];
+        if (!ContractPolicy::sees($this->db, $c, $contract)) return [];
         if (self::isLegalSide($c)) return array_values(array_diff(self::STATUSES, [$st]));
         if (!empty($c['procurement'])) {
             if ($st === 'intake') return ['drafting', 'legal_review'];

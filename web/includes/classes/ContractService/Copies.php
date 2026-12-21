@@ -372,10 +372,12 @@ trait ContractServiceCopies
      */
     public function counterpartySuggestions(): array
     {
+        // The other party of a restricted contract is not suggested to someone who may not open it.
+        [$w, $p] = ContractPolicy::actorScope('c');
         $rows = $this->db->fetchAll(
-            "SELECT n FROM (SELECT DISTINCT counterparty_name AS n FROM contracts WHERE counterparty_name <> ''
+            "SELECT n FROM (SELECT DISTINCT c.counterparty_name AS n FROM contracts c WHERE c.counterparty_name <> '' AND $w
               UNION SELECT DISTINCT vendor_name FROM vendor_onboarding_requests WHERE status NOT IN ('rejected') AND vendor_name <> '') u
-             ORDER BY n LIMIT 3000");
+             ORDER BY n LIMIT 3000", $p);
         return array_values(array_unique(array_map(fn($r) => (string)$r['n'], $rows)));
     }
 

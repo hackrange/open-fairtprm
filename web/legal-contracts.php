@@ -171,9 +171,19 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                     <h1 class="page-title"><?php echo e(t('contracts.heading')); ?></h1>
                     <a class="clm-tab" id="dashboardLink" href="legal-clm-dashboard.php" style="margin-left:auto;"><?php echo e(t('contracts.db_link')); ?></a>
                     <?php if ($clmLegalSide): ?><a class="clm-tab" id="playbookLink" href="legal-contract-playbook.php"><?php echo e(t('contracts.playbook_link')); ?></a><?php endif; ?>
-                    <?php if ($isAdmin): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
+                    <?php if ($isAdmin || ContractAccessService::mayConfigure($clmCtx)): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
                 </div>
                 <p class="clm-note"><?php echo e(t('contracts.intro')); ?></p>
+                <?php // Access policy: a change waiting for a second person, and exceptional access waiting for review.
+                $clmAccSvc = new ContractAccessService($db, $clmSvc);
+                $clmPolPending = $clmAccSvc->pendingPreset();
+                $clmXaOpen = array_filter($clmAccSvc->toReview($clmCtx), fn($x) => !$x['own']);
+                if (($clmPolPending && !empty($clmCtx['legal']) && (int)$clmPolPending['by'] !== (int)$clmCtx['uid']) || $clmXaOpen): ?>
+                <div id="polPending" role="status" style="background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:8px; padding:10px 14px; margin-bottom:14px;">
+                    <?php if ($clmPolPending && !empty($clmCtx['legal']) && (int)$clmPolPending['by'] !== (int)$clmCtx['uid']): ?><div><a href="legal-clm-settings.php#policy"><?php echo e(t('contracts.pol_list_pending')); ?></a></div><?php endif; ?>
+                    <?php if ($clmXaOpen): ?><div><a href="legal-clm-settings.php#policyReview" id="xaReviewLink"><?php echo e(t('contracts.pol_list_review', count($clmXaOpen))); ?></a></div><?php endif; ?>
+                </div>
+                <?php endif; ?>
                 <?php $clmApMine = (new ContractApprovalService($db, $clmSvc))->pendingFor((int)$clmCtx['uid']); if ($clmApMine): ?>
                 <div id="apPending" role="status" style="background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:8px; padding:10px 14px; margin-bottom:14px;">
                     <strong><?php echo e(t('contracts.ap_pending_heading')); ?></strong>
@@ -189,6 +199,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                 <div class="clm-error" role="alert"><?php echo e($clmError); ?></div>
                 <?php endif; ?>
 
+                <?php if (ContractService::canIntake($clmCtx)): ?>
                 <details class="clm-new" id="newContract"<?php echo ($clmError !== '') ? ' open' : ''; ?>>
                     <summary><?php echo e(t('contracts.new_contract')); ?></summary>
                     <form method="post" action="legal-contracts.php">
@@ -256,6 +267,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                         <button type="submit" name="create_contract" value="1" class="clm-btn"><?php echo e(t('contracts.create_btn')); ?></button>
                     </form>
                 </details>
+                <?php endif; ?>
 
                 <div class="clm-tabs">
                     <?php foreach (['active' => 'contracts.tab_active', 'renewals' => 'contracts.tab_renewals', 'review' => 'contracts.tab_review', 'signature' => 'contracts.tab_signature', 'closed' => 'contracts.tab_closed', 'all' => 'contracts.tab_all'] as $vk => $vl): ?>
@@ -329,7 +341,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                     <tbody>
                     <?php foreach ($clmRows as $r): ?>
                         <tr data-contract-id="<?php echo (int)$r['id']; ?>">
-                            <td><a href="legal-contract.php?id=<?php echo (int)$r['id']; ?>"><?php echo e($r['title']); ?></a></td>
+                            <td><a href="legal-contract.php?id=<?php echo (int)$r['id']; ?>"><?php echo e($r['title']); ?></a><?php if (!empty($r['restricted'])): ?> <span class="clm-pill clm-st-terminated" data-restricted="1"><?php echo e(t('contracts.acc_restricted_pill')); ?></span><?php endif; ?></td>
                             <td><?php echo e(t('contracts.type_' . $r['contract_type'])); ?></td>
                             <td><?php echo e($r['vendor_name'] ?: $r['counterparty_name']); ?></td>
                             <td><span class="clm-pill clm-st-<?php echo e($r['status']); ?>"><?php echo e(t('contracts.status_' . $r['status'])); ?></span></td>

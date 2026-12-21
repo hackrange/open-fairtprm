@@ -26,13 +26,15 @@ class ContractApprovalService
         $this->svc = $svc ?: new ContractService($this->db);
     }
 
-    /** Active users who can open contracts: id => row. */
+    /** Active users who can open contracts: id => row. Enterprise preset: an administrator account alone does not count. */
     public function candidates(): array
     {
-        $in = "'" . implode("','", self::GROUPS) . "'";
+        $ent = ContractPolicy::preset() === 'enterprise';
+        $in = "'" . implode("','", $ent ? ['legal', 'procurement', 'cyber_tprm'] : self::GROUPS) . "'";
+        $adm = $ent ? '0 = 1' : 'u.is_admin = 1 OR u.is_super_admin = 1';
         $rows = $this->db->fetchAll(
             "SELECT DISTINCT u.id, u.full_name, u.username, u.email FROM users u
-              WHERE u.is_active = 1 AND (u.is_admin = 1 OR u.is_super_admin = 1 OR EXISTS (
+              WHERE u.is_active = 1 AND ($adm OR EXISTS (
                     SELECT 1 FROM user_acl_groups ug JOIN acl_groups g ON g.id = ug.group_id
                      WHERE ug.user_id = u.id AND g.is_active = 1 AND g.group_name IN ($in)))
               ORDER BY u.full_name, u.username");
@@ -97,6 +99,11 @@ class ContractApprovalService
             $pid = (int)$this->db->insert('contract_approval_packages', ['contract_id' => $contractId, 'version_id' => (int)$v['id'], 'sha256' => (string)$v['sha256'],
                 'status' => 'open', 'note' => $note, 'requested_by' => (int)$c['uid'] ?: null]);
             foreach ($ids as $u) $this->db->insert('contract_approvals', ['package_id' => $pid, 'contract_id' => $contractId, 'user_id' => $u, 'status' => 'pending']);
+            // An approver of a restricted contract must be able to open it.
+            if (!empty($k['restricted'])) {
+                $acc = new ContractAccessService($this->db, $this->svc);
+                foreach ($ids as $u) $acc->ensureListed($contractId, $u, 'Asked to approve version ' . (int)$v['version_no'], (int)$c['uid']);
+            }
             $this->svc->logEvent($contractId, $c, 'approval_requested', ['package' => $pid, 'version' => (int)$v['version_no'], 'sha256' => (string)$v['sha256'], 'approvers' => $ids]);
             $this->db->commit();
         } catch (Throwable $e) {
@@ -113,6 +120,9 @@ class ContractApprovalService
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::canView($c)) throw new RuntimeException('contracts.err_denied');
+        // The decision is checked against the approver's roles as they are now, not as they were when asked.
+        $kk = $this->db->fetchOne("SELECT id, restricted, legal_owner_id FROM contracts WHERE id = :id", [':id' => $contractId]);
+        if (!$kk || !ContractPolicy::sees($this->db, $c, $kk)) throw new RuntimeException('contracts.err_denied');
         if (!in_array($decision, ['approved', 'rejected'], true)) throw new InvalidArgumentException('contracts.err_ap_decision');
         $comment = mb_substr(trim($comment), 0, 1000);
         if ($decision === 'rejected' && mb_strlen($comment) < self::REASON_MIN) throw new InvalidArgumentException('contracts.err_ap_reason');
@@ -191,11 +201,12 @@ class ContractApprovalService
     /** Open packages waiting on this user, for the contracts list. */
     public function pendingFor(int $uid): array
     {
+        [$w, $p] = ContractPolicy::actorScope('k');
         return $this->db->fetchAll(
             "SELECT k.id, k.title, k.counterparty_name, v.version_no, p.created_at FROM contract_approvals a
                JOIN contract_approval_packages p ON p.id = a.package_id AND p.status = 'open'
                JOIN contracts k ON k.id = p.contract_id JOIN contract_versions v ON v.id = p.version_id
-              WHERE a.user_id = :u AND a.status = 'pending' ORDER BY p.created_at LIMIT 100", [':u' => $uid]);
+              WHERE a.user_id = :u AND a.status = 'pending' AND $w ORDER BY p.created_at LIMIT 100", [':u' => $uid] + $p);
     }
 
     /** Best effort: the request stands even when the email cannot be sent. */

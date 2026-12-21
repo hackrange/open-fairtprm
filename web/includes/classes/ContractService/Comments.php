@@ -40,7 +40,7 @@ trait ContractServiceComments
 
     public function canComment(array $c, array $contract): bool
     {
-        return self::canView($c) && (self::isLegalSide($c) || $this->canUpload($c, $contract));
+        return self::canView($c) && ContractPolicy::sees($this->db, $c, $contract) && (self::canReview($c) || $this->canUpload($c, $contract));
     }
 
     public function setCommentVisibility(array $c, int $contractId, int $versionId, string $commentId, string $visibility): void

@@ -24,11 +24,13 @@ $user = $auth->getUser();
 $theme = getUserTheme();
 
 $clmCtx = ContractService::ctx();
-if (!ContractService::enabled() || !ContractService::canView($clmCtx) || !$clmCtx['admin']) {
+// Administrators configure the module. The access policy card is also open to the people who manage contracts.
+$csAdmin = !empty($clmCtx['admin']);
+if (!ContractService::enabled() || !($csAdmin || ContractAccessService::mayConfigure($clmCtx))) {
     http_response_code(403);
     die(e(t('contracts.access_denied')));
 }
-$isAdmin = true;
+$isAdmin = $csAdmin;
 $isCyberTPRM = $clmCtx['cyber'];
 $isProcurement = hasGroup(['procurement', 'legal']);
 $isAuditor = hasGroup('auditor');
@@ -45,6 +47,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $op = (string)($_POST['op'] ?? '');
+            if (str_starts_with($op, 'policy_')) {
+                $polSvc = new ContractAccessService($db);
+                if ($op === 'policy_set') {
+                    if (empty($_POST['confirm'])) throw new InvalidArgumentException('contracts.err_pol_ack');
+                    $flash = [ 'ok', $polSvc->setPreset($clmCtx, (string)($_POST['preset'] ?? '')) === 'pending' ? 'contracts.pol_saved_pending' : 'contracts.pol_saved_applied', ''];
+                } elseif ($op === 'policy_confirm') {
+                    $polSvc->confirmPreset($clmCtx);
+                    $flash = ['ok', 'contracts.pol_saved_applied', ''];
+                } elseif ($op === 'policy_cancel') {
+                    $polSvc->cancelPreset($clmCtx);
+                    $flash = ['ok', 'contracts.pol_saved_cancelled', ''];
+                } elseif ($op === 'policy_hours') {
+                    $polSvc->setExceptionalHours($clmCtx, (int)($_POST['hours'] ?? 0));
+                    $flash = ['ok', 'contracts.pol_saved_hours', ''];
+                } elseif ($op === 'policy_review') {
+                    $polSvc->review($clmCtx, (int)($_POST['entry_id'] ?? 0), (string)($_POST['note'] ?? ''));
+                    $flash = ['ok', 'contracts.pol_saved_reviewed', ''];
+                } else {
+                    $flash = ['err', 'contracts.err_generic', ''];
+                }
+                $session->set('contracts_flash', $flash);
+                header('Location: legal-clm-settings.php#policy');
+                exit;
+            }
+            // Everything below is module configuration: administrators only.
+            if (!$csAdmin) throw new RuntimeException('contracts.err_denied');
             if ($op === 'save') {
                 $errs = ContractSharePoint::saveSettings($db, $_POST);
                 if ($errs) {
@@ -210,6 +238,9 @@ function csMsg(string $key, string $detail): string
                     <?php foreach (array_slice($csErrs, 1) as $ce): ?><div><?php echo e(t((string)$ce)); ?></div><?php endforeach; ?></div>
                 <?php endif; ?>
 
+<?php require __DIR__ . '/includes/pages/legal-clm-settings/policy-card.php'; ?>
+
+                <?php if ($csAdmin): ?>
                 <section class="cs-card" id="renewalSettings">
                     <h2><?php echo e(t('contracts.rs_heading')); ?></h2>
                     <p class="clm-small"><?php echo e(t('contracts.rs_intro')); ?></p>
@@ -330,6 +361,7 @@ function csMsg(string $key, string $detail): string
                         <li><?php echo e(t('contracts.cs_step6')); ?></li>
                     </ol>
                 </details>
+                <?php endif; ?>
             </main>
         </div>
     </div>

@@ -255,14 +255,15 @@ class ContractNoticeService
     /** Contract ids (executed, ending) with no standing ending notice: decision terminate, deadline near or past. */
     public function unsent(int $withinDays = 30): array
     {
+        [$vis, $vp] = ContractPolicy::actorScope('c');
         return $this->db->fetchAll("SELECT c.id, c.title, c.notice_deadline, c.expiration_date, c.counterparty_name, v.vendor_name
                                       FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
-                                     WHERE c.status = 'executed' AND c.renewal_decision = 'terminate'
+                                     WHERE c.status = 'executed' AND c.renewal_decision = 'terminate' AND $vis
                                        AND COALESCE(c.notice_deadline, c.expiration_date) IS NOT NULL
                                        AND COALESCE(c.notice_deadline, c.expiration_date) <= :lim
                                        AND NOT EXISTS (SELECT 1 FROM contract_notices n WHERE n.contract_id = c.id AND n.voided_at IS NULL
                                                          AND n.kind IN ('non_renewal', 'termination'))
                                      ORDER BY COALESCE(c.notice_deadline, c.expiration_date) LIMIT 50",
-                                   [':lim' => date('Y-m-d', strtotime('+' . max(0, $withinDays) . ' days'))]);
+                                   [':lim' => date('Y-m-d', strtotime('+' . max(0, $withinDays) . ' days'))] + $vp);
     }
 }

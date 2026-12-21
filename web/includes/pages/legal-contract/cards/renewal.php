@@ -58,6 +58,9 @@
                     <?php require __DIR__ . '/notices.php'; ?>
 
                     <h3 style="margin:16px 0 0; font-size:14px;"><?php echo e(t('contracts.rn_related')); ?></h3>
+                    <?php if (!empty($clmRelated['parent_hidden'])): ?>
+                    <p class="clm-small" style="margin:4px 0 0;" id="rnParentHidden"><?php echo e(t('contracts.rn_parent_hidden')); ?></p>
+                    <?php endif; ?>
                     <?php if (!$clmRelated['parent'] && !$clmRelated['children']): ?>
                     <p class="clm-small" style="margin:4px 0 0;" id="rnNoRelated"><?php echo e(t('contracts.rn_none_related')); ?></p>
                     <?php else: ?>

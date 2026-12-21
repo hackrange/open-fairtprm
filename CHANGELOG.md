@@ -27,6 +27,42 @@ project adheres to [Semantic Versioning](https://semver.org/).
   was upgraded with the button keeps working on its old operating system and
   database server, and the Version page says so.
 
+### Added
+- **Contract access policy (CLM).** One policy now decides who may read,
+  review and manage contracts, and every page, list, file download, dashboard
+  figure, email and API call asks it. Two settings, under Contracts > CLM
+  settings > Access policy:
+  - **Small team** (the default) keeps the rules as they were: administrators,
+    Cyber TPRM and Legal manage contracts; Procurement works on intake and
+    drafting and reads the rest. Nothing changes on upgrade.
+  - **Enterprise** separates duties: only Legal manages contracts, Cyber TPRM
+    reads and comments, Procurement works on intake and drafting, auditors
+    read, and an administrator account has no access to contracts of its own.
+    A version is locked for signature only after an approval package was
+    approved. The settings page shows what the change means for each person
+    before it is made.
+  Tightening the policy applies at once. Loosening it is only proposed and
+  takes effect when a second person from the Legal group confirms it. The
+  policy revision in force is written to the activity log with each lock for
+  signature.
+- **Restricted contracts (CLM).** A contract can be restricted to its legal
+  owner and a named access list, with a reason. A restricted contract is left
+  out for everyone else: lists, counts, the renewals view, linked agreements,
+  the dashboard (cached figures are kept apart per audience), the parent
+  selector, name suggestions, renewal and insurance emails, file downloads
+  and the API (an API token never reaches a restricted contract). Opening its
+  address shows a notice that names nothing. Approvers, delegates and the
+  person handed a notice letter are added to the list automatically, and the
+  last person who manages the contract cannot be removed. A person without a
+  contracts role can be added to read one contract only.
+- **Exceptional access (CLM).** Someone who manages contracts, or an
+  administrator, can open a contract they are not allowed to see only by
+  giving a written reason. The access ends by itself after a set number of
+  hours (4 by default, 1 to 24), is written to the contract's activity log and
+  the audit log, is reported by email to the legal owner and the access list,
+  and stays on a review list until a second person has reviewed it. It gives
+  reading rights only to someone whose role does not manage contracts.
+
 ### Changed
 - **Operating system: Ubuntu 26.04 LTS** (was Debian 12), with standard
   security maintenance until 2031. The image has fewer open operating system

@@ -26,7 +26,8 @@ $user = $auth->getUser();
 $theme = getUserTheme();
 
 $clmCtx = ContractService::ctx();
-if (!ContractService::enabled() || !ContractService::canView($clmCtx)) {
+// Someone who may take exceptional access reaches this page for that purpose, even with no CLM role.
+if (!ContractService::enabled() || !(ContractService::canView($clmCtx) || ContractPolicy::mayBreakGlass($clmCtx))) {
     http_response_code(403);
     die(e(t('contracts.access_denied')));
 }
@@ -43,6 +44,30 @@ $clmSvc = new ContractService($db);
 $clmId = (int)($_GET['id'] ?? $_POST['contract_id'] ?? 0);
 $clm = $clmId ? $clmSvc->get($clmId) : null;
 if (!$clm) {
+    // The contract exists but this user may not open it: a notice that names nothing, and exceptional access.
+    $clmStub = $clmId ? $clmSvc->stub($clmId) : null;
+    if ($clmStub) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['op'] ?? '') === 'access_exceptional') {
+            $flash = ['err', 'contracts.err_csrf'];
+            if (isset($_POST['csrf_token']) && $security->validateCSRFToken($_POST['csrf_token'])) {
+                try {
+                    $until = (new ContractAccessService($db, $clmSvc))->breakGlass($clmCtx, $clmId, (string)($_POST['reason'] ?? ''));
+                    $flash = ['ok', 'contracts.xa_taken'];
+                } catch (Throwable $e) {
+                    $m = $e->getMessage();
+                    if (!str_starts_with($m, 'contracts.')) { error_log('exceptional access: ' . $m); $m = 'contracts.err_generic'; }
+                    $flash = ['err', $m];
+                }
+            }
+            $session->set('contracts_flash', $flash);
+            header('Location: legal-contract.php?id=' . $clmId . ($flash[0] === 'ok' ? '#access' : ''));
+            exit;
+        }
+        // A new token only after the posted one was checked: generating one replaces it.
+        $csrfToken = $security->generateCSRFToken();
+        require __DIR__ . '/includes/pages/legal-contract/restricted.php';
+        exit;
+    }
     http_response_code(404);
     die(e(t('contracts.err_not_found')));
 }
@@ -67,6 +92,13 @@ foreach ($clmVersions as $v) if ($v['source'] === 'internal') { $clmLatestOurs =
 $clmChain = $clmSvc->verifyChain($clmId);
 $clmEvents = $clmSvc->events($clmId, 300);
 $clmDelegates = $clmLegalSide ? $clmSvc->delegations($clmId) : [];
+// Access: restricted or not, who is on the access list, and whether this user is here on exceptional access.
+$clmAccSvc = new ContractAccessService($db, $clmSvc);
+$clmAccList = $clmAccSvc->accessList($clmId);
+$clmAccListed = array_map(fn($g) => (int)$g['user_id'], $clmAccList);
+$clmAccCandidates = $clmLegalSide ? array_filter($clmAccSvc->candidates(), fn($u) => !in_array((int)$u['id'], $clmAccListed, true) && (int)$u['id'] !== (int)$clm['legal_owner_id']) : [];
+$clmAccMine = null;
+foreach ($clmAccList as $ag) if ($ag['kind'] === 'exceptional' && (int)$ag['user_id'] === (int)$clmCtx['uid']) $clmAccMine = $ag;
 // Approval packages: who approved which exact version.
 $clmApSvc = new ContractApprovalService($db, $clmSvc);
 $clmApPackages = $clmApSvc->forContract($clmId);
@@ -93,8 +125,10 @@ $clmProcOwners = $clmRenewCan ? $clmRenewSvc->procurementOwnerCandidates() : [];
 $clmParents = $clmRenewCan ? $clmRenewSvc->parentCandidates($clmId, $clm['vendor_request_id'] ? (int)$clm['vendor_request_id'] : null) : [];
 // The current parent is always offered, so saving the form never drops it silently.
 if ($clmRenewCan && $clm['parent_contract_id'] && !in_array((int)$clm['parent_contract_id'], array_map('intval', array_column($clmParents, 'id')), true)) {
-    $clmCurParent = $db->fetchOne("SELECT c.id, c.title, c.contract_type, v.vendor_name FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id WHERE c.id = :id",
-                                  [':id' => (int)$clm['parent_contract_id']]);
+    // Not when the parent is a restricted contract this user may not open: the link is kept without naming it.
+    [$clmPw, $clmPp] = ContractPolicy::actorScope('c');
+    $clmCurParent = $db->fetchOne("SELECT c.id, c.title, c.contract_type, v.vendor_name FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id WHERE c.id = :id AND $clmPw",
+                                  [':id' => (int)$clm['parent_contract_id']] + $clmPp);
     if ($clmCurParent) array_unshift($clmParents, $clmCurParent);
 }
 $clmToday = ContractRenewalService::today();
@@ -344,6 +378,9 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 </div>
                 <?php endif; ?>
 
+                <?php if ($clmAccMine): ?>
+                <div class="clm-banner clm-banner-lock" id="clmExceptional"><?php echo e(t('contracts.xa_banner', ContractService::localTime($clmAccMine['expires_at']))); ?></div>
+                <?php endif; ?>
                 <?php if ($clmSigVersion): ?>
                 <div class="clm-banner clm-banner-sign" id="clmSignLock"><?php echo e(t('contracts.banner_signature', (int)$clmSigVersion['version_no'], substr($clmSigVersion['sha256'], 0, 16))); ?></div>
                 <?php elseif (in_array($clm['status'], ContractService::LEGAL_HOLD, true) && !$clmLegalSide): ?>
@@ -455,6 +492,9 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
 
                 <?php if ($clmLegalSide): ?>
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/delegation.php'; ?>
+                <?php endif; ?>
+                <?php if ($clmLegalSide || (int)$clm['restricted'] === 1): ?>
+<?php require __DIR__ . '/includes/pages/legal-contract/cards/access.php'; ?>
                 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/activity.php'; ?>

@@ -17,6 +17,7 @@ trait ContractRenewalServiceLinks
     {
         $today = $today ?: self::today();
         $until = (new DateTime($today))->modify('+' . max(0, $within) . ' days')->format('Y-m-d');
+        [$vis, $vp] = ContractPolicy::actorScope('c');
         $rows = $this->db->fetchAll("SELECT c.id, c.title, c.contract_type, c.status, c.counterparty_name, c.contract_value, c.currency,
                        c.effective_date, c.expiration_date, c.renewal_type, c.renewal_term_months, c.notice_period_days, c.notice_deadline,
                        c.renewal_decision, c.legal_owner_id, c.procurement_owner_id, c.external_ref, c.parent_contract_id,
@@ -25,11 +26,11 @@ trait ContractRenewalServiceLinks
                   LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                   LEFT JOIN users o ON o.id = c.legal_owner_id
                   LEFT JOIN users po ON po.id = c.procurement_owner_id
-                 WHERE c.status = 'executed'
+                 WHERE c.status = 'executed' AND $vis
                    AND ((c.expiration_date IS NOT NULL AND c.expiration_date <= :u1)
                      OR (c.notice_deadline IS NOT NULL AND c.notice_deadline <= :u2))
                  ORDER BY LEAST(COALESCE(c.notice_deadline, '9999-12-31'), COALESCE(c.expiration_date, '9999-12-31')), c.id
-                 LIMIT 2000", [':u1' => $until, ':u2' => $until]);
+                 LIMIT 2000", [':u1' => $until, ':u2' => $until] + $vp);
         foreach ($rows as &$r) $r['standing'] = self::standing($r, $today);
         unset($r);
         usort($rows, fn($a, $b) => [$a['standing']['days'] ?? PHP_INT_MAX, (int)$a['id']] <=> [$b['standing']['days'] ?? PHP_INT_MAX, (int)$b['id']]);
@@ -45,12 +46,15 @@ trait ContractRenewalServiceLinks
     public function related(int $contractId): array
     {
         $c = $this->db->fetchOne("SELECT parent_contract_id FROM contracts WHERE id = :id", [':id' => $contractId]);
+        // Linked agreements the user may not open are left out: a visible child never names a restricted parent.
+        [$v1, $p1] = ContractPolicy::actorScope('c');
         $parent = !empty($c['parent_contract_id']) ? $this->db->fetchOne(
-            "SELECT id, title, contract_type, status, effective_date, expiration_date FROM contracts WHERE id = :id",
-            [':id' => (int)$c['parent_contract_id']]) : null;
-        $children = $this->db->fetchAll("SELECT id, title, contract_type, status, effective_date, expiration_date
-                  FROM contracts WHERE parent_contract_id = :id ORDER BY effective_date IS NULL, effective_date, id", [':id' => $contractId]);
-        return ['parent' => $parent ?: null, 'children' => $children];
+            "SELECT c.id, c.title, c.contract_type, c.status, c.effective_date, c.expiration_date FROM contracts c WHERE c.id = :id AND $v1",
+            [':id' => (int)$c['parent_contract_id']] + $p1) : null;
+        [$v2, $p2] = ContractPolicy::actorScope('c');
+        $children = $this->db->fetchAll("SELECT c.id, c.title, c.contract_type, c.status, c.effective_date, c.expiration_date
+                  FROM contracts c WHERE c.parent_contract_id = :id AND $v2 ORDER BY c.effective_date IS NULL, c.effective_date, c.id", [':id' => $contractId] + $p2);
+        return ['parent' => $parent ?: null, 'children' => $children, 'parent_hidden' => !empty($c['parent_contract_id']) && !$parent];
     }
 
     /** Agreements this one may sit under: not itself, not one of its own descendants. */
@@ -58,10 +62,11 @@ trait ContractRenewalServiceLinks
     {
         $exclude = $contractId ? $this->descendants($contractId) : [];
         if ($contractId) $exclude[] = $contractId;
+        [$vis, $vp] = ContractPolicy::actorScope('c');
         $rows = $this->db->fetchAll("SELECT c.id, c.title, c.contract_type, c.vendor_request_id, v.vendor_name
                   FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
-                 WHERE c.status <> 'terminated' ORDER BY (c.vendor_request_id <=> :v) DESC, c.title LIMIT 500",
-                 [':v' => $vendorId ?: 0]);
+                 WHERE c.status <> 'terminated' AND $vis ORDER BY (c.vendor_request_id <=> :v) DESC, c.title LIMIT 500",
+                 [':v' => $vendorId ?: 0] + $vp);
         return array_values(array_filter($rows, fn($r) => !in_array((int)$r['id'], $exclude, true)));
     }
 
@@ -82,7 +87,9 @@ trait ContractRenewalServiceLinks
     public function validParent(int $contractId, int $parentId): ?int
     {
         if ($parentId <= 0) return null;
-        if (!$this->db->fetchOne("SELECT id FROM contracts WHERE id = :id", [':id' => $parentId])) throw new InvalidArgumentException('contracts.err_parent');
+        // Only an agreement the user may open can be chosen (an existing link to a hidden one is kept: Terms).
+        [$vis, $vp] = ContractPolicy::actorScope('c');
+        if (!$this->db->fetchOne("SELECT c.id FROM contracts c WHERE c.id = :id AND $vis", [':id' => $parentId] + $vp)) throw new InvalidArgumentException('contracts.err_parent');
         if ($contractId) {
             // Walk up from the proposed parent: reaching this contract means a loop.
             $seen = [];

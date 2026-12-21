@@ -17,13 +17,28 @@ trait ContractServiceVersions
                LEFT JOIN users o ON o.id = c.legal_owner_id
                LEFT JOIN users q ON q.id = c.requested_by
               WHERE c.id = :id", [':id' => $id]);
-        return $r ?: null;
+        if (!$r) return null;
+        // A restricted contract does not exist for a user who is not on its access list.
+        $actor = ContractPolicy::actor();
+        if ($actor !== null && !ContractPolicy::sees($this->db, $actor, $r)) return null;
+        // A linked parent the user may not open is not named.
+        if ($actor !== null && $r['parent_contract_id'] && $r['parent_title'] !== null) {
+            $par = $this->db->fetchOne("SELECT id, restricted, legal_owner_id FROM contracts WHERE id = :p", [':p' => (int)$r['parent_contract_id']]);
+            if ($par && !ContractPolicy::sees($this->db, $actor, $par)) $r['parent_title'] = null;
+        }
+        return $r;
+    }
+
+    /** id, title, restricted and legal owner of a contract, whoever asks. For the "restricted" notice only. */
+    public function stub(int $id): ?array
+    {
+        return $this->db->fetchOne("SELECT id, restricted, legal_owner_id, status FROM contracts WHERE id = :id", [':id' => $id]) ?: null;
     }
 
     public function listContracts(string $view = 'active', string $search = '', string $status = '', string $type = ''): array
     {
-        $where = [];
-        $p = [];
+        [$scope, $p] = ContractPolicy::actorScope('c');
+        $where = [$scope];
         if (in_array($status, self::STATUSES, true)) { $where[] = 'c.status = :fst'; $p[':fst'] = $status; }
         if (in_array($type, self::TYPES, true)) { $where[] = 'c.contract_type = :fty'; $p[':fty'] = $type; }
         if ($view === 'active') $where[] = "c.status NOT IN ('executed', 'expired', 'terminated')";
@@ -37,7 +52,7 @@ trait ContractServiceVersions
             $p += [':s1' => $like, ':s2' => $like, ':s3' => $like];
         }
         $sql = "SELECT c.id, c.title, c.contract_type, c.status, c.counterparty_name, c.expiration_date, c.updated_at,
-                       c.contract_value, c.currency, c.external_ref, c.renewal_type, c.notice_deadline, v.vendor_name, o.full_name AS owner_name,
+                       c.contract_value, c.currency, c.external_ref, c.renewal_type, c.notice_deadline, c.restricted, v.vendor_name, o.full_name AS owner_name,
                        (SELECT MAX(version_no) FROM contract_versions WHERE contract_id = c.id) AS latest_version,
                        (SELECT silent_count FROM contract_versions WHERE contract_id = c.id ORDER BY version_no DESC LIMIT 1) AS latest_silent,
                        (SELECT hidden_count FROM contract_versions WHERE contract_id = c.id ORDER BY version_no DESC LIMIT 1) AS latest_hidden,
@@ -53,12 +68,13 @@ trait ContractServiceVersions
 
     public function counts(): array
     {
+        [$scope, $sp] = ContractPolicy::actorScope('c');
         $r = $this->db->fetchOne("SELECT COUNT(*) AS total,
-                SUM(status NOT IN ('executed', 'expired', 'terminated')) AS active,
-                SUM(status IN ('legal_review', 'negotiation', 'approval')) AS review,
-                SUM(status = 'ready_for_signature') AS signature,
-                SUM(status IN ('executed', 'expired', 'terminated')) AS closed
-              FROM contracts") ?: [];
+                SUM(c.status NOT IN ('executed', 'expired', 'terminated')) AS active,
+                SUM(c.status IN ('legal_review', 'negotiation', 'approval')) AS review,
+                SUM(c.status = 'ready_for_signature') AS signature,
+                SUM(c.status IN ('executed', 'expired', 'terminated')) AS closed
+              FROM contracts c WHERE $scope", $sp) ?: [];
         $renewals = 0;
         try { $renewals = (new ContractRenewalService($this->db, $this))->countUpcoming(); } catch (Throwable $e) { /* before the v2.6.2.sql columns exist */ }
         return array_map('intval', ['all' => $r['total'] ?? 0, 'active' => $r['active'] ?? 0, 'review' => $r['review'] ?? 0,

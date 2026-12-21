@@ -159,9 +159,10 @@ trait ContractRenewalServiceJob
             }
         }
         // Only people who can open the contract get its details.
-        return array_values(array_filter($out, function ($u) {
+        // A restricted contract: only its legal owner and the people on its access list.
+        return array_values(array_filter($out, function ($u) use ($k) {
             $ctx = $this->userCtx((int)$u['id']);
-            return $ctx && ContractService::canView($ctx);
+            return $ctx && ContractService::canView($ctx) && (empty($k['id']) || ContractPolicy::sees($this->db, $ctx, $k));
         }));
     }
 
