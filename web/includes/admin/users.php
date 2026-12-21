@@ -15,8 +15,8 @@ if (!defined('ADMIN_DISPATCH')) { http_response_code(403); exit('Forbidden'); }
  * perspective -- super useful for support tickets. Super admins can impersonate
  * anyone; regular admins can't impersonate super admins (nice try though).
  *
- * Deleting a user with vendors? No problem -- we'll show you what they own
- * and let you reassign everything to someone else before pulling the trigger.
+ * Removing a user keeps the account as departed (no sign-in, no contact details) and hands what they held to
+ * the handover ledger (Admin > Departed users), or straight to the person chosen in the removal dialog.
  *
  * Available variables from admin.php:
  *   $db, $auth, $security, $config, $user, $theme, $session, $acl,
@@ -31,7 +31,10 @@ require __DIR__ . '/users/actions.php';
 // ============================================================================
 // Data Loading
 // ============================================================================
-$allUsers = $db->fetchAll('SELECT id, username, email, full_name, is_active, is_admin, is_super_admin, totp_enabled, last_login FROM users ORDER BY id');
+// Departed people are not listed here: Admin > Departed users keeps them, with what they held and who took it over.
+$allUsers = $db->fetchAll('SELECT id, username, email, full_name, is_active, is_admin, is_super_admin, totp_enabled, last_login FROM users
+    WHERE departed_at IS NULL ORDER BY id');
+$umHandoverOpen = (new UserDepartureService($db))->openCount();
 $allGroups = $acl->getAllGroups();
 
 // Posture Management: offered only while Grip is enabled, with a picker of the
@@ -68,6 +71,8 @@ $userGroupAssignments = $acl->getAllUserGroups();
             <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #000; font-size: 18px; opacity: 0.1; pointer-events: none; filter: grayscale(100%);">🔍</span>
         </div>
         <div style="display: flex; gap: 10px;">
+            <a href="admin.php?section=handover" class="btn btn-secondary" id="umHandoverLink"><?php echo e(t('admin_users.departed_link')); ?><?php if ($umHandoverOpen): ?>
+                <span class="badge badge-warning" id="umHandoverCount"><?php echo (int)$umHandoverOpen; ?></span><?php endif; ?></a>
             <a href="admin-users-import.php" class="btn" style="background: #6c757d; color: white;"><?php echo e(t('admin_users.import_users')); ?></a>
             <button class="btn btn-primary" data-action="openCreateUserModal">+ <?php echo e(t('admin_users.create_user_btn')); ?></button>
         </div>
@@ -190,7 +195,7 @@ $userGroupAssignments = $acl->getAllUserGroups();
                             <button type="submit" name="toggle_user_active" class="btn btn-sm" style="background: #10b981; color: white;"><?php echo e(t('admin_users.activate_btn')); ?></button>
                         <?php endif; ?>
                     </form>
-                    <button class="btn btn-sm" style="background: #dc2626; color: white;" data-action="confirmDeleteUser" data-args="[<?php echo (int)$u['id']; ?>, <?php echo htmlspecialchars(json_encode($u['full_name']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($u['username']), ENT_QUOTES, 'UTF-8'); ?>]"><?php echo e(t('admin_users.delete_btn')); ?></button>
+                    <button class="btn btn-sm" style="background: #dc2626; color: white;" data-action="confirmDeleteUser" data-args="[<?php echo (int)$u['id']; ?>, <?php echo htmlspecialchars(json_encode($u['full_name']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode($u['username']), ENT_QUOTES, 'UTF-8'); ?>]"><?php echo e(t('admin_users.remove_btn')); ?></button>
                     <?php endif; ?>
                 </td>
             </tr>

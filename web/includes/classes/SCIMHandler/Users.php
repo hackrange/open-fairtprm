@@ -10,7 +10,7 @@ trait SCIMHandlerUsers
 
     private function getUser($id) {
         $user = $this->db->fetchOne(
-            'SELECT * FROM users WHERE id = :id',
+            'SELECT * FROM users WHERE id = :id AND departed_at IS NULL',
             [':id' => intval($id)]
         );
 
@@ -40,14 +40,14 @@ trait SCIMHandlerUsers
         }
 
         $total = $this->db->fetchOne(
-            "SELECT COUNT(*) as cnt FROM users WHERE {$where}",
+            "SELECT COUNT(*) as cnt FROM users WHERE departed_at IS NULL AND ({$where})",
             $params
         );
         $totalResults = intval($total['cnt']);
 
         $offset = $startIndex - 1;
         $users = $this->db->fetchAll(
-            "SELECT * FROM users WHERE {$where} ORDER BY id ASC LIMIT {$count} OFFSET {$offset}",
+            "SELECT * FROM users WHERE departed_at IS NULL AND ({$where}) ORDER BY id ASC LIMIT {$count} OFFSET {$offset}",
             $params
         );
 
@@ -156,7 +156,7 @@ trait SCIMHandlerUsers
 
     private function replaceUser($id) {
         $user = $this->db->fetchOne(
-            'SELECT * FROM users WHERE id = :id',
+            'SELECT * FROM users WHERE id = :id AND departed_at IS NULL',
             [':id' => intval($id)]
         );
 
@@ -196,7 +196,7 @@ trait SCIMHandlerUsers
 
     private function patchUser($id) {
         $user = $this->db->fetchOne(
-            'SELECT * FROM users WHERE id = :id',
+            'SELECT * FROM users WHERE id = :id AND departed_at IS NULL',
             [':id' => intval($id)]
         );
 
@@ -287,7 +287,7 @@ trait SCIMHandlerUsers
 
     private function deleteUser($id) {
         $user = $this->db->fetchOne(
-            'SELECT * FROM users WHERE id = :id',
+            'SELECT * FROM users WHERE id = :id AND departed_at IS NULL',
             [':id' => intval($id)]
         );
 
@@ -296,11 +296,10 @@ trait SCIMHandlerUsers
             return;
         }
 
-        // Soft-delete: deactivate the user rather than hard-delete
-        $this->db->update('users', ['is_active' => 0], 'id = :id', [':id' => $user['id']]);
-
-        $this->logAudit('scim_user_deactivated', $user['id'], ['username' => $user['username']]);
-        ContractIdentityService::notify($this->db, (int)$user['id'], 'scim');
+        // The identity provider removed the person: the account is kept as departed (no sign-in, no contact details,
+        // name kept on its records) and what they held waits in Admin > Departed users. A deactivation is a PATCH.
+        $this->logAudit('scim_user_deleted', $user['id'], ['username' => $user['username']]);
+        (new UserDepartureService($this->db))->depart((int)$user['id'], 'scim', null);
 
         http_response_code(204);
         exit;

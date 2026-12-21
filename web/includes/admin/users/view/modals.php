@@ -125,8 +125,9 @@
 <div id="deleteUserModal" class="modal">
     <div class="modal-content" style="max-width: 550px;">
         <span class="close" data-action="closeDeleteUserModal">&times;</span>
-        <h3 style="margin-top: 0; color: #dc2626;"><?php echo e(t('admin_users.delete_user')); ?></h3>
+        <h3 style="margin-top: 0; color: #dc2626;"><?php echo e(t('admin_users.remove_user')); ?></h3>
         <p id="delete_user_info" style="color: #666; margin-bottom: 15px;"></p>
+        <p id="delete_user_departure" style="font-size: 13px; color: #374151; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 12px;"><?php echo e(t('admin_users.departure_note')); ?></p>
 
         <div id="delete_user_vendors_section" style="display: none; margin-bottom: 20px;">
             <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
@@ -135,7 +136,7 @@
                     <div>
                         <strong style="color: #92400e;"><?php echo e(t('admin_users.has_vendors_title')); ?></strong>
                         <p style="margin: 5px 0 0; font-size: 13px; color: #78350f;">
-                            <?php echo e(t('admin_users.reassign_prompt')); ?>
+                            <?php echo e(t('admin_users.remove_reassign_prompt')); ?>
                         </p>
                     </div>
                 </div>
@@ -169,7 +170,7 @@
                     <span data-action="clearReassignUser" style="margin-left: 10px; cursor: pointer; color: #1e40af;">&times; <?php echo e(t('admin_users.remove')); ?></span>
                 </div>
                 <div style="margin-top: 5px; font-size: 12px; color: #666;">
-                    <?php echo e(t('admin_users.reassign_empty_hint')); ?>
+                    <?php echo e(t('admin_users.remove_reassign_hint')); ?>
                 </div>
             </div>
             <!-- User data for typeahead -->
@@ -177,6 +178,7 @@
             <?php
             $usersForReassign = [];
             foreach ($allUsers as $u) {
+                if (empty($u['is_active'])) continue;
                 $usersForReassign[] = [
                     'id' => $u['id'],
                     'username' => $u['username'],
@@ -193,7 +195,7 @@
             <div style="display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 20px;">✓</span>
                 <div style="color: #166534; font-size: 13px;">
-                    <?php echo e(t('admin_users.no_vendors_message')); ?>
+                    <?php echo e(t('admin_users.remove_no_vendors')); ?>
                 </div>
             </div>
         </div>
@@ -206,7 +208,7 @@
 
             <div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 15px; border-top: 1px solid #e5e7eb;">
                 <button type="button" class="btn btn-secondary" data-action="closeDeleteUserModal"><?php echo e(t('admin_users.cancel_btn')); ?></button>
-                <button type="submit" class="btn" style="background: #dc2626; color: white;" id="confirmDeleteBtn"><?php echo e(t('admin_users.delete_user')); ?></button>
+                <button type="submit" class="btn" style="background: #dc2626; color: white;" id="confirmDeleteBtn"><?php echo e(t('admin_users.remove_user')); ?></button>
             </div>
         </form>
     </div>

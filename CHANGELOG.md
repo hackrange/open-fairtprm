@@ -92,6 +92,25 @@ project adheres to [Semantic Versioning](https://semver.org/).
   contract whose legal owner was a Cyber TPRM user (and not also Legal or an
   administrator) gets a handover task on the account changes list, so a
   manager can take it over. The access policy texts and documentation say so.
+- **New: People who leave are handed over, not erased.** Removing a person in
+  Admin > Users, or a SCIM DELETE from the identity provider, now keeps the
+  account as departed: it can never sign in again (password, two-factor,
+  administrator flags, groups, sessions, API and embed tokens are taken
+  away), its email is cleared and its user name freed, it leaves every list
+  of people, and its name stays so every record still says who created,
+  approved or did it. What the person was responsible for (vendors they
+  requested, stakeholder seats, scheduled-action assignments, open Cyber
+  tasks, open GRC work, control, policy and risk ownership, policy approval,
+  audit lead, Posture tenant access) becomes unassigned and is written to a
+  permanent handover ledger with the role they held. The new Admin > Departed
+  users page lists each departure (who, when, removed by whom, groups held)
+  and its records: select some or all and give them to a person allowed to
+  hold them, or close the ones no longer needed with a note. A record changed
+  by someone else in the meantime is left as it is. The removal dialog can
+  still hand everything to one person at once. Closed work is history and is
+  not touched; contract duties go to the contract handover queue as before.
+  Every removal, reassignment and closing is in the audit log. A plain
+  deactivation changes none of this.
 - **New: Import executed contracts from another system.** Contracts > Import
   executed contracts takes a ZIP holding `contracts.csv` and the contract
   files, or a CSV alone whose `file` column holds https links. Each row is

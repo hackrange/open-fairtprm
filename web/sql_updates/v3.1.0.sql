@@ -9378,3 +9378,61 @@ CREATE TABLE IF NOT EXISTS `contract_deletions` (
   KEY `idx_cdel_at` (`deleted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Permanent record of deleted contracts; rows are never changed or removed';
+
+-- People who left: an account removed by an administrator or by SCIM is kept as "departed" (no sign-in, no contact
+-- details) so every record still names who did it. What the person was responsible for, and the access they held,
+-- is written to a permanent handover ledger; responsibilities wait there as unassigned until an administrator
+-- reassigns them.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'departed_at') = 0,
+  'ALTER TABLE `users` ADD COLUMN `departed_at` datetime DEFAULT NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'departed_by') = 0,
+  'ALTER TABLE `users` ADD COLUMN `departed_by` int(10) unsigned DEFAULT NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.statistics
+   WHERE table_schema = DATABASE() AND table_name = 'users' AND index_name = 'idx_users_departed') = 0,
+  'ALTER TABLE `users` ADD KEY `idx_users_departed` (`departed_at`)',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+CREATE TABLE IF NOT EXISTS `user_departures` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(10) unsigned NOT NULL,
+  `former_name` varchar(255) NOT NULL DEFAULT '',
+  `former_username` varchar(255) NOT NULL DEFAULT '',
+  `source` varchar(16) NOT NULL DEFAULT 'admin',
+  `departed_by` int(10) unsigned DEFAULT NULL,
+  `departed_by_name` varchar(255) DEFAULT NULL,
+  `departed_at` datetime NOT NULL,
+  `groups_held` text DEFAULT NULL,
+  `summary` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_departures_user` (`user_id`),
+  KEY `idx_user_departures_at` (`departed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `user_handover_items` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `departure_id` int(10) unsigned NOT NULL,
+  `former_user_id` int(10) unsigned NOT NULL,
+  `area` varchar(24) NOT NULL,
+  `item` varchar(40) NOT NULL,
+  `record_id` int(10) unsigned DEFAULT NULL,
+  `label` varchar(255) NOT NULL DEFAULT '',
+  `role` varchar(32) NOT NULL DEFAULT '',
+  `snapshot` text DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'unassigned',
+  `reassigned_to` int(10) unsigned DEFAULT NULL,
+  `reassigned_by` int(10) unsigned DEFAULT NULL,
+  `reassigned_at` datetime DEFAULT NULL,
+  `note` varchar(500) DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_handover_departure` (`departure_id`, `status`),
+  KEY `idx_handover_status` (`status`),
+  KEY `idx_handover_former` (`former_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

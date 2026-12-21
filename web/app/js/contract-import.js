@@ -1,4 +1,4 @@
-// Import executed contracts (legal-contract-import.php): a "select all" box checks or clears every box of its list.
+// Import executed contracts (legal-contract-import.php) and Admin > Departed users: a "select all" box checks or clears every box of its list.
 // The boxes may sit outside their form (form="..." attribute), so they are found through form.elements.
 // Listeners only (CSP: no inline script).
 (function () {

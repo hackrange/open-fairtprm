@@ -9,6 +9,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $callerIsSuperAdmin = (bool)$session->get('is_super_admin');
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('admin_users.err_invalid_request');
+    } elseif (!isset($_POST['create_user']) && ($__target = (int)($_POST['user_id'] ?? $_POST['toggle_user_id'] ?? $_POST['target_user_id']
+        ?? $_POST['delete_user_id'] ?? 0)) > 0 && UserDepartureService::isDeparted($db, $__target)) {
+        // A departed account is history: it is never edited, given groups, activated, impersonated or removed again.
+        $error = t('admin_users.err_departed');
     } elseif (isset($_POST['create_user'])) {
         try {
             $username = trim($_POST['username'] ?? '');
@@ -334,58 +338,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // SECURITY: only super administrators manage administrator accounts.
                     $error = t('admin_users.err_only_super_manage_admins');
                 } else {
-                    $db->beginTransaction();
-
-                    // Reassign vendors if a reassign user is specified
-                    $reassignedVendors = 0;
-                    $reassignedStakeholders = 0;
-
-                    if ($reassignUserId > 0 && $reassignUserId != $deleteUserId) {
-                        // Reassign vendor ownership (created_by)
-                        $stmt = $db->query(
-                            'UPDATE vendor_onboarding_requests SET created_by = :new_user WHERE created_by = :old_user',
-                            [':new_user' => $reassignUserId, ':old_user' => $deleteUserId]
-                        );
-                        $reassignedVendors = $stmt->rowCount();
-
-                        // Reassign stakeholder assignments
-                        // First, delete any duplicate assignments that would occur
-                        $db->query(
-                            'DELETE s1 FROM vendor_onboarding_stakeholders s1
-                             INNER JOIN vendor_onboarding_stakeholders s2
-                             ON s1.request_id = s2.request_id AND s2.user_id = :new_user
-                             WHERE s1.user_id = :old_user',
-                            [':new_user' => $reassignUserId, ':old_user' => $deleteUserId]
-                        );
-
-                        // Then reassign remaining stakeholder entries
-                        $stmt = $db->query(
-                            'UPDATE vendor_onboarding_stakeholders SET user_id = :new_user WHERE user_id = :old_user',
-                            [':new_user' => $reassignUserId, ':old_user' => $deleteUserId]
-                        );
-                        $reassignedStakeholders = $stmt->rowCount();
-                    }
-
-                    // Delete user's group assignments
-                    $db->query('DELETE FROM user_acl_groups WHERE user_id = :user_id', [':user_id' => $deleteUserId]);
-
-                    // Delete the user
-                    $db->query('DELETE FROM users WHERE id = :id', [':id' => $deleteUserId]);
-
-                    $db->commit();
-                    ContractIdentityService::notify($db, (int)$deleteUserId, 'admin', (string)($userToDelete['full_name'] ?: $userToDelete['username']));
-
-                    $auth->audit($user['id'], 'user_delete', 'users', $deleteUserId, [
-                        'old' => ['username' => $userToDelete['username'], 'full_name' => $userToDelete['full_name'], 'reassigned_to' => $reassignUserId ?: null, 'reassigned_vendors' => $reassignedVendors, 'reassigned_stakeholders' => $reassignedStakeholders]
-                    ]);
-                    $success = 'User "' . $userToDelete['full_name'] . '" (' . $userToDelete['username'] . ') has been deleted';
-                    if ($reassignedVendors > 0 || $reassignedStakeholders > 0) {
-                        $success .= '. Reassigned ' . $reassignedVendors . ' vendor(s) and ' . $reassignedStakeholders . ' stakeholder assignment(s).';
-                    }
+                    // Removing keeps the account as departed: its records still name it, its responsibilities go to the
+                    // handover ledger as unassigned (or straight to the person chosen), and all of it is logged.
+                    $__dep = (new UserDepartureService($db))->depart((int)$deleteUserId, 'admin', (int)$user['id'],
+                        ($reassignUserId > 0 && $reassignUserId != $deleteUserId) ? $reassignUserId : 0);
+                    $__name = (string)($userToDelete['full_name'] ?: $userToDelete['username']);
+                    $__open = (int)($db->fetchOne("SELECT COUNT(*) AS n FROM user_handover_items WHERE departure_id = :d AND status = 'unassigned'",
+                        [':d' => $__dep['departure_id']])['n'] ?? 0);
+                    $success = t('admin_users.departed_ok', $__name);
+                    if ($__dep['reassigned']) $success .= ' ' . t('admin_users.departed_reassigned', $__dep['reassigned']['done']);
+                    if ($__open > 0) $success .= ' ' . t('admin_users.departed_open', $__open);
                 }
             }
-        } catch (Exception $e) {
-            $db->rollback();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollback();
             error_log('Error deleting user: ' . $e->getMessage());
             $error = t('admin_users.err_delete_failed');
         }

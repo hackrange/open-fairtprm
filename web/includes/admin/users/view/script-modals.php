@@ -108,7 +108,7 @@ try {
 function confirmDeleteUser(userId, fullName, username) {
     // Set basic info
     document.getElementById('delete_user_id').value = userId;
-    document.getElementById('delete_user_info').innerHTML = <?php echo json_encode(t('admin_users.delete_confirm_prefix')); ?> + escapeHtml(fullName) + '</strong> (' + escapeHtml(username) + <?php echo json_encode(t('admin_users.delete_confirm_suffix')); ?>;
+    document.getElementById('delete_user_info').innerHTML = <?php echo json_encode(t('admin_users.remove_confirm_prefix')); ?> + escapeHtml(fullName) + '</strong> (' + escapeHtml(username) + <?php echo json_encode(t('admin_users.remove_confirm_suffix')); ?>;
 
     // Store the user being deleted to exclude from typeahead
     deleteUserIdExclude = userId;

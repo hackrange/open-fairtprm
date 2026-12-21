@@ -90,6 +90,7 @@ $sectionFiles = [
     'shadow-saas' => 'shadow-saas-grip.php',
     'users'     => 'users.php',
     'groups'    => 'groups.php',
+    'handover'  => 'handover.php',
     'backup'    => 'backup.php',
     'updates'   => 'updates.php',
     'activity'  => 'activity-log.php',

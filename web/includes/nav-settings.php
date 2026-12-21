@@ -16,6 +16,7 @@ if (!function_exists('navSettingsAreas')) {
                            ['admin.nav_sql_updates', 'admin.php?section=updates', 'lightning-02'], ['admin.nav_activity_log', 'admin.php?section=activity', 'file-03'],
                            ['admin.nav_version', 'admin.php?section=version', 'git-branch-01']],
             'access' => [['admin.nav_users', 'admin.php?section=users', 'user-03'], ['admin.nav_acl_groups', 'admin.php?section=groups', 'users-01'],
+                         ['admin_handover.nav', 'admin.php?section=handover', 'user-03'],
                          ['admin.nav_saml_sso', 'admin.php?section=saml', 'users-01'], ['admin.nav_restful_api', 'admin.php?section=api-management', 'key-01'],
                          ['nav.settings.embed_tokens', 'admin.php?section=embed-tokens', 'globe-01']],
             'tprm' => [['admin.nav_workflow_rules', 'admin.php?section=workflows', 'dataflow-02'],

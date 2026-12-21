@@ -495,6 +495,8 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/pages/legal-contract-import/waiting.php /var/www/html/includes/classes/ContractImport/Activate.php \
         /var/www/html/includes/classes/ContractImport/Attribution.php /var/www/html/includes/classes/ContractDeletionService.php \
         /var/www/html/includes/classes/ContractDeletion/Purge.php /var/www/html/includes/pages/legal-contract/cards/deletion.php \
+        /var/www/html/includes/classes/UserDepartureService.php /var/www/html/includes/classes/UserDeparture/Items.php \
+        /var/www/html/includes/classes/UserDeparture/Reassign.php /var/www/html/includes/admin/handover.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
