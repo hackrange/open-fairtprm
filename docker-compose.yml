@@ -9,7 +9,6 @@ services:
       dockerfile: Dockerfile
     image: dockerregistry.fairtprm.com/fairtprm:v3.1.0
     container_name: fairtprm
-    privileged: true
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

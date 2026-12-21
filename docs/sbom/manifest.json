@@ -2,8 +2,8 @@
  "schema_version": 1,
  "product": "fairtprm",
  "version": "v3.1.0",
- "snapshot_id": "182daace8ccb3e44546e",
- "scan_id": "20261220T235735Z-429d87686753",
+ "snapshot_id": "56550833f2fbdc65c619",
+ "scan_id": "20261221T005104Z-429d87686753",
  "image": {
   "id": "sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81",
   "repo_digests": [
@@ -13,7 +13,7 @@
   "os": "Ubuntu 26.04",
   "built": "2026-12-20T22:15:51Z"
  },
- "assessed": "2026-12-20T23:57:35Z",
+ "assessed": "2026-12-21T00:51:04Z",
  "policy_revision": "2026-12-20.1",
  "decision": "PASS",
  "result": "pass",
@@ -27,7 +27,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-20T23:57:35Z",
+   "retrieved": "2026-12-21T00:51:04Z",
    "published": "2026-12-20T06:18:31Z",
    "records": null,
    "sha256": null,
@@ -73,7 +73,7 @@
  "signing": "not done: no signature or build attestation is published",
  "files": {
   "ADVISORIES.md": {
-   "sha256": "dfb4ba1d9994c2ad5f8adb27bffb44758a70e6c08b9756f6bc3703c81a5c8bcf",
+   "sha256": "43f15f7702cbdaf62147380733364793680cd52c74165c82affa11d44028763e",
    "bytes": 24185
   },
   "HISTORY.md": {
@@ -89,7 +89,7 @@
    "bytes": 6853
   },
   "advisories.json": {
-   "sha256": "f404f953f1fcc225b5b47b265be6b916dbec7beee8da2ecfa1c66482c539fc24",
+   "sha256": "4db2ce3c108bf478c73794ea12293b80c6d6458053eb5d69befaf7e7a7a3f6db",
    "bytes": 1225535
   },
   "components.json": {
@@ -113,7 +113,7 @@
    "bytes": 85867
   },
   "vex.json": {
-   "sha256": "c0183d302302efba8b0d5e69748622948c7d3a45813ed0458e66707d006c383f",
+   "sha256": "2d229ea8e5cf3ca2905646456e25b57fb15f9de222bafbe5d1a8405f3f8f33c3",
    "bytes": 63734
   }
  }

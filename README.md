@@ -512,7 +512,6 @@ curl -s https://dockerregistry.fairtprm.com/v2/fairtprm/tags/list
 ```bash
 docker run -d \
   --name fairtprm \
-  --privileged \
   -p 127.0.0.1:8080:8080 \
   -v fairtprm_persistent:/persistent \
   -v fairtprm_mariadb:/var/lib/mysql \

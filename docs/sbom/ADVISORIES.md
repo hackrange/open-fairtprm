@@ -8,7 +8,7 @@
 | Image digest | `sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81` |
 | Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0fa6e1880e365ddb81` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-20T22:15:51Z / 2026-12-20T23:57:35Z |
+| Image built / assessed (UTC) | 2026-12-20T22:15:51Z / 2026-12-21T00:51:04Z |
 | Advisory database | built 2026-12-20T06:18:31Z (grype 0.124.0) |
 | Policy revision | 2026-12-20.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
@@ -203,15 +203,15 @@ A support end date is printed only when it was read from the distribution's own 
 
 | Component | Installed | Source | Security updates by | Support end | Evidence | Note |
 |---|---|---|---|---|---|---|
-| Operating system (Ubuntu 26.04) | base-files 14ubuntu6.3 | Ubuntu main | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | standard security maintenance; paid extended maintenance runs to 2036-04-23 |
-| PHP runtime and extensions | libapache2-mod-php8.5 8.5.4-0ubuntu1.8 | Ubuntu main (11) and Ubuntu universe (3) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | php8.5-intl, php8.5-xsl, php8.5-zip from universe, built from the same source as the main packages and updated with it |
-| Apache HTTP Server | apache2-bin 2.4.66-2ubuntu2.10 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| MariaDB | mariadb-server 1:11.8.6-5ubuntu0.1 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| OpenSSL | libssl3t64 3.5.5-1ubuntu3.8 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| LibreOffice | libreoffice-core 4:26.2.7.3-0ubuntu0.26.04.1 | Ubuntu main (14) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| Python and UNO bridge | python3.14-minimal 3.14.4-1ubuntu0.2 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| ClamAV | clamav-daemon 1.5.5+dfsg-0ubuntu0.26.04.1 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| Poppler PDF utilities | poppler-utils 26.01.0-2ubuntu0.3 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1621 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| Operating system (Ubuntu 26.04) | base-files 14ubuntu6.3 | Ubuntu main | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | standard security maintenance; paid extended maintenance runs to 2036-04-23 |
+| PHP runtime and extensions | libapache2-mod-php8.5 8.5.4-0ubuntu1.8 | Ubuntu main (11) and Ubuntu universe (3) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | php8.5-intl, php8.5-xsl, php8.5-zip from universe, built from the same source as the main packages and updated with it |
+| Apache HTTP Server | apache2-bin 2.4.66-2ubuntu2.10 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| MariaDB | mariadb-server 1:11.8.6-5ubuntu0.1 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| OpenSSL | libssl3t64 3.5.5-1ubuntu3.8 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| LibreOffice | libreoffice-core 4:26.2.7.3-0ubuntu0.26.04.1 | Ubuntu main (14) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| Python and UNO bridge | python3.14-minimal 3.14.4-1ubuntu0.2 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| ClamAV | clamav-daemon 1.5.5+dfsg-0ubuntu0.26.04.1 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| Poppler PDF utilities | poppler-utils 26.01.0-2ubuntu0.3 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1620 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
 | ModSecurity (WAF module) | 2.9.16 | upstream release, built from source in the image build | OWASP ModSecurity project | not verified | not verified | newest upstream 2.9.x release at the check: 2.9.16 |
 | PHP libraries (Composer, 9) | dompdf/dompdf v3.1.6, dompdf/php-font-lib 1.0.2, dompdf/php-svg-lib 1.0.2, masterminds/html5 2.10.0, onelogin/php-saml 4.3.2, phpmailer/phpmailer v7.5.0, robrichards/xmlseclibs 3.1.5, sabberworm/php-css-parser v9.3.0, thecodingmachine/safe v3.4.0 | Composer (Packagist) | each upstream project | not verified | not verified | covered by release check G02: no Critical or High advisory may ship |
 
@@ -241,7 +241,7 @@ The output must contain `sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0f
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `182daace8ccb3e44546e`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `56550833f2fbdc65c619`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -252,7 +252,7 @@ The output must contain `sha256:429d87686753628fd6901fc76c2686c6745202b2a5900c0f
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-20T23:57:35Z | 2026-12-20T06:18:31Z | - | - |
+| Advisory database | retrieved 2026-12-21T00:51:04Z | 2026-12-20T06:18:31Z | - | - |
 | CISA KEV | retrieved 2026-12-20T23:49:19Z | 2026.12.18 | 1861 | `995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1` |
 | FIRST EPSS | retrieved 2026-12-20T23:49:19Z | 2026-12-20 | 213 | `28b1452b43c646d9ab7a186080a892375398a0d39ce40c1fa7f732c38c73f058` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |

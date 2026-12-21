@@ -48,6 +48,15 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **The container no longer starts in privileged mode.** `docker-compose.yml`
+  and the `docker run` example in the README asked for it, which gave the
+  container every kernel capability and all host devices and turned off the
+  default seccomp and AppArmor profiles. Nothing in the image needs that: it
+  runs with Docker's default capabilities. On an existing installation, remove
+  the `privileged: true` line from your `docker-compose.yml` (or `--privileged`
+  from your `docker run` command) and recreate the container with
+  `docker compose up -d`; the data stays in the volumes. The image itself did
+  not change.
 - **Clearer security evidence:** `docs/sbom/ADVISORIES.md` now opens with the
   exact image assessed, the release decision and what can be patched today. It
   counts package matches and unique CVEs separately, shows the distribution's
