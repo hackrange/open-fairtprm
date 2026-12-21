@@ -48,6 +48,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **Security policy:** a `SECURITY.md` at the root of the repository says which
+  versions get security fixes, how to report a vulnerability privately, what
+  response to expect, and which kinds of report are out of scope. There is no
+  bug bounty.
 - **Risk acceptances in the advisory report:** an advisory that has no fixed
   version can now carry a recorded, time-limited risk acceptance (at most 30
   days). It is published in the exception register of `docs/sbom/ADVISORIES.md`
