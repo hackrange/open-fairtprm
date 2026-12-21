@@ -485,6 +485,9 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/ContractPdfSig.php /var/www/html/includes/classes/ContractPdfTail.php \
         /var/www/html/includes/classes/ContractSignSpots.php \
         /var/www/html/includes/classes/ContractExecutionService.php \
+        /var/www/html/includes/classes/ContractTermsService.php \
+        /var/www/html/includes/classes/ContractTerms/Records.php \
+        /var/www/html/includes/classes/ContractAccess/ReadAccess.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \

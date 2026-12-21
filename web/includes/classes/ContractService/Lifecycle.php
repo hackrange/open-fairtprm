@@ -4,6 +4,10 @@
 
 trait ContractServiceLifecycle
 {
+    // Events a reader causes without changing anything: allowed with temporary read access (logEvent).
+    const READ_EVENTS = ['downloaded', 'pdf_downloaded', 'redline_downloaded', 'review_copy_downloaded', 'sign_pdf_downloaded',
+                         'notice_letter_downloaded', 'notice_proof_downloaded'];
+
     /**
      * $c from ctx(), or from ContractPortalService::portalCtx() for an upload
      * through the vendor portal (that service checks the link first; here a
@@ -203,7 +207,11 @@ trait ContractServiceLifecycle
         $own = !$this->db->inTransaction();
         if ($own) $this->db->beginTransaction();
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
+            $k = $this->db->fetchOne("SELECT id, restricted, legal_owner_id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
+            // Every change of a contract is logged here: someone who only has temporary read access changes nothing.
+            if ($k && !in_array($event, self::READ_EVENTS, true) && ContractPolicy::readOnly($this->db, $c, $k)) {
+                throw new RuntimeException('contracts.err_read_only');
+            }
             $prev = (string)($this->db->fetchOne("SELECT hash FROM contract_events WHERE contract_id = :c ORDER BY id DESC LIMIT 1",
                                                  [':c' => $contractId])['hash'] ?? str_repeat('0', 64));
             $uid = !empty($c['uid']) ? (int)$c['uid'] : null;

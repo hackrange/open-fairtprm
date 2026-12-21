@@ -40,4 +40,5 @@
                         <button type="submit" class="clm-btn <?php echo (int)$clm['restricted'] === 1 ? 'clm-btn-outline' : ''; ?>" id="accRestrictBtn"><?php echo e(t((int)$clm['restricted'] === 1 ? 'contracts.acc_unrestrict_btn' : 'contracts.acc_restrict_btn')); ?></button>
                     </form>
                     <?php endif; ?>
+<?php require __DIR__ . '/access-read.php'; ?>
                 </div>

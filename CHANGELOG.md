@@ -84,6 +84,43 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **New: Temporary read access to a contract.** Legal, Procurement and
+  administrators can let one person read a contract they can open themselves,
+  with its files and history, until a chosen day at most 30 days away. It is
+  given from the contract's Access card with a written reason.
+  - The person can read and download, and change nothing, whatever their
+    role; every change they try is refused. Bulk actions leave the contract
+    out for them.
+  - It cannot be passed on, given to oneself, or given to someone who can
+    already open the contract. It ends by itself on that day, or earlier when
+    the person who gave it or Legal ends it.
+  - The legal owner and the people on the access list are emailed. Each step
+    is on the contract's activity log and the audit log. It never counts as a
+    place on the access list.
+- **New: Effective terms on every contract.** A master agreement, its orders
+  and later amendments can each state a different value for the same term (an
+  incident notice period, a deletion deadline, a liability cap). The new
+  Effective terms card answers which one governs this contract on a chosen
+  day, and from which passage.
+  - Legal records a term with the section it is in and the quoted passage,
+    optionally narrowed to one agreement under this one and to a period. It
+    counts once a legal user confirms it.
+  - Legal records how agreements relate: this one amends, supersedes,
+    incorporates, renews or applies to another, for all of it or for one
+    agreement under it, from and until a date. The existing parent link stays
+    as it was, for navigation.
+  - Only confirmed terms of signed agreements count; a draft has no effect.
+    One term replaces another only when a recorded relation says so, or, in
+    the same agreement, when it is narrower or replaces an earlier entry.
+    Otherwise different values are shown as a conflict, never guessed from
+    upload or entry order. The replaced passage is shown with the answer.
+  - When one of the agreements involved is restricted and a person cannot open
+    it, Legal, Procurement and administrators see "Restricted source: ask
+    Legal" for that term, with nothing of the hidden agreement. Anyone else
+    does not see the term at all, so they cannot tell that a restricted
+    agreement exists.
+  - Terms and relations are voided with a reason, never deleted, and every
+    step is on the contract's activity log and the audit log.
 - **Insurance is judged by the certificate in force today.** The contract
   insurance card, the dashboard's insurance gaps and the cyber cover that FAIR
   reads used the certificate with the latest expiration date, so an early

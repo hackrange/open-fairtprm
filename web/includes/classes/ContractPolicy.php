@@ -30,6 +30,8 @@ class ContractPolicy
     /** Revision of the rules in this file. Recorded with decisions, with the preset and its change counter. */
     const RULES = '2026-12-21.1';
     const REASON_MIN = 20;
+    // Temporary read access (ContractAccessService::delegateRead) runs to a day at most this far ahead.
+    const READ_MAX_DAYS = 30;
     const HOURS_MIN = 1;
     const HOURS_MAX = 24;
     const HOURS_DEFAULT = 4;
@@ -135,13 +137,33 @@ class ContractPolicy
     // One contract
     // ------------------------------------------------------------------
 
-    /** Is this user on the contract's access list right now? */
-    public static function onList(Database $db, int $contractId, int $uid): bool
+    /** Is this user on the contract's access list right now? $full: not counting temporary read access. */
+    public static function onList(Database $db, int $contractId, int $uid, bool $full = false): bool
     {
         if ($uid <= 0) return false;
         return (bool)$db->fetchOne(
             "SELECT id FROM contract_access_grants WHERE contract_id = :c AND user_id = :u AND revoked_at IS NULL
-                AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()) LIMIT 1", [':c' => $contractId, ':u' => $uid]);
+                AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())" . ($full ? " AND kind <> 'read'" : '') . " LIMIT 1", [':c' => $contractId, ':u' => $uid]);
+    }
+
+    /**
+     * Does $c open this contract only through temporary read access? Then it is read only, whatever the role:
+     * the contract page works with readerCtx(). $contract needs id, restricted, legal_owner_id.
+     */
+    public static function readOnly(Database $db, ?array $c, array $contract): bool
+    {
+        if ($c === null || !empty($c['api'])) return false;
+        $uid = (int)($c['uid'] ?? 0);
+        if (self::roleCan($c, 'view') && (empty($contract['restricted']) || ($uid > 0 && (int)($contract['legal_owner_id'] ?? 0) === $uid))) return false;
+        if (self::onList($db, (int)$contract['id'], $uid, true)) return false;
+        return self::onList($db, (int)$contract['id'], $uid);
+    }
+
+    /** The same person without any contract role: may read what they can open, change nothing. */
+    public static function readerCtx(array $c): array
+    {
+        return array_merge($c, ['admin' => false, 'cyber' => false, 'legal' => false, 'procurement' => false, 'auditor' => false,
+                                'listed' => true, 'read_only' => true]);
     }
 
     /** Has the user any live entry on any access list? Lets a user with no CLM role reach the pages. */
@@ -179,14 +201,16 @@ class ContractPolicy
      * The same rule as SQL, for lists, counts and reports: [condition, params]. $a is the alias of `contracts`.
      * Always combine it into the WHERE clause before any LIMIT, count or sum.
      */
-    public static function scope(?array $c, string $a = 'c'): array
+    public static function scope(?array $c, string $a = 'c', bool $write = false): array
     {
+        // $write: contracts this user may change, if their role allows it; temporary read access does not count.
         if ($c === null) return ['1 = 1', []];
         if (!empty($c['api'])) return [self::roleCan($c, 'view') ? "$a.restricted = 0" : '0 = 1', []];
         $uid = (int)($c['uid'] ?? 0);
         $n = ++self::$seq;
         $listed = "EXISTS (SELECT 1 FROM contract_access_grants pg$n WHERE pg$n.contract_id = $a.id AND pg$n.user_id = :pgu$n
-                           AND pg$n.revoked_at IS NULL AND (pg$n.expires_at IS NULL OR pg$n.expires_at > UTC_TIMESTAMP()))";
+                           AND pg$n.revoked_at IS NULL AND (pg$n.expires_at IS NULL OR pg$n.expires_at > UTC_TIMESTAMP())"
+                . ($write ? " AND pg$n.kind <> 'read'" : '') . ")";
         if (!self::roleCan($c, 'view')) return [$listed, [":pgu$n" => $uid]];
         return ["($a.restricted = 0 OR $a.legal_owner_id = :pou$n OR $listed)", [":pou$n" => $uid, ":pgu$n" => $uid]];
     }

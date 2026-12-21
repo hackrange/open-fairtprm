@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:41941b9a-50a6-5406-bb76-7625c73550f2",
+ "serialNumber": "urn:uuid:8d211620-bb56-5f05-8f6d-e90435d55555",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-21T13:01:54Z",
+  "timestamp": "2026-12-21T14:48:00Z",
   "tools": {
    "components": [
     {
@@ -25,12 +25,12 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3A334aed1434c5ca1ce13311dc517956e4f71710616019c42ee217a4afcf074909?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3Ae42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:334aed1434c5ca1ce13311dc517956e4f71710616019c42ee217a4afcf074909"
+    "value": "sha256:e42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",

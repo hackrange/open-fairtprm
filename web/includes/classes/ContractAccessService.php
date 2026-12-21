@@ -10,8 +10,12 @@
  * revision in force. Exceptional access is never silent: the legal owner and the people on the access list get an
  * email, and the entry stays on the review list until a second person who manages contracts has reviewed it.
  */
+require_once __DIR__ . '/ContractAccess/ReadAccess.php';
+
 class ContractAccessService
 {
+    use ContractAccessRead;
+
     const REASON_MAX = 1000;
 
     private Database $db;
@@ -69,7 +73,8 @@ class ContractAccessService
     /** Put a user on the list if not there already. Returns true when a row was added. No permission check: callers decide. */
     public function ensureListed(int $contractId, int $userId, string $why, ?int $by): bool
     {
-        if ($userId <= 0 || ContractPolicy::onList($this->db, $contractId, $userId)) return false;
+        // Temporary read access does not count: someone who needs to act (an approver, a delegate) gets a full entry.
+        if ($userId <= 0 || ContractPolicy::onList($this->db, $contractId, $userId, true)) return false;
         $this->db->insert('contract_access_grants', ['contract_id' => $contractId, 'user_id' => $userId, 'kind' => 'grant',
             'reason' => mb_substr($why, 0, self::REASON_MAX), 'granted_by' => $by ?: null, 'created_at' => self::now()]);
         return true;
@@ -134,7 +139,7 @@ class ContractAccessService
         $reason = $this->reason($reason);
         $u = $this->db->fetchOne("SELECT id, full_name FROM users WHERE id = :id AND is_active = 1", [':id' => $userId]);
         if (!$u) throw new InvalidArgumentException('contracts.err_acc_user');
-        if (ContractPolicy::onList($this->db, $contractId, $userId)) throw new RuntimeException('contracts.err_acc_listed');
+        if (ContractPolicy::onList($this->db, $contractId, $userId, true)) throw new RuntimeException('contracts.err_acc_listed');
         $this->db->beginTransaction();
         try {
             $this->ensureListed($contractId, $userId, $reason, (int)$c['uid']);

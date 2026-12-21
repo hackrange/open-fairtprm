@@ -9038,7 +9038,7 @@ CREATE TABLE IF NOT EXISTS `contract_access_grants` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `contract_id` int(10) unsigned NOT NULL,
   `user_id` int(10) unsigned NOT NULL,
-  `kind` enum('grant','exceptional') NOT NULL DEFAULT 'grant',
+  `kind` enum('grant','exceptional','read') NOT NULL DEFAULT 'grant',
   `reason` varchar(1000) NOT NULL DEFAULT '',
   `granted_by` int(10) unsigned DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
@@ -9184,4 +9184,66 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
    AND table_name = 'contract_execution_evidence' AND column_name = 'rescind_reason') = 0,
   'ALTER TABLE `contract_execution_evidence` MODIFY COLUMN `assurance` enum(''verified'',''attested'',''overridden'',''exception_pending'',''exception_reviewed'',''unknown'',''rescinded'') NOT NULL, ADD COLUMN `rescind_reason` varchar(1000) NOT NULL DEFAULT '''', ADD COLUMN `rescind_requested_by` int unsigned DEFAULT NULL, ADD COLUMN `rescind_requested_at` datetime DEFAULT NULL, ADD COLUMN `rescinded_by` int unsigned DEFAULT NULL, ADD COLUMN `rescinded_at` datetime DEFAULT NULL',
   'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- CLM effective terms (CLM-01): how agreements relate over time, and the terms each one states, with their source.
+CREATE TABLE IF NOT EXISTS `contract_relations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `source_contract_id` int(10) unsigned NOT NULL COMMENT 'the agreement that acts (the amendment)',
+  `target_contract_id` int(10) unsigned NOT NULL COMMENT 'the agreement acted on (the master)',
+  `kind` varchar(16) NOT NULL COMMENT 'amends, supersedes, incorporates, renews, applies_to',
+  `scope_contract_id` int(10) unsigned DEFAULT NULL COMMENT 'only for this agreement under the target (NULL = all)',
+  `effective_from` date DEFAULT NULL,
+  `effective_to` date DEFAULT NULL,
+  `note` varchar(1000) NOT NULL DEFAULT '',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `voided_at` datetime DEFAULT NULL,
+  `voided_by` int(10) unsigned DEFAULT NULL,
+  `void_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_crel_source` (`source_contract_id`, `voided_at`),
+  KEY `idx_crel_target` (`target_contract_id`, `voided_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM relations between agreements, effective-dated; voided, never deleted';
+
+CREATE TABLE IF NOT EXISTS `contract_terms` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL COMMENT 'the agreement that states the term',
+  `term_key` varchar(40) NOT NULL,
+  `value_num` decimal(18,4) DEFAULT NULL,
+  `value_text` varchar(500) NOT NULL DEFAULT '',
+  `unit` varchar(16) NOT NULL DEFAULT '',
+  `responsible` varchar(12) NOT NULL DEFAULT '' COMMENT 'us, them, both or empty',
+  `scope_contract_id` int(10) unsigned DEFAULT NULL COMMENT 'only for this agreement (NULL = the stating one and those under it)',
+  `effective_from` date DEFAULT NULL,
+  `effective_to` date DEFAULT NULL,
+  `version_id` int(10) unsigned DEFAULT NULL COMMENT 'the version the passage was read from',
+  `source_sha256` char(64) DEFAULT NULL COMMENT 'of that version''s file',
+  `source_locator` varchar(120) NOT NULL DEFAULT '' COMMENT 'page, section or paragraph',
+  `source_quote` varchar(2000) NOT NULL DEFAULT '',
+  `method` varchar(12) NOT NULL DEFAULT 'manual' COMMENT 'manual or ai',
+  `predecessor_id` int(10) unsigned DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'proposed' COMMENT 'proposed, confirmed',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `confirmed_by` int(10) unsigned DEFAULT NULL,
+  `confirmed_at` datetime DEFAULT NULL,
+  `voided_at` datetime DEFAULT NULL,
+  `voided_by` int(10) unsigned DEFAULT NULL,
+  `void_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_cterm_contract` (`contract_id`, `term_key`, `voided_at`),
+  KEY `idx_cterm_scope` (`scope_contract_id`, `term_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM structured terms with their source passage; voided, never deleted';
+
+-- Temporary read access to a contract (kind 'read'), delegated by Legal, Procurement or an administrator.
+SET @sql = IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'contract_access_grants'
+     AND column_name = 'kind' AND COLUMN_TYPE LIKE '%''read''%') = 0,
+  'ALTER TABLE `contract_access_grants` MODIFY COLUMN `kind` enum(''grant'',''exceptional'',''read'') NOT NULL DEFAULT ''grant''',
+  'DO 0'
+);
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

@@ -5,16 +5,16 @@
 | Item | Value |
 |---|---|
 | Image | `fairtprm:v3.1.0` |
-| Image digest | `sha256:334aed1434c5ca1ce13311dc517956e4f71710616019c42ee217a4afcf074909` |
-| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:334aed1434c5ca1ce13311dc517956e4f71710616019c42ee217a4afcf074909` |
+| Image digest | `sha256:e42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa` |
+| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:e42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-21T13:01:54Z / 2026-12-21T13:03:53Z |
+| Image built / assessed (UTC) | 2026-12-21T14:48:00Z / 2026-12-21T14:50:04Z |
 | Advisory database | built 2026-12-21T06:26:26Z (grype 0.124.0) |
 | Policy revision | 2026-12-21.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
 | Checks in reporting mode | REVIEW: 2 checks that are not yet enforced ask for attention (G09, G11); they do not change the decision |
 | Patches available today | 0 package matches have a fixed package published by Ubuntu and not installed |
-| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.18, retrieved 2026-12-21T08:34:17Z) |
+| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.18, retrieved 2026-12-21T14:50:04Z) |
 | Open advisories | 1190 package matches, 214 unique CVEs, none with an applicable fix to install |
 | Exceptions in use | 19 |
 | Next customer action | None required. Confirm that your installed image digest is the one above (section 9). |
@@ -32,10 +32,10 @@
 | Direct or loaded OS packages | 940 package matches, 204 unique CVEs (NVD: 5 Critical, 50 High) |
 | Fix available and not installed | 0 package matches, 0 unique CVEs, 0 package upgrades |
 | Known exploited (CISA KEV) | 0 unique CVEs, 0 in direct or loaded packages |
-| EPSS above 1% / 10% / 50% | 11 / 0 / 0 of 213 scored CVEs (retrieved 2026-12-21T08:34:17Z) |
+| EPSS above 1% / 10% / 50% | 11 / 0 / 0 of 213 scored CVEs (retrieved 2026-12-21T14:50:04Z) |
 | PHP and front-end library matches | 0 PHP, 0 front-end |
 | Exceptions | 19 in use, 0 unused, 19 expiring within 30 days, 0 expired |
-| Evidence freshness | advisory database built 2026-12-21T06:26:26Z; KEV retrieved 2026-12-21T08:34:17Z; EPSS retrieved 2026-12-21T08:34:17Z |
+| Evidence freshness | advisory database built 2026-12-21T06:26:26Z; KEV retrieved 2026-12-21T14:50:04Z; EPSS retrieved 2026-12-21T14:50:04Z |
 
 ## 3. How to read this report
 
@@ -62,9 +62,9 @@ Checks marked *enforced* decide the release. Checks marked *reporting only* are 
 | G07 | Inventory, scan and image identity agree | reporting only, not yet enforced | PASS | 0 | SBOM, reachability report, archive components and the local image name the same image | none |
 | G08 | No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads | reporting only, not yet enforced | PASS | 0 | 0 KEV matches with applicability not yet decided; 0 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 55 more with the risk accepted for a limited time (see the exception register) | none |
 | G09 | Mandatory intelligence complete and component coverage known | reporting only, not yet enforced | REVIEW | 1 | used packages without distribution security updates: libzip5 | none |
-| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 55 now, 55 at 20261221T111824Z-3c3f01a0b3e4 (image changed (same tag, new digest)) | none |
+| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 55 now, 55 at 20261221T141758Z-c115a5bc67be (image changed (same tag, new digest)) | none |
 | G11 | No component within 180 days of support end, no exception within 30 days of expiry | reporting only, not yet enforced | WARN | 19 | exception RA-001, exception RA-002, exception RA-003, exception RA-004, exception RA-005, exception RA-006, exception RA-007, exception RA-008, exception RA-009, exception RA-010, exception RA-011, exception RA-012, exception RA-013, exception RA-014, exception RA-015, exception RA-016, exception RA-017, exception RA-018, exception RA-019 | none |
-| G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-20 | none |
+| G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-21 | none |
 | G13 | ModSecurity (built from source) is the newest upstream 2.9.x release | enforced | PASS | 0 | installed 2.9.16, newest upstream 2.9.16 | none |
 | G14 | Published SBOM and advisory report under 29 days old | enforced by the age check | PASS | 0 | image and SBOM are 0 days old at this check; the report is new | none |
 
@@ -74,11 +74,11 @@ Decision under the enforced checks: **PASS**. With the reporting-only checks cou
 
 ### CISA Known Exploited Vulnerabilities
 
-Catalog version 2026.12.18, released 2026-12-18T19:46:51Z, 1861 records, retrieved 2026-12-21T08:34:17Z. Matched by CVE id against all 214 unique CVEs of this image: **0** known-exploited CVEs.
+Catalog version 2026.12.18, released 2026-12-18T19:46:51Z, 1861 records, retrieved 2026-12-21T14:50:04Z. Matched by CVE id against all 214 unique CVEs of this image: **0** known-exploited CVEs.
 
 ### FIRST EPSS
 
-Scores dated 2026-12-20 (retrieved 2026-12-21T08:34:17Z). 213 of 214 unique CVEs have a score; without a score: 1.
+Scores dated 2026-12-21 (retrieved 2026-12-21T14:50:04Z). 213 of 214 unique CVEs have a score; without a score: 1.
 
 | Probability | Unique CVEs above it |
 |---|---|
@@ -245,7 +245,7 @@ Remediation: a fixed package from Ubuntu is installed by rebuilding the image, w
 
 ## 8. Changes since the last assessment
 
-Compared with snapshot `20261221T111824Z-3c3f01a0b3e4` (assessed 2026-12-21T11:18:24Z). Basis: **image changed (same tag, new digest)**.
+Compared with snapshot `20261221T141758Z-c115a5bc67be` (assessed 2026-12-21T14:17:58Z). Basis: **image changed (same tag, new digest)**.
 
 | Change | Package matches | Unique CVEs |
 |---|---|---|
@@ -265,11 +265,11 @@ Check that the image you run is the image assessed here:
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:334aed1434c5ca1ce13311dc517956e4f71710616019c42ee217a4afcf074909`. If it does not, this report describes a different build.
+The output must contain `sha256:e42a2f604a7abb3ca0744b76cbbe0086fa64d2c777b7be69277791c7f22a71fa`. If it does not, this report describes a different build.
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `465b3f92fd3b40b492f7`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `2010490ad9412289dc81`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -280,9 +280,9 @@ The output must contain `sha256:334aed1434c5ca1ce13311dc517956e4f71710616019c42e
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-21T13:03:53Z | 2026-12-21T06:26:26Z | - | - |
-| CISA KEV | retrieved 2026-12-21T08:34:17Z | 2026.12.18 | 1861 | `995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1` |
-| FIRST EPSS | retrieved 2026-12-21T08:34:17Z | 2026-12-20 | 213 | `28b1452b43c646d9ab7a186080a892375398a0d39ce40c1fa7f732c38c73f058` |
+| Advisory database | retrieved 2026-12-21T14:50:04Z | 2026-12-21T06:26:26Z | - | - |
+| CISA KEV | retrieved 2026-12-21T14:50:04Z | 2026.12.18 | 1861 | `995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1` |
+| FIRST EPSS | retrieved 2026-12-21T14:50:04Z | 2026-12-21 | 213 | `9ff5b6705c11f4435628fa68aa5bfa9a13df943aa18d9dcf4bc1b6ef08b13f93` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |
 
 Not done: the files are not signed and no build attestation is published. The checksums in `manifest.json` detect an altered file, not a replaced set of files.

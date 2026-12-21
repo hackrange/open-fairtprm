@@ -11,6 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     };
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $flash = ['err', 'contracts.err_csrf'];
+    } elseif (!empty($clmCtx['read_only'])) {
+        // Temporary read access: nothing on this page may be changed (ContractService::logEvent refuses it too).
+        $flash = ['err', 'contracts.err_read_only'];
     } else {
         try {
             switch ((string)($_POST['op'] ?? '')) {
@@ -102,6 +105,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                                    $nPath, (string)($f['name'] ?? ''));
                     $flash = ['ok', 'contracts.nt_recorded'];
                     break;
+                case 'term_add':
+                    (new ContractTermsService($db))->addTerm($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['term_key', 'value_num', 'value_text', 'responsible',
+                        'scope_contract_id', 'effective_from', 'effective_to', 'version_id', 'source_locator', 'source_quote', 'predecessor_id'])));
+                    $flash = ['ok', 'contracts.tm_added'];
+                    break;
+                case 'term_confirm':
+                    (new ContractTermsService($db))->confirmTerm($clmCtx, $clmId, (int)($_POST['term_id'] ?? 0));
+                    $flash = ['ok', 'contracts.tm_confirmed'];
+                    break;
+                case 'term_void': case 'relation_void':
+                    $tmWhat = $_POST['op'] === 'term_void' ? 'term' : 'relation';
+                    (new ContractTermsService($db))->void($clmCtx, $clmId, $tmWhat, (int)($_POST[$tmWhat . '_id'] ?? 0), (string)($_POST['void_reason'] ?? ''));
+                    $flash = ['ok', 'contracts.tm_voided'];
+                    break;
+                case 'relation_add':
+                    (new ContractTermsService($db))->addRelation($clmCtx, $clmId, array_intersect_key($_POST, array_flip(['kind', 'target_contract_id', 'scope_contract_id',
+                        'effective_from', 'effective_to', 'note'])));
+                    $flash = ['ok', 'contracts.tm_rel_added'];
+                    break;
                 case 'notice_void':
                     (new ContractNoticeService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['notice_id'] ?? 0), (string)($_POST['void_reason'] ?? ''));
                     $flash = ['ok', 'contracts.nt_voided'];
@@ -148,6 +170,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'access_revoke':
                     (new ContractAccessService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['entry_id'] ?? 0));
                     $flash = ['ok', 'contracts.acc_saved_revoked'];
+                    break;
+                case 'access_read_give':
+                    (new ContractAccessService($db, $clmSvc))->delegateRead($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0), (string)($_POST['reason'] ?? ''), (string)($_POST['until'] ?? ''));
+                    $flash = ['ok', 'contracts.xr_saved_given'];
+                    break;
+                case 'access_read_end':
+                    (new ContractAccessService($db, $clmSvc))->endRead($clmCtx, $clmId, (int)($_POST['entry_id'] ?? 0));
+                    $flash = ['ok', 'contracts.xr_saved_ended'];
                     break;
                 case 'delegate':
                     $clmSvc->delegate($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0));
@@ -422,6 +452,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
+    if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }

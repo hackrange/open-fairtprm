@@ -90,6 +90,9 @@ function clmEventText(array $ev, array $userNames): string
                      (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_restricted': return t('contracts.ev_acc_restricted', (string)($d['reason'] ?? ''));
         case 'access_unrestricted': return t('contracts.ev_acc_unrestricted', (string)($d['reason'] ?? ''));
+        case 'access_read_given': return t('contracts.ev_access_read_given', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))),
+            ContractService::localTime((string)($d['until'] ?? '')), (string)($d['reason'] ?? ''));
+        case 'access_read_ended': return t('contracts.ev_access_read_ended', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_granted': return t('contracts.ev_acc_granted', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['reason'] ?? ''));
         case 'access_revoked': return t('contracts.ev_acc_revoked', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_exceptional': return t('contracts.ev_acc_exceptional', ContractService::localTime($d['until'] ?? null), (string)($d['reason'] ?? ''));
@@ -152,6 +155,11 @@ function clmEventText(array $ev, array $userNames): string
         case 'renewal_decided': return t('contracts.ev_renewal_decided', !empty($d['to']) ? t('contracts.rn_dec_' . $d['to']) : t('contracts.rn_dec_none'))
                                       . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'auto_renewed': return t('contracts.ev_auto_renewed', (string)($d['from'] ?? ''), (string)($d['to'] ?? ''));
+        case 'term_added': return t('contracts.ev_term_added', t('contracts.tm_k_' . (string)($d['key'] ?? '')), (string)($d['value'] ?? ''), (string)($d['locator'] ?? ''));
+        case 'term_confirmed': return t('contracts.ev_term_confirmed', (string)($d['term'] ?? ''));
+        case 'term_voided': return t('contracts.ev_term_voided', (string)($d['term'] ?? ''), (string)($d['reason'] ?? ''));
+        case 'relation_added': return t('contracts.ev_relation_added', t('contracts.tm_kind_' . (string)($d['kind'] ?? '')), (string)($d['target'] ?? ''));
+        case 'relation_voided': return t('contracts.ev_relation_voided', (string)($d['relation'] ?? ''), (string)($d['reason'] ?? ''));
         case 'termination_unconfirmed': return t('contracts.ev_termination_unconfirmed', (string)($d['expiration'] ?? ''), (string)($d['notice_deadline'] ?? ''));
         case 'notice_recorded': return t('contracts.ev_notice_recorded', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), t('contracts.nt_m_' . (string)($d['method'] ?? 'other')));
         case 'notice_voided': return t('contracts.ev_notice_voided', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), (string)($d['reason'] ?? ''));

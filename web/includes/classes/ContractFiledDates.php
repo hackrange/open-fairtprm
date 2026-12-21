@@ -96,7 +96,7 @@ class ContractFiledDates
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
-        [$w, $p] = ContractPolicy::scope($c, 'c');
+        [$w, $p] = ContractPolicy::scope($c, 'c', true);
         $ids = array_map('intval', array_column($this->db->fetchAll("SELECT DISTINCT s.contract_id
                   FROM contract_signature_requests s JOIN contracts c ON c.id = s.contract_id
                   JOIN vendor_documents vd ON vd.id = s.vendor_document_id

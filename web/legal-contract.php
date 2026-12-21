@@ -43,6 +43,11 @@ $showSRSModule = ($isCyberTPRM || $isAdmin);
 $clmSvc = new ContractService($db);
 $clmId = (int)($_GET['id'] ?? $_POST['contract_id'] ?? 0);
 $clm = $clmId ? $clmSvc->get($clmId) : null;
+// Opened only through temporary read access: from here on this request reads as someone without a contract role.
+if ($clm && ContractPolicy::readOnly($db, $clmCtx, $clm)) {
+    $clmCtx = ContractPolicy::readerCtx($clmCtx);
+    ContractPolicy::setActor($clmCtx);
+}
 if (!$clm) {
     // The contract exists but this user may not open it: a notice that names nothing, and exceptional access.
     $clmStub = $clmId ? $clmSvc->stub($clmId) : null;
@@ -99,7 +104,16 @@ if ($clmDuties && $clmDutySvc->tidy() > 0) $clmDuties = $clmDutySvc->forContract
 // Access: restricted or not, who is on the access list, and whether this user is here on exceptional access.
 $clmAccSvc = new ContractAccessService($db, $clmSvc);
 $clmAccList = $clmAccSvc->accessList($clmId);
+// Temporary read access is shown on its own; it is not a place on the access list.
+$clmReadList = array_values(array_filter($clmAccList, fn($g) => $g['kind'] === 'read'));
+$clmAccList = array_values(array_filter($clmAccList, fn($g) => $g['kind'] !== 'read'));
+$clmReadOnly = !empty($clmCtx['read_only']);
+$clmMayGiveRead = ContractAccessService::mayDelegateRead($clmCtx);
+$clmReadMine = null;
+foreach ($clmReadList as $rg) if ((int)$rg['user_id'] === (int)$clmCtx['uid']) $clmReadMine = $rg;
 $clmAccListed = array_map(fn($g) => (int)$g['user_id'], $clmAccList);
+$clmReadCandidates = $clmMayGiveRead ? array_filter($clmAccSvc->candidates(), fn($u) => (int)$u['id'] !== (int)$clmCtx['uid']
+    && !in_array((int)$u['id'], array_map(fn($g) => (int)$g['user_id'], $clmReadList), true)) : [];
 $clmAccCandidates = $clmLegalSide ? array_filter($clmAccSvc->candidates(), fn($u) => !in_array((int)$u['id'], $clmAccListed, true) && (int)$u['id'] !== (int)$clm['legal_owner_id']) : [];
 $clmAccMine = null;
 foreach ($clmAccList as $ag) if ($ag['kind'] === 'exceptional' && (int)$ag['user_id'] === (int)$clmCtx['uid']) $clmAccMine = $ag;
@@ -452,6 +466,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 </div>
 
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/renewal.php'; ?>
+                <?php require __DIR__ . '/includes/pages/legal-contract/cards/terms.php'; ?>
 
                 <?php if ($clmRunbooks): ?>
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/runbooks.php'; ?>
@@ -505,7 +520,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <?php if ($clmLegalSide): ?>
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/delegation.php'; ?>
                 <?php endif; ?>
-                <?php if ($clmLegalSide || (int)$clm['restricted'] === 1): ?>
+                <?php if ($clmLegalSide || (int)$clm['restricted'] === 1 || $clmMayGiveRead || $clmReadOnly): ?>
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/access.php'; ?>
                 <?php endif; ?>
 
