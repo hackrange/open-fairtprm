@@ -48,7 +48,9 @@ will agree on a way to send the details.
 | Fix for a Medium or Low severity issue | in a regular release, normally within 90 days |
 
 We keep you informed while we work on it, and we tell you when the fix is
-released. We credit reporters in the changelog when they want to be named. We
+released. We credit reporters by name under
+[Cyber Security Disclosure Credits](#cyber-security-disclosure-credits) below,
+unless they prefer not to be named. We
 ask for coordinated disclosure: please give us up to 90 days from your report,
 or until the fix is released if that is sooner, before you publish. If we need
 longer we will say why and agree on a date with you.
@@ -70,7 +72,9 @@ action against you for it.
 
 ## No bug bounty
 
-This project does not run a bug bounty program and does not pay for reports.
+This project does not run a bug bounty program and gives no financial reward
+for reports. What we offer is recognition: a valid report is credited under
+[Cyber Security Disclosure Credits](#cyber-security-disclosure-credits) below.
 Please do not ask for payment, a reward or a "bounty" as a condition of sharing
 details. A message that announces a vulnerability but holds back the details
 until payment is agreed is not answered.
@@ -102,6 +106,16 @@ and unedited scanner output in general, may not receive a reply.
   operates and has configured.
 - Output of an automated scanner or an AI tool that was not checked by a
   person and reproduced against a real installation.
+
+## Cyber Security Disclosure Credits
+
+We thank the people listed here for reporting a vulnerability privately and
+giving us time to fix it. A reporter is listed once the fix is released, with
+the name or handle they choose, unless they ask not to be named.
+
+| Reporter | Issue | Fixed in |
+|---|---|---|
+| No entries yet | | |
 
 ## Security evidence
 
