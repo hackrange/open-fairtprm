@@ -182,6 +182,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Back from DocuSign's consent page: test the connection at once and show the result on the DocuSign card. The
+// code DocuSign appends is not used (the connector signs in with its key) and is dropped from the address.
+if ($csAdmin && $_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['state'] ?? '') === DocuSignClient::CONSENT_STATE && (isset($_GET['code']) || isset($_GET['error']))) {
+    $flash = ['err', 'contracts.ds_err_consent', ''];
+    if (!isset($_GET['error']) && DocuSignClient::ready()) {
+        try {
+            $dsRes = (new DocuSignClient($db))->testConnection();
+            $flash = $dsRes['ok'] ? ['ok', 'contracts.ds_test_ok', ''] : ['err', (string)$dsRes['error'], (string)$dsRes['detail']];
+        } catch (Throwable $e) {
+            error_log('legal-clm-settings consent return: ' . $e->getMessage());
+        }
+    }
+    $session->set('contracts_flash', $flash);
+    header('Location: legal-clm-settings.php#docusign');
+    exit;
+}
+
 $csFlash = $session->get('contracts_flash');
 if ($csFlash) $session->set('contracts_flash', null);
 $csErrs = (array)$session->get('clm_settings_errors');

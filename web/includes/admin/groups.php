@@ -489,12 +489,7 @@ $moduleLabels = [
         f.submit();
     }
 
-    // Click outside a modal closes it.
-    window.addEventListener('click', function (e) {
-        if (e.target && e.target.classList && e.target.classList.contains('modal')) {
-            e.target.style.display = 'none';
-        }
-    });
+    // A click outside a modal does not close it (a stray click must not throw away what was entered).
 })();
 </script>
 <?php endif; ?>

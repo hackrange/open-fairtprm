@@ -22,6 +22,8 @@ class DocuSignClient
     const ACCOUNT_TTL = 86400;
     /** Tests only: see mockBase(). */
     const MOCK_FILE = '/tmp/fairtprm-docusign-mock';
+    /** Marks the return from the consent page (the settings page then tests the connection). */
+    const CONSENT_STATE = 'ds_consent';
     /** app_config keys (without the clm_docusign_ prefix) => stored encrypted? */
     const KEYS = ['enabled' => false, 'env' => false, 'integration_key' => false, 'user_id' => false, 'private_key' => true,
                   'account_id' => false, 'account_name' => false, 'base_uri' => false, 'account_at' => false, 'token' => true,
@@ -144,7 +146,7 @@ class DocuSignClient
     public function consentUrl(string $redirect): string
     {
         return 'https://' . self::AUTH[$this->cfg['env']] . '/oauth/auth?response_type=code&scope=' . rawurlencode(self::SCOPE)
-             . '&client_id=' . rawurlencode($this->cfg['integration_key']) . '&redirect_uri=' . rawurlencode($redirect);
+             . '&client_id=' . rawurlencode($this->cfg['integration_key']) . '&redirect_uri=' . rawurlencode($redirect) . '&state=' . self::CONSENT_STATE;
     }
 
     // ------------------------------------------------------------------ hosts

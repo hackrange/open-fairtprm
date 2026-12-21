@@ -90,13 +90,7 @@
         }
     }
 
-    window.onclick = function(event) {
-        ['editUserModal', 'createUserModal', 'assignGroupsModal'].forEach(id => {
-            if (event.target == document.getElementById(id)) {
-                document.getElementById(id).style.display = 'none';
-            }
-        });
-    }
+    // A click outside a dialog does not close it: a stray click must not throw away a half-filled form.
 </script>
 
 <script nonce="<?php echo cspNonce(); ?>">
@@ -264,12 +258,7 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-// Close modal when clicking outside
-document.getElementById('deleteUserModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeDeleteUserModal();
-    }
-});
+// A click outside the Delete User dialog does not close it (X, Cancel and Escape do).
 
 // Close dropdown when clicking outside
 document.addEventListener('click', function(e) {

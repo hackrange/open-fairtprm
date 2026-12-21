@@ -84,6 +84,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **Fixed: admin dialogs closed on a click outside them.** In Admin > Users
+  (Create, Edit, Assign Groups, Delete), Admin > Groups (Create, Edit,
+  Permissions) and the UpGuard schedule help in Admin > SRS, a click on the
+  dimmed area around a dialog closed it and threw away what had been typed.
+  The dialogs now close only with X, Cancel or Escape.
+
+- **Fixed: admin links vanished on hover in dark mode.** A hovered link on
+  the admin page took the theme's footer color, which dark mode turns
+  near-black. Hovered links are now white in dark mode.
+
 - **DocuSign connector (CLM).** The version locked for signature can be sent
   through your own DocuSign account instead of the built-in e-signature. An
   administrator connects it in Legal > CLM Settings (integration key, user ID
@@ -120,6 +130,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
     endorsed by Docusign, Inc.
   - Schema: `contract_docusign_envelopes`, `contract_docusign_events`
     (`v3.1.0.sql`).
+  - Coming back from DocuSign's consent page, CLM Settings tests the
+    connection at once and shows the result on the DocuSign card.
 
 - **Approval rules and steps (CLM).** Legal > CLM Settings has a new card,
   Approval rules, for the people who manage contracts. A rule says that

@@ -335,11 +335,6 @@ document.getElementById('upguard_grade_d_min')?.addEventListener('input', functi
 function openCronInfoModal() { document.getElementById('cronInfoModal').style.display = 'block'; }
 function closeCronInfoModal() { document.getElementById('cronInfoModal').style.display = 'none'; }
 
-window.addEventListener('click', function(event) {
-    if (event.target == document.getElementById('cronInfoModal')) {
-        document.getElementById('cronInfoModal').style.display = 'none';
-    }
-});
 </script>
 </div><!-- end srsSection_upguard -->
 
