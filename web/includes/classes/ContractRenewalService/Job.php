@@ -22,7 +22,7 @@ trait ContractRenewalServiceJob
     public function run(?string $today = null, bool $dryRun = false, ?callable $send = null): array
     {
         $today = $today ?: self::today();
-        $stats = ['rolled' => 0, 'expired' => 0, 'alerts' => 0, 'emails' => 0, 'skipped' => 0, 'errors' => []];
+        $stats = ['rolled' => 0, 'expired' => 0, 'held' => 0, 'alerts' => 0, 'emails' => 0, 'skipped' => 0, 'errors' => []];
         $send = $send ?: [$this, 'email'];
         $sys = self::systemCtx();
         $rows = $this->db->fetchAll("SELECT c.*, v.vendor_name FROM contracts c
@@ -65,6 +65,18 @@ trait ContractRenewalServiceJob
                         $stats['rolled']++;
                         $k = array_merge($k, ['expiration_date' => $exp, 'notice_deadline' => $nd, 'renewal_decision' => null]);
                         if ($enabled) $this->alert($k, 'auto_renewed', 0, (string)$k['expiration_date'], $dryRun, $send, $stats);
+                        continue;
+                    }
+                    // An auto-renewing contract ends only by a notice given in time. With the decision to terminate but
+                    // no such notice on record, the term is not closed here: the owners are told once and Legal settles
+                    // it (record the notice, change the decision, or end the contract by hand).
+                    if ($k['renewal_type'] === 'auto' && !(new ContractNoticeService($this->db, $this->svc))->provenOnTime($k)) {
+                        $stats['held']++;
+                        if (!$dryRun && !$this->db->fetchOne("SELECT id FROM contract_events WHERE contract_id = :c AND event = 'termination_unconfirmed' AND detail LIKE :d",
+                                                             [':c' => $id, ':d' => '%"expiration":"' . $k['expiration_date'] . '"%'])) {
+                            $this->svc->logEvent($id, $sys, 'termination_unconfirmed', ['expiration' => (string)$k['expiration_date'], 'notice_deadline' => (string)$k['notice_deadline']]);
+                        }
+                        if ($enabled) $this->alert($k, 'notice_unproven', 0, (string)$k['expiration_date'], $dryRun, $send, $stats);
                         continue;
                     }
                     if (!$dryRun) {
@@ -180,12 +192,15 @@ trait ContractRenewalServiceJob
             'notice'       => $days === 0 ? 'Notice deadline is today' : 'Notice deadline in ' . $days . ' day' . ($days === 1 ? '' : 's'),
             'expiry'       => $days === 0 ? 'Contract expires today' : 'Contract expires in ' . $days . ' day' . ($days === 1 ? '' : 's'),
             'expired'      => 'Contract expired',
+            'notice_unproven' => 'Termination not confirmed: no notice sent in time is on record',
             'auto_renewed' => 'Contract renewed automatically',
         ][$kind] ?? 'Contract renewal';
         $what = [
             'notice'       => 'This is the last day to give notice of non-renewal or termination. After it, the contract ' . ($k['renewal_type'] === 'auto' ? 'renews automatically for another term.' : 'runs to its expiration.'),
             'expiry'       => $k['renewal_type'] === 'auto' ? 'The contract renews automatically for another term unless the decision is to terminate.' : 'Decide whether to renew, renegotiate or let it end, and start the work now.',
             'expired'      => 'The expiration date passed and the contract is now marked expired.',
+            'notice_unproven' => 'The term ended and the decision was to terminate, but no notice of non-renewal or termination sent by the notice deadline is on record. '
+                               . 'The contract renews automatically without one, so it was not marked expired. Record the notice with its proof, change the decision, or end the contract on its page.',
             'auto_renewed' => 'The term passed without a decision to terminate, so the contract renewed. The new expiration is shown below.',
         ][$kind] ?? '';
         $label = ['fixed' => 'Fixed term', 'auto' => 'Renews automatically', 'evergreen' => 'Evergreen (no end date)'];

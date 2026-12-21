@@ -70,9 +70,11 @@ function apiClmIso(?string $utc): ?string {
 }
 
 function apiClmExecution(array $r): ?array {
-    $ex = explode(':', (string)($r['execution_evidence'] ?? ''), 2);
-    if (count($ex) !== 2 || !in_array($r['status'], ContractService::CLOSED, true)) return null;
-    return ['source' => $ex[0], 'assurance' => $ex[1]];
+    $ex = explode(':', (string)($r['execution_evidence'] ?? ''), 3);
+    if (count($ex) < 2 || !in_array($r['status'], ContractService::CLOSED, true)) return null;
+    if (!class_exists('ContractExecutionService')) require_once CLASSES_PATH . '/ContractExecutionService.php';
+    $f = ContractExecutionService::facts($ex[0], $ex[1], (string)($ex[2] ?? ''));
+    return ['source' => $ex[0], 'assurance' => $ex[1], 'integrity' => $f['integrity'], 'certificate_trust' => $f['trust'], 'review' => $f['review']];
 }
 
 function apiClmOut(array $r, ?array $detail = null): array {
@@ -120,7 +122,8 @@ const API_CLM_SELECT = "SELECT c.id, c.external_ref, c.title, c.contract_type, c
         c.notice_period_days, c.notice_deadline, c.renewal_decision, c.renewal_decided_at, c.parent_contract_id, c.legal_owner_id,
         c.procurement_owner_id, c.description, c.created_at, c.updated_at,
         v.vendor_name, v.erp_supplier_id, o.full_name AS owner_name, po.full_name AS procurement_owner_name,
-        (SELECT CONCAT(e.source, ':', e.assurance) FROM contract_execution_evidence e WHERE e.contract_id = c.id ORDER BY e.id DESC LIMIT 1) AS execution_evidence
+        (SELECT CONCAT(e.source, ':', e.assurance, ':', COALESCE(sr.external_verdict, '')) FROM contract_execution_evidence e
+            LEFT JOIN contract_signature_requests sr ON sr.id = e.signature_request_id WHERE e.contract_id = c.id ORDER BY e.id DESC LIMIT 1) AS execution_evidence
    FROM contracts c
    LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
    LEFT JOIN users o ON o.id = c.legal_owner_id

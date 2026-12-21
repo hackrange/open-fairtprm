@@ -171,12 +171,48 @@ class VendorCoiService
                      ORDER BY expiration_date IS NULL, expiration_date DESC, id DESC LIMIT 1", [':v' => $vendorRequestId]) ?: null);
     }
 
-    /** current, expiring (within EXPIRING_DAYS), expired, or undated. */
+    /** The certificate whose period covers the day (the one that started last when periods overlap), or null. */
+    public function inForce(int $vendorRequestId, ?string $asOf = null): ?array
+    {
+        if ($vendorRequestId <= 0) return null;
+        return $this->hydrate($this->db->fetchOne("SELECT * FROM vendor_coi WHERE vendor_request_id = :v
+                      AND expiration_date >= :d1 AND (effective_date IS NULL OR effective_date <= :d2)
+                    ORDER BY effective_date IS NULL, effective_date DESC, id DESC LIMIT 1",
+            [':v' => $vendorRequestId, ':d1' => $asOf ?? date('Y-m-d'), ':d2' => $asOf ?? date('Y-m-d')]) ?: null);
+    }
+
+    /** The next certificate that has not started on the day (the earliest start), or null. */
+    public function upcoming(int $vendorRequestId, ?string $asOf = null): ?array
+    {
+        if ($vendorRequestId <= 0) return null;
+        return $this->hydrate($this->db->fetchOne("SELECT * FROM vendor_coi WHERE vendor_request_id = :v AND effective_date > :d
+                    ORDER BY effective_date, id DESC LIMIT 1", [':v' => $vendorRequestId, ':d' => $asOf ?? date('Y-m-d')]) ?: null);
+    }
+
+    /**
+     * The certificate to judge the vendor's cover by on the day: the one in force; without one, the one that runs
+     * latest (expired, undated or not started, which its status says). 'in_force' tells the two apart and 'next'
+     * is a certificate on file that starts later, so an early renewal shows without counting before its first day.
+     */
+    public function assessed(int $vendorRequestId, ?string $asOf = null): ?array
+    {
+        $coi = $this->inForce($vendorRequestId, $asOf);
+        $in = $coi !== null;
+        $coi = $coi ?? $this->latest($vendorRequestId);
+        if (!$coi) return null;
+        $coi['in_force'] = $in;
+        $next = $this->upcoming($vendorRequestId, $asOf);
+        $coi['next'] = $next && (int)$next['id'] !== (int)$coi['id'] ? $next : null;
+        return $coi;
+    }
+
+    /** current, expiring (within EXPIRING_DAYS), expired, future (not started yet), or undated. */
     public static function statusOf(array $coi): string
     {
         $exp = $coi['expiration_date'] ?? null;
         if (!$exp) return 'undated';
         $today = date('Y-m-d');
+        if (!empty($coi['effective_date']) && $coi['effective_date'] > $today && $exp >= $today) return 'future';
         if ($exp < $today) return 'expired';
         return $exp <= date('Y-m-d', strtotime('+' . self::EXPIRING_DAYS . ' days')) ? 'expiring' : 'current';
     }
@@ -212,11 +248,13 @@ class VendorCoiService
         return $out;
     }
 
-    /** Cyber cover from the vendor's current (unexpired) COI, for FAIR; null when there is none. */
-    public function cyberLimit(int $vendorRequestId): ?float
+    /**
+     * Cyber cover for FAIR: the limit of the certificate in force on the day. Null when none is in force: an expired,
+     * undated or not yet started certificate is never used for a calculation without a person entering the figure.
+     */
+    public function cyberLimit(int $vendorRequestId, ?string $asOf = null): ?float
     {
-        $coi = $this->latest($vendorRequestId);
-        if (!$coi || $coi['status'] === 'expired') return null;
-        return self::effectiveLimit($coi, 'cyber')[0];
+        $coi = $this->inForce($vendorRequestId, $asOf);
+        return $coi ? self::effectiveLimit($coi, 'cyber')[0] : null;
     }
 }

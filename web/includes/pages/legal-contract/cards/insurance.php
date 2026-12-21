@@ -3,14 +3,14 @@
 $coiSvc = new VendorCoiService($db);
 $coiVid = (int)($clm['vendor_request_id'] ?? 0);
 $coiReqs = $coiSvc->requirements($clmId);
-$coi = $coiSvc->latest($coiVid);
+$coi = $coiSvc->assessed($coiVid);
 $coiGaps = $coiSvc->gaps($coiReqs, $coi);
 $coiBlock = VendorCoiService::blocking($coiGaps);
 $coiMis = $coi ? VendorCoiService::mismatches($coi) : [];
 $coiOpen = $coiVid ? $coiSvc->openRequest($coiVid) : null;
 $coiCanEdit = $clmLegalSide && $clmCanEdit;
 $coiMoney = fn($v) => '$' . number_format((float)$v, 0);
-$coiLvl = ['current' => 'later', 'expiring' => 'urgent', 'expired' => 'overdue', 'undated' => 'soon'];
+$coiLvl = ['current' => 'later', 'expiring' => 'urgent', 'expired' => 'overdue', 'undated' => 'soon', 'future' => 'soon'];
 ?>
                 <div class="clm-card" id="insurance" data-coi-status="<?php echo e($coi ? $coi['status'] : 'none'); ?>">
                     <h2><?php echo e(t('contracts.coi_heading')); ?></h2>
@@ -41,6 +41,10 @@ $coiLvl = ['current' => 'later', 'expiring' => 'urgent', 'expired' => 'overdue',
                         <?php echo e(t('contracts.coi_on_file', (string)($coi['insurer'] ?? '-'), (string)($coi['effective_date'] ?? '-'), (string)($coi['expiration_date'] ?? '-'))); ?>
                         <?php if (!empty($coi['document_id'])): ?> <a href="vendor-onboarding.php?id=<?php echo $coiVid; ?>&tab=documents" id="coiDocLink"><?php echo e(t('contracts.coi_view_doc')); ?></a><?php endif; ?>
                     </p>
+                    <?php if (!empty($coi['next'])): $coiNx = $coi['next']; ?>
+                    <p class="clm-small" id="coiNext" data-next-start="<?php echo e((string)$coiNx['effective_date']); ?>" style="margin:0 0 4px;"><?php
+                        echo e(t('contracts.coi_next', (string)($coiNx['insurer'] ?? '-'), (string)$coiNx['effective_date'], (string)($coiNx['expiration_date'] ?? '-'))); ?></p>
+                    <?php endif; ?>
                     <?php endif; ?>
 
                     <?php if ($coiReqs || $coi): ?>

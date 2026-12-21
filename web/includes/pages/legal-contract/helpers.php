@@ -152,6 +152,7 @@ function clmEventText(array $ev, array $userNames): string
         case 'renewal_decided': return t('contracts.ev_renewal_decided', !empty($d['to']) ? t('contracts.rn_dec_' . $d['to']) : t('contracts.rn_dec_none'))
                                       . (!empty($d['note']) ? ': ' . $d['note'] : '');
         case 'auto_renewed': return t('contracts.ev_auto_renewed', (string)($d['from'] ?? ''), (string)($d['to'] ?? ''));
+        case 'termination_unconfirmed': return t('contracts.ev_termination_unconfirmed', (string)($d['expiration'] ?? ''), (string)($d['notice_deadline'] ?? ''));
         case 'notice_recorded': return t('contracts.ev_notice_recorded', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), t('contracts.nt_m_' . (string)($d['method'] ?? 'other')));
         case 'notice_voided': return t('contracts.ev_notice_voided', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), (string)($d['reason'] ?? ''));
         case 'notice_proof_downloaded': return t('contracts.ev_notice_proof');

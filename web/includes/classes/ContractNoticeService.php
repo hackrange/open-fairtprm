@@ -252,17 +252,35 @@ class ContractNoticeService
         return ['name' => (string)$n['proof_name'], 'mime' => (string)$n['proof_mime'], 'bytes' => $bytes];
     }
 
-    /** Contract ids (executed, ending) with no standing ending notice: decision terminate, deadline near or past. */
+    /**
+     * Whether a standing notice that ends the contract went out by the notice deadline (the deadline in force when
+     * it was sent; the contract's own when none was kept). A contract without a notice deadline needs no proof.
+     */
+    public function provenOnTime(array $k): bool
+    {
+        if (empty($k['notice_deadline'])) return true;
+        return (bool)$this->db->fetchOne("SELECT 1 FROM contract_notices n WHERE n.contract_id = :c AND n.voided_at IS NULL
+                AND n.kind IN ('non_renewal', 'termination') AND n.sent_on <= COALESCE(n.deadline_then, :d) LIMIT 1",
+            [':c' => (int)$k['id'], ':d' => (string)$k['notice_deadline']]);
+    }
+
+    /**
+     * Contracts (executed, decision terminate, deadline near or past) whose ending notice is not proven: none on
+     * record, or ('late' = 1) only one sent after the deadline.
+     */
     public function unsent(int $withinDays = 30): array
     {
         [$vis, $vp] = ContractPolicy::actorScope('c');
-        return $this->db->fetchAll("SELECT c.id, c.title, c.notice_deadline, c.expiration_date, c.counterparty_name, v.vendor_name
+        return $this->db->fetchAll("SELECT c.id, c.title, c.notice_deadline, c.expiration_date, c.counterparty_name, v.vendor_name,
+                                           EXISTS (SELECT 1 FROM contract_notices l WHERE l.contract_id = c.id AND l.voided_at IS NULL
+                                                     AND l.kind IN ('non_renewal', 'termination')) AS late
                                       FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                                      WHERE c.status = 'executed' AND c.renewal_decision = 'terminate' AND $vis
                                        AND COALESCE(c.notice_deadline, c.expiration_date) IS NOT NULL
                                        AND COALESCE(c.notice_deadline, c.expiration_date) <= :lim
                                        AND NOT EXISTS (SELECT 1 FROM contract_notices n WHERE n.contract_id = c.id AND n.voided_at IS NULL
-                                                         AND n.kind IN ('non_renewal', 'termination'))
+                                                         AND n.kind IN ('non_renewal', 'termination')
+                                                         AND n.sent_on <= COALESCE(n.deadline_then, c.notice_deadline, n.sent_on))
                                      ORDER BY COALESCE(c.notice_deadline, c.expiration_date) LIMIT 50",
                                    [':lim' => date('Y-m-d', strtotime('+' . max(0, $withinDays) . ' days'))] + $vp);
     }

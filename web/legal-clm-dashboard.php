@@ -135,10 +135,11 @@ foreach ((new ContractNoticeService($db))->unsent(30) as $u) {
     $uDays = (int)$dbToday->diff(new DateTime($uDate))->format('%r%a');
     $dbS['attention'] = array_values(array_filter($dbS['attention'], fn($a) => (int)$a['id'] !== (int)$u['id']));
     array_unshift($dbS['attention'], ['id' => (int)$u['id'], 'title' => $u['title'], 'party' => $u['vendor_name'] ?: $u['counterparty_name'],
-                                      'reason' => 'notice_unsent', 'date' => $uDate, 'days' => $uDays]);
+                                      'reason' => !empty($u['late']) ? 'notice_late' : 'notice_unsent', 'date' => $uDate, 'days' => $uDays]);
 }
 $dbReason = function (array $a): string {
     if ($a['reason'] === 'notice_unsent') return t('contracts.db_r_notice_unsent');
+    if ($a['reason'] === 'notice_late') return t('contracts.db_r_notice_late');
     if ($a['reason'] === 'notice') return t('contracts.db_r_notice');
     if ($a['reason'] === 'expiry') return t('contracts.db_r_expiry');
     if ($a['reason'] === 'insurance') return t('contracts.db_r_insurance', (int)$a['gaps']);

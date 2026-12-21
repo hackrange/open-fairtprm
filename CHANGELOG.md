@@ -84,6 +84,40 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Every step is written to the contract's activity log and the audit log, and
   the people who manage contracts get one email per change.
 
+- **Insurance is judged by the certificate in force today.** The contract
+  insurance card, the dashboard's insurance gaps and the cyber cover that FAIR
+  reads used the certificate with the latest expiration date, so an early
+  renewal certificate with a higher limit counted before its first day.
+  - The certificate whose period covers the day is the one judged. A
+    certificate that starts later is shown as "also on file" with its dates and
+    counts from its first day.
+  - A certificate about to expire is no longer reported as a gap when the
+    renewed one is on file and follows without a break.
+  - A certificate that has not started is its own status ("Not started") and a
+    blocking gap.
+  - FAIR takes a cyber limit only from a certificate in force. An expired,
+    undated or not yet started certificate is never used automatically; enter
+    the figure by hand when it should count.
+  - Expiry reminders are unchanged: they follow the certificate that runs
+    latest.
+- **An auto-renewing contract is no longer marked expired on a Terminate
+  decision alone.** Such a contract ends only by a notice given in time. The
+  daily renewal job now marks it expired when a standing non-renewal or
+  termination notice sent by the notice deadline is on record. With no notice,
+  a late one or only a voided one, the contract is held: it stays Executed with
+  its dates and decision, the activity log records it once, and the owners get
+  one email. Legal settles it by recording the notice with its proof, changing
+  the decision, or ending the contract by hand. The dashboard also lists a
+  contract whose notice went out after the deadline ("Ending, notice sent after
+  the deadline"). Contracts without a notice period and fixed-term contracts
+  expire as before.
+- **Execution evidence states file integrity and certificate trust
+  separately.** A signed copy whose signatures are intact but whose
+  certificate could not be traced to a trusted authority was shown as
+  "Verified" only. The Execution evidence card now has two more lines,
+  "Integrity of the file" and "Signing certificate", and the contracts API
+  adds `integrity`, `certificate_trust` and `review` beside the unchanged
+  `source` and `assurance`. Stored records and files are not changed.
 - **Fixed: dark mode, expanded details of a Shadow SaaS application.** On
   the New applications page the opened details stayed light until the pointer
   moved over them, then turned dark with dark text that was hard to read. The

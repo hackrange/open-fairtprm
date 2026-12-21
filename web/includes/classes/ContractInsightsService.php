@@ -247,7 +247,7 @@ class ContractInsightsService
                  FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                 WHERE c.status NOT IN ('expired', 'terminated') AND EXISTS (SELECT 1 FROM contract_insurance_requirements r WHERE r.contract_id = c.id)
                   AND $iw ORDER BY c.id DESC LIMIT 200", $iwp) as $r) {
-            $coi = $coiSvc->latest((int)$r['vid']);
+            $coi = $coiSvc->assessed((int)$r['vid']);
             $g = VendorCoiService::blocking($coiSvc->gaps($coiSvc->requirements((int)$r['id']), $coi));
             if (!$g) continue;
             $exp = $coi['expiration_date'] ?? null;

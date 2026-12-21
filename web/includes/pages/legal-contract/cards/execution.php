@@ -9,7 +9,13 @@ $ceTone = ContractExecutionService::tone($ceA);
     <p><span class="clm-pill <?php echo e($ceTone); ?>" id="execBadge"><?php echo e(t('contracts.exec_a_' . $ceA)); ?></span>
         <span class="clm-small"><?php echo e(t('contracts.exec_s_' . $clmExec['source'])); ?></span></p>
     <p class="clm-small"><?php echo e(t('contracts.exec_help_' . $ceA)); ?></p>
+    <?php $ceF = ContractExecutionService::facts((string)$clmExec['source'], $ceA, (string)($clmExec['external_verdict'] ?? ''));
+          $ceBad = ['changed' => 1, 'failed' => 1, 'unreadable' => 1, 'untrusted' => 1]; ?>
     <table class="clm-table">
+        <tr><th><?php echo e(t('contracts.exec_f_integrity')); ?></th><td id="execIntegrity" data-fact="<?php echo e($ceF['integrity']); ?>"><span class="clm-pill <?php
+            echo isset($ceBad[$ceF['integrity']]) ? 'clm-warn' : (in_array($ceF['integrity'], ['sealed', 'intact'], true) ? 'clm-good' : ''); ?>"><?php echo e(t('contracts.exec_fi_' . $ceF['integrity'])); ?></span></td></tr>
+        <tr><th><?php echo e(t('contracts.exec_f_trust')); ?></th><td id="execTrust" data-fact="<?php echo e($ceF['trust']); ?>"><span class="clm-pill <?php
+            echo isset($ceBad[$ceF['trust']]) ? 'clm-warn' : (in_array($ceF['trust'], ['internal', 'trusted'], true) ? 'clm-good' : ''); ?>"><?php echo e(t('contracts.exec_ft_' . $ceF['trust'])); ?></span></td></tr>
         <?php if ($clmExec['version_no'] !== null): ?>
         <tr><th><?php echo e(t('contracts.exec_version')); ?></th><td>v<?php echo (int)$clmExec['version_no']; ?></td></tr>
         <?php endif; ?>

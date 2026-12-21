@@ -32,6 +32,29 @@ class ContractExecutionService
         return 'attested'; // wet ink, scans and services without a digital signature
     }
 
+    /**
+     * The separate facts behind one assurance level, so "verified" never hides that a certificate is not trusted:
+     *   integrity  sealed (by this server) | intact | changed | failed | unreadable | no_signature | no_copy
+     *   trust      internal (this server's seal) | trusted | untrusted | not_applicable
+     *   review     none | override | pending | reviewed | rescinded
+     * $verdict is what the signature check of the stored file said (ContractPdfSig), empty when there was none.
+     */
+    public static function facts(string $source, string $assurance, string $verdict): array
+    {
+        $integrity = ['valid' => 'intact', 'valid_untrusted' => 'intact', 'modified' => 'changed', 'invalid' => 'failed',
+                      'unsupported' => 'unreadable', 'none' => 'no_signature'];
+        if ($source === 'native') {
+            $i = 'sealed'; $t = 'internal';
+        } elseif ($source === 'external') {
+            $i = $integrity[$verdict] ?? 'no_signature';
+            $t = $verdict === 'valid' ? 'trusted' : ($verdict === 'valid_untrusted' ? 'untrusted' : 'not_applicable');
+        } else {
+            $i = 'no_copy'; $t = 'not_applicable';
+        }
+        $review = ['overridden' => 'override', 'exception_pending' => 'pending', 'exception_reviewed' => 'reviewed', 'rescinded' => 'rescinded'];
+        return ['integrity' => $i, 'trust' => $t, 'review' => $review[$assurance] ?? 'none'];
+    }
+
     /** Record evidence. Runs inside the caller's transaction; one row per signature request. */
     public function record(int $contractId, string $source, string $assurance, ?int $requestId, ?int $versionId,
                            string $sha256, string $reason, ?int $by): int
@@ -73,7 +96,7 @@ class ContractExecutionService
     {
         $r = $this->db->fetchOne(
             "SELECT e.*, v.version_no, u.full_name AS recorded_name, w.full_name AS reviewed_name, rq.full_name AS rescind_requested_name, rb.full_name AS rescinded_name,
-                    sr.method AS request_method, sr.external_signed_on, sr.external_signers, sr.external_ref
+                    sr.method AS request_method, sr.external_signed_on, sr.external_signers, sr.external_ref, sr.external_verdict
                FROM contract_execution_evidence e
                LEFT JOIN users rq ON rq.id = e.rescind_requested_by LEFT JOIN users rb ON rb.id = e.rescinded_by
                LEFT JOIN contract_signature_requests sr ON sr.id = e.signature_request_id

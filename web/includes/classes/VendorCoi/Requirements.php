@@ -56,7 +56,13 @@ trait VendorCoiRequirements
         if (!$reqs) return [];
         if (!$coi) return [['code' => 'no_coi']];
         $out = [];
-        if (in_array($coi['status'], ['expired', 'expiring', 'undated'], true)) {
+        // A certificate about to expire is no gap when the renewed one is already on file and follows without a break.
+        $next = $coi['next'] ?? null;
+        $renewed = $coi['status'] === 'expiring' && $next && !empty($next['expiration_date'])
+            && $next['effective_date'] <= date('Y-m-d', strtotime($coi['expiration_date'] . ' +1 day'));
+        if ($coi['status'] === 'future') {
+            $out[] = ['code' => 'future', 'date' => $coi['effective_date']];
+        } elseif (in_array($coi['status'], ['expired', 'expiring', 'undated'], true) && !$renewed) {
             $out[] = ['code' => $coi['status'], 'date' => $coi['expiration_date']];
         }
         foreach ($reqs as $c => $need) {
