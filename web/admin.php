@@ -102,12 +102,12 @@ $sectionFiles = [
     'open-ctem'    => 'open-ctem.php',
 ];
 
-if (!array_key_exists($section, $sectionFiles)) {
-    $section = 'general'; // Nice try, hacker
-}
+if (!array_key_exists($section, $sectionFiles)) $section = 'general';
 
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 
+require_once __DIR__ . '/includes/nav-settings.php'; // super admin only sections are refused before any handler runs
+if (($adminRefused = navSuperOnlyRefused($section, $user['id'] ?? null)) !== null) $section = 'general';
 // Live Grip sync progress (AJAX/JSON) - polled by the Shadow SaaS "Last Sync"
 // card to render the roster-hydration percentage. Must answer BEFORE any layout
 // HTML is emitted, so it lives here alongside the other pre-render handlers.
@@ -168,7 +168,7 @@ if (isset($_GET['download_backup']) && $section === 'backup') {
 }
 
 // Form submission result tracking -- sections set these as needed
-$error = '';
+$error = $adminRefused ?? '';
 $success = '';
 
 // Defense-in-depth: mark that section files are being loaded via the
@@ -468,7 +468,7 @@ if ($originalMethod !== 'POST' || !empty($success)) {
                     <details class="sidebar-section"<?php echo in_array($section, ['saml', 'openwebui', 'api', 'api-tokens', 'srs', 'shadow-saas', 'embed-tokens', 'open-ctem']) ? ' open' : ''; ?>>
                         <summary class="sidebar-section-title"><?php echo e(t('admin.section_integrations')); ?></summary>
                         <ul class="sidebar-nav">
-                            <li><a href="?section=saml" class="<?php echo $section === 'saml' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/users-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_saml_sso')); ?></span></a></li>
+                            <?php if ($session->get('is_super_admin')): ?><li><a href="?section=saml" class="<?php echo $section === 'saml' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/users-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_saml_sso')); ?></span></a></li><?php endif; ?>
                             <li><a href="?section=ai-integration" class="<?php echo in_array($section, ['ai-integration', 'api', 'openwebui']) ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/message-text-square-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_ai_integration')); ?></span></a></li>
                             <li><a href="?section=api-management" class="<?php echo in_array($section, ['api-management', 'api-tokens']) ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/key-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_restful_api')); ?></span></a></li>
                             <li><a href="?section=srs" class="<?php echo $section === 'srs' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/cube-outline.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_srs')); ?></span></a></li>
@@ -500,7 +500,7 @@ if ($originalMethod !== 'POST' || !empty($success)) {
                         <ul class="sidebar-nav">
                             <li><a href="?section=scheduler" class="<?php echo $section === 'scheduler' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/clock.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_scheduler')); ?></span></a></li>
                             <li><a href="?section=lockdown" class="<?php echo $section === 'lockdown' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/file-shield-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_lockdown')); ?></span></a></li>
-                            <li><a href="?section=backup" class="<?php echo $section === 'backup' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/database-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_database_backup')); ?></span></a></li>
+                            <?php if ($session->get('is_super_admin')): ?><li><a href="?section=backup" class="<?php echo $section === 'backup' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/database-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_database_backup')); ?></span></a></li><?php endif; ?>
                             <li><a href="?section=updates" class="<?php echo $section === 'updates' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/lightning-02.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_sql_updates')); ?></span></a></li>
                             <li><a href="?section=activity" class="<?php echo $section === 'activity' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/file-03.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_activity_log')); ?></span></a></li>
                             <li><a href="?section=version" class="<?php echo $section === 'version' ? 'active' : ''; ?>"><span class="icon"><img src="app/icons/git-branch-01.svg" alt="" width="18" height="18"></span><span><?php echo e(t('admin.nav_version')); ?></span></a></li>

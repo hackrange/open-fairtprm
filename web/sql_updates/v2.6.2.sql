@@ -8952,3 +8952,15 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_sc
    AND (SELECT COUNT(*) FROM (SELECT 1 AS d FROM `users` WHERE `email_live` = 1 GROUP BY `email` HAVING COUNT(*) > 1) dup) = 0,
   'ALTER TABLE `users` ADD UNIQUE KEY `uq_users_email` (`email`, `email_live`)', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Wrong sign-ins per address and user name (the name as a hash). One address is held to about half the account's
+-- limit inside the lock time, and the account lock counts these records, so one address alone cannot lock an account.
+CREATE TABLE IF NOT EXISTS `login_source_failures` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `ip` varchar(45) NOT NULL,
+  `name_hash` char(64) NOT NULL,
+  `failed_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_lsf_name` (`name_hash`,`failed_at`,`ip`),
+  KEY `idx_lsf_time` (`failed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

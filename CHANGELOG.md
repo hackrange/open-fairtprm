@@ -15,6 +15,27 @@ project adheres to [Semantic Versioning](https://semver.org/).
   application).** The fixes below came out of it and are the same fixes the
   current release received. Each has a regression test that was shown to
   fail on the old code. Published 2026-12-22 as a security update of 2.6.2.
+- **Backups, single sign-on and the SCIM token are for super administrators
+  only.** An administrator who is not a super administrator could download or
+  restore a database backup, change the identity provider settings, or make a
+  new SCIM token, and each of the three is a way to become a super
+  administrator. The two settings pages, their forms and the backup download
+  are now refused to other administrators (HTTP 403, audited) and are no
+  longer offered in the menu or the search palette.
+- **Sign-in: one address is slowed down before an account is locked.** Five
+  wrong passwords from anywhere locked an account for 30 minutes, so anyone
+  who knew a user name could keep its owner out. One address now gets three
+  wrong tries per user name inside the lock time (about half the configured
+  limit) and is then asked to wait, whether the name exists or not, and its
+  further tries are not counted against the account. The account lock stays:
+  it counts the wrong tries of all addresses inside the lock time, so it
+  takes tries from at least two places. The address is the one the front
+  proxy passes on (`X-Real-IP`). New table `login_source_failures`.
+- **SCIM updates work with the web firewall on.** The firewall's method rule
+  refused every PATCH request, so an identity provider that updates users or
+  groups with SCIM PATCH got HTTP 403 with the firewall enabled. PATCH is now
+  let through for `/scim/v2/Users/{id}` and `/scim/v2/Groups/{id}` only and
+  stays refused everywhere else.
 - **Signed-in sessions now follow the account.** A session was checked against
   the account only at sign-in. A deactivated or removed user, or an
   administrator whose rights were taken away, kept working until the session

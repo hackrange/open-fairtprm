@@ -3860,6 +3860,8 @@ return [
     'admin.nav_activity_log' => '活动日志',
     'admin.nav_ai_integration' => 'AI 集成',
     'admin.nav_database_backup' => '数据库备份',
+    'admin.super_admin_only' => '只有超级管理员可以打开此页面。',
+    'login.too_many_attempts' => '登录尝试次数过多。请等待几分钟后重试。',
     'admin.nav_email_settings' => '电子邮件设置',
     'admin.nav_fair_defaults' => 'FAIR 默认值',
     'admin.nav_field_reference' => '字段参考',
