@@ -379,6 +379,18 @@ class AwsEvidenceCollector implements EvidenceCollectorInterface {
     // =========================================================================
 
     private function awsApiCall(string $service, string $method, string $path, array $params, string $region, ?string $bucket = null): array {
+        // The region comes from the monitor's settings and the bucket from an API answer: both become part of the
+        // host name. Only a real region or bucket name may: anything else ("@host", a port, a path) would send the
+        // signed request, and show its answer, somewhere that is not AWS.
+        if (!preg_match('/^[a-z]{2}(-[a-z]+){1,3}-[0-9]{1,2}$/', $region)) {
+            throw new \InvalidArgumentException('Invalid AWS region');
+        }
+        if ($bucket !== null && !preg_match('/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/', $bucket)) {
+            throw new \InvalidArgumentException('Invalid S3 bucket name');
+        }
+        if (!preg_match('/^[a-z0-9-]{2,32}$/', $service)) {
+            throw new \InvalidArgumentException('Invalid AWS service');
+        }
         $host = match ($service) {
             'iam' => 'iam.amazonaws.com',
             's3' => $bucket ? "{$bucket}.s3.{$region}.amazonaws.com" : "s3.{$region}.amazonaws.com",
@@ -462,7 +474,6 @@ class AwsEvidenceCollector implements EvidenceCollectorInterface {
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
 
         if ($error) {
             throw new \RuntimeException("AWS API call failed: {$error}");

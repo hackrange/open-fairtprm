@@ -25,6 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = t('admin_users.err_invalid_email');
             } elseif (strlen($password) < 8) {
                 $error = t('admin_users.err_password_min_length');
+            } elseif ($acl->emailInUse($email)) {
+                // One account per email: SAML signs a person in to the account that has their email.
+                $error = t('admin_users.err_email_exists');
             } else {
                 $existing = $db->fetchOne('SELECT id FROM users WHERE username = :username', [':username' => $username]);
                 if ($existing) {
@@ -79,6 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = t('admin_users.err_invalid_email');
             } elseif (!empty($newPassword) && strlen($newPassword) < 8) {
                 $error = t('admin_users.err_password_min_length');
+            } elseif ($acl->emailInUse($email, $userId)) {
+                $error = t('admin_users.err_email_exists');
             } elseif (!$callerIsSuperAdmin && ($__t = $db->fetchOne('SELECT is_super_admin FROM users WHERE id = ?', [$userId])) && !empty($__t['is_super_admin'])) {
                 // SECURITY: only super administrators may modify a super-admin account.
                 $error = t('admin_users.err_only_super_modify');
@@ -106,6 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $db->update('users', $updateData, 'id = :id', [':id' => $userId]);
+                // An administrator who sets their own password here stays signed in; every other session of the
+                // account ends at its next request (AuthSession::revalidateSession).
+                if (!empty($newPassword) && (int)$userId === (int)$user['id'] && !$auth->isImpersonating()) {
+                    Session::getInstance()->set('cred_stamp', Auth::credStamp($updateData['password_hash']));
+                }
                 $auditNew = ['full_name' => $fullName, 'email' => $email, 'is_admin' => $isAdmin, 'is_super_admin' => $isSuperAdmin];
                 if (!empty($newPassword)) { $auditNew['password_reset'] = true; }
                 $auth->audit($user['id'], 'user_update', 'users', $userId, [

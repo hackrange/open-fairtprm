@@ -96,9 +96,53 @@ fi
 # =========================================================================
 # 3. Initialize MariaDB data directory if needed
 # =========================================================================
+# MariaDB 11 prints a deprecation notice for the mysqld_safe and mysql_install_db names and will drop them.
+# Use the mariadb name when this image has it and the old name otherwise, so one script serves every image.
+MARIADBD_SAFE=$(command -v mariadbd-safe || command -v mysqld_safe)
+MARIADB_INSTALL_DB=$(command -v mariadb-install-db || command -v mysql_install_db)
+
+# The database must live in the volume, which every compose file mounts at /var/lib/mysql; the paths in this
+# script assume the same. The server's built-in default differs between distributions (Ubuntu's MariaDB uses
+# /var/lib/mariadb), so ask the server itself where it will keep its data. If that is anywhere else, a database
+# seeded now would sit in the container layer and be gone when the container is recreated, and an existing
+# database in the volume would be ignored. Stop before anything is created.
+MYSQL_DATADIR=/var/lib/mysql
+configured_datadir() {
+    local server d
+    server=$(command -v mariadbd || command -v mysqld) || return 0
+    d=$("$server" --verbose --help 2>/dev/null | awk '$1 == "datadir" { print $2 }' | tail -n 1)
+    [ -n "$d" ] && readlink -m "$d"
+    return 0
+}
+check_datadir() {
+    local d
+    d=$(configured_datadir)
+    if [ -z "$d" ]; then
+        echo "==> WARNING: could not read MariaDB's data directory setting; assuming $MYSQL_DATADIR."
+        return 0
+    fi
+    if [ "$d" != "$(readlink -m "$MYSQL_DATADIR")" ]; then
+        echo "ERROR: MariaDB is configured to keep its data in $d, but the database volume is $MYSQL_DATADIR."
+        echo "       A database created there would be lost when the container is recreated. Not starting."
+        echo "       Set 'datadir = $MYSQL_DATADIR' under [mysqld] in /etc/mysql/mariadb.conf.d/ and start again."
+        return 1
+    fi
+    return 0
+}
+check_datadir || exit 1
+
+# Options for creating a new data directory. Without --skip-test-db the installer adds two accounts with an
+# empty user name and a "test" database any account can write to. The option is passed only when the installer
+# knows it.
+install_db_options() {
+    if "$MARIADB_INSTALL_DB" --help 2>&1 | grep -q -- '--skip-test-db'; then
+        echo "--skip-test-db"
+    fi
+}
+
 if [ ! -d "/var/lib/mysql/mysql" ]; then
     echo "==> Initializing MariaDB data directory..."
-    mysql_install_db --user=mysql --datadir=/var/lib/mysql > /dev/null 2>&1
+    "$MARIADB_INSTALL_DB" --user=mysql --datadir="$MYSQL_DATADIR" $(install_db_options) > /dev/null 2>&1
 fi
 
 # Ensure runtime directory exists
@@ -109,7 +153,7 @@ chown mysql:mysql /run/mysqld
 # 4. Start MariaDB
 # =========================================================================
 echo "==> Starting MariaDB..."
-mysqld_safe --user=mysql &
+"$MARIADBD_SAFE" --user=mysql &
 
 # Wait for MariaDB to be ready
 for i in $(seq 1 30); do
@@ -175,6 +219,32 @@ user=root
 password=${MYSQL_ROOT_PASSWORD}
 EOF
 chmod 600 "$MY_CNF"
+
+# =========================================================================
+# 6a. Bring MariaDB's system tables up to the running server's version
+#     A data directory written by an older MariaDB (10.11 data under an 11.8 image, for example) starts and
+#     serves the application, but its system tables keep the old layout until mariadb-upgrade has run.
+#     The tool decides whether there is work: it compares the version recorded in the data directory with
+#     the server and treats patch releases of one series as the same. So this does nothing on a fresh
+#     database, on a later start, or after an update within a series. It runs before the application's own
+#     SQL updates. A failure is reported and does not stop the container; the next start tries again.
+#     Going back to the older MariaDB afterwards is not supported: back up the database before the move.
+# =========================================================================
+upgrade_system_tables() {
+    local tool log=/var/log/mariadb-upgrade.log
+    tool=$(command -v mariadb-upgrade || command -v mysql_upgrade) || return 0
+    # Exit status 0 means an upgrade is needed, 1 means it is not.
+    "$tool" --check-if-upgrade-is-needed >/dev/null 2>&1 || return 0
+    echo "==> MariaDB data directory was written by an older server version; upgrading its system tables..."
+    if "$tool" > "$log" 2>&1; then
+        echo "    - System tables upgraded ($(grep -c 'OK$' "$log") tables checked, details in $log)."
+    else
+        echo "==> WARNING: the system table upgrade failed; it runs again at the next start. Last lines of $log:"
+        tail -n 5 "$log" | sed 's/^/      /'
+    fi
+    return 0
+}
+upgrade_system_tables
 
 # =========================================================================
 # 6b. Does the application database already exist?

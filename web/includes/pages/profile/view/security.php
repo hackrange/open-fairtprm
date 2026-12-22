@@ -14,6 +14,15 @@
                                 </p>
                                 <form method="POST" action="profile.php" data-confirm="Are you sure you want to disable TOTP?">
                                     <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                    <p style="color: #666; margin-bottom: 12px;"><?php echo e(t('profile.totp_disable_reauth')); ?></p>
+                                    <div class="form-group" style="max-width: 360px;">
+                                        <label for="reauth_password"><?php echo e(t('profile.current_password')); ?></label>
+                                        <input type="password" id="reauth_password" name="reauth_password" class="form-control" autocomplete="current-password">
+                                    </div>
+                                    <div class="form-group" style="max-width: 360px;">
+                                        <label for="reauth_code"><?php echo e(t('profile.totp_disable_code')); ?></label>
+                                        <input type="text" id="reauth_code" name="reauth_code" class="form-control" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+                                    </div>
                                     <button type="submit" name="disable_totp" class="btn btn-danger"><?php echo e(t('profile.disable_totp')); ?></button>
                                 </form>
                             <?php elseif ($totpSetup): ?>

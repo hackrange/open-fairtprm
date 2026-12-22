@@ -54,8 +54,8 @@
 # Nothing from this stage reaches the image except /out.
 # -----------------------------------------------------------------------------
 FROM debian:bookworm AS modsec-build
-ARG MODSEC_VERSION=2.9.16
-ARG MODSEC_SHA256=e0b798bbbeaf301dc1731e584cafb74305995eb5e161214a8837681c3a7ea698
+ARG MODSEC_VERSION=2.9.17
+ARG MODSEC_SHA256=cddb4e76b70287a028ea5613ea7dc1a96ac1650f00273db90cb07e1d2e04f976
 RUN set -e; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
@@ -129,6 +129,7 @@ RUN set -e; \
     \
     cp -rp $pp/api/.            /var/www/html/api/; \
     cp -rp $pp/cron/.           /var/www/html/cron/; \
+    cp -rp $pp/saml/.           /var/www/html/saml/; \
     cp -rp $pp/includes/admin/. /var/www/html/includes/admin/; \
     mkdir -p /var/www/html/app/grip-reference; \
     cp -rp $pp/app/grip-reference/. /var/www/html/app/grip-reference/; \
@@ -638,6 +639,7 @@ RUN set -e; \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \
+        /var/www/html/saml/acs.php /var/www/html/includes/pages/vendor-onboarding-list/contract-case.php \
         /var/www/html/sql_updates/v3.0.1.sql \
         /usr/local/bin/entrypoint.sh \
         /usr/local/sbin/fairtprm-root-write /usr/local/share/fairtprm/root-write \

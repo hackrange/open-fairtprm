@@ -211,11 +211,28 @@ trait VendorAssessmentServiceCompletion
      * - Expired? Sorry, too late.
      * - Already completed? The ship has sailed.
      */
-    public function canAccess($assessment) {
+    public function canAccess($assessment, ?bool $privileged = null) {
         if (!$assessment) return false;
-        if ($this->isExpired($assessment)) return false;
-        // Allow access to completed assessments for re-editing via edit=1 flow
-        return true;
+        // Staff who review assessments may still open and correct one that is completed or expired.
+        if ($privileged ?? self::privilegedViewer()) return true;
+        // For everyone else the link works only while the assessment is open: the same rule as the form page.
+        return ($assessment['status'] ?? '') !== 'completed' && !$this->isExpired($assessment);
+    }
+
+    /**
+     * Is the caller signed in as staff who may open an assessment after it is completed or expired (administrators
+     * and Cyber TPRM)? False for a visitor without a login and for every other role. One rule for the form page
+     * and for every endpoint behind it.
+     */
+    public static function privilegedViewer(): bool
+    {
+        try {
+            $s = Session::getInstance();
+            if ($s->get('authenticated', false) !== true) return false;
+            return (bool)$s->get('is_super_admin') || Auth::getInstance()->isAdmin() || hasGroup('administrator') || hasGroup('cyber_tprm');
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 
     /**

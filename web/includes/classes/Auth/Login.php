@@ -33,11 +33,21 @@ trait AuthLogin
                     'username' => $username,
                     'reason' => 'user_not_found'
                 ]);
+                // Spend the time one password check takes (against the hash of a discarded random value), so the
+                // answer does not come faster for a name that does not exist.
+                $this->encryption->verifyPassword((string)$password, '$argon2id$v=19$m=65536,t=4,p=3$djAyZFdRRWhQQnFzWUhLbA$OJBUsUksBZmsseGbWxpn15IANqHCLzows+ChCbVFCi8');
                 return ['success' => false, 'message' => 'Invalid username or password'];
             }
 
             // Step 2: Is this account in the penalty box? Check lockout timer.
+            // The password is checked before the lock is mentioned: only someone who knows it learns that the
+            // account is locked (and so that it exists). A wrong password gets the one answer every wrong one gets.
+            $passwordOk = $this->encryption->verifyPassword($password, $user['password_hash']);
             if ($user['account_locked_until'] && strtotime($user['account_locked_until']) > time()) {
+                if (!$passwordOk) {
+                    $this->logAudit($user['id'], 'login_failed', 'users', $user['id'], ['username' => $username, 'reason' => 'account_locked']);
+                    return ['success' => false, 'message' => 'Invalid username or password'];
+                }
                 $lockoutRemaining = strtotime($user['account_locked_until']) - time();
                 $minutes = ceil($lockoutRemaining / 60);
                 return [
@@ -46,9 +56,7 @@ trait AuthLogin
                 ];
             }
 
-            // Step 3: Does the password actually match? This uses constant-time comparison
-            // under the hood so timing attacks can go pound sand.
-            if (!$this->encryption->verifyPassword($password, $user['password_hash'])) {
+            if (!$passwordOk) {
                 $this->handleFailedLogin($user['id']);
                 $this->logAudit($user['id'], 'login_failed', 'users', $user['id'], [
                     'username' => $username,
@@ -63,6 +71,8 @@ trait AuthLogin
             if ($this->encryption->needsRehash($user['password_hash'])) {
                 $newHash = $this->encryption->hashPassword($password);
                 $this->db->update('users', ['password_hash' => $newHash], 'id = :id', [':id' => $user['id']]);
+                // The session is stamped with the hash (establishSession): it must be the one now stored.
+                $user['password_hash'] = $newHash;
             }
 
             // Step 5: TOTP check -- if 2FA is enabled, we need that second factor before

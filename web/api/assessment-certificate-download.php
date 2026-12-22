@@ -58,10 +58,7 @@ if (!$assessment) {
 // false for anonymous callers rather than redirecting.
 // ---------------------------------------------------------------
 $session = Session::getInstance();
-$isPrivilegedViewer = $session->get('is_super_admin')
-    || Auth::getInstance()->isAdmin()
-    || hasGroup('administrator')
-    || hasGroup('cyber_tprm');
+$isPrivilegedViewer = VendorAssessmentService::privilegedViewer();
 
 if (($assessment['status'] === 'completed' || $assessmentService->isExpired($assessment)) && !$isPrivilegedViewer) {
     http_response_code(404);

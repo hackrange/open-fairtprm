@@ -9,7 +9,7 @@ What is inside the `fairtprm:v3.0.1` image, in the two common formats, with a la
 | `reachability.json` | Reachability class and evidence for every component |
 | `ADVISORIES.md` | Result of the last advisory check against these components |
 
-Image: `sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42` (built 2026-12-20T20:04:20Z).
+Image: `sha256:f95d387dfc639b5246833bd80dd53c3a2ce0c79117452a73a9e3c6d6127bbfb2` (built 2026-12-22T11:39:24Z).
 
 ## What is counted
 
@@ -60,7 +60,7 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | line icons (SVG set) | unversioned | NOASSERTION | `called` | `app/icons` |
 | linearicons (free) | 1.0.0 | CC-BY-SA-4.0 | `called` | `app/fonts/Linearicons.eot, app/fonts/Linearicons.svg, app/fonts/Linearicons.ttf, app/fonts/Linearicons.woff` |
 | material-design-icons (webfont) | 1.4.57 | OFL-1.1 | `called` | `app/fonts/materialdesignicons-webfont.eot, app/fonts/materialdesignicons-webfont.svg, app/fonts/materialdesignicons-webfont.ttf, app/fonts/materialdesignicons-webfont.woff, app/fonts/materialdesignicons-webfont.woff2` |
-| modsecurity | 2.9.16 | Apache-2.0 | `called` | `/usr/lib/apache2/modules/mod_security2.so` |
+| modsecurity | 2.9.17 | Apache-2.0 | `called` | `/usr/lib/apache2/modules/mod_security2.so` |
 | page-transition | 1.1.3 | MIT | `called` | `app/js/core.min.js (bundle)` |
 | rd-input-label | unversioned | MIT | `called` | `app/js/core.min.js (bundle)` |
 | rd-navbar | 2.2.5 | NOASSERTION | `called` | `app/js/core.min.js (bundle)` |

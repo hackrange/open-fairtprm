@@ -36,6 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $totpSetup = $result;
             }
         }
+    } elseif (isset($_POST['disable_totp'])
+        && !$auth->reauthenticate((int)$user['id'], is_string($_POST['reauth_password'] ?? null) ? $_POST['reauth_password'] : '',
+            is_string($_POST['reauth_code'] ?? null) ? trim($_POST['reauth_code']) : '')) {
+        // Switching off two-factor sign-in weakens the account: the password or a current code, not only a session.
+        $error = t('profile.totp_disable_reauth');
     } elseif (isset($_POST['disable_totp'])) {
         $result = $auth->disableTOTP($user['id']);
         if ($result['success']) {
@@ -46,22 +51,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif (isset($_POST['update_profile'])) {
         $fullName = trim($_POST['full_name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-
-        if (empty($fullName) || empty($email)) {
-            $error = t('profile.name_email_required');
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = t('profile.invalid_email');
+        // The email is the sign-in identity (SAML matches accounts on it): a user never changes their own. An
+        // administrator does, in Admin > Users. A request that carries a different email is refused as a whole.
+        $postedEmail = $_POST['email'] ?? '';
+        $postedEmail = is_string($postedEmail) ? strtolower(trim($postedEmail)) : '?';
+        if ($postedEmail !== '' && $postedEmail !== strtolower(trim((string)$userDetails['email']))) {
+            $auth->audit($user['id'], 'profile_email_change_refused', 'users', $user['id']);
+            $error = t('profile.email_admin_only');
+        } elseif (empty($fullName)) {
+            $error = t('profile.name_required');
         } else {
             try {
-                $oldProfile = ['full_name' => $userDetails['full_name'], 'email' => $userDetails['email']];
-                $db->update('users', [
-                    'full_name' => $fullName,
-                    'email' => $email
-                ], 'id = :id', [':id' => $user['id']]);
+                $oldProfile = ['full_name' => $userDetails['full_name']];
+                $db->update('users', ['full_name' => $fullName], 'id = :id', [':id' => $user['id']]);
                 $auth->audit($user['id'], 'profile_update', 'users', $user['id'], [
                     'old' => $oldProfile,
-                    'new' => ['full_name' => $fullName, 'email' => $email]
+                    'new' => ['full_name' => $fullName]
                 ]);
                 $success = t('profile.profile_updated');
             } catch (Exception $e) {
@@ -93,6 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $newHash = $encryption->hashPassword($newPassword);
                     $db->update('users', ['password_hash' => $newHash], 'id = :id', [':id' => $user['id']]);
+                    // This session goes on with the new password; the user's other sessions end at their next request.
+                    Session::getInstance()->set('cred_stamp', Auth::credStamp($newHash));
                     $auth->audit($user['id'], 'password_change', 'users', $user['id']);
                     $success = t('profile.password_changed');
                 }

@@ -1,12 +1,12 @@
 {
  "summary": {
-  "checked": "2026-12-20T20:32:01Z",
-  "database_built": "2026-12-20T06:18:31Z",
-  "image": "sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42",
+  "checked": "2026-12-22T11:43:19Z",
+  "database_built": "2026-12-22T06:20:55Z",
+  "image": "sha256:f95d387dfc639b5246833bd80dd53c3a2ce0c79117452a73a9e3c6d6127bbfb2",
   "version": "v3.0.1",
   "result": "pass",
   "problems": [],
-  "advisories": 1746,
+  "advisories": 1766,
   "exceptions_in_use": [],
   "exceptions_unused": []
  },
@@ -87,6 +87,19 @@
    "fix_state": "wont-fix",
    "title": "A flaw in curl\u2019s cookie parsing logic allows a malicious HTTP server to set \"super cookies\" that bypass the Public Suffix List check. This enables an attacker-c",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-8924",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-8926",
+   "severity": "Critical",
+   "component": "curl",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "present",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When asking curl to use a `.netrc` file to find credentials and at the same time specifying a URL with a username (without a password), like `https://user@examp",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-8926",
    "gate": null
   },
   {
@@ -259,6 +272,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-8926",
+   "severity": "Critical",
+   "component": "libcurl3-gnutls",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When asking curl to use a `.netrc` file to find credentials and at the same time specifying a URL with a username (without a password), like `https://user@examp",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-8926",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-8927",
    "severity": "Critical",
    "component": "libcurl3-gnutls",
@@ -360,6 +386,19 @@
    "fix_state": "wont-fix",
    "title": "A flaw in curl\u2019s cookie parsing logic allows a malicious HTTP server to set \"super cookies\" that bypass the Public Suffix List check. This enables an attacker-c",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-8924",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-8926",
+   "severity": "Critical",
+   "component": "libcurl4",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When asking curl to use a `.netrc` file to find credentials and at the same time specifying a URL with a username (without a password), like `https://user@examp",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-8926",
    "gate": null
   },
   {
@@ -1169,6 +1208,32 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-87862",
+   "severity": "High",
+   "component": "curl",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "present",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "Importing a `includeSubDomains` parent HSTS entry before a longer-lived child entry, silently drops the child. Consequently, when the parent expires, the child'",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-87862",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-87863",
+   "severity": "High",
+   "component": "curl",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "present",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "An authenticated HTTPS origin can supply an HSTS `max-age` value that the parser accepts, but time serialization later fails to process. On 64-bit systems, extr",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-87863",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-87864",
    "severity": "High",
    "component": "curl",
@@ -1910,6 +1975,32 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-87862",
+   "severity": "High",
+   "component": "libcurl3-gnutls",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "Importing a `includeSubDomains` parent HSTS entry before a longer-lived child entry, silently drops the child. Consequently, when the parent expires, the child'",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-87862",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-87863",
+   "severity": "High",
+   "component": "libcurl3-gnutls",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "An authenticated HTTPS origin can supply an HSTS `max-age` value that the parser accepts, but time serialization later fails to process. On 64-bit systems, extr",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-87863",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-87864",
    "severity": "High",
    "component": "libcurl3-gnutls",
@@ -2115,6 +2206,32 @@
    "fix_state": "wont-fix",
    "title": "A flaw in the curl command line tool's logic makes it only set SSH host verification options when interacting directly using SFTP or SCP, and not as a result of",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-86410",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-87862",
+   "severity": "High",
+   "component": "libcurl4",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "Importing a `includeSubDomains` parent HSTS entry before a longer-lived child entry, silently drops the child. Consequently, when the parent expires, the child'",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-87862",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-87863",
+   "severity": "High",
+   "component": "libcurl4",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "An authenticated HTTPS origin can supply an HSTS `max-age` value that the parser accepts, but time serialization later fails to process. On 64-bit systems, extr",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-87863",
    "gate": null
   },
   {
@@ -3155,19 +3272,6 @@
    "fix_state": "not-fixed",
    "title": "Poppler 0.42.0 through 26.10.0 contains a stack-based buffer overflow in Decrypt::revision6Hash() that allows attackers controlling the password to overwrite st",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-107705",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-131844",
-   "severity": "High",
-   "component": "libpoppler126",
-   "version": "22.12.0-2+deb12u3",
-   "kind": "os",
-   "reachability": "dependency",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "Poppler through 26.11.0 contains an uncontrolled memory allocation vulnerability in the libcurl-based remote file loader that trusts unvalidated HEAD Content-Le",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131844",
    "gate": null
   },
   {
@@ -5264,19 +5368,6 @@
    "gate": null
   },
   {
-   "id": "CVE-2026-131844",
-   "severity": "High",
-   "component": "poppler-utils",
-   "version": "22.12.0-2+deb12u3",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "Poppler through 26.11.0 contains an uncontrolled memory allocation vulnerability in the libcurl-based remote file loader that trusts unvalidated HEAD Content-Le",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131844",
-   "gate": null
-  },
-  {
    "id": "CVE-2026-101352",
    "severity": "High",
    "component": "python3-uno",
@@ -5482,6 +5573,19 @@
    "fix_state": "not-fixed",
    "title": "Sudo 1.9.8 through 1.9.17p2 contains a NULL pointer dereference vulnerability in sudo_logsrvd that allows unauthenticated remote attackers to crash the log serv",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-150135",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-155025",
+   "severity": "High",
+   "component": "sudo",
+   "version": "1.9.13p3-1+deb12u4",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Sudo 1.9.9 through 1.9.17p2 contains a double free vulnerability in the DSO-based command intercept implementation in src/exec_intercept.c. Local users running ",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-155025",
    "gate": null
   },
   {
@@ -9216,32 +9320,6 @@
    "gate": null
   },
   {
-   "id": "CVE-2026-131843",
-   "severity": "Medium",
-   "component": "libpoppler126",
-   "version": "22.12.0-2+deb12u3",
-   "kind": "os",
-   "reachability": "dependency",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "Poppler pdftohtml through 26.11.0 contains a cross-site scripting vulnerability in HtmlLink::getLinkStart() in utils/HtmlLinks.cc that writes PDF link annotatio",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131843",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-131845",
-   "severity": "Medium",
-   "component": "libpoppler126",
-   "version": "22.12.0-2+deb12u3",
-   "kind": "os",
-   "reachability": "dependency",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "Poppler 21.01.0 through 26.11.0 contains a time-of-check time-of-use race condition in FormWidgetSignature::signDocument() that allows local attackers to obtain",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131845",
-   "gate": null
-  },
-  {
    "id": "CVE-2026-131846",
    "severity": "Medium",
    "component": "libpoppler126",
@@ -11881,6 +11959,123 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-156327",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in the sha1_query() function of the SHA1 extension that passes a stale blob length with a",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156327",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156328",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 with the R-Tree extension contains an uncontrolled recursion vulnerability in removeNode() and deleteCell() because fixLeafParent() does no",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156328",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156329",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.35.0 before 3.55.0 contains an uncontrolled recursion vulnerability in execSql() in src/vacuum.c that runs returned CRE or INS rows without verifying a",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156329",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156330",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 with FTS5 enabled contains a memory leak in sqlite3Fts5ExprAnd() that fails to free the parser error message when combining two MATCH expre",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156330",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156331",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.53.7 before 3.55.0 contains a memory leak in sqlite3WhereRightJoinLoop() that fails to free duplicated WHERE expressions when the nested RIGHT JOIN lim",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156331",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156332",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.52.0 before 3.55.0 contains an integer overflow in qrfEscape() in ext/qrf/qrf.c that causes a heap buffer overflow in the sqlite3 command-line shell. I",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156332",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156333",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 with FTS3 or FTS4 enabled contains a memory leak in fts3EvalDeferredPhrase() in ext/fts3/fts3.c that fails to free the aPoslist position li",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156333",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156334",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 with FTS3 or FTS4 enabled contains a divide by zero vulnerability in fts3EvalAverageDocsize() that allows attackers to crash the process vi",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156334",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-156335",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 built with SQLITE_ENABLE_HIDDEN_COLUMNS contains a heap buffer over-read in sqlite3Insert() caused by miscalculating the INTEGER PRIMARY KE",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156335",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-50812",
    "severity": "Medium",
    "component": "libsqlite3-0",
@@ -14364,6 +14559,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-156182",
+   "severity": "Medium",
+   "component": "libxml2",
+   "version": "2.9.14+dfsg-1.3~deb12u6",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "GNOME libxml2 through 2.15.4 contains a NULL pointer dereference vulnerability in xmlRegExecPushStringInternal() in xmlregexp.c that reads exec->inputStack befo",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-156182",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-76781",
    "severity": "Medium",
    "component": "libxml2",
@@ -15479,32 +15687,6 @@
    "fix_state": "not-fixed",
    "title": "Poppler pdfdetach 24.03.0 through 26.11.0 contains a path traversal vulnerability in utils/pdfdetach.cc that allows attackers to write files outside the output ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131842",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-131843",
-   "severity": "Medium",
-   "component": "poppler-utils",
-   "version": "22.12.0-2+deb12u3",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "Poppler pdftohtml through 26.11.0 contains a cross-site scripting vulnerability in HtmlLink::getLinkStart() in utils/HtmlLinks.cc that writes PDF link annotatio",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131843",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-131845",
-   "severity": "Medium",
-   "component": "poppler-utils",
-   "version": "22.12.0-2+deb12u3",
-   "kind": "os",
-   "reachability": "direct",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "Poppler 21.01.0 through 26.11.0 contains a time-of-check time-of-use race condition in FormWidgetSignature::signDocument() that allows local attackers to obtain",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131845",
    "gate": null
   },
   {
@@ -19182,7 +19364,7 @@
    "reachability": "present",
    "fixed_in": [],
    "fix_state": "not-fixed",
-   "title": "",
+   "title": "With curl built against wolfSSL, curl successfully and without complaints completes a TLS 1.2 handshake with a server that sends no certificate at all (anonymou",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-115528",
    "gate": null
   },
@@ -19780,7 +19962,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "not-fixed",
-   "title": "",
+   "title": "With curl built against wolfSSL, curl successfully and without complaints completes a TLS 1.2 handshake with a server that sends no certificate at all (anonymou",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-115528",
    "gate": null
   },
@@ -19897,7 +20079,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "not-fixed",
-   "title": "",
+   "title": "With curl built against wolfSSL, curl successfully and without complaints completes a TLS 1.2 handshake with a server that sends no certificate at all (anonymou",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-115528",
    "gate": null
   },
@@ -21069,6 +21251,45 @@
    "fix_state": "not-fixed",
    "title": "In Xpdf prior to 4.04, the DCT (JPEG) decoder was incorrectly allowing the 'interleaved' flag to be changed after the first scan of the image, leading to an unk",
    "url": "https://security-tracker.debian.org/tracker/CVE-2022-24106",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-131843",
+   "severity": "Negligible",
+   "component": "libpoppler126",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "dependency",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler pdftohtml through 26.11.0 contains a cross-site scripting vulnerability in HtmlLink::getLinkStart() in utils/HtmlLinks.cc that writes PDF link annotatio",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131843",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-131844",
+   "severity": "Negligible",
+   "component": "libpoppler126",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "dependency",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler through 26.11.0 contains an uncontrolled memory allocation vulnerability in the libcurl-based remote file loader that trusts unvalidated HEAD Content-Le",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131844",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-131845",
+   "severity": "Negligible",
+   "component": "libpoppler126",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "dependency",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler 21.01.0 through 26.11.0 contains a time-of-check time-of-use race condition in FormWidgetSignature::signDocument() that allows local attackers to obtain",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131845",
    "gate": null
   },
   {
@@ -22255,6 +22476,45 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-131843",
+   "severity": "Negligible",
+   "component": "poppler-utils",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler pdftohtml through 26.11.0 contains a cross-site scripting vulnerability in HtmlLink::getLinkStart() in utils/HtmlLinks.cc that writes PDF link annotatio",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131843",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-131844",
+   "severity": "Negligible",
+   "component": "poppler-utils",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler through 26.11.0 contains an uncontrolled memory allocation vulnerability in the libcurl-based remote file loader that trusts unvalidated HEAD Content-Le",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131844",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-131845",
+   "severity": "Negligible",
+   "component": "poppler-utils",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler 21.01.0 through 26.11.0 contains a time-of-check time-of-use race condition in FormWidgetSignature::signDocument() that allows local attackers to obtain",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-131845",
+   "gate": null
+  },
+  {
    "id": "CVE-2012-5639",
    "severity": "Negligible",
    "component": "python3-uno",
@@ -22562,7 +22822,7 @@
    "reachability": "present",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
    "gate": null
   },
@@ -22575,7 +22835,7 @@
    "reachability": "present",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
    "gate": null
   },
@@ -22588,7 +22848,7 @@
    "reachability": "present",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
    "gate": null
   },
@@ -22601,7 +22861,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
    "gate": null
   },
@@ -22614,7 +22874,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
    "gate": null
   },
@@ -22627,7 +22887,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
    "gate": null
   },
@@ -22640,7 +22900,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
    "gate": null
   },
@@ -22653,7 +22913,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
    "gate": null
   },
@@ -22666,7 +22926,7 @@
    "reachability": "loaded",
    "fixed_in": [],
    "fix_state": "wont-fix",
-   "title": "",
+   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
    "gate": null
   },

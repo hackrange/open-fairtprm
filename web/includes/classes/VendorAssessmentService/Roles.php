@@ -99,6 +99,49 @@ trait VendorAssessmentServiceRoles
     }
 
     /**
+     * A template's sections with their questions, as the signed-in viewer's roles may see them: the rule of the
+     * form page and of the report. For the fillable exports.
+     */
+    public function sectionsForViewer(int $templateId): array
+    {
+        $groups = ACL::getInstance()->getUserGroups();
+        $groups = is_array($groups) ? $groups : [];
+        $super = (bool)Session::getInstance()->get('is_super_admin');
+        $maps = $this->getOnboardingCustomMaps($templateId);
+        $out = [];
+        foreach ($this->getSections($templateId) as $sec) {
+            if (!self::roleCanSee($sec['visible_roles'] ?? null, $sec['editable_roles'] ?? null, $groups, $super, isset($maps['sections'][(int)$sec['id']]))) continue;
+            $sec['questions'] = array_values(array_filter($this->getQuestions($sec['id']), function ($q) use ($groups, $super, $maps) {
+                return self::roleCanSee($q['visible_roles'] ?? null, $q['editable_roles'] ?? null, $groups, $super, isset($maps['questions'][(int)$q['id']]));
+            }));
+            $out[] = $sec;
+        }
+        return $out;
+    }
+
+    /**
+     * May the caller answer this question through the link endpoints (save, batch save, file upload)? The rule
+     * the form page uses to show it: the question and its section must be visible to the caller's roles. A visitor
+     * without a login has no role, so a role-restricted (internal) question is closed to them even though they
+     * hold the link.
+     */
+    public function questionOpenTo(array $assessment, int $questionId): bool
+    {
+        $row = $this->db->fetchOne(
+            'SELECT q.id, q.visible_roles, q.editable_roles, s.id AS sid, s.visible_roles AS s_vis, s.editable_roles AS s_edit
+               FROM assessment_questions q JOIN assessment_sections s ON s.id = q.section_id
+              WHERE q.id = :q AND s.template_id = :t',
+            [':q' => $questionId, ':t' => (int)$assessment['template_id']]);
+        if (!$row) return false;
+        $groups = ACL::getInstance()->getUserGroups();
+        $groups = is_array($groups) ? $groups : [];
+        $super = (bool)Session::getInstance()->get('is_super_admin');
+        $maps = $this->getOnboardingCustomMaps($assessment['template_id']);
+        return self::roleCanSee($row['s_vis'], $row['s_edit'], $groups, $super, isset($maps['sections'][(int)$row['sid']]))
+            && self::roleCanSee($row['visible_roles'], $row['editable_roles'], $groups, $super, isset($maps['questions'][(int)$row['id']]));
+    }
+
+    /**
      * Per-template custom maps: which sections and questions are "custom" (i.e.
      * added beyond the original onboarding questions). A question is custom when
      * its field_name is set but is NOT a real vendor_onboarding_requests column.

@@ -1,5 +1,5 @@
 {
- "image": "sha256:54a746191cfe228ff10a06274b561791d36c66ae85e61f88ed49b1f1f648dd42",
+ "image": "sha256:f95d387dfc639b5246833bd80dd53c3a2ce0c79117452a73a9e3c6d6127bbfb2",
  "version": "v3.0.1",
  "classes": {
   "direct": "started or called by the application",
@@ -2922,7 +2922,7 @@
   },
   {
    "name": "modsecurity",
-   "version": "2.9.16",
+   "version": "2.9.17",
    "license": "Apache-2.0",
    "class": "called",
    "evidence": [

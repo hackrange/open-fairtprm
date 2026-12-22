@@ -1,11 +1,18 @@
 <?php
 // fourth-party-risk.php: POST actions: waive or unwaive a CVE, mass waive, bulk assign an assessment. Included in
 // place; runs in the page's scope.
+// An auditor reads this page; waivers change a vendor's score. Refused here, not only left out of the page.
+$fprReadOnly = $isAuditor && !$isAdmin && !$isCyberTPRM && !$isSuperAdmin;
 // Handle single waive/unwaive CVE via AJAX POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && in_array($_POST['action'], ['waive_single_cve', 'unwaive_single_cve'])) {
     header('Content-Type: application/json');
     if (!$security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
         echo json_encode(['success' => false, 'error' => t('fourth-party-risk.api_csrf_invalid')]);
+        exit;
+    }
+    if ($fprReadOnly) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => t('reports.auditor_read_only')]);
         exit;
     }
     $vid = intval($_POST['vendor_id'] ?? 0);
@@ -46,6 +53,9 @@ $massWaiveError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'mass_waive_cves') {
     if (!$security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
         $massWaiveError = t('fourth-party-risk.csrf_invalid');
+    } elseif ($fprReadOnly) {
+        http_response_code(403);
+        $massWaiveError = t('reports.auditor_read_only');
     } else {
         $waiveVendorId = intval($_POST['vendor_id'] ?? 0);
         $waiveCveText = trim($_POST['cve_ids'] ?? '');

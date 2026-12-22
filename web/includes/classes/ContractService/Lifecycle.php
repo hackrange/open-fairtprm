@@ -91,7 +91,7 @@ trait ContractServiceLifecycle
             $oursPending = [];
             if (!$pdf) [$theirs, $oursPending] = $this->asTheyLeftIt($base, $bytes, $an['rejected']);
             [$baseText, $newText] = self::comparable($this->versionText($base, 'accepted'), $basePdf, $theirs, $newPdf);
-            $changes = TextDiff::changes($baseText, $newText);
+            $changes = TextDiff::changes(self::withoutMarkers($baseText), self::withoutMarkers($newText));
             // A paragraph of ours that was still a tracked insertion when we sent it and is
             // gone now: they rejected our change (Word leaves no trace of a rejection).
             $norm = fn($t) => trim((string)preg_replace('/\s+/u', ' ', (string)$t));

@@ -5,14 +5,20 @@
 // Must run BEFORE generateCSRFToken() so validation uses the session token
 // from the previous page load (same pattern as status change handler above).
 // ============================================================================
+require_once __DIR__ . '/contract-case.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($isAdmin || $isProcurement || $isCyberTPRM)) {
-    if (isset($_POST['csrf_token']) && $security->validateCSRFToken($_POST['csrf_token'])) {
+    // The token was checked (once) in actions.php.
+    if (!empty($volPostOk)) {
         // Reassign contract case (auto-creates case if needed)
         if (isset($_POST['reassign_contract_case'])) {
             $caseId = intval($_POST['case_id'] ?? 0);
             $documentId = intval($_POST['document_id'] ?? 0);
             $newAssigneeId = intval($_POST['new_assignee_id'] ?? 0);
-            if ($newAssigneeId > 0 && ($caseId > 0 || $documentId > 0)) {
+            // Only contract cases, and only to the people the page offers: the id and the assignee come from the
+            // request, and other kinds of case (the cyber team's) are not this page's to change.
+            if (($caseId > 0 && !_isContractCase($db, $caseId)) || ($newAssigneeId > 0 && !_contractCaseAssignee($db, $newAssigneeId))) {
+                http_response_code(403);
+            } elseif ($newAssigneeId > 0 && ($caseId > 0 || $documentId > 0)) {
                 try {
                     require_once __DIR__ . '/../../classes/CyberTodoService.php';
                     $todoService = new CyberTodoService($db, $srsService);
@@ -60,7 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($isAdmin || $isProcurement || $isC
             $caseId = intval($_POST['case_id'] ?? 0);
             $documentId = intval($_POST['document_id'] ?? 0);
             $newStatus = $_POST['new_status'] ?? '';
-            if (in_array($newStatus, ['closed', 'open']) && ($caseId > 0 || $documentId > 0)) {
+            if ($caseId > 0 && !_isContractCase($db, $caseId)) {
+                http_response_code(403);
+            } elseif (in_array($newStatus, ['closed', 'open']) && ($caseId > 0 || $documentId > 0)) {
                 try {
                     require_once __DIR__ . '/../../classes/CyberTodoService.php';
                     $todoService = new CyberTodoService($db, $srsService);

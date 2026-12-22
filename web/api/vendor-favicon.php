@@ -73,7 +73,8 @@ try {
         // Stop a browser from content-sniffing a raster response back into markup.
         header('X-Content-Type-Options: nosniff');
         header('Content-Length: ' . strlen($row['vendor_favicon']));
-        header('Cache-Control: public, max-age=86400');
+        // Decided per user (see above): a shared cache must not hand one user's answer to another.
+        header('Cache-Control: private, max-age=86400');
         echo $row['vendor_favicon'];
         exit;
     }
@@ -84,6 +85,6 @@ try {
 // No favicon stored -- return a 1x1 transparent PNG placeholder
 // This prevents broken image icons in the browser
 header('Content-Type: image/png');
-header('Cache-Control: public, max-age=3600');
+header('Cache-Control: private, max-age=3600');
 // 1x1 transparent PNG (67 bytes)
 echo base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIABQABNjN9GQAAAAlwSFlzAAAWJQAAFiUBSVIk8AAAAA0lEQVQI12P4z8BQDwAEgAF/QualzQAAAABJRU5ErkJggg==');

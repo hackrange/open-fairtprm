@@ -72,6 +72,17 @@ trait APIServiceTokens
             return null;
         }
 
+        // A token acts for a user: it stops working when that account is switched off, departed or removed.
+        if (!empty($token['user_id'])) {
+            $owner = $this->db->fetchOne('SELECT * FROM users WHERE id = :id', [':id' => (int)$token['user_id']]);
+            if (!$owner || (int)$owner['is_active'] !== 1 || ($owner['departed_at'] ?? null) !== null) {
+                $this->logRequest($token['id'], $_SERVER['REQUEST_METHOD'] ?? 'GET',
+                    $_SERVER['REQUEST_URI'] ?? '/', $clientIp, 401, null,
+                    'Token user is not active');
+                return null;
+            }
+        }
+
         // Check IP whitelist -- MANDATORY, no IPs = token is useless
         $allowedIps = $this->db->fetchAll(
             'SELECT ip_address FROM api_token_ips WHERE token_id = :tid',

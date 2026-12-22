@@ -25,9 +25,7 @@ $rawToken = $_GET['token'] ?? '';
 $return   = $_GET['return'] ?? '/';
 
 // Validate the return path: must be a relative path, never absolute/protocol-relative.
-if (!preg_match('#^/(?:[^/]|$)#', $return)) {
-    $return = '/';
-}
+$return = localPath(is_string($return) ? $return : '/');
 // Strip any token= param from the return value to avoid leaking it in Referer headers.
 $return = preg_replace('/([?&])token=[^&]*/i', '$1', $return);
 $return = rtrim($return, '?&');

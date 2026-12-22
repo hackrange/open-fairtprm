@@ -9021,3 +9021,17 @@ CREATE TABLE IF NOT EXISTS `contract_approvals` (
   CONSTRAINT `fk_ca_package` FOREIGN KEY (`package_id`) REFERENCES `contract_approval_packages` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='CLM approval packages: one row per approver';
+
+-- One live account per email, enforced by the database. The rule is skipped while two accounts still share an
+-- address (Admin > Users names them and adds the rule once they are fixed). email_live is NULL for an account
+-- that no longer counts (used by later versions).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'users' AND column_name = 'email_live') = 0,
+  'ALTER TABLE `users` ADD COLUMN `email_live` tinyint(1) unsigned DEFAULT 1 COMMENT ''1 while the account counts for the one account per email rule''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE()
+   AND table_name = 'users' AND index_name = 'uq_users_email') = 0
+   AND (SELECT COUNT(*) FROM (SELECT 1 AS d FROM `users` WHERE `email_live` = 1 GROUP BY `email` HAVING COUNT(*) > 1) dup) = 0,
+  'ALTER TABLE `users` ADD UNIQUE KEY `uq_users_email` (`email`, `email_live`)', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

@@ -82,15 +82,29 @@ trait ContractDocxAnalyze
             foreach ($groups as $prefix => $label) {
                 $matches = array_values(array_filter($names, fn($n) => preg_match('#^word/' . $prefix . '\d*\.xml$#', $n)));
                 natsort($matches);
-                foreach (array_values($matches) as $k => $n) $partsInOrder[] = [$n, $k === 0 ? $label : ''];
+                foreach (array_values($matches) as $n) $partsInOrder[] = [$n, $label];
             }
+            $seen = []; $labeled = [];
             foreach ($partsInOrder as [$name, $label]) {
                 $xml = $name === 'word/document.xml' ? $docXml : self::part($z, $name);
                 if ($xml === null) continue;
                 $acc = []; $rej = []; $vis = [];
-                self::walkPart($xml, $name, $styles, $acc, $rej, $result, $vis);
-                // Footnote/endnote separators are empty paragraphs; skip empty parts.
-                if ($label !== '' && (array_filter($acc, 'strlen') || array_filter($rej, 'strlen'))) {
+                $read = $result;
+                self::walkPart($xml, $name, $styles, $acc, $rej, $read, $vis);
+                $hasText = array_filter($acc, 'strlen') || array_filter($rej, 'strlen');
+                // LibreOffice 26 writes three header and three footer parts (first, even and default page) where
+                // 7.4 wrote one: the unused one is empty and the others repeat the same text. A part that repeats
+                // one already read in its group is read once; its counts and findings are not added again.
+                if ($hasText && ($label === '[Headers]' || $label === '[Footers]')) {
+                    $key = $label . serialize([$acc, $rej, $vis]);
+                    if (isset($seen[$key])) continue;
+                    $seen[$key] = true;
+                }
+                $result = $read;
+                // The marker goes before the first part of its group that has text. Footnote and endnote
+                // separators and unused header or footer parts are empty paragraphs and get none.
+                if ($label !== '' && $hasText && empty($labeled[$label])) {
+                    $labeled[$label] = true;
                     $result['accepted'][] = $label; $result['rejected'][] = $label; $result['visible'][] = $label;
                 }
                 foreach ($acc as $p) $result['accepted'][] = $p;

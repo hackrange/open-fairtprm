@@ -266,19 +266,33 @@ function t($key, ...$args) {
  * No output buffering shenanigans, no "headers already sent" surprises.
  * Just go there. Now.
  */
-function redirect($url) {
-    // Prevent open redirect attacks by only allowing relative URLs
-    // and URLs to our own domain. Block protocol-relative URLs (//)
-    // and absolute URLs to external domains.
-    if (preg_match('#^https?://#i', $url) || preg_match('#^//#', $url)) {
-        // Absolute URL -- verify it points to our own host
-        $config = Config::getInstance();
-        $baseUrl = $config->get('app.url', '');
-        if (!empty($baseUrl) && strpos($url, rtrim($baseUrl, '/')) !== 0) {
-            $url = '/'; // Redirect to home if URL doesn't match our base
-        }
+/**
+ * A path on this site ("/page.php?x=1") or the fallback. For a "return" value taken from a request: another host is
+ * refused in every spelling a browser follows ("//host", "/\host", a scheme), and so are control characters.
+ */
+function localPath(string $path, string $fallback = '/'): string {
+    if (!preg_match('#^/(?![/\\\\])[^\\\\\x00-\x1f\x7f]*$#', $path)) return $fallback;
+    return $path;
+}
+
+/**
+ * Where redirect() sends the browser: the URL as given when it stays on this site, "/" when it does not.
+ * An absolute URL is followed only when it is the configured base URL or below it (the base followed by "/", "?" or
+ * "#": a prefix test alone would accept "https://our.host.evil.example"). With no base URL set, none is followed.
+ */
+function redirectTarget(string $url, string $baseUrl): string {
+    if (preg_match('/[\x00-\x1f\x7f\\\\]/', $url)) return '/';
+    if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $url) || strncmp($url, '//', 2) === 0) {
+        $base = rtrim($baseUrl, '/');
+        if ($base === '' || strncasecmp($url, $base, strlen($base)) !== 0) return '/';
+        $next = substr($url, strlen($base), 1);
+        return ($next === '' || $next === '/' || $next === '?' || $next === '#') ? $url : '/';
     }
-    header('Location: ' . $url);
+    return $url;
+}
+
+function redirect($url) {
+    header('Location: ' . redirectTarget((string)$url, (string)Config::getInstance()->get('app.url', '')));
     exit;
 }
 

@@ -17,6 +17,15 @@ trait ContractServiceCompare
     }
 
     /**
+     * A text without the part markers. The markers are headings this application adds, not words of the
+     * document, so a text stored with one and a text read without it must not differ by that line.
+     */
+    public static function withoutMarkers(array $t): array
+    {
+        return array_values(array_filter($t, fn($p) => !in_array($p, self::PART_MARKERS, true)));
+    }
+
+    /**
      * Make two texts comparable. A PDF has no parts: its printed headers and
      * footers are lines in the text, so a Word side keeps only its body and
      * the PDF side drops lines equal to the Word side's headers and footers.

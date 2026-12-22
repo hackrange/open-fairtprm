@@ -12,20 +12,30 @@
 # =============================================================================
 
 [mysqld]
+# The data directory is the path every compose file mounts as the database
+# volume. It is stated here because the compiled-in default differs between
+# distributions (Ubuntu's MariaDB uses /var/lib/mariadb): a server left on a
+# default outside the volume keeps the database in the container layer, and a
+# recreated container then starts with an empty one. entrypoint.sh refuses to
+# start when the server would use any other directory.
+datadir                 = /var/lib/mysql
+# Character set and collation are stated here because the default differs by
+# server version: MariaDB 11.5 and later default to utf8mb4_uca1400_ai_ci,
+# both for the server and for utf8mb4 when a table names no collation, and
+# not every distribution's package states one. Tables created without a
+# COLLATE clause must get utf8mb4_general_ci on every base OS, as they always
+# have: comparing columns of two collations fails with "Illegal mix of
+# collations". The last line is read by MariaDB 11.2 and later; the loose-
+# prefix lets an older server that does not know the option start normally.
+character-set-server    = utf8mb4
+collation-server        = utf8mb4_general_ci
+loose-character-set-collations = utf8mb4=utf8mb4_general_ci
 max_allowed_packet      = 1G
 net_read_timeout        = 600
 net_write_timeout       = 600
 # Larger redo log so big transactions (large BLOB inserts during restore) are
 # comfortable. MariaDB 10.11 resizes the redo log safely at startup.
 innodb_log_file_size    = 512M
-
-# Buffer pool: the stock default is 128M, which caches only a fraction of a
-# data-heavy tenant's DB (e.g. a fully-hydrated Grip Shadow SaaS mirror), so reads
-# spill to disk. 512M keeps such a tenant's hot working set in RAM. This cap is
-# shared by every container built from this image, but InnoDB allocates the pool
-# LAZILY: small tenants (most are <10 MB) only ever touch a few MB of pages, so
-# raising the cap costs them effectively nothing while big tenants get the cache.
-innodb_buffer_pool_size = 512M
 
 # Use loose- so option-intolerant client tools that read [client] but do NOT
 # recognise max_allowed_packet (notably mysqladmin, used by the entrypoint

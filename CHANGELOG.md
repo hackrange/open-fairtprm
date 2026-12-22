@@ -70,6 +70,76 @@ project adheres to [Semantic Versioning](https://semver.org/).
   carries attachments and a Reply-To address, as SMTP already did.
 
 ### Security
+- **Security review of 2026-12-22 (source review and live testing of the whole
+  application).** The fixes below came out of it and are the same fixes the
+  current release received. Each has a regression test that was shown to
+  fail on the old code. Published 2026-12-22 as a security update of 3.0.1.
+- **ModSecurity 2.9.17.** The web application firewall module is built from
+  the newest upstream 2.9.x release.
+- **Signed-in sessions now follow the account.** A session was checked against
+  the account only at sign-in. A deactivated or removed user, or an
+  administrator whose rights were taken away, kept working until the session
+  timed out, and a password reset did not end other sessions. Every request
+  now checks the account: the session ends when the account is deactivated or
+  removed or its password changes (the session that changed the password
+  stays), admin rights taken away stop on the next request, and a session
+  lasts at most 12 hours (`auth.session_max_lifetime`). An API token stops
+  working when its user is deactivated or removed.
+- **A user can no longer change their own email address.** SAML sign-in
+  matches accounts by email, emails were not unique, and the profile page let
+  any user set any email, so a user could take the email of another account
+  and be signed in as that person by the identity provider. The profile page
+  now shows the email without a field and the server refuses a change;
+  administrators change it under Admin > Users. One email belongs to one
+  account on every path that writes it (Admin > Users, user import, SCIM), and
+  a SAML sign-in whose email matches more than one account is refused.
+- **One account per email is now a database rule.** The checks added with this
+  review run in the application. The database now refuses a second live
+  account with the same email as well, so no write path can skip the rule.
+  If an installation
+  still has two accounts sharing one address, the rule cannot be added: Admin
+  > Users names those addresses, and the rule is added as soon as each account
+  has its own.
+- **Two-factor sign-in cannot be switched off from an open session alone.**
+  Switching it off now needs the current password or a current authenticator
+  code.
+- **Two-factor sign-in: a new setup cannot replace the authenticator in use.**
+  While two-factor sign-in is on, starting the setup again from an open
+  session replaced the stored secret with a new one shown on the page. It is
+  now refused: switch two-factor off first (password or current code).
+- **Account lock: no hint for someone without the password, and no endless
+  lock.** A wrong password on a locked account now gets the same answer as any
+  wrong password (the lock is shown only with the right one), sign-in takes
+  the same time for a name that does not exist, and after a lock ends the
+  count starts again instead of locking on the first wrong try.
+- **Completed and expired assessments are closed at every endpoint behind the
+  vendor form.** The form page already refused them, but the save, clear,
+  upload and submit endpoints accepted the link of a completed assessment
+  from anyone: answers could be changed or wiped, files added, and a new
+  submit gave access to the report with all answers. These endpoints now
+  apply the page's rule (open and not expired, or an administrator or Cyber
+  TPRM user correcting it). They also refuse answers to questions that are
+  limited to internal roles when the caller does not hold such a role.
+- **Fillable assessment exports follow the role rules.** The fillable PDF and
+  Excel downloads of an assessment included questions and answers that are
+  limited to internal roles, and exported a user request form for roles that
+  may not read it. Both now apply the rules of the report.
+- **Read-only roles are refused by the server, not only by the page.** An
+  auditor could post the SRS list's re-tier, evaluation and scoring actions
+  and the fourth-party risk page's CVE waivers; the pages only hid the
+  buttons. The contract-case handlers on the vendor list now accept contract
+  cases only and only the assignees the page offers.
+- **AWS evidence collector: requests go to AWS only.** The region of a monitor
+  became part of the request host without a check, so a user who may edit
+  monitors could make the server call another host and read part of its
+  answer. Region, bucket and service names are now checked before any request.
+- **Redirects stay on this site.** The redirect helper accepted an address
+  that only began like the configured base URL, and the embedded sign-in
+  accepted a return path a browser reads as another host. Both now accept
+  local pages and the exact base URL only.
+- **Smaller:** the vendor icon endpoint no longer marks its per-user answer as
+  publicly cacheable, and the detailed summary endpoint no longer returns raw
+  error text.
 - **WAF engine built from the upstream release:** the ModSecurity Apache
   module is now compiled from the official 2.9.16 release (checksum pinned)
   in the image build, replacing the distribution package (2.9.7). Upstream
@@ -164,6 +234,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   to serve it; now it is gone. The three default branding images stay.
 
 ### Changed
+- **Start-up and database settings state their paths.** The start-up script and
+  the database tuning file now name the data directory and the collation
+  instead of relying on the server's defaults, and the script refuses to start
+  when the server would keep its data outside the volume. Nothing changes for
+  an existing installation of this image.
+- **Contracts: headers and footers are read with newer LibreOffice versions
+  too.**
 - **Appearance defaults to Match system:** a user who has not chosen an
   appearance in Profile now follows the device setting (dark on a dark
   device, light on a light one) instead of always light. Light, Dark and
