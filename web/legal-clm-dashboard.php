@@ -29,6 +29,12 @@ if (!ContractService::enabled() || !ContractService::canView($clmCtx)) {
     http_response_code(403);
     die(e(t('contracts.access_denied')));
 }
+// Every figure on this page is this user's: the policy actor must be the signed-in user (a missing one reads as
+// the system, which sees every contract).
+if ($clmCtx['uid'] <= 0 || ContractPolicy::actor() !== $clmCtx) {
+    http_response_code(403);
+    die(e(t('contracts.access_denied')));
+}
 $isAdmin = $clmCtx['admin'];
 $isCyberTPRM = $clmCtx['cyber'];
 $isProcurement = hasGroup(['procurement', 'legal']);
@@ -66,7 +72,7 @@ $dbIns = new ContractInsightsService($db);
 $dbCurrencies = $dbIns->currencies();
 $dbCur = strtoupper((string)($_GET['currency'] ?? ''));
 if (!in_array($dbCur, $dbCurrencies, true)) $dbCur = $dbCurrencies[0] ?? 'USD';
-$dbS = $dbIns->cached($dbCur);
+$dbS = $dbIns->summaryFor($clmCtx, $dbCur);
 $money = fn(float $v) => number_format($v, 0) . ' ' . $dbCur;
 // Headline money: exact below a million, then 1.2M / 3.4B (the exact value is in the tooltip).
 $moneyShort = function (float $v) use ($dbCur, $money): string {

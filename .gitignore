@@ -20,7 +20,7 @@ web/db_backup/
 .DS_Store
 Thumbs.db
 
-# Claude Code
+# Local tooling, never committed
 .claude/
 
 # SQL update runtime state

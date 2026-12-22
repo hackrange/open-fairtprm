@@ -5,10 +5,11 @@
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
  *
- * Everything here is read-only and portfolio-wide; the page shows it to the
- * people who see every contract in Legal > Contracts (legal side and
- * procurement). Money is shown in one currency at a time; contracts in other
- * currencies are counted but never added together across currencies.
+ * Everything here is read-only. Every figure counts only the contracts the
+ * signed-in user may open (ContractPolicy), and it is calculated for each
+ * request: there is no shared cache of summaries (see summaryFor()). Money
+ * is shown in one currency at a time; contracts in other currencies are
+ * counted but never added together across currencies.
  *
  * Stage times come from the contract's activity log (status changes), so
  * they reflect what happened, not what the dates on the contract say.
@@ -19,8 +20,6 @@ class ContractInsightsService
     const STAGES = ['intake', 'drafting', 'legal_review', 'negotiation', 'approval', 'ready_for_signature'];
     /** Reviews decrypted at most for the deviation chart. */
     const REVIEW_SAMPLE = 400;
-    /** Seconds a computed summary is reused while the data behind it is unchanged. */
-    const CACHE_SECONDS = 900;
 
     private $db;
 
@@ -38,48 +37,26 @@ class ContractInsightsService
     }
 
     /**
-     * summary() reused for CACHE_SECONDS per currency, so reloading the page
-     * does not recompute it each time. Any change to contracts, their
-     * activity, reviews or insurance (and a new day) changes the signature and
-     * recomputes at once. A summary is shared only by users who see the same
-     * contracts (ContractPolicy::scopeKey): restricting a contract or changing an
-     * access list changes the key, so a cached summary never outlives a revocation.
+     * The dashboard's summary for the signed-in user, calculated fresh on every request under that user's contract
+     * policy. Nothing is read from or written to a shared cache: a summary cached per group of users once reached a
+     * user whose access differed (listed users with different grants shared one entry). $ctx must be the request's
+     * own context (ContractService::ctx()) and the policy actor must be that same user; otherwise nothing is
+     * returned, because a missing actor reads as the system, which sees every contract.
      */
+    public function summaryFor(array $ctx, string $currency): array
+    {
+        $a = ContractPolicy::actor();
+        $uid = (int)($ctx['uid'] ?? 0);
+        if ($uid <= 0 || !is_array($a) || (int)($a['uid'] ?? 0) !== $uid || $a !== $ctx) throw new RuntimeException('contracts.access_denied');
+        return $this->summary($currency);
+    }
+
+    /** Kept for callers of the old name: the same as summaryFor() with the current actor, never a cached copy. */
     public function cached(string $currency): array
     {
-        $cur = preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'USD';
-        $key = 'summary_' . $cur . '_' . (ContractReviewService::optionOn() ? 'ai' : 'noai');
-        // No restricted contract in play: one shared summary, as before. Otherwise one per group of users who
-        // see the same contracts (the key column holds 32 characters, so the longer name is hashed).
-        $scope = ContractPolicy::scopeKey($this->db, ContractPolicy::actor());
-        if ($scope !== 'system' && strncmp($scope, 'all/', 4) !== 0) $key = md5($key . '|' . $scope);
-        try {
-            $sig = md5(json_encode([ContractRenewalService::today(),
-                $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u, MAX(status_changed_at) s FROM contracts"),
-                $this->db->fetchOne("SELECT MAX(id) e FROM contract_events"),
-                $this->db->fetchOne("SELECT COUNT(*) n, MAX(id) i, MAX(revoked_at) r, MAX(reviewed_at) w FROM contract_access_grants"),
-                $this->db->fetchOne("SELECT MAX(id) r FROM contract_ai_reviews"),
-                // Insurance needs attention when a certificate or a requirement changes.
-                $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u FROM contract_insurance_requirements"),
-                $this->db->fetchOne("SELECT COUNT(*) n, MAX(updated_at) u FROM vendor_coi")]));
-            $row = $this->db->fetchOne("SELECT payload FROM clm_insights_cache WHERE cache_key = :k AND created_at >= :t",
-                                       [':k' => $key, ':t' => gmdate('Y-m-d H:i:s', time() - self::CACHE_SECONDS)]);
-            $hit = $row ? json_decode((string)$row['payload'], true) : null;
-            if (is_array($hit) && ($hit['sig'] ?? '') === $sig && isset($hit['data']['kpi'])) return $hit['data'];
-        } catch (Throwable $e) {
-            return $this->summary($cur);
-        }
-        $out = $this->summary($cur);
-        try {
-            $this->db->query("INSERT INTO clm_insights_cache (cache_key, payload, created_at) VALUES (:k, :p, :t)
-                              ON DUPLICATE KEY UPDATE payload = VALUES(payload), created_at = VALUES(created_at)",
-                             [':k' => $key, ':p' => json_encode(['sig' => $sig, 'data' => $out], JSON_INVALID_UTF8_SUBSTITUTE), ':t' => gmdate('Y-m-d H:i:s')]);
-            // One row per currency and group of users who see the same contracts: drop the ones no longer in use.
-            $this->db->query("DELETE FROM clm_insights_cache WHERE created_at < :old", [':old' => gmdate('Y-m-d H:i:s', time() - 86400)]);
-        } catch (Throwable $e) {
-            error_log('CLM insights cache: ' . $e->getMessage());
-        }
-        return $out;
+        $a = ContractPolicy::actor();
+        if (!is_array($a)) throw new RuntimeException('contracts.access_denied');
+        return $this->summaryFor($a, $currency);
     }
 
     public function summary(string $currency, ?string $today = null): array

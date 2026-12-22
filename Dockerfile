@@ -37,7 +37,7 @@
 # layer. With mounts they never enter the image.
 #
 # Only persistent/php_patches and persistent/icons are read from the build
-# context. Never use "COPY .": .claude and other internal files must not reach
+# context. Never use "COPY .": internal files must not reach
 # the image (.dockerignore lists them as a second guard).
 #
 # Checks are written as "if ...; then exit 1; fi" or as a plain test: a command
@@ -499,7 +499,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/UserDeparture/Reassign.php /var/www/html/includes/admin/handover.php \
         /var/www/html/includes/classes/AdobeSignClient.php /var/www/html/includes/classes/ContractAdobeSignService.php \
         /var/www/html/api/adobesign-webhook.php /var/www/html/cron/clm-adobesign.php \
-        /var/www/html/includes/pages/legal-clm-settings/adobesign-card.php /var/www/html/includes/pages/legal-clm-settings/adobesign-actions.php \
+        /var/www/html/includes/pages/legal-clm-settings/adobesign-card.php /var/www/html/includes/pages/legal-clm-settings/adobesign-actions.php /var/www/html/includes/pages/legal-clm-settings/adobesign-return.php \
         /var/www/html/includes/pages/legal-contract/cards/adobesign.php \
         /var/www/html/api/contract-vendor-search.php /var/www/html/app/js/vendor-picker.js /var/www/html/includes/pages/legal-contract/vendor-picker.php \
         /var/www/html/includes/classes/ContractFiledDates.php \

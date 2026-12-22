@@ -33,6 +33,9 @@ $asHookOk = str_starts_with(baseUrl('api/adobesign-webhook.php'), 'https://');
                                 <input id="asClient" name="client_id" maxlength="200" value="<?php echo e($as['client_id']); ?>"></div>
                             <div><label for="asSecret"><?php echo e(t('contracts.as_f_secret')); ?></label>
                                 <input id="asSecret" name="client_secret" type="password" autocomplete="new-password" maxlength="200" placeholder="<?php echo e($as['client_secret'] !== '' ? t('contracts.cs_saved_keep') : ''); ?>"></div>
+                            <div class="wide"><label for="asAuthHost"><?php echo e(t('contracts.as_f_host')); ?></label>
+                                <input id="asAuthHost" name="auth_host" maxlength="300" placeholder="<?php echo e(AdobeSignClient::AUTH_HOST); ?>" value="<?php echo e($as['auth_host']); ?>">
+                                <div class="clm-small"><?php echo e(t('contracts.as_f_host_help')); ?></div></div>
                             <div class="wide"><label><?php echo e(t('contracts.as_f_redirect')); ?></label>
                                 <code id="asRedirectUri"><?php echo e($asRedirectUri); ?></code>
                                 <div class="clm-small"><?php echo e(t('contracts.as_f_redirect_help')); ?></div></div>

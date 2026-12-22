@@ -253,25 +253,6 @@ class ContractPolicy
     }
 
     /**
-     * A key for caches of portfolio summaries: users who see the same restricted contracts share one. Changes as
-     * soon as a contract is restricted or an access list changes, so a cached summary never outlives a revocation.
-     */
-    public static function scopeKey(Database $db, ?array $c): string
-    {
-        if ($c === null) return 'system';
-        try {
-            $any = $db->fetchOne("SELECT COUNT(*) n FROM contracts WHERE restricted = 1");
-            if (!(int)($any['n'] ?? 0) && self::roleCan($c, 'view')) return 'all/' . self::revision();
-            [$w, $p] = self::scope($c, 'c');
-            $ids = array_column($db->fetchAll("SELECT c.id FROM contracts c WHERE c.restricted = 1 AND $w ORDER BY c.id", $p), 'id');
-            $role = self::roleCan($c, 'view') ? 'role' : 'listed';
-            return $role . '/' . self::revision() . '/' . (int)$any['n'] . '/' . hash('sha256', implode(',', $ids));
-        } catch (Throwable $e) {
-            return 'user/' . (int)($c['uid'] ?? 0);
-        }
-    }
-
-    /**
      * One decision, with what an audit entry needs. Actions: view, manage, review, intake.
      * Returns ['allow' => bool, 'rule' => short reason, 'revision' => policy revision].
      */

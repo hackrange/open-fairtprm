@@ -471,6 +471,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **CLM dashboard: another user's summary could be shown (fixed; reported
+  privately).** The dashboard reused a stored summary for users it judged to
+  see the same contracts. Users who reach contracts only through access lists
+  could share one entry although their lists differed, so one of them could see
+  another's vendor names and contract values (in force, by vendor, renewals,
+  types). The summary is now calculated for each request under the signed-in
+  user's access, nothing is stored, and older stored summaries are removed at
+  upgrade. The page also refuses to show figures unless the request's
+  contract-access context is the signed-in user's. Affected: 3.1.0 images
+  published from 2026-12-21 02:22 UTC until 2026-12-22 01:52 UTC (23.5 hours;
+  advisory FTPRM-2026-001 in `SECURITY-ADVISORIES.md`). 3.0.1 and 2.6.2 are
+  not affected (their dashboard has no per-contract access lists). Update to
+  the current `v3.1.0` image; no other action is needed.
 - **Security policy:** a `SECURITY.md` at the root of the repository says which
   versions get security fixes, how to report a vulnerability privately, what
   response to expect, and which kinds of report are out of scope. There is no
@@ -513,6 +526,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Acrobat Sign sign-in:** CLM Settings has a new optional field for the
+  account's sign-in address (for example `secure.na4.adobesign.com`, or the
+  whole address pasted from the browser). Connect then opens Adobe's sign-in
+  page on that host. Some Acrobat Sign applications are refused on the shared
+  `secure.adobesign.com` with "client configuration is invalid". Only
+  `secure.*` Acrobat Sign hosts are accepted; blank keeps the shared host.
+  Coming back from Adobe's sign-in no longer asks you to log in to FairTPRM
+  again (which also lost the sign-in): the strict session cookie is kept, and
+  the return passes through a short page that reloads it from this site. When
+  Adobe leaves out the API address, the one that goes with the sign-in address
+  is used and the account's own address is then read from Acrobat Sign.
 - **Contract headers and footers:** a Word file whose header or footer is
   stored in several parts (as LibreOffice 26 writes them) is read once, not
   once per part, and comparing it with an older stored version no longer

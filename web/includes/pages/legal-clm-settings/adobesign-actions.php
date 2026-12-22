@@ -45,7 +45,7 @@ try {
         } else {
             $asCfg = AdobeSignClient::config();
             Auth::recordEvent($asUid, 'clm_adobesign_settings_saved', 'app_config', null,
-                ['enabled' => $asCfg['enabled'], 'client_id' => $asCfg['client_id'], 'webhook' => $asCfg['webhook'],
+                ['enabled' => $asCfg['enabled'], 'client_id' => $asCfg['client_id'], 'auth_host' => $asCfg['auth_host'], 'webhook' => $asCfg['webhook'],
                  'secret_changed' => trim((string)($_POST['client_secret'] ?? '')) !== '', 'signed_in' => $asCfg['refresh_token'] !== '']);
             $asFlash = ['ok', $asCfg['refresh_token'] !== '' ? 'contracts.as_saved' : 'contracts.as_saved_connect', ''];
             if (AdobeSignClient::ready($asCfg)) {

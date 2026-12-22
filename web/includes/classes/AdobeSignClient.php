@@ -9,6 +9,8 @@
  * - Sign-in is OAuth 2.0 (authorization code), done once by an administrator from CLM Settings. The refresh token
  *   is stored encrypted; an access token lasts an hour, is cached encrypted and renewed a quarter of an hour early.
  * - The account's API host (api_access_point) comes back with the sign-in and must be an Acrobat Sign host.
+ * - The sign-in page is on the account's own host when one is set (secure.na4.adobesign.com, ...): some
+ *   applications are refused at the shared secure.adobesign.com with "client configuration is invalid".
  * - Only Acrobat Sign hosts over HTTPS are called, redirects are not followed, and secrets, tokens and document
  *   bytes are never written to a log.
  * - Nothing here retries a create: the connector decides, after looking the agreement up by its own id.
@@ -16,7 +18,7 @@
  */
 class AdobeSignClient
 {
-    /** Where an administrator signs in; Acrobat Sign sends them on to their account's own host. */
+    /** Where an administrator signs in when no account host is set. */
     const AUTH_HOST = 'secure.adobesign.com';
     const SCOPE = 'user_read:self agreement_read:self agreement_write:self agreement_send:self webhook_read:self webhook_write:self';
     const TIMEOUT = 45;
@@ -24,7 +26,7 @@ class AdobeSignClient
     /** Tests only: see mockBase(). */
     const MOCK_FILE = '/tmp/fairtprm-adobesign-mock';
     /** app_config keys (without the clm_adobesign_ prefix) => stored encrypted? */
-    const KEYS = ['enabled' => false, 'client_id' => false, 'client_secret' => true, 'refresh_token' => true, 'token' => true,
+    const KEYS = ['enabled' => false, 'client_id' => false, 'auth_host' => false, 'client_secret' => true, 'refresh_token' => true, 'token' => true,
                   'api_base' => false, 'web_base' => false, 'account_email' => false, 'webhook' => false, 'webhook_secret' => true,
                   'webhook_id' => false, 'checked_at' => false, 'check_result' => false];
 
@@ -89,6 +91,11 @@ class AdobeSignClient
         $new = ['enabled' => empty($in['enabled']) ? '0' : '1', 'client_id' => $v('client_id'), 'webhook' => empty($in['webhook']) ? '0' : '1'];
         $errs = [];
         if ($new['client_id'] !== '' && !self::isToken($new['client_id'])) $errs[] = 'contracts.as_err_f_client';
+        // Optional: the address of the account's Acrobat Sign pages, pasted from the browser or typed as a host.
+        if (array_key_exists('auth_host', $in)) {
+            $new['auth_host'] = self::normalizeAuthHost($v('auth_host'));
+            if ($v('auth_host') !== '' && $new['auth_host'] === '') $errs[] = 'contracts.as_err_f_host';
+        }
         $secret = $v('client_secret');
         if ($secret !== '') {
             if (!self::isToken($secret)) $errs[] = 'contracts.as_err_f_secret';
@@ -144,9 +151,47 @@ class AdobeSignClient
         return self::allowedBase($b) ? $b : '';
     }
 
+    /**
+     * The host of the account's Acrobat Sign pages from what an administrator entered: a bare host or any address on
+     * it ("https://secure.na4.adobesign.com/account/..."). Only secure.<shard> hosts of Acrobat Sign; '' otherwise.
+     */
+    public static function normalizeAuthHost(string $in): string
+    {
+        $in = trim($in);
+        if ($in === '' || strlen($in) > 300 || preg_match('/\s/', $in)) return '';
+        if (!preg_match('#^[a-z][a-z0-9+.-]*://#i', $in)) $in = 'https://' . $in;
+        $p = parse_url($in);
+        if (!is_array($p) || empty($p['host']) || isset($p['user']) || isset($p['pass']) || isset($p['port']) || strtolower($p['scheme'] ?? '') !== 'https') return '';
+        $h = strtolower($p['host']);
+        return preg_match('#^secure(\.[a-z0-9]{2,12})?\.(adobesign\.com|echosign\.com|adobesign\.us)$#', $h) ? $h : '';
+    }
+
+    /** The sign-in host for these settings: the account's own when set, else the shared one. */
+    public static function signInHost(array $cfg): string
+    {
+        $h = self::normalizeAuthHost((string)($cfg['auth_host'] ?? ''));
+        return $h !== '' ? $h : self::AUTH_HOST;
+    }
+
+    /**
+     * The API host that goes with an account's sign-in host (secure.na4.adobesign.com -> https://api.na4.adobesign.com),
+     * for a sign-in return without api_access_point. '' for the shared host: it does not know every application.
+     */
+    public static function apiBaseFor(string $signInHost): string
+    {
+        return ($m = self::mockBase()) ? $m : self::apiHostFor($signInHost);
+    }
+
+    /** The pure mapping behind apiBaseFor(), without the test mock. */
+    public static function apiHostFor(string $signInHost): string
+    {
+        if (!preg_match('#^secure\.([a-z0-9]{2,12})\.(adobesign\.com|echosign\.com|adobesign\.us)$#', $signInHost, $mm)) return '';
+        return 'https://api.' . $mm[1] . '.' . $mm[2];
+    }
+
     private function authBase(): string
     {
-        return ($m = self::mockBase()) ? $m : 'https://' . self::AUTH_HOST;
+        return ($m = self::mockBase()) ? $m : 'https://' . self::signInHost($this->cfg);
     }
 
     private function allowedUrl(string $url): bool
@@ -168,11 +213,13 @@ class AdobeSignClient
 
     /**
      * Back from the sign-in page: exchange the code for tokens at the account's API host. Stores the refresh token
-     * and the host. Throws on anything that is not a clean success.
+     * and the host. Throws on anything that is not a clean success. Acrobat Sign does not always name the API host
+     * in the return; then the host that goes with the sign-in host is used and the account's own is read after.
      */
     public function exchangeCode(string $code, string $apiAccessPoint, string $webAccessPoint, string $redirect): void
     {
-        $base = self::normalizeBase($apiAccessPoint);
+        $derived = trim($apiAccessPoint) === '';
+        $base = $derived ? self::apiBaseFor(self::signInHost($this->cfg)) : self::normalizeBase($apiAccessPoint);
         if ($base === '' || !self::isToken($code, 8, 400)) throw new AdobeSignException('contracts.as_err_signin', 'callback');
         $r = $this->http('POST', $base . '/oauth/v2/token', http_build_query(['grant_type' => 'authorization_code', 'code' => $code,
             'client_id' => $this->cfg['client_id'], 'client_secret' => $this->cfg['client_secret'], 'redirect_uri' => $redirect]),
@@ -187,6 +234,21 @@ class AdobeSignClient
             $this->cfg[$k] = $val;
         }
         $this->keepToken((string)$j['access_token'], (int)($j['expires_in'] ?? 3600));
+        if ($derived) $this->learnBaseUris((string)$j['access_token'], (int)($j['expires_in'] ?? 3600));
+    }
+
+    /** Ask Acrobat Sign for the account's own hosts (GET /baseUris) and keep them when they are Acrobat Sign hosts. */
+    private function learnBaseUris(string $tok, int $expiresIn): void
+    {
+        try { $r = $this->api('GET', '/baseUris'); } catch (AdobeSignException $e) { return; }
+        if ($r['status'] !== 200 || !is_array($r['json'])) return;
+        $api = self::normalizeBase((string)($r['json']['apiAccessPoint'] ?? ''));
+        $web = self::normalizeBase((string)($r['json']['webAccessPoint'] ?? ''));
+        if ($web !== '') { self::setConfig($this->db, 'web_base', $web); $this->cfg['web_base'] = $web; }
+        if ($api === '' || $api === $this->cfg['api_base']) return;
+        self::setConfig($this->db, 'api_base', $api);
+        $this->cfg['api_base'] = $api;
+        $this->keepToken($tok, $expiresIn);
     }
 
     private function keepToken(string $tok, int $expiresIn): void

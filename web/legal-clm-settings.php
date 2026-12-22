@@ -14,6 +14,7 @@
  * POSTs are CSRF-checked and redirect back (post/redirect/get).
  */
 
+require_once __DIR__ . '/includes/pages/legal-clm-settings/adobesign-return.php';
 require_once 'includes/init.php';
 requireAuth();
 

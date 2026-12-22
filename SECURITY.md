@@ -107,6 +107,17 @@ and unedited scanner output in general, may not receive a reply.
 - Output of an automated scanner or an AI tool that was not checked by a
   person and reproduced against a real installation.
 
+## Published advisories
+
+We publish every vulnerability we fix in our own code, with what was affected,
+for how long, and how to update. The full text of each advisory is in
+[SECURITY-ADVISORIES.md](SECURITY-ADVISORIES.md), and the same advisories are at
+[fairtprm.com/security-advisories.html](https://www.fairtprm.com/security-advisories.html).
+
+| ID | Published | Title | Affects | Severity |
+|---|---|---|---|---|
+| [FTPRM-2026-001](SECURITY-ADVISORIES.md#ftprm-2026-001) | 2026-12-22 | CLM dashboard can show another user's contract summary | 3.1.0 | Medium |
+
 ## Cyber Security Disclosure Credits
 
 We thank the people listed here for reporting a vulnerability privately and
@@ -115,7 +126,7 @@ the name or handle they choose, unless they ask not to be named.
 
 | Reporter | Issue | Fixed in |
 |---|---|---|
-| No entries yet | | |
+| An anonymous researcher | [FTPRM-2026-001](SECURITY-ADVISORIES.md#ftprm-2026-001): CLM dashboard can show another user's contract summary | 3.1.0 (2026-12-22) |
 
 ## Security evidence
 
