@@ -12,6 +12,38 @@
                             <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.csv,.xls,.xlsx" style="display: none;">
                         </div>
 
+                        <?php if (!empty($vendorRestricted)): ?>
+                        <div id="restrictedContracts" style="margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #333;"><?php echo e(t('vendor-onboarding.rc_heading')); ?></h4>
+                            <p style="font-size: 12px; color: #6b7280; margin: 0 0 10px;"><?php echo e(t('vendor-onboarding.rc_help')); ?></p>
+                            <?php foreach ($vendorRestricted as $rc):
+                                $rcDate = fn($d) => $d ? date('M j, Y', strtotime((string)$d)) : t('vendor-onboarding.rc_no_date');
+                                $rcType = t('contracts.type_' . $rc['contract_type']); ?>
+                            <div class="rc-row" data-contract="<?php echo (int)$rc['id']; ?>" data-state="<?php echo e($rc['state']); ?>" style="border: 1px solid #e5e7eb; border-left: 4px solid #9ca3af; border-radius: 6px; padding: 12px 16px; margin-bottom: 8px;">
+                                <div style="font-size: 14px; font-weight: 600; color: #333;"><?php echo e(t('contracts.restricted_title')); ?>
+                                    <span style="padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 500; background: #fef2f2; color: #dc2626;"><?php echo e(t('contracts.acc_restricted_pill')); ?></span></div>
+                                <div class="rc-dates" style="font-size: 12px; color: #6b7280; margin: 4px 0;"><?php echo e($rcType); ?> &middot; <?php echo e(t('vendor-onboarding.rc_dates', $rcDate($rc['effective_date']), $rcDate($rc['expiration_date']))); ?></div>
+                                <?php if ($rc['state'] === 'open'): ?>
+                                <a class="rc-open" href="legal-contract.php?id=<?php echo (int)$rc['id']; ?>" style="font-size: 13px;"><?php echo e(t('vendor-onboarding.rc_open')); ?></a>
+                                <?php elseif ($rc['state'] === 'asked'): ?>
+                                <div class="rc-asked" style="font-size: 12px; color: #6b7280;"><?php echo e(t('vendor-onboarding.rc_asked', ContractService::localTime((string)$rc['asked_at']))); ?></div>
+                                <?php else: ?>
+                                <details class="rc-ask">
+                                    <summary style="font-size: 13px; cursor: pointer;"><?php echo e(t('vendor-onboarding.rc_ask')); ?></summary>
+                                    <form method="post" action="vendor-onboarding.php?id=<?php echo (int)$requestId; ?>&amp;tab=documents" style="margin-top: 8px;" data-disable-on-submit>
+                                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                        <input type="hidden" name="ask_contract_access" value="1">
+                                        <input type="hidden" name="contract_id" value="<?php echo (int)$rc['id']; ?>">
+                                        <label for="rc_reason_<?php echo (int)$rc['id']; ?>" style="display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px;"><?php echo e(t('vendor-onboarding.rc_reason')); ?></label>
+                                        <textarea id="rc_reason_<?php echo (int)$rc['id']; ?>" name="reason" required minlength="<?php echo (int)ContractPolicy::REASON_MIN; ?>" maxlength="1000" rows="2" style="width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; font-size: 13px;"></textarea>
+                                        <button type="submit" class="rc-send" style="margin-top: 8px; padding: 8px 16px; background: var(--theme-button-color, #35a0a3); color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;"><?php echo e(t('vendor-onboarding.rc_send')); ?></button>
+                                    </form>
+                                </details>
+                                <?php endif; ?>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
                         <?php if (empty($vendorDocuments)): ?>
                         <div style="padding: 40px 0; text-align: center;">
                             <div style="font-size: 48px; margin-bottom: 15px; opacity: 0.3;">&#128196;</div>

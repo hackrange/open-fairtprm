@@ -9528,3 +9528,23 @@ CREATE TABLE IF NOT EXISTS `login_source_failures` (
   KEY `idx_lsf_name` (`name_hash`,`failed_at`,`ip`),
   KEY `idx_lsf_time` (`failed_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- A request to read a restricted contract, made from the vendor's page (which shows such a contract as a line with
+-- its type and dates only). Answered on the contract's Access card: read access until a date, or declined.
+CREATE TABLE IF NOT EXISTS `contract_access_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `reason` varchar(1000) NOT NULL,
+  `status` enum('open','granted','declined') NOT NULL DEFAULT 'open',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `decided_at` datetime DEFAULT NULL,
+  `decided_by` int(10) unsigned DEFAULT NULL,
+  `grant_id` int(10) unsigned DEFAULT NULL COMMENT 'contract_access_grants.id of the read access given',
+  `note` varchar(1000) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_careq_contract` (`contract_id`, `status`),
+  KEY `idx_careq_user` (`user_id`, `status`),
+  CONSTRAINT `fk_careq_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM: requests for temporary read access to a restricted contract';

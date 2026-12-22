@@ -28,6 +28,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
   database server, and the Version page says so.
 
 ### Added
+- **Contracts: a restricted contract leaves a line on the vendor's Documents
+  tab, and read access is asked for there.** Restricting a contract is the
+  switch for the few contracts that are extremely sensitive; it is off for a
+  new contract, and without it Cyber TPRM and administrators read a vendor's
+  contracts as before. A restricted, signed contract is now listed on the
+  vendor's Documents tab for administrators, Cyber TPRM, procurement, legal
+  and auditors as a line with its type, its start date and its end date: no
+  title, no other party, no file. From that line a person asks for temporary
+  read access with a written reason. The legal owner and the people on the
+  access list are told by email and answer on the contract's Access card:
+  read access until a date (at most 30 days, read only, as before) or
+  declined with a note. The person who asked is told either way. One open
+  request per person and contract; every step is in the contract's activity
+  log and the audit log. New table `contract_access_requests`.
 - **Contract access policy (CLM).** One policy now decides who may read,
   review and manage contracts, and every page, list, file download, dashboard
   figure, email and API call asks it. Two settings, under Contracts > CLM

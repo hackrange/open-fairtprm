@@ -1493,6 +1493,7 @@
     </ul>
     <h3>Accès exceptionnel</h3>
     <p>Seul un super administrateur peut ouvrir un contrat qu'il n'est pas autorisé à voir, et uniquement en donnant un motif écrit. Cela ne fonctionne pas lorsqu'un administrateur agit en tant qu'un autre utilisateur. Cet accès :</p>
+    <p><strong>Contrats restreints.</strong> Ces contrats sont réservés aux personnes de leur liste d'accès. Vous pouvez voir qu'ils existent et leur durée, mais ni leur nom ni leur fichier. Pour en lire un, demandez un accès temporaire.</p>
     <ul>
         <li>prend fin de lui-même après un nombre d'heures défini (4 par défaut ; de 1 à 24, défini dans la carte Politique d'accès) ;</li>
         <li>est inscrit dans le journal d'activité du contrat et dans le journal d'audit ;</li>

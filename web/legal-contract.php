@@ -116,6 +116,8 @@ $clmMayGiveRead = ContractAccessService::mayDelegateRead($clmCtx);
 $clmReadMine = null;
 foreach ($clmReadList as $rg) if ((int)$rg['user_id'] === (int)$clmCtx['uid']) $clmReadMine = $rg;
 $clmAccListed = array_map(fn($g) => (int)$g['user_id'], $clmAccList);
+// Requests for read access made from the vendor's page: answered by whoever may give read access here.
+$clmReadRequests = ($clmMayGiveRead && !$clmReadOnly) ? $clmAccSvc->readRequests($clmId) : [];
 $clmReadCandidates = $clmMayGiveRead ? array_filter($clmAccSvc->candidates(), fn($u) => (int)$u['id'] !== (int)$clmCtx['uid']
     && !in_array((int)$u['id'], array_map(fn($g) => (int)$g['user_id'], $clmReadList), true)) : [];
 $clmAccCandidates = $clmLegalSide ? array_filter($clmAccSvc->candidates(), fn($u) => !in_array((int)$u['id'], $clmAccListed, true) && (int)$u['id'] !== (int)$clm['legal_owner_id']) : [];

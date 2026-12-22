@@ -11,10 +11,12 @@
  * email, and the entry stays on the review list until a second person who manages contracts has reviewed it.
  */
 require_once __DIR__ . '/ContractAccess/ReadAccess.php';
+require_once __DIR__ . '/ContractAccess/Requests.php';
 
 class ContractAccessService
 {
     use ContractAccessRead;
+    use ContractAccessRequests;
 
     const REASON_MAX = 1000;
 

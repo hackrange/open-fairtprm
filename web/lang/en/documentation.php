@@ -1493,6 +1493,7 @@
     </ul>
     <h3>Exceptional access</h3>
     <p>Only a super administrator can open a contract they are not allowed to see, and only by giving a written reason. This does not work while an administrator acts as another user. The access:</p>
+    <p><strong>Restricted contracts.</strong> These contracts are restricted to the people on their access list. You can see that they exist and when they run, not their name or their file. To read one, ask for temporary access.</p>
     <ul>
         <li>ends by itself after a set number of hours (4 by default; 1 to 24, set on the Access policy card);</li>
         <li>is written to the contract's activity log and to the audit log;</li>

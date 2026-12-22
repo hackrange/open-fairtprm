@@ -108,6 +108,8 @@ function clmEventText(array $ev, array $userNames): string
         case 'import_failed': return t('contracts.ev_import_failed', (int)($d['batch'] ?? 0), (int)($d['row'] ?? 0), t((string)($d['error'] ?? 'contracts.err_generic')));
         case 'access_read_given': return t('contracts.ev_access_read_given', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))),
             ContractService::localTime((string)($d['until'] ?? '')), (string)($d['reason'] ?? ''));
+        case 'access_read_asked': return t('contracts.ev_access_read_asked', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['reason'] ?? ''));
+        case 'access_read_declined': return t('contracts.ev_access_read_declined', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['note'] ?? ''));
         case 'access_read_ended': return t('contracts.ev_access_read_ended', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_granted': return t('contracts.ev_acc_granted', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['reason'] ?? ''));
         case 'access_revoked': return t('contracts.ev_acc_revoked', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));

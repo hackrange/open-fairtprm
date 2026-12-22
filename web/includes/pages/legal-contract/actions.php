@@ -201,6 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractAccessService($db, $clmSvc))->delegateRead($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0), (string)($_POST['reason'] ?? ''), (string)($_POST['until'] ?? ''));
                     $flash = ['ok', 'contracts.xr_saved_given'];
                     break;
+                case 'access_read_answer':
+                    $give = ($_POST['answer'] ?? '') === 'give';
+                    (new ContractAccessService($db, $clmSvc))->answerRead($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0), $give, (string)($_POST['until'] ?? ''), (string)($_POST['note'] ?? ''));
+                    $flash = ['ok', $give ? 'contracts.xq_saved_given' : 'contracts.xq_saved_declined'];
+                    break;
                 case 'access_read_end':
                     (new ContractAccessService($db, $clmSvc))->endRead($clmCtx, $clmId, (int)($_POST['entry_id'] ?? 0));
                     $flash = ['ok', 'contracts.xr_saved_ended'];

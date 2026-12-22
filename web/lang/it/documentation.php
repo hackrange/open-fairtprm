@@ -1493,6 +1493,7 @@
     </ul>
     <h3>Accesso eccezionale</h3>
     <p>Solo un super amministratore può aprire un contratto che non è autorizzato a vedere, e solo indicando una motivazione scritta. Non funziona mentre un amministratore agisce come un altro utente. L'accesso:</p>
+    <p><strong>Contratti riservati.</strong> Questi contratti sono riservati alle persone del loro elenco di accesso. Puoi vedere che esistono e la loro durata, non il nome né il file. Per leggerne uno, chiedi un accesso temporaneo.</p>
     <ul>
         <li>termina da solo dopo un numero di ore stabilito (4 per impostazione predefinita; da 1 a 24, impostato nella scheda Politica di accesso);</li>
         <li>viene scritto nel registro attività del contratto e nel registro di audit;</li>

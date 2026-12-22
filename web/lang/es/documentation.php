@@ -1493,6 +1493,7 @@
     </ul>
     <h3>Acceso excepcional</h3>
     <p>Solo un superadministrador puede abrir un contrato que no tiene permitido ver, y solo si da un motivo por escrito. Esto no funciona mientras un administrador actúa como otro usuario. El acceso:</p>
+    <p><strong>Contratos restringidos.</strong> Estos contratos están restringidos a las personas de su lista de acceso. Puede ver que existen y su vigencia, pero no su nombre ni su archivo. Para leer uno, solicite acceso temporal.</p>
     <ul>
         <li>termina por sí solo tras un número fijado de horas (4 por defecto; de 1 a 24, se fija en la tarjeta Política de acceso);</li>
         <li>se escribe en el registro de actividad del contrato y en el registro de auditoría;</li>
