@@ -126,7 +126,7 @@ the name or handle they choose, unless they ask not to be named.
 
 | Reporter | Issue | Fixed in |
 |---|---|---|
-| An anonymous researcher | [FTPRM-2026-001](SECURITY-ADVISORIES.md#ftprm-2026-001): CLM dashboard can show another user's contract summary | 3.1.0 (2026-12-22) |
+| [Idan Amos](https://www.linkedin.com/in/idan-amos-6555aa235/) ([LinkedIn](https://www.linkedin.com/in/idan-amos-6555aa235/)) | [FTPRM-2026-001](SECURITY-ADVISORIES.md#ftprm-2026-001): CLM dashboard can show another user's contract summary | 3.1.0 (2026-12-22) |
 
 ## Security evidence
 

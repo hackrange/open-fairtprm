@@ -23,7 +23,7 @@ vulnerability is in [SECURITY.md](SECURITY.md).
 | Affected | v3.1.0 images published from December 21, 2026, 02:22 UTC until December 22, 2026, 01:52 UTC (about 23.5 hours). Versions 3.0.1 and 2.6.2 are not affected: their dashboard has no per-contract access lists. |
 | Fixed in | The `v3.1.0` image with digest `sha256:98c586ef7bd1e8a884389651ea239bde14a160d143e985a4949b334567a7991a` |
 | Exposure window | About 23.5 hours |
-| Credit | An anonymous researcher |
+| Credit | [Idan Amos](https://www.linkedin.com/in/idan-amos-6555aa235/) ([LinkedIn](https://www.linkedin.com/in/idan-amos-6555aa235/)) |
 
 ### Impact
 
@@ -58,7 +58,7 @@ No hosted instance or trial ran an affected build. We checked every hosted conta
 
 ### Credit
 
-Reported privately by an anonymous researcher under our vulnerability disclosure policy. Thank you.
+Reported privately by [Idan Amos](https://www.linkedin.com/in/idan-amos-6555aa235/) ([LinkedIn](https://www.linkedin.com/in/idan-amos-6555aa235/)) under our vulnerability disclosure policy. Thank you.
 
 ### References
 
