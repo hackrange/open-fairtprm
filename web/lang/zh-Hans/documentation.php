@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>大型数据库备份与恢复 <span class="new-badge">2.6.2 新功能</span></h2>
+    <p><strong>只有超级管理员可以打开此页面。</strong></p>
     <p>备份和恢复功能（<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>）现在可以处理<strong>数 GB 大小的数据库</strong>和接近 <strong>1&nbsp;GB</strong> 的单条记录，而不会因超时或内存不足而中断操作。后台已相应提高了数据库数据包限制、网络超时、上传大小及请求时间限制，以适应超大数据。</p>
     <div class="callout callout-info">
         <strong>对于超大型数据库：</strong>多 GB 文件的备份或恢复可能需要一段时间 &mdash; 请保持页面打开直至操作完成。超大型数据集（数十 GB）最好通过服务器命令行进行恢复。
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>只有超级管理员可以打开此页面。</strong></p>
     <p>使用 SAML 2.0 配置单点登录。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>，允许用户使用您组织的身份提供商（Okta、Azure AD 等）登录。</p>
     <ol class="steps">
         <li>勾选 <span class="field-label">Enable SAML 2.0</span>。</li>

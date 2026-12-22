@@ -62,17 +62,28 @@ trait AuthSession
      *
      * @param int $userId User ID of the account being hammered
      */
-    private function handleFailedLogin($userId) {
-        // Grab current fail count
+    private function handleFailedLogin($userId, ?string $countedName = null) {
         $user = $this->db->fetchOne(
-            'SELECT failed_login_attempts, account_locked_until FROM users WHERE id = :id',
+            'SELECT failed_login_attempts, account_locked_until, last_failed_login FROM users WHERE id = :id',
             [':id' => $userId]
         );
+        $lockoutDuration = (int)$this->config->get('auth.lockout_duration', 1800);
 
         // A lock that is over starts the count again. Left at the limit, one wrong password every half hour
-        // would keep an account locked for good.
+        // would keep an account locked for good. So does a count nobody added to for as long as a lock lasts.
         $lockOver = !empty($user['account_locked_until']) && strtotime($user['account_locked_until']) <= time();
-        $attempts = ($lockOver ? 0 : (int)($user['failed_login_attempts'] ?? 0)) + 1;
+        $stale = !empty($user['last_failed_login']) && strtotime($user['last_failed_login']) < time() - $lockoutDuration;
+        $kept = ($lockOver || $stale) ? 0 : (int)($user['failed_login_attempts'] ?? 0);
+        $attempts = $kept + 1;
+        if ($countedName !== null) {
+            // A wrong password is counted from the recorded tries of all addresses inside the lock time (this one
+            // is already in). One address is held to about half the limit, so a lock takes wrong tries from two
+            // places. A lock that is over starts the records again as well: only this try stays.
+            if ($lockOver) { $this->forgetSourceFailures($countedName, true); $this->noteSourceFailure($countedName); }
+            $recorded = $this->sourceFailures($countedName, false);
+            // Never below the count the second-factor step has built up: a wrong password must not reset it.
+            if ($recorded !== null) $attempts = max($kept, $recorded);
+        }
         $maxAttempts = $this->config->get('auth.max_login_attempts', 5);
 
         $updateData = [
@@ -83,7 +94,6 @@ trait AuthSession
 
         // If they've hit the limit, slam the door shut for a while
         if ($attempts >= $maxAttempts) {
-            $lockoutDuration = $this->config->get('auth.lockout_duration', 1800);
             $updateData['account_locked_until'] = date('Y-m-d H:i:s', time() + $lockoutDuration);
             $this->logAudit($userId, 'account_locked', 'users', $userId, [
                 'new' => ['attempts' => $attempts, 'locked_until' => $updateData['account_locked_until']]

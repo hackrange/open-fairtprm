@@ -1,9 +1,9 @@
 {
  "@context": "https://openvex.dev/ns/v0.2.0",
- "@id": "https://github.com/hackrange/open-fairtprm/blob/master/docs/sbom/vex.json#b2de25ebc62e8114a091",
+ "@id": "https://github.com/hackrange/open-fairtprm/blob/master/docs/sbom/vex.json#a48da2722e7828129b50",
  "author": "open-fairtprm maintainers",
  "role": "Document Creator",
- "timestamp": "2026-12-22T10:21:27Z",
+ "timestamp": "2026-12-22T13:08:48Z",
  "version": 1,
  "tooling": "fairtprm advisory check, policy 2026-12-21.1",
  "statements": [
@@ -11,11 +11,11 @@
    "vulnerability": {
     "name": "CVE-2019-9543"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler"
@@ -31,11 +31,11 @@
    "vulnerability": {
     "name": "CVE-2019-9545"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler"
@@ -51,11 +51,11 @@
    "vulnerability": {
     "name": "CVE-2021-25632"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libreoffice-base-core@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&upstream=libreoffice"
@@ -110,11 +110,11 @@
    "vulnerability": {
     "name": "CVE-2024-8928"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -163,11 +163,11 @@
    "vulnerability": {
     "name": "CVE-2025-71436"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libraptor2-0@2.0.16-6build1?arch=amd64&distro=ubuntu-26.04&upstream=raptor2"
@@ -180,11 +180,11 @@
    "vulnerability": {
     "name": "CVE-2025-7425"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libxslt1.1@1.1.45-0.1?arch=amd64&distro=ubuntu-26.04&upstream=libxslt"
@@ -197,11 +197,11 @@
    "vulnerability": {
     "name": "CVE-2026-101679"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -226,11 +226,11 @@
    "vulnerability": {
     "name": "CVE-2026-101770"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -255,11 +255,11 @@
    "vulnerability": {
     "name": "CVE-2026-101775"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -284,11 +284,11 @@
    "vulnerability": {
     "name": "CVE-2026-101796"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -313,11 +313,11 @@
    "vulnerability": {
     "name": "CVE-2026-101797"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -342,11 +342,11 @@
    "vulnerability": {
     "name": "CVE-2026-102523"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -371,11 +371,11 @@
    "vulnerability": {
     "name": "CVE-2026-104692"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libreoffice-base-core@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&upstream=libreoffice"
@@ -430,11 +430,11 @@
    "vulnerability": {
     "name": "CVE-2026-107814"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -459,11 +459,11 @@
    "vulnerability": {
     "name": "CVE-2026-107815"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -488,11 +488,11 @@
    "vulnerability": {
     "name": "CVE-2026-107818"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -517,11 +517,11 @@
    "vulnerability": {
     "name": "CVE-2026-107821"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -546,11 +546,11 @@
    "vulnerability": {
     "name": "CVE-2026-107823"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -575,11 +575,11 @@
    "vulnerability": {
     "name": "CVE-2026-115557"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -592,11 +592,11 @@
    "vulnerability": {
     "name": "CVE-2026-119170"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -609,11 +609,11 @@
    "vulnerability": {
     "name": "CVE-2026-11940"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -626,11 +626,11 @@
    "vulnerability": {
     "name": "CVE-2026-11972"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -643,11 +643,11 @@
    "vulnerability": {
     "name": "CVE-2026-11979"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=libxml2"
@@ -660,11 +660,11 @@
    "vulnerability": {
     "name": "CVE-2026-128988"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -713,11 +713,11 @@
    "vulnerability": {
     "name": "CVE-2026-131844"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler"
@@ -733,11 +733,11 @@
    "vulnerability": {
     "name": "CVE-2026-136911"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libboost-locale1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&upstream=boost1.90"
@@ -753,11 +753,11 @@
    "vulnerability": {
     "name": "CVE-2026-137326"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&upstream=icu"
@@ -770,11 +770,11 @@
    "vulnerability": {
     "name": "CVE-2026-137717"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5"
@@ -796,11 +796,11 @@
    "vulnerability": {
     "name": "CVE-2026-144663"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -825,11 +825,11 @@
    "vulnerability": {
     "name": "CVE-2026-144713"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5"
@@ -851,11 +851,11 @@
    "vulnerability": {
     "name": "CVE-2026-144714"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&upstream=krb5"
@@ -877,11 +877,11 @@
    "vulnerability": {
     "name": "CVE-2026-146837"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&upstream=glibc"
@@ -897,11 +897,11 @@
    "vulnerability": {
     "name": "CVE-2026-146838"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&upstream=glibc"
@@ -917,11 +917,11 @@
    "vulnerability": {
     "name": "CVE-2026-147812"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libopenjp2-7@2.5.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=openjpeg2"
@@ -934,11 +934,11 @@
    "vulnerability": {
     "name": "CVE-2026-150185"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -987,11 +987,11 @@
    "vulnerability": {
     "name": "CVE-2026-150630"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -1040,11 +1040,11 @@
    "vulnerability": {
     "name": "CVE-2026-150691"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -1093,11 +1093,11 @@
    "vulnerability": {
     "name": "CVE-2026-150739"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -1146,11 +1146,11 @@
    "vulnerability": {
     "name": "CVE-2026-151070"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -1199,11 +1199,11 @@
    "vulnerability": {
     "name": "CVE-2026-151113"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -1252,11 +1252,11 @@
    "vulnerability": {
     "name": "CVE-2026-154165"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&upstream=expat"
@@ -1269,11 +1269,11 @@
    "vulnerability": {
     "name": "CVE-2026-154739"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&upstream=sqlite3"
@@ -1286,11 +1286,11 @@
    "vulnerability": {
     "name": "CVE-2026-154740"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&upstream=sqlite3"
@@ -1303,11 +1303,11 @@
    "vulnerability": {
     "name": "CVE-2026-155025"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04"
@@ -1320,11 +1320,11 @@
    "vulnerability": {
     "name": "CVE-2026-17545"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libapache2-mod-php8.5@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&upstream=php8.5"
@@ -1373,11 +1373,11 @@
    "vulnerability": {
     "name": "CVE-2026-19445"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -1390,11 +1390,11 @@
    "vulnerability": {
     "name": "CVE-2026-19553"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -1407,11 +1407,11 @@
    "vulnerability": {
     "name": "CVE-2026-54369"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&upstream=acl"
@@ -1424,11 +1424,11 @@
    "vulnerability": {
     "name": "CVE-2026-54370"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&upstream=acl"
@@ -1441,11 +1441,11 @@
    "vulnerability": {
     "name": "CVE-2026-7210"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -1458,11 +1458,11 @@
    "vulnerability": {
     "name": "CVE-2026-78410"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&upstream=util-linux"
@@ -1487,11 +1487,11 @@
    "vulnerability": {
     "name": "CVE-2026-82049"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&upstream=python3.14"
@@ -1504,11 +1504,11 @@
    "vulnerability": {
     "name": "CVE-2026-85746"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -1533,11 +1533,11 @@
    "vulnerability": {
     "name": "CVE-2026-85748"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -1562,11 +1562,11 @@
    "vulnerability": {
     "name": "CVE-2026-86047"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -1591,11 +1591,11 @@
    "vulnerability": {
     "name": "CVE-2026-92262"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -1620,11 +1620,11 @@
    "vulnerability": {
     "name": "CVE-2026-97380"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "under_investigation",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&upstream=mariadb"
@@ -1649,13 +1649,13 @@
    "vulnerability": {
     "name": "CVE-2026-56391"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "not_affected",
    "justification": "vulnerable_code_not_present",
    "impact_statement": "The package coreutils 9.5-1ubuntu2+0.0.0~ubuntu25 in this image is an empty transitional package (it owns no file outside its documentation directory). The code the advisory is about is in gnu-coreutils 9.7-3ubuntu2.1, which is a version the advisory lists as fixed.",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/coreutils@9.5-1ubuntu2%2B0.0.0~ubuntu25?arch=all&distro=ubuntu-26.04&upstream=coreutils-from%400.0.0~ubuntu25"
@@ -1668,13 +1668,13 @@
    "vulnerability": {
     "name": "CVE-2025-5278"
    },
-   "timestamp": "2026-12-22T10:21:27Z",
+   "timestamp": "2026-12-22T13:08:48Z",
    "status": "not_affected",
    "justification": "vulnerable_code_not_present",
    "impact_statement": "The package coreutils 9.5-1ubuntu2+0.0.0~ubuntu25 in this image is an empty transitional package (it owns no file outside its documentation directory). The code the advisory is about is in gnu-coreutils 9.7-3ubuntu2.1, which is a version the advisory lists as fixed.",
    "products": [
     {
-     "@id": "pkg:oci/fairtprm@sha256%3Adeca7c094a45449a98826a7bfa8422619c5163d94ff79e5778fc18d404ad0c17?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
+     "@id": "pkg:oci/fairtprm@sha256%3A259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0",
      "subcomponents": [
       {
        "@id": "pkg:deb/ubuntu/coreutils@9.5-1ubuntu2%2B0.0.0~ubuntu25?arch=all&distro=ubuntu-26.04&upstream=coreutils-from%400.0.0~ubuntu25"

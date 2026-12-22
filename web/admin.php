@@ -111,6 +111,16 @@ if (!array_key_exists($section, $sectionFiles)) {
 
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 
+// Backups, single sign-on and the SCIM token can each make or take over a super admin account (a restore rewrites the
+// users table, the identity provider and the provisioning token sign in or change anyone). They follow the rule the
+// user pages have: a super admin only. Refused here, before any handler of the section or the backup download runs.
+if (in_array($section, NAV_SETTINGS_SUPER_SECTIONS, true) && !$session->get('is_super_admin')) {
+    $auth->audit($user['id'] ?? null, 'admin_section_refused', 'app_config', null, ['new' => ['section' => $section]]);
+    http_response_code(403);
+    $adminRefused = t('admin.super_admin_only');
+    $section = 'home';
+}
+
 // Live Grip sync progress (AJAX/JSON) - polled by the Shadow SaaS "Last Sync"
 // card to render the roster-hydration percentage. Must answer BEFORE any layout
 // HTML is emitted, so it lives here alongside the other pre-render handlers.
@@ -171,7 +181,7 @@ if (isset($_GET['download_backup']) && $section === 'backup') {
 }
 
 // Form submission result tracking -- sections set these as needed
-$error = '';
+$error = $adminRefused ?? '';
 $success = '';
 
 // Defense-in-depth: mark that section files are being loaded via the

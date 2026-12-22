@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>Sauvegardes et restaurations de grandes bases de données <span class="new-badge">Nouveau dans 2.6.2</span></h2>
+    <p><strong>Seul un super administrateur peut ouvrir cette page.</strong></p>
     <p>La sauvegarde et la restauration (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Sauvegarde</span>) gèrent désormais les <strong>bases de données de plusieurs gigaoctets</strong> et les enregistrements individuels approchant <strong>1&nbsp;Go</strong> sans que l'opération ne soit interrompue par un délai d'expiration ou un manque de mémoire. En coulisses, la limite de paquets de la base de données, les délais d'expiration réseau, la taille de téléchargement et les limites de durée des requêtes ont tous été augmentés pour accueillir des données très volumineuses.</p>
     <div class="callout callout-info">
         <strong>Pour les très grandes bases de données :</strong> La sauvegarde ou la restauration d'un fichier de plusieurs gigaoctets peut prendre un certain temps &mdash; laissez la page ouverte jusqu'à la fin. Les ensembles de données extrêmement volumineux (dizaines de gigaoctets) sont mieux restaurés depuis la ligne de commande du serveur.
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>Seul un super administrateur peut ouvrir cette page.</strong></p>
     <p>Configurez l'authentification unique (Single Sign-On) via SAML 2.0. Accédez à <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. Cela permet aux utilisateurs de se connecter via le fournisseur d'identité de votre organisation (Okta, Azure AD, etc.).</p>
     <ol class="steps">
         <li>Cochez <span class="field-label">Activer SAML 2.0</span>.</li>

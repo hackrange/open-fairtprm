@@ -48,30 +48,10 @@ if ($showOnboarding) {
 $openCasesCount = 0;
 $closedCasesCount = 0;
 $assignedToMeCasesCount = 0;
+// One rule for counts and lists (CaseScope): procurement or legal without a wider role get their own closed cases.
+$caseMode = CaseScope::mode($isProcurement && !$isAdmin && !$isCyberTPRM, $isStakeholderOnly, $canReadAll);
 try {
-    if ($isAdmin || $isProcurement || $isCyberTPRM) {
-        $openCasesCount = intval($db->fetchOne(
-            "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND status IN ('open','in_progress') AND (parent_id IS NULL OR parent_id = 0)"
-        )['c'] ?? 0);
-        $closedCasesCount = intval($db->fetchOne(
-            "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND status='closed' AND (parent_id IS NULL OR parent_id = 0)"
-        )['c'] ?? 0);
-    } elseif ($isStakeholderOnly) {
-        $stakeholderVendorIds = $db->fetchAll(
-            "SELECT request_id FROM vendor_onboarding_stakeholders WHERE user_id = :uid",
-            [':uid' => $user['id']]
-        );
-        if (!empty($stakeholderVendorIds)) {
-            $ids = array_column($stakeholderVendorIds, 'request_id');
-            $placeholders = implode(',', array_fill(0, count($ids), '?'));
-            $openCasesCount = intval($db->fetchOne(
-                "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND reference_id IN ($placeholders) AND status IN ('open','in_progress') AND (parent_id IS NULL OR parent_id = 0)", $ids
-            )['c'] ?? 0);
-            $closedCasesCount = intval($db->fetchOne(
-                "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND reference_id IN ($placeholders) AND status='closed' AND (parent_id IS NULL OR parent_id = 0)", $ids
-            )['c'] ?? 0);
-        }
-    }
+    [$openCasesCount, $closedCasesCount] = CaseScope::counts($db, $caseMode, (int)$user['id']);
     // Assigned to me count (for all roles)
     $assignedToMeCasesCount = intval($db->fetchOne(
         "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND assigned_to = :uid AND status IN ('open','in_progress') AND (parent_id IS NULL OR parent_id = 0)",
@@ -116,22 +96,8 @@ if (in_array($currentView, ['open_cases', 'closed_cases', 'assigned_to_me'])) {
                 [':uid' => $user['id']]
             );
         } else {
-            $caseVendorIds = [];
-            if ($isStakeholderOnly) {
-                $svRows = $db->fetchAll(
-                    "SELECT request_id FROM vendor_onboarding_stakeholders WHERE user_id = :uid",
-                    [':uid' => $user['id']]
-                );
-                $caseVendorIds = array_column($svRows, 'request_id');
-            } elseif ($canReadAll) {
-                // Admin/cyber_tprm/procurement - get all vendor IDs with cases
-                $allRows = $db->fetchAll("SELECT DISTINCT reference_id FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests'");
-                $caseVendorIds = array_column($allRows, 'reference_id');
-            }
-
-            if (!empty($caseVendorIds)) {
-                $placeholders = implode(',', array_fill(0, count($caseVendorIds), '?'));
-                $statusCondition = $currentView === 'open_cases' ? "AND a.status IN ('open','in_progress')" : "AND a.status = 'closed'";
+            $caseWhere = CaseScope::where($db, $caseMode, (int)$user['id'], $currentView === 'open_cases' ? 'open' : 'closed', 'a.');
+            if ($caseWhere !== null) {
                 $casesList = $db->fetchAll(
                     "SELECT a.*, u.full_name as created_by_name, au.full_name as assigned_to_name,
                             v.vendor_name, v.id as vendor_id
@@ -139,12 +105,9 @@ if (in_array($currentView, ['open_cases', 'closed_cases', 'assigned_to_me'])) {
                      LEFT JOIN users u ON a.created_by = u.id
                      LEFT JOIN users au ON a.assigned_to = au.id
                      LEFT JOIN vendor_onboarding_requests v ON a.reference_id = v.id
-                     WHERE a.reference_type = 'vendor_onboarding_requests'
-                       AND a.reference_id IN ($placeholders)
-                       AND (a.parent_id IS NULL OR a.parent_id = 0)
-                       $statusCondition
+                     WHERE {$caseWhere[0]}
                      ORDER BY a.due_date ASC, a.created_at DESC",
-                    $caseVendorIds
+                    $caseWhere[1]
                 );
             }
         }

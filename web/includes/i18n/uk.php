@@ -3925,6 +3925,8 @@ return [
     'admin.nav_activity_log' => 'Журнал активності',
     'admin.nav_ai_integration' => 'Інтеграція зі ШІ',
     'admin.nav_database_backup' => 'Резервне копіювання бази даних',
+    'admin.super_admin_only' => 'Цю сторінку може відкрити лише суперадміністратор.',
+    'login.too_many_attempts' => 'Забагато спроб входу. Зачекайте кілька хвилин і спробуйте ще раз.',
     'admin.nav_email_settings' => 'Налаштування електронної пошти',
     'admin.nav_fair_defaults' => 'Налаштування FAIR за замовчуванням',
     'admin.nav_field_reference' => 'Довідник полів',

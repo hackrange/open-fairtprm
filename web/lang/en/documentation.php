@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>Large Database Backups &amp; Restores <span class="new-badge">New in 2.6.2</span></h2>
+    <p><strong>Only a super administrator can open this page.</strong></p>
     <p>Backup and restore (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>) now handle <strong>multi-gigabyte databases</strong> and individual records approaching <strong>1&nbsp;GB</strong> without the operation being cut short by a timeout or running out of memory. Behind the scenes the database packet limit, network timeouts, upload size, and request time limits were all raised to accommodate very large data.</p>
     <div class="callout callout-info">
         <strong>For very large databases:</strong> A backup or restore of a multi-gigabyte file can take a while &mdash; leave the page open until it finishes. Extremely large datasets (tens of gigabytes) are best restored from the server command line.
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>Only a super administrator can open this page.</strong></p>
     <p>Configure Single Sign-On using SAML 2.0. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. This allows users to log in using your organization's identity provider (Okta, Azure AD, etc.).</p>
     <ol class="steps">
         <li>Tick <span class="field-label">Enable SAML 2.0</span>.</li>

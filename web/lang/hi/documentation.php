@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>बड़े डेटाबेस बैकअप &amp; रिस्टोर <span class="new-badge">2.6.2 में नया</span></h2>
+    <p><strong>केवल सुपर एडमिनिस्ट्रेटर ही यह पेज खोल सकता है।</strong></p>
     <p>बैकअप और रिस्टोर (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>) अब टाइमआउट या मेमोरी समाप्त हुए बिना <strong>मल्टी-गिगाबाइट डेटाबेस</strong> और <strong>1&nbsp;GB</strong> के करीब पहुंचने वाले व्यक्तिगत रिकॉर्ड को संभालते हैं। पर्दे के पीछे डेटाबेस पैकेट सीमा, नेटवर्क टाइमआउट, अपलोड आकार और अनुरोध समय सीमाएं सभी को बहुत बड़े डेटा को समायोजित करने के लिए बढ़ाया गया था।</p>
     <div class="callout callout-info">
         <strong>बहुत बड़े डेटाबेस के लिए:</strong> मल्टी-गिगाबाइट फ़ाइल का बैकअप या रिस्टोर कुछ समय ले सकता है &mdash; जब तक यह समाप्त न हो, पृष्ठ खुला रखें। अत्यधिक बड़े डेटासेट (दसियों गिगाबाइट) सर्वर कमांड लाइन से रिस्टोर करना सबसे अच्छा है।
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>केवल सुपर एडमिनिस्ट्रेटर ही यह पेज खोल सकता है।</strong></p>
     <p>SAML 2.0 का उपयोग करके Single Sign-On कॉन्फ़िगर करें। <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span> पर जाएं। यह उपयोगकर्ताओं को आपके संगठन के identity provider (Okta, Azure AD, आदि) का उपयोग करके लॉग इन करने की अनुमति देता है।</p>
     <ol class="steps">
         <li><span class="field-label">Enable SAML 2.0</span> टिक करें।</li>

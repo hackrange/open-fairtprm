@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>Backups &amp; Restaurações de Banco de Dados Grandes <span class="new-badge">Novo em 2.6.2</span></h2>
+    <p><strong>Somente um superadministrador pode abrir esta página.</strong></p>
     <p>O backup e a restauração (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>) agora lidam com <strong>bancos de dados de vários gigabytes</strong> e registros individuais chegando a <strong>1&nbsp;GB</strong> sem que a operação seja interrompida por um tempo limite ou falta de memória. Em segundo plano, o limite de pacotes do banco de dados, os tempos limite de rede, o tamanho de upload e os limites de tempo de requisição foram todos aumentados para acomodar dados muito grandes.</p>
     <div class="callout callout-info">
         <strong>Para bancos de dados muito grandes:</strong> Um backup ou restauração de um arquivo de vários gigabytes pode demorar &mdash; deixe a página aberta até que termine. Conjuntos de dados extremamente grandes (dezenas de gigabytes) são melhor restaurados pela linha de comando do servidor.
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>Somente um superadministrador pode abrir esta página.</strong></p>
     <p>Configure o Single Sign-On usando SAML 2.0. Navegue até <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. Isso permite que os usuários façam login usando o provedor de identidade da sua organização (Okta, Azure AD, etc.).</p>
     <ol class="steps">
         <li>Marque <span class="field-label">Enable SAML 2.0</span>.</li>

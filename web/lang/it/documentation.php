@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>Backup &amp; Ripristini di Database di Grandi Dimensioni <span class="new-badge">Novità in 2.6.2</span></h2>
+    <p><strong>Solo un super amministratore può aprire questa pagina.</strong></p>
     <p>Backup e ripristino (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>) ora gestiscono <strong>database di diversi gigabyte</strong> e singoli record che si avvicinano a <strong>1&nbsp;GB</strong> senza che l'operazione venga interrotta da un timeout o dall'esaurimento della memoria. Dietro le quinte, il limite del pacchetto del database, i timeout di rete, la dimensione di caricamento e i limiti di tempo delle richieste sono stati tutti aumentati per gestire dati molto grandi.</p>
     <div class="callout callout-info">
         <strong>Per database molto grandi:</strong> Un backup o un ripristino di un file di diversi gigabyte può richiedere del tempo &mdash; lascia la pagina aperta fino al completamento. I dataset estremamente grandi (decine di gigabyte) è meglio ripristinarli dalla riga di comando del server.
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>Solo un super amministratore può aprire questa pagina.</strong></p>
     <p>Configura il Single Sign-On usando SAML 2.0. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. Questo consente agli utenti di accedere usando il provider di identità della tua organizzazione (Okta, Azure AD, ecc.).</p>
     <ol class="steps">
         <li>Seleziona <span class="field-label">Abilita SAML 2.0</span>.</li>

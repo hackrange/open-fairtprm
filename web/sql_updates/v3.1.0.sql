@@ -9516,3 +9516,15 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
    AND table_name = 'contract_deletions' AND column_name = 'kind' AND column_type NOT LIKE '%super_admin%') = 1,
   'ALTER TABLE `contract_deletions` MODIFY `kind` enum(''workflow'',''inactive_import'',''import_failed'',''super_admin'') NOT NULL', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Wrong sign-ins per address and user name (the name as a hash). One address is held to about half the account's
+-- limit inside the lock time, and the account lock counts these records, so one address alone cannot lock an account.
+CREATE TABLE IF NOT EXISTS `login_source_failures` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `ip` varchar(45) NOT NULL,
+  `name_hash` char(64) NOT NULL,
+  `failed_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_lsf_name` (`name_hash`,`failed_at`,`ip`),
+  KEY `idx_lsf_time` (`failed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

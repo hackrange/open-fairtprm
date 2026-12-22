@@ -277,6 +277,7 @@
      ================================================================ -->
 <div class="doc-section" id="admin-backup">
     <h2>Copias de Seguridad y Restauraciones de Bases de Datos Grandes <span class="new-badge">Nuevo en 2.6.2</span></h2>
+    <p><strong>Solo un superadministrador puede abrir esta página.</strong></p>
     <p>Las copias de seguridad y restauraciones (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Copia de Seguridad</span>) ahora manejan <strong>bases de datos de varios gigabytes</strong> y registros individuales que se aproximan a <strong>1&nbsp;GB</strong> sin que la operación se interrumpa por un tiempo de espera o falta de memoria. En segundo plano, el límite de paquetes de la base de datos, los tiempos de espera de la red, el tamaño de carga y los límites de tiempo de solicitud se incrementaron para admitir datos muy grandes.</p>
     <div class="callout callout-info">
         <strong>Para bases de datos muy grandes:</strong> Una copia de seguridad o restauración de un archivo de varios gigabytes puede tardar un tiempo &mdash; deje la página abierta hasta que finalice. Los conjuntos de datos extremadamente grandes (decenas de gigabytes) se restauran mejor desde la línea de comandos del servidor.
@@ -1832,6 +1833,7 @@
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
+    <p><strong>Solo un superadministrador puede abrir esta página.</strong></p>
     <p>Configure el Inicio de Sesión Único utilizando SAML 2.0. Navegue a <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. Esto permite a los usuarios iniciar sesión utilizando el proveedor de identidad de su organización (Okta, Azure AD, etc.).</p>
     <ol class="steps">
         <li>Marque <span class="field-label">Habilitar SAML 2.0</span>.</li>

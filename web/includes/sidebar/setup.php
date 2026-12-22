@@ -160,29 +160,8 @@ if (!isset($_sidebarDataLoaded)) {
         $closedCasesCount = 0;
         $assignedToMeCasesCount = 0;
         try {
-            if ($isAdmin || $isProcurement || $isCyberTPRM) {
-                $openCasesCount = intval($db->fetchOne(
-                    "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND status IN ('open','in_progress') AND (parent_id IS NULL OR parent_id = 0)"
-                )['c'] ?? 0);
-                $closedCasesCount = intval($db->fetchOne(
-                    "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND status='closed' AND (parent_id IS NULL OR parent_id = 0)"
-                )['c'] ?? 0);
-            } elseif ($isStakeholderOnly) {
-                $stakeholderVendorIds = $db->fetchAll(
-                    "SELECT request_id FROM vendor_onboarding_stakeholders WHERE user_id = :uid",
-                    [':uid' => $user['id']]
-                );
-                if (!empty($stakeholderVendorIds)) {
-                    $ids = array_column($stakeholderVendorIds, 'request_id');
-                    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-                    $openCasesCount = intval($db->fetchOne(
-                        "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND reference_id IN ($placeholders) AND status IN ('open','in_progress') AND (parent_id IS NULL OR parent_id = 0)", $ids
-                    )['c'] ?? 0);
-                    $closedCasesCount = intval($db->fetchOne(
-                        "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND reference_id IN ($placeholders) AND status='closed' AND (parent_id IS NULL OR parent_id = 0)", $ids
-                    )['c'] ?? 0);
-                }
-            }
+            [$openCasesCount, $closedCasesCount] = CaseScope::counts($db, CaseScope::mode($isProcurementOnly, $isStakeholderOnly,
+                $isAdmin || $isProcurement || $isCyberTPRM), (int)$user['id']);
             $assignedToMeCasesCount = intval($db->fetchOne(
                 "SELECT COUNT(*) as c FROM cyber_todo_activities WHERE reference_type='vendor_onboarding_requests' AND assigned_to = :uid AND status IN ('open','in_progress') AND (parent_id IS NULL OR parent_id = 0)",
                 [':uid' => $user['id']]
