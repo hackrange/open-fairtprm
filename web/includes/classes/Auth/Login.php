@@ -21,6 +21,14 @@ trait AuthLogin
      */
     public function login($username, $password) {
         try {
+            // One address gets a few wrong tries per user name, then it waits. It is refused before the account is
+            // looked at, so the answer is the same for a name that does not exist, and so that one address alone
+            // can never push an account to its lock (handleFailedLogin counts the same records).
+            if ($this->sourceFailures((string)$username, true) >= $this->sourceLimit()) {
+                $this->logAudit(null, 'login_failed', 'users', null, ['username' => $username, 'reason' => 'source_throttled']);
+                return ['success' => false, 'message' => t('login.too_many_attempts')];
+            }
+
             // Step 1: Find the user in the database. Active users only -- no zombies.
             $user = $this->db->fetchOne(
                 'SELECT * FROM users WHERE username = :username AND is_active = 1',
@@ -33,6 +41,7 @@ trait AuthLogin
                     'username' => $username,
                     'reason' => 'user_not_found'
                 ]);
+                $this->noteSourceFailure((string)$username);
                 // Spend the time one password check takes (against the hash of a discarded random value), so the
                 // answer does not come faster for a name that does not exist.
                 $this->encryption->verifyPassword((string)$password, '$argon2id$v=19$m=65536,t=4,p=3$djAyZFdRRWhQQnFzWUhLbA$OJBUsUksBZmsseGbWxpn15IANqHCLzows+ChCbVFCi8');
@@ -45,6 +54,7 @@ trait AuthLogin
             $passwordOk = $this->encryption->verifyPassword($password, $user['password_hash']);
             if ($user['account_locked_until'] && strtotime($user['account_locked_until']) > time()) {
                 if (!$passwordOk) {
+                    $this->noteSourceFailure((string)$username);
                     $this->logAudit($user['id'], 'login_failed', 'users', $user['id'], ['username' => $username, 'reason' => 'account_locked']);
                     return ['success' => false, 'message' => 'Invalid username or password'];
                 }
@@ -57,7 +67,7 @@ trait AuthLogin
             }
 
             if (!$passwordOk) {
-                $this->handleFailedLogin($user['id']);
+                $this->handleFailedLogin($user['id'], $this->noteSourceFailure((string)$username) ? (string)$username : null);
                 $this->logAudit($user['id'], 'login_failed', 'users', $user['id'], [
                     'username' => $username,
                     'reason' => 'invalid_password'
@@ -103,7 +113,8 @@ trait AuthLogin
                 'account_locked_until' => null
             ], 'id = :id', [':id' => $user['id']]);
 
-            // Step 7: Build the session and party on.
+            // Step 7: Build the session and party on. This address's own wrong tries for the name are forgotten.
+            $this->forgetSourceFailures((string)$username);
             $this->establishSession($user);
 
             $this->logAudit($user['id'], 'login_success', 'users', $user['id'], [
@@ -120,6 +131,59 @@ trait AuthLogin
             // Something went sideways. Log it, but don't leak details to the user.
             error_log('Login error: ' . $e->getMessage());
             return ['success' => false, 'message' => 'An error occurred during login'];
+        }
+    }
+
+    /** Wrong tries one address may make for one user name inside the window: about half the account's limit. */
+    private function sourceLimit(): int
+    {
+        return max(1, intdiv((int)$this->config->get('auth.max_login_attempts', 5) + 1, 2));
+    }
+
+    /** The user name as it is counted: no stored names (people type passwords into that field), case and spaces ignored. */
+    private static function sourceKey(string $username): string
+    {
+        return hash('sha256', 'login|' . mb_strtolower(trim($username)));
+    }
+
+    /**
+     * Wrong tries for a user name inside the window (the lock time), from this address or from all addresses.
+     * Counted on the database clock. Null before the table exists (an image started without its SQL update).
+     */
+    private function sourceFailures(string $username, bool $thisAddressOnly): ?int
+    {
+        try {
+            $sql = 'SELECT COUNT(*) n FROM login_source_failures WHERE name_hash = :h AND failed_at > (NOW() - INTERVAL :w SECOND)';
+            $p = [':h' => self::sourceKey($username), ':w' => max(60, (int)$this->config->get('auth.lockout_duration', 1800))];
+            if ($thisAddressOnly) { $sql .= ' AND ip = :ip'; $p[':ip'] = $this->security->getClientIP(); }
+            return (int)($this->db->fetchOne($sql, $p)['n'] ?? 0);
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
+    /** Records one wrong try. False when it could not be recorded; the caller then counts the old way. */
+    private function noteSourceFailure(string $username): bool
+    {
+        try {
+            $this->db->query('INSERT INTO login_source_failures (ip, name_hash, failed_at) VALUES (:ip, :h, NOW())',
+                [':ip' => $this->security->getClientIP(), ':h' => self::sourceKey($username)]);
+            // Old records are of no use: clear them now and then instead of with a job of their own.
+            if (random_int(1, 50) === 1) $this->db->query('DELETE FROM login_source_failures WHERE failed_at < (NOW() - INTERVAL 2 DAY)');
+            return true;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    /** Forgets the recorded wrong tries for a name: this address's own after a sign-in, all of them after a lock. */
+    private function forgetSourceFailures(string $username, bool $allAddresses = false): void
+    {
+        try {
+            $sql = 'DELETE FROM login_source_failures WHERE name_hash = :h'; $p = [':h' => self::sourceKey($username)];
+            if (!$allAddresses) { $sql .= ' AND ip = :ip'; $p[':ip'] = $this->security->getClientIP(); }
+            $this->db->query($sql, $p);
+        } catch (Throwable $e) {
         }
     }
 }

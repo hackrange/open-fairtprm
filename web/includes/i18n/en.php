@@ -3954,6 +3954,8 @@ You will be logged in as this user and see the application from their perspectiv
     'admin.nav_activity_log' => 'Activity Log',
     'admin.nav_ai_integration' => 'AI Integration',
     'admin.nav_database_backup' => 'Database Backup',
+    'admin.super_admin_only' => 'Only a super administrator can open this page.',
+    'login.too_many_attempts' => 'Too many sign-in attempts. Please wait a few minutes and try again.',
     'admin.nav_email_settings' => 'Email Settings',
     'admin.nav_fair_defaults' => 'FAIR Defaults',
     'admin.nav_field_reference' => 'Field Reference',

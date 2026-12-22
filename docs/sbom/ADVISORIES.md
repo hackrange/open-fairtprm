@@ -1,6 +1,6 @@
 # Advisory check
 
-Image `fairtprm:v3.0.1` (`sha256:f95d387dfc63`), checked 2026-12-22T11:43:19Z against an advisory database built 2026-12-22T06:20:55Z.
+Image `fairtprm:v3.0.1` (`sha256:48db85361411`), checked 2026-12-22T15:41:31Z against an advisory database built 2026-12-22T06:20:55Z.
 
 **Result: PASS.**
 

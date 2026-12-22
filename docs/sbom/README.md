@@ -9,7 +9,7 @@ What is inside the `fairtprm:v3.0.1` image, in the two common formats, with a la
 | `reachability.json` | Reachability class and evidence for every component |
 | `ADVISORIES.md` | Result of the last advisory check against these components |
 
-Image: `sha256:f95d387dfc639b5246833bd80dd53c3a2ce0c79117452a73a9e3c6d6127bbfb2` (built 2026-12-22T11:39:24Z).
+Image: `sha256:48db85361411311e880cd73ad35dba548bfc01b233dc6750b6c926ca8824c23b` (built 2026-12-22T15:12:43Z).
 
 ## What is counted
 

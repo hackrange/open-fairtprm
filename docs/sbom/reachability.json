@@ -1,5 +1,5 @@
 {
- "image": "sha256:f95d387dfc639b5246833bd80dd53c3a2ce0c79117452a73a9e3c6d6127bbfb2",
+ "image": "sha256:48db85361411311e880cd73ad35dba548bfc01b233dc6750b6c926ca8824c23b",
  "version": "v3.0.1",
  "classes": {
   "direct": "started or called by the application",

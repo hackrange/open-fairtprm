@@ -5,11 +5,13 @@
 if (!function_exists('navSettingsAreas')) {
     /** admin.php sections that cyber_tprm members may open without being admins (admin.php enforces this). */
     define('NAV_SETTINGS_OPEN_SECTIONS', ['assessment-templates', 'field-reference', 'workflows']);
+    /** admin.php sections only a super admin may open (admin.php enforces this); other admins are not shown them. */
+    define('NAV_SETTINGS_SUPER_SECTIONS', ['backup', 'saml']);
 
     /** Area => [[label key, url, icon], ...]; the first entry is where the gear goes. The one list of settings pages. */
     function navSettingsAreas(): array
     {
-        return [
+        $areas = [
             'platform' => [['admin.nav_general', 'admin.php?section=general', 'settings-02'], ['admin.nav_features', 'admin.php?section=features', 'lightning-02'],
                            ['admin.nav_email_settings', 'admin.php?section=email', 'mail-04'], ['admin.nav_scheduler', 'admin.php?section=scheduler', 'clock'],
                            ['admin.nav_lockdown', 'admin.php?section=lockdown', 'file-shield-02'], ['admin.nav_database_backup', 'admin.php?section=backup', 'database-01'],
@@ -27,6 +29,9 @@ if (!function_exists('navSettingsAreas')) {
                              ['nav.settings.open_ctem', 'admin.php?section=open-ctem', 'dataflow-02']],
             'legal' => [['nav.settings.clm', 'legal-clm-settings.php', 'file-shield-02']],
         ];
+        if (Session::getInstance()->get('is_super_admin')) return $areas;
+        $open = fn(array $i) => !in_array(navSettingsSection($i[1]), NAV_SETTINGS_SUPER_SECTIONS, true);
+        return array_map(fn(array $items) => array_values(array_filter($items, $open)), $areas);
     }
 
     /** The admin.php section a settings URL opens, or '' for a page of its own. */
