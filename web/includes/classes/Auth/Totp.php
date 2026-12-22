@@ -95,6 +95,12 @@ trait AuthTotp
                 return ['success' => false, 'message' => 'User not found'];
             }
 
+            // Two-factor is on: a new setup would replace the authenticator in use with one shown to whoever holds
+            // the session. It is switched off first (which asks for the password or a current code).
+            if (!empty($user['totp_enabled'])) {
+                return ['success' => false, 'message' => 'Two-factor sign-in is already on. Switch it off first to set it up again.'];
+            }
+
             // Generate a shiny new secret and encrypt it before storage
             $totp = new TOTP();
             $secret = $totp->generateSecret();
@@ -144,6 +150,9 @@ trait AuthTotp
             // Can't confirm something that was never started
             if (!$user || !$user['totp_secret']) {
                 return ['success' => false, 'message' => 'TOTP setup not initiated'];
+            }
+            if (!empty($user['totp_enabled'])) {
+                return ['success' => false, 'message' => 'Two-factor sign-in is already on.'];
             }
 
             // Decrypt the secret and see if the code matches

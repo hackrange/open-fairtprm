@@ -516,6 +516,29 @@ project adheres to [Semantic Versioning](https://semver.org/).
   and the fourth-party risk page's CVE waivers; the pages only hid the
   buttons. The contract-case handlers on the vendor list now accept contract
   cases only and only the assignees the page offers.
+- **Two-factor sign-in: a new setup cannot replace the authenticator in use.**
+  While two-factor sign-in is on, starting the setup again from an open
+  session replaced the stored secret with a new one shown on the page. It is
+  now refused: switch two-factor off first (password or current code).
+- **Account lock: no hint for someone without the password, and no endless
+  lock.** A wrong password on a locked account now gets the same answer as any
+  wrong password (the lock is shown only with the right one), sign-in takes
+  the same time for a name that does not exist, and after a lock ends the
+  count starts again instead of locking on the first wrong try.
+- **AWS evidence collector: requests go to AWS only.** The region of a monitor
+  became part of the request host without a check, so a user who may edit
+  monitors could make the server call another host and read part of its
+  answer. Region, bucket and service names are now checked before any request.
+- **Redirects stay on this site.** The redirect helper accepted an address
+  that only began like the configured base URL, and the embedded sign-in
+  accepted a return path a browser reads as another host. Both now accept
+  local pages and the exact base URL only.
+- **CLM: emails about a restricted contract go only to people on its access
+  list (3.1.0 only).** With no active legal owner they went to the whole Legal
+  group.
+- **Smaller:** the vendor icon endpoint no longer marks its per-user answer as
+  publicly cacheable, and the detailed summary endpoint no longer returns raw
+  error text.
 - **CLM: the signed copy of a restricted contract stays inside the contract
   module (3.1.0 only).** It was filed with the vendor's documents, which whole
   roles can read. A restricted contract is no longer filed there, and

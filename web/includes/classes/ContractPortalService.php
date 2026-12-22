@@ -497,8 +497,9 @@ class ContractPortalService
     }
 
     /**
-     * Who hears about portal activity: the contract's legal owner, or every
-     * active legal group member when it has none.
+     * Who hears about portal activity: the contract's legal owner, or every active legal group member when it has
+     * none. For a restricted contract the group is cut down to the members on its access list: the email names the
+     * contract and the other party, which the rest of the group may not see.
      */
     public function legalRecipients(array $contract): array
     {
@@ -507,10 +508,15 @@ class ContractPortalService
             if ($o && filter_var((string)$o['email'], FILTER_VALIDATE_EMAIL)) return [(string)$o['email']];
         }
         $rows = $this->db->fetchAll(
-            "SELECT DISTINCT u.email FROM users u
+            "SELECT DISTINCT u.id, u.email FROM users u
                JOIN user_acl_groups ug ON ug.user_id = u.id JOIN acl_groups g ON g.id = ug.group_id
-              WHERE g.group_name = 'legal' AND g.is_active = 1 AND u.is_active = 1 AND u.email <> '' LIMIT 50");
-        return array_values(array_filter(array_map(fn($r) => (string)$r['email'], $rows), fn($e) => (bool)filter_var($e, FILTER_VALIDATE_EMAIL)));
+              WHERE g.group_name = 'legal' AND g.is_active = 1 AND u.is_active = 1 AND u.email <> ''");
+        if (!empty($contract['restricted'])) {
+            $may = ContractPolicy::mayNotify($this->db, $contract, array_column($rows, 'id'));
+            $rows = array_values(array_filter($rows, fn($r) => in_array((int)$r['id'], $may, true)));
+        }
+        $emails = array_values(array_unique(array_filter(array_map(fn($r) => (string)$r['email'], $rows), fn($e) => (bool)filter_var($e, FILTER_VALIDATE_EMAIL))));
+        return array_slice($emails, 0, 50);
     }
 
     /** Tell legal what the other party did. $what: upload | message | agreed | locked. */

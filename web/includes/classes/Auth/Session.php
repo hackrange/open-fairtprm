@@ -65,17 +65,21 @@ trait AuthSession
     private function handleFailedLogin($userId) {
         // Grab current fail count
         $user = $this->db->fetchOne(
-            'SELECT failed_login_attempts FROM users WHERE id = :id',
+            'SELECT failed_login_attempts, account_locked_until FROM users WHERE id = :id',
             [':id' => $userId]
         );
 
-        $attempts = ($user['failed_login_attempts'] ?? 0) + 1;
+        // A lock that is over starts the count again. Left at the limit, one wrong password every half hour
+        // would keep an account locked for good.
+        $lockOver = !empty($user['account_locked_until']) && strtotime($user['account_locked_until']) <= time();
+        $attempts = ($lockOver ? 0 : (int)($user['failed_login_attempts'] ?? 0)) + 1;
         $maxAttempts = $this->config->get('auth.max_login_attempts', 5);
 
         $updateData = [
             'failed_login_attempts' => $attempts,
             'last_failed_login' => date('Y-m-d H:i:s')
         ];
+        if ($lockOver) $updateData['account_locked_until'] = null;
 
         // If they've hit the limit, slam the door shut for a while
         if ($attempts >= $maxAttempts) {

@@ -314,5 +314,6 @@ echo json_encode([
     error_log("generate-detailed-summary error: " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
     $token = '';
     try { $token = Security::getInstance()->generateCSRFToken(); } catch (Throwable $ignored) {}
-    echo json_encode(['error' => 'Server error: ' . $e->getMessage(), 'csrf_token' => $token]);
+    // The detail is in the server log (above): an error text can carry file paths or SQL.
+    echo json_encode(['error' => 'Server error. The details are in the server log.', 'csrf_token' => $token]);
 }
