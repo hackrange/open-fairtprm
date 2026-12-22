@@ -302,8 +302,13 @@ SecRule REQUEST_URI|QUERY_STRING|REQUEST_BODY "@rx %00|\\\\x00" \
     "id:400051,phase:2,deny,status:403,log,msg:'Protocol abuse: NULL byte injection',tag:'protocol-abuse',t:none,t:urlDecodeUni"
 
 # Rule 400052: HTTP method not used by this application
-SecRule REQUEST_METHOD "!@rx ^(?:GET|POST|PUT|DELETE|HEAD|OPTIONS)$" \
+SecRule REQUEST_METHOD "!@rx ^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$" \
     "id:400052,phase:1,deny,status:403,log,msg:'Protocol abuse: disallowed HTTP method',tag:'protocol-abuse'"
+
+# Rule 400053: PATCH is used by one caller only, an identity provider updating a user or a group over SCIM
+SecRule REQUEST_METHOD "@streq PATCH" \
+    "id:400053,phase:1,deny,status:403,log,msg:'Protocol abuse: PATCH outside SCIM',tag:'protocol-abuse',chain"
+    SecRule REQUEST_URI "!@rx ^/scim/v2/(?:Users|Groups)/[A-Za-z0-9._-]+(?:[?].*)?$"
 {$rateLimitBlock}
 CONF;
     }

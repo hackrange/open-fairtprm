@@ -658,6 +658,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **SCIM updates work with the web firewall on.** The firewall's method rule
+  refused every PATCH request, so an identity provider that updates users or
+  groups with SCIM PATCH got HTTP 403 on an installation with the firewall
+  enabled, and changes such as a deactivation did not arrive. PATCH is now
+  let through for `/scim/v2/Users/{id}` and `/scim/v2/Groups/{id}` only and
+  stays refused everywhere else. The rule file is rewritten at container
+  start, so an upgrade needs no further step.
 - **Expiring Contracts: Assign, Close and Reopen work again.** The page used up
   its form token before these handlers ran, so each click came back with an
   access error and nothing changed. A contract with no case yet gets one when

@@ -1,8 +1,8 @@
 {
  "summary": {
-  "checked": "2026-12-22T13:59:13Z",
+  "checked": "2026-12-22T14:38:36Z",
   "database_built": "2026-12-22T06:20:55Z",
-  "image": "sha256:6ed48ae7887fce7519e01c4f2d23b054e2b5c615da9761375ec25c35e3992e58",
+  "image": "sha256:ca41bcaab22c83b46c978dbc5f72e37f8d0149b490e0abf8b9dd9f6ceac0d925",
   "version": "v3.1.0",
   "result": "pass",
   "problems": [],
@@ -36,8 +36,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261222T135913Z-6ed48ae7887f",
-  "snapshot_id": "fee57e95d20323ac1ac4",
+  "scan_id": "20261222T143836Z-ca41bcaab22c",
+  "snapshot_id": "560e6624bba04a64a1cb",
   "unique_cves": 222
  },
  "advisories": [
@@ -37785,18 +37785,18 @@
   }
  ],
  "snapshot": {
-  "id": "fee57e95d20323ac1ac4",
-  "scan_id": "20261222T135913Z-6ed48ae7887f",
+  "id": "560e6624bba04a64a1cb",
+  "scan_id": "20261222T143836Z-ca41bcaab22c",
   "product": "fairtprm",
   "version": "v3.1.0",
-  "image_id": "sha256:6ed48ae7887fce7519e01c4f2d23b054e2b5c615da9761375ec25c35e3992e58",
+  "image_id": "sha256:ca41bcaab22c83b46c978dbc5f72e37f8d0149b490e0abf8b9dd9f6ceac0d925",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:6ed48ae7887fce7519e01c4f2d23b054e2b5c615da9761375ec25c35e3992e58"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:ca41bcaab22c83b46c978dbc5f72e37f8d0149b490e0abf8b9dd9f6ceac0d925"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "image_built": "2026-12-22T13:57:05Z",
-  "scanned": "2026-12-22T13:59:13Z",
+  "image_built": "2026-12-22T14:36:25Z",
+  "scanned": "2026-12-22T14:38:36Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
@@ -38036,7 +38036,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-22T13:59:13Z",
+   "retrieved": "2026-12-22T14:38:36Z",
    "published": "2026-12-22T06:20:55Z",
    "records": null,
    "sha256": null,
@@ -38167,7 +38167,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 57 now, 57 at 20261222T130848Z-259345f35ee6 (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 57 now, 57 at 20261222T135913Z-6ed48ae7887f (image changed (same tag, new digest))",
    "exceptions": []
   },
   {
@@ -40175,9 +40175,9 @@
   "expired": 0
  },
  "changes": {
-  "baseline": "20261222T130848Z-259345f35ee6",
-  "baseline_image": "sha256:259345f35ee6a2702d716ddf2137f0f322c6aafd707820ff70b228119fce71d3",
-  "baseline_checked": "2026-12-22T13:08:48Z",
+  "baseline": "20261222T135913Z-6ed48ae7887f",
+  "baseline_image": "sha256:6ed48ae7887fce7519e01c4f2d23b054e2b5c615da9761375ec25c35e3992e58",
+  "baseline_checked": "2026-12-22T13:59:13Z",
   "basis": "image changed (same tag, new digest)",
   "comparable": true,
   "image_changed": true,
@@ -40213,7 +40213,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261222T135913Z-6ed48ae7887f.json",
+  "record": "history/20261222T143836Z-ca41bcaab22c.json",
   "repeat_of_recorded_snapshot": false
  }
 }
