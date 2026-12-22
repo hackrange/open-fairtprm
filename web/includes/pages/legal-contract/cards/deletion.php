@@ -1,13 +1,15 @@
 <?php
 // Legal contract page, card #deletion: an inactive import (Activate or Delete, posted to legal-contract-import.php),
-// or deleting an active contract with two people (ContractDeletionService). Page scope variables; see legal-contract.php.
+// or deleting an active contract: two people, or a super administrator alone (ContractDeletionService). Page scope
+// variables; see legal-contract.php.
 $clmDelSvc = new ContractDeletionService($db, $clmSvc);
 $clmDelReq = $clmInactive ? null : $clmDelSvc->pending($clmId);
-$clmDelMayAsk = !$clmInactive && !$clmDelReq && $clmDelSvc->mayRequest($clmCtxFull, $clm);
+$clmDelNow = !$clmInactive && ContractDeletionService::mayDeleteNow($clmCtxFull) && $clmDelSvc->mayRequest($clmCtxFull, $clm);
+$clmDelMayAsk = !$clmInactive && !$clmDelReq && !$clmDelNow && $clmDelSvc->mayRequest($clmCtxFull, $clm);
 $clmDelMayDecide = $clmDelReq && $clmDelSvc->mayDecide($clmCtxFull, $clmDelReq, $clm);
 $clmDelMine = $clmDelReq && (int)$clmDelReq['requested_by'] === (int)$clmCtxFull['uid'];
-$clmDelBlock = ($clmDelMayAsk || $clmDelMayDecide) ? $clmDelSvc->blocker($clmId) : '';
-if ($clmInactive || $clmDelReq || $clmDelMayAsk):
+$clmDelBlock = ($clmDelMayAsk || $clmDelMayDecide || $clmDelNow) ? $clmDelSvc->blocker($clmId) : '';
+if ($clmInactive || $clmDelReq || $clmDelMayAsk || $clmDelNow):
 ?>
                 <div class="clm-card" id="deletion" data-inactive="<?php echo $clmInactive ? '1' : '0'; ?>" data-request="<?php echo (int)($clmDelReq['id'] ?? 0); ?>"
                      style="border:1px solid <?php echo $clmInactive || $clmDelReq ? '#fde68a' : '#e5e7eb'; ?>;">
@@ -53,7 +55,7 @@ if ($clmInactive || $clmDelReq || $clmDelMayAsk):
                         <button type="submit" name="op" value="delete_cancel" class="clm-btn clm-btn-outline" id="delCancel"><?php echo e(t('contracts.del_cancel')); ?></button>
                     </form>
                     <?php endif; ?>
-                    <?php else: ?>
+                    <?php elseif ($clmDelMayAsk): ?>
                     <details id="delAsk">
                         <summary class="clm-small"><?php echo e(t('contracts.del_ask_summary')); ?></summary>
                         <p class="clm-small"><?php echo e(t(ContractDeletionService::side($clmCtxFull) === 'admin' ? 'contracts.del_ask_help_admin' : 'contracts.del_ask_help_legal', ContractDeletionService::DAYS)); ?></p>
@@ -67,6 +69,24 @@ if ($clmInactive || $clmDelReq || $clmDelMayAsk):
                             <textarea id="delete_reason" name="delete_reason" rows="3" maxlength="2000" required minlength="<?php echo ContractPolicy::REASON_MIN; ?>" style="width:100%;"></textarea>
                             <label class="clm-small" style="font-weight:400; display:block; margin:8px 0;"><input type="checkbox" name="del_ok" value="1" required id="delAskOk"> <?php echo e(t('contracts.del_disclaimer')); ?></label>
                             <button type="submit" name="op" value="delete_request" class="clm-btn clm-btn-outline" id="delAskBtn"><?php echo e(t('contracts.del_ask_button')); ?></button>
+                        </form>
+                        <?php endif; ?>
+                    </details>
+                    <?php endif; ?>
+                    <?php if ($clmDelNow): ?>
+                    <details id="delNow"<?php echo $clmDelReq ? ' style="margin-top:10px;"' : ''; ?>>
+                        <summary class="clm-small"><?php echo e(t('contracts.del_now_summary')); ?></summary>
+                        <p class="clm-small"><?php echo e(t('contracts.del_now_help')); ?></p>
+                        <?php if ($clmDelBlock !== ''): ?>
+                        <p class="clm-small" id="delNowBlocked" style="color:#991b1b;"><?php echo e(t($clmDelBlock)); ?></p>
+                        <?php else: ?>
+                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="delNowForm">
+                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                            <input type="hidden" name="contract_id" value="<?php echo (int)$clmId; ?>">
+                            <label class="clm-small" for="delete_now_reason"><?php echo e(t('contracts.del_reason_label', ContractPolicy::REASON_MIN)); ?></label>
+                            <textarea id="delete_now_reason" name="delete_reason" rows="3" maxlength="2000" required minlength="<?php echo ContractPolicy::REASON_MIN; ?>" style="width:100%;"></textarea>
+                            <label class="clm-small" style="font-weight:400; display:block; margin:8px 0;"><input type="checkbox" name="del_ok" value="1" required id="delNowOk"> <?php echo e(t('contracts.del_disclaimer')); ?></label>
+                            <button type="submit" name="op" value="delete_now" class="clm-btn clm-btn-outline" id="delNowBtn"><?php echo e(t('contracts.del_now_button')); ?></button>
                         </form>
                         <?php endif; ?>
                     </details>

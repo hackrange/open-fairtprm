@@ -272,6 +272,30 @@ trait ACLMembership
             [':e' => $email, ':id' => $exceptId]);
     }
 
+    /**
+     * The database rule behind emailInUse(): one live account per email (departed accounts carry no email and are
+     * left out). The rule cannot exist while two accounts share an address, so this names those addresses and
+     * adds the rule as soon as none are left.
+     *
+     * @return array{enforced: bool, duplicates: string[]}
+     */
+    public function emailUniqueState(): array
+    {
+        $has = fn(): bool => (bool)$this->db->fetchOne("SELECT 1 AS x FROM information_schema.statistics
+            WHERE table_schema = DATABASE() AND table_name = 'users' AND index_name = 'uq_users_email' LIMIT 1");
+        try {
+            if ($has()) return ['enforced' => true, 'duplicates' => []];
+            $rows = $this->db->fetchAll('SELECT MIN(email) AS email FROM users WHERE email_live = 1
+                GROUP BY email HAVING COUNT(*) > 1 ORDER BY 1 LIMIT 20');
+            if ($rows) return ['enforced' => false, 'duplicates' => array_column($rows, 'email')];
+            $this->db->query('ALTER TABLE `users` ADD UNIQUE KEY `uq_users_email` (`email`, `email_live`)');
+            return ['enforced' => $has(), 'duplicates' => []];
+        } catch (Throwable $e) {
+            error_log('Unique email rule: ' . $e->getMessage());
+            return ['enforced' => false, 'duplicates' => []];
+        }
+    }
+
     public function isAdminAccount($userId) {
         $userId = (int)$userId;
         if ($userId <= 0) {

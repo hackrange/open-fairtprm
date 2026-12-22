@@ -16,6 +16,9 @@ require_once __DIR__ . '/ContractDeletion/Purge.php';
  * An imported contract that is not activated yet is deleted by its importer or an administrator at once, with the
  * disclaimer. Every deletion leaves a permanent record in contract_deletions (who, why, the checksum of every file;
  * never the content) and an audit line; the signed copy filed in the vendor's documents stays with the vendor.
+ *
+ * A super administrator deletes an active contract at once, without a second person (deleteNow): the same
+ * disclaimer, reason, dependency check and permanent record. Every other administrator follows the two person rule.
  */
 class ContractDeletionService
 {
@@ -49,6 +52,38 @@ class ContractDeletionService
     {
         return ContractService::enabled() && self::side($c) !== null && empty($k['inactive']) && ContractPolicy::sees($this->db, $c, $k)
             && !ContractPolicy::readOnly($this->db, $c, $k);
+    }
+
+    /** May $c delete an active contract without a second person? A super administrator, under their own name. */
+    public static function mayDeleteNow(array $c): bool
+    {
+        return self::side($c) !== null && !empty($c['super']) && empty($c['impersonated']);
+    }
+
+    /** A super administrator deletes an active contract they can open, at once. An open request ends with it. */
+    public function deleteNow(array $c, int $cid, string $reason, bool $accepted): void
+    {
+        $reason = trim($reason);
+        if (!$accepted) throw new InvalidArgumentException('contracts.del_err_disclaimer');
+        if (mb_strlen($reason) < ContractPolicy::REASON_MIN) throw new InvalidArgumentException('contracts.del_err_reason');
+        if (!ContractService::enabled() || !self::mayDeleteNow($c)) throw new RuntimeException('contracts.err_denied');
+        $this->db->beginTransaction();
+        try {
+            $k = $this->db->fetchOne("SELECT id, title, restricted, legal_owner_id, requested_by, inactive, status FROM contracts WHERE id = :c FOR UPDATE", [':c' => $cid]);
+            if (!$k || !ContractPolicy::sees($this->db, $c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
+            if (!empty($k['inactive']) || ContractPolicy::readOnly($this->db, $c, $k)) throw new RuntimeException('contracts.err_denied');
+            if (($b = $this->blocker($cid)) !== '') throw new RuntimeException($b);
+            $this->db->query("UPDATE contract_deletion_requests SET status = 'cancelled', decided_by = :u, decided_at = UTC_TIMESTAMP(),
+                                     decision_note = 'Deleted by a super administrator' WHERE contract_id = :c AND status = 'pending'", [':u' => (int)$c['uid'], ':c' => $cid]);
+            $this->purge($cid, 'super_admin', ['requested_by' => (int)$c['uid'], 'deleted_by' => (int)$c['uid'], 'reason' => mb_substr($reason, 0, 2000),
+                'disclaimers' => self::DISCLAIMER]);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollback();
+            throw $e;
+        }
+        Auth::recordEvent((int)$c['uid'], 'contract_deleted_super_admin', 'contracts', $cid, ['old' => ['title' => (string)$k['title'], 'status' => (string)$k['status']],
+            'new' => ['reason' => $reason, 'disclaimer' => self::DISCLAIMER]]);
     }
 
     /** May $c decide this request? Never its requester; the other side only; must be able to open the contract. */

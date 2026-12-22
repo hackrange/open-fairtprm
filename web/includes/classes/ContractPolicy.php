@@ -17,8 +17,9 @@
  * 2. Restricted contracts, in either preset. A restricted contract is open only to its legal owner and to the
  *    people on its access list (contract_access_grants). That holds for every way of reaching it: the pages, file
  *    downloads, lists, counts, the dashboard, linked agreements, emails and the API. Nobody has a standing
- *    override. A user who manages contracts, or an administrator, can take exceptional access: a reason, a few
- *    hours, an email to the owner, and a review afterwards by a second person.
+ *    override. Only a super administrator can take exceptional access: a reason, a few hours, an email to the
+ *    owner, and a review afterwards by a second person. While an administrator acts as another user
+ *    (impersonation), no restricted contract opens: the borrowed identity is not the person it names.
  *
  * Web requests carry the signed-in user as the "actor" (set by ContractService::ctx()). Scheduled jobs and the
  * external signing and portal pages have no actor and see every contract. An API token acts with its user's
@@ -28,7 +29,7 @@ class ContractPolicy
 {
     const PRESETS = ['small_team', 'enterprise'];
     /** Revision of the rules in this file. Recorded with decisions, with the preset and its change counter. */
-    const RULES = '2026-12-21.3';
+    const RULES = '2026-12-22.1';
     const REASON_MIN = 20;
     // Temporary read access (ContractAccessService::delegateRead) runs to a day at most this far ahead.
     const READ_MAX_DAYS = 30;
@@ -100,10 +101,10 @@ class ContractPolicy
         return 'none';
     }
 
-    /** May take exceptional access: someone who manages contracts, or an administrator. Never the API. */
+    /** May take exceptional access: a super administrator under their own name. Never the API or an impersonation. */
     public static function mayBreakGlass(array $c): bool
     {
-        return empty($c['api']) && !empty($c['uid']) && (self::roleCan($c, 'manage') || !empty($c['admin']));
+        return empty($c['api']) && !empty($c['uid']) && !empty($c['super']) && empty($c['impersonated']);
     }
 
     /** Enterprise: a version is locked for signature only with an approved approval package. */
@@ -195,6 +196,8 @@ class ContractPolicy
         $restricted = !empty($contract['restricted']);
         // An API token acts with its user's roles and never reaches a restricted contract.
         if (!empty($c['api'])) return !$restricted && self::roleCan($c, 'view');
+        // Acting as another user never opens a restricted contract, not even the one that user owns.
+        if ($restricted && !empty($c['impersonated'])) return false;
         $uid = (int)($c['uid'] ?? 0);
         if (self::roleCan($c, 'view')) {
             if (!$restricted) return true;
@@ -218,6 +221,10 @@ class ContractPolicy
         $listed = "EXISTS (SELECT 1 FROM contract_access_grants pg$n WHERE pg$n.contract_id = $a.id AND pg$n.user_id = :pgu$n
                            AND pg$n.revoked_at IS NULL AND (pg$n.expires_at IS NULL OR pg$n.expires_at > UTC_TIMESTAMP())"
                 . ($write ? " AND pg$n.kind <> 'read'" : '') . ")";
+        if (!empty($c['impersonated'])) {
+            return self::roleCan($c, 'view') ? ["$a.inactive = 0 AND $a.restricted = 0", []]
+                                             : ["$a.inactive = 0 AND $a.restricted = 0 AND $listed", [":pgu$n" => $uid]];
+        }
         if (!self::roleCan($c, 'view')) return ["$a.inactive = 0 AND $listed", [":pgu$n" => $uid]];
         return ["$a.inactive = 0 AND ($a.restricted = 0 OR $a.legal_owner_id = :pou$n OR $listed)", [":pou$n" => $uid, ":pgu$n" => $uid]];
     }

@@ -9410,7 +9410,7 @@ CREATE TABLE IF NOT EXISTS `contract_deletion_requests` (
 CREATE TABLE IF NOT EXISTS `contract_deletions` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `contract_id` int(10) unsigned NOT NULL,
-  `kind` enum('workflow','inactive_import','import_failed') NOT NULL,
+  `kind` enum('workflow','inactive_import','import_failed','super_admin') NOT NULL,
   `request_id` int(10) unsigned DEFAULT NULL,
   `title` varchar(255) NOT NULL DEFAULT '',
   `external_ref` varchar(100) NOT NULL DEFAULT '',
@@ -9494,3 +9494,25 @@ CREATE TABLE IF NOT EXISTS `user_handover_items` (
   KEY `idx_handover_status` (`status`),
   KEY `idx_handover_former` (`former_user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- One live account per email, enforced by the database. A departed account has no email and email_live NULL, so
+-- it never collides. The rule is skipped while two live accounts still share an address (Admin > Users names
+-- them and adds the rule once they are fixed).
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'users' AND column_name = 'email_live') = 0,
+  'ALTER TABLE `users` ADD COLUMN `email_live` tinyint(1) unsigned DEFAULT 1 COMMENT ''1 while the account counts for the one account per email rule, NULL once departed''', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+UPDATE `users` SET `email_live` = NULL WHERE `departed_at` IS NOT NULL AND `email_live` IS NOT NULL;
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE()
+   AND table_name = 'users' AND index_name = 'uq_users_email') = 0
+   AND (SELECT COUNT(*) FROM (SELECT 1 AS d FROM `users` WHERE `email_live` = 1 GROUP BY `email` HAVING COUNT(*) > 1) dup) = 0,
+  'ALTER TABLE `users` ADD UNIQUE KEY `uq_users_email` (`email`, `email_live`)', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- A super administrator deletes a contract without a second person: its own kind in the permanent record.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_deletions' AND column_name = 'kind' AND column_type NOT LIKE '%super_admin%') = 1,
+  'ALTER TABLE `contract_deletions` MODIFY `kind` enum(''workflow'',''inactive_import'',''import_failed'',''super_admin'') NOT NULL', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;

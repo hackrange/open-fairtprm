@@ -55,9 +55,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   person handed a notice letter are added to the list automatically, and the
   last person who manages the contract cannot be removed. A person without a
   contracts role can be added to read one contract only.
-- **Exceptional access (CLM).** Someone who manages contracts, or an
-  administrator, can open a contract they are not allowed to see only by
-  giving a written reason. The access ends by itself after a set number of
+- **Exceptional access (CLM).** Only a super administrator can open a
+  contract they are not allowed to see, and only by giving a written reason
+  (see Security below). The access ends by itself after a set number of
   hours (4 by default, 1 to 24), is written to the contract's activity log and
   the audit log, is reported by email to the legal owner and the access list,
   and stays on a review list until a second person has reviewed it. It gives
@@ -476,6 +476,26 @@ project adheres to [Semantic Versioning](https://semver.org/).
   that was shown to fail on the old code. Unless a line says otherwise, the
   flaw is older than 3.1.0 and the 3.0.1 and 2.6.2 lines get the same fix on
   their own branches.
+- **Restricted contracts: only a super administrator takes exceptional
+  access.** Until now anyone who manages contracts, and any administrator,
+  could take exceptional access to a contract they were not allowed to open.
+  Now only a super administrator can, under their own name, with the same
+  written reason, time limit, email to the owner and review by a second
+  person. While an administrator acts as another user (impersonation), no
+  restricted contract opens at all, not even one that user owns, and no
+  exceptional access is offered. 3.1.0 only.
+- **Deleting a contract: super administrators delete alone.** A super
+  administrator can delete an active contract they can open at once, with a
+  reason and the disclaimer; the permanent record names them and says the
+  deletion was made by a super administrator. Every other administrator, and
+  Legal, still need a second person. 3.1.0 only.
+- **One account per email is now a database rule.** The checks added with this
+  review run in the application. The database now refuses a second live
+  account with the same email as well, so no write path can skip the rule.
+  Departed accounts carry no email and do not count. If an installation
+  still has two accounts sharing one address, the rule cannot be added: Admin
+  > Users names those addresses, and the rule is added as soon as each account
+  has its own.
 - **Signed-in sessions now follow the account.** A session was checked against
   the account only at sign-in. A deactivated or removed user, or an
   administrator whose rights were taken away, kept working until the session

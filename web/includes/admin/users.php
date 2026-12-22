@@ -35,6 +35,8 @@ require __DIR__ . '/users/actions.php';
 $allUsers = $db->fetchAll('SELECT id, username, email, full_name, is_active, is_admin, is_super_admin, totp_enabled, last_login FROM users
     WHERE departed_at IS NULL ORDER BY id');
 $umHandoverOpen = (new UserDepartureService($db))->openCount();
+// One account per email is a database rule; shared addresses left from before it are named until fixed.
+$umEmailRule = $acl->emailUniqueState();
 $allGroups = $acl->getAllGroups();
 
 // Posture Management: offered only while Grip is enabled, with a picker of the
@@ -60,6 +62,10 @@ $userGroupAssignments = $acl->getAllUserGroups();
     <h1 class="page-title"><?php echo e(t('admin_users.page_title')); ?></h1>
     <p><?php echo e(t('admin_users.page_subtitle')); ?></p>
 </div>
+<?php if ($umEmailRule['duplicates']): ?>
+<div class="alert alert-danger" id="umEmailDuplicates"><?php
+    echo e(sprintf(t('admin_users.email_duplicates'), implode(', ', $umEmailRule['duplicates']))); ?></div>
+<?php endif; ?>
 <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
         <div style="position: relative; flex: 1; min-width: 250px; max-width: 400px;">

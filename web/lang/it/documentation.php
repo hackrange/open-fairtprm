@@ -1491,7 +1491,7 @@
         <li>Una persona senza un ruolo sui contratti può essere aggiunta per leggere un solo contratto.</li>
     </ul>
     <h3>Accesso eccezionale</h3>
-    <p>Chi gestisce i contratti, o un amministratore, può aprire un contratto che non è autorizzato a vedere solo indicando una motivazione scritta. L'accesso:</p>
+    <p>Solo un super amministratore può aprire un contratto che non è autorizzato a vedere, e solo indicando una motivazione scritta. Non funziona mentre un amministratore agisce come un altro utente. L'accesso:</p>
     <ul>
         <li>termina da solo dopo un numero di ore stabilito (4 per impostazione predefinita; da 1 a 24, impostato nella scheda Politica di accesso);</li>
         <li>viene scritto nel registro attività del contratto e nel registro di audit;</li>

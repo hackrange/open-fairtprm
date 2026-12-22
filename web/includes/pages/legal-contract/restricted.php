@@ -1,7 +1,6 @@
 <?php
 // Legal contract page: shown instead of a contract the user may not open (restricted, or no CLM role under the
-// access policy). Names nothing about the contract. Someone who manages contracts, or an administrator, can take
-// exceptional access here. Page scope variables; see legal-contract.php.
+// access policy). Names nothing about the contract. A super administrator can take exceptional access here. Page scope variables; see legal-contract.php.
 http_response_code(403);
 $clmXaFlash = $session->get('contracts_flash');
 if ($clmXaFlash) $session->set('contracts_flash', null);

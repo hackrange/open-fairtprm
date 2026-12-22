@@ -82,7 +82,7 @@ class UserDepartureService
             $revoked = $this->revokeAll($dep, $userId);
             $this->db->query("DELETE FROM user_acl_groups WHERE user_id = :u", [':u' => $userId]);
             // The account stays for history: no way back in, no contact details, user name free for a new account.
-            $this->db->query("UPDATE users SET is_active = 0, is_admin = 0, is_super_admin = 0, email = '', password_hash = :p,
+            $this->db->query("UPDATE users SET is_active = 0, is_admin = 0, is_super_admin = 0, email = '', email_live = NULL, password_hash = :p,
                 totp_enabled = 0, totp_secret = NULL, username = :un, departed_at = :at, departed_by = :b WHERE id = :id",
                 [':p' => '!departed:' . bin2hex(random_bytes(16)), ':un' => mb_substr('departed-' . $userId . '-' . $u['username'], 0, 100),
                 ':at' => $now, ':b' => $byId, ':id' => $userId]);

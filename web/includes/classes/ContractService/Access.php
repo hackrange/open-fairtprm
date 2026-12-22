@@ -48,6 +48,10 @@ trait ContractServiceAccess
             'procurement' => hasGroup('procurement'),
             'auditor' => hasGroup('auditor'),
             'ip' => $ip,
+            // Super administrators alone take exceptional access and delete without a second person; neither
+            // holds while an administrator acts as another user.
+            'super' => (bool)$session->get('is_super_admin'),
+            'impersonated' => !empty($session->get('impersonation_original')),
         ];
         // On someone's access list: may reach the pages without a CLM role, and sees only those contracts.
         $c['listed'] = !ContractPolicy::roleCan($c, 'view') && ContractPolicy::listedAnywhere(Database::getInstance(), $c['uid']);

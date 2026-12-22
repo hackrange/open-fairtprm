@@ -1491,7 +1491,7 @@
         <li>Une personne sans rôle lié aux contrats peut être ajoutée pour lire un seul contrat.</li>
     </ul>
     <h3>Accès exceptionnel</h3>
-    <p>Une personne qui gère les contrats, ou un administrateur, ne peut ouvrir un contrat qu'elle n'est pas autorisée à voir qu'en donnant un motif écrit. Cet accès :</p>
+    <p>Seul un super administrateur peut ouvrir un contrat qu'il n'est pas autorisé à voir, et uniquement en donnant un motif écrit. Cela ne fonctionne pas lorsqu'un administrateur agit en tant qu'un autre utilisateur. Cet accès :</p>
     <ul>
         <li>prend fin de lui-même après un nombre d'heures défini (4 par défaut ; de 1 à 24, défini dans la carte Politique d'accès) ;</li>
         <li>est inscrit dans le journal d'activité du contrat et dans le journal d'audit ;</li>

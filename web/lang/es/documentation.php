@@ -1491,7 +1491,7 @@
         <li>Se puede añadir a una persona sin un rol de contratos para que lea un único contrato.</li>
     </ul>
     <h3>Acceso excepcional</h3>
-    <p>Alguien que gestiona contratos, o un administrador, puede abrir un contrato que no tiene permitido ver solo si da un motivo por escrito. El acceso:</p>
+    <p>Solo un superadministrador puede abrir un contrato que no tiene permitido ver, y solo si da un motivo por escrito. Esto no funciona mientras un administrador actúa como otro usuario. El acceso:</p>
     <ul>
         <li>termina por sí solo tras un número fijado de horas (4 por defecto; de 1 a 24, se fija en la tarjeta Política de acceso);</li>
         <li>se escribe en el registro de actividad del contrato y en el registro de auditoría;</li>

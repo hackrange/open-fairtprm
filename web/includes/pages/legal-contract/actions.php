@@ -24,6 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractDeletionService($db, $clmSvc))->request($clmCtxFull, $clmId, (string)($_POST['delete_reason'] ?? ''), !empty($_POST['del_ok']));
                     $flash = ['ok', 'contracts.del_requested'];
                     break;
+                case 'delete_now':
+                    (new ContractDeletionService($db, $clmSvc))->deleteNow($clmCtxFull, $clmId, (string)($_POST['delete_reason'] ?? ''), !empty($_POST['del_ok']));
+                    $flash = ['ok', 'contracts.del_deleted'];
+                    break;
                 case 'delete_approve':
                     (new ContractDeletionService($db, $clmSvc))->approve($clmCtxFull, (int)($_POST['request_id'] ?? 0), (string)($_POST['decision_note'] ?? ''), !empty($_POST['del_ok']));
                     $flash = ['ok', 'contracts.del_deleted'];
@@ -497,7 +501,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';
     if (str_starts_with($clmOp, 'delete_')) $clmAnchor = '#deletion';
     // Deleted: the contract page is gone, the list says so.
-    if ($clmOp === 'delete_approve' && $flash[0] === 'ok') { header('Location: legal-contracts.php'); exit; }
+    if (in_array($clmOp, ['delete_approve', 'delete_now'], true) && $flash[0] === 'ok') { header('Location: legal-contracts.php'); exit; }
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
     exit;
 }

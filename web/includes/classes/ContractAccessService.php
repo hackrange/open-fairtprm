@@ -201,6 +201,7 @@ class ContractAccessService
                                                WHERE ug.user_id = :u AND g.is_active = 1", [':u' => $uid]), 'group_name');
         return ['uid' => $uid, 'name' => (string)($u['full_name'] ?: $u['username']), 'email' => (string)$u['email'], 'ip' => '',
                 'admin' => (int)$u['is_super_admin'] === 1 || (int)$u['is_admin'] === 1 || in_array('administrator', $groups, true),
+                'super' => (int)$u['is_super_admin'] === 1,
                 'cyber' => in_array('cyber_tprm', $groups, true), 'legal' => in_array('legal', $groups, true),
                 'procurement' => in_array('procurement', $groups, true), 'auditor' => in_array('auditor', $groups, true)];
     }

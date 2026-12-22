@@ -1491,7 +1491,7 @@
         <li>A person without a contracts role can be added to read one contract only.</li>
     </ul>
     <h3>Exceptional access</h3>
-    <p>Someone who manages contracts, or an administrator, can open a contract they are not allowed to see only by giving a written reason. The access:</p>
+    <p>Only a super administrator can open a contract they are not allowed to see, and only by giving a written reason. This does not work while an administrator acts as another user. The access:</p>
     <ul>
         <li>ends by itself after a set number of hours (4 by default; 1 to 24, set on the Access policy card);</li>
         <li>is written to the contract's activity log and to the audit log;</li>
