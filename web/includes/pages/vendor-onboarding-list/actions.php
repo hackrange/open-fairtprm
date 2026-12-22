@@ -8,8 +8,12 @@
 $security = Security::getInstance();
 $canDelete = $acl->hasPermission('onboarding.delete') || $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 
+// The form token is checked once per request. validateCSRFToken() replaces the token when it accepts one, so a second
+// check of the same form further down (actions-procurement.php) would refuse it.
+$volPostOk = $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+    && $security->validateCSRFToken($_POST['csrf_token']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['csrf_token']) && $security->validateCSRFToken($_POST['csrf_token'])) {
+    if ($volPostOk) {
         $action = $_POST['action'] ?? '';
         $requestId = intval($_POST['request_id'] ?? 0);
 

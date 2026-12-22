@@ -82,6 +82,7 @@ RUN set -e; \
     \
     cp -rp $pp/api/.            /var/www/html/api/; \
     cp -rp $pp/cron/.           /var/www/html/cron/; \
+    cp -rp $pp/saml/.           /var/www/html/saml/; \
     cp -rp $pp/includes/admin/. /var/www/html/includes/admin/; \
     mkdir -p /var/www/html/app/grip-reference; \
     cp -rp $pp/app/grip-reference/. /var/www/html/app/grip-reference/; \
@@ -529,6 +530,7 @@ RUN set -e; \
         /var/www/html/app/js/vat-input.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \
+        /var/www/html/saml/acs.php /var/www/html/includes/pages/vendor-onboarding-list/contract-case.php \
         /var/www/html/sql_updates/v2.6.2.sql \
         /usr/local/bin/entrypoint.sh \
         /etc/mysql/mariadb.conf.d/99-fairtprm-tuning.cnf \

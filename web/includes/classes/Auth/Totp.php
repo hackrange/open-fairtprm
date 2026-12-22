@@ -95,6 +95,12 @@ trait AuthTotp
                 return ['success' => false, 'message' => 'User not found'];
             }
 
+            // Two-factor is on: a new setup would replace the authenticator in use with one shown to whoever holds
+            // the session. It is switched off first (which asks for the password or a current code).
+            if (!empty($user['totp_enabled'])) {
+                return ['success' => false, 'message' => 'Two-factor sign-in is already on. Switch it off first to set it up again.'];
+            }
+
             // Generate a shiny new secret and encrypt it before storage
             $totp = new TOTP();
             $secret = $totp->generateSecret();
@@ -145,6 +151,9 @@ trait AuthTotp
             if (!$user || !$user['totp_secret']) {
                 return ['success' => false, 'message' => 'TOTP setup not initiated'];
             }
+            if (!empty($user['totp_enabled'])) {
+                return ['success' => false, 'message' => 'Two-factor sign-in is already on.'];
+            }
 
             // Decrypt the secret and see if the code matches
             $secret = $this->encryption->decrypt($user['totp_secret']);
@@ -192,6 +201,32 @@ trait AuthTotp
         } catch (Exception $e) {
             error_log('Disable TOTP error: ' . $e->getMessage());
             return ['success' => false, 'message' => 'Failed to disable TOTP'];
+        }
+    }
+
+    /**
+     * Does the person at the keyboard hold the account's password or its authenticator right now? Asked before a
+     * change that weakens the account (switching off two-factor sign-in): an open session alone is not enough.
+     * A wrong answer counts as a failed sign-in, so guessing locks the account like guessing at the login page.
+     */
+    public function reauthenticate(int $userId, string $password, string $code): bool
+    {
+        try {
+            $u = $this->db->fetchOne('SELECT * FROM users WHERE id = :id AND is_active = 1', [':id' => $userId]);
+            if (!$u) return false;
+            if (!empty($u['account_locked_until']) && strtotime($u['account_locked_until']) > time()) return false;
+            $ok = $password !== '' && $this->encryption->verifyPassword($password, (string)$u['password_hash']);
+            if (!$ok && preg_match('/^\d{6}$/', $code) && !empty($u['totp_enabled']) && !empty($u['totp_secret'])) {
+                $ok = (new TOTP())->verifyCode($this->encryption->decrypt($u['totp_secret']), $code);
+            }
+            if (!$ok) {
+                $this->handleFailedLogin($userId);
+                $this->logAudit($userId, 'reauthentication_failed', 'users', $userId);
+            }
+            return $ok;
+        } catch (Throwable $e) {
+            error_log('Reauthentication error: ' . $e->getMessage());
+            return false;
         }
     }
 }

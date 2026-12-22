@@ -93,7 +93,8 @@ foreach ($responses as $questionId => $value) {
     // question that does not belong to this assessment's template so a token holder
     // cannot bulk-write off-template / cross-template responses. A poisoned key is
     // recorded as an error rather than aborting the whole legitimate batch.
-    if (!$assessmentService->questionBelongsToTemplate($questionId, $assessment['template_id'])) {
+    if (!$assessmentService->questionBelongsToTemplate($questionId, $assessment['template_id'])
+        || !$assessmentService->questionOpenTo($assessment, $questionId)) {
         $errors[] = ['question_id' => $questionId, 'message' => 'Invalid question for this assessment'];
         continue;
     }

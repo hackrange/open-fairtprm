@@ -185,10 +185,8 @@ class SCIMHandler {
         }
 
         // Check for existing user by userName or email
-        $existing = $this->db->fetchOne(
-            'SELECT id FROM users WHERE username = :u OR LOWER(email) = :e',
-            [':u' => $userName, ':e' => strtolower($email)]
-        );
+        $existing = $this->db->fetchOne('SELECT id FROM users WHERE username = :u OR LOWER(TRIM(email)) = :e',
+            [':u' => $userName, ':e' => strtolower(trim($email))]);
 
         if ($existing) {
             $this->sendError(409, 'User already exists', 'uniqueness');
@@ -287,6 +285,7 @@ class SCIMHandler {
             $updateData['job_title'] = $input['title'];
         }
 
+        if (ACL::getInstance()->emailInUse($updateData['email'], (int)$user['id'])) { $this->sendError(409, 'Email is used by another user', 'uniqueness'); return; }
         $this->db->update('users', $updateData, 'id = :id', [':id' => $user['id']]);
 
         $this->logAudit('scim_user_updated', $user['id'], $updateData);
@@ -376,6 +375,7 @@ class SCIMHandler {
             }
         }
 
+        if (isset($updateData['email']) && ACL::getInstance()->emailInUse($updateData['email'], (int)$user['id'])) { $this->sendError(409, 'Email is used by another user', 'uniqueness'); return; }
         if (!empty($updateData)) {
             $this->db->update('users', $updateData, 'id = :id', [':id' => $user['id']]);
             $this->logAudit('scim_user_patched', $user['id'], $updateData);

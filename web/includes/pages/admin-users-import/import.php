@@ -131,11 +131,7 @@
                             throw new Exception('Username already exists: ' . $username);
                         }
 
-                        $existingEmail = $db->fetchOne(
-                            'SELECT id FROM users WHERE email = :email',
-                            [':email' => $email]
-                        );
-                        if ($existingEmail) {
+                        if (ACL::getInstance()->emailInUse($email)) {
                             throw new Exception('Email already exists: ' . $email);
                         }
 

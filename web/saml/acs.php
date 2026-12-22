@@ -51,11 +51,13 @@ try {
         throw new Exception('Invalid email address from SAML assertion: ' . $email);
     }
 
-    // Look up existing user by email
-    $user = $db->fetchOne(
-        'SELECT * FROM users WHERE LOWER(email) = :email',
-        [':email' => $email]
-    );
+    // The one account with this email. An email that matches more than one account signs in nobody.
+    try {
+        $user = SAMLHandler::accountForEmail($db, $email);
+    } catch (RuntimeException $ambiguous) {
+        $auth->audit(null, 'saml_login_refused', 'users', null, ['new' => ['reason' => 'email matches more than one account']]);
+        throw new Exception('This email address belongs to more than one account. Contact your administrator.');
+    }
 
     if ($user && !$user['is_active']) {
         throw new Exception('Account is disabled. Contact your administrator.');
@@ -86,7 +88,7 @@ try {
         $encryption = new Encryption();
         $randomPassword = $encryption->hashPassword(bin2hex(random_bytes(32)));
 
-        $db->insert('users', [
+        $newUserId = (int)$db->insert('users', [
             'username'      => $finalUsername,
             'email'         => $email,
             'full_name'     => $fullName,
@@ -97,10 +99,7 @@ try {
         ]);
 
         // Fetch the newly created user
-        $user = $db->fetchOne(
-            'SELECT * FROM users WHERE LOWER(email) = :email',
-            [':email' => $email]
-        );
+        $user = $db->fetchOne('SELECT * FROM users WHERE id = :id', [':id' => $newUserId]);
 
         if (!$user) {
             throw new Exception('Failed to create user account');

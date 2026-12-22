@@ -71,6 +71,14 @@ if (empty($uuid)) {
 // ---------------------------------------------------------------
 $assessment = $assessmentService->getAssessmentByUUID($uuid);
 
+// Already submitted (a second click, or an old link): nothing is changed, the signer stays, and no report access is
+// given. The browser that submitted keeps the access it got then. Staff who correct an assessment go on below.
+if ($assessment && $assessment['status'] === 'completed' && !$assessmentService->isExpired($assessment)
+    && !VendorAssessmentService::privilegedViewer()) {
+    echo json_encode(['success' => true, 'message' => 'Assessment already submitted', 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
+
 if (!$assessment || !$assessmentService->canAccess($assessment)) {
     echo json_encode(['success' => false, 'message' => 'Assessment not accessible']);
     exit;
