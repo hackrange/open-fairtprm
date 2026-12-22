@@ -42,7 +42,7 @@
                                             <span style="color: #666; font-size: 12px;"><?php echo e(t('vendor-onboarding.expires_prefix')); ?> <?php echo date('M j, Y', strtotime($assessment['expires_at'])); ?></span>
                                             <?php endif; ?>
                                             <?php
-                                            $vaOpen = $assessment['status'] !== 'completed' && !$isExpired && !empty($assessment['uuid']);
+                                            $vaOpen = $assessment['status'] !== 'completed' && !$isExpired && !empty($assessment['has_link'] ?? $assessment['uuid']);
                                             $vaOutcome = $vaSendOutcomes[$assessId] ?? null;
                                             if ($vaOpen):
                                                 if ($vaOutcome && $vaOutcome['ok']):
@@ -58,7 +58,7 @@
                                             endif; ?>
                                         </div>
                                         <div style="display: flex; gap: 10px; align-items: center;">
-                                            <?php if ($vaOpen && !empty($vaSendable[(int)$assessment['id']])):
+                                            <?php if ($vaOpen && !empty($assessment['uuid']) && !empty($vaSendable[(int)$assessment['id']])):
                                                 $vaLink = baseUrl('vendor-assessment.php?token=' . rawurlencode((string)$assessment['uuid'])); ?>
                                             <span class="va-actions" style="display: contents;">
                                             <button type="button" class="va-copy-link" data-clipboard="<?php echo e($vaLink); ?>" style="background: none; border: none; padding: 0; cursor: pointer; color: #2563eb; font-weight: 500; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_copy_link')); ?></button>

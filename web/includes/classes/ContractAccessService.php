@@ -103,13 +103,15 @@ class ContractAccessService
             if ($st->rowCount() !== 1) throw new RuntimeException('contracts.err_acc_state');
             $added = [];
             foreach ($active as $u) if ($this->ensureListed($contractId, $u, 'On the contract when it was restricted', (int)$c['uid'])) $added[] = $u;
+            // A signed copy filed with the vendor's documents is open to whole roles: it comes back out.
+            $withdrawn = (new ContractSignatureService($this->db, $this->svc))->withdrawFiledCopies($c, $contractId);
             $this->svc->logEvent($contractId, $c, 'access_restricted', ['reason' => $reason, 'listed' => $added, 'policy' => ContractPolicy::revision()]);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
             throw $e;
         }
-        Auth::recordEvent($c['uid'] ?: null, 'contract_access_restrict', 'contracts', $contractId, ['new' => ['restricted' => 1, 'reason' => $reason, 'listed' => $added]]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_access_restrict', 'contracts', $contractId, ['new' => ['restricted' => 1, 'reason' => $reason, 'listed' => $added, 'filed_copies_withdrawn' => $withdrawn]]);
         return $added;
     }
 

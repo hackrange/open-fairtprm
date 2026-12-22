@@ -260,6 +260,18 @@ trait ACLMembership
      * @param int $userId Target user ID
      * @return bool True if the user holds admin power by flag or by group
      */
+    /**
+     * True when an account other than $exceptId already has this email. Letter case and outer spaces do not count.
+     * The email is the sign-in identity for SAML, so every path that writes one asks here first.
+     */
+    public function emailInUse(string $email, int $exceptId = 0): bool
+    {
+        $email = strtolower(trim($email));
+        if ($email === '') return false;
+        return (bool)$this->db->fetchOne('SELECT id FROM users WHERE LOWER(TRIM(email)) = :e AND id <> :id LIMIT 1',
+            [':e' => $email, ':id' => $exceptId]);
+    }
+
     public function isAdminAccount($userId) {
         $userId = (int)$userId;
         if ($userId <= 0) {

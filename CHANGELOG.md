@@ -471,6 +471,56 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **Security review of 2026-12-22 (source review and live testing of the whole
+  application).** The fixes below came out of it. Each has a regression test
+  that was shown to fail on the old code. Unless a line says otherwise, the
+  flaw is older than 3.1.0 and the 3.0.1 and 2.6.2 lines get the same fix on
+  their own branches.
+- **Signed-in sessions now follow the account.** A session was checked against
+  the account only at sign-in. A deactivated or removed user, or an
+  administrator whose rights were taken away, kept working until the session
+  timed out, and a password reset did not end other sessions. Every request
+  now checks the account: the session ends when the account is deactivated or
+  removed or its password changes (the session that changed the password
+  stays), admin rights taken away stop on the next request, and a session
+  lasts at most 12 hours (`auth.session_max_lifetime`). An API token stops
+  working when its user is deactivated or removed.
+- **A user can no longer change their own email address.** SAML sign-in
+  matches accounts by email, emails were not unique, and the profile page let
+  any user set any email, so a user could take the email of another account
+  and be signed in as that person by the identity provider. The profile page
+  now shows the email without a field and the server refuses a change;
+  administrators change it under Admin > Users. One email belongs to one
+  account on every path that writes it (Admin > Users, user import, SCIM), and
+  a SAML sign-in whose email matches more than one account is refused.
+- **Two-factor sign-in cannot be switched off from an open session alone.**
+  Switching it off now needs the current password or a current authenticator
+  code.
+- **Completed and expired assessments are closed at every endpoint behind the
+  vendor form.** The form page already refused them, but the save, clear,
+  upload and submit endpoints accepted the link of a completed assessment
+  from anyone: answers could be changed or wiped, files added, and a new
+  submit gave access to the report with all answers. These endpoints now
+  apply the page's rule (open and not expired, or an administrator or Cyber
+  TPRM user correcting it). They also refuse answers to questions that are
+  limited to internal roles when the caller does not hold such a role.
+- **Assessment links are handed only to people who may send the assessment.**
+  The tasks view, the vendor page, the assessments list and the fillable PDF
+  and Excel exports gave the link (the key to the vendor form) to read-only
+  roles, including for templates that only some groups may send. They no
+  longer do. The exports also leave out questions and answers the viewer's
+  role may not see, and a user request form is exported only for the roles
+  that may read it.
+- **Read-only roles are refused by the server, not only by the page.** An
+  auditor could post the SRS list's re-tier, evaluation and scoring actions
+  and the fourth-party risk page's CVE waivers; the pages only hid the
+  buttons. The contract-case handlers on the vendor list now accept contract
+  cases only and only the assignees the page offers.
+- **CLM: the signed copy of a restricted contract stays inside the contract
+  module (3.1.0 only).** It was filed with the vendor's documents, which whole
+  roles can read. A restricted contract is no longer filed there, and
+  restricting a contract takes its filed copy back out (the signed PDF stays
+  with the contract and can be filed again when the restriction is lifted).
 - **CLM dashboard: another user's summary could be shown (fixed; reported
   privately).** The dashboard reused a stored summary for users it judged to
   see the same contracts. Users who reach contracts only through access lists
@@ -526,6 +576,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Expiring Contracts: Assign, Close and Reopen work again.** The page used up
+  its form token before these handlers ran, so each click came back with an
+  access error and nothing changed. A contract with no case yet gets one when
+  it is first assigned or closed.
 - **Acrobat Sign sign-in:** CLM Settings has a new optional field for the
   account's sign-in address (for example `secure.na4.adobesign.com`, or the
   whole address pasted from the browser). Connect then opens Adobe's sign-in

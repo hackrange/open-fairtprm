@@ -5,6 +5,10 @@
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('vendor-srs-list.err_invalid_request');
+    } elseif ($isAuditor && !$isAdmin && !$isCyberTPRM && !Session::getInstance()->get('is_super_admin')) {
+        // An auditor reads this page. Every action on it changes a vendor or starts a paid scan.
+        http_response_code(403);
+        $error = t('reports.auditor_read_only');
     } elseif (isset($_POST['rescore_vendor_id'])) {
         // Individual vendor rescore (supports provider selection)
         $vendorId = intval($_POST['rescore_vendor_id']);

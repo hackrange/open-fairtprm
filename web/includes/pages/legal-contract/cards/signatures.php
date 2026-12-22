@@ -91,6 +91,8 @@
                             <?php endif; ?>
                             <?php if ($sr['vendor_document_id'] !== null && !empty($clm['vendor_request_id'])): ?>
                             <a class="clm-btn clm-btn-outline clm-sign-filed" href="vendor-onboarding.php?id=<?php echo (int)$clm['vendor_request_id']; ?>&amp;tab=documents"><?php echo e(t('contracts.sign_filed_link')); ?></a>
+                            <?php elseif ($clmSigCan && $sr['state'] === 'completed' && !empty($clm['vendor_request_id']) && !empty($clm['restricted'])): ?>
+                            <span class="clm-small" id="signFileRestricted"><?php echo e(t('contracts.err_file_restricted')); ?></span>
                             <?php elseif ($clmSigCan && $sr['state'] === 'completed' && !empty($clm['vendor_request_id'])): ?>
                             <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="display:inline;" data-disable-on-submit>
                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">

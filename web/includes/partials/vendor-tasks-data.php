@@ -67,7 +67,7 @@ $taskWhereClause = !empty($taskWhereConditions) ? 'WHERE ' . implode(' AND ', $t
 // ============================================================================
 $taskQuery = "
     SELECT
-        va.id, va.uuid, va.vendor_name, va.vendor_contact_name,
+        va.id, va.uuid, va.template_id, va.created_by, va.vendor_name, va.vendor_contact_name,
         va.vendor_contact_email, va.status, va.created_at, va.expires_at,
         vor.id as vendor_request_id,
         vor.primary_contact_email, vor.primary_contact_details,
@@ -82,6 +82,8 @@ $taskQuery = "
 ";
 
 $assessments = $db->fetchAll($taskQuery, $taskParams);
+// The link is the key to the vendor form: only people who may send an assessment are handed it.
+$assessments = VendorAssessmentService::withholdLinks($db, $assessments);
 
 // ============================================================================
 // Post-Processing -- Calculate completion % and normalize contact info

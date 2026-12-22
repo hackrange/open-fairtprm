@@ -83,6 +83,11 @@ if ($assessmentId) {
             die('Access denied.');
         }
     }
+    // A user request form holds an employee's answers: read by administrators, Cyber TPRM and auditors only.
+    if (($assessment['template_category'] ?? '') === 'user_request' && !$isAdmin && !$isCyberTPRM && !$isAuditor) {
+        http_response_code(403);
+        die('Access denied.');
+    }
     $templateId = (int)$assessment['template_id'];
 }
 
@@ -97,14 +102,13 @@ if (!$template) {
     die('Template not found.');
 }
 
-$sections = $service->getSections($templateId);
-foreach ($sections as &$section) {
-    $section['questions'] = $service->getQuestions($section['id']);
-}
-unset($section);
+// Sections and questions as this viewer's roles may see them: the rule of the form page and of the report.
+$sections = $service->sectionsForViewer($templateId);
 
 $vendorName = $assessment['vendor_name'] ?? ($_GET['vendor_name'] ?? '');
-$assessmentRef = $assessment['uuid'] ?? '';
+// The reference is the assessment's link. A copy for someone who may not send the assessment carries none: it
+// can be read, and it cannot be imported or used to open the vendor form.
+$assessmentRef = ($assessment && VendorAssessmentService::mayHoldLink(Database::getInstance(), $assessment)) ? (string)$assessment['uuid'] : '';
 
 $existingResponses = [];
 if (!empty($assessment['id'])) {

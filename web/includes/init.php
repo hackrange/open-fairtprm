@@ -131,6 +131,9 @@ try {
     if (!defined('SKIP_SESSION_INIT')) {
         $session = Session::getInstance();
         $session->cleanupOldSessions();
+        // A session is a copy of the account: check it against the account on every web request (deactivated,
+        // departed, password changed, admin rights removed). See AuthSession::revalidateSession().
+        if (PHP_SAPI !== 'cli' && $session->get('authenticated', false) === true) Auth::getInstance()->revalidateSession();
     }
 
 } catch (Throwable $e) {

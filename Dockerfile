@@ -196,6 +196,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     \
     cp -rp $pp/api/.            /var/www/html/api/; \
     cp -rp $pp/cron/.           /var/www/html/cron/; \
+    cp -rp $pp/saml/.           /var/www/html/saml/; \
     cp -rp $pp/includes/admin/. /var/www/html/includes/admin/; \
     mkdir -p /var/www/html/app/grip-reference; \
     cp -rp $pp/app/grip-reference/. /var/www/html/app/grip-reference/; \
@@ -703,6 +704,8 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/init/access.php /var/www/html/includes/init/core.php /var/www/html/includes/init/risk.php /var/www/html/includes/init/ui.php \
         /var/www/html/includes/sidebar/setup.php /var/www/html/includes/sidebar/tprm.php /var/www/html/includes/sidebar/script.php \
         /var/www/html/includes/classes/SCIMHandler/Users.php /var/www/html/includes/partials/ai-queue-postprocess.php \
+        /var/www/html/saml/acs.php \
+        /var/www/html/includes/pages/vendor-onboarding-list/contract-case.php \
         /var/www/html/includes/classes/ContractNoticeLetter.php /var/www/html/includes/pages/legal-contract/cards/notice-letters.php \
         /var/www/html/includes/pages/legal-contract/letter-actions.php \
         /var/www/html/includes/classes/SrsRatingClient.php /var/www/html/includes/classes/SrsRatingProviders.php \

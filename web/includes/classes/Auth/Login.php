@@ -63,6 +63,8 @@ trait AuthLogin
             if ($this->encryption->needsRehash($user['password_hash'])) {
                 $newHash = $this->encryption->hashPassword($password);
                 $this->db->update('users', ['password_hash' => $newHash], 'id = :id', [':id' => $user['id']]);
+                // The session is stamped with the hash (establishSession): it must be the one now stored.
+                $user['password_hash'] = $newHash;
             }
 
             // Step 5: TOTP check -- if 2FA is enabled, we need that second factor before

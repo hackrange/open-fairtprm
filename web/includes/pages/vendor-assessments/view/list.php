@@ -194,7 +194,7 @@
                                     <a href="api/assessment-download-xlsx.php?assessment_id=<?php echo (int)$a['id']; ?>" class="btn btn-sm" style="background:#15803d;color:white;" title="<?php echo e(t('vendor-assessments.btn_excel_title')); ?>">Excel</a>
                                     <?php endif; ?>
                                     <?php if (!$isAuditor): ?>
-                                    <?php if ($a['status'] !== 'completed'): ?>
+                                    <?php if ($a['status'] !== 'completed' && !empty($a['uuid'])): ?>
                                     <button class="btn btn-sm" style="background:#3b82f6;color:white;" data-action="copyLink" data-arg="<?php echo e($a['uuid']); ?>"><?php echo e(t('vendor-assessments.btn_copy')); ?></button>
                                     <button class="btn btn-sm" style="background:#10b981;color:white;" data-action="emailLink" data-args="<?php echo e(json_encode([$a['uuid'], $a['vendor_name'], $a['vendor_contact_email']])); ?>"><?php echo e(t('vendor-assessments.btn_email')); ?></button>
                                     <?php endif; ?>

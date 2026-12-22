@@ -20,7 +20,8 @@
 
                                 <div class="form-group">
                                     <label for="email"><?php echo e(t('profile.email_address')); ?></label>
-                                    <input type="email" id="email" name="email" class="form-control" value="<?php echo e($userDetails['email']); ?>" required>
+                                    <input type="email" id="email" class="form-control" value="<?php echo e($userDetails['email']); ?>" readonly disabled aria-describedby="emailHelp">
+                                    <small id="emailHelp" class="form-text text-muted"><?php echo e(t('profile.email_admin_only')); ?></small>
                                 </div>
 
                                 <div class="form-group">

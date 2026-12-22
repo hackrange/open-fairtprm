@@ -68,10 +68,7 @@ $isExpired = $assessmentService->isExpired($assessment);
 $isCompleted = ($assessment['status'] === 'completed');
 
 $session = Session::getInstance();
-$isPrivilegedViewer = $session->get('is_super_admin')
-    || Auth::getInstance()->isAdmin()
-    || hasGroup('administrator')
-    || hasGroup('cyber_tprm');
+$isPrivilegedViewer = VendorAssessmentService::privilegedViewer();
 
 if (($isCompleted || $isExpired) && !$isPrivilegedViewer) {
     http_response_code(404);

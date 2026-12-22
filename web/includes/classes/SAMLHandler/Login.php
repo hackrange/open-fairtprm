@@ -186,4 +186,18 @@ XML;
             return true;
         }
     }
+
+    /**
+     * The one account a SAML sign-in with this email is for: the row, or null when there is none. An email that
+     * matches more than one account signs in nobody (RuntimeException): picking one of them would let the owner
+     * of the other account in as that person.
+     */
+    public static function accountForEmail($db, string $email): ?array
+    {
+        $email = strtolower(trim($email));
+        if ($email === '') return null;
+        $rows = $db->fetchAll('SELECT * FROM users WHERE LOWER(TRIM(email)) = :e AND departed_at IS NULL ORDER BY id LIMIT 2', [':e' => $email]);
+        if (count($rows) > 1) throw new RuntimeException('saml.ambiguous_email');
+        return $rows[0] ?? null;
+    }
 }

@@ -83,8 +83,8 @@ trait SCIMHandlerUsers
 
         // Check for existing user by userName or email
         $existing = $this->db->fetchOne(
-            'SELECT id FROM users WHERE username = :u OR LOWER(email) = :e',
-            [':u' => $userName, ':e' => strtolower($email)]
+            'SELECT id FROM users WHERE username = :u OR LOWER(TRIM(email)) = :e',
+            [':u' => $userName, ':e' => strtolower(trim($email))]
         );
 
         if ($existing) {
@@ -184,6 +184,12 @@ trait SCIMHandlerUsers
             $updateData['job_title'] = $input['title'];
         }
 
+        // One account per email, also through the identity provider's channel.
+        if (ACL::getInstance()->emailInUse($updateData['email'], (int)$user['id'])) {
+            $this->sendError(409, 'Email is used by another user', 'uniqueness');
+            return;
+        }
+
         $this->db->update('users', $updateData, 'id = :id', [':id' => $user['id']]);
 
         $this->logAudit('scim_user_updated', $user['id'], $updateData);
@@ -273,6 +279,11 @@ trait SCIMHandlerUsers
                     $updateData['job_title'] = null;
                 }
             }
+        }
+
+        if (isset($updateData['email']) && ACL::getInstance()->emailInUse($updateData['email'], (int)$user['id'])) {
+            $this->sendError(409, 'Email is used by another user', 'uniqueness');
+            return;
         }
 
         if (!empty($updateData)) {

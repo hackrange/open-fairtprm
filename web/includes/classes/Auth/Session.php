@@ -29,6 +29,8 @@ trait AuthSession
         $this->session->set('is_super_admin', $user['is_super_admin'] ?? 0);
         $this->session->set('authenticated', true);
         $this->session->set('login_time', time());
+        // What this session was opened with: revalidateSession() ends it when the password changes.
+        $this->session->set('cred_stamp', self::credStamp($user['password_hash'] ?? ''));
 
         // Pull in ACL group memberships so we know what this user can do.
         // If ACL loading fails, we give them an empty set (better safe than sorry).
@@ -93,6 +95,67 @@ trait AuthSession
      *
      * @return bool True if the user is logged in
      */
+    /** Fingerprint of the credentials a session was opened with. It changes when the password changes. */
+    public static function credStamp(?string $passwordHash): string
+    {
+        return hash('sha256', 'cred|' . (string)$passwordHash);
+    }
+
+    /**
+     * Once per request (init.php): the session is only a copy of the account, so it is checked against the account.
+     * The session ends when the person who signed in is missing, switched off or departed, when their password
+     * has changed since they signed in, when the session is older than auth.session_max_lifetime (12 hours,
+     * 0 = no limit), or when they impersonate someone and are no longer an administrator (or that account is no
+     * longer usable). Otherwise the admin flags and the name in the session are replaced by the account's own,
+     * so rights taken away in Admin > Users stop working on the next request. Any error ends the session.
+     */
+    public function revalidateSession(): bool
+    {
+        if ($this->session->get('authenticated', false) !== true) return true;
+        $uid = (int)$this->session->get('user_id');
+        $orig = $this->session->get('impersonation_original');
+        $ownerId = is_array($orig) ? (int)($orig['user_id'] ?? 0) : $uid;
+        $why = '';
+        $u = $o = null;
+        try {
+            $load = fn(int $id) => $id > 0 ? ($this->db->fetchOne('SELECT * FROM users WHERE id = :id', [':id' => $id]) ?: null) : null;
+            $live = fn(?array $r) => $r !== null && (int)$r['is_active'] === 1 && ($r['departed_at'] ?? null) === null;
+            $o = $load($ownerId);
+            $u = $ownerId === $uid ? $o : $load($uid);
+            if (!$live($o)) $why = 'account not active';
+            elseif (!$live($u)) $why = 'impersonated account not active';
+            else {
+                $stamp = $this->session->get('cred_stamp');
+                $now = self::credStamp($o['password_hash'] ?? '');
+                // A session opened before this check existed has no stamp yet: it gets one now.
+                if (!is_string($stamp) || $stamp === '') $this->session->set('cred_stamp', $now);
+                elseif (!hash_equals($stamp, $now)) $why = 'password changed';
+            }
+            if ($why === '') {
+                $max = (int)$this->config->get('auth.session_max_lifetime', 43200);
+                $since = (int)$this->session->get('login_time', 0);
+                if ($max > 0 && $since > 0 && time() - $since > $max) $why = 'session older than the limit';
+            }
+            if ($why === '' && is_array($orig) && !ACL::getInstance()->isAdminAccount($ownerId)) $why = 'impersonating without admin rights';
+        } catch (Throwable $e) {
+            error_log('Session check failed: ' . $e->getMessage());
+            $why = 'account check failed';
+        }
+        if ($why !== '') {
+            $this->logAudit($ownerId ?: null, 'session_ended', 'users', $ownerId ?: null, ['reason' => $why]);
+            $this->session->destroy();
+            return false;
+        }
+        foreach (['username', 'email', 'full_name', 'is_admin'] as $k) $this->session->set($k, $u[$k]);
+        $this->session->set('is_super_admin', $u['is_super_admin'] ?? 0);
+        if (is_array($orig)) {
+            foreach (['username', 'email', 'full_name', 'is_admin'] as $k) $orig[$k] = $o[$k];
+            $orig['is_super_admin'] = $o['is_super_admin'] ?? 0;
+            $this->session->set('impersonation_original', $orig);
+        }
+        return true;
+    }
+
     public function isAuthenticated() {
         return $this->session->get('authenticated', false) === true;
     }

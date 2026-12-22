@@ -103,6 +103,8 @@ $totalPages = max(1, ceil($totalAssessments / $perPage));
 $currentPage = min($currentPage, $totalPages);   // Don't let users request page 9999
 $offset = ($currentPage - 1) * $perPage;
 $assessments = array_slice($allAssessments, $offset, $perPage);
+// The link is the key to the vendor form: only people who may send an assessment are handed it.
+$assessments = VendorAssessmentService::withholdLinks($db, $assessments);
 
 // Helper to build sort URL -- toggles direction if you click the same column twice.
 // Because apparently that's a UX pattern people expect now. Thanks, every spreadsheet ever.

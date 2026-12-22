@@ -381,6 +381,8 @@ if ($linkedAssessments) {
         $vaSendable[(int)$vaA['id']] = $vaMayUseSend
             && VendorAssessmentService::canSendAssessment($db, $vaA, $vaViewerId, $vaIsReviewer, $vaSendCtx);
     }
+    // The link is the key to the vendor form: only people who may send an assessment are handed it.
+    $linkedAssessments = VendorAssessmentService::withholdLinks($db, $linkedAssessments);
     try {
         $vaEmailRow = $db->fetchOne("SELECT config_value FROM app_config WHERE config_key = 'email_enabled'");
         $vaEmailEnabled = ($vaEmailRow && $vaEmailRow['config_value'] === '1');

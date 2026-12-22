@@ -299,6 +299,12 @@ trait ContractSignFinalize
             if (!$contract || !in_array($contract['status'], ['executed', 'expired'], true)) throw new RuntimeException('contracts.err_sign_not_done');
             // An imported contract that is not activated yet is filed with the vendor when it is activated.
             if (!empty($contract['inactive'])) { $this->db->commit(); return null; }
+            // A restricted contract stays inside the contract module: the vendor's documents are open to whole roles,
+            // the contract only to the people on its access list. Nothing is filed while it is restricted.
+            if (!empty($contract['restricted'])) {
+                if ($system || $this->connectorCall) { $this->db->commit(); return null; }
+                throw new RuntimeException('contracts.err_file_restricted');
+            }
             if ($req['vendor_document_id'] !== null) { $this->db->commit(); return (int)$req['vendor_document_id']; }
             $vid = (int)($contract['vendor_request_id'] ?? 0);
             if (!$vid || !$this->db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = :v", [':v' => $vid])) {
@@ -342,6 +348,28 @@ trait ContractSignFinalize
         Auth::recordEvent($by, 'document_upload', 'vendor_documents', (int)$docId,
                           ['new' => ['vendor_request_id' => $vid, 'source' => 'contract', 'contract_id' => (int)$contract['id'], 'request' => $requestId]]);
         return (int)$docId;
+    }
+
+    /**
+     * Take a contract's signed copies back out of the vendor's documents: the contract has become restricted, and
+     * a copy there would stay open to whole roles. The signed PDF itself stays with its signature request, so it
+     * can be filed again when the restriction is lifted. Runs inside the caller's transaction. Returns the ids of
+     * the removed documents.
+     */
+    public function withdrawFiledCopies(array $c, int $contractId): array
+    {
+        $ids = [];
+        $rows = $this->db->fetchAll("SELECT id, vendor_document_id FROM contract_signature_requests
+                                      WHERE contract_id = :c AND vendor_document_id IS NOT NULL FOR UPDATE", [':c' => $contractId]);
+        foreach ($rows as $r) {
+            $doc = (int)$r['vendor_document_id'];
+            $this->db->query("UPDATE contract_signature_requests SET vendor_document_id = NULL WHERE id = :id", [':id' => (int)$r['id']]);
+            $this->db->query("DELETE FROM vendor_contract_reminders WHERE vendor_document_id = :d", [':d' => $doc]);
+            $this->db->query("DELETE FROM vendor_documents WHERE id = :d", [':d' => $doc]);
+            $ids[] = $doc;
+        }
+        if ($ids) $this->svc->logEvent($contractId, $c, 'executed_copy_withdrawn', ['vendor_documents' => $ids, 'why' => 'contract restricted']);
+        return $ids;
     }
 
 

@@ -487,7 +487,7 @@
 
                     <!-- Action Buttons: copy link + view vendor -->
                     <div class="task-actions">
-                        <?php if ($task['status'] !== 'completed'): ?>
+                        <?php if ($task['status'] !== 'completed' && !empty($task['uuid'])): ?>
                         <button
                             class="task-btn task-btn-secondary task-btn-copy"
                             data-copy-uuid="<?php echo e($task['uuid']); ?>"

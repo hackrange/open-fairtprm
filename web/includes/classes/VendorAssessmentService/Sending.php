@@ -137,6 +137,45 @@ trait VendorAssessmentServiceSending
     }
 
     /**
+     * May the signed-in user be handed this assessment's link (Copy link, the Edit link, a fillable export that
+     * carries it)? The link is the key to the vendor form, so it leaves the server only for people who may send
+     * that assessment. Auditors never get it, and a user request form's link is for administrators and Cyber TPRM.
+     */
+    public static function mayHoldLink(Database $db, array $assessment, ?array $ctx = null): bool
+    {
+        $uid = (int)(Auth::getInstance()->getUserId() ?: 0);
+        if ($uid <= 0) return false;
+        $ctx = $ctx ?? self::sendContext();
+        if (!empty($ctx['full'])) return true;
+        $acl = ACL::getInstance();
+        if ($acl->hasGroup('auditor')) return false;
+        $category = $assessment['template_category'] ?? null;
+        if ($category === null) {
+            $category = $db->fetchOne('SELECT category FROM assessment_templates WHERE id = :id',
+                [':id' => (int)($assessment['template_id'] ?? 0)])['category'] ?? '';
+        }
+        if ($category === 'user_request') return false;
+        $reviewer = $acl->hasGroup(['procurement', 'legal']);
+        if (!$reviewer && !$acl->hasGroup('stakeholder') && empty($ctx['assigned'])) return false;
+        return self::canSendAssessment($db, $assessment, $uid, $reviewer, $ctx);
+    }
+
+    /**
+     * Blank the link of every row the signed-in user may not hold (see mayHoldLink), so no view can print it by
+     * mistake. Each row keeps has_link: whether the assessment has a link at all.
+     */
+    public static function withholdLinks(Database $db, array $rows): array
+    {
+        $ctx = self::sendContext();
+        foreach ($rows as &$r) {
+            $r['has_link'] = !empty($r['uuid']);
+            if (!empty($r['uuid']) && !self::mayHoldLink($db, $r, $ctx)) $r['uuid'] = '';
+        }
+        unset($r);
+        return $rows;
+    }
+
+    /**
      * The latest email outcome of each assessment, from the audit log:
      * [assessment_id => ['ok' => bool, 'at' => UTC 'Y-m-d H:i:s', 'to' => email, 'error' => ?string]].
      * Assessments never emailed are absent.
