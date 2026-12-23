@@ -1062,6 +1062,9 @@
     <h2>4th Party Risk</h2>
     <p>Track the vendors that <em>your vendors</em> rely on. If your cloud provider uses a subcontractor for data storage, that is a 4th-party risk. From the sidebar you can open <span class="menu-label">4th Party Risk</span> (technology concentration), <span class="menu-label">CVE Search</span>, and <span class="menu-label">Subprocessors</span>. It is available to administrators and Cyber TPRM users; auditors can view but not act.</p>
 
+    <h3>Waive a CVE for a vendor</h3>
+    <p>If a CVE does not apply to a vendor, open <span class="menu-label">CVE Search</span>, find it, and click the waive icon in the <strong>Status</strong> column. Enter a reason and confirm. The CVE then no longer counts toward that vendor's score and is left out of its pages and reports. The finding itself is kept: click the X next to <strong>Waived</strong> to remove the waiver, and the CVE counts again. Both actions are written to the audit log with the user, vendor, CVE and reason.</p>
+
     <h3>Subprocessor concentration</h3>
     <p>Open <span class="menu-label">Subprocessors</span> to see the <strong>Subprocessor Concentration</strong> view: every subprocessor your vendors have declared, and how many of your vendors use each one. A subprocessor shared across several vendors is highlighted &mdash; that shared dependency is supply-chain concentration risk. (Subprocessors are added to a vendor from that vendor's detail page.)</p>
 

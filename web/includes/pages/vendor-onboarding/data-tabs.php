@@ -167,6 +167,8 @@
              FROM vendor_shodan_findings vsf
              JOIN vendor_shodan_scores vss ON vsf.shodan_score_id = vss.id
              WHERE vss.vendor_onboarding_id = :request_id AND vsf.severity IS NOT NULL AND vsf.severity != ''
+               AND NOT EXISTS (SELECT 1 FROM vendor_shodan_cve_waivers w WHERE w.vendor_onboarding_id = vss.vendor_onboarding_id
+                   AND (w.cve_id = vsf.cve_id OR (vsf.category = 'vuln_exposure' AND w.cve_id = vsf.service_name)))
              GROUP BY vsf.severity
              ORDER BY FIELD(vsf.severity, 'critical', 'high', 'medium', 'low', 'info', 'positive', 'negative')",
             [':request_id' => $requestId]
@@ -182,6 +184,8 @@
              FROM vendor_shodan_findings vsf
              JOIN vendor_shodan_scores vss ON vsf.shodan_score_id = vss.id
              WHERE vss.vendor_onboarding_id = :request_id
+               AND NOT EXISTS (SELECT 1 FROM vendor_shodan_cve_waivers w WHERE w.vendor_onboarding_id = vss.vendor_onboarding_id
+                   AND (w.cve_id = vsf.cve_id OR (vsf.category = 'vuln_exposure' AND w.cve_id = vsf.service_name)))
              ORDER BY FIELD(COALESCE(NULLIF(vsf.severity, ''), 'info'), 'critical', 'high', 'medium', 'low', 'info', 'positive', 'negative'), vsf.finding_type",
             [':request_id' => $requestId]
         );

@@ -215,9 +215,9 @@ if (!empty($searchQuery) && preg_match('/^CVE-/i', trim($searchQuery))) {
     try {
         $isExact = (bool) preg_match('/^CVE-\d{4}-\d+$/i', $cveSearchQuery);
         if ($isExact) {
-            $cveRows = $db->fetchAll('SELECT DISTINCT vendor_onboarding_id FROM view_cve_search WHERE cve_id = :cve', [':cve' => $cveSearchQuery]);
+            $cveRows = $db->fetchAll('SELECT DISTINCT vendor_onboarding_id FROM view_cve_search WHERE waived = 0 AND cve_id = :cve', [':cve' => $cveSearchQuery]);
         } else {
-            $cveRows = $db->fetchAll('SELECT DISTINCT vendor_onboarding_id FROM view_cve_search WHERE cve_id LIKE :cve', [':cve' => $cveSearchQuery . '%']);
+            $cveRows = $db->fetchAll('SELECT DISTINCT vendor_onboarding_id FROM view_cve_search WHERE waived = 0 AND cve_id LIKE :cve', [':cve' => $cveSearchQuery . '%']);
         }
         foreach ($cveRows as $cr) {
             $cveVendorIds[] = (int) $cr['vendor_onboarding_id'];

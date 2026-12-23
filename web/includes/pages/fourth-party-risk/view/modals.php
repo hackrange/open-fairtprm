@@ -2,6 +2,29 @@
    fourth-party-risk.php: Mass waive, bulk assign and subprocessor vendor-selector modals. Included in place; runs in
    the page's scope.
 */ ?>
+        <?php if (!$fprReadOnly): ?>
+        <!-- Waive one CVE, or remove its waiver -->
+        <div id="cveWaiveModal" role="dialog" aria-modal="true" aria-labelledby="cveWaiveTitle" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+            <div style="background: white; border-radius: 12px; width: 95%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.25);">
+                <div style="padding: 20px 24px; border-bottom: 1px solid #e5e7eb;">
+                    <h3 id="cveWaiveTitle" style="margin: 0; font-size: 18px; color: #1f2937;"></h3>
+                </div>
+                <div style="padding: 24px;">
+                    <p id="cveWaiveText" style="margin: 0 0 16px; font-size: 13px; color: #374151;"></p>
+                    <div id="cveWaiveReasonRow">
+                        <label for="cveWaiveReason" style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('fourth-party-risk.label_reason_required')); ?></label>
+                        <input type="text" id="cveWaiveReason" maxlength="1000" placeholder="<?php echo e(t('fourth-party-risk.mass_waive_reason_placeholder')); ?>" style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
+                    </div>
+                    <p id="cveWaiveError" role="alert" style="display: none; margin: 8px 0 0; font-size: 13px; color: #991b1b;"></p>
+                </div>
+                <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; background: #f9fafb; border-radius: 0 0 12px 12px;">
+                    <button type="button" id="cveWaiveCancel" style="padding: 10px 20px; background: white; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; cursor: pointer;"><?php echo e(t('fourth-party-risk.cancel')); ?></button>
+                    <button type="button" id="cveWaiveConfirm" style="padding: 10px 20px; background: #7c3aed; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;"></button>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- Mass Waive CVEs Modal -->
         <div id="massWaiveModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
             <div style="background: white; border-radius: 12px; width: 95%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.25);">

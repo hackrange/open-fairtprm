@@ -1062,6 +1062,9 @@
     <h2>Riesgo de Cuarto Nivel</h2>
     <p>Realice seguimiento de los proveedores de los que <em>sus proveedores</em> dependen. Si su proveedor de nube utiliza un subcontratista para el almacenamiento de datos, eso es un riesgo de cuarto nivel. Desde la barra lateral puede abrir <span class="menu-label">Riesgo de Cuarto Nivel</span> (concentración tecnológica), <span class="menu-label">Búsqueda de CVE</span> y <span class="menu-label">Subprocesadores</span>. Está disponible para administradores y usuarios de Cyber TPRM; los auditores pueden ver pero no actuar.</p>
 
+    <h3>Eximir una CVE para un proveedor</h3>
+    <p>Si una CVE no afecta a un proveedor, abra <span class="menu-label">Búsqueda de CVE</span>, localícela y haga clic en el icono de exención de la columna de estado. Indique un motivo y confirme. La CVE deja de contar en la puntuación de ese proveedor y no aparece en sus páginas ni informes. El hallazgo se conserva: haga clic en la X junto a la etiqueta de exención para quitarla y la CVE volverá a contar. Ambas acciones quedan en el registro de auditoría con el usuario, el proveedor, la CVE y el motivo.</p>
+
     <h3>Concentración de subprocesadores</h3>
     <p>Abra <span class="menu-label">Subprocesadores</span> para ver la vista de <strong>Concentración de Subprocesadores</strong>: cada subprocesador que sus proveedores han declarado, y cuántos de sus proveedores usan cada uno. Un subprocesador compartido por varios proveedores se resalta &mdash; esa dependencia compartida es un riesgo de concentración en la cadena de suministro. (Los subprocesadores se agregan a un proveedor desde la página de detalles de ese proveedor.)</p>
 

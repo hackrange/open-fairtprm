@@ -1062,6 +1062,9 @@
     <h2>Rischio di Quarte Parti</h2>
     <p>Monitora i fornitori da cui dipendono <em>i tuoi fornitori</em>. Se il tuo provider cloud utilizza un subappaltatore per l'archiviazione dei dati, questo è un rischio di quarta parte. Dalla barra laterale puoi aprire <span class="menu-label">Rischio di Quarte Parti</span> (concentrazione tecnologica), <span class="menu-label">Ricerca CVE</span> e <span class="menu-label">Subprocessori</span>. È disponibile per gli amministratori e gli utenti Cyber TPRM; gli auditor possono visualizzare ma non agire.</p>
 
+    <h3>Esonerare un CVE per un fornitore</h3>
+    <p>Se un CVE non riguarda un fornitore, aprire <span class="menu-label">Ricerca CVE</span>, trovarlo e fare clic sull'icona di esonero nella colonna dello stato. Inserire un motivo e confermare. Il CVE non conta più nel punteggio di quel fornitore e non compare nelle sue pagine e nei suoi report. Il rilievo viene conservato: fare clic sulla X accanto all'etichetta di esonero per rimuoverlo e il CVE torna a contare. Entrambe le azioni sono scritte nel registro di audit con utente, fornitore, CVE e motivo.</p>
+
     <h3>Concentrazione dei subprocessori</h3>
     <p>Apri <span class="menu-label">Subprocessori</span> per vedere la visualizzazione <strong>Concentrazione dei Subprocessori</strong>: ogni subprocessore che i tuoi fornitori hanno dichiarato, e quanti dei tuoi fornitori usano ciascuno. Un subprocessore condiviso tra più fornitori viene evidenziato &mdash; quella dipendenza condivisa è un rischio di concentrazione della catena di approvvigionamento. (I subprocessori vengono aggiunti a un fornitore dalla pagina di dettaglio di quel fornitore.)</p>
 

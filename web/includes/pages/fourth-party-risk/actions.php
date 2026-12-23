@@ -17,34 +17,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && in_array
     }
     $vid = intval($_POST['vendor_id'] ?? 0);
     $cve = strtoupper(trim($_POST['cve_id'] ?? ''));
-
-    if ($_POST['action'] === 'waive_single_cve') {
-        if (!$vid || !preg_match('/^CVE-\d{4}-\d+$/', $cve)) {
-            echo json_encode(['success' => false, 'error' => t('fourth-party-risk.api_invalid_vendor_cve')]);
-            exit;
-        }
-        $result = $shodanService->addCveWaivers($vid, [$cve], '', $user['username']);
-        $shodanService->recalculateScoreFromFindings($vid);
-        echo json_encode(['success' => true, 'added' => $result['added'], 'waived_by' => $user['username']]);
-    } else {
-        // unwaive — find and remove the waiver
-        if (!$vid || empty($cve)) {
-            echo json_encode(['success' => false, 'error' => t('fourth-party-risk.api_invalid_vendor_cve')]);
-            exit;
-        }
-        $waiver = $db->fetchOne(
-            'SELECT id FROM vendor_shodan_cve_waivers WHERE vendor_onboarding_id = :vid AND cve_id = :cve',
-            [':vid' => $vid, ':cve' => $cve]
-        );
-        if ($waiver) {
-            $shodanService->removeCveWaiver((int)$waiver['id']);
-            $shodanService->recalculateScoreFromFindings($vid);
-            echo json_encode(['success' => true, 'removed' => true]);
-        } else {
-            echo json_encode(['success' => false, 'error' => t('fourth-party-risk.api_waiver_not_found')]);
-        }
+    $reason = mb_substr(trim((string)($_POST['reason'] ?? '')), 0, 1000);
+    // The form key works once: every answer from here on carries the next one, so the page can act again.
+    $fprAnswer = function (int $code, array $data) use ($security): never {
+        http_response_code($code);
+        echo json_encode($data + ['csrf_token' => $security->getCSRFToken()]);
+        exit;
+    };
+    $fprVendor = $vid > 0 ? $db->fetchOne('SELECT vendor_name FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vid]) : null;
+    if (!$fprVendor || !preg_match('/^CVE-\d{4}-\d+$/', $cve)) {
+        $fprAnswer(400, ['success' => false, 'error' => t('fourth-party-risk.api_invalid_vendor_cve')]);
     }
-    exit;
+    if ($_POST['action'] === 'waive_single_cve') {
+        if ($reason === '') $fprAnswer(400, ['success' => false, 'error' => t('fourth-party-risk.api_reason_required')]);
+        $result = $shodanService->addCveWaivers($vid, [$cve], $reason, $user['username']);
+        if ($result['added'] < 1) $fprAnswer(409, ['success' => false, 'error' => t('fourth-party-risk.api_already_waived')]);
+        $auth->audit($user['id'], 'waive_cve', 'vendor_shodan_cve_waivers', $vid, [
+            'new' => ['vendor' => $fprVendor['vendor_name'], 'cve_id' => $cve, 'reason' => $reason],
+        ]);
+        $shodanService->recalculateScoreFromFindings($vid);
+        $fprAnswer(200, ['success' => true, 'added' => 1, 'waived_by' => $user['username'], 'reason' => $reason]);
+    }
+    $waiver = $db->fetchOne(
+        'SELECT id, reason, waived_by FROM vendor_shodan_cve_waivers WHERE vendor_onboarding_id = :vid AND cve_id = :cve',
+        [':vid' => $vid, ':cve' => $cve]
+    );
+    if (!$waiver || !$shodanService->removeCveWaiver((int)$waiver['id'])) {
+        $fprAnswer(404, ['success' => false, 'error' => t('fourth-party-risk.api_waiver_not_found')]);
+    }
+    $auth->audit($user['id'], 'unwaive_cve', 'vendor_shodan_cve_waivers', $vid, [
+        'old' => ['vendor' => $fprVendor['vendor_name'], 'cve_id' => $cve, 'reason' => $waiver['reason'], 'waived_by' => $waiver['waived_by']],
+    ]);
+    $shodanService->recalculateScoreFromFindings($vid);
+    $fprAnswer(200, ['success' => true, 'removed' => true]);
 }
 
 // Handle Mass Waive CVEs POST (before CSRF token generation so validation uses the old token)
@@ -105,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         'action' => 'mass_waive_cves',
                         'table_name' => 'vendor_shodan_cve_waivers',
                         'record_id' => $waiveVendorId,
-                        'new_values' => json_encode(['added' => $result['added'], 'skipped' => $result['skipped'], 'cves' => array_slice($cveIds, 0, 20), 'vendor' => $vendorName]),
+                        'new_values' => json_encode(['added' => $result['added'], 'skipped' => $result['skipped'], 'cves' => array_slice($cveIds, 0, 20), 'vendor' => $vendorName, 'reason' => $waiveReason]),
                         'ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
                     ]);
                 } catch (Exception $e) {

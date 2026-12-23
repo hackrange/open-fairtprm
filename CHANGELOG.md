@@ -712,6 +712,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Waiving a CVE deleted the finding.** One click on the 4th Party Risk page
+  waived a CVE with no question, no reason and no audit entry, and removed the
+  finding for good. Waiving now opens a dialog and needs a reason, and waiving
+  and removing a waiver are both in the audit log. The finding stays stored and
+  is only left out of scores, vendor pages and reports, so removing the waiver
+  brings it back, also after a new scan. Mass waive keeps findings as well.
+  Findings deleted by an earlier waiver come back with the next scan after the
+  waiver is removed.
+- **Negative signals were counted too high after a waiver.** Open ports and CVE
+  lines were counted as signals when a score was recalculated, which could also
+  change the traffic light. The counts now match those of a scan.
 - **Backup restore with another encryption key could damage a stored setting.**
   Restoring a backup from an installation with a different key moves every
   encrypted value to the new key. A value inside a JSON setting that happened to

@@ -9922,4 +9922,9 @@ Pour consulter et conserver le contrat, vous avez besoin d\'un appareil capable 
     'view-result.certified_note' => '(risque de violation réduit de 35 à 55 %)',
     'admin_updates.applied_by_platform' => 'la plateforme',
     'admin_scheduler.switched_off' => 'Désactivée',
+    'fourth-party-risk.label_reason_required' => 'Motif (obligatoire)',
+    'fourth-party-risk.api_reason_required' => 'Indiquez le motif de la dérogation.',
+    'fourth-party-risk.api_already_waived' => 'La dérogation n\'a pas été enregistrée. Cette CVE fait peut-être déjà l\'objet d\'une dérogation pour ce fournisseur : rechargez la page.',
+    'fourth-party-risk.waive_dialog_text' => 'La CVE ne compte plus dans le score de ce fournisseur, sur tous ses hôtes. Le constat est conservé et compte à nouveau si vous retirez la dérogation.',
+    'fourth-party-risk.unwaive_dialog_text' => 'La CVE compte à nouveau dans le score de ce fournisseur. Le journal d\'audit conserve l\'ancien motif.',
 ];

@@ -23,7 +23,8 @@ trait ShodanServiceCveWaivers
     }
 
     /**
-     * Bulk-add CVE waivers for a vendor.
+     * Bulk-add CVE waivers for a vendor. The findings stay stored: readers leave waived CVEs out, and removing
+     * the waiver brings them back.
      * Returns ['added' => N, 'skipped' => N] counts.
      */
     public function addCveWaivers(int $vendorOnboardingId, array $cveIds, string $reason, string $waivedBy): array
@@ -65,46 +66,20 @@ trait ShodanServiceCveWaivers
             }
         }
 
-        // Delete waived CVE findings from the database
-        if ($added > 0) {
-            $this->deleteWaivedCveFindings($vendorOnboardingId);
-        }
-
         return ['added' => $added, 'skipped' => $skipped];
     }
 
-    /**
-     * Delete CVE findings from vendor_shodan_findings that match active CVE waivers.
-     * Removes them from the latest score's findings so they don't appear in search.
-     */
-    private function deleteWaivedCveFindings(int $vendorOnboardingId): void
+    /** The CVE ids waived for the vendor a stored score belongs to, as array keys. */
+    private function waivedCvesForScore(int $scoreId): array
     {
-        try {
-            $waivedCves = $this->getCveWaiversForVendor($vendorOnboardingId);
-            if (empty($waivedCves)) return;
-
-            $latestScore = $this->getLatestScore($vendorOnboardingId);
-            if (!$latestScore) return;
-
-            $scoreId = (int)$latestScore['id'];
-
-            foreach ($waivedCves as $w) {
-                // Delete vulnerability findings by cve_id
-                $this->db->query(
-                    'DELETE FROM vendor_shodan_findings
-                     WHERE shodan_score_id = :sid AND cve_id = :cve',
-                    [':sid' => $scoreId, ':cve' => $w['cve_id']]
-                );
-                // Delete category signal findings where service_name matches the CVE
-                $this->db->query(
-                    'DELETE FROM vendor_shodan_findings
-                     WHERE shodan_score_id = :sid AND service_name = :cve AND category = :cat',
-                    [':sid' => $scoreId, ':cve' => $w['cve_id'], ':cat' => 'vuln_exposure']
-                );
-            }
-        } catch (Exception $e) {
-            error_log('ShodanService: Failed to delete waived CVE findings: ' . $e->getMessage());
-        }
+        if (!$this->hasCveWaiversTable()) return [];
+        $rows = $this->db->fetchAll(
+            'SELECT w.cve_id FROM vendor_shodan_cve_waivers w
+             JOIN vendor_shodan_scores s ON s.vendor_onboarding_id = w.vendor_onboarding_id
+             WHERE s.id = :id',
+            [':id' => $scoreId]
+        );
+        return array_fill_keys(array_column($rows, 'cve_id'), true);
     }
 
     /**
@@ -173,7 +148,7 @@ trait ShodanServiceCveWaivers
 
     /**
      * Apply CVE waivers to score data during scoring.
-     * Removes waived CVEs from the vulns array and recomputes vuln_exposure
+     * Moves waived CVEs from the vulns array to waived_vulns (stored, not counted) and recomputes vuln_exposure
      * category score, weighted final score, and traffic light.
      */
     public function applyCveWaivers(int $vendorOnboardingId, array $scoreData): array
@@ -198,7 +173,8 @@ trait ShodanServiceCveWaivers
                 $cve = $vuln['cve_id'] ?? '';
                 if (!empty($cve) && isset($waivedLookup[$cve])) {
                     $changed = true;
-                    continue; // Skip waived CVEs
+                    $scoreData['waived_vulns'][] = $vuln; // stored, so removing the waiver brings it back
+                    continue;
                 }
                 $filtered[] = $vuln;
             }

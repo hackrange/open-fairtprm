@@ -9978,4 +9978,9 @@ Para ver y conservar el contrato necesita un dispositivo que pueda abrir archivo
     'view-result.certified_note' => '(riesgo de brecha 35-55% menor)',
     'admin_updates.applied_by_platform' => 'la plataforma',
     'admin_scheduler.switched_off' => 'Desactivada',
+    'fourth-party-risk.label_reason_required' => 'Motivo (obligatorio)',
+    'fourth-party-risk.api_reason_required' => 'Indique el motivo de la exención.',
+    'fourth-party-risk.api_already_waived' => 'La exención no se guardó. Es posible que esta CVE ya esté exenta para este proveedor: recargue la página.',
+    'fourth-party-risk.waive_dialog_text' => 'La CVE deja de contar en la puntuación de este proveedor, en todos sus hosts. El hallazgo se conserva y vuelve a contar si quita la exención.',
+    'fourth-party-risk.unwaive_dialog_text' => 'La CVE vuelve a contar en la puntuación de este proveedor. El registro de auditoría conserva el motivo anterior.',
 ];

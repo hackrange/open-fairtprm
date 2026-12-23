@@ -10027,4 +10027,9 @@ To view and keep the contract you need a device that can open PDF files and an e
     'view-result.certified_note' => '(35-55% lower breach risk)',
     'admin_updates.applied_by_platform' => 'the platform',
     'admin_scheduler.switched_off' => 'Switched off',
+    'fourth-party-risk.label_reason_required' => 'Reason (required)',
+    'fourth-party-risk.api_reason_required' => 'Enter a reason for the waiver.',
+    'fourth-party-risk.api_already_waived' => 'The waiver was not saved. This CVE may already be waived for this vendor: reload the page.',
+    'fourth-party-risk.waive_dialog_text' => 'The CVE no longer counts toward this vendor\'s score, on any of its hosts. The finding stays on record and comes back if you remove the waiver.',
+    'fourth-party-risk.unwaive_dialog_text' => 'The CVE counts toward this vendor\'s score again. The audit log keeps the old reason.',
 ];

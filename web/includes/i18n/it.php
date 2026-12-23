@@ -9922,4 +9922,9 @@ Per visualizzare e conservare il contratto ti servono un dispositivo in grado di
     'view-result.certified_note' => '(rischio di violazione inferiore del 35-55%)',
     'admin_updates.applied_by_platform' => 'la piattaforma',
     'admin_scheduler.switched_off' => 'Disattivato',
+    'fourth-party-risk.label_reason_required' => 'Motivo (obbligatorio)',
+    'fourth-party-risk.api_reason_required' => 'Inserire il motivo dell\'esonero.',
+    'fourth-party-risk.api_already_waived' => 'L\'esonero non è stato salvato. Questo CVE potrebbe essere già esonerato per questo fornitore: ricaricare la pagina.',
+    'fourth-party-risk.waive_dialog_text' => 'Il CVE non conta più nel punteggio di questo fornitore, su nessuno dei suoi host. Il rilievo resta registrato e torna a contare se si rimuove l\'esonero.',
+    'fourth-party-risk.unwaive_dialog_text' => 'Il CVE torna a contare nel punteggio di questo fornitore. Il registro di audit conserva il motivo precedente.',
 ];

@@ -9922,4 +9922,9 @@ return [
     'view-result.certified_note' => '(ризик зламу на 35-55% нижчий)',
     'admin_updates.applied_by_platform' => 'платформа',
     'admin_scheduler.switched_off' => 'Вимкнено',
+    'fourth-party-risk.label_reason_required' => 'Причина (обов’язково)',
+    'fourth-party-risk.api_reason_required' => 'Вкажіть причину відхилення.',
+    'fourth-party-risk.api_already_waived' => 'Відхилення не збережено. Можливо, цю CVE вже відхилено для цього постачальника: перезавантажте сторінку.',
+    'fourth-party-risk.waive_dialog_text' => 'Ця CVE більше не враховується в оцінці постачальника на жодному з його хостів. Запис зберігається й повертається, якщо видалити відхилення.',
+    'fourth-party-risk.unwaive_dialog_text' => 'Ця CVE знову враховується в оцінці постачальника. Журнал аудиту зберігає попередню причину.',
 ];

@@ -76,10 +76,22 @@ trait ShodanServiceHistory
     }
 
     /**
-     * Get all findings for a specific Shodan score record.
-     * Sorted: category signals first (grouped by category), then vulns, ports, services.
+     * The findings of a score as pages and reports show them: a CVE waived for the vendor is left out.
      */
     public function getFindingsForScore(int $scoreId): array
+    {
+        $rows = $this->storedFindings($scoreId);
+        $waived = $this->waivedCvesForScore($scoreId);
+        if (!$waived) return $rows;
+        return array_values(array_filter($rows, fn($f) => !isset($waived[$f['cve_id'] ?? ''])
+            && !(($f['category'] ?? '') === 'vuln_exposure' && isset($waived[$f['service_name'] ?? '']))));
+    }
+
+    /**
+     * Every stored finding of a score record, waived or not.
+     * Sorted: category signals first (grouped by category), then vulns, ports, services.
+     */
+    private function storedFindings(int $scoreId): array
     {
         // Use enhanced ordering if migrate_06 columns exist
         if ($this->hasEnhancedColumns()) {
@@ -161,7 +173,7 @@ trait ShodanServiceHistory
         }
 
         $scoreId = (int)$latestScore['id'];
-        $findings = $this->getFindingsForScore($scoreId);
+        $findings = $this->storedFindings($scoreId);
         if (empty($findings)) {
             return false;
         }
@@ -198,8 +210,9 @@ trait ShodanServiceHistory
             $category = $f['category'] ?? '';
             $points = (int)($f['points'] ?? 0);
 
-            // Skip non-signal findings (open_port, service, vulnerability legacy rows)
-            if (empty($category) || empty($type)) {
+            // Count signals only, as a scan does. Port, service and CVE rows describe the same facts and may carry
+            // a type and a category of their own.
+            if (empty($category) || empty($type) || in_array($f['finding_type'] ?? '', ['open_port', 'service', 'vulnerability'], true)) {
                 continue;
             }
 
@@ -318,7 +331,14 @@ trait ShodanServiceHistory
                 'low_vulns' => $lowVulns,
             ];
 
-            if ($this->hasEnhancedColumns()) {
+            // Nothing that counts toward the score changed (a CVE that is listed but carries no points): keep the
+            // score, grade, categories and light exactly as the scan stored them.
+            $signalsChanged = !$this->hasEnhancedColumns() || $positiveCount !== (int)($latestScore['positive_count'] ?? -1)
+                || $negativeCount !== (int)($latestScore['negative_count'] ?? -1);
+            if (!$signalsChanged) {
+                unset($updateData['score'], $updateData['score_grade']);
+                $newScore = (int)$latestScore['score'];
+            } elseif ($this->hasEnhancedColumns()) {
                 $updateData['category_scores'] = json_encode($categoryScores);
                 $updateData['traffic_light'] = $trafficLight;
             }

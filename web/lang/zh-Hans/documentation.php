@@ -1062,6 +1062,9 @@
     <h2>第四方风险</h2>
     <p>跟踪<em>您的供应商</em>所依赖的供应商。如果您的云服务提供商使用分包商进行数据存储，这就是第四方风险。您可以从侧边栏打开 <span class="menu-label">4th Party Risk</span>（技术集中度）、<span class="menu-label">CVE Search</span> 和 <span class="menu-label">Subprocessors</span>。此功能对管理员和 Cyber TPRM 用户可用；审计员可以查看但无法操作。</p>
 
+    <h3>为供应商豁免 CVE</h3>
+    <p>如果某个 CVE 不适用于某供应商，请打开<span class="menu-label">CVE Search</span>，找到该 CVE，然后点击状态列中的豁免图标。输入原因并确认。此后该 CVE 不再计入该供应商的评分，也不会出现在其页面和报告中。发现记录本身会保留：点击豁免标签旁的 X 可移除豁免，该 CVE 将重新计入。两项操作都会连同用户、供应商、CVE 和原因写入审计日志。</p>
+
     <h3>子处理方集中度</h3>
     <p>打开 <span class="menu-label">Subprocessors</span> 可查看<strong>子处理方集中度（Subprocessor Concentration）</strong>视图：您的供应商声明的每个子处理方，以及有多少家供应商在使用每个子处理方。被多家供应商共用的子处理方会被突出显示——这种共享依赖就是供应链集中度风险。（子处理方是在供应商的详情页面上添加到该供应商的。）</p>
 

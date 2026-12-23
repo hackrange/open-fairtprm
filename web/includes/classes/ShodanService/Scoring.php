@@ -86,6 +86,7 @@ trait ShodanServiceScoring
             $mergedFindings = [];
             $mergedPorts = [];
             $mergedVulns = [];
+            $mergedWaivedVulns = [];
             $mergedServices = [];
             $mergedIps = [];
             $totalOpenPorts = 0;
@@ -105,6 +106,7 @@ trait ShodanServiceScoring
                 $mergedFindings = array_merge($mergedFindings, $s['findings'] ?? []);
                 $mergedPorts = array_merge($mergedPorts, $s['open_ports'] ?? []);
                 $mergedVulns = array_merge($mergedVulns, $s['vulns'] ?? []);
+                $mergedWaivedVulns = array_merge($mergedWaivedVulns, $s['waived_vulns'] ?? []);
                 $mergedServices = array_merge($mergedServices, $s['services'] ?? []);
                 foreach ($s['ip_addresses'] ?? [] as $ip) {
                     if (!in_array($ip, $mergedIps)) {
@@ -211,6 +213,7 @@ trait ShodanServiceScoring
                 'findings' => $mergedFindings,
                 'open_ports' => $mergedPorts,
                 'vulns' => $mergedVulns,
+                'waived_vulns' => $mergedWaivedVulns,
                 'services' => $mergedServices,
                 'ip_addresses' => $mergedIps,
                 'open_ports_count' => $totalOpenPorts,

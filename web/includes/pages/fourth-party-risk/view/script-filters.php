@@ -67,58 +67,99 @@
         });
     })();
 
-    // Inline waive/unwaive single CVE
+    // Waive one CVE, or remove its waiver: always through the dialog, a waiver with a reason
     (function() {
+        var modal = document.getElementById('cveWaiveModal');
+        if (!modal) return;
+        var T = <?php echo json_encode([
+            'waiveTitle' => t('fourth-party-risk.waive_cve_title'), 'waiveText' => t('fourth-party-risk.waive_dialog_text'),
+            'removeTitle' => t('fourth-party-risk.remove_waiver'), 'removeText' => t('fourth-party-risk.unwaive_dialog_text'),
+            'waived' => t('fourth-party-risk.waived'), 'needReason' => t('fourth-party-risk.api_reason_required'),
+            'unknown' => t('fourth-party-risk.js_unknown_error'), 'network' => t('fourth-party-risk.js_network_error'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP); ?>;
         var csrfToken = <?php echo json_encode($csrfToken); ?>;
+        var $ = function(id) { return document.getElementById(id); };
+        var reason = $('cveWaiveReason'), errorBox = $('cveWaiveError'), confirmBtn = $('cveWaiveConfirm');
+        var vendorId = '', cveId = '', waiving = true, opener = null;
 
-        document.addEventListener('click', function(e) {
-            var waiveBtn = e.target.closest('.cve-waive-btn');
-            var unwaiveBtn = e.target.closest('.cve-unwaive-btn');
-            if (!waiveBtn && !unwaiveBtn) return;
-
-            var cell = (waiveBtn || unwaiveBtn).closest('.cve-status-cell');
-            if (!cell) return;
-
-            var vendorId = cell.getAttribute('data-vendor-id');
-            var cveId = cell.getAttribute('data-cve-id');
-            var action = waiveBtn ? 'waive_single_cve' : 'unwaive_single_cve';
-
-            var btn = waiveBtn || unwaiveBtn;
-            btn.style.opacity = '0.3';
-            btn.disabled = true;
-
-            var formData = new FormData();
-            formData.append('action', action);
-            formData.append('csrf_token', csrfToken);
-            formData.append('vendor_id', vendorId);
-            formData.append('cve_id', cveId);
-
-            fetch(window.location.pathname + '?mode=cve', {
-                method: 'POST',
-                body: formData
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (!data.success) {
-                    alert(<?php echo json_encode(t('fourth-party-risk.js_error_prefix')); ?> + (data.error || <?php echo json_encode(t('fourth-party-risk.js_unknown_error')); ?>));
-                    btn.style.opacity = '';
-                    btn.disabled = false;
+        function showError(text) {
+            errorBox.textContent = text;
+            errorBox.style.display = text ? '' : 'none';
+        }
+        function close() {
+            modal.style.display = 'none';
+            if (opener && document.contains(opener)) opener.focus();
+        }
+        function iconButton(cls, title, size, color, icon) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = cls;
+            b.title = title;
+            b.textContent = icon;
+            b.style.cssText = 'background: none; border: none; cursor: pointer; padding: 2px 4px; vertical-align: middle; font-size: ' + size + '; color: ' + color + '; opacity: 0.5;';
+            return b;
+        }
+        // The waiver covers the vendor, so every line of that vendor and CVE changes. Text only, no HTML.
+        function redraw(data) {
+            document.querySelectorAll('.cve-status-cell').forEach(function(cell) {
+                if (cell.getAttribute('data-vendor-id') !== vendorId || cell.getAttribute('data-cve-id') !== cveId) return;
+                cell.textContent = '';
+                if (!waiving) {
+                    cell.appendChild(iconButton('cve-waive-btn', T.waiveTitle, '15px', '#7c3aed', '\uD83D\uDEAB'));
                     return;
                 }
-
-                if (action === 'waive_single_cve') {
-                    cell.innerHTML = '<span class="badge" style="background: #ede9fe; color: #7c3aed;" title="by ' + (data.waived_by || '') + '">Waived</span> '
-                        + '<button type="button" class="cve-unwaive-btn" title="Remove waiver" style="background: none; border: none; cursor: pointer; font-size: 14px; padding: 2px 4px; vertical-align: middle; color: #991b1b; opacity: 0.5;" onmouseenter="this.style.opacity=\'1\'" onmouseleave="this.style.opacity=\'0.5\'">&#10005;</button>';
-                } else {
-                    cell.innerHTML = '<button type="button" class="cve-waive-btn" title="Waive this CVE for this vendor" style="background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; vertical-align: middle; color: #7c3aed; opacity: 0.4;" onmouseenter="this.style.opacity=\'1\'" onmouseleave="this.style.opacity=\'0.4\'">&#128683;</button>';
-                }
-            })
-            .catch(function() {
-                alert(<?php echo json_encode(t('fourth-party-risk.js_network_error')); ?>);
-                btn.style.opacity = '';
-                btn.disabled = false;
+                var badge = document.createElement('span');
+                badge.className = 'badge';
+                badge.style.cssText = 'background: #ede9fe; color: #7c3aed;';
+                badge.title = data.reason + ' (by ' + data.waived_by + ')';
+                badge.textContent = T.waived;
+                cell.append(badge, ' ', iconButton('cve-unwaive-btn', T.removeTitle, '14px', '#991b1b', '\u2715'));
             });
+        }
+        function send() {
+            if (confirmBtn.disabled) return;
+            if (waiving && !reason.value.trim()) { showError(T.needReason); reason.focus(); return; }
+            showError('');
+            confirmBtn.disabled = true;
+            var form = new FormData();
+            form.append('action', waiving ? 'waive_single_cve' : 'unwaive_single_cve');
+            form.append('csrf_token', csrfToken);
+            form.append('vendor_id', vendorId);
+            form.append('cve_id', cveId);
+            if (waiving) form.append('reason', reason.value.trim());
+            fetch(window.location.pathname + '?mode=cve', { method: 'POST', body: form })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.csrf_token) csrfToken = data.csrf_token;
+                    if (!data.success) { showError(data.error || T.unknown); return; }
+                    redraw(data);
+                    close();
+                })
+                .catch(function() { showError(T.network); })
+                .finally(function() { confirmBtn.disabled = false; });
+        }
+
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.cve-waive-btn, .cve-unwaive-btn');
+            var cell = btn && btn.closest('.cve-status-cell');
+            if (!cell) return;
+            opener = btn;
+            waiving = btn.classList.contains('cve-waive-btn');
+            vendorId = cell.getAttribute('data-vendor-id');
+            cveId = cell.getAttribute('data-cve-id');
+            $('cveWaiveTitle').textContent = (waiving ? T.waiveTitle : T.removeTitle) + ': ' + cveId;
+            $('cveWaiveText').textContent = waiving ? T.waiveText : T.removeText;
+            $('cveWaiveReasonRow').style.display = waiving ? '' : 'none';
+            confirmBtn.textContent = waiving ? T.waiveTitle : T.removeTitle;
+            reason.value = '';
+            showError('');
+            modal.style.display = 'flex';
+            (waiving ? reason : confirmBtn).focus();
         });
+        confirmBtn.addEventListener('click', send);
+        reason.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+        $('cveWaiveCancel').addEventListener('click', close);
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && modal.style.display !== 'none') close(); });
     })();
 
     // Mass Waive CVEs modal

@@ -1062,6 +1062,9 @@
     <h2>Risco de 4ª Parte</h2>
     <p>Rastreie os fornecedores dos quais <em>seus fornecedores</em> dependem. Se seu provedor de nuvem usa um subcontratado para armazenamento de dados, isso é um risco de 4ª parte. Na barra lateral, você pode abrir <span class="menu-label">4th Party Risk</span> (concentração de tecnologia), <span class="menu-label">CVE Search</span> e <span class="menu-label">Subprocessors</span>. Está disponível para administradores e usuários Cyber TPRM; auditores podem visualizar, mas não agir.</p>
 
+    <h3>Dispensar um CVE para um fornecedor</h3>
+    <p>Se um CVE não se aplica a um fornecedor, abra <span class="menu-label">CVE Search</span>, localize-o e clique no ícone de dispensa na coluna de status. Informe um motivo e confirme. O CVE deixa de contar na pontuação desse fornecedor e não aparece em suas páginas e relatórios. O achado é mantido: clique no X ao lado da etiqueta de dispensa para removê-la, e o CVE volta a contar. As duas ações são gravadas no log de auditoria com o usuário, o fornecedor, o CVE e o motivo.</p>
+
     <h3>Concentração de subprocessadores</h3>
     <p>Abra <span class="menu-label">Subprocessors</span> para ver a visualização de <strong>Subprocessor Concentration</strong>: cada subprocessador que seus fornecedores declararam e quantos dos seus fornecedores usam cada um. Um subprocessador compartilhado por vários fornecedores é destacado &mdash; essa dependência compartilhada é um risco de concentração da cadeia de suprimentos. (Os subprocessadores são adicionados a um fornecedor a partir da página de detalhes desse fornecedor.)</p>
 

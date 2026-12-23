@@ -9922,4 +9922,9 @@ Para visualizar e guardar o contrato, você precisa de um dispositivo capaz de a
     'view-result.certified_note' => '(risco de violação 35-55% menor)',
     'admin_updates.applied_by_platform' => 'a plataforma',
     'admin_scheduler.switched_off' => 'Desativada',
+    'fourth-party-risk.label_reason_required' => 'Motivo (obrigatório)',
+    'fourth-party-risk.api_reason_required' => 'Informe o motivo da dispensa.',
+    'fourth-party-risk.api_already_waived' => 'A dispensa não foi salva. Este CVE talvez já esteja dispensado para este fornecedor: recarregue a página.',
+    'fourth-party-risk.waive_dialog_text' => 'O CVE deixa de contar na pontuação deste fornecedor, em todos os seus hosts. O achado continua registrado e volta a contar se você remover a dispensa.',
+    'fourth-party-risk.unwaive_dialog_text' => 'O CVE volta a contar na pontuação deste fornecedor. O log de auditoria mantém o motivo anterior.',
 ];

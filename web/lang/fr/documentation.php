@@ -1062,6 +1062,9 @@
     <h2>Risque de quatrième partie</h2>
     <p>Suivez les fournisseurs dont <em>vos fournisseurs</em> dépendent. Si votre fournisseur cloud utilise un sous-traitant pour le stockage des données, il s'agit d'un risque de quatrième partie. Depuis la barre latérale, vous pouvez ouvrir <span class="menu-label">Risque de quatrième partie</span> (concentration technologique), <span class="menu-label">Recherche CVE</span> et <span class="menu-label">Sous-traitants</span>. Cette fonctionnalité est disponible pour les administrateurs et les utilisateurs Cyber TPRM ; les auditeurs peuvent consulter mais pas agir.</p>
 
+    <h3>Accorder une dérogation pour une CVE</h3>
+    <p>Si une CVE ne concerne pas un fournisseur, ouvrez <span class="menu-label">Recherche CVE</span>, trouvez-la et cliquez sur l'icône de dérogation dans la colonne de statut. Indiquez un motif et confirmez. La CVE ne compte plus dans le score de ce fournisseur et n'apparaît plus dans ses pages ni ses rapports. Le constat est conservé : cliquez sur le X à côté de l'étiquette de dérogation pour la supprimer, et la CVE compte à nouveau. Les deux actions sont inscrites au journal d'audit avec l'utilisateur, le fournisseur, la CVE et le motif.</p>
+
     <h3>Concentration des sous-traitants</h3>
     <p>Ouvrez <span class="menu-label">Sous-traitants</span> pour voir la vue <strong>Concentration des sous-traitants</strong> : chaque sous-traitant que vos fournisseurs ont déclaré, et combien de vos fournisseurs utilisent chacun d'eux. Un sous-traitant partagé par plusieurs fournisseurs est mis en évidence &mdash; cette dépendance partagée constitue un risque de concentration de la chaîne d'approvisionnement. (Les sous-traitants sont ajoutés à un fournisseur depuis la page de détail de ce fournisseur.)</p>
 

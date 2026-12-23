@@ -365,9 +365,9 @@
                                     <td class="cve-status-cell" data-vendor-id="<?php echo (int)$r['vendor_onboarding_id']; ?>" data-cve-id="<?php echo e($r['cve_id']); ?>">
                                         <?php if (!empty($r['waived'])): ?>
                                         <span class="badge" style="background: #ede9fe; color: #7c3aed;" title="<?php echo e(($r['waived_reason'] ?? '') . ($r['waived_by'] ? ' (by ' . $r['waived_by'] . ')' : '')); ?>"><?php echo e(t('fourth-party-risk.waived')); ?></span>
-                                        <button type="button" class="cve-unwaive-btn" title="<?php echo e(t('fourth-party-risk.remove_waiver')); ?>" style="background: none; border: none; cursor: pointer; font-size: 14px; padding: 2px 4px; vertical-align: middle; color: #991b1b; opacity: 0.5;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.5'">&#10005;</button>
-                                        <?php else: ?>
-                                        <button type="button" class="cve-waive-btn" title="<?php echo e(t('fourth-party-risk.waive_cve_title')); ?>" style="background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; vertical-align: middle; color: #7c3aed; opacity: 0.4;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.4'">&#128683;</button>
+                                        <?php if (!$fprReadOnly): ?><button type="button" class="cve-unwaive-btn" title="<?php echo e(t('fourth-party-risk.remove_waiver')); ?>" style="background: none; border: none; cursor: pointer; font-size: 14px; padding: 2px 4px; vertical-align: middle; color: #991b1b; opacity: 0.5;">&#10005;</button><?php endif; ?>
+                                        <?php elseif (!$fprReadOnly): ?>
+                                        <button type="button" class="cve-waive-btn" title="<?php echo e(t('fourth-party-risk.waive_cve_title')); ?>" style="background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; vertical-align: middle; color: #7c3aed; opacity: 0.4;">&#128683;</button>
                                         <?php endif; ?>
                                     </td>
                                     <?php if ($showOutside): ?>

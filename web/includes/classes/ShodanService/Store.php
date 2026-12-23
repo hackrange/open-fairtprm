@@ -102,10 +102,11 @@ trait ShodanServiceStore
             }
         }
 
-        // Store vulnerability findings
-        if (!empty($scoreData['vulns'])) {
+        // Store vulnerability findings, waived ones too: a waiver hides a finding, it does not remove the evidence
+        $vulns = array_merge($scoreData['vulns'] ?? [], $scoreData['waived_vulns'] ?? []);
+        if ($vulns) {
             $hasVerifiedCol = $this->hasVerifiedColumn();
-            foreach ($scoreData['vulns'] as $vuln) {
+            foreach ($vulns as $vuln) {
                 // Shodan-confirmed vs. version-inferred. Inferred CVEs are surfaced
                 // but excluded from scoring, so mark them low-confidence for the UI.
                 $isVerified = !empty($vuln['verified']);

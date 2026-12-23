@@ -9922,4 +9922,9 @@ return [
     'view-result.certified_note' => '（泄露风险降低 35-55%）',
     'admin_updates.applied_by_platform' => '平台',
     'admin_scheduler.switched_off' => '已关闭',
+    'fourth-party-risk.label_reason_required' => '原因（必填）',
+    'fourth-party-risk.api_reason_required' => '请输入豁免原因。',
+    'fourth-party-risk.api_already_waived' => '豁免未保存。该供应商的此 CVE 可能已被豁免：请重新加载页面。',
+    'fourth-party-risk.waive_dialog_text' => '该 CVE 不再计入此供应商任何主机的评分。发现记录会保留，移除豁免后将重新计入。',
+    'fourth-party-risk.unwaive_dialog_text' => '该 CVE 将重新计入此供应商的评分。审计日志会保留原来的原因。',
 ];
