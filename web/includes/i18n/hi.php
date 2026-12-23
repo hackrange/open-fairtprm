@@ -1725,7 +1725,6 @@ return [
     'fourth-party-risk.label_assessment_template' => 'मूल्यांकन टेम्पलेट',
     'fourth-party-risk.label_cve_ids' => 'CVE ID',
     'fourth-party-risk.label_expires_in' => 'समाप्ति अवधि',
-    'fourth-party-risk.label_reason_optional' => 'कारण (वैकल्पिक)',
     'fourth-party-risk.label_selected_vendors' => 'चयनित वेंडर',
     'fourth-party-risk.label_vendor' => 'वेंडर',
     'fourth-party-risk.mass_waive_help' => 'इस वेंडर के लिए उस प्रत्यय वाले सभी CVE का मिलान करने के लिए सटीक ID या वाइल्डकार्ड (CVE-2007-*) का उपयोग करें।',
@@ -9927,4 +9926,5 @@ Third Party Risk Management Team',
     'fourth-party-risk.api_already_waived' => 'छूट सहेजी नहीं गई। हो सकता है कि इस विक्रेता के लिए यह CVE पहले से छूट में हो: पृष्ठ पुनः लोड करें।',
     'fourth-party-risk.waive_dialog_text' => 'यह CVE इस विक्रेता के किसी भी होस्ट पर उसके स्कोर में नहीं गिना जाएगा। निष्कर्ष रिकॉर्ड में रहता है और छूट हटाने पर वापस आ जाता है।',
     'fourth-party-risk.unwaive_dialog_text' => 'यह CVE फिर से इस विक्रेता के स्कोर में गिना जाएगा। ऑडिट लॉग में पुराना कारण बना रहता है।',
+    'admin_assessment-templates.cannot_delete_builtin' => 'हटाया नहीं जा सकता: यह एक अंतर्निर्मित टेम्पलेट है। इसके बजाय इसे निष्क्रिय करें।',
 ];

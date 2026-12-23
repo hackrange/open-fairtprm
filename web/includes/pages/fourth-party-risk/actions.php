@@ -64,12 +64,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     } else {
         $waiveVendorId = intval($_POST['vendor_id'] ?? 0);
         $waiveCveText = trim($_POST['cve_ids'] ?? '');
-        $waiveReason = trim($_POST['reason'] ?? '');
+        $waiveReason = mb_substr(trim((string)($_POST['reason'] ?? '')), 0, 1000);
 
         if (!$waiveVendorId) {
             $massWaiveError = t('fourth-party-risk.select_vendor_error');
         } elseif (empty($waiveCveText)) {
             $massWaiveError = t('fourth-party-risk.enter_cve_error');
+        } elseif ($waiveReason === '') {
+            http_response_code(400);
+            $massWaiveError = t('fourth-party-risk.api_reason_required');
         } else {
             // Parse CVE IDs from textarea (one per line, or comma-separated)
             // Supports exact IDs (CVE-2024-38474) and wildcard prefixes (CVE-2007-*, CVE-2007-)

@@ -1725,7 +1725,6 @@ Vous serez connecte en tant que cet utilisateur et verrez l\'application de son 
     'fourth-party-risk.label_assessment_template' => 'Modele d\'evaluation',
     'fourth-party-risk.label_cve_ids' => 'ID de CVE',
     'fourth-party-risk.label_expires_in' => 'Expire dans',
-    'fourth-party-risk.label_reason_optional' => 'Motif (facultatif)',
     'fourth-party-risk.label_selected_vendors' => 'Fournisseurs selectionnes',
     'fourth-party-risk.label_vendor' => 'Fournisseur',
     'fourth-party-risk.mass_waive_help' => 'Utilisez des ID exacts ou des jokers (CVE-2007-*) pour faire correspondre toutes les CVE avec ce prefixe pour ce fournisseur.',
@@ -9927,4 +9926,5 @@ Pour consulter et conserver le contrat, vous avez besoin d\'un appareil capable 
     'fourth-party-risk.api_already_waived' => 'La dérogation n\'a pas été enregistrée. Cette CVE fait peut-être déjà l\'objet d\'une dérogation pour ce fournisseur : rechargez la page.',
     'fourth-party-risk.waive_dialog_text' => 'La CVE ne compte plus dans le score de ce fournisseur, sur tous ses hôtes. Le constat est conservé et compte à nouveau si vous retirez la dérogation.',
     'fourth-party-risk.unwaive_dialog_text' => 'La CVE compte à nouveau dans le score de ce fournisseur. Le journal d\'audit conserve l\'ancien motif.',
+    'admin_assessment-templates.cannot_delete_builtin' => 'Suppression impossible : il s\'agit d\'un modèle intégré. Désactivez-le plutôt.',
 ];

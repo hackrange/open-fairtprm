@@ -712,14 +712,30 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **An open GRC assessment rewrote answers by itself.** Every 60 seconds the
+  page saved every answer that had a note, under the name of whoever had it
+  open, and could log risks nobody had asked for. Only notes that were changed
+  are saved now, and the server ignores a note that is already stored. Editing
+  a note no longer logs a risk; a rating still does. Two notes typed right
+  after each other are both saved, and a new rating no longer puts back an
+  older note over a colleague's newer one. "Last assessed by" values that were
+  already overwritten cannot be restored.
+- **Built-in assessment templates could be deleted.** The Certificate of
+  Insurance and CCPA templates could show a Delete button, and the server
+  checked none of the built-in ones. All seven are now refused, by button and
+  by request; they can still be edited, deactivated and duplicated.
 - **Waiving a CVE deleted the finding.** One click on the 4th Party Risk page
   waived a CVE with no question, no reason and no audit entry, and removed the
   finding for good. Waiving now opens a dialog and needs a reason, and waiving
   and removing a waiver are both in the audit log. The finding stays stored and
   is only left out of scores, vendor pages and reports, so removing the waiver
-  brings it back, also after a new scan. Mass waive keeps findings as well.
+  brings it back, also after a new scan. Mass waive keeps findings as well
+  and needs a reason too.
   Findings deleted by an earlier waiver come back with the next scan after the
   waiver is removed.
+- **Contract vendor search could link the wrong vendor.** Pressing Enter before
+  the new results had loaded picked the vendor from the previous search. Enter
+  now picks only a result for the text in the field.
 - **Negative signals were counted too high after a waiver.** Open ports and CVE
   lines were counted as signals when a score was recalculated, which could also
   change the traffic light. The counts now match those of a scan.

@@ -1725,7 +1725,6 @@ return [
     'fourth-party-risk.label_assessment_template' => 'Шаблон оцінювання',
     'fourth-party-risk.label_cve_ids' => 'Ідентифікатори CVE',
     'fourth-party-risk.label_expires_in' => 'Термін дії спливає через',
-    'fourth-party-risk.label_reason_optional' => 'Причина (необов\'язково)',
     'fourth-party-risk.label_selected_vendors' => 'Вибрані постачальники',
     'fourth-party-risk.label_vendor' => 'Постачальник',
     'fourth-party-risk.mass_waive_help' => 'Використовуйте точні ідентифікатори або символи підстановки (CVE-2007-*), щоб зіставити всі CVE з цим префіксом для цього постачальника.',
@@ -9927,4 +9926,5 @@ return [
     'fourth-party-risk.api_already_waived' => 'Відхилення не збережено. Можливо, цю CVE вже відхилено для цього постачальника: перезавантажте сторінку.',
     'fourth-party-risk.waive_dialog_text' => 'Ця CVE більше не враховується в оцінці постачальника на жодному з його хостів. Запис зберігається й повертається, якщо видалити відхилення.',
     'fourth-party-risk.unwaive_dialog_text' => 'Ця CVE знову враховується в оцінці постачальника. Журнал аудиту зберігає попередню причину.',
+    'admin_assessment-templates.cannot_delete_builtin' => 'Неможливо видалити: це вбудований шаблон. Натомість деактивуйте його.',
 ];

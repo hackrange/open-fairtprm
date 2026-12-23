@@ -48,6 +48,13 @@ trait UnifiedAssessmentServiceResponses
             [':aid' => $assessmentId, ':qid' => $questionId]
         );
 
+        // A note sent without a rating and with the text already stored is not an edit: keep who assessed it and when.
+        $rated = array_key_exists('maturity_rating', $data) || array_key_exists('conformity_status', $data);
+        $plain = fn($v) => trim(str_replace("\r\n", "\n", (string)$v));
+        if ($existing && !$rated && $plain($data['notes'] ?? $existing['notes']) === $plain($existing['notes'])) {
+            return ['success' => true, 'conformity_status' => $existing['conformity_status'], 'maturity_rating' => $existing['maturity_rating']];
+        }
+
         // Only update fields that were explicitly sent — preserve existing values
         $maturityRating = $existing ? $existing['maturity_rating'] : null;
         $conformity = $existing ? $existing['conformity_status'] : 'not_assessed';
@@ -90,8 +97,8 @@ trait UnifiedAssessmentServiceResponses
             $this->db->insert('grc_assessment_responses', $updateData);
         }
 
-        // Auto-gap detection: if non-conforming or partial, create risk register entry
-        if (in_array($conformity, ['non_conforming', 'partial'])) {
+        // Auto-gap detection: a rating of non-conforming or partial creates a risk register entry. A note alone does not.
+        if ($rated && in_array($conformity, ['non_conforming', 'partial'])) {
             $this->autoLogGap($assessmentId, $questionId, $conformity, $userId);
         }
 

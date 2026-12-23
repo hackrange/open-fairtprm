@@ -2,6 +2,23 @@
    grc-assessment.php: Page script, part 2: saving responses, scores, report, tasks, risks, modal assistant,
    autosave. Included in place; runs in the page's scope.
 */ ?>
+    // A note is sent only when it differs from what the server has (the loaded text, then the last saved one).
+    // Sending an untouched note would put the viewer's name on somebody else's answer.
+    function noteBox(qid) {
+        return document.querySelector('.notes-textarea[data-question="' + qid + '"]');
+    }
+    function noteChanged(ta) {
+        return ta.value !== (ta._savedNote === undefined ? ta.defaultValue : ta._savedNote);
+    }
+    function noteSaved(data) {
+        var ta = noteBox(data.question_id);
+        if (ta && data.notes !== undefined) ta._savedNote = data.notes;
+    }
+    function addChangedNote(data) {
+        var ta = noteBox(data.question_id);
+        if (ta && noteChanged(ta)) data.notes = ta.value;
+    }
+
     function saveResponse(data, _retried) {
         data.csrf_token = _csrfToken;
         fetch('api/grc-unified-assessment.php', {
@@ -29,6 +46,7 @@
             }
             // Update CSF Maturity and Compliance scores
             if (resp.success) {
+                noteSaved(data);
                 updateScoreDisplays(resp);
             }
             if (!resp.success) {
@@ -265,13 +283,10 @@
     if (_assessmentId > 0) {
         setInterval(function() {
             if (_autoSaving) return;
-            // Collect notes that have content
-            var textareas = document.querySelectorAll('.notes-textarea');
+            // Collect the notes that are not saved yet (a save that failed, for example)
             var pending = [];
-            textareas.forEach(function(ta) {
-                if (ta.value && ta.value.trim() !== '') {
-                    pending.push({ qid: parseInt(ta.dataset.question), notes: ta.value });
-                }
+            document.querySelectorAll('.notes-textarea').forEach(function(ta) {
+                if (!ta.readOnly && noteChanged(ta)) pending.push({ qid: parseInt(ta.dataset.question), notes: ta.value });
             });
 
             if (pending.length === 0) {
@@ -310,6 +325,9 @@
                 .then(function(r) { return r.json(); })
                 .then(function(resp) {
                     syncCsrf(resp.csrf_token);
+                    // Not saved: stop here, the note stays marked as changed and the next round sends it again
+                    if (!resp.success) { _autoSaving = false; return; }
+                    noteSaved({ question_id: item.qid, notes: item.notes });
                     saveNext(index + 1);
                 })
                 .catch(function() { _autoSaving = false; });

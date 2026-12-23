@@ -7,7 +7,6 @@
     var _csrfToken = <?php echo json_encode($csrfToken); ?>;
     var _assessmentId = <?php echo $viewId; ?>;
     var _aiEnabled = <?php echo json_encode($aiEnabled); ?>;
-    var _saveTimeout = null;
     // Filter state managed by _activeFilter in toggle functions
 
     function syncCsrf(token) {
@@ -299,8 +298,7 @@
                 if (sel) sel.value = 'not_applicable';
             } else {
                 data.maturity_rating = parseInt(rating);
-                var notesEl = document.querySelector('.notes-textarea[data-question="' + qid + '"]');
-                if (notesEl) data.notes = notesEl.value;
+                addChangedNote(data);
             }
 
             saveResponse(data);
@@ -315,8 +313,7 @@
                 action: 'save_response', assessment_id: _assessmentId, question_id: parseInt(qid),
                 csrf_token: _csrfToken, conformity_status: this.value
             };
-            var notesEl = document.querySelector('.notes-textarea[data-question="' + qid + '"]');
-            if (notesEl) data.notes = notesEl.value;
+            addChangedNote(data);
             saveResponse(data);
         });
     });
@@ -326,8 +323,9 @@
         ta.addEventListener('input', function() {
             var qid = this.dataset.question;
             var textarea = this;
-            clearTimeout(_saveTimeout);
-            _saveTimeout = setTimeout(function() {
+            // One timer per note: typing in a second note must not cancel the save of the first.
+            clearTimeout(textarea._saveTimeout);
+            textarea._saveTimeout = setTimeout(function() {
                 var data = {
                     action: 'save_response', assessment_id: _assessmentId, question_id: parseInt(qid),
                     csrf_token: _csrfToken, notes: textarea.value

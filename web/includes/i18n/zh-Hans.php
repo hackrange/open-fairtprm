@@ -1725,7 +1725,6 @@ return [
     'fourth-party-risk.label_assessment_template' => '评估模板',
     'fourth-party-risk.label_cve_ids' => 'CVE ID',
     'fourth-party-risk.label_expires_in' => '有效期',
-    'fourth-party-risk.label_reason_optional' => '原因（可选）',
     'fourth-party-risk.label_selected_vendors' => '已选供应商',
     'fourth-party-risk.label_vendor' => '供应商',
     'fourth-party-risk.mass_waive_help' => '使用精确 ID 或通配符（CVE-2007-*）以匹配此供应商具有该前缀的所有 CVE。',
@@ -9927,4 +9926,5 @@ return [
     'fourth-party-risk.api_already_waived' => '豁免未保存。该供应商的此 CVE 可能已被豁免：请重新加载页面。',
     'fourth-party-risk.waive_dialog_text' => '该 CVE 不再计入此供应商任何主机的评分。发现记录会保留，移除豁免后将重新计入。',
     'fourth-party-risk.unwaive_dialog_text' => '该 CVE 将重新计入此供应商的评分。审计日志会保留原来的原因。',
+    'admin_assessment-templates.cannot_delete_builtin' => '无法删除：这是内置模板。请改为停用它。',
 ];

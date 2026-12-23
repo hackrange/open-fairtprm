@@ -22,6 +22,7 @@
         var T = function (k) { return box.getAttribute('data-t-' + k) || ''; };
         var chosen = { id: hidden.value, name: input.value };
         var items = [], active = -1, timer = null, seq = 0;
+        var current = false; // the list answers the text now in the field
 
         function show() {
             if (hidden.value) {
@@ -82,6 +83,7 @@
                 li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(n); });
                 list.appendChild(li);
             });
+            current = true;
             list.hidden = false;
             status.hidden = true;
             input.setAttribute('aria-expanded', 'true');
@@ -100,6 +102,11 @@
         input.addEventListener('input', function () {
             hidden.value = (chosen.id && input.value === chosen.name) ? chosen.id : '';
             show();
+            // An older answer, shown or still on its way, no longer counts: Enter must not pick from it.
+            seq++;
+            current = false;
+            mark(-1);
+            input.removeAttribute('aria-activedescendant');
             clearTimeout(timer);
             timer = setTimeout(search, 200);
         });
@@ -108,7 +115,7 @@
             var n = items.length;
             if (e.key === 'ArrowDown') { e.preventDefault(); if (n) mark((active + 1) % n); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); if (n) mark((active - 1 + n) % n); }
-            else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) choose(active); else if (n === 1) choose(0); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) choose(active); else if (current && n === 1) choose(0); }
             else if (e.key === 'Escape') { e.preventDefault(); close(); }
         });
         input.addEventListener('blur', function () { setTimeout(close, 150); });

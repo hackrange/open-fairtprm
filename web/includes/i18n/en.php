@@ -1174,7 +1174,6 @@ Third Party Risk Management Team',
     'fourth-party-risk.label_assessment_template' => 'Assessment Template',
     'fourth-party-risk.label_cve_ids' => 'CVE IDs',
     'fourth-party-risk.label_expires_in' => 'Expires In',
-    'fourth-party-risk.label_reason_optional' => 'Reason (optional)',
     'fourth-party-risk.label_selected_vendors' => 'Selected Vendors',
     'fourth-party-risk.label_vendor' => 'Vendor',
     'fourth-party-risk.mass_waive_help' => 'Use exact IDs or wildcards (CVE-2007-*) to match all CVEs with that prefix for this vendor.',
@@ -10032,4 +10031,5 @@ To view and keep the contract you need a device that can open PDF files and an e
     'fourth-party-risk.api_already_waived' => 'The waiver was not saved. This CVE may already be waived for this vendor: reload the page.',
     'fourth-party-risk.waive_dialog_text' => 'The CVE no longer counts toward this vendor\'s score, on any of its hosts. The finding stays on record and comes back if you remove the waiver.',
     'fourth-party-risk.unwaive_dialog_text' => 'The CVE counts toward this vendor\'s score again. The audit log keeps the old reason.',
+    'admin_assessment-templates.cannot_delete_builtin' => 'Cannot delete: this is a built-in template. Deactivate it instead.',
 ];

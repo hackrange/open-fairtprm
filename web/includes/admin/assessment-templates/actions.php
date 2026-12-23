@@ -84,7 +84,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (isset($_POST['delete_template'])) {
         $tid = intval($_POST['template_id'] ?? 0);
         if ($tid) {
-            if (!$assessmentService->canDeleteTemplate($tid)) {
+            if ($assessmentService->isBuiltinTemplate($tid)) {
+                $error = t('admin_assessment-templates.cannot_delete_builtin');
+            } elseif (!$assessmentService->canDeleteTemplate($tid)) {
                 $error = t('admin_assessment-templates.cannot_delete_linked');
             } else {
                 $assessmentService->deleteTemplate($tid);

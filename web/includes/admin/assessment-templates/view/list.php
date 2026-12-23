@@ -77,8 +77,7 @@
                         <input type="hidden" name="template_id" value="<?php echo $t['id']; ?>">
                         <button type="submit" name="duplicate_template" class="btn btn-sm" style="background:#8b5cf6;color:white;"><?php echo e(t('admin_assessment-templates.action_duplicate')); ?></button>
                     </form>
-                    <?php $builtinSlugs = ['iso-27001-2022','tier-2-vendor','vendor-onboarding','ai-usage','shadow-saas-personal-use'];
-                    if (!in_array($t['slug'], $builtinSlugs) && $assessmentService->canDeleteTemplate($t['id'])): ?>
+                    <?php if ($assessmentService->canDeleteTemplate($t['id'])): ?>
                     <form method="POST" style="display:inline;" data-confirm="<?php echo e(t('admin_assessment-templates.confirm_delete')); ?>">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="template_id" value="<?php echo $t['id']; ?>">

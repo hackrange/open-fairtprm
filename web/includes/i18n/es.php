@@ -1731,7 +1731,6 @@ Iniciará sesión como este usuario y verá la aplicación desde su perspectiva.
     'fourth-party-risk.label_assessment_template' => 'Plantilla de evaluación',
     'fourth-party-risk.label_cve_ids' => 'ID de CVE',
     'fourth-party-risk.label_expires_in' => 'Caduca en',
-    'fourth-party-risk.label_reason_optional' => 'Motivo (opcional)',
     'fourth-party-risk.label_selected_vendors' => 'Proveedores seleccionados',
     'fourth-party-risk.label_vendor' => 'Proveedor',
     'fourth-party-risk.mass_waive_help' => 'Use ID exactos o comodines (CVE-2007-*) para coincidir con todos los CVE que tengan ese prefijo para este proveedor.',
@@ -9983,4 +9982,5 @@ Para ver y conservar el contrato necesita un dispositivo que pueda abrir archivo
     'fourth-party-risk.api_already_waived' => 'La exención no se guardó. Es posible que esta CVE ya esté exenta para este proveedor: recargue la página.',
     'fourth-party-risk.waive_dialog_text' => 'La CVE deja de contar en la puntuación de este proveedor, en todos sus hosts. El hallazgo se conserva y vuelve a contar si quita la exención.',
     'fourth-party-risk.unwaive_dialog_text' => 'La CVE vuelve a contar en la puntuación de este proveedor. El registro de auditoría conserva el motivo anterior.',
+    'admin_assessment-templates.cannot_delete_builtin' => 'No se puede eliminar: es una plantilla integrada. Desactívela en su lugar.',
 ];

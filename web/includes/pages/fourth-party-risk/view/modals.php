@@ -54,8 +54,8 @@
                             <p style="margin: 4px 0 0; font-size: 11px; color: #9ca3af;"><?php echo e(t('fourth-party-risk.mass_waive_help')); ?></p>
                         </div>
                         <div style="margin-bottom: 20px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('fourth-party-risk.label_reason_optional')); ?></label>
-                            <input type="text" name="reason" placeholder="<?php echo e(t('fourth-party-risk.mass_waive_reason_placeholder')); ?>" style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('fourth-party-risk.label_reason_required')); ?></label>
+                            <input type="text" name="reason" required maxlength="1000" placeholder="<?php echo e(t('fourth-party-risk.mass_waive_reason_placeholder')); ?>" style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                         </div>
                     </div>
                     <div style="padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; background: #f9fafb; border-radius: 0 0 12px 12px;">

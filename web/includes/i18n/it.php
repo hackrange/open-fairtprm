@@ -1725,7 +1725,6 @@ Verrai connesso come questo utente e vedrai l\'applicazione dalla sua prospettiv
     'fourth-party-risk.label_assessment_template' => 'Modello di valutazione',
     'fourth-party-risk.label_cve_ids' => 'ID CVE',
     'fourth-party-risk.label_expires_in' => 'Scade tra',
-    'fourth-party-risk.label_reason_optional' => 'Motivo (facoltativo)',
     'fourth-party-risk.label_selected_vendors' => 'Fornitori selezionati',
     'fourth-party-risk.label_vendor' => 'Fornitore',
     'fourth-party-risk.mass_waive_help' => 'Usare ID esatti o caratteri jolly (CVE-2007-*) per far corrispondere tutte le CVE con quel prefisso per questo fornitore.',
@@ -9927,4 +9926,5 @@ Per visualizzare e conservare il contratto ti servono un dispositivo in grado di
     'fourth-party-risk.api_already_waived' => 'L\'esonero non è stato salvato. Questo CVE potrebbe essere già esonerato per questo fornitore: ricaricare la pagina.',
     'fourth-party-risk.waive_dialog_text' => 'Il CVE non conta più nel punteggio di questo fornitore, su nessuno dei suoi host. Il rilievo resta registrato e torna a contare se si rimuove l\'esonero.',
     'fourth-party-risk.unwaive_dialog_text' => 'Il CVE torna a contare nel punteggio di questo fornitore. Il registro di audit conserva il motivo precedente.',
+    'admin_assessment-templates.cannot_delete_builtin' => 'Impossibile eliminare: è un modello predefinito. Disattivalo invece.',
 ];

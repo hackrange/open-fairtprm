@@ -44,6 +44,12 @@ class VendorAssessmentService {
 
     use VendorAssessmentCompletionHooks;
 
+    /** Templates the product ships and other features look up by slug. They can be edited or deactivated, not deleted. */
+    public const BUILTIN_TEMPLATE_SLUGS = [
+        'iso-27001-2022', 'tier-2-vendor', 'vendor-onboarding', 'ai-usage', 'shadow-saas-personal-use',
+        'ccpa-vendor-privacy', 'coi-certificate-of-insurance',
+    ];
+
     private $db;
     /** @var array per-template custom-item maps cache (see getOnboardingCustomMaps) */
     private $customMapsCache = [];

@@ -326,10 +326,17 @@ trait VendorAssessmentServiceTemplates
         ], 'id = :id', [':id' => $templateId]);
     }
 
+    /** Whether a template is one the product ships (see BUILTIN_TEMPLATE_SLUGS). */
+    public function isBuiltinTemplate($templateId): bool {
+        $row = $this->db->fetchOne('SELECT slug FROM assessment_templates WHERE id = :id', [':id' => $templateId]);
+        return $row && in_array($row['slug'], self::BUILTIN_TEMPLATE_SLUGS, true);
+    }
+
     /**
      * Check if a template can be safely deleted (no linked assessments).
      */
     public function canDeleteTemplate($templateId) {
+        if ($this->isBuiltinTemplate($templateId)) return false;
         $count = $this->db->fetchOne(
             'SELECT COUNT(*) as cnt FROM vendor_assessments WHERE template_id = :id',
             [':id' => $templateId]

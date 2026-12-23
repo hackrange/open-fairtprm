@@ -1725,7 +1725,6 @@ Iniciará a sessão como este utilizador e verá a aplicação da perspetiva del
     'fourth-party-risk.label_assessment_template' => 'Modelo de Avaliação',
     'fourth-party-risk.label_cve_ids' => 'IDs de CVE',
     'fourth-party-risk.label_expires_in' => 'Expira Em',
-    'fourth-party-risk.label_reason_optional' => 'Motivo (opcional)',
     'fourth-party-risk.label_selected_vendors' => 'Fornecedores Selecionados',
     'fourth-party-risk.label_vendor' => 'Fornecedor',
     'fourth-party-risk.mass_waive_help' => 'Utilize IDs exatos ou caracteres universais (CVE-2007-*) para corresponder a todos os CVEs com esse prefixo para este fornecedor.',
@@ -9927,4 +9926,5 @@ Para visualizar e guardar o contrato, você precisa de um dispositivo capaz de a
     'fourth-party-risk.api_already_waived' => 'A dispensa não foi salva. Este CVE talvez já esteja dispensado para este fornecedor: recarregue a página.',
     'fourth-party-risk.waive_dialog_text' => 'O CVE deixa de contar na pontuação deste fornecedor, em todos os seus hosts. O achado continua registrado e volta a contar se você remover a dispensa.',
     'fourth-party-risk.unwaive_dialog_text' => 'O CVE volta a contar na pontuação deste fornecedor. O log de auditoria mantém o motivo anterior.',
+    'admin_assessment-templates.cannot_delete_builtin' => 'Não é possível excluir: este é um modelo incorporado. Desative-o em vez disso.',
 ];

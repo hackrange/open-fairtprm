@@ -396,6 +396,6 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
         </div>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
-    <script src="app/js/vendor-picker.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/vendor-picker.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>
