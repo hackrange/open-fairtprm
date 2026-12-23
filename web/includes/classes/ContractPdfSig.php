@@ -13,7 +13,8 @@
  *    and revocation answers, a /DSS entry) that signing services append for
  *    long-term validation. ContractPdfTail decides that, strictly;
  *  - certificate: who signed (subject, issuer, validity) and whether the
- *    chain reaches a public root in the system trust store;
+ *    chain reaches a public root in the system trust store, or Adobe's document
+ *    signing root (Acrobat Sign), which public stores do not carry;
  *  - the signing time from the signature dictionary (/M) and its /Name, /Reason.
  * Also reads the "Docusign Envelope ID" printed on DocuSign pages.
  *
@@ -37,6 +38,47 @@ class ContractPdfSig
 
     /** Extra trusted CA file, honored on the CLI only (the test suite's own CA). */
     public static ?string $testCaFile = null;
+
+    /**
+     * Adobe Root CA G2, valid to 2046-11-28, from Adobe's signed trust list. SHA-256 fingerprint:
+     * 458E0E219698B18D2D4093D6336A12547953A54C05DD967C3A5A268B772D1B22
+     * Used for signed PDFs only: it is not in the system store, so no web connection trusts it.
+     */
+    const ADOBE_ROOT = <<<'PEM'
+-----BEGIN CERTIFICATE-----
+MIIFpDCCA4ygAwIBAgIQXfEvX1enw+GwAtiTJwzd4TANBgkqhkiG9w0BAQsFADBs
+MQswCQYDVQQGEwJVUzEjMCEGA1UEChMaQWRvYmUgU3lzdGVtcyBJbmNvcnBvcmF0
+ZWQxHTAbBgNVBAsTFEFkb2JlIFRydXN0IFNlcnZpY2VzMRkwFwYDVQQDExBBZG9i
+ZSBSb290IENBIEcyMB4XDTE2MTEyOTAwMDAwMFoXDTQ2MTEyODIzNTk1OVowbDEL
+MAkGA1UEBhMCVVMxIzAhBgNVBAoTGkFkb2JlIFN5c3RlbXMgSW5jb3Jwb3JhdGVk
+MR0wGwYDVQQLExRBZG9iZSBUcnVzdCBTZXJ2aWNlczEZMBcGA1UEAxMQQWRvYmUg
+Um9vdCBDQSBHMjCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBALbacmKb
+7oN7MqJG44ojMpdXrC1zdFHLBv97MuaXDKzI59kgZ0hK900lgU8iXW9p2iwYQs/F
+bJ0+cTRxUlKhthpbnRTNu42R5LGI+XAPbQznxqfr82ScT11BwF/mF4hATOsDy5Xv
+sqXmjji9HCN5V8MicQTJcQ6zK9W9U52m7lLt3vK1T/eQKFL9UBd+JN032AoSGxOL
+oxQ55qlJp8bVTBbBX220ZwrnGpl2Q59F7Mwc9KQSUG/6kJ/maqi7l5E//eUgj+CP
++WO82cW5XQmMp5aSZ6hg1dW2dBLDddEZe7/zl43eWp+S8DRByzQofDt+yAKkp7MJ
+K5Vdhh4RnMGdAkkg1s7e2osxG090hIfqwV4pE5m7QT4ikNJmxxorvZNETfO+FxCJ
+o72i7yMymZWHmKXObvluPvByzqVpuFPldywKvZgHIte730TZ2JZtnArX638/APjD
+KH3hJRJNnx8KH2/WWNTek2IY8vuyMMrFukKMzDiglqfL2QGzyWpObMTazhvP/Z2M
+MjtWVtMoZeGceUTfSq64HNwzFkZoz3rOPYu1ZYw493PEjqaY5fxIMtBd/kv2m5WS
+FUUwBA2eJWKkx0u/cZ91ZAfxSwuGbaplDvr9NzIJXRdtiZRAI4fptFOVzSNvCQ9C
+zK7QQRrbbLdFjsMP3VxSfsIJcrcMATSDLm6BAgMBAAGjQjBAMA4GA1UdDwEB/wQE
+AwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBSmHOFtVCRMqI9Icr9uqYzV
+5Owx1DANBgkqhkiG9w0BAQsFAAOCAgEAlfp1Y79qJhM2l0QgpaXieeEB7wgURNlA
+QRPQOjw24NlmnM4Kquzx9LSVoP1EPlTx+3ku0dGcTYhZiBsLTeOTjMT4j36j5jKT
+WfWuuGwQboawtSftbmW7Bsy5x8ZEU7g70toZR2HVlXbaR46ChinHlNu79IXBtWZs
+bdG+/btjGrVg6cQAs3U/GAFsoL4G1MkqV6shDvHQNjlzEBbkS0Idcvt+J3sqn/Om
+JU8tAqzNx7e2RLUI2ZH4DT1QjVadgik5UVM9AAeTS1gTsIp3nCCid2aF0MpeIZp1
+u25E8yQRxBYeVFoj1ZYtxwYfcz3X6A68gIb6ZBeRzPq+wt8bEpS8h47O6hJ5pyNB
+bdqBDe6SVdwz7ZUtjGBEJM5oc68j+QNShnke23/duIeK0jopwpyCeEtFckyNjAoL
+YsrGG3+MQQGVDqgYZ/W8Ow0AQz/Zt0RfcqQmfCdbxWbTusR8lpZf8reaPU2X5adp
+YDpY8W+rVNULcsk/Sj+BZ8YpcrMk90BbXf2K7bbzQw2ODtzHphL6SQkt3Ja6oKLa
+WRvQTsaK7K8w+WSilfCtt4u4AAxByxlwmt/KHeMfHZskty/rHLyk7kwgtRzXdvpA
+7quYkGyLWtTtZoB5J1b7OYUraMDuqG1s39jMchHjda1GqOwsBWxDqC4HqtdY7TK2
+ofZLvqTHvT4=
+-----END CERTIFICATE-----
+PEM;
 
     public static function inspect(string $pdf): array
     {
@@ -140,7 +182,7 @@ class ContractPdfSig
                 //    are short-lived) is checked with the dates ignored.
                 file_put_contents("$dir/chain.pem", implode("\n", self::embedded($der)) ?: $pem);
                 file_put_contents("$dir/leaf.pem", $cm[0]);
-                $out['trusted'] = self::chain($dir, $out['cert_expired']);
+                $out['trusted'] = self::chain($dir, $out['cert_expired']) || self::adobeChain($dir, $out['cert_expired']);
             }
             while (openssl_error_string() !== false) {}
         } finally {
@@ -174,6 +216,28 @@ class ContractPdfSig
         }
         array_push($argv, '-untrusted', "$dir/chain.pem", "$dir/leaf.pem");
         return self::run($argv) === 0;
+    }
+
+    /**
+     * Whether the chain ends at Adobe's root. Adobe's "Product Services" branch under the same root unlocks features of
+     * a PDF form and signs no document, so Adobe's trust list does not trust it: such a certificate never counts here.
+     */
+    private static function adobeChain(string $dir, bool $ignoreTime): bool
+    {
+        $service = function (string $pem): bool {
+            $x = openssl_x509_parse($pem);
+            return !is_array($x) || stripos(json_encode([$x['subject'] ?? '', $x['issuer'] ?? '']) ?: 'Product Services', 'Product Services') !== false;
+        };
+        if ($service((string)file_get_contents("$dir/leaf.pem"))) return false;
+        preg_match_all('/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s', (string)file_get_contents("$dir/chain.pem"), $m);
+        $rest = array_filter($m[0], fn($c) => !$service($c));
+        if (!$rest) return false;
+        file_put_contents("$dir/adobe.pem", self::ADOBE_ROOT . "\n");
+        file_put_contents("$dir/adobe_chain.pem", implode("\n", $rest) . "\n");
+        // Only this root: the default stores are switched off, so the answer is about Adobe's root alone.
+        $argv = ['/usr/bin/openssl', 'verify', '-purpose', 'any', '-no-CApath', '-no-CAstore', '-CAfile', "$dir/adobe.pem"];
+        if ($ignoreTime) $argv[] = '-no_check_time';
+        return self::run(array_merge($argv, ['-untrusted', "$dir/adobe_chain.pem", "$dir/leaf.pem"])) === 0;
     }
 
     /** Run a tool under prlimit with a 30 s limit; its exit code (-1 if it could not start). */

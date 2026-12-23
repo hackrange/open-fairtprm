@@ -516,6 +516,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   database folder and that a downloaded backup is the way back. A container
   still on the older database server gets a notice that the Upgrade button
   does not change the operating system.
+- **Contracts signed with Adobe Acrobat Sign are traced to Adobe's signing
+  authority.** The signature check now trusts Adobe Root CA G2, which public
+  certificate lists do not carry, so a genuine copy that leads to it is no
+  longer shown with "a certificate could not be traced to a trusted
+  authority". The certificate is used for signed PDF files only, never for web
+  connections, and Adobe certificates that only unlock form features are not
+  accepted as a signature. Copies recorded earlier keep their recorded result.
 
 ### Security
 - **Vendor page tabs follow the role on the server.** A stakeholder could open
