@@ -434,6 +434,8 @@ EOSQL
     done
     echo "    - Applied ${SQL_COUNT} SQL update file(s)."
 
+    # The encryption key and the portal password are never printed: this output is kept by Docker and often shipped
+    # to log collectors. Both are in the credentials file, which only the container's own users can read.
     echo ""
     echo "============================================================"
     echo "  DATABASE CREATED - SAVE THESE CREDENTIALS"
@@ -441,17 +443,16 @@ EOSQL
     echo ""
     echo "  MySQL Root Password:          ${MYSQL_ROOT_PASSWORD}"
     echo "  MySQL App User (tprm_user):   ${MYSQL_USER_PASSWORD}"
-    echo "  Encryption Key:               ${ENCRYPTION_KEY}"
     echo ""
     echo "  Database Host: 127.0.0.1"
     echo "  Database Name: tprm"
     echo "  Database User: tprm_user"
     echo ""
     echo "  Portal Admin User:            admin"
-    echo "  Portal Admin Password:        ${ADMIN_PASSWORD}"
     echo ""
-    echo "  Credentials saved to persistent/config/.sensitive"
-    echo "  View again:  docker compose logs | grep 'Root Password'"
+    echo "  The portal password and the encryption key are not shown here."
+    echo "  They are saved in persistent/config/.sensitive. To read them:"
+    echo "    docker compose exec open-tprm cat /persistent/config/.sensitive"
     echo "============================================================"
     echo ""
 elif [ "$FIRST_START" = true ]; then

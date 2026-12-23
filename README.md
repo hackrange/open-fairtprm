@@ -450,17 +450,8 @@ automatically:
 
 ### Getting Your Login Credentials
 
-Credentials are **auto-generated** on first start. You can retrieve them two
-ways:
-
-**From the container logs** (only printed on the very first start, when the
-database is created):
-
-```bash
-docker compose logs | grep -A 20 "DATABASE CREATED"
-```
-
-**From the credentials file on the persistent volume** (always available):
+Credentials are **auto-generated** on first start and saved to a file on the
+persistent volume. Read them with:
 
 ```bash
 docker compose exec open-tprm cat /persistent/config/.sensitive
@@ -475,6 +466,11 @@ The credentials file contains:
 | `MYSQL_ROOT_PASSWORD` | MariaDB root password |
 | `MYSQL_USER_PASSWORD` | MariaDB application user (`tprm_user`) password |
 | `ENCRYPTION_KEY` | AES-256-CBC key used to encrypt sensitive database fields |
+
+> The administrator password and the encryption key are not written to the
+> container log. Releases before December 23, 2026 printed them there on the
+> first start: if you installed one and its log was sent to a log collector,
+> delete that log and change the administrator password.
 
 > **Important:** Save these credentials somewhere safe. You will need them to
 > log in and to connect to the database if needed.

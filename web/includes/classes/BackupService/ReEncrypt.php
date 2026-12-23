@@ -160,6 +160,13 @@ trait BackupServiceReEncrypt
             if ($skip > 0) { $out .= substr($v, $pos, $skip); $pos += $skip; }
             if ($pos >= $len) break;
             $start = $pos;
+            // A value that starts with "/" is written "\/" too: its backslash was just taken for text. Give it back
+            // to the run (an even number of backslashes is escaped backslashes, not part of the slash).
+            for ($bs = 0; $v[$start] === '/' && $start - $bs > 0 && $v[$start - $bs - 1] === '\\'; $bs++) {}
+            if ($bs % 2 === 1) {
+                $start--;
+                $out = substr($out, 0, -1);
+            }
             while (true) {
                 $pos += strspn($v, $b64, $pos);
                 if ($pos + 1 < $len && $v[$pos] === '\\' && $v[$pos + 1] === '/') { $pos += 2; continue; }

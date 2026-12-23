@@ -525,6 +525,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   accepted as a signature. Copies recorded earlier keep their recorded result.
 
 ### Security
+- **First start: two secrets are no longer written to the container log.** The
+  first start of a new installation printed the encryption key and the portal
+  administrator's password, and Docker keeps that output. The log now says how
+  to read them from `persistent/config/.sensitive`. If your first start log was
+  sent to a log collector, delete it there, and change the administrator
+  password if it is still the first one.
 - **Vendor page tabs follow the role on the server.** A stakeholder could open
   the Documents, Risks and Assessments tabs of their own vendor by typing the
   tab into the address, and see the names and dates of the files on record. A
@@ -706,6 +712,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Backup restore with another encryption key could damage a stored setting.**
+  Restoring a backup from an installation with a different key moves every
+  encrypted value to the new key. A value inside a JSON setting that happened to
+  start with "/" (1 in 64) got a stray backslash, and the whole setting could no
+  longer be read. If a setting was lost after such a restore, restore the backup
+  again on this release.
 - **Onboarding forms and questionnaires no longer lose an answer** given while
   another one is being saved. Answers are queued, a failed save is retried, and
   the check mark appears once the server has the answer.
