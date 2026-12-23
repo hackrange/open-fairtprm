@@ -1,5 +1,4 @@
 <?php // vendor-onboarding: Documents and Subprocessors tabs. ?>
-                </div>
 
                 <!-- Tab: Documents -->
                 <div id="vendorTabContent_documents" style="<?php echo $activeTab !== 'documents' ? 'display: none;' : ''; ?>">

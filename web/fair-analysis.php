@@ -166,9 +166,9 @@ $isProcurement = hasGroup(['procurement', 'legal']);
     <script src="app/js/script.js"></script>
 <?php require __DIR__ . '/includes/pages/fair-analysis/view/script-form.php'; ?>
 <?php require __DIR__ . '/includes/pages/fair-analysis/view/script-ai.php'; ?>
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>
 </html>

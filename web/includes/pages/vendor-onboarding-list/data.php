@@ -41,6 +41,9 @@ if (isset($_GET['error'])) {
         case 'not_found':
             $error = t('vendor-onboarding-list.error_not_found');
             break;
+        case 'status_changed':
+            $error = t('vendor-onboarding-list.error_status_changed');
+            break;
     }
 }
 
@@ -150,11 +153,11 @@ $query = "
            u.full_name as created_by_name,
            u.email as created_by_email,
            (SELECT COUNT(*) FROM vendor_procurement_updates pu WHERE pu.request_id = r.id) as note_count,
-           (SELECT su.full_name
+           COALESCE((SELECT su.full_name
             FROM vendor_onboarding_stakeholders vs
             JOIN users su ON vs.user_id = su.id
-            WHERE vs.request_id = r.id AND vs.role = 'stakeholder'
-            ORDER BY vs.assigned_at DESC LIMIT 1) as stakeholder_name
+            WHERE vs.request_id = r.id AND vs.role IN ('stakeholder', 'owner')
+            ORDER BY vs.role = 'stakeholder' DESC, vs.assigned_at DESC LIMIT 1), u.full_name) as stakeholder_name
     FROM vendor_onboarding_requests r
     LEFT JOIN users u ON r.created_by = u.id
     {$whereClause}

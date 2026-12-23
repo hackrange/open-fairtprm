@@ -110,7 +110,7 @@
                             $hasShodan = $shodanColumnsExist && !empty($entry['current_shodan_score']);
                             $shodanGrade = $hasShodan ? $shodanService->calculateGrade((int)$entry['current_shodan_score']) : null;
                             $avgScore = computeAvgScore($entry, $shodanColumnsExist, $upguardMaxScore);
-                            $avgGrade = calculateAvgGrade($avgScore, $shodanScoringConfig);
+                            $avgGrade = ScoreGrade::forPercent($avgScore);
                             $isScoring = !empty($entry['rescore_status']) && $entry['rescore_status'] === 'rescoring';
                             // Unsanctioned in Grip shows (and acts) as Unsanctioned here.
                             $gripUnsanctioned = $gripEnabled && $entry['status'] === 'pending'

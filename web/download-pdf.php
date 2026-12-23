@@ -321,7 +321,7 @@ $riskColor = $riskColors[$decryptedResult['risk_output']] ?? '#666';
         </div>
     </div>
 
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <script nonce="<?php echo cspNonce(); ?>">
         // Add keyboard shortcut for printing
         document.addEventListener('keydown', function(e) {

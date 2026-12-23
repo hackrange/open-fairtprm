@@ -205,7 +205,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/vendor-picker.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/core.min.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/vendor-picker.js $pp/app/js/vendor-search.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/event-handlers.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     # The email template editor: Jodit (MIT), served from the webroot. It replaces
     # TinyMCE 6.8.5, whose open advisories are fixed only in the GPL-licensed 7.x.
     rm -rf /var/www/html/app/vendor/tinymce; \
@@ -417,6 +417,10 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         if [ -f "$ini" ] && ! grep -q '^open_basedir.*/usr/local/share/fairtprm' "$ini"; then sed -i '/^open_basedir[[:space:]]*=/ s#[[:space:]]*$#:/usr/local/share/fairtprm#' "$ini"; fi; \
     done; \
     grep -q '^open_basedir.*:/usr/local/share/fairtprm$' /etc/php/*/apache2/conf.d/99-hardening.ini; \
+    # The cleanup job deletes session files older than this. The application ends idle sessions itself
+    # (Admin > General), so this is the largest value that page takes, not the limit.
+    sed -i 's/^session\.gc_maxlifetime *=.*/session.gc_maxlifetime = 86400/' /etc/php/*/apache2/conf.d/99-hardening.ini; \
+    grep -q '^session\.gc_maxlifetime = 86400$' /etc/php/*/apache2/conf.d/99-hardening.ini; \
     chown -R www-data:www-data /var/www/html/; \
     rm -rf /tmp/build; \
     \
@@ -725,9 +729,9 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js /var/www/html/app/js/event-handlers.js /var/www/html/includes/classes/SignInRules.php /var/www/html/includes/classes/ScoreGrade.php /var/www/html/includes/classes/CertificateReminders.php /var/www/html/includes/classes/DashboardData.php /var/www/html/cron/certificate-reminders.php \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
-        /var/www/html/app/js/vat-input.js \
+        /var/www/html/app/js/vat-input.js /var/www/html/app/js/vendor-search.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \
         /var/www/html/sql_updates/v3.1.0.sql \

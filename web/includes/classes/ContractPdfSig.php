@@ -138,7 +138,7 @@ class ContractPdfSig
                 // 2. Chain: the certificates in the signature lead to a root in the system
                 //    trust store. A certificate that has expired since signing (DocuSign's
                 //    are short-lived) is checked with the dates ignored.
-                file_put_contents("$dir/chain.pem", $pem);
+                file_put_contents("$dir/chain.pem", implode("\n", self::embedded($der)) ?: $pem);
                 file_put_contents("$dir/leaf.pem", $cm[0]);
                 $out['trusted'] = self::chain($dir, $out['cert_expired']);
             }
@@ -147,6 +147,18 @@ class ContractPdfSig
             self::rm($dir);
         }
         return $out;
+    }
+
+    /**
+     * Every certificate the signature carries. The verify call above writes out the signer's only, and without the
+     * intermediate ones no chain reaches its root. They only help build the path: trust comes from the system store.
+     */
+    private static function embedded(string $der): array
+    {
+        $certs = [];
+        $ok = @openssl_pkcs7_read("-----BEGIN PKCS7-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PKCS7-----\n", $certs);
+        while (openssl_error_string() !== false) {}
+        return $ok && is_array($certs) ? array_slice(array_values(array_filter($certs, 'is_string')), 0, 20) : [];
     }
 
     /** openssl verify (a separate process: the web server's open_basedir keeps PHP out of /etc/ssl). */

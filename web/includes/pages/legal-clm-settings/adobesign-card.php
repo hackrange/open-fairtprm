@@ -39,6 +39,9 @@ $asHookOk = str_starts_with(baseUrl('api/adobesign-webhook.php'), 'https://');
                             <div class="wide"><label><?php echo e(t('contracts.as_f_redirect')); ?></label>
                                 <code id="asRedirectUri"><?php echo e($asRedirectUri); ?></code>
                                 <div class="clm-small"><?php echo e(t('contracts.as_f_redirect_help')); ?></div></div>
+                            <div class="wide"><label><?php echo e(t('contracts.as_f_scopes')); ?></label>
+                                <code id="asScopes"><?php echo e(AdobeSignClient::SCOPE); ?></code>
+                                <div class="clm-small"><?php echo e(t('contracts.as_f_scopes_help')); ?></div></div>
                             <div class="wide"><label style="display:flex; gap:6px; align-items:center; font-weight:500;"><input type="checkbox" name="webhook" id="asWebhook" value="1" style="width:auto;"<?php echo $as['webhook'] === '1' ? ' checked' : ''; ?>> <?php echo e(t('contracts.as_f_webhook')); ?></label>
                                 <div class="clm-small"><?php echo e(t('contracts.as_f_webhook_help')); ?></div>
                                 <?php if (!$asHookOk): ?><div class="clm-small" id="asHookHttp"><?php echo e(t('contracts.as_err_webhook_https')); ?></div><?php endif; ?></div>

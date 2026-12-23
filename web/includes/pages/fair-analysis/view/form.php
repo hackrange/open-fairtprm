@@ -33,13 +33,13 @@
                         <h4 style="margin: 0 0 12px 0; font-size: 14px; color: #0c4a6e; font-weight: 600;"><?php echo e(t('fair-analysis.security_intel_summary')); ?></h4>
                         <div style="display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: #334155;">
                             <div id="intelShodanSection" style="display: none;">
-                                <strong style="color: #0c4a6e;">Shodan:</strong>
+                                <strong style="color: #0c4a6e;"><?php echo e((new ShodanService())->getScoringConfig()['display_name']); ?>:</strong>
                                 <span id="intelShodanScore"></span>
                                 <div id="intelShodanPositive" style="color: #059669; margin-top: 4px;"></div>
                                 <div id="intelShodanNegative" style="color: #dc2626; margin-top: 2px;"></div>
                             </div>
                             <div id="intelUpguardSection" style="display: none;">
-                                <strong style="color: #0c4a6e;">UpGuard:</strong>
+                                <strong style="color: #0c4a6e;"><?php echo e((new SRSService())->getScoringConfig()['display_name']); ?>:</strong>
                                 <span id="intelUpguardScore"></span>
                                 <div id="intelUpguardRisks" style="margin-top: 4px;"></div>
                             </div>
@@ -206,8 +206,8 @@
                                     <option value="A" <?php echo (($analysis['security_score'] ?? '') === 'A') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_a')); ?></option>
                                     <option value="B" <?php echo (($analysis['security_score'] ?? '') === 'B') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_b')); ?></option>
                                     <option value="C" <?php echo (($analysis['security_score'] ?? '') === 'C') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_c')); ?></option>
-                                    <option value="D" <?php echo (($analysis['security_score'] ?? '') === 'D') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_d')); ?></option>
-                                    <option value="F" <?php echo (($analysis['security_score'] ?? '') === 'F') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_f')); ?></option>
+                                    <option value="D" <?php echo (($analysis['security_score'] ?? '') === 'D') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_d', number_format(FairCalculator::VULN_GRADE_D, 1))); ?></option>
+                                    <option value="F" <?php echo (($analysis['security_score'] ?? '') === 'F') ? 'selected' : ''; ?>><?php echo e(t('fair-analysis.opt_grade_f', number_format(FairCalculator::VULN_GRADE_F, 1))); ?></option>
                                 </select>
                                 <small style="color: #666; font-size: 12px;">
                                     <?php echo e(t('fair-analysis.hint_grade_multipliers')); ?>

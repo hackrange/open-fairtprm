@@ -75,7 +75,7 @@
         .sidebar-nav li a.active { opacity: 1; background: rgba(255,255,255,0.15); border-right: 3px solid var(--nav-font-color); }
         .sidebar-nav li a .icon { font-size: 16px; }
         .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .page-title { font-size: 24px; font-weight: 600; color: #1f2937; }
+        .page-title { font-size: 26px; font-weight: 600; color: #333; }
 
         .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
         .stat-card { background: white; border-radius: 10px; padding: 20px; border: 1px solid #e5e7eb; }

@@ -62,7 +62,7 @@
             <div class="grade" style="background: <?php echo gradeClass($ugGrade); ?>"><?php echo $ugGrade; ?></div>
             <div class="scored-date"><?php echo e(t('vendor-detailed-summary.scored_prefix')); ?> <?php echo date('M j, Y', strtotime($latestScore['scored_at'])); ?></div>
         </div>
-        <?php else: ?>
+        <?php elseif ($srsService->isAvailable()): ?>
         <div class="score-card"><div class="source"><?php echo e($upguardName); ?></div><div class="ai-placeholder"><?php echo e(t('vendor-detailed-summary.no_score_available')); ?></div></div>
         <?php endif; ?>
 
@@ -73,7 +73,7 @@
             <div class="grade" style="background: <?php echo gradeClass($shGrade); ?>"><?php echo $shGrade; ?></div>
             <div class="scored-date"><?php echo e(t('vendor-detailed-summary.scored_prefix')); ?> <?php echo date('M j, Y', strtotime($shodanLatestScore['scored_at'])); ?></div>
         </div>
-        <?php else: ?>
+        <?php elseif ((string)getAppConfig('shodan_enabled', '0') === '1'): ?>
         <div class="score-card"><div class="source"><?php echo e($shodanName); ?></div><div class="ai-placeholder"><?php echo e(t('vendor-detailed-summary.no_score_available')); ?></div></div>
         <?php endif; ?>
 

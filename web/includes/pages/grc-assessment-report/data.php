@@ -34,6 +34,8 @@ $answered = (int)($progress['answered'] ?? 0);
 $overallScore = number_format((float)($assessment['overall_fairscore'] ?? 0), 1);
 $compliancePct = (int)($assessment['overall_compliance_pct'] ?? 0);
 $gapCount = count($gaps);
+$domainCount = (int)($db->fetchOne('SELECT COUNT(DISTINCT domain_id) AS c FROM grc_unified_questions')['c'] ?? 0);
+$frameworkNames = array_column($frameworkCompliance, 'framework_name');
 
 // Has existing report?
 $hasReport = false;
@@ -59,15 +61,15 @@ function rptScoreTier(float $s): string {
 
 // Default section texts
 $defaultExecSummary = $orgName . ' conducted a comprehensive cybersecurity maturity assessment covering '
-    . $totalQuestions . ' unified security questions across 14 security domains. '
-    . 'The assessment maps to all major compliance frameworks including SOC 2, ISO 27001, NIST CSF 2.0, '
-    . 'CMMC/NIST 800-171, PCI DSS v4.0.1, HIPAA, CIS Controls v8, and SOX.' . "\n\n"
+    . $totalQuestions . ' unified security questions across ' . $domainCount . ' security domains. '
+    . ($frameworkNames ? 'The questions map to these frameworks: ' . implode(', ', $frameworkNames) . '.' : '') . "\n\n"
     . 'The overall CSF Maturity Score is ' . $overallScore . '/4.0 (' . rptScoreTier((float)$overallScore)
     . '), with a composite compliance rate of ' . $compliancePct . '%.';
 
 $defaultScope = $assessment['scope'] ?? 'This assessment covers the full organizational scope including all information systems, network infrastructure, personnel, and third-party service providers.';
 
-$defaultMethodology = 'The assessment utilizes the FairTPRM Unified Cybersecurity Assessment Engine, which consolidates questions from 9 major cybersecurity frameworks into 146 unique, non-duplicating questions across 14 security domains. Each question is scored on a 1-4 maturity scale aligned with NIST CSF 2.0 Implementation Tiers.' . "\n\n"
+$defaultMethodology = 'The assessment utilizes the FairTPRM Unified Cybersecurity Assessment Engine, which consolidates the requirements of ' . count($frameworkNames)
+    . ' frameworks into ' . $totalQuestions . ' unique, non-duplicating questions across ' . $domainCount . ' security domains. Each question is scored on a 1-4 maturity scale aligned with NIST CSF 2.0 Implementation Tiers.' . "\n\n"
     . 'Tier 1 (Partial): Ad hoc, reactive practices with limited awareness.' . "\n"
     . 'Tier 2 (Risk-Informed): Practices are informed by risk but not organization-wide.' . "\n"
     . 'Tier 3 (Repeatable): Policies and procedures are established and consistently applied.' . "\n"

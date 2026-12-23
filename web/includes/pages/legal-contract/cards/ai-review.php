@@ -21,6 +21,7 @@
                             <input type="hidden" name="op" value="ai_review">
                             <input type="hidden" name="version_id" value="<?php echo (int)$clmAiVid; ?>">
                             <button type="submit" class="clm-btn" id="aiRun"><?php echo e(t('contracts.ai_run', (int)($clmById[$clmAiVid]['version_no'] ?? 0))); ?></button>
+                            <span class="clm-small" id="aiRunHelp"><?php echo e(t('contracts.ai_run_help')); ?></span>
                         </form>
                         <?php endif; ?>
                     </div>
@@ -96,8 +97,12 @@
                                             <?php if ((int)$rv['version_id'] !== (int)$sgLatest['id']): ?><div class="clm-small"><?php echo e(t('contracts.sug_ins_newer', (int)($clmById[(int)$rv['version_id']]['version_no'] ?? 0), (int)$sgLatest['version_no'])); ?></div><?php endif; ?>
                                             <div style="margin-top:6px;"><button type="submit" class="clm-btn" name="draft" value="1" data-sug-draft><?php echo e(t('contracts.draft_btn')); ?></button>
                                                 <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
+                                            <?php if (ContractReviewService::looksLikeInstruction($cl['suggestion'])): ?>
+                                            <p class="clm-small" data-sug-instruction style="margin:6px 0 0;"><?php echo e(t('contracts.err_text_instruction')); ?></p>
+                                            <?php else: ?>
                                             <div style="margin-top:6px;"><button type="submit" class="clm-btn clm-btn-outline clm-btn-sm" data-sug-insert><?php echo e(t('contracts.sug_ins_btn', (int)$sgLatest['version_no'])); ?></button>
                                                 <span class="clm-small"><?php echo e(t('contracts.sug_ins_help')); ?></span></div>
+                                            <?php endif; ?>
                                         </form>
                                         <?php endif; ?>
                                     </details>

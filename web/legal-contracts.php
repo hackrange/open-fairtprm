@@ -128,6 +128,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
         .clm-tab { padding:7px 14px; border-radius:16px; background:#fff; border:1px solid #e5e7eb; color:#374151; text-decoration:none; font-size:13px; }
         .clm-tab.active { background: var(--theme-header-color); color:#fff; border-color: var(--theme-header-color); }
         .clm-tab .count { font-weight:600; margin-left:4px; }
+        .clm-listbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
         .clm-search { margin-left:auto; display:flex; gap:6px; }
         .clm-search input { padding:6px 10px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; }
         .clm-note { font-size:13px; color:#6b7280; margin: -6px 0 16px; }

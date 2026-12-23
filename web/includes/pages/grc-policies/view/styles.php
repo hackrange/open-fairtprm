@@ -83,6 +83,7 @@
 
         .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500; text-transform: capitalize; }
         .status-draft { background: #f3f4f6; color: #6b7280; }
+        .status-review { background: #fef3c7; color: #92400e; }
         .status-approved { background: #dbeafe; color: #1e40af; }
         .status-published { background: #d1fae5; color: #065f46; }
         .status-retired { background: #fee2e2; color: #991b1b; }
@@ -104,7 +105,21 @@
 
         .autosave-status { font-size: 12px; color: #28a745; margin-left: 12px; }
 
-        .policy-content { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+        .policy-content { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; overflow-x: auto; }
+        /* Rendered policy text */
+        .policy-content > :first-child { margin-top: 0; }
+        .policy-content h2, .policy-content h3, .policy-content h4, .policy-content h5, .policy-content h6 { margin: 20px 0 8px; font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: normal; }
+        .policy-content h2 { font-size: 20px; }
+        .policy-content h3 { font-size: 17px; }
+        .policy-content p, .policy-content ul, .policy-content ol, .policy-content pre { margin: 0 0 12px; }
+        .policy-content ul, .policy-content ol { padding-left: 26px; }
+        .policy-content ul { list-style: disc; }
+        .policy-content ol { list-style: decimal; }
+        .policy-content li { display: list-item; margin: 0 0 4px; }
+        .policy-content table { border-collapse: collapse; margin: 0 0 14px; }
+        .policy-content th, .policy-content td { border: 1px solid #e5e7eb; padding: 6px 10px; text-align: left; vertical-align: top; }
+        .policy-content blockquote { margin: 0 0 12px; padding: 4px 14px; border-left: 3px solid #e5e7eb; }
+        .policy-content pre { white-space: pre-wrap; }
 
         @media (max-width: 900px) {
             .grc-form .form-row, .grc-form .form-row-3 { grid-template-columns: 1fr; }

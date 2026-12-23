@@ -77,6 +77,14 @@ class ContractFiledDates
             $r['issue'] = (string)$r['doc_exp'] !== (string)$r['clm_exp'] ? 'date_differs' : 'ended_still_active';
         }
         unset($r);
+        // A document of another known type (an NDA beside an MSA) is another agreement, not a second copy of this one.
+        if (!class_exists('ContractSignatureService')) require_once __DIR__ . '/ContractSignatureService.php';
+        $case = '';
+        foreach (ContractSignatureService::VENDOR_DOC_TYPES as $k => $name) {
+            if ($k === 'other') continue;
+            $case .= " WHEN :k_$k THEN :n_$k";
+            $p2[":k_$k"] = $k; $p2[":n_$k"] = $name;
+        }
         $unlinked = $this->db->fetchAll("SELECT c.id AS contract_id, c.title, c.status, c.expiration_date AS clm_exp,
                                                 vd.id AS doc_id, vd.contract_name, vd.contract_expiration_date AS doc_exp, vd.is_active,
                                                 vd.vendor_request_id, v.vendor_name
@@ -84,6 +92,8 @@ class ContractFiledDates
                                            JOIN contracts c ON c.vendor_request_id = vd.vendor_request_id AND c.status = 'executed'
                                            LEFT JOIN vendor_onboarding_requests v ON v.id = vd.vendor_request_id
                                           WHERE vd.document_type = 'contract' AND vd.is_active = 1 AND $w2
+                                            AND (COALESCE(vd.contract_type, '') IN ('', 'Other') OR LOWER(REPLACE(vd.contract_type, ' ', '_')) = c.contract_type
+                                                 OR vd.contract_type = CASE c.contract_type$case ELSE vd.contract_type END)
                                             AND NOT EXISTS (SELECT 1 FROM contract_signature_requests s WHERE s.vendor_document_id = vd.id)
                                           ORDER BY v.vendor_name, vd.contract_expiration_date LIMIT $lim", $p2);
         foreach ($unlinked as &$r) $r['issue'] = (string)$r['doc_exp'] === (string)$r['clm_exp'] ? 'unlinked_same' : 'unlinked_differs';

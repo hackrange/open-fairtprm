@@ -76,6 +76,7 @@
         .fw-donut .donut-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #333; }
         .fw-card-info { flex: 1; min-width: 0; }
         .fw-card-code { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .fw-card-measure { font-size: 11px; line-height: 1.45; color: #6b7280; margin-top: 4px; }
         .fw-card-name { font-size: 15px; font-weight: 600; color: #1f2937; margin: 4px 0 0; line-height: 1.3; }
         .fw-card-scope { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; color: #fff; margin-top: 6px; }
         .fw-card-maturity { display: flex; justify-content: space-between; align-items: center; padding: 6px 22px; border-top: 1px solid #f3f4f6; margin-top: 16px; background: #f0fdf4; }

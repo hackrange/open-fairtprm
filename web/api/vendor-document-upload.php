@@ -57,6 +57,13 @@ if (!in_array($documentType, ['contract', 'certification', 'other'], true)) {
     exit;
 }
 
+// Procurement and legal users work with contracts only: the same rule as the edit endpoint and the upload form.
+if ($isProcurement && !$isAdmin && !$isCyberTPRM && $documentType !== 'contract') {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Access denied. Procurement can only upload contract documents.']);
+    exit;
+}
+
 $db = Database::getInstance();
 
 // Verify the vendor request exists
@@ -203,15 +210,11 @@ try {
     $encryption = new Encryption();
     $encryptedData = $encryption->encryptRaw($fileContents);
 
-    // Generate UUID
-    $fileUuid = sprintf(
-        '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-        mt_rand(0, 0xffff), mt_rand(0, 0xffff),
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0x0fff) | 0x4000,
-        mt_rand(0, 0x3fff) | 0x8000,
-        mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
-    );
+    // Random (version 4) UUID from the system's secure source, so a file link cannot be guessed
+    $rnd = random_bytes(16);
+    $rnd[6] = chr((ord($rnd[6]) & 0x0f) | 0x40);
+    $rnd[8] = chr((ord($rnd[8]) & 0x3f) | 0x80);
+    $fileUuid = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($rnd), 4));
 
     $user = $auth->getUser();
     $safeFilename = $security->cleanInput(basename($file['name']));

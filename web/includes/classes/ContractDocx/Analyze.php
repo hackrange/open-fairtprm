@@ -18,7 +18,7 @@ trait ContractDocxAnalyze
         $t = trim($text);
         if ($t === '' || mb_strlen($t) > 300) return false;
         $tag = '(?:'
-             . '\[[A-Za-z][A-Za-z0-9]{2,60}(?:_[A-Za-z0-9]{2,30}){0,3}(?:\|\|\d{1,3})?\]'        // [companySignerName_uq4Gefh], [x_y||3]
+             . '\[[A-Za-z][A-Za-z0-9]{2,60}(?:_[A-Za-z0-9]{1,30}){0,3}(?:\|\|\d{1,3})?\]'        // [companySignerName_uq4Gefh], [x_y||3]
              . '|\[[A-Za-z]{2,12}(?:\|[A-Za-z0-9_:-]{0,30}){1,4}\]'                              // [sig|req|signer1]
              . '|\{\{\*?[A-Za-z0-9_:\-.]{2,80}\}\}'                                              // {{Sig_es_:signer1:signature}}
              . '|\\\\[A-Za-z]{1,12}\d{0,2}\\\\'                                                       // \s1\

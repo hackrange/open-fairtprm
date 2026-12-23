@@ -124,7 +124,6 @@ if ($currentView === 'expiring_contracts' && ($isAdmin || $isProcurement || $isC
             "SELECT vd.id as document_id, vd.contract_name, vd.contract_type,
                     vd.contract_expiration_date, vd.vendor_request_id,
                     r.vendor_name, r.id as vendor_id,
-                    DATEDIFF(vd.contract_expiration_date, CURDATE()) as days_until_expiry,
                     a.id as case_id, a.status as case_status, a.assigned_to,
                     au.full_name as assigned_to_name, au.email as assigned_to_email
              FROM vendor_documents vd
@@ -141,6 +140,8 @@ if ($currentView === 'expiring_contracts' && ($isAdmin || $isProcurement || $isC
                AND vd.contract_expiration_date <= DATE_ADD(CURDATE(), INTERVAL 90 DAY)
              ORDER BY vd.contract_expiration_date ASC"
         );
+        foreach ($expiringContractCases as &$ecRow) $ecRow['days_until_expiry'] = daysUntilDate($ecRow['contract_expiration_date']);
+        unset($ecRow);
     } catch (Exception $e) {
         error_log('Expiring contracts list error: ' . $e->getMessage());
     }

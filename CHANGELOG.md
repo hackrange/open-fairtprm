@@ -26,8 +26,29 @@ project adheres to [Semantic Versioning](https://semver.org/).
   recreate the container; Admin > Version shows the steps. A container that
   was upgraded with the button keeps working on its old operating system and
   database server, and the Version page says so.
+- **Sign-in limits are now enforced.** The session timeout, login attempts and
+  lockout time under Admin > General were saved but never applied. Values that
+  are still an old shipped default are set once to what was really in force (1
+  hour, 5 attempts, 30 minutes). Any other saved value now takes effect and
+  overrides `config.php`, so check that page after the upgrade.
+- **New emails.** Owners of GRC policies are reminded of a review that is due
+  within 30 days, at most once a week, and Cyber TPRM users hear of vendor
+  certificates that are about to expire. Both jobs can be switched off under
+  Admin > Scheduler.
 
 ### Added
+- **The in-app guide (Documentation) describes 3.1.0 and covers the Legal
+  modules.** It still described 2.6.2: many menu paths and button names were
+  out of date, and the CCPA and contract (CLM) pages were missing from its
+  contents list. The menu, button and field names it quotes exist in the application.
+  New or rewritten: the Legal section, CCPA vendors from scoping to closed
+  gaps, creating and importing contracts, playbook, AI review and runbooks,
+  final review, Word for the web, signing authorities, Acrobat Sign, renewals
+  and notice letters, certificates of insurance, effective terms, deletion,
+  CLM settings, a map of the Admin Portal, departed users, dark mode, and
+  more questions, troubleshooting rows and glossary terms. All eight
+  languages are updated. The printed contents list now follows the one on the
+  page, in the reader's language.
 - **Contracts: a restricted contract leaves a line on the vendor's Documents
   tab, and read access is asked for there.** Restricting a contract is the
   switch for the few contracts that are extremely sensitive; it is off for a
@@ -465,6 +486,18 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- Audit reports use AI only when asked, with the new **Draft with AI** button.
+  Before, opening the report started an AI job each time.
+- Framework cards show **Question Readiness** and framework reports show
+  **Requirement Coverage**, each with the numbers behind it. Both were called
+  compliance although they count different things.
+- Policy text is shown formatted, and the GRC menu opens on GRC pages.
+- FAIR result pages use the layout of the rest of the app and state the grade
+  factors the model really applies (D 1.6x, F 2.2x).
+- The company and vendor searches on GitHub run only once a GitHub token is
+  saved.
+- `docker-compose.yml` no longer has a `build` section: the image is pulled.
+- The unused sign-in type field under Admin > General is gone.
 - **Operating system: Ubuntu 26.04 LTS** (was Debian 12), with standard
   security maintenance until 2031. The image has fewer open operating system
   advisories: 214 distinct CVE entries matched its packages on the day of the
@@ -485,6 +518,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not change the operating system.
 
 ### Security
+- **Vendor page tabs follow the role on the server.** A stakeholder could open
+  the Documents, Risks and Assessments tabs of their own vendor by typing the
+  tab into the address, and see the names and dates of the files on record. A
+  tab that is not offered is no longer sent. File contents were always refused.
+- **Document upload checks the document type.** Procurement and legal users can
+  file contracts only, as the form and the edit page already required.
+  Reading prices from a stored document with AI follows the same rule.
+- File ids of uploaded vendor documents come from the secure random source.
 - **Security review of 2026-12-22 (source review and live testing of the whole
   application).** The fixes below came out of it. Each has a regression test
   that was shown to fail on the old code. Unless a line says otherwise, the
@@ -658,6 +699,56 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Onboarding forms and questionnaires no longer lose an answer** given while
+  another one is being saved. Answers are queued, a failed save is retried, and
+  the check mark appears once the server has the answer.
+- **DocuSign:** requests with signature fields were refused, because the page
+  number was one too low.
+- **Read the status now** reads DocuSign and Acrobat Sign at once, at most once a
+  minute, and says so when it has to wait.
+- **Signed PDFs** whose certificate comes from an intermediate authority are
+  traced to their root. An unknown root is still shown as not trusted.
+- **Audits:** a remediation plan can be added to a finding, and the PDF export
+  is no longer blank.
+- **Policy review reminders** are sent again.
+- **Approve in the vendor list** is audited, sets the review date and runs the
+  workflow rules, like the button on the vendor page.
+- **Procurement users** can save their fields on the vendor page, including
+  Procurement Onboarding, and see the values of the fields they cannot edit.
+- **Hero** can be set up again: its tab under Admin > Shadow SaaS did not open.
+  The Compliance Report, Print and Close buttons work as well, and Revoke on the
+  Embed Tokens page asks first.
+- **Cyber To-Do:** one count everywhere, overdue days count from the due date,
+  notes and assignees stay with their own item, and certificates from a vendor's
+  Documents tab appear.
+- **Security scores:** one grade scale on every page. Vendors scored only by the
+  built-in scanner show when they were last scored, and are no longer due for
+  a new score forever.
+- **Frameworks and dashboards:** a question counts once per framework, the
+  header matches the cards, and expired evidence reads Expired everywhere.
+- **Cyber Report:** question, domain and framework counts come from the data, and
+  gaps list their frameworks.
+- **Contract review:** editing instructions can no longer be inserted as contract
+  wording, the document's own party names are used, and a tracked deletion
+  inside pending text is no longer reported as an untracked change.
+- **Contracts:** new signature fields no longer land on each other, a refused
+  version says what is in the way, approval emails show the value, a comment
+  version gets its own file name, an Acrobat Sign error shows Adobe's
+  explanation, and finished contracts take no more edit access.
+- **Procurement contracts:** the MSA filter works, and the days to expiry are the
+  same in every list.
+- **Assessment emails** name the assessment, and the person who asks for one is
+  no longer stored as the vendor's primary contact.
+- **Emails** have a readable logo and their own preview line.
+- **Web firewall:** the browser icon is allowed, and the block list records the
+  method of each request.
+- **SQL Updates and Scheduler** show the real state of an update or job.
+- **In-app guide:** the figures for questions, domains and frameworks are current,
+  and the text matches the changes above, in all eight languages.
+- Many smaller layout, wording and time zone corrections across the vendor,
+  contract, risk register, profile and admin pages.
+- **Documentation page:** the contents list no longer covers the text in
+  windows narrower than about 1,400 pixels.
 - **SCIM updates work with the web firewall on.** The firewall's method rule
   refused every PATCH request, so an identity provider that updates users or
   groups with SCIM PATCH got HTTP 403 on an installation with the firewall

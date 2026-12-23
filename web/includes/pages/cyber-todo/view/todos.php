@@ -25,35 +25,29 @@
                 </div>
             </div>
 
+            <?php $cardQuery = $assignedFilter === '' ? '' : '&amp;assigned=' . (int)$assignedFilter; ?>
             <div class="stats-row">
-                <a href="?status=all" class="stat-card">
-                    <div class="value"><?php echo count($todoItems); ?></div>
+                <a href="?status=open<?php echo $cardQuery; ?>" class="stat-card">
+                    <div class="value"><?php echo count($cardItems); ?></div>
                     <div class="label"><?php echo e(t('cyber-todo.total_items')); ?></div>
                 </a>
-                <a href="?status=open&priority=high" class="stat-card" style="border-left: 3px solid #dc2626;">
-                    <div class="value" style="color: #dc2626;"><?php echo count(array_filter($todoItems, function($i) { return $i['priority'] <= 2; })); ?></div>
+                <a href="?status=open&amp;priority=high<?php echo $cardQuery; ?>" class="stat-card" style="border-left: 3px solid #dc2626;">
+                    <div class="value" style="color: #dc2626;"><?php echo $highCount; ?></div>
                     <div class="label"><?php echo e(t('cyber-todo.high_priority')); ?></div>
                 </a>
-                <a href="?status=open&past_due=1" class="stat-card" style="border-left: 3px solid #be123c;">
-                    <div class="value" style="color: #be123c;"><?php echo count(array_filter($todoItems, function($i) {
-                        // For custom todos, only count as past due if they have an explicit due_date that's past
-                        if ($i['type'] === 'custom') {
-                            return !empty($i['is_overdue']);
-                        }
-                        // For other types, check if date is in the past
-                        return !empty($i['date']) && strtotime($i['date']) < strtotime('today');
-                    })); ?></div>
+                <a href="?status=open&amp;past_due=1<?php echo $cardQuery; ?>" class="stat-card" style="border-left: 3px solid #be123c;">
+                    <div class="value" style="color: #be123c;"><?php echo $pastDueCount; ?></div>
                     <div class="label"><?php echo e(t('cyber-todo.past_due')); ?></div>
                 </a>
-                <a href="?status=open&type=cert_expiry" class="stat-card" style="border-left: 3px solid #f59e0b;">
+                <a href="?status=open&amp;type=cert_expiry<?php echo $cardQuery; ?>" class="stat-card" style="border-left: 3px solid #f59e0b;">
                     <div class="value" style="color: #f59e0b;"><?php echo $typeCounts['cert_expiry']['count'] ?? 0; ?></div>
                     <div class="label"><?php echo e(t('cyber-todo.cert_expirations')); ?></div>
                 </a>
-                <a href="?status=open&type=annual_review" class="stat-card" style="border-left: 3px solid #8b5cf6;">
+                <a href="?status=open&amp;type=annual_review<?php echo $cardQuery; ?>" class="stat-card" style="border-left: 3px solid #8b5cf6;">
                     <div class="value" style="color: #8b5cf6;"><?php echo $typeCounts['annual_review']['count'] ?? 0; ?></div>
                     <div class="label"><?php echo e(t('cyber-todo.annual_reviews')); ?></div>
                 </a>
-                <a href="?status=open&type=custom" class="stat-card" style="border-left: 3px solid #10b981;">
+                <a href="?status=open&amp;type=custom<?php echo $cardQuery; ?>" class="stat-card" style="border-left: 3px solid #10b981;">
                     <div class="value" style="color: #10b981;"><?php echo $typeCounts['custom']['count'] ?? 0; ?></div>
                     <div class="label"><?php echo e(t('cyber-todo.custom')); ?></div>
                 </a>

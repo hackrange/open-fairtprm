@@ -101,6 +101,7 @@ if ($includeShadowSaas) {
                ss.relationship_manager AS stakeholder_name,
                NULL AS stakeholder_email,
                ({$ssAvgScoreExpr}) AS avg_score,
+               " . SRSService::lastScoredSql('ss') . " AS last_scored_at,
                NULL AS scheduled_score_at
                {$ssTrafficLight},
                1 AS is_shadow_saas
@@ -118,6 +119,7 @@ if ($includeShadowSaas) {
                MAX(COALESCE(stakeholder_user.full_name, owner_user.full_name)) as stakeholder_name,
                MAX(COALESCE(stakeholder_user.email, owner_user.email)) as stakeholder_email,
                ({$avgScoreExpr}) AS avg_score,
+               {$lastScoredExpr} AS last_scored_at,
                ({$scheduledScoreExpr}) AS scheduled_score_at
                {$trafficLightSelect},
                0 AS is_shadow_saas
@@ -134,7 +136,7 @@ if ($includeShadowSaas) {
     // Sort un-rated (NULL) SSC rows last regardless of direction.
     $combinedOrderBy = $sortColumn === 'security_scorecard_rating'
         ? "(combined.security_scorecard_rating IS NULL), combined.security_scorecard_rating {$sortOrder}"
-        : "combined.{$sortColumn} {$sortOrder}";
+        : 'combined.' . ($sortColumn === 'last_srs_score_at' ? 'last_scored_at' : $sortColumn) . " {$sortOrder}";
     $combinedQuery = "
         SELECT * FROM (
             {$mainDataQuery}

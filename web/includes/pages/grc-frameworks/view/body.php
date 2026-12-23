@@ -222,12 +222,14 @@
             $yearFrameworks = array_values(array_filter($yearFrameworks, function($fw) use ($mappedFwIdSet) {
                 return in_array($fw['id'], $mappedFwIdSet);
             }));
-            // Recalculate stats
+            // The tiles summarize the figures the cards show: question readiness when the assessment has it
             $totalPct = 0; $needAttention = 0;
-            foreach ($yearFrameworks as $fw) {
+            foreach ($yearFrameworks as &$fw) {
+                if (isset($assessmentCompliance[$fw['code']])) $fw['_pct'] = (int)($assessmentCompliance[$fw['code']]['compliance_pct'] ?? 0);
                 $totalPct += $fw['_pct'];
                 if ($fw['_pct'] < 100 && !empty($fw['_status']['total_requirements'])) $needAttention++;
             }
+            unset($fw);
             $avgPct = count($yearFrameworks) > 0 ? round($totalPct / count($yearFrameworks)) : 0;
             $totalReqs = 0;
             foreach ($yearFrameworks as $fw) $totalReqs += ($fw['_status']['total_requirements'] ?? 0);
@@ -282,7 +284,7 @@
                         <option value="">-- <?php echo e(t('grc_frameworks.select_assessment')); ?> --</option>
                         <?php foreach ($allAssessments as $aItem): ?>
                         <option value="<?php echo (int)$aItem['id']; ?>" <?php echo $selectedAssessmentId === (int)$aItem['id'] ? 'selected' : ''; ?>>
-                            <?php echo e($aItem['assessment_ref'] . ' — ' . $aItem['title'] . ' (' . ucfirst($aItem['status']) . ')'); ?>
+                            <?php echo e($aItem['assessment_ref'] . ' — ' . $aItem['title'] . ' (' . GRCService::assessmentStatusLabel($aItem['status']) . ')'); ?>
                         </option>
                         <?php endforeach; ?>
                     </select>
@@ -300,7 +302,7 @@
                     <?php if ($selScopeName): ?>
                     <span><strong style="color:#374151;"><?php echo e(t('grc_frameworks.scope')); ?></strong> <?php echo e($selScopeName); ?></span>
                     <?php endif; ?>
-                    <span><strong style="color:#374151;"><?php echo e(t('grc_frameworks.status')); ?></strong> <?php echo ucfirst($selAssessment['status'] ?? ''); ?></span>
+                    <span><strong style="color:#374151;"><?php echo e(t('grc_frameworks.status')); ?></strong> <?php echo e(GRCService::assessmentStatusLabel($selAssessment['status'] ?? null)); ?></span>
                     <?php if (!empty($selAssessment['lead_auditor_name'])): ?>
                     <span><strong style="color:#374151;"><?php echo e(t('grc_frameworks.lead_auditor')); ?></strong> <?php echo e($selAssessment['lead_auditor_name']); ?></span>
                     <?php endif; ?>
@@ -374,6 +376,7 @@
                             <div class="fw-card-info">
                                 <div class="fw-card-code"><?php echo e($fw['code']); ?> <?php echo e($fw['version'] ?? ''); ?></div>
                                 <div class="fw-card-name"><?php echo e($fw['name']); ?></div>
+                                <div class="fw-card-measure"><strong><?php echo e(t($afc ? 'grc_frameworks.question_readiness' : 'grc_frameworks.control_readiness')); ?></strong><?php if ($afc): ?><br><?php echo e(t('grc_frameworks.readiness_base', $conforming, $partial, $totalMapped - $notApplicable)); ?><?php endif; ?></div>
                             </div>
                         </div>
                     </a>
@@ -401,7 +404,7 @@
                         </div>
                         <div class="fw-metric">
                             <div class="fw-metric-val gray"><?php echo $totalMapped; ?></div>
-                            <div class="fw-metric-lbl"><?php echo e(t('grc_frameworks.metric_total_mapped')); ?></div>
+                            <div class="fw-metric-lbl"><?php echo e(t($afc ? 'grc_frameworks.metric_total_mapped' : 'grc_frameworks.stat_total_requirements')); ?></div>
                         </div>
                     </div>
                     </a>

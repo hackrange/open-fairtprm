@@ -3,7 +3,8 @@
 */ ?>
     <?php if ($showGRCModule): ?>
     <!-- ═══════════ GRC Module (collapsible) ═══════════ -->
-    <details class="sidebar-module" id="module-grc">
+    <?php $_grcOpen = strncmp((string)$currentPage, 'grc_', 4) === 0 || (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isAuditor); ?>
+    <details class="sidebar-module" id="module-grc"<?php echo $_grcOpen ? ' open' : ''; ?>>
         <summary class="sidebar-module-header">
             <span class="module-label"><?php echo e(t('nav.module.grc')); ?></span>
         </summary>

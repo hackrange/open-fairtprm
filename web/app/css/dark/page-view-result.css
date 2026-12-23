@@ -1,20 +1,16 @@
 /* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
-html[data-theme="dark"] .section-header { color: #ffffff }
-html[data-theme="dark"] .section-content { background: #161616; border: 1px solid #3b3b3b }
-html[data-theme="dark"] .field-row { border-bottom: 1px solid #333333 }
-html[data-theme="dark"] .field-label { color: #a3a3a3 }
-html[data-theme="dark"] .field-value { color: #bcbcbc }
-html[data-theme="dark"] .empty-value { color: #999999 }
-html[data-theme="dark"] .status-draft { background: #1f1b0b; color: #c5a253 }
-html[data-theme="dark"] .status-completed { background: #1a241c; color: #9ee0a5 }
-html[data-theme="dark"] .btn-primary { background: #372a0a; color: #ffffff }
-html[data-theme="dark"] .btn-secondary { background: #6c757d; color: #ffffff }
-html[data-theme="dark"] .print-btn { background: #007bff; color: #ffffff }
 html[data-theme="dark"] .page-title { color: #bcbcbc }
+html[data-theme="dark"] .result-vendor { color: #a3a3a3 }
+html[data-theme="dark"] .result-card { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .result-card h2 { color: #bcbcbc }
+html[data-theme="dark"] .result-card h3 { color: #bcbcbc }
+html[data-theme="dark"] .result-meta { color: #aeb6c1 }
+html[data-theme="dark"] .result-figure { border: 1px solid #363739; border-left: 3px solid var(--theme-button-color) }
+html[data-theme="dark"] .figure-value { color: #bcbcbc }
+html[data-theme="dark"] .field-row { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .field-label { color: #9a9ea7 }
+html[data-theme="dark"] .field-value { color: #aeb6c1 }
+html[data-theme="dark"] .field-note { color: #9a9ea7 }
 @media print {
-  html[data-theme="dark"] .section-header { background: #ff6543 !important }
+  html[data-theme="dark"] .main-content { background: #161616 }
 }
-html[data-theme="dark"] .user-menu a { color: #bcbcbc; background: rgba(255, 101, 67, 0.1) }
-html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 101, 67, 0.2) }
-html[data-theme="dark"] .rd-navbar-brand { background-color: var(--theme-header-color) }
-html[data-theme="dark"] .rd-navbar-brand a, html[data-theme="dark"] .rd-navbar-brand div { color: #ffffff !important }

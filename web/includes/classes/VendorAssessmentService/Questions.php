@@ -299,4 +299,19 @@ trait VendorAssessmentServiceQuestions
         }
         return false;
     }
+
+    /** [sections, questions] the form shows this viewer: module and role rules applied, as on the form itself. */
+    public function formCounts(int $templateId, array $groups, bool $super): array
+    {
+        $maps = $this->getOnboardingCustomMaps($templateId);
+        $sees = fn(array $r, string $kind) => self::roleCanSee($r['visible_roles'] ?? null, $r['editable_roles'] ?? null,
+            $groups, $super, isset($maps[$kind][(int)$r['id']]));
+        $sections = $questions = 0;
+        foreach ($this->getSections($templateId) as $sec) {
+            if (!$sees($sec, 'sections')) continue;
+            $sections++;
+            $questions += count(array_filter($this->getQuestions($sec['id']), fn($q) => $sees($q, 'questions')));
+        }
+        return [$sections, $questions];
+    }
 }

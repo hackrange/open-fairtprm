@@ -88,19 +88,7 @@ trait SRSServiceTiers
 
         $combined = (int)round(array_sum($percents) / count($percents));
 
-        // Grade using admin-configured percentage thresholds
-        $aMin = (int)($config['grade_a_min'] ?? 90);
-        $bMin = (int)($config['grade_b_min'] ?? 80);
-        $cMin = (int)($config['grade_c_min'] ?? 70);
-        $dMin = (int)($config['grade_d_min'] ?? 60);
-
-        if ($combined >= $aMin) $grade = 'A';
-        elseif ($combined >= $bMin) $grade = 'B';
-        elseif ($combined >= $cMin) $grade = 'C';
-        elseif ($combined >= $dMin) $grade = 'D';
-        else $grade = 'F';
-
-        return ['score' => $combined, 'grade' => $grade, 'source_count' => count($percents)];
+        return ['score' => $combined, 'grade' => ScoreGrade::forPercent($combined), 'source_count' => count($percents)];
     }
 
     /**

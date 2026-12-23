@@ -352,19 +352,26 @@ function grcAutosave(form) {
         csvRows.push([<?php echo json_encode(t('grc-risks.csv_reference')); ?>,<?php echo json_encode(t('grc-risks.csv_title')); ?>,<?php echo json_encode(t('grc-risks.csv_category')); ?>,<?php echo json_encode(t('grc-risks.csv_owner')); ?>,<?php echo json_encode(t('grc-risks.csv_likelihood')); ?>,<?php echo json_encode(t('grc-risks.csv_impact')); ?>,<?php echo json_encode(t('grc-risks.csv_inherent_score')); ?>,<?php echo json_encode(t('grc-risks.csv_residual_score')); ?>,<?php echo json_encode(t('grc-risks.csv_treatment')); ?>,<?php echo json_encode(t('grc-risks.csv_status')); ?>,<?php echo json_encode(t('grc-risks.csv_mitigating_controls')); ?>].join(','));
         var likLabels = {1:<?php echo json_encode(t('grc-risks.label_rare')); ?>,2:<?php echo json_encode(t('grc-risks.label_unlikely')); ?>,3:<?php echo json_encode(t('grc-risks.label_possible')); ?>,4:<?php echo json_encode(t('grc-risks.label_likely')); ?>,5:<?php echo json_encode(t('grc-risks.label_almost_certain')); ?>};
         var impLabels = {1:<?php echo json_encode(t('grc-risks.label_insignificant')); ?>,2:<?php echo json_encode(t('grc-risks.label_minor')); ?>,3:<?php echo json_encode(t('grc-risks.label_moderate')); ?>,4:<?php echo json_encode(t('grc-risks.label_major')); ?>,5:<?php echo json_encode(t('grc-risks.label_catastrophic')); ?>};
+        // Text as the table shows it, quoted; a leading formula character is kept from running in a spreadsheet.
+        function csvText(v) {
+            v = String(v || '').trim();
+            if (/^[=+\-@]./.test(v)) v = "'" + v;
+            return v.replace(/"/g, '""');
+        }
         filtered.forEach(function(row) {
             var cells = row.querySelectorAll('td');
-            var ref = (row.dataset.ref || '').replace(/"/g, '""');
-            var title = (row.dataset.title || '').replace(/"/g, '""');
-            var category = (row.dataset.category || '').replace(/_/g, ' ').replace(/"/g, '""');
-            var owner = cells[3] ? cells[3].textContent.trim().replace(/"/g, '""') : '';
-            var likelihood = likLabels[parseInt(row.dataset.likelihood)] || '';
-            var impact = impLabels[parseInt(row.dataset.impact)] || '';
+            function cell(i) { return csvText(cells[i] ? cells[i].textContent : ''); }
+            var ref = csvText(row.dataset.ref);
+            var title = cell(1);
+            var category = cell(2);
+            var owner = cell(3);
+            var likelihood = cell(4) || likLabels[parseInt(row.dataset.likelihood)] || '';
+            var impact = cell(5) || impLabels[parseInt(row.dataset.impact)] || '';
             var inherent = row.dataset.inherent || '0';
             var residual = row.dataset.residual || '0';
-            var treatment = (row.dataset.treatment || '').replace(/"/g, '""');
-            var status = (row.dataset.status || '').replace(/_/g, ' ').replace(/"/g, '""');
-            var controls = (row.dataset.controls || '').replace(/"/g, '""');
+            var treatment = cell(8);
+            var status = cell(9);
+            var controls = csvText(row.dataset.controlNames);
             csvRows.push([
                 '"' + ref + '"',
                 '"' + title + '"',

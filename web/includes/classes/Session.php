@@ -31,6 +31,7 @@ class Session {
         $this->config = Config::getInstance();
         $this->db = Database::getInstance();
         $this->security = Security::getInstance();
+        SignInRules::apply($this->config, $this->db);
         $this->configureSession();
     }
 
@@ -133,7 +134,9 @@ class Session {
         // Double-starting a session is a great way to get confusing warnings.
         if (!isset($_SESSION)) {
             session_start([
-                'cookie_lifetime' => $lifetime,
+                // Longer than the idle limit: the cookie is only sent again when the ID changes (every 5 minutes).
+                // validateSession() enforces the limit itself.
+                'cookie_lifetime' => $lifetime + 600,
                 'cookie_secure'   => $secure,
                 'cookie_httponly' => $httponly,
                 'cookie_samesite' => $isEmbedRequest ? 'None' : $samesite,

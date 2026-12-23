@@ -175,6 +175,9 @@ $csrfToken = $security->generateCSRFToken();
                                 <?php if ($isAuditBased && !empty($fs['audit'])): ?>
                                 <div style="font-size:11px;color:#6b7280;margin-top:3px;"><?php echo e($fs['audit']['audit_ref'] . ' — ' . $fs['audit']['title']); ?></div>
                                 <?php endif; ?>
+                                <?php if ($isAuditBased): ?>
+                                <div style="font-size:11px;color:#6b7280;margin-top:3px;" data-audit-base><?php echo e(t('grc-dashboard.audit_base', $fs['conforming'], $fs['total_requirements'] - $fs['not_applicable'])); ?></div>
+                                <?php endif; ?>
                                 <?php if ($tileScope): ?>
                                 <span class="fw-card-scope" style="background:<?php echo e($tileScope['color'] ?? '#6b7280'); ?>;"><?php echo e($tileScope['name']); ?></span>
                                 <?php endif; ?>

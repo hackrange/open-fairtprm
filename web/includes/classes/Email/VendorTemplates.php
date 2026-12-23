@@ -25,7 +25,7 @@ return [
                     <tr>
                         <td style="padding: 30px;">
                             <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">{{greeting}}</p>
-                            <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">As part of our vendor risk management process, we require <strong>{{vendor_name}}</strong> to complete a security assessment.</p>
+                            <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">As part of our vendor risk management process, we require <strong>{{vendor_name}}</strong> to complete a security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}}.</p>
                             <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">Please click the button below to access and complete the assessment:</p>
                             <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 30px 0;">
                                 <tr>
@@ -50,7 +50,7 @@ return [
 </html>',
                     'text' => '{{greeting}}
 
-As part of our vendor risk management process, we require {{vendor_name}} to complete a security assessment.
+As part of our vendor risk management process, we require {{vendor_name}} to complete a security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}}.
 
 Please click the link below to access and complete the assessment:
 
@@ -74,7 +74,7 @@ Third Party Risk Management Team',
                 <tr><td style="background-color: #FFF3CD; border-left: 4px solid #FFC107; padding: 15px 30px;"><p style="margin: 0; color: #856404; font-size: 16px; font-weight: bold;">Assessment Due in 7 Days</p></td></tr>
                 <tr><td style="padding: 30px;">
                     <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">{{greeting}}</p>
-                    <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">This is a reminder that the security assessment for <strong>{{vendor_name}}</strong> is due in <strong>{{days_left}} days</strong> on <strong>{{expires_at}}</strong>.</p>
+                    <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">This is a reminder that the security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}} for <strong>{{vendor_name}}</strong> is due in <strong>{{days_left}} days</strong> on <strong>{{expires_at}}</strong>.</p>
                     <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">Please click the button below to complete the assessment before it expires:</p>
                     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 30px 0;"><tr><td align="center"><a href="{{assessment_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Complete Assessment</a></td></tr></table>
                 </td></tr>
@@ -89,7 +89,7 @@ Third Party Risk Management Team',
 
 {{greeting}}
 
-This is a reminder that the security assessment for {{vendor_name}} is due in {{days_left}} days on {{expires_at}}.
+This is a reminder that the security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}} for {{vendor_name}} is due in {{days_left}} days on {{expires_at}}.
 
 Please click the link below to complete the assessment before it expires:
 
@@ -111,7 +111,7 @@ This is an automated reminder from {{system_title}}. Please do not reply to this
                 <tr><td style="background-color: #FFF3CD; border-left: 4px solid #FF9800; padding: 15px 30px;"><p style="margin: 0; color: #856404; font-size: 16px; font-weight: bold;">Assessment Due in 3 Days</p></td></tr>
                 <tr><td style="padding: 30px;">
                     <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">{{greeting}}</p>
-                    <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">This is an urgent reminder that the security assessment for <strong>{{vendor_name}}</strong> is due in <strong>{{days_left}} days</strong> on <strong>{{expires_at}}</strong>.</p>
+                    <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">This is an urgent reminder that the security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}} for <strong>{{vendor_name}}</strong> is due in <strong>{{days_left}} days</strong> on <strong>{{expires_at}}</strong>.</p>
                     <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">Please complete it as soon as possible to avoid expiration:</p>
                     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 30px 0;"><tr><td align="center"><a href="{{assessment_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Complete Assessment</a></td></tr></table>
                 </td></tr>
@@ -126,7 +126,7 @@ This is an automated reminder from {{system_title}}. Please do not reply to this
 
 {{greeting}}
 
-This is an urgent reminder that the security assessment for {{vendor_name}} is due in {{days_left}} days on {{expires_at}}.
+This is an urgent reminder that the security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}} for {{vendor_name}} is due in {{days_left}} days on {{expires_at}}.
 
 Please complete it as soon as possible to avoid expiration:
 
@@ -148,7 +148,7 @@ This is an automated reminder from {{system_title}}. Please do not reply to this
                 <tr><td style="background-color: #F8D7DA; border-left: 4px solid #DC3545; padding: 15px 30px;"><p style="margin: 0; color: #721C24; font-size: 16px; font-weight: bold;">Assessment Expires Today</p></td></tr>
                 <tr><td style="padding: 30px;">
                     <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">{{greeting}}</p>
-                    <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">The security assessment for <strong>{{vendor_name}}</strong> expires <strong>today, {{expires_at}}</strong>. After this date, the assessment link will no longer be accessible.</p>
+                    <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">The security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}} for <strong>{{vendor_name}}</strong> expires <strong>today, {{expires_at}}</strong>. After this date, the assessment link will no longer be accessible.</p>
                     <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">Please complete it immediately:</p>
                     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 30px 0;"><tr><td align="center"><a href="{{assessment_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Complete Assessment Now</a></td></tr></table>
                 </td></tr>
@@ -163,7 +163,7 @@ This is an automated reminder from {{system_title}}. Please do not reply to this
 
 {{greeting}}
 
-The security assessment for {{vendor_name}} expires today, {{expires_at}}. After this date, the assessment link will no longer be accessible.
+The security assessment{{#assessment_name}} ({{assessment_name}}){{/assessment_name}} for {{vendor_name}} expires today, {{expires_at}}. After this date, the assessment link will no longer be accessible.
 
 Please complete it immediately:
 

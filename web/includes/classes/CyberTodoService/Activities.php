@@ -6,7 +6,8 @@ trait CyberTodoServiceActivities
 {
     /**
      * For each todo item, pull its activity history and determine open/closed status.
-     * Uses a batched query (one query for all items) instead of N+1.
+     * Uses a batched query (one query for all items) instead of N+1. An activity belongs to the item of its own type:
+     * a vendor can have several items (a review, a contract, custom to-dos) and each keeps its own notes and assignee.
      */
     public function enrichWithActivities(array &$todoItems): void
     {
@@ -45,7 +46,7 @@ trait CyberTodoServiceActivities
                     [':ref_type' => $refType]
                 );
                 foreach ($rows as $row) {
-                    $key = $row['reference_type'] . ':' . $row['reference_id'];
+                    $key = $row['todo_type'] . ':' . $row['reference_type'] . ':' . $row['reference_id'];
                     $allActivities[$key][] = $row;
                 }
             }
@@ -55,8 +56,14 @@ trait CyberTodoServiceActivities
 
         // Map activities back to each todo item
         foreach ($todoItems as &$item) {
-            $key = $item['reference_type'] . ':' . $item['reference_id'];
-            $activities = $allActivities[$key] ?? [];
+            $activities = $allActivities[self::itemKey($item)] ?? [];
+            if (!empty($item['contract_document_id'])) {
+                // The reminder job writes one row per contract; another contract's row is not this item's
+                $activities = array_values(array_filter($activities, function ($a) use ($item) {
+                    $doc = json_decode((string)($a['metadata'] ?? ''), true)['document_id'] ?? null;
+                    return $doc === null || (int)$doc === (int)$item['contract_document_id'];
+                }));
+            }
             $item['activities'] = $activities;
             $openActivities = array_filter($activities, function ($a) { return $a['status'] !== 'closed'; });
             $item['has_open_activities'] = !empty($openActivities);
@@ -80,6 +87,66 @@ trait CyberTodoServiceActivities
     }
 
     // ========================================================================
+    // The open list: the one source for the page, its cards, the sidebar and the dashboard
+    // ========================================================================
+
+    /** Every item with its activities, gathered once per request. */
+    public function allItems(): array
+    {
+        if (self::$allItems === null) {
+            $items = $this->gatherAllTodoItems();
+            $this->enrichWithActivities($items);
+            self::$allItems = $items;
+        }
+        return self::$allItems;
+    }
+
+    /** Identifies an item across notes, assignments and snoozes: type, record type, record id. */
+    public static function itemKey(array $item): string
+    {
+        return ($item['type'] ?? '') . ':' . ($item['reference_type'] ?? '') . ':' . ($item['reference_id'] ?? '');
+    }
+
+    /** Items snoozed right now: item key => until when. */
+    public function snoozed(): array
+    {
+        $out = [];
+        try {
+            $rows = $this->db->fetchAll('SELECT todo_type, reference_type, reference_id, snoozed_until FROM cyber_todo_snoozes WHERE snoozed_until > NOW()');
+            foreach ($rows as $r) $out[$r['todo_type'] . ':' . $r['reference_type'] . ':' . $r['reference_id']] = $r['snoozed_until'];
+        } catch (\Exception $e) {
+            // Table may not exist yet
+        }
+        return $out;
+    }
+
+    /** What still needs doing: open and not snoozed, most urgent first. */
+    public function openItems(): array
+    {
+        $snoozed = $this->snoozed();
+        $open = $this->filterAndSort($this->allItems(), '', 'open', '', '');
+        return array_values(array_filter($open, fn($i) => !isset($snoozed[self::itemKey($i)])));
+    }
+
+    /** The items assigned to one person, on the item itself or on one of its activities. */
+    public static function assignedTo(array $items, int $userId): array
+    {
+        return array_values(array_filter($items, function ($item) use ($userId) {
+            foreach (array_merge([$item], $item['activities'] ?? []) as $row) {
+                if (!empty($row['assigned_to']) && (int)$row['assigned_to'] === $userId) return true;
+            }
+            return false;
+        }));
+    }
+
+    /** Past its date; a custom to-do only when it has a due date of its own. */
+    public static function isPastDue(array $item): bool
+    {
+        if ($item['type'] === 'custom') return !empty($item['is_overdue']);
+        return !empty($item['date']) && strtotime($item['date']) < strtotime('today');
+    }
+
+    // ========================================================================
     // Filtering & Sorting -- the funnel from "all items" to "what you see"
     // ========================================================================
 
@@ -92,21 +159,7 @@ trait CyberTodoServiceActivities
         // Assigned-to filter -- show only items assigned to a specific user
         if (!empty($assignedFilter)) {
             $assignedId = (int) $assignedFilter;
-            $todoItems = array_filter($todoItems, function ($item) use ($assignedId) {
-                // Check direct assignment on the item (custom todos, enriched items)
-                if (!empty($item['assigned_to']) && (int)$item['assigned_to'] === $assignedId) {
-                    return true;
-                }
-                // Check activities for assignment
-                if (!empty($item['activities'])) {
-                    foreach ($item['activities'] as $act) {
-                        if (!empty($act['assigned_to']) && (int)$act['assigned_to'] === $assignedId) {
-                            return true;
-                        }
-                    }
-                }
-                return false;
-            });
+            $todoItems = self::assignedTo($todoItems, $assignedId);
         }
 
         // Type filter
@@ -126,10 +179,7 @@ trait CyberTodoServiceActivities
         // Past due filter
         if ($pastDueFilter === '1') {
             $todoItems = array_filter($todoItems, function ($item) {
-                if ($item['type'] === 'custom') {
-                    return !empty($item['is_overdue']);
-                }
-                return !empty($item['date']) && strtotime($item['date']) < strtotime('today');
+                return self::isPastDue($item);
             });
         }
 
@@ -200,8 +250,10 @@ trait CyberTodoServiceActivities
                 ON a.reference_type = 'vendor_onboarding_requests' AND a.reference_id = v.id
             LEFT JOIN vendor_assessments va
                 ON a.reference_type = 'vendor_assessments' AND a.reference_id = va.id
+            LEFT JOIN vendor_documents vd
+                ON a.reference_type = 'vendor_documents' AND a.reference_id = vd.id
             LEFT JOIN vendor_onboarding_requests v2
-                ON va.vendor_request_id = v2.id
+                ON v2.id = COALESCE(va.vendor_request_id, vd.vendor_request_id)
             LEFT JOIN users creator ON COALESCE(v.created_by, v2.created_by) = creator.id
             LEFT JOIN vendor_onboarding_stakeholders vos_stakeholder
                 ON COALESCE(v.id, v2.id) = vos_stakeholder.request_id AND vos_stakeholder.role = 'stakeholder'
@@ -244,11 +296,13 @@ trait CyberTodoServiceActivities
                     "SELECT a.*, u.full_name as created_by_name
                      FROM cyber_todo_activities a
                      LEFT JOIN users u ON a.created_by = u.id
-                     WHERE a.reference_type = :ref_type
+                     WHERE a.todo_type = :todo_type
+                       AND a.reference_type = :ref_type
                        AND a.reference_id = :ref_id
                        AND a.id != :current_id
                      ORDER BY a.created_at ASC",
                     [
+                        ':todo_type' => $action['todo_type'],
                         ':ref_type' => $action['reference_type'],
                         ':ref_id' => $action['reference_id'],
                         ':current_id' => $action['id']

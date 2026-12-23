@@ -10,20 +10,6 @@ function displayUpguardScore(int $rawScore, string $mode, int $maxScore): string
     return (string)$rawScore;
 }
 
-function calculateAvgGrade(?int $avgScore, array $shodanConfig): ?string
-{
-    if ($avgScore === null) return null;
-    $aMin = (int)($shodanConfig['grade_a_min'] ?? 90);
-    $bMin = (int)($shodanConfig['grade_b_min'] ?? 75);
-    $cMin = (int)($shodanConfig['grade_c_min'] ?? 60);
-    $dMin = (int)($shodanConfig['grade_d_min'] ?? 40);
-    if ($avgScore >= $aMin) return 'A';
-    if ($avgScore >= $bMin) return 'B';
-    if ($avgScore >= $cMin) return 'C';
-    if ($avgScore >= $dMin) return 'D';
-    return 'F';
-}
-
 function formatBytes($bytes) {
     if ($bytes === 0) return '0 B';
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];

@@ -67,6 +67,8 @@ require __DIR__ . '/sidebar/setup.php';
     .sidebar-module > summary.sidebar-module-header::before,
     .sidebar-module > summary.sidebar-module-header::after { content: none !important; display: none !important; }
     .sidebar-module-header .module-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--theme-button-color, #ff6543); opacity: 1; transition: opacity 0.2s; }
+    .sidebar-module-header .module-label::after { content: '\25B8'; display: inline-block; margin-left: 6px; transition: transform 0.2s ease; }
+    .sidebar-module[open] > .sidebar-module-header .module-label::after { transform: rotate(90deg); }
     .sidebar-module-header:hover .module-label { opacity: 0.8; }
     .sidebar-module-body { padding-top: 0; padding-bottom: 4px; position: relative; }
     .sidebar-module-body::before { content: ""; display: block; height: 2px; background: var(--theme-button-color, #ff6543); margin: 0 20px 8px; opacity: 0.5; border-radius: 1px; }

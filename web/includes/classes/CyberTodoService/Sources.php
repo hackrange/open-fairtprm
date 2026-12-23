@@ -26,8 +26,8 @@ trait CyberTodoServiceSources
     }
 
     /**
-     * SOURCE 1: ISO 27001 Certificate Expirations
-     * Find any vendor assessments with certificates expiring in the next 90 days
+     * SOURCE 1: Certificate Expirations
+     * Certificates from completed assessments and from vendors' Documents tabs that expire in the next 90 days
      * (or already expired). Nothing ruins your day like a lapsed cert.
      */
     public function getExpiringCertificates(): array
@@ -64,6 +64,26 @@ trait CyberTodoServiceSources
             ];
         }
 
+        // Certificates filed on a vendor's Documents tab (SOC 2 reports, ISO certificates)
+        foreach ((new CertificateReminders($this->db))->expiring(90) as $cert) {
+            $days = (int)$cert['days_until_expiry'];
+            $items[] = [
+                'type' => 'cert_expiry',
+                'type_label' => 'Certificate Expiry',
+                'priority' => $days < 0 ? 1 : 2,
+                'title' => $cert['vendor_name'],
+                'description' => $cert['label'] . ($days < 0
+                    ? ' expired ' . abs($days) . ' days ago'
+                    : ' expires in ' . $days . ' days'),
+                'link' => 'vendor-onboarding.php?id=' . $cert['vendor_request_id'] . '&tab=documents',
+                'reference_type' => 'vendor_documents',
+                'reference_id' => $cert['id'],
+                'badge' => $days < 0 ? 'Expired' : 'Expiring Soon',
+                'badge_color' => $days < 0 ? '#dc2626' : '#f59e0b',
+                'date' => $cert['certification_expiration_date']
+            ];
+        }
+
         return $items;
     }
 
@@ -79,8 +99,9 @@ trait CyberTodoServiceSources
         $needsRescore = $this->srsService->getVendorsNeedingRescore(50);
 
         foreach ($needsRescore as $vendor) {
-            $daysSinceScore = !empty($vendor['last_srs_score_at'])
-                ? (int) floor((time() - strtotime($vendor['last_srs_score_at'])) / 86400)
+            $lastScored = SRSService::lastScoredAt($vendor);
+            $daysSinceScore = $lastScored
+                ? (int) floor((time() - strtotime($lastScored)) / 86400)
                 : null;
             $items[] = [
                 'type' => 'srs_rescore',
@@ -95,7 +116,7 @@ trait CyberTodoServiceSources
                 'reference_id' => $vendor['id'],
                 'badge' => 'Needs Rescore',
                 'badge_color' => '#f59e0b',
-                'date' => $vendor['last_srs_score_at']
+                'date' => $lastScored
             ];
         }
 
@@ -154,17 +175,20 @@ trait CyberTodoServiceSources
 
     /**
      * SOURCE 4: Annual Reviews Needed
-     * Vendors that haven't had their annual review in over a year.
-     * Compliance requires these, and auditors WILL ask about them.
+     * Vendors whose annual review date has come: the date on the vendor, or a year after the last review (or after the
+     * vendor came in, if there was none). Compliance requires these, and auditors WILL ask about them.
      */
     public function getAnnualReviewsDue(): array
     {
         $items = [];
+        $due = 'DATE(COALESCE(r.last_annual_review_due, DATE_ADD(COALESCE(r.last_annual_review, r.submitted_at, r.created_at),'
+             . ' INTERVAL 365 DAY)))';
         $needsReview = $this->db->fetchAll("
             SELECT r.id, r.vendor_name, r.created_at, r.last_annual_review,
                    MAX(COALESCE(stakeholder_user.full_name, owner_user.full_name, creator.full_name)) as stakeholder_name,
                    MAX(COALESCE(stakeholder_user.email, owner_user.email, creator.email)) as stakeholder_email,
-                   MAX(DATEDIFF(NOW(), COALESCE(r.last_annual_review, r.created_at))) as days_since_review
+                   {$due} as due_date,
+                   DATEDIFF(CURDATE(), {$due}) as days_overdue
             FROM vendor_onboarding_requests r
             LEFT JOIN users creator ON r.created_by = creator.id
             LEFT JOIN vendor_onboarding_stakeholders vos_stakeholder
@@ -174,29 +198,27 @@ trait CyberTodoServiceSources
                 ON r.id = vos_owner.request_id AND vos_owner.role = 'owner'
             LEFT JOIN users owner_user ON vos_owner.user_id = owner_user.id
             WHERE r.status IN ('approved', 'submitted', 'in_review')
-              AND (
-                  r.last_annual_review IS NULL AND r.created_at < DATE_SUB(NOW(), INTERVAL 1 YEAR)
-                  OR r.last_annual_review < DATE_SUB(NOW(), INTERVAL 1 YEAR)
-              )
-            GROUP BY r.id, r.vendor_name, r.created_at, r.last_annual_review
-            ORDER BY days_since_review DESC
+              AND {$due} <= CURDATE()
+            GROUP BY r.id, r.vendor_name, r.created_at, r.submitted_at, r.last_annual_review, r.last_annual_review_due
+            ORDER BY days_overdue DESC
             LIMIT 100
         ");
 
         foreach ($needsReview as $vendor) {
-            $lastReviewDate = $vendor['last_annual_review'] ?? $vendor['created_at'];
+            $late = (int)$vendor['days_overdue'];
             $items[] = [
                 'type' => 'annual_review',
                 'type_label' => 'Annual Review',
                 'priority' => 4,
                 'title' => $vendor['vendor_name'],
-                'description' => 'Annual review due (' . $vendor['days_since_review'] . ' days overdue). Stakeholder: ' . ($vendor['stakeholder_name'] ?? 'Unknown') . ($vendor['stakeholder_email'] ? ' (' . $vendor['stakeholder_email'] . ')' : ''),
+                'description' => 'Annual review due ' . date('M j, Y', strtotime($vendor['due_date']))
+                    . ($late > 0 ? ' (' . $late . ($late === 1 ? ' day' : ' days') . ' overdue)' : '') . '. Stakeholder: ' . ($vendor['stakeholder_name'] ?? 'Unknown') . ($vendor['stakeholder_email'] ? ' (' . $vendor['stakeholder_email'] . ')' : ''),
                 'link' => 'vendor-onboarding.php?id=' . $vendor['id'],
                 'reference_type' => 'vendor_onboarding_requests',
                 'reference_id' => $vendor['id'],
                 'badge' => 'Annual Review',
                 'badge_color' => '#8b5cf6',
-                'date' => $lastReviewDate,
+                'date' => $vendor['due_date'],
                 'can_mark_reviewed' => true
             ];
         }
@@ -305,7 +327,8 @@ trait CyberTodoServiceSources
     /**
      * SOURCE 7: Custom/User-Created Todos
      * Sometimes you just need to add your own tasks. These are free-form items
-     * that users created manually, optionally linked to a specific vendor.
+     * that users created manually, optionally linked to a specific vendor. Replies and notes on such an item
+     * belong to it and are not items of their own.
      */
     public function getCustomTodos(): array
     {
@@ -318,6 +341,8 @@ trait CyberTodoServiceSources
             LEFT JOIN vendor_onboarding_requests v ON a.reference_type = 'vendor_onboarding_requests' AND a.reference_id = v.id
             WHERE a.todo_type = 'custom'
               AND a.status != 'closed'
+              AND a.parent_id IS NULL
+              AND a.reference_type <> 'cyber_todo_activities'
             ORDER BY a.due_date ASC, a.created_at DESC
             LIMIT 200
         ");

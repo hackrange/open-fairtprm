@@ -135,7 +135,7 @@ trait ContractServiceRecords
                 "SELECT id FROM contract_versions WHERE contract_id = :c ORDER BY version_no DESC LIMIT 1", [':c' => $id])['id'] ?? 0);
             $v = $vid ? $this->version($id, $vid) : null;
             if (!$v) throw new InvalidArgumentException('contracts.err_signature_version');
-            if ($this->finalityIssues($v)) throw new RuntimeException('contracts.err_not_final');
+            if ($this->finalityIssues($v)) throw new ContractNotFinalError($this->finalityDetail($v));
             // Final review gate (CLM setting): a passing final review of this version, or a reason.
             if (!class_exists('ContractReviewService')) require_once __DIR__ . '/../ContractReviewService.php';
             // $finalCoveredBy: the agreed version a clean copy was made from (same text, changes accepted).

@@ -4,6 +4,7 @@ require_once __DIR__ . '/GRCService/Controls.php';
 require_once __DIR__ . '/GRCService/Compliance.php';
 require_once __DIR__ . '/GRCService/Scopes.php';
 require_once __DIR__ . '/GRCService/Catalog.php';
+require_once __DIR__ . '/GRCService/Labels.php';
 
 /**
  * GRC Unified Compliance Engine - Core Service
@@ -26,7 +27,8 @@ class GRCService {
         GRCServiceControls,
         GRCServiceCompliance,
         GRCServiceScopes,
-        GRCServiceCatalog;
+        GRCServiceCatalog,
+        GRCServiceLabels;
 
     private static $instance = null;
     private $db;

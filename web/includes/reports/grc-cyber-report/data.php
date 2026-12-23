@@ -54,6 +54,7 @@ $answered       = (int)($progress['answered'] ?? 0);
 $overallScore   = number_format((float)($assessment['overall_fairscore'] ?? 0), 1);
 $compliancePct  = (int)($assessment['overall_compliance_pct'] ?? 0);
 $gapCount       = count($gaps);
+$domainCount    = (int)($db->fetchOne('SELECT COUNT(DISTINCT domain_id) AS c FROM grc_unified_questions')['c'] ?? 0);
 $reportDate     = date('F j, Y');
 $fileName       = str_replace(' ', '_', $orgName) . '_Cyber_Report_' . date('Ymd') . '.pdf';
 

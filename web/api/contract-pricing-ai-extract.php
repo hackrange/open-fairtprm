@@ -86,8 +86,11 @@ if (!empty($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
 } elseif (!empty($_POST['document_id'])) {
     // Edit mode: load encrypted document from DB, decrypt, extract text
     $documentId = intval($_POST['document_id']);
+    // The edit form's rule: these groups see every vendor, but procurement and legal users edit contracts only.
+    $contractsOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
     $doc = $db->fetchOne(
-        "SELECT encrypted_data, mime_type FROM vendor_documents WHERE id = :id AND is_active = 1",
+        "SELECT encrypted_data, mime_type FROM vendor_documents WHERE id = :id AND is_active = 1"
+        . ($contractsOnly ? " AND document_type = 'contract'" : ''),
         [':id' => $documentId]
     );
 

@@ -56,6 +56,9 @@ if (!$auditDetail) {
 
 $hasReport = !empty($auditDetail['report_file_name']);
 $csrfToken = $security->generateCSRFToken();
+// AI drafting exists for the SOC 2 report only
+$canDraftAi = AIPlatformService::getInstance()->isEnabled()
+    && (stripos((string)$auditDetail['framework_code'], 'SOC2') !== false || stripos((string)$auditDetail['framework_name'], 'SOC 2') !== false);
 
 $currentPage = 'grc_audits';
 ?>
@@ -225,6 +228,9 @@ $currentPage = 'grc_audits';
             <div class="report-toolbar">
                 <span class="toolbar-title"><?php echo e(t('grc-audit-report.report_editor')); ?></span>
                 <a href="grc-audits.php?view=<?php echo (int)$auditId; ?>" class="btn btn-sm btn-outline"><?php echo e(t('grc-audit-report.back_to_audit')); ?></a>
+                <?php if ($canDraftAi): ?>
+                <button type="button" class="btn btn-sm btn-outline" id="btnDraftAi" data-action="draft-ai" disabled><?php echo e(t('grc-audit-report.draft_with_ai')); ?></button>
+                <?php endif; ?>
                 <button type="button" class="btn btn-sm btn-primary" id="btnSavePdf" data-action="save-pdf" disabled><?php echo e(t('grc-audit-report.save_as_pdf')); ?></button>
                 <button type="button" class="btn btn-sm btn-outline" id="btnDownload" data-action="download-report" style="<?php echo $hasReport ? '' : 'display:none;'; ?>background:#f0fdf4;border-color:#22c55e;color:#15803d;"><?php echo e(t('grc-audit-report.download_latest')); ?></button>
                 <button type="button" class="btn btn-sm btn-danger" id="btnDelete" data-action="delete-report" style="<?php echo $hasReport ? '' : 'display:none;'; ?>"><?php echo e(t('grc-audit-report.delete_report')); ?></button>
@@ -289,16 +295,22 @@ $currentPage = 'grc_audits';
         }
     }
 
-    // Load report sections via API
-    function loadReport() {
+    // Load report sections via API: the template text, or an AI draft when the button asks for one
+    function aiBusy(on) {
+        var b = document.getElementById('btnDraftAi');
+        if (b) b.disabled = on;
+    }
+    function loadReport(useAi) {
+        aiBusy(true);
         fetch('api/grc-generate-report.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ audit_id: _auditId, csrf_token: _csrfToken })
+            body: JSON.stringify({ audit_id: _auditId, csrf_token: _csrfToken, use_ai: useAi === true })
         })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.csrf_token) _csrfToken = data.csrf_token;
+            if (!data.ai_job_id) aiBusy(false);
             if (data.error) {
                 showAlert(data.error, 'danger');
                 document.getElementById('loadingOverlay').innerHTML = '<div style="color:#991b1b;">Failed to generate report: ' + escapeHtml(data.error) + '</div>';
@@ -311,6 +323,7 @@ $currentPage = 'grc_audits';
             renderSections(data.report, data.framework_name);
             // If AI sections were queued, poll and merge when ready
             if (data.ai_job_id) {
+                showAlert(<?php echo json_encode(t('grc-audit-report.ai_drafting')); ?>, 'info');
                 (function pollJob() {
                     setTimeout(function() {
                         fetch('api/ai-job-status.php?id=' + data.ai_job_id).then(function(r) { return r.json(); }).then(function(poll) {
@@ -319,8 +332,10 @@ $currentPage = 'grc_audits';
                                 // Merge AI sections into the report
                                 var merged = Object.assign({}, data.report, poll.result.sections);
                                 renderSections(merged, data.framework_name);
-                            } else if (poll.status !== 'failed') { pollJob(); }
-                        }).catch(function() {});
+                                aiBusy(false);
+                            } else if (poll.status !== 'failed' && poll.status !== 'completed') { pollJob(); }
+                            else { aiBusy(false); showAlert(<?php echo json_encode(t('grc-audit-report.ai_failed')); ?>, 'danger'); }
+                        }).catch(function() { aiBusy(false); });
                     }, 3000);
                 })();
             }
@@ -512,6 +527,7 @@ $currentPage = 'grc_audits';
         if (action === 'save-pdf') {
             savePdf();
         }
+        if (action === 'draft-ai' && confirm(<?php echo json_encode(t('grc-audit-report.ai_replace_confirm')); ?>)) loadReport(true);
 
         if (action === 'download-report') {
             window.location.href = 'api/grc-report-download.php?audit_id=' + _auditId;
@@ -525,26 +541,10 @@ $currentPage = 'grc_audits';
             window.print();
         }
 
-        if (action === 'expand-all') {
-            var bodies = document.querySelectorAll('.report-section-body');
-            var icons = document.querySelectorAll('.toggle-icon');
-            for (var i = 0; i < bodies.length; i++) {
-                bodies[i].classList.remove('hidden');
-            }
-            for (var j = 0; j < icons.length; j++) {
-                icons[j].classList.remove('collapsed');
-            }
-        }
-
-        if (action === 'collapse-all') {
-            var bodies = document.querySelectorAll('.report-section-body');
-            var icons = document.querySelectorAll('.toggle-icon');
-            for (var i = 0; i < bodies.length; i++) {
-                bodies[i].classList.add('hidden');
-            }
-            for (var j = 0; j < icons.length; j++) {
-                icons[j].classList.add('collapsed');
-            }
+        if (action === 'expand-all' || action === 'collapse-all') {
+            var hide = action === 'collapse-all';
+            document.querySelectorAll('.report-section-body').forEach(function(b) { b.classList.toggle('hidden', hide); });
+            document.querySelectorAll('.toggle-icon').forEach(function(i) { i.classList.toggle('collapsed', hide); });
         }
     });
 

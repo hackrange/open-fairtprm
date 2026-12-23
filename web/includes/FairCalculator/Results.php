@@ -117,8 +117,8 @@ trait FairCalculatorResults
 
         // Note which intelligence sources were used
         $sources = [];
-        if (!empty($results['shodan_available'])) $sources[] = 'Shodan';
-        if (!empty($results['upguard_available'])) $sources[] = 'UpGuard';
+        if (!empty($results['shodan_available'])) $sources[] = 'Security scanner';
+        if (!empty($results['upguard_available'])) $sources[] = 'Outside rating';
         if (!empty($sources)) {
             $formatted['Security Intelligence Sources'] = implode(', ', $sources);
         }

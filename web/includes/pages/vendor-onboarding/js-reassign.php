@@ -178,7 +178,10 @@
         }
 
         toggleBtn.addEventListener('click', function() { setEditMode(true); });
-        if (cancelBtn) cancelBtn.addEventListener('click', function() { setEditMode(false); });
+        // Cancel loads the page again: that drops every typed value, the phone and VAT widgets included.
+        if (cancelBtn) cancelBtn.addEventListener('click', function() {
+            window.location.href = 'vendor-onboarding.php?id=<?php echo (int)$requestId; ?>';
+        });
 
         // "Add VAT" buttons (shown when no VAT is on file) jump straight into edit
         // mode and focus the VAT field.
@@ -194,9 +197,9 @@
     </script>
     <?php endif; ?>
 
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/phone-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/vat-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/domain-input.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>

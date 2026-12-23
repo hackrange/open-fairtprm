@@ -32,7 +32,7 @@
             </li>
             <?php if (hasPermission('annual_review.read_assigned') || hasGroup('stakeholder')): ?>
             <li>
-                <a href="vendor-annual-reviews-list.php?filter=overdue"<?php echo $_isActive('annual_reviews') ? ' class="active"' : ''; ?>>
+                <a href="vendor-annual-reviews-list.php?filter=all"<?php echo $_isActive('annual_reviews') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/calendar-check-01.svg" alt="" width="18" height="18"></span>
                     <span><?php echo e(t('nav.required_annual_review')); ?></span>
                     <?php if ($stakeholderAnnualReviewCount > 0): ?>

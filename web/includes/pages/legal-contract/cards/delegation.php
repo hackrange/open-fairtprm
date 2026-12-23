@@ -19,7 +19,9 @@
                     <?php endif; ?>
                     <?php $delegatedIds = array_map(fn($d) => (int)$d['user_id'], $clmDelegates);
                           $grantable = array_filter($clmProcurement, fn($u) => !in_array((int)$u['id'], $delegatedIds, true)); ?>
-                    <?php if ($grantable): ?>
+                    <?php if (in_array($clm['status'], ContractService::CLOSED, true)): ?>
+                    <p class="clm-small" id="delegationClosed"><?php echo e(t('contracts.err_delegate_closed')); ?></p>
+                    <?php elseif ($grantable): ?>
                     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="delegate">

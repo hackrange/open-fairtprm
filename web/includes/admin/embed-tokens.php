@@ -347,7 +347,7 @@ $showCreate = isset($_GET['created']) || !empty($_GET['new']);
 </div>
 <?php endif; ?>
 
-<script>
+<script nonce="<?php echo cspNonce(); ?>">
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.embed-revoke-form').forEach(function(form) {
         form.addEventListener('submit', function(e) {

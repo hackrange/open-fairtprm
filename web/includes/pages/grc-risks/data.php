@@ -72,7 +72,7 @@ foreach ($risks as $r) {
     $heatmapData[$lNum][$iNum]++;
 }
 
-$currentPage = 'grc_risk_register';
+$currentPage = 'grc_risks';
 $showForm = isset($_GET['new']) || $editId > 0;
 
 // Helper: get selected control IDs from risk detail

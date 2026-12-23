@@ -39,14 +39,14 @@
                             that <?php echo $stakeholderAnnualReviewCount > 1 ? 'require' : 'requires'; ?> an annual review.
                             Please complete these reviews to maintain vendor compliance.
                         </p>
-                        <a href="vendor-annual-reviews-list.php?filter=overdue" class="hover-bg-amber" style="display: inline-flex; align-items: center; gap: 6px; background: #f59e0b; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; transition: all 0.2s;"
+                        <a href="vendor-annual-reviews-list.php?filter=all" class="hover-bg-amber" style="display: inline-flex; align-items: center; gap: 6px; background: #f59e0b; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; transition: all 0.2s;"
                             <img src="app/icons/calendar-check-01.svg" alt="" width="16" height="16"> <?php echo e(t('index.review_now')); ?>
                         </a>
                     </div>
                 </div>
                 <?php endif; ?>
 
-                <?php if ($totalVendorCount > 0): ?>
+                <?php if ($totalVendorCount > 0 && $dashShow('vendor_onboarding')): ?>
                 <!-- Quick Stats for Stakeholders -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 30px;">
                     <a href="vendor-onboarding-list.php?status=draft" class="hover-card" style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; text-align: center; text-decoration: none; transition: all 0.2s; cursor: pointer;">
@@ -64,6 +64,7 @@
                 </div>
                 <?php endif; ?>
 
+                <?php if ($dashShow('vendor_onboarding')): ?>
                 <div class="quick-actions">
                     <a href="vendor-onboarding.php" class="quick-action-btn">
                         <img src="app/icons/plus-square.svg" alt="" width="16" height="16" style="vertical-align: middle;"> <?php echo e(t('index.submit_new_vendor_request')); ?>
@@ -74,9 +75,13 @@
                     </a>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
 
+                <?php if ($dashShow('vendor_onboarding') || $dashShow('annual_reviews')): ?>
                 <h2 class="section-title"><?php echo e(t('index.quick_actions')); ?></h2>
+                <?php endif; ?>
                 <div class="module-grid">
+                    <?php if ($dashShow('vendor_onboarding')): ?>
                     <a href="vendor-onboarding.php" class="module-card">
                         <div class="icon"><img src="app/icons/plus-square.svg" alt="" width="32" height="32"></div>
                         <h3><?php echo e(t('index.new_vendor_request')); ?></h3>
@@ -99,6 +104,16 @@
                         <h3><?php echo e(t('index.continue_draft')); ?></h3>
                         <p>You have <?php echo $draftRequestCount; ?> unfinished draft<?php echo $draftRequestCount > 1 ? 's' : ''; ?>. Continue editing and submit when ready.</p>
                         <span class="tag" style="background: #fef3c7; color: #92400e;"><?php echo e(t('index.in_progress')); ?></span>
+                    </a>
+                    <?php endif; ?>
+                    <?php endif; ?>
+
+                    <?php if ($dashShow('annual_reviews')): ?>
+                    <a href="vendor-annual-reviews-list.php?filter=all" class="module-card" id="annual-reviews-card">
+                        <div class="icon"><img src="app/icons/calendar-check-01.svg" alt="" width="32" height="32"></div>
+                        <h3><?php echo e(t('index.annual_reviews_module')); ?></h3>
+                        <p><?php echo e(t('index.annual_reviews_module_desc')); ?></p>
+                        <span class="tag"><?php echo e(t('index.annual_reviews_module_tag')); ?></span>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -351,6 +366,6 @@
             </div>
         </footer>
     </div>
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>

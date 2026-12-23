@@ -7,6 +7,9 @@ $aiEnabled = AIPlatformService::getInstance()->isEnabled();
 
 // Load data
 $frameworks = $grc->getFrameworks();
+// The list filter offers frameworks that have an audit; the form offers those with requirements to assess.
+$auditedFrameworks = array_flip(array_column($db->fetchAll('SELECT DISTINCT framework_id FROM grc_audits WHERE framework_id IS NOT NULL'), 'framework_id'));
+$loadedFrameworks = array_flip(array_column($db->fetchAll('SELECT DISTINCT framework_id FROM grc_framework_requirements'), 'framework_id'));
 $users_list = $db->fetchAll('SELECT id, full_name FROM users WHERE is_active = 1 ORDER BY full_name');
 $scopes = $grc->getScopes();
 

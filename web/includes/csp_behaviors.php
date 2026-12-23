@@ -15,7 +15,7 @@
  * This file carries only the few hooks event-handlers.js does not implement,
  * for pages that need them:
  *
- *   data-disable-on-submit     on a <form>: disable its submit button once
+ *   data-disable-on-submit     on a <form>: disable its submit buttons once
  *                              submitted, so it cannot be double-posted.
  *                              (event-handlers.js has data-disable-on-click,
  *                              which is a different trigger.)
@@ -31,7 +31,7 @@
 <script nonce="<?php echo cspNonce(); ?>">
 (function () {
     document.querySelectorAll('form[data-disable-on-submit]').forEach(function (form) {
-        form.addEventListener('submit', function () {
+        form.addEventListener('submit', function (ev) {
             // Defer the disable by one task. The browser builds the submission's
             // entry list AFTER the submit event handlers return, and disabled
             // controls are excluded from that list -- so disabling the button
@@ -42,8 +42,13 @@
             // runs after the entry list is built but long before the response
             // lands, so double-post protection still works.
             setTimeout(function () {
-                var btn = form.querySelector('button[type=submit]');
-                if (btn) { btn.disabled = true; }
+                // A page script that sends the form itself also looks after its buttons.
+                var one = ev.defaultPrevented;
+                Array.prototype.some.call(form.elements, function (b) {
+                    if (b.tagName !== 'BUTTON' || b.type !== 'submit') { return false; }
+                    b.disabled = true;
+                    return one;
+                });
             }, 0);
         });
     });

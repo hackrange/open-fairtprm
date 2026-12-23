@@ -68,6 +68,7 @@ trait EmailServiceAssessments
             }
 
             if ($dbTemplate) {
+                $dbTemplate = $this->nameTheAssessment($dbTemplate);
                 $companyName = '';
                 try { $companyName = getAppConfig('company_name', ''); } catch (Exception $e) {}
                 $formattedExpiry = $expiresAt ? date('F j, Y', strtotime($expiresAt)) : date('F j, Y', strtotime('+30 days'));
@@ -82,7 +83,7 @@ trait EmailServiceAssessments
                     'expires_at' => htmlspecialchars($formattedExpiry, ENT_QUOTES, 'UTF-8'),
                     'assessment_name' => htmlspecialchars($assessmentName ?? '', ENT_QUOTES, 'UTF-8'),
                 ];
-                $mail->Subject = $this->renderWithBranding($dbTemplate['email_subject'], $vars);
+                $mail->Subject = html_entity_decode($this->renderWithBranding($dbTemplate['email_subject'], $vars), ENT_QUOTES, 'UTF-8');
                 $mail->Body = $this->renderWithBranding($dbTemplate['email_body_html'], $vars);
                 $mail->AltBody = $this->renderWithBranding($dbTemplate['email_body_text'], $vars);
                 if ($stakeholderNote !== '') $this->addStakeholderBanner($mail, $stakeholderNote);
@@ -94,6 +95,7 @@ trait EmailServiceAssessments
             // Hardcoded fallback (used if email_templates table doesn't exist yet)
             $formattedExpiryFallback = $expiresAt ? date('F j, Y', strtotime($expiresAt)) : date('F j, Y', strtotime('+30 days'));
             $namePart = !empty($assessmentName) ? " ({$assessmentName})" : '';
+            $safeNamePart = htmlspecialchars($namePart, ENT_QUOTES, 'UTF-8');
             $mail->Subject = "Security Assessment Request{$namePart} - {$vendorName}";
 
             $mail->Body = <<<HTML
@@ -121,7 +123,7 @@ trait EmailServiceAssessments
                                 {$greeting}
                             </p>
                             <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">
-                                As part of our vendor risk management process, we require <strong>{$safeVendorName}</strong> to complete a security assessment.
+                                As part of our vendor risk management process, we require <strong>{$safeVendorName}</strong> to complete a security assessment{$safeNamePart}.
                             </p>
                             <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">
                                 Please click the button below to access and complete the assessment:
@@ -159,7 +161,7 @@ HTML;
             $mail->AltBody = <<<TEXT
 {$plainGreeting}
 
-As part of our vendor risk management process, we require {$vendorName} to complete a security assessment.
+As part of our vendor risk management process, we require {$vendorName} to complete a security assessment{$namePart}.
 
 Please click the link below to access and complete the assessment:
 
@@ -474,13 +476,14 @@ TEXT;
             ];
 
             if ($dbTemplate) {
-                $mail->Subject = $this->renderWithBranding($dbTemplate['email_subject'], $vars);
+                $dbTemplate = $this->nameTheAssessment($dbTemplate);
+                $mail->Subject = html_entity_decode($this->renderWithBranding($dbTemplate['email_subject'], $vars), ENT_QUOTES, 'UTF-8');
                 $mail->Body = $this->renderWithBranding($dbTemplate['email_body_html'], $vars);
                 $mail->AltBody = $this->renderWithBranding($dbTemplate['email_body_text'], $vars);
             } else {
                 $defaults = self::getDefaultTemplateContent('vendor', $templateKey);
                 if ($defaults) {
-                    $mail->Subject = $this->renderWithBranding($defaults['subject'], $vars);
+                    $mail->Subject = html_entity_decode($this->renderWithBranding($defaults['subject'], $vars), ENT_QUOTES, 'UTF-8');
                     $mail->Body = $this->renderWithBranding($defaults['html'], $vars);
                     $mail->AltBody = $this->renderWithBranding($defaults['text'], $vars);
                 } else {

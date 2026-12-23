@@ -25,13 +25,14 @@
                         <?php endforeach; ?>
                     </div>
                     <?php endif; ?>
-                    <?php foreach ($clmSigRequests as $sr): ?>
+                    <?php $clmConnReq = $clmSigRequests ? (new ContractSignatureService($db, $clmSvc))->connectorRequests($clmId) : [];
+                          foreach ($clmSigRequests as $sr): ?>
                     <div class="clm-sign-request" data-sign-request="<?php echo (int)$sr['id']; ?>" data-state="<?php echo e($sr['state']); ?>" style="border-top:1px solid #eee; padding:10px 0;">
                         <?php if ($sr['method'] === 'external'): $extSvc = ContractSignatureService::EXTERNAL_SERVICES[$sr['external_service']] ?? 'other';
                             $extName = in_array($extSvc, ['wet_ink', 'other'], true) ? t('contracts.ext_service_' . $extSvc) : $extSvc; ?>
                         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;" class="clm-sign-external" data-service="<?php echo e($sr['external_service']); ?>">
                             <span class="clm-pill clm-sign-state"><?php echo e(t('contracts.ext_state', $extName)); ?></span>
-                            <span class="clm-small"><?php echo e(t('contracts.ext_line', (string)$sr['external_signed_on'], (string)$sr['external_signers'], (string)($sr['created_by_name'] ?? '-'), ContractService::localTime($sr['created_at']))); ?></span>
+                            <span class="clm-small"><?php echo e(t('contracts.ext_line', (string)$sr['external_signed_on'], (string)$sr['external_signers'], isset($clmConnReq[(int)$sr['id']]) ? t('contracts.ext_by_connector', $extName) : (string)($sr['created_by_name'] ?? '-'), ContractService::localTime($sr['created_at']))); ?></span>
                         </div>
                         <?php if ($sr['external_ref'] !== ''): ?><div class="clm-small"><?php echo e(t('contracts.ext_ref', (string)$sr['external_ref'])); ?></div><?php endif; ?>
                         <?php $extChk = json_decode((string)$sr['external_check'], true) ?: []; ?>
@@ -156,7 +157,7 @@
                                  'side' => t('contracts.sd_signer_side', '{signer}', '{side}'), 'named' => t('contracts.sd_signer_named', '{signer}', '{name}'),
                                  'kinds' => array_combine(ContractSignSpots::KINDS, array_map(fn($k) => t('contracts.sd_kind_' . $k), ContractSignSpots::KINDS)),
                                  'remove' => t('contracts.sd_remove'), 'page' => t('contracts.sd_page', '{n}'), 'count' => t('contracts.sd_count', '{n}'),
-                                 'unsaved' => t('contracts.sd_unsaved'), 'tag' => t('contracts.sd_tag'), 'field' => t('contracts.sd_field_label', '{kind}', '{signer}'),
+                                 'unsaved' => t('contracts.sd_unsaved'), 'overlap' => t('contracts.sd_overlap'), 'overlap_save' => t('contracts.sd_overlap_save'), 'tag' => t('contracts.sd_tag'), 'field' => t('contracts.sd_field_label', '{kind}', '{signer}'),
                              ], JSON_UNESCAPED_UNICODE)); ?>"></div>
                         <noscript><p class="clm-small"><?php echo e(t('contracts.sd_noscript')); ?></p></noscript>
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="sdForm" class="clm-sd-save">

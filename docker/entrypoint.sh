@@ -510,7 +510,8 @@ if mysql -e "USE tprm" 2>/dev/null; then
 
         # Track in applied_updates.json for admin panel compatibility
         NOW="$(date '+%Y-%m-%d %H:%M:%S')"
-        if [ -s "$APPLIED_JSON" ] && ! grep -q "\"${sql_name}\"" "$APPLIED_JSON" 2>/dev/null; then
+        # (a list, written by the admin pages, is left alone: appending a key would break the file)
+        if [ -s "$APPLIED_JSON" ] && [ "$(head -c1 "$APPLIED_JSON")" = "{" ] && ! grep -q "\"${sql_name}\"" "$APPLIED_JSON" 2>/dev/null; then
             sed -i 's/}$//' "$APPLIED_JSON"
             printf ',"%s":{"applied_at":"%s","exit_code":0}}\n' "$sql_name" "$NOW" >> "$APPLIED_JSON"
         elif [ ! -s "$APPLIED_JSON" ]; then

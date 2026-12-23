@@ -176,8 +176,8 @@ $currentPage = 'grc_policies';
                         <div>
                             <label for="category"><?php echo e(t('grc_policies.category')); ?></label>
                             <select id="category" name="category">
-                                <?php foreach (['security', 'privacy', 'compliance', 'hr', 'it', 'operations', 'other'] as $cat): ?>
-                                <option value="<?php echo e($cat); ?>"><?php echo e(ucfirst($cat)); ?></option>
+                                <?php foreach (GRCService::policyCategories() as $cat): ?>
+                                <option value="<?php echo e($cat); ?>"><?php echo e(GRCService::policyCategoryLabel($cat)); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>

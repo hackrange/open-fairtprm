@@ -62,7 +62,8 @@ trait CyberTodoServiceActivityEdits
     public function markAnnualReview(int $vendorId): void
     {
         $this->db->query(
-            "UPDATE vendor_onboarding_requests SET last_annual_review = UTC_TIMESTAMP() WHERE id = :id",
+            "UPDATE vendor_onboarding_requests
+             SET last_annual_review = UTC_TIMESTAMP(), last_annual_review_due = DATE_ADD(CURDATE(), INTERVAL 365 DAY) WHERE id = :id",
             [':id' => $vendorId]
         );
     }

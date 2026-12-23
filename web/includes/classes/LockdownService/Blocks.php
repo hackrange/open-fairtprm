@@ -63,9 +63,11 @@ trait LockdownServiceBlocks
                 $uri = $uriMatch[1];
             }
 
-            // Determine method from phase (phase 1 = GET-like, phase 2 = POST-like)
+            // The rules log the method; lines of older rules fall back to a guess from the phase
             $method = 'GET';
-            if (preg_match('/phase (\d)/', $line, $phaseMatch)) {
+            if (preg_match('/\[data "method=([A-Z]{1,10})"\]/', $line, $methodMatch)) {
+                $method = $methodMatch[1];
+            } elseif (preg_match('/phase (\d)/', $line, $phaseMatch)) {
                 $method = ($phaseMatch[1] === '2') ? 'POST' : 'GET';
             }
 

@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $policyId = $policyService->createPolicy([
                     'title' => $title,
                     'description' => trim($_POST['description'] ?? ''),
-                    'category' => $_POST['category'] ?? 'security',
+                    'category' => in_array($_POST['category'] ?? '', GRCService::policyCategories(), true) ? $_POST['category'] : 'security',
                     'owner_user_id' => !empty($_POST['owner_user_id']) ? (int)$_POST['owner_user_id'] : (int)$user['id'],
                     'review_frequency_months' => (int)($_POST['review_frequency_months'] ?? 12),
                     'requires_acknowledgment' => isset($_POST['requires_acknowledgment']) ? 1 : 0,

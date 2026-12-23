@@ -154,7 +154,10 @@ trait ContractServiceLifecycle
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!self::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
-        if (!$this->get($id)) throw new InvalidArgumentException('contracts.err_not_found');
+        $contract = $this->get($id);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        // Edit access has no effect on a finished contract.
+        if (in_array($contract['status'], self::CLOSED, true)) throw new RuntimeException('contracts.err_delegate_closed');
         if (!in_array($userId, array_map(fn($u) => (int)$u['id'], $this->groupMembers('procurement')), true)) {
             throw new InvalidArgumentException('contracts.err_delegate_user');
         }

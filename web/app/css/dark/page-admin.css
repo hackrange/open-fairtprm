@@ -103,7 +103,7 @@ html[data-theme="dark"] .api-choice-label { color: #bcbcbc }
 html[data-theme="dark"] .api-choice-desc { color: #9a9ea7 }
 html[data-theme="dark"] .btn-copy { background: #102119; color: #8bd6b8; border: 1px solid #2d493c }
 html[data-theme="dark"] .btn-copy:hover { background: #052b1d }
-html[data-theme="dark"] .group-filter-tag.active { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2) }
+html[data-theme="dark"] .group-filter-tag.active { outline: 2px solid #2563eb }
 html[data-theme="dark"] #ruleModal .rule-modal-footer { border-top: 1px solid #363739; background: #161616 }
 html[data-theme="dark"] #ruleModal .rule-target-list { border: 1px solid #3c3e41; background: #161616 }
 /* Hand-written fixes. */

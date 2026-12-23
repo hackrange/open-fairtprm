@@ -211,75 +211,8 @@ $isProcurement = hasGroup(['procurement', 'legal']);
     <link rel="stylesheet" href="app/css/fonts.css">
     <link rel="stylesheet" href="app/css/mobile-responsive.css">
     <link rel="stylesheet" href="app/css/interactive.css?v=3">
-    <link rel="stylesheet" href="app/css/style.css">
+<?php require __DIR__ . '/includes/partials/fair-page-styles.php'; ?>
     <style>
-        :root {
-            --theme-header-color: <?php echo e($theme['header_color']); ?>;
-            --theme-footer-color: <?php echo e($theme['footer_color']); ?>;
-            --theme-button-color: <?php echo e($theme['button_color']); ?>;
-            --nav-fill-color: <?php echo e($theme['nav_fill_color']); ?>;
-            --nav-font-color: <?php echo e($theme['nav_font_color']); ?>;
-            --sidebar-width: <?php echo e($theme['nav_width']); ?>px;
-        }
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-
-        .page { display: flex !important; flex-direction: column; min-height: 100vh; opacity: 1 !important; visibility: visible !important; }
-        .page-header { display: none !important; }
-
-        /* Top Bar */
-        .top-bar {
-            background: #fff;
-            border-bottom: 1px solid #e5e7eb;
-            padding: 10px 20px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            flex-shrink: 0;
-        }
-        .user-menu { display: flex; align-items: center; gap: 12px; }
-        .user-menu a {
-            color: #333; text-decoration: none; padding: 8px 15px;
-            border-radius: 4px; background: rgba(255,101,67,0.1);
-            transition: background 0.2s; font-size: 14px;
-        }
-        .user-menu a:hover { background: rgba(255,101,67,0.2); }
-
-        /* Main Layout */
-        .main-layout { display: flex; flex: 1 1 auto; min-height: 0; }
-        .main-content {
-            flex: 1; padding: 35px 40px; background: #f9fafb;
-            min-width: 0; overflow-y: auto;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: var(--sidebar-width) !important; min-width: var(--sidebar-width) !important;
-            max-width: var(--sidebar-width) !important; background: var(--nav-fill-color) !important;
-            padding: 0; flex-shrink: 0; display: flex; flex-direction: column;
-        }
-        .sidebar-brand { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-brand a { display: block; }
-        .sidebar-brand img { max-width: 100%; height: auto; }
-        .sidebar-brand .brand-title { color: var(--nav-font-color); font-size: 13px; font-weight: 500; margin-top: 8px; opacity: 0.9; }
-        .sidebar-content { flex: 1; padding: 20px 0; overflow-y: auto; }
-        .sidebar-section { margin-bottom: 25px; }
-        .sidebar-section-title {
-            font-size: 10px; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 1.5px; color: var(--nav-font-color); opacity: 0.5;
-            padding: 0 20px; margin-bottom: 10px;
-        }
-        .sidebar-nav { list-style: none; padding: 0; margin: 0; }
-        .sidebar-nav li a {
-            display: flex; align-items: center; gap: 10px; padding: 11px 20px;
-            color: var(--nav-font-color); opacity: 0.85; text-decoration: none;
-            font-size: 13px; transition: all 0.2s; border-left: 3px solid transparent;
-        }
-        .sidebar-nav li a:hover { background: rgba(255,255,255,0.1); opacity: 1; border-left-color: var(--nav-font-color); }
-        .sidebar-nav li a.active { background: rgba(255,255,255,0.15); opacity: 1; border-left-color: var(--nav-font-color); font-weight: 500; }
-        .sidebar-nav li a .icon { font-size: 16px; width: 20px; text-align: center; opacity: 0.9; }
-        .sidebar-nav li a .badge { margin-left: auto; background: rgba(255,255,255,0.2); color: var(--nav-font-color); font-size: 10px; padding: 2px 7px; border-radius: 10px; }
-
         /* Welcome header */
         .welcome-header {
             display: flex; justify-content: space-between; align-items: center;
@@ -292,35 +225,15 @@ $isProcurement = hasGroup(['procurement', 'legal']);
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
         table { width: 100%; border-collapse: collapse; }
-        thead { background: var(--theme-button-color, #ff6543); color: white; }
-        th { padding: 15px; text-align: left; font-weight: 500; }
-        td { padding: 15px; border-bottom: 1px solid #f0f0f0; }
+        thead { background: #f9fafb; }
+        th { padding: 12px 15px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+        td { padding: 12px 15px; font-size: 14px; color: #374151; border-bottom: 1px solid #f3f4f6; }
         tr:hover { background: #f9f9f9; }
-        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
-        .status-draft { background: #fff3cd; color: #856404; }
-        .status-completed { background: #d4edda; color: #155724; }
-        .btn-small {
-            padding: 6px 12px; font-size: 13px; border-radius: 4px;
-            text-decoration: none; display: inline-block; margin-right: 5px;
-        }
-        .btn-view { background: #ff6543; color: white; }
-        .btn-edit { background: #007bff; color: white; }
-        .btn-delete {
-            background: #dc3545; color: white; border: none; cursor: pointer;
-            padding: 6px 12px; font-size: 13px; border-radius: 4px; margin-right: 5px;
-        }
-        .btn-delete:hover { background: #c82333; }
         .message { padding: 15px 20px; margin: 0 0 20px 0; border-radius: 4px; font-weight: 500; }
         .message-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .message-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .empty-state { text-align: center; padding: 60px 20px; }
         .empty-state h3 { color: #666; margin-bottom: 15px; }
-
-        /* Footer */
-        .footer-modern, .bg-gray-13 { background-color: var(--theme-footer-color) !important; padding: 30px 0; color: #fff; width: 100%; overflow: visible; }
-        .footer-modern .footer-modern-body { padding: 20px 30px; width: 100%; }
-        .footer-modern .rights { color: rgba(255,255,255,0.7); font-size: 13px; margin: 0; white-space: nowrap; }
-        .footer-modern .brand img { max-height: 45px; }
     </style>
 </head>
 <body>
@@ -369,16 +282,16 @@ $isProcurement = hasGroup(['procurement', 'legal']);
 
                 <!-- Action buttons -->
                 <div style="display: flex; gap: 10px; margin-bottom: 25px;">
-                    <a href="fair_import-analysis.php" style="background: #28a745; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500;"><?php echo e(t('fair_results.import')); ?></a>
-                    <a href="?export_csv=1" style="background: #007bff; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500;"><?php echo e(t('fair_results.export_csv')); ?></a>
-                    <a href="fair-analysis.php" style="background: var(--theme-button-color, #ffc211); color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500;"><?php echo e(t('fair_results.new_analysis')); ?></a>
+                    <a href="fair_import-analysis.php" class="btn btn-secondary"><?php echo e(t('fair_results.import')); ?></a>
+                    <a href="?export_csv=1" class="btn btn-secondary"><?php echo e(t('fair_results.export_csv')); ?></a>
+                    <a href="fair-analysis.php" class="btn btn-primary"><?php echo e(t('fair_results.new_analysis')); ?></a>
                 </div>
 
                 <?php if (empty($analyses)): ?>
                     <div class="empty-state">
                         <h3><?php echo e(t('fair_results.empty_title')); ?></h3>
                         <p style="color: #999; margin-bottom: 20px;"><?php echo e(t('fair_results.empty_desc')); ?></p>
-                        <a href="fair-analysis.php" style="background: var(--theme-button-color, #ffc211); color: white; padding: 12px 24px; border-radius: 4px; text-decoration: none;"><?php echo e(t('fair_results.create_analysis')); ?></a>
+                        <a href="fair-analysis.php" class="btn btn-primary"><?php echo e(t('fair_results.create_analysis')); ?></a>
                     </div>
                 <?php else: ?>
                     <div class="results-table">
@@ -404,12 +317,12 @@ $isProcurement = hasGroup(['procurement', 'legal']);
                                         <td><?php echo date('M d, Y', strtotime($analysis['created_at'])); ?></td>
                                         <td><?php echo date('M d, Y', strtotime($analysis['updated_at'])); ?></td>
                                         <td>
-                                            <a href="view-result.php?id=<?php echo $analysis['id']; ?>" class="btn-small btn-view"><?php echo e(t('fair_results.view')); ?></a>
-                                            <a href="fair-analysis.php?id=<?php echo $analysis['id']; ?>" class="btn-small btn-edit"><?php echo e(t('fair_results.edit')); ?></a>
+                                            <a href="view-result.php?id=<?php echo $analysis['id']; ?>" class="btn btn-sm btn-primary"><?php echo e(t('fair_results.view')); ?></a>
+                                            <a href="fair-analysis.php?id=<?php echo $analysis['id']; ?>" class="btn btn-sm btn-secondary"><?php echo e(t('fair_results.edit')); ?></a>
                                             <form method="POST" style="display: inline;" data-confirm="Are you sure you want to delete this analysis? This action cannot be undone.">
                                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                                 <input type="hidden" name="delete_id" value="<?php echo $analysis['id']; ?>">
-                                                <button type="submit" class="btn-small btn-delete"><?php echo e(t('fair_results.delete')); ?></button>
+                                                <button type="submit" class="btn btn-sm btn-danger"><?php echo e(t('fair_results.delete')); ?></button>
                                             </form>
                                         </td>
                                     </tr>
@@ -445,9 +358,9 @@ $isProcurement = hasGroup(['procurement', 'legal']);
     </div>
     <script src="app/js/core.min.js"></script>
     <script src="app/js/script.js"></script>
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>
 </html>

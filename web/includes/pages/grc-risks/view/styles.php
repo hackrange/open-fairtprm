@@ -112,6 +112,16 @@
         .heatmap-active-label { font-size: 12px; color: #6b7280; background: #f3f4f6; padding: 6px 12px; border-radius: 6px; display: none; align-items: center; gap: 6px; }
         .heatmap-active-label.visible { display: inline-flex; }
 
+        /* The register: the title takes the free width and shows three lines; the rest stays as narrow as its content */
+        .risk-table-wrap { overflow-x: auto; margin-bottom: 20px; }
+        .risk-table { margin-bottom: 0; }
+        .risk-table th, .risk-table td { padding-left: 8px; padding-right: 8px; }
+        .risk-table th { font-size: 11px; letter-spacing: 0; }
+        .risk-table th.sortable { padding-right: 20px; }
+        .risk-table th.sortable::after { right: 5px; }
+        .risk-table .risk-title { width: 32%; min-width: 240px; }
+        .risk-table .risk-title span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+
         /* Sortable Columns */
         .grc-table th.sortable { cursor: pointer; user-select: none; position: relative; padding-right: 24px; transition: background 0.15s; }
         .grc-table th.sortable:hover { background: #e5e7eb; }

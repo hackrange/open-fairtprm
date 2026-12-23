@@ -5,8 +5,8 @@
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
  *
- * Sends email reminders for policies that are due for annual review and
- * for users who haven't acknowledged published policies within the deadline.
+ * Emails the owner of each policy whose review is due within 30 days or overdue,
+ * at most once a week per policy.
  *
  * Schedule: Daily at 5 AM
  * Usage: php /var/www/html/cron/grc-policy-reminders.php [--verbose] [--help]
@@ -39,24 +39,32 @@ try {
     $duePolices = $db->fetchAll(
         "SELECT p.*, u.full_name as owner_name, u.email as owner_email
          FROM grc_policies p
-         LEFT JOIN users u ON u.id = p.owner_user_id
-         WHERE p.is_active = 1
+         LEFT JOIN users u ON u.id = p.owner_user_id AND u.is_active = 1
+         WHERE p.is_active = 1 AND p.status <> 'retired'
            AND p.next_review_date IS NOT NULL
            AND p.next_review_date <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)"
     );
 
     if ($verbose) echo date('Y-m-d H:i:s') . " - " . count($duePolices) . " policies due for review\n";
 
+    $emailService = new EmailService($db, new Encryption());
+    if (!$emailService->isEnabled()) {
+        if ($verbose) echo "  Email is turned off. Nothing sent.\n";
+        $duePolices = [];
+    }
+
     foreach ($duePolices as $policy) {
-        // Check if we already sent a reminder today
-        $existing = $db->fetchOne(
+        if (empty($policy['owner_email'])) continue;
+        // One reminder a week, not one a day
+        $recent = $db->fetchOne(
             "SELECT id FROM grc_policy_review_schedule
-             WHERE policy_id = :pid AND scheduled_date = CURDATE()",
+             WHERE policy_id = :pid AND reminder_sent_at > DATE_SUB(NOW(), INTERVAL 156 HOUR) LIMIT 1",
             [':pid' => $policy['id']]
         );
+        if ($recent) continue;
 
-        if (!$existing && !empty($policy['owner_email'])) {
-            // Create review schedule entry
+        // Recorded only when it went out, so a failed send is tried again tomorrow
+        if ($emailService->sendPolicyReviewReminder($policy, (string)$policy['owner_email'])) {
             $db->insert('grc_policy_review_schedule', [
                 'policy_id' => $policy['id'],
                 'scheduled_date' => date('Y-m-d'),
@@ -64,30 +72,14 @@ try {
                 'status' => 'pending',
                 'reminder_sent_at' => date('Y-m-d H:i:s'),
             ]);
-
-            // Send email reminder
-            if (class_exists('EmailService')) {
-                try {
-                    $emailService = new EmailService();
-                    $isOverdue = strtotime($policy['next_review_date']) < time();
-                    $subject = ($isOverdue ? 'OVERDUE: ' : '') . 'Policy Review Due: ' . $policy['title'];
-                    $body = "Hello " . ($policy['owner_name'] ?? 'Policy Owner') . ",\n\n";
-                    $body .= "The following policy is " . ($isOverdue ? 'OVERDUE for' : 'due for') . " review:\n\n";
-                    $body .= "Policy: " . $policy['title'] . " (" . $policy['policy_ref'] . ")\n";
-                    $body .= "Review Due: " . $policy['next_review_date'] . "\n\n";
-                    $body .= "Please log in to review and update this policy.\n";
-
-                    $emailService->send($policy['owner_email'], $subject, $body);
-                    if ($verbose) echo "  Sent reminder for: {$policy['policy_ref']} to {$policy['owner_email']}\n";
-                } catch (Exception $e) {
-                    error_log('Policy reminder email failed: ' . $e->getMessage());
-                }
-            }
+            if ($verbose) echo "  Sent reminder for: {$policy['policy_ref']} to {$policy['owner_email']}\n";
+        } elseif ($verbose) {
+            echo "  Could not send the reminder for: {$policy['policy_ref']}\n";
         }
     }
 
     if ($verbose) echo date('Y-m-d H:i:s') . " - Complete\n";
-} catch (Exception $e) {
+} catch (Throwable $e) {
     error_log('GRC policy reminder error: ' . $e->getMessage());
     if ($verbose) echo "ERROR: " . $e->getMessage() . "\n";
 }

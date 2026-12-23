@@ -92,6 +92,14 @@ if ($isUserRequest) {
 // Check if they already submitted this thing. If so, show a "thanks" message.
 // The ?edit=1 parameter allows re-editing a completed assessment (used by internal Edit button)
 // without changing the assessment status -- status stays completed until re-submitted.
+// A signed-in user who fills in the onboarding request is our own staff, not the vendor: they are told what happens
+// next, get a way back, and their own name and title are filled in at sign-off.
+$staffRequester = null;
+if (($assessment['template_category'] ?? '') === 'onboarding' && Session::getInstance()->get('authenticated', false) === true) {
+    $staffRequester = Database::getInstance()->fetchOne('SELECT full_name, job_title, email FROM users WHERE id = :id',
+        [':id' => (int)Auth::getInstance()->getUserId()]) ?: null;
+}
+
 $forceEdit = isset($_GET['edit']) && $_GET['edit'] === '1';
 if ($assessment['status'] === 'completed' && !$forceEdit) {
     $completedView = true;
@@ -228,8 +236,11 @@ $csrfToken = $security->generateCSRFToken();
         <div class="form-card">
             <div class="completed-message">
                 <div class="icon">&#9989;</div>
-                <h2><?php echo e(t('vendor-assessment.completed_title')); ?></h2>
-                <p><?php echo e(t('vendor-assessment.completed_message')); ?></p>
+                <h2><?php echo e(t($staffRequester ? 'vendor-assessment.request_submitted_title' : 'vendor-assessment.completed_title')); ?></h2>
+                <p><?php echo e(t($staffRequester ? 'vendor-assessment.request_submitted_message' : 'vendor-assessment.completed_message')); ?></p>
+                <?php if ($staffRequester): ?>
+                <p style="margin-top: 15px;"><a href="vendor-onboarding-list.php" class="btn btn-primary" style="display: inline-block;"><?php echo e(t('vendor-assessment.back_to_vendors')); ?></a></p>
+                <?php endif; ?>
                 <?php if ($assessment['certificate_uploaded']): ?>
                 <p style="margin-top: 15px; color: #22c55e;"><strong><?php echo e(t('vendor-assessment.cert_uploaded_success')); ?></strong></p>
                 <p style="margin-top: 10px;"><a href="api/assessment-certificate-download.php?token=<?php echo urlencode($uuid); ?>" class="btn btn-secondary" style="display: inline-block;" target="_blank"><?php echo e(t('vendor-assessment.download_certificate')); ?></a></p>
@@ -247,7 +258,7 @@ $csrfToken = $security->generateCSRFToken();
 <?php require __DIR__ . '/includes/pages/vendor-assessment/view/script-submit.php'; ?>
 <?php require __DIR__ . '/includes/pages/vendor-assessment/view/script-extras.php'; ?>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/phone-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/vat-input.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/domain-input.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>

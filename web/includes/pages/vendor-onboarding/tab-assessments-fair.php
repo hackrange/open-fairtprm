@@ -1,5 +1,5 @@
 <?php // vendor-onboarding: Assessments and FAIR tabs. ?>
-                <?php if ($canSeeAssessmentsTab): ?>
+                <?php if ($tabAllowed['assessments']): ?>
                 <div id="vendorTabContent_assessments" style="<?php echo $activeTab !== 'assessments' ? 'display: none;' : ''; ?>">
                     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -130,7 +130,7 @@
 
                 <!-- Tab: FAIR Assessment -->
                 <?php /* SECURITY (OPE-037): never render FAIR content for stakeholder-only viewers. */ ?>
-                <?php if ($canSeeFairTab): ?>
+                <?php if ($tabAllowed['fair']): ?>
                 <div id="vendorTabContent_fair" style="<?php echo $activeTab !== 'fair' ? 'display: none;' : ''; ?>">
                     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px;">
                         <h3 style="margin: 0 0 20px 0; font-size: 18px; font-weight: 600; color: #333;"><?php echo e(t('vendor-onboarding.fair_analyses_heading')); ?></h3>
@@ -243,6 +243,3 @@
                     </div>
                 </div>
                 <?php endif; ?>
-
-                <!-- Tab: Risks -->
-                <div id="vendorTabContent_risks" style="<?php echo $activeTab !== 'risks' ? 'display: none;' : ''; ?>">

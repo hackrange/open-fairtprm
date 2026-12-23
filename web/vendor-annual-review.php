@@ -172,7 +172,7 @@ require __DIR__ . '/includes/pages/vendor-annual-review/data.php';
                             <div id="stakeholderSuggestions" class="autocomplete-suggestions"></div>
                         </div>
                         <div id="selectedStakeholder" class="selected-stakeholder"></div>
-                        <div class="help-text"><?php echo e(t('vendor-annual-review.search_help')); ?></div>
+                        <div class="help-text"><?php echo e(t('vendor-annual-review.search_help_n', $userSearchMin)); ?></div>
                     </div>
                 </div>
                 <?php if ($viewerIsAlternate): ?>
@@ -205,15 +205,13 @@ require __DIR__ . '/includes/pages/vendor-annual-review/data.php';
                         <?php echo e(t('vendor-annual-review.scope_changes_label')); ?> <span class="required">*</span>
                     </label>
                     <textarea id="scope_changes" name="scope_changes" class="form-control" required
-                              placeholder="<?php echo e(t('vendor-annual-review.scope_changes_placeholder')); ?>"><?php
-                        // Pre-fill from last review -- saves the reviewer some typing
-                        if ($lastReview && !empty($lastReview['scope_changes'])) {
-                            echo htmlspecialchars($lastReview['scope_changes']);
-                        }
-                    ?></textarea>
+                              placeholder="<?php echo e(t('vendor-annual-review.scope_changes_placeholder')); ?>"></textarea>
                     <div class="help-text">
                         <?php echo e(t('vendor-annual-review.scope_changes_help')); ?>
                     </div>
+                    <?php if ($lastReview && !empty($lastReview['scope_changes'])): ?>
+                    <div class="help-text" id="lastScopeChanges"><strong><?php echo e(t('vendor-annual-review.scope_changes_last')); ?></strong> <?php echo nl2br(e($lastReview['scope_changes'])); ?></div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -281,7 +279,7 @@ require __DIR__ . '/includes/pages/vendor-annual-review/data.php';
 
 <?php require __DIR__ . '/includes/pages/vendor-annual-review/view/script.php'; ?>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 <?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

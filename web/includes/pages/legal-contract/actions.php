@@ -397,16 +397,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $flash = ['ok', array_filter($sRes['links'], fn($l) => !$l['emailed']) ? 'contracts.sign_sent_email_failed' : 'contracts.sign_sent'];
                     break;
                 case 'ds_check':
-                    (new ContractDocuSignService($db, $clmSvc))->check($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0));
-                    $flash = ['ok', 'contracts.ds_checked_flash'];
+                    $conn = new ContractDocuSignService($db, $clmSvc);
+                    $conn->check($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0));
+                    $flash = $conn->checkWait === '' ? ['ok', 'contracts.ds_checked_flash'] : ['ok', 'contracts.sign_check_wait', substr(ContractService::localTime($conn->checkWait), 11)];
                     break;
                 case 'ds_void':
                     (new ContractDocuSignService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0), (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.ds_voided_flash'];
                     break;
                 case 'as_check':
-                    (new ContractAdobeSignService($db, $clmSvc))->check($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0));
-                    $flash = ['ok', 'contracts.as_checked_flash'];
+                    $conn = new ContractAdobeSignService($db, $clmSvc);
+                    $conn->check($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0));
+                    $flash = $conn->checkWait === '' ? ['ok', 'contracts.as_checked_flash'] : ['ok', 'contracts.sign_check_wait', substr(ContractService::localTime($conn->checkWait), 11)];
                     break;
                 case 'as_cancel':
                     (new ContractAdobeSignService($db, $clmSvc))->cancel($clmCtx, $clmId, (int)($_POST['row_id'] ?? 0), (string)($_POST['reason'] ?? ''));
@@ -473,7 +475,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $msg = $e->getMessage();
             if (!str_starts_with($msg, 'contracts.')) { error_log('legal-contract: ' . $msg); $msg = 'contracts.err_generic'; }
-            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException || $e instanceof ContractApprovalRuleError) ? $e->detail : ''];
+            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException || $e instanceof ContractApprovalRuleError || $e instanceof ContractNotFinalError) ? $e->detail : ''];
         }
     }
     $session->set('contracts_flash', $flash);

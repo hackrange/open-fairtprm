@@ -9,7 +9,7 @@
                         <input type="hidden" name="status" value="<?php echo e($statusFilter); ?>">
                     <?php endif; ?>
                     <?php if ($ccpaModuleOn): ?>
-                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;">
+                        <label class="filter-check">
                             <input type="checkbox" name="ccpa" value="1" <?php echo $ccpaFilter ? 'checked' : ''; ?>> <?php echo e(t('ccpa.filter_in_scope')); ?>
                         </label>
                     <?php endif; ?>
@@ -134,7 +134,7 @@
                                     </td>
                                     <td>
                                         <div class="meta-info">
-                                            <?php echo date('M j, Y g:i A', strtotime($req['updated_at'])); ?>
+                                            <?php echo e(formatLocalTime((string)$req['updated_at'])); // stored in UTC; the autosave time below is app-local ?>
                                             <?php if (!empty($req['last_autosave'])): ?>
                                                 <br><?php echo e(t('vendor-onboarding-list.autosaved')); ?> <?php echo date('M j, g:i A', strtotime($req['last_autosave'])); ?>
                                             <?php endif; ?>

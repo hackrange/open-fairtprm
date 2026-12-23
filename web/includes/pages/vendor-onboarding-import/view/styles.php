@@ -64,6 +64,7 @@
             text-decoration: none;
             border: none;
         }
+        a.btn-success, a.btn-success:hover, a.btn-success:visited, a.btn-success:focus, a.btn-success:active { color: white; }
         .btn-success:hover {
             background: #218838;
         }

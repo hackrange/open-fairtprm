@@ -163,7 +163,8 @@ $complianceRate = $assessedReqs > 0 ? round(($compliantReqs / $assessedReqs) * 1
 // Try AI-enhanced report
 require_once __DIR__ . '/../includes/classes/AIPlatformService.php';
 $ai = AIPlatformService::getInstance();
-$useAI = $ai->isEnabled();
+// Only when asked: the editor loads this on every page view, and each AI draft costs money.
+$useAI = $ai->isEnabled() && ($input['use_ai'] ?? false) === true;
 
 if ($isSOC2) {
     $report = generateSOC2Report($audit, $requirements, $controls, $findings, $categorySummary, $orgName, $auditPeriod, $frameworkName, $complianceRate, $assessedReqs, $totalReqs, $compliantReqs, $nonCompliantReqs, $ai, $useAI);

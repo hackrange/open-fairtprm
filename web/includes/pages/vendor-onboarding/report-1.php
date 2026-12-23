@@ -30,7 +30,7 @@
                         .proc-report .proc-section-title { font-size: 13pt; font-weight: 700; color: #111827; border-bottom: 2px solid <?php echo e($headerColor); ?>; padding-bottom: 4px; margin: 18px 0 10px 0; }
                         .proc-report .proc-section-title-sm { font-size: 11pt; font-weight: 700; color: #374151; margin: 14px 0 8px 0; }
                         .proc-report .proc-vendor-bar { background: #111827; color: white; padding: 12px 18px; border-radius: 6px; margin-bottom: 16px; text-align: center; }
-                        .proc-report .proc-vendor-bar h2 { font-size: 16pt; margin-bottom: 2px; }
+                        .proc-report .proc-vendor-bar h2 { color: #fff; font-size: 16pt; margin-bottom: 2px; }
                         .proc-report .proc-vendor-bar .sub { font-size: 9pt; opacity: 0.85; }
                         .proc-report .proc-info-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
                         .proc-report .proc-info-item { background: #f9fafb; padding: 8px 10px; border-radius: 4px; border-left: 3px solid <?php echo e($headerColor); ?>; }
@@ -142,7 +142,7 @@
                                     <div class="grade" style="background: <?php echo gradeClass($ugGrade); ?>"><?php echo $ugGrade; ?></div>
                                     <div class="scored-date"><?php echo e(t('vendor-onboarding.scored_prefix')); ?> <?php echo date('M j, Y', strtotime($latestScore['scored_at'])); ?></div>
                                 </div>
-                                <?php else: ?>
+                                <?php elseif ($srsService->isAvailable()): ?>
                                 <div class="proc-score-card"><div class="source"><?php echo e($upguardDisplayName); ?></div><div class="proc-placeholder"><?php echo e(t('vendor-onboarding.no_score_available')); ?></div></div>
                                 <?php endif; ?>
 

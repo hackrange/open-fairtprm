@@ -93,7 +93,7 @@ trait GRCServiceCompliance
 
         // Evidence stats
         $stats['evidence_current'] = (int)($this->db->fetchOne(
-            'SELECT COUNT(*) as c FROM grc_evidence WHERE status = "current"'
+            'SELECT COUNT(*) as c FROM grc_evidence WHERE status = "current" AND (valid_until IS NULL OR valid_until >= NOW())'
         )['c'] ?? 0);
 
         $stats['evidence_expiring_30d'] = (int)($this->db->fetchOne(
@@ -164,7 +164,7 @@ trait GRCServiceCompliance
                  JOIN grc_evidence_control_map ecm ON ecm.evidence_id = e.id
                  JOIN grc_control_requirement_map crm ON crm.control_id = ecm.control_id
                  JOIN grc_framework_requirements fr ON fr.id = crm.requirement_id
-                 WHERE fr.framework_id = :fid AND e.status = "current"',
+                 WHERE fr.framework_id = :fid AND e.status = "current" AND (e.valid_until IS NULL OR e.valid_until >= NOW())',
                 [':fid' => $frameworkId]
             )['c'] ?? 0,
             'snapshot_data' => json_encode($status),

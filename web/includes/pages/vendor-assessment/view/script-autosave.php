@@ -88,9 +88,9 @@
         });
     })();
 
-    let autosaveTimeout = null;
-    let isSaving = false;
-    let autosavePromise = null; // Track in-flight autosave requests
+    let savePromise = null;            // the running save loop, if any
+    const pendingSaves = new Map();    // question id -> newest value still to send
+    const saveTimers = new Map();      // question id -> { timer, value }: one typing delay per question
 
     // Update CSRF token when a new one is returned from the server
     function updateCsrfToken(newToken) {
@@ -158,71 +158,100 @@
         }
     }
 
-    // Send a single question's answer to the server
-    async function autosave(questionId, value) {
-        if (isSaving) return;
-        isSaving = true;
-        showAutosave('saving', 'Saving...');
-
-        const doSave = async () => {
-            try {
-                const formData = new FormData();
-                formData.append('csrf_token', csrfToken);
-                formData.append('assessment_uuid', assessmentUUID);
-                formData.append('question_id', questionId);
-                formData.append('value', Array.isArray(value) ? JSON.stringify(value) : value);
-
-                const response = await fetch('/api/assessment-autosave.php', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const result = await response.json();
-                if (result.success) {
-                    showAutosave('saved', 'Saved');
-                    // Update CSRF token for next request
-                    updateCsrfToken(result.csrf_token);
-                    // Update answered state
-                    const questionEl = document.querySelector(`.question[data-question-id="${questionId}"]`);
-                    if (questionEl) {
-                        const hasValue = Array.isArray(value) ? value.length > 0 : value.trim() !== '';
-                        updateQuestionAnswered(questionEl, hasValue);
-                    }
-                } else {
-                    showAutosave('error', result.message || 'Error saving');
-                }
-            } catch (error) {
-                console.error('Autosave error:', error);
-                showAutosave('error', 'Error saving');
+    // Send one answer. Returns 'saved', 'refused' (the server said no) or 'failed' (worth sending again).
+    async function sendAnswer(questionId, value) {
+        const formData = new FormData();
+        formData.append('csrf_token', csrfToken);
+        formData.append('assessment_uuid', assessmentUUID);
+        formData.append('question_id', questionId);
+        formData.append('value', Array.isArray(value) ? JSON.stringify(value) : value);
+        try {
+            const response = await fetch('/api/assessment-autosave.php', { method: 'POST', body: formData });
+            const result = await response.json();
+            updateCsrfToken(result.csrf_token);
+            const questionEl = document.querySelector(`.question[data-question-id="${questionId}"]`);
+            const hasValue = Array.isArray(value) ? value.length > 0 : String(value).trim() !== '';
+            if (result.success) {
+                // A newer answer to the same question decides the check mark, not this one.
+                if (questionEl && !pendingSaves.has(String(questionId))) updateQuestionAnswered(questionEl, hasValue);
+                return 'saved';
             }
+            if (questionEl) updateQuestionAnswered(questionEl, false);
+            showAutosave('error', result.message || 'Error saving');
+            return response.status === 403 || response.status >= 500 ? 'failed' : 'refused';
+        } catch (error) {
+            console.error('Autosave error:', error);
+            const el = document.querySelector(`.question[data-question-id="${questionId}"]`);
+            if (el) updateQuestionAnswered(el, false);
+            showAutosave('error', 'Error saving');
+            return 'failed';
+        }
+    }
 
-            isSaving = false;
-        };
+    // Send everything that waits, one answer at a time. An answer given while a save runs joins the queue.
+    // An answer that could not be sent stays queued and goes out with the next save.
+    function flushSaves() {
+        if (savePromise) return savePromise;
+        if (!pendingSaves.size) return Promise.resolve(true);
+        savePromise = (async () => {
+            const failed = new Map();
+            let refused = false;
+            showAutosave('saving', 'Saving...');
+            while (pendingSaves.size) {
+                const [qid, value] = pendingSaves.entries().next().value;
+                pendingSaves.delete(qid);
+                const outcome = await sendAnswer(qid, value);
+                failed.delete(qid);
+                if (outcome === 'failed') failed.set(qid, value);
+                if (outcome === 'refused') refused = true;
+            }
+            failed.forEach((value, qid) => { if (!pendingSaves.has(qid)) pendingSaves.set(qid, value); });
+            if (!failed.size && !refused) showAutosave('saved', 'Saved');
+            return !failed.size;
+        })();
+        return savePromise.finally(() => { savePromise = null; });
+    }
 
-        autosavePromise = doSave();
-        await autosavePromise;
-        autosavePromise = null;
+    function dropTimer(qid) {
+        const t = saveTimers.get(qid);
+        if (t) { clearTimeout(t.timer); saveTimers.delete(qid); }
+    }
+
+    // Queue an answer and save it now
+    function autosave(questionId, value) {
+        const qid = String(questionId);
+        dropTimer(qid);
+        pendingSaves.set(qid, value);
+        return flushSaves();
     }
 
     // Debounced version for text inputs -- wait 1 second after typing stops
     function debouncedAutosave(questionId, value) {
-        clearTimeout(autosaveTimeout);
-        autosaveTimeout = setTimeout(() => {
-            autosave(questionId, value);
-        }, 1000);
+        const qid = String(questionId);
+        dropTimer(qid);
+        saveTimers.set(qid, { value: value, timer: setTimeout(() => { autosave(qid, value); }, 1000) });
     }
+
+    // Send what is still waiting for its typing delay too, and wait until all of it is through.
+    async function settleSaves() {
+        saveTimers.forEach((t, qid) => { clearTimeout(t.timer); pendingSaves.set(qid, t.value); });
+        saveTimers.clear();
+        if (savePromise) await savePromise;
+        return flushSaves();
+    }
+
+    // Leaving with an answer that is not saved yet: the browser asks first.
+    window.addEventListener('beforeunload', function(e) {
+        if (savePromise || pendingSaves.size || saveTimers.size) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // Wire up autosave on all input fields
     document.querySelectorAll('.autosave-input').forEach(input => {
         if (input.type === 'radio') {
             // Radios save immediately on click -- no debounce needed
             input.addEventListener('change', function() {
-                // Immediately update UI state (don't wait for autosave)
-                const questionEl = this.closest('.question');
-                if (questionEl) {
-                    questionEl.classList.remove('error');
-                    questionEl.classList.add('answered');
-                }
+                // The option lights up at once; the question's check mark waits for the server.
+                this.closest('.question')?.classList.remove('error');
                 // Handle both radio-group and button-group-container
                 const radioGroup = this.closest('.radio-group');
                 const buttonGroup = this.closest('.button-group-container');
@@ -288,15 +317,7 @@
                 if (parentLabel) parentLabel.classList.toggle('selected', cb.checked);
                 if (cb.checked) values.push(cb.value);
             });
-            // Immediately update UI state (don't wait for autosave)
-            if (questionEl) {
-                if (values.length > 0) {
-                    questionEl.classList.remove('error');
-                    questionEl.classList.add('answered');
-                } else {
-                    questionEl.classList.remove('answered');
-                }
-            }
+            if (questionEl && values.length > 0) questionEl.classList.remove('error');
             autosave(qid, values);
         });
     });
@@ -329,6 +350,7 @@
     document.querySelectorAll('.autosave-file').forEach(input => {
         input.addEventListener('change', async function() {
             if (!this.files.length) return;
+            await settleSaves();
 
             const formData = new FormData();
             formData.append('csrf_token', csrfToken);

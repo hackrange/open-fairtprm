@@ -249,7 +249,7 @@ require __DIR__ . '/includes/pages/procurement-cyber-status/data.php';
     </div>
 
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php if ($canApprove): ?>
 <?php require __DIR__ . '/includes/pages/procurement-cyber-status/view/script.php'; ?>
     <?php endif; ?>

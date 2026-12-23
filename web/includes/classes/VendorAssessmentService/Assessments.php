@@ -78,7 +78,10 @@ trait VendorAssessmentServiceAssessments
 
         // If this assessment is linked to a vendor onboarding request AND
         // we have contact info, update the vendor record too. Belt and suspenders.
-        if ($vendorRequestId && ($vendorContactName || $vendorContactEmail)) {
+        // Not when the "contact" is the user who creates it (a new onboarding request is sent to its own requester)
+        // or the vendor's questionnaire respondent: neither is the vendor's primary contact.
+        if ($vendorRequestId && ($vendorContactName || $vendorContactEmail)
+            && !$this->isOwnUserOrRespondent((string)$vendorContactEmail, $createdBy, (int)$vendorRequestId)) {
             $vendorUpdate = [];
             if ($vendorContactName) {
                 $vendorUpdate['primary_contact_details'] = $vendorContactName;
@@ -127,6 +130,18 @@ trait VendorAssessmentServiceAssessments
             'expires_at' => $expiresAt,
             'prefilled_count' => $prefilledCount
         ];
+    }
+
+    /** Whether an address is the creating user's own, or the vendor's questionnaire respondent. */
+    private function isOwnUserOrRespondent(string $email, $userId, int $vendorRequestId): bool {
+        if ($email === '') return false;
+        $row = $this->db->fetchOne(
+            'SELECT (SELECT email FROM users WHERE id = :uid) AS own, questionnaire_respondent_email AS resp, primary_contact_email AS main
+             FROM vendor_onboarding_requests WHERE id = :rid',
+            [':uid' => (int)$userId, ':rid' => $vendorRequestId]
+        ) ?: [];
+        if (strcasecmp($email, (string)($row['main'] ?? '')) === 0) return false;
+        return strcasecmp($email, (string)($row['own'] ?? '')) === 0 || strcasecmp($email, (string)($row['resp'] ?? '')) === 0;
     }
 
     /**

@@ -64,7 +64,7 @@ if (isset($_GET['export']) && (int)$_GET['export'] > 0) {
             // an inline onclick (which never fired).
             $html .= '<button class="print-btn" id="printBtn">Print / Save as PDF</button>';
             $html .= '<script nonce="' . e(cspNonce()) . '">document.getElementById("printBtn")'
-                   . '.addEventListener("click", function () { window.print(); });<\/script>';
+                   . '.addEventListener("click", function () { window.print(); });</script>';
             $html .= '<h1>Audit Report</h1>';
             $html .= '<div class="subtitle">' . htmlspecialchars($exportAudit['audit_ref'] . ' - ' . $exportAudit['title']) . '<br>Generated: ' . date('F j, Y') . '</div>';
 

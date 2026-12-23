@@ -2237,9 +2237,9 @@ INSERT IGNORE INTO `app_config` (`config_key`, `config_value`) VALUES
 ('fair_ai_enabled', '0'),
 ('fairscore_maturity_scale_max', '4'),
 ('fairscore_passing_threshold', '2.50'),
-('session_timeout', '28800'),
-('max_login_attempts', '10'),
-('lockout_duration', '90'),
+('session_timeout', '3600'),
+('max_login_attempts', '5'),
+('lockout_duration', '1800'),
 ('log_retention_days', '90'),
 ('password_min_length', '12'),
 ('require_password_complexity', '1'),
@@ -9548,3 +9548,15 @@ CREATE TABLE IF NOT EXISTS `contract_access_requests` (
   CONSTRAINT `fk_careq_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='CLM: requests for temporary read access to a restricted contract';
+
+-- The sign-in limits of Admin > General are enforced from this release on. Until then config.php applied and the
+-- saved numbers had no effect, so values that are only an old shipped default are set to what was really in force
+-- (1 hour, 5 attempts, 30 minutes). Runs once: the marker row keeps later choices, whatever they are.
+UPDATE `app_config` SET `config_value` = CASE `config_key`
+    WHEN 'session_timeout' THEN '3600' WHEN 'max_login_attempts' THEN '5' ELSE '1800' END
+ WHERE ((`config_key` = 'session_timeout' AND `config_value` = '28800')
+     OR (`config_key` = 'max_login_attempts' AND `config_value` = '10')
+     OR (`config_key` = 'lockout_duration' AND `config_value` IN ('90', '300')))
+   AND NOT EXISTS (SELECT 1 FROM (SELECT `config_key` FROM `app_config`) AS m WHERE m.`config_key` = 'signin_rules_enforced');
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
+VALUES ('signin_rules_enforced', '1', 'Marker: the sign-in limits of Admin > General are enforced');

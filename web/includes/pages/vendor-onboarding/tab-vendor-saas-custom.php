@@ -1,11 +1,20 @@
 <?php // vendor-onboarding: tier card and admin actions, SaaS Data and Custom Data tabs. ?>
-                    <!-- Tier Justification Card (full-width) -->
-                    <div class="vendor-card vendor-card-full">
+                    <?php [$addlInfo, $tierLog] = splitTierLog(getFieldValue($request, 'additional_information')); ?>
+                    <?php if ($tierLog !== ''): ?>
+                    <!-- Tier Justification Card (full-width): the log every tier change appends -->
+                    <div class="vendor-card vendor-card-full" id="tierJustificationCard">
                         <div class="vendor-card-header"><?php echo e(t('vendor-onboarding.card_tier_justification')); ?></div>
                         <div class="vendor-card-body">
-                            <?php $addlInfo = getFieldValue($request, 'additional_information'); ?>
-                            <div class="vendor-field-display">
-                                <?php if ($addlInfo): ?>
+                            <div style="font-size: 13px; color: #333; line-height: 1.6;"><?php echo nl2br(e($tierLog)); ?></div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+                    <!-- Additional Information Card (full-width) -->
+                    <div class="vendor-card vendor-card-full" id="additionalInfoCard">
+                        <div class="vendor-card-header"><?php echo e(t('vendor-onboarding.card_additional_information')); ?></div>
+                        <div class="vendor-card-body">
+                            <div<?php echo $canEditTier ? ' class="vendor-field-display"' : ''; ?>>
+                                <?php if ($addlInfo !== ''): ?>
                                     <div style="font-size: 13px; color: #333; line-height: 1.6;"><?php echo nl2br(e($addlInfo)); ?></div>
                                 <?php else: ?>
                                     <span class="vendor-field-value empty"><?php echo e(t('vendor-onboarding.not_provided')); ?></span>
@@ -98,7 +107,8 @@
                 </div>
                 <?php endif; ?>
 
-                <?php if ($editMode && ($canEdit || $canDeactivate || $canDelete || $canApprove || $canEditTier)): ?>
+                <?php if ($editMode && (($canEdit && $request['status'] === 'draft') || ($canDeactivate && $request['status'] !== 'inactive')
+                          || $canDelete || $canApprove || $canEditTier)): ?>
                 <!-- Administrative actions -->
                 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px;">
                     <strong style="color: #333;"><?php echo e(t('vendor-onboarding.admin_actions_label')); ?></strong>
@@ -168,7 +178,7 @@
                 </div><!-- /vendorTabContent_vendor -->
 
 
-                <?php if ($showGripSaasTab): ?>
+                <?php if ($tabAllowed['saas_data']): ?>
                 <!-- Tab: SaaS Data (Grip telemetry) -->
                 <div id="vendorTabContent_saas_data" style="<?php echo $activeTab !== 'saas_data' ? 'display: none;' : ''; ?>">
                     <?php

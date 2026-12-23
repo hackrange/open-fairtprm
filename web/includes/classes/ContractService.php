@@ -91,3 +91,12 @@ class ContractService
     const NAME_SUFFIXES = ['legal-edits', 'reviewed', 'protections', 'clause', 'for-signature'];
 
 }
+
+/** A version that cannot be locked or signed; detail says what is in the way. */
+class ContractNotFinalError extends RuntimeException
+{
+    public function __construct(public string $detail = '')
+    {
+        parent::__construct('contracts.err_not_final');
+    }
+}

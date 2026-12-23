@@ -22,19 +22,22 @@
 // Initialize the app framework and make sure the user is logged in
 require_once 'includes/init.php';
 requireAuth();
+require __DIR__ . '/includes/pages/vendor-onboarding/tier-log.php';
 require __DIR__ . '/includes/pages/vendor-onboarding/setup.php';
 
 if ($showVendorTabs) {
     require __DIR__ . '/includes/pages/vendor-onboarding/data-tabs.php';
     require __DIR__ . '/includes/pages/vendor-onboarding/data-procurement.php';
 }
+require __DIR__ . '/includes/pages/vendor-onboarding/tab-access.php';
 
 require __DIR__ . '/includes/pages/vendor-onboarding/post-cases-actions.php';
 require __DIR__ . '/includes/pages/vendor-onboarding/post-cases-tier.php';
 require __DIR__ . '/includes/pages/vendor-onboarding/post-contract-access.php';
 
 // Administrative action handlers -- delete, deactivate, status transitions
-$canProcessForm = $canEdit || $canDeactivate || $canDelete;
+// Each action in post-form.php checks its own right again; this only decides who gets that far.
+$canProcessForm = $canEdit || $canDeactivate || $canDelete || !empty($canEditProcurementFields) || $canAssignStakeholders;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['update_tier']) && !isset($_POST['update_ccpa_flag']) && !isset($_POST['ask_contract_access'])) {
     // CSRF check first -- always. No token, no service.
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
@@ -99,6 +102,9 @@ function getFieldValue($request, $field, $default = '') {
                 <?php require __DIR__ . '/includes/pages/vendor-onboarding/tab-cases.php'; ?>
                 <?php require __DIR__ . '/includes/pages/vendor-onboarding/tab-action-plan.php'; ?>
                 <?php require __DIR__ . '/includes/pages/vendor-onboarding/tab-assessments-fair.php'; ?>
+                <?php if ($tabAllowed['risks']): ?>
+                <!-- Tab: Risks -->
+                <div id="vendorTabContent_risks" style="<?php echo $activeTab !== 'risks' ? 'display: none;' : ''; ?>">
                 <?php if (!$isProcurementOnly): ?>
                     <?php require __DIR__ . '/includes/pages/vendor-onboarding/tab-risks.php'; ?>
 <?php require __DIR__ . '/includes/pages/vendor-onboarding/tab-risks-findings.php'; ?>
@@ -109,6 +115,9 @@ function getFieldValue($request, $field, $default = '') {
                         </div><!-- /.proc-container -->
                     </div><!-- /.proc-report -->
                 <?php endif; ?>
+                </div>
+                <?php endif; ?>
+                <?php if ($tabAllowed['documents'] && $tabAllowed['subprocessors']): ?>
                 <?php require __DIR__ . '/includes/pages/vendor-onboarding/tab-documents.php'; ?>
 <?php require __DIR__ . '/includes/pages/vendor-onboarding/documents-modals.php'; ?>
 
@@ -118,6 +127,7 @@ function getFieldValue($request, $field, $default = '') {
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
                 <?php endif; ?>
 <?php require __DIR__ . '/includes/pages/vendor-onboarding/contract-modal.php'; ?>
 

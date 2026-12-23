@@ -5,6 +5,7 @@ html[data-theme="dark"] .card { background: #161616; box-shadow: 0 2px 4px rgba(
 html[data-theme="dark"] .card-title { color: #bcbcbc }
 html[data-theme="dark"] .btn-primary { background: var(--theme-button-color); color: #ffffff }
 html[data-theme="dark"] .btn-success { background: #28a745; color: #ffffff }
+html[data-theme="dark"] a.btn-success, html[data-theme="dark"] a.btn-success:hover, html[data-theme="dark"] a.btn-success:visited, html[data-theme="dark"] a.btn-success:focus, html[data-theme="dark"] a.btn-success:active { color: #ffffff }
 html[data-theme="dark"] .btn-success:hover { background: #218838 }
 html[data-theme="dark"] .btn-secondary { background: #6c757d; color: #ffffff }
 html[data-theme="dark"] .message-success { background: #1a241c; color: #9ee0a5; border: 1px solid #2f4034 }

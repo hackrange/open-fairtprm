@@ -2,7 +2,7 @@
    vendor-assessments.php: Page script: vendor search, the create form, recipients and row actions. Included in
    place; runs in the page's scope.
 */ ?>
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <script nonce="<?php echo cspNonce(); ?>">
         // Vendor data for typeahead
         const vendors = <?php echo json_encode($vendors ?: [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
@@ -37,7 +37,6 @@
             document.getElementById('vendorRequestId').value = v.id;
             document.getElementById('vendorSearch').value = v.vendor_name + (v.vendor_domain ? ' (' + v.vendor_domain + ')' : '');
             document.getElementById('vendorName').value = v.vendor_name || '';
-            document.getElementById('vendorEmail').value = v.vendor_email || '';
             document.getElementById('vendorContact').value = v.vendor_contact || '';
             document.getElementById('vendorContactEmail').value = v.vendor_contact_email || '';
             document.getElementById('vendorSuggestions').style.display = 'none';
@@ -120,7 +119,7 @@
                 // Clear and enable name/email fields for new entry
                 vendorNameField.value = '';
                 vendorNameField.readOnly = false;
-                vendorEmailField.value = '';
+                vendorEmailField.value = vendorEmailField.defaultValue;  // the signed-in user
                 vendorEmailField.readOnly = false;
                 vendorContactField.value = '';
                 vendorContactEmailField.value = '';

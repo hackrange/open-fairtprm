@@ -115,6 +115,18 @@ $__canApplySql = (bool)$session->get('is_super_admin');
             }
         }
     }
+    // Start-up and the Version page apply update files themselves and note the checksum of what they applied there.
+    foreach ($updateFiles as $updateFile) {
+        $hashFile = '/persistent/sql_updates/.applied_hashes/' . $updateFile['filename'] . '.md5';
+        if (isset($appliedLog[$updateFile['filename']]) || !is_readable($hashFile)
+            || trim((string)file_get_contents($hashFile)) !== md5_file($updatesDir . '/' . $updateFile['filename'])) {
+            continue;
+        }
+        $entry = ['filename' => $updateFile['filename'], 'applied_at' => date('Y-m-d H:i:s', filemtime($hashFile)),
+                  'applied_by' => t('admin_updates.applied_by_platform')];
+        $appliedLog[$updateFile['filename']] = $entry;
+        $logData[] = $entry;
+    }
     ?>
     <?php if (empty($updateFiles)): ?>
         <p style="color: #999;"><?php echo e(t('admin_updates.empty_state')); ?></p>

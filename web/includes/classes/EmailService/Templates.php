@@ -103,8 +103,9 @@ trait EmailServiceTemplates
             ? htmlspecialchars($companyName, ENT_QUOTES, 'UTF-8') . ' - Third Party Risk Management'
             : 'Third Party Risk Management';
 
+        // The logo is made for a light page: on the colored header it gets a white panel of its own
         $logoImg = $logoUrl
-            ? '<img src="' . htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($companyName ?: 'Logo', ENT_QUOTES, 'UTF-8') . '" style="max-width: 200px; max-height: 60px;">'
+            ? '<span style="display: inline-block; background-color: #ffffff; padding: 8px 14px; border-radius: 6px; line-height: 0;"><img src="' . htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($companyName ?: 'Logo', ENT_QUOTES, 'UTF-8') . '" style="max-width: 200px; max-height: 60px;"></span>'
             : '';
 
         return [
@@ -115,5 +116,26 @@ trait EmailServiceTemplates
             'logo_img' => $logoImg,
             'company_name' => htmlspecialchars($companyName, ENT_QUOTES, 'UTF-8'),
         ];
+    }
+
+    /**
+     * Assessment templates written before the assessment had a name merge tag: put the name in, but only where the
+     * wording is still the one we shipped. Text an administrator wrote is used as it is.
+     */
+    private function nameTheAssessment(array $tpl): array
+    {
+        $tag = '{{#assessment_name}} ({{assessment_name}}){{/assessment_name}}';
+        $shipped = ['Security Assessment Request', 'Reminder: Assessment Due in 7 Days', 'Urgent: Assessment Due in 3 Days',
+                    'FINAL NOTICE: Assessment Expires Today'];
+        foreach ($shipped as $s) {
+            if (trim((string)$tpl['email_subject']) === $s . ' - {{vendor_name}}') $tpl['email_subject'] = $s . $tag . ' - {{vendor_name}}';
+        }
+        foreach (['email_body_html', 'email_body_text'] as $k) {
+            $body = (string)($tpl[$k] ?? '');
+            if (str_contains($body, '{{assessment_name}}')) continue;
+            $body = str_replace('to complete a security assessment.', 'to complete a security assessment' . $tag . '.', $body);
+            $tpl[$k] = preg_replace('/\b(the security assessment)( for (?:<strong>)?\{\{vendor_name\}\})/i', '$1' . $tag . '$2', $body);
+        }
+        return $tpl;
     }
 }

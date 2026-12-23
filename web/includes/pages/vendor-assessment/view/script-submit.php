@@ -8,8 +8,7 @@
     // on the current page is saved. Belt AND suspenders.
     // ========================================================================
     async function saveAllResponses() {
-        // Set isSaving to prevent concurrent autosave from firing
-        isSaving = true;
+        await settleSaves();
 
         const inputs = document.querySelectorAll('.autosave-input, .autosave-checkbox');
 
@@ -40,6 +39,8 @@
             formData.append('question_id', qid);
             formData.append('value', Array.isArray(value) ? JSON.stringify(value) : value);
 
+            // A newer answer given while this runs is in the queue already.
+            if (pendingSaves.has(qid)) continue;
             try {
                 const response = await fetch('/api/assessment-autosave.php', {
                     method: 'POST',
@@ -54,17 +55,24 @@
             }
         }
 
-        isSaving = false;
+        await settleSaves();
     }
 
     // Save before navigating to next/previous section -- don't lose anything
     document.querySelectorAll('.nav-buttons a').forEach(link => {
         link.addEventListener('click', async function(e) {
             e.preventDefault();
-            clearTimeout(autosaveTimeout);
             showAutosave('saving', 'Saving...');
             await saveAllResponses();
             showAutosave('saved', 'Saved');
+            window.location.href = this.href;
+        });
+    });
+    // The section list leaves the page too: send what is still waiting first.
+    document.querySelectorAll('.section-list a').forEach(link => {
+        link.addEventListener('click', async function(e) {
+            e.preventDefault();
+            await settleSaves();
             window.location.href = this.href;
         });
     });
@@ -136,14 +144,6 @@
             return;
         }
 
-        // Cancel any pending debounced autosave
-        clearTimeout(autosaveTimeout);
-
-        // Wait for any in-flight autosave to finish before proceeding
-        if (autosavePromise) {
-            await autosavePromise;
-        }
-
         showAutosave('saving', 'Saving responses...');
 
         // Save all responses first, then submit
@@ -206,8 +206,12 @@
         let html = ''
             + '<div class="form-card"><div class="completed-message">'
             + '<div class="icon">&#9989;</div>'
-            + '<h2>' + <?php echo json_encode(t('vendor-assessment.completed_title')); ?> + '</h2>'
-            + '<p>' + <?php echo json_encode(t('vendor-assessment.completed_message')); ?> + '</p>';
+            + '<h2>' + <?php echo json_encode(t($staffRequester ? 'vendor-assessment.request_submitted_title' : 'vendor-assessment.completed_title')); ?> + '</h2>'
+            + '<p>' + <?php echo json_encode(t($staffRequester ? 'vendor-assessment.request_submitted_message' : 'vendor-assessment.completed_message')); ?> + '</p>';
+        <?php if ($staffRequester): ?>
+        html += '<p style="margin-top:15px;"><a href="vendor-onboarding-list.php" class="btn btn-primary" style="display:inline-block;">'
+            + <?php echo json_encode(t('vendor-assessment.back_to_vendors')); ?> + '</a></p>';
+        <?php endif; ?>
         if (hasCert) {
             html += '<p style="margin-top:15px;color:#22c55e;"><strong>'
                 + <?php echo json_encode(t('vendor-assessment.cert_uploaded_success')); ?> + '</strong></p>'
@@ -243,8 +247,6 @@
         }
         // Persist latest answers, then ask the server (authoritative, all sections)
         // whether anything required is still missing -- without touching attestation.
-        clearTimeout(autosaveTimeout);
-        if (autosavePromise) { await autosavePromise; }
         showAutosave('saving', 'Checking answers...');
         try {
             await saveAllResponses();

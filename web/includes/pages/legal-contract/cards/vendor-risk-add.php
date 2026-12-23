@@ -8,7 +8,7 @@
                                         <input type="hidden" name="op" value="protections_add">
                                         <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
                                         <input type="hidden" name="clause" value="<?php echo e($pr['key']); ?>">
-                                        <p class="clm-small"><?php echo e(t('contracts.vr_wording_help', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?></p>
+                                        <p class="clm-small"<?php if (!($clmRiskSt['terms']['us_known'] && $clmRiskSt['terms']['them_known'])) echo ' data-terms-unknown="1"'; ?>><?php echo e(t($clmRiskSt['terms']['us_known'] && $clmRiskSt['terms']['them_known'] ? 'contracts.vr_wording_help' : 'contracts.vr_wording_unknown', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?></p>
                                         <?php if ($std === ''): ?><p class="clm-small"><?php echo e(t('contracts.vr_no_wording')); ?></p><?php endif; ?>
                                         <label><input type="radio" name="wording" value="standard"<?php echo ($std !== '' || $sug === '') ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_standard')); ?></label>
                                         <textarea name="text_standard" rows="5" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_standard')); ?>"><?php echo e($std); ?></textarea>
@@ -32,6 +32,10 @@
                                         <select name="comment_vis" aria-label="<?php echo e(t('contracts.vr_comment')); ?>"><option value="shared"><?php echo e(t('contracts.vr_comment_shared')); ?></option><option value="internal"><?php echo e(t('contracts.vr_comment_internal')); ?></option></select>
                                         <div style="margin-top:8px;"><button type="submit" class="clm-btn" name="draft" value="1" data-vr-draft><?php echo e(t('contracts.draft_btn')); ?></button>
                                             <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
+                                        <?php if ($std === '' && $sug !== '' && ContractReviewService::looksLikeInstruction($sug)): ?>
+                                        <p class="clm-small" data-vr-instruction><?php echo e(t('contracts.err_text_instruction')); ?></p>
+                                        <?php else: ?>
                                         <div style="margin-top:6px;"><button type="submit" class="clm-btn clm-btn-outline clm-btn-sm" data-vr-insert><?php echo e(t('contracts.vr_add_submit')); ?></button></div>
+                                        <?php endif; ?>
                                     </form>
                                 </details>

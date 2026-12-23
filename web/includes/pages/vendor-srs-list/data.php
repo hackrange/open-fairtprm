@@ -73,10 +73,14 @@ $avgScoreExpr = $shodanColumnsExist
         ELSE NULL
     END";
 
+// When a vendor was last scored by any source, and the date the rescore schedule counts from
+$lastScoredExpr = SRSService::lastScoredSql('r');
+$dueFromExpr = $srsService->rescoreFromSql('r');
+
 // scheduled_score_at: next rescore date based on tier interval
 $scheduledScoreExpr = "CASE
-    WHEN r.last_srs_score_at IS NOT NULL AND r.vendor_tier IS NOT NULL THEN
-        DATE_ADD(r.last_srs_score_at, INTERVAL
+    WHEN {$dueFromExpr} IS NOT NULL AND r.vendor_tier IS NOT NULL THEN
+        DATE_ADD({$dueFromExpr}, INTERVAL
             CASE r.vendor_tier
                 WHEN '1' THEN {$tier1Days}
                 WHEN '2' THEN {$tier2Days}
@@ -92,8 +96,8 @@ $needsRescoreExpr = "(
     AND r.vendor_domain IS NOT NULL AND r.vendor_domain != ''
     AND r.status != 'inactive'
     AND (
-        r.last_srs_score_at IS NULL
-        OR r.last_srs_score_at < DATE_SUB(NOW(), INTERVAL
+        {$dueFromExpr} IS NULL
+        OR {$dueFromExpr} < DATE_SUB(NOW(), INTERVAL
             CASE r.vendor_tier
                 WHEN '1' THEN {$tier1Days}
                 WHEN '2' THEN {$tier2Days}
@@ -104,10 +108,7 @@ $needsRescoreExpr = "(
 )";
 
 // Grade thresholds for SQL HAVING and stat queries
-$aMin = (int)($shodanScoringConfig['grade_a_min'] ?? 90);
-$bMin = (int)($shodanScoringConfig['grade_b_min'] ?? 75);
-$cMin = (int)($shodanScoringConfig['grade_c_min'] ?? 60);
-$dMin = (int)($shodanScoringConfig['grade_d_min'] ?? 40);
+['A' => $aMin, 'B' => $bMin, 'C' => $cMin, 'D' => $dMin] = ScoreGrade::bands();
 
 // ====================================================================
 // STAT TILE COUNTS -- independent of current page filters
@@ -356,7 +357,7 @@ $orderMap = [
     'vendor_tier' => 'CAST(r.vendor_tier AS UNSIGNED)',
     'current_srs_score' => 'r.current_srs_score',
     'current_shodan_score' => 'r.current_shodan_score',
-    'last_srs_score_at' => 'r.last_srs_score_at',
+    'last_srs_score_at' => 'last_scored_at',
     'scheduled_score_at' => 'scheduled_score_at',
     'stakeholder_name' => 'stakeholder_name',
     'avg_score' => 'avg_score',
@@ -376,6 +377,7 @@ $dataQuery = "
            MAX(COALESCE(stakeholder_user.full_name, owner_user.full_name)) as stakeholder_name,
            MAX(COALESCE(stakeholder_user.email, owner_user.email)) as stakeholder_email,
            ({$avgScoreExpr}) AS avg_score,
+           {$lastScoredExpr} AS last_scored_at,
            ({$scheduledScoreExpr}) AS scheduled_score_at
            {$trafficLightSelect}
     {$fromJoin}

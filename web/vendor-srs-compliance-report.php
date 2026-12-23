@@ -126,14 +126,9 @@ if ($orgDomain !== '') {
     ]);
 }
 
-// Letter grade against UpGuard's 0-100 percentage scale
+// Letter grade of a 0-100 percentage, by the configured bands
 function complianceLetter(?float $pct): string {
-    if ($pct === null) return '-';
-    if ($pct >= 90) return 'A';
-    if ($pct >= 80) return 'B';
-    if ($pct >= 70) return 'C';
-    if ($pct >= 60) return 'D';
-    return 'F';
+    return ScoreGrade::forPercent($pct) ?? '-';
 }
 
 $tier1Combined = $tier1 && isset($tier1['avg_combined_pct']) ? (float)$tier1['avg_combined_pct'] : null;
@@ -213,7 +208,9 @@ $displayEndDate = ($quarter === 'Q4') ? $endDate : date('Y-m-d', strtotime($endD
             <?php else: ?>
                 <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.vendors_with_srs')); ?></span><span class="value"><?php echo (int)$tier1['vendor_count']; ?></span></div>
                 <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.vendors_with_shodan')); ?></span><span class="value"><?php echo (int)$tier1['vendors_with_shodan']; ?></span></div>
-                <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.avg_upguard_srs')); ?></span><span class="value"><?php echo number_format((float)$tier1['avg_srs_raw'], 2); ?> / <?php echo $srsMax; ?> &nbsp;(<?php echo number_format((float)$tier1['avg_srs_pct'], 2); ?>%)</span></div>
+                <?php if ($srsService->hasOutsideRatings()): ?>
+                <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.avg_upguard_srs', $scoringConfig['display_name'])); ?></span><span class="value"><?php echo number_format((float)$tier1['avg_srs_raw'], 2); ?> / <?php echo $srsMax; ?> &nbsp;(<?php echo number_format((float)$tier1['avg_srs_pct'], 2); ?>%)</span></div>
+                <?php endif; ?>
                 <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.avg_shodan')); ?></span><span class="value"><?php echo $tier1['avg_shodan_pct'] !== null ? number_format((float)$tier1['avg_shodan_pct'], 2) . '%' : '&mdash;'; ?></span></div>
                 <div class="combined">
                     <div class="pct"><?php echo $tier1Combined !== null ? number_format($tier1Combined, 2) . '%' : '&mdash;'; ?></div>
@@ -234,7 +231,9 @@ $displayEndDate = ($quarter === 'Q4') ? $endDate : date('Y-m-d', strtotime($endD
             <?php else: ?>
                 <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.srs_samples')); ?></span><span class="value"><?php echo (int)$org['srs_samples']; ?></span></div>
                 <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.shodan_samples')); ?></span><span class="value"><?php echo (int)$org['shodan_samples']; ?></span></div>
-                <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.avg_upguard_srs')); ?></span><span class="value"><?php echo $org['srs_raw'] !== null ? number_format((float)$org['srs_raw'], 2) . ' / ' . $srsMax . ' (' . number_format((float)$org['srs_pct'], 2) . '%)' : '&mdash;'; ?></span></div>
+                <?php if ($srsService->hasOutsideRatings()): ?>
+                <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.avg_upguard_srs', $scoringConfig['display_name'])); ?></span><span class="value"><?php echo $org['srs_raw'] !== null ? number_format((float)$org['srs_raw'], 2) . ' / ' . $srsMax . ' (' . number_format((float)$org['srs_pct'], 2) . '%)' : '&mdash;'; ?></span></div>
+                <?php endif; ?>
                 <div class="row"><span class="label"><?php echo e(t('vendor-srs-compliance-report.avg_shodan')); ?></span><span class="value"><?php echo $org['shodan_pct'] !== null ? number_format((float)$org['shodan_pct'], 2) . '%' : '&mdash;'; ?></span></div>
                 <div class="combined">
                     <div class="pct"><?php echo $orgCombined !== null ? number_format($orgCombined, 2) . '%' : '&mdash;'; ?></div>
@@ -253,6 +252,6 @@ $displayEndDate = ($quarter === 'Q4') ? $endDate : date('Y-m-d', strtotime($endD
     window.printReport = function() { window.print(); };
     window.closeReport = function() { window.close(); };
 </script>
-<script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+<script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

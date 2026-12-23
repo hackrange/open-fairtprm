@@ -23,8 +23,8 @@ try {
         $session->set('clm_as_oauth', null);
         $asState = is_string($_GET['state'] ?? null) ? $_GET['state'] : '';
         $asFlash = ['err', 'contracts.as_err_signin', 'state'];
-        if (is_array($asWant) && hash_equals((string)($asWant['s'] ?? ''), $asState) && (int)($asWant['t'] ?? 0) > time() - 600
-            && !isset($_GET['error']) && is_string($_GET['code'] ?? null)) {
+        $asMine = is_array($asWant) && hash_equals((string)($asWant['s'] ?? ''), $asState) && (int)($asWant['t'] ?? 0) > time() - 600;
+        if ($asMine && !isset($_GET['error']) && is_string($_GET['code'] ?? null)) {
             $asCli = new AdobeSignClient($db);
             $asCli->exchangeCode($_GET['code'], (string)($_GET['api_access_point'] ?? ''), (string)($_GET['web_access_point'] ?? ''), $asRedirect);
             $asRes = (new AdobeSignClient($db))->testConnection();
@@ -36,6 +36,10 @@ try {
             }
         } elseif (isset($_GET['error'])) {
             $asFlash = ['err', 'contracts.as_err_signin', preg_replace('/[^a-z_]/', '', mb_substr(is_string($_GET['error']) ? $_GET['error'] : '', 0, 40))];
+            // Acrobat Sign's own explanation, only on an answer to this session's request.
+            $asWhy = $asMine && is_string($_GET['error_description'] ?? null) ? $_GET['error_description'] : '';
+            $asWhy = trim(preg_replace('/[^\p{L}\p{N} .,:_\'()-]+/u', ' ', mb_substr(mb_scrub($asWhy, 'UTF-8'), 0, 200)) ?? '');
+            if ($asWhy !== '') $asFlash[2] = trim($asFlash[2] . ': ' . $asWhy, ': ');
         }
     } elseif ($op === 'as_save') {
         $asErrs = AdobeSignClient::saveSettings($db, $_POST);

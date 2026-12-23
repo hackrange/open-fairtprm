@@ -30,6 +30,7 @@ html[data-theme="dark"] .clm-sd-pages { background: #1a1a1b }
 html[data-theme="dark"] .clm-sd-page { background: #161616; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) }
 html[data-theme="dark"] .clm-sd-pageno { color: #9a9ea7 }
 html[data-theme="dark"] .clm-sd-field { border: 2px solid var(--sd, #2563eb); background: color-mix(in srgb, var(--sd, #2563eb) 14%, transparent); color: #cfcfcf }
+html[data-theme="dark"] .clm-sd-field.over { outline: 2px dashed #b91c1c }
 html[data-theme="dark"] .clm-sd-field.sel { box-shadow: 0 0 0 2px #161616, 0 0 0 4px var(--sd, #2563eb) }
 html[data-theme="dark"] .clm-sd-x { background: #111111; color: #ffffff }
 html[data-theme="dark"] .clm-sd-rz { background: var(--sd, #2563eb); border: 1px solid #2e2e2e }

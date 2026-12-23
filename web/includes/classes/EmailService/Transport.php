@@ -261,11 +261,33 @@ trait EmailServiceTransport
     }
 
     /**
+     * Put the first real sentence of a message at the top as hidden preview text: without it an inbox shows the header
+     * title under every subject. A message without a <body> tag starts with its own text and is left as it is.
+     */
+    public static function withPreheader(string $html): string
+    {
+        if (!preg_match('/<body\b[^>]*>/i', $html, $body, PREG_OFFSET_CAPTURE) || strpos($html, 'data-preheader') !== false) return $html;
+        $at = $body[0][1] + strlen($body[0][0]);
+        preg_match_all('/<p\b[^>]*>(.*?)<\/p>/is', substr($html, $at), $paragraphs);
+        foreach ($paragraphs[1] as $p) {
+            $text = trim((string)preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($p), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            // Not a greeting, not a label, and never a sign-in code on a locked screen
+            if (mb_strlen($text) < 25 || preg_match('/^(hello|hi|dear)\b[^.]{0,80}$/iu', $text) || preg_match('/\b\d{6}\b/', $text)) continue;
+            $text = mb_strlen($text) > 140 ? rtrim(mb_substr($text, 0, 137)) . '...' : $text;
+            $hidden = '<div data-preheader style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ffffff;">'
+                . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . str_repeat('&#847;&zwnj;&nbsp;', 60) . '</div>';
+            return substr($html, 0, $at) . $hidden . substr($html, $at);
+        }
+        return $html;
+    }
+
+    /**
      * Unified email dispatch: routes to either PHPMailer SMTP or Graph API
      * based on the configured email_method. Accepts a fully configured PHPMailer instance.
      */
     private function sendEmail(PHPMailer $mail): void
     {
+        $mail->Body = self::withPreheader((string)$mail->Body);
         if ($this->getEmailMethod() === 'microsoft_graph') {
             $this->sendViaGraph($mail);
         } else {

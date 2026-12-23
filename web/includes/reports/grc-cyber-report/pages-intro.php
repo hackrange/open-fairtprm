@@ -54,7 +54,7 @@ $pdfHtml .= '</div>';
 
 $pdfHtml .= '<div class="page-break"></div>';
 $pdfHtml .= '<h2>Scoring Methodology</h2>';
-$pdfHtml .= '<p style="font-size:9pt;color:#374151;margin-bottom:10pt;">CSF Maturity Components: 14 Security Domains &middot; 146 Unified Questions &middot; 8 Framework Mappings</p>';
+$pdfHtml .= '<p style="font-size:9pt;color:#374151;margin-bottom:10pt;">CSF Maturity Components: ' . $domainCount . ' Security Domains &middot; ' . $totalQuestions . ' Unified Questions &middot; ' . count($frameworks) . ' Framework Mappings</p>';
 
 $pdfHtml .= '<table style="width:100%;"><tbody><tr>';
 
@@ -87,4 +87,4 @@ for ($__t = 1; $__t <= $_mcount; $__t++) {
 
 $pdfHtml .= '</tr></tbody></table>';
 
-$pdfHtml .= '<p style="font-size:8pt;color:#6b7280;margin-top:14pt;">Each of the 146 unified security questions is scored on a 1&ndash;' . $_mcount . ' maturity scale. Domain scores represent the average maturity rating across all assessed questions within the domain. The overall CSF Maturity Score is the weighted average across all 14 security domains. Framework compliance percentages reflect the proportion of mapped requirements that are conforming (with partial conformity weighted at 50%).</p>';
+$pdfHtml .= '<p style="font-size:8pt;color:#6b7280;margin-top:14pt;">Each of the ' . $totalQuestions . ' unified security questions is scored on a 1&ndash;' . $_mcount . ' maturity scale. Domain scores represent the average maturity rating across all assessed questions within the domain. The overall CSF Maturity Score is the weighted average across all ' . $domainCount . ' security domains. Question readiness percentages reflect the proportion of mapped questions that are conforming (with partial conformity weighted at 50%).</p>';

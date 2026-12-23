@@ -67,6 +67,7 @@
         .report-title { font-size: 22px; font-weight: 700; color: #111; margin: 0 0 4px; }
         .report-subtitle { font-size: 14px; color: #6b7280; margin: 0 0 20px; }
         .header-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .coverage-base { font-size: 11px; line-height: 1.45; color: #6b7280; margin: 4px 0 0; }
         .header-field { }
         .header-field .label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; margin-bottom: 3px; }
         .header-field .value { font-size: 14px; color: #333; font-weight: 500; }

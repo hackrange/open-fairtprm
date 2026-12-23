@@ -45,7 +45,8 @@ $srsService = new SRSService();
 
 // Get display names for source columns
 $shodanDisplayName = $shodanService->getScoringConfig()['display_name'] ?? 'Shodan';
-$upguardDisplayName = $srsService->getScoringConfig()['display_name'] ?? 'UpGuard';
+$upguardDisplayName = $srsService->getScoringConfig()['display_name'];
+$showOutside = $srsService->hasOutsideRatings();
 
 $techTableExists = $shodanService->hasTechnologiesTable();
 
@@ -93,6 +94,7 @@ function renderCveBadges($cvesRaw): string {
 <body>
     <div class="page">
         <header class="top-bar">
+            <span style="margin-right:auto;font-size:14px;color:#333;"><?php echo e(t('chrome.welcome')); ?> <?php echo e($user['full_name'] ?? ''); ?></span>
             <div class="user-menu">
                 <?php if ($isAdmin): ?>
                 <a href="admin.php" class="btn-configure"><?php echo e(t('fourth-party-risk.admin')); ?></a>
@@ -145,7 +147,7 @@ function renderCveBadges($cvesRaw): string {
                             </form>
                         </div>
                     </div>
-                    <p style="margin: 10px 0 0 0; font-size: 12px; color: #9ca3af;"><?php echo e(t('fourth-party-risk.cve_search_source_note_prefix')); ?><?php echo e($shodanDisplayName); ?> / <?php echo e($upguardDisplayName); ?><?php echo e(t('fourth-party-risk.cve_search_source_note_suffix')); ?></p>
+                    <p style="margin: 10px 0 0 0; font-size: 12px; color: #9ca3af;"><?php echo e(t('fourth-party-risk.cve_search_source_note_prefix')); ?><?php echo e($shodanDisplayName); ?><?php if ($showOutside) echo ' / ' . e($upguardDisplayName); ?><?php echo e(t('fourth-party-risk.cve_search_source_note_suffix')); ?></p>
                 </div>
 
                 <?php elseif ($searchMode === 'subprocessors'): ?>
@@ -260,7 +262,7 @@ function renderCveBadges($cvesRaw): string {
 <?php require __DIR__ . '/includes/pages/fourth-party-risk/view/script-filters.php'; ?>
 <?php require __DIR__ . '/includes/pages/fourth-party-risk/view/script-assign.php'; ?>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>
 </html>

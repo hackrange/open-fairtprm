@@ -25,13 +25,14 @@
                     <h3>Ambito</h3>
                     <p>Questa documentazione copre i seguenti moduli e funzionalità della piattaforma:</p>
                     <ul>
-                        <li><strong>Modulo GRC</strong> &mdash; Valutazioni di conformità unificate su più framework (SOC 2, ISO 27001, PCI DSS, NIST CSF, CMMC, HIPAA, CIS Controls, NIST 800-171), gestione dei controlli interni, raccolta di prove, gestione del ciclo di vita delle policy, gestione degli audit, registro dei rischi, monitoraggio continuo e punteggio di maturità</li>
-                        <li><strong>Modulo TPRM</strong> &mdash; Onboarding di fornitori terzi, classificazione del rischio, valutazioni della sicurezza, analisi quantitativa del rischio (FAIR), punteggi di sicurezza esterni, monitoraggio del rischio di quarte parti e scoperta di shadow SaaS</li>
-                        <li><strong>Portale Admin</strong> &mdash; Configurazione del sistema, gestione di utenti e gruppi, branding, impostazioni email, integrazione SSO/SAML e configurazione della piattaforma AI</li>
+                        <li><strong>Modulo TPRM</strong>: onboarding di fornitori terzi, classificazione del rischio per livelli, valutazioni della sicurezza, analisi quantitativa del rischio (FAIR), punteggi di sicurezza esterni, avvisi di violazione, rischio di quarta parte e individuazione di Shadow SaaS</li>
+                        <li><strong>Legale</strong>: determinazione dell'ambito di applicazione della privacy della California (CCPA) per i fornitori e gestione del ciclo di vita dei contratti (CLM), dalla prima bozza alla firma, al rinnovo e alla risoluzione</li>
+                        <li><strong>Modulo GRC</strong>: valutazioni di conformità unificate su più framework (SOC 2, ISO 27001, PCI DSS, NIST CSF, CMMC, HIPAA, CIS Controls, NIST 800-171), controlli interni, evidenze, policy, audit, registro dei rischi, monitoraggio continuo e punteggio di maturità</li>
+                        <li><strong>Portale Admin</strong>: configurazione del sistema, utenti e gruppi, branding, email, single sign-on, integrazioni e IA</li>
                     </ul>
 
                     <h3>Come Utilizzare Questa Guida</h3>
-                    <p>Questa guida è organizzata in quattro parti. La <strong>Parte 1 (Per Iniziare)</strong> copre la navigazione della piattaforma, i ruoli utente e il primo accesso. La <strong>Parte 2 (Modulo GRC)</strong> fornisce una guida dettagliata del processo di valutazione della conformità, a partire dalla creazione della prima valutazione fino alla raccolta di prove, al punteggio e alla generazione dei report. La <strong>Parte 3 (Modulo TPRM)</strong> copre la gestione del rischio dei fornitori. La <strong>Parte 4 (Portale Admin)</strong> copre l'amministrazione del sistema.</p>
+                    <p>Questa guida segue l'indice dei contenuti. <strong>Per iniziare</strong> tratta la navigazione, i ruoli utente e il primo accesso. <strong>GRC</strong> illustra passo dopo passo una valutazione di conformità, dalla creazione al report. <strong>Modulo TPRM</strong> e <strong>Onboarding e approvvigionamento</strong> trattano la gestione del rischio dei fornitori. <strong>Legale</strong> tratta il CCPA e i contratti (CLM). <strong>Portale Admin</strong> tratta l'amministrazione del sistema.</p>
                     <p>Se sei nuovo sulla piattaforma, inizia con la sezione <em>Per Iniziare</em> e poi segui la Guida Rapida GRC in cinque passi. Ogni passo include istruzioni precise, clic dopo clic.</p>
 
                     <h3>Convenzioni del Documento</h3>
@@ -68,15 +69,16 @@
      ================================================================ -->
 <div class="doc-section" id="overview">
     <h2>Panoramica della Piattaforma</h2>
-    <p>Questa piattaforma fornisce due moduli integrati per la gestione della postura di sicurezza della tua organizzazione:</p>
+    <p>Questa piattaforma riunisce in un unico posto il rischio dei fornitori, i contratti e la conformità:</p>
     <ul>
         <li><strong>TPRM (Third Party Risk Management)</strong> &mdash; Monitora, valuta e assegna un punteggio ai tuoi fornitori e prestatori di servizi. Comprendi il rischio di sicurezza che ogni fornitore rappresenta per la tua organizzazione.</li>
         <li><strong>GRC (Governance, Risk &amp; Compliance)</strong> &mdash; Gestisci i framework di conformità (SOC 2, ISO 27001, PCI DSS, NIST CSF, CMMC, HIPAA, CIS Controls e altri), rispondi a un unico questionario unificato che copre tutti i framework contemporaneamente, monitora i controlli interni, carica prove, gestisci policy ed esegui audit.</li>
+        <li><strong>Legale (CCPA e CLM)</strong>: due moduli facoltativi all'interno di TPRM. Il modulo CCPA individua i fornitori che trattano informazioni personali di residenti in California e tiene traccia delle loro lacune in materia di privacy. La gestione del ciclo di vita dei contratti (CLM) conserva contratti, versioni, approvazioni, firme e rinnovi. Un amministratore li attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>. Vedi <a href="#legal-overview">La sezione Legale</a>.</li>
     </ul>
     <p>Gli amministratori hanno anche accesso al <strong>Portale Admin</strong> per la configurazione del sistema, la gestione degli utenti, le integrazioni e la manutenzione.</p>
 
     <div class="callout callout-success">
-        <strong>Concetto Chiave &mdash; Una Valutazione, Molti Framework:</strong> Il modulo GRC utilizza un <em>questionario di valutazione unificato</em> con 146 domande su 14 domini di sicurezza. Quando rispondi a queste domande una sola volta, la piattaforma calcola automaticamente la percentuale di conformità rispetto a ogni framework supportato (SOC 2, ISO 27001, PCI DSS, ecc.) &mdash; nessun lavoro duplicato richiesto.
+        <strong>Concetto Chiave &mdash; Una Valutazione, Molti Framework:</strong> Il modulo GRC utilizza un <em>questionario di valutazione unificato</em> con 173 domande su 15 domini di sicurezza. Quando rispondi a queste domande una sola volta, la piattaforma calcola automaticamente la percentuale di conformità rispetto a ogni framework supportato (SOC 2, ISO 27001, PCI DSS, ecc.) &mdash; nessun lavoro duplicato richiesto.
     </div>
 </div>
 
@@ -84,21 +86,38 @@
     <h2>Navigazione nella Barra Laterale</h2>
     <p>La barra laterale sinistra è il tuo strumento di navigazione principale. È organizzata in moduli e sezioni espandibili:</p>
     <ol class="steps">
-        <li>In cima alla barra laterale vedi il logo aziendale e il testo del branding.</li>
-        <li>Sotto di esso ci sono due intestazioni di modulo espandibili: <span class="menu-label">Modulo TPRM</span> e <span class="menu-label">Modulo GRC</span>. Fai clic su un'intestazione per espanderla o comprimerla. Il browser ricorda quali moduli sono aperti.</li>
-        <li>All'interno di ciascun modulo ci sono <strong>sezioni</strong> espandibili (es. "Conformità", "Prove e Monitoraggio", "Valutazione e Audit"). Fai clic sul titolo di una sezione per espanderla e visualizzare i collegamenti di navigazione al suo interno.</li>
-        <li>In fondo alla barra laterale troverai i collegamenti di utilità: <span class="menu-label">Dashboard</span>, <span class="menu-label">Profilo</span>, <span class="menu-label">Documentazione</span> (questa pagina) e <span class="menu-label">Amministrazione</span> (solo admin).</li>
+        <li>In alto si trovano il logo della tua azienda e un pulsante <span class="btn-label">Cerca</span>. Il pulsante apre la casella <strong>Vai a</strong>, che trova qualsiasi pagina o impostazione per nome. Puoi anche premere <code>/</code> o <code>Ctrl+K</code> da qualsiasi punto.</li>
+        <li>Se firmi contratti per la tua azienda, segue <span class="menu-label">Firme in sospeso</span>, con il numero dei contratti in attesa della tua firma.</li>
+        <li>Sotto si trovano due intestazioni di modulo comprimibili: <span class="menu-label">Modulo TPRM</span> e <span class="menu-label">Modulo GRC</span>. Fai clic su un'intestazione per espanderla o comprimerla. Il tuo browser ricorda quali moduli sono aperti.</li>
+        <li>All'interno di ogni modulo si trovano <strong>sezioni</strong> comprimibili (per esempio "Stakeholder", "Legale" o "Conformità"). Fai clic sul titolo di una sezione per vedere i collegamenti al suo interno. Gli amministratori vedono un ingranaggio su alcuni titoli di sezione, che apre le impostazioni di quell'area.</li>
+        <li>In fondo si trovano <span class="menu-label">Dashboard</span>, <span class="menu-label">Profilo</span>, <span class="menu-label">Documentazione</span> (questa pagina) e <span class="menu-label">Amministrazione</span> (solo amministratori).</li>
     </ol>
+    <p>Vedi solo le pagine consentite dai tuoi gruppi, quindi la tua barra laterale può essere più corta delle tabelle seguenti.</p>
 
-    <h3>Struttura della Barra Laterale del Modulo GRC</h3>
-    <p>Quando espandi <span class="menu-label">Modulo GRC</span>, vedrai queste sezioni:</p>
+    <h3>Struttura della barra laterale del Modulo TPRM</h3>
     <table class="doc-table">
-        <tr><th>Sezione</th><th>Pagine al Suo Interno</th><th>Cosa Contiene</th></tr>
-        <tr><td><strong>Conformità</strong></td><td>Dashboard GRC, Framework, Controlli Interni, Crosswalk dei Framework</td><td>Panoramica della postura di conformità, gestione dei framework, libreria dei controlli e mappatura tra framework</td></tr>
-        <tr><td><strong>Prove &amp; Monitoraggio</strong></td><td>Libreria Prove, Monitor Continui</td><td>Carica e gestisci le prove di conformità; configura controlli di conformità automatizzati</td></tr>
-        <tr><td><strong>Gestione Policy</strong></td><td>Policy</td><td>Crea, versiona, approva e pubblica le policy organizzative</td></tr>
-        <tr><td><strong>Valutazione &amp; Audit</strong></td><td>Punteggio Maturità CSF, Questionario di Valutazione, Casella Attività, Audit, Riscontri, Registro dei Rischi</td><td>Il questionario di valutazione unificato, dashboard di maturità, audit e monitoraggio dei rischi</td></tr>
+        <tr><th>Sezione</th><th>Pagine al suo interno</th><th>Cosa contiene</th></tr>
+        <tr><td><strong>Violazioni / Avvisi Cyber</strong></td><td>Avvisi di Violazione</td><td>Segnali di violazioni e minacce relativi ai tuoi fornitori</td></tr>
+        <tr><td><strong>Stakeholder</strong></td><td>Onboarding Fornitori, Nuova richiesta</td><td>L'elenco dei fornitori e il modulo per un nuovo fornitore</td></tr>
+        <tr><td><strong>Revisioni Annuali</strong></td><td>Revisioni Fornitori</td><td>Fornitori la cui revisione annuale è in scadenza, in ritardo o completata</td></tr>
+        <tr><td><strong>Gestione dei Casi</strong></td><td>Casi Aperti, Assegnati a Me, Casi Chiusi, Contratti in Scadenza, Attività Cyber</td><td>Attività di follow-up sui fornitori, contratti prossimi alla scadenza e l'elenco delle attività del team cyber</td></tr>
+        <tr><td><strong>Approvvigionamento</strong></td><td>Contratti, Stato Cyber</td><td>Documenti contrattuali archiviati con i fornitori e stato di avanzamento di ogni revisione cyber</td></tr>
+        <tr><td><strong>Legale</strong></td><td>Contratti (CLM), Dashboard contratti, Fornitori CCPA</td><td>Visibile solo quando un amministratore ha attivato i moduli. Vedi <a href="#legal-overview">La sezione Legale</a></td></tr>
+        <tr><td><strong>Moduli</strong></td><td>Analisi FAIR, Punteggio SRS, Rischio di Quarte Parti, Ricerca CVE, Subincaricati, Shadow SaaS</td><td>Analisi del rischio, valutazioni di sicurezza, rischio della catena di fornitura e applicazioni SaaS individuate. Quando Grip è connesso compaiono altre pagine Shadow SaaS</td></tr>
+        <tr><td><strong>Valutazioni Fornitori</strong></td><td>Tutte le Valutazioni, In attesa, In corso</td><td>I questionari inviati ai fornitori</td></tr>
     </table>
+    <p>Un utente il cui unico gruppo è Stakeholder vede un menu più breve: Dashboard, I Miei Fornitori, Attività Fornitori, Revisione Annuale Richiesta e Nuova richiesta.</p>
+
+    <h3>Struttura della barra laterale del Modulo GRC</h3>
+    <p>Quando espandi <span class="menu-label">Modulo GRC</span> compaiono queste sezioni:</p>
+    <table class="doc-table">
+        <tr><th>Sezione</th><th>Pagine al suo interno</th><th>Cosa contiene</th></tr>
+        <tr><td><strong>Conformità</strong></td><td>Dashboard GRC, Framework, Controlli Interni, Correlazione Framework</td><td>Panoramica della postura di conformità, gestione dei framework, libreria dei controlli e mappatura tra framework</td></tr>
+        <tr><td><strong>Evidenze e Monitoraggio</strong></td><td>Libreria delle Evidenze, Monitoraggi Continui</td><td>Carica e gestisci le evidenze di conformità; configura controlli di conformità automatizzati</td></tr>
+        <tr><td><strong>Gestione delle Politiche</strong></td><td>Politiche</td><td>Crea, versiona, approva e pubblica le policy organizzative</td></tr>
+        <tr><td><strong>Valutazione e Audit</strong></td><td>Punteggio di Maturità CSF, Questionario di Valutazione, Posta Attività, Audit, Registro dei Rischi, Lacune</td><td>Il questionario di valutazione unificato, le dashboard di maturità, gli audit con i relativi rilievi, i rischi e le lacune</td></tr>
+    </table>
+    <p>Per le pagine del Portale Admin, vedi <a href="#admin-pages">Orientarsi nel Portale Admin</a>.</p>
 </div>
 
 <div class="doc-section" id="roles">
@@ -106,14 +125,16 @@
     <p>Gli utenti sono assegnati a uno o più <strong>Gruppi ACL</strong> che determinano cosa possono vedere e fare. Un amministratore assegna i gruppi tramite <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span> &rarr; pulsante <span class="btn-label">Gruppi</span>.</p>
     <table class="doc-table">
         <tr><th>Gruppo</th><th>Cosa Puoi Fare</th></tr>
-        <tr><td><strong>Administrator</strong></td><td>Accesso completo a tutto &mdash; tutti i moduli, impostazioni admin, gestione utenti e configurazione del sistema</td></tr>
-        <tr><td><strong>Cyber TPRM</strong></td><td>Accesso completo al modulo TPRM &mdash; creare/modificare/eliminare fornitori, eseguire valutazioni, analisi FAIR, punteggi</td></tr>
+        <tr><td><strong>Administrator</strong></td><td>Tutti i moduli, le impostazioni admin e la gestione degli utenti. Alcune pagine sono riservate ai super amministratori, vedi <a href="#admin-super-admin">Livello di account Super Admin</a></td></tr>
+        <tr><td><strong>Cyber TPRM</strong></td><td>Accesso completo al rischio dei fornitori: creare e modificare fornitori, eseguire valutazioni, analisi FAIR, punteggi. Legge e commenta i contratti. Nel Portale Admin: Regole di Workflow, Generatore di modelli e Riferimento campi</td></tr>
         <tr><td><strong>Cyber GRC</strong></td><td>Accesso completo al modulo GRC &mdash; gestire framework, eseguire valutazioni, caricare prove, gestire policy, eseguire audit, gestire rischi</td></tr>
         <tr><td><strong>GRC Contributors</strong></td><td>Accesso GRC limitato &mdash; completare le attività assegnate, fornire prove, rispondere alle domande di valutazione assegnate</td></tr>
         <tr><td><strong>Auditor</strong></td><td><strong>Accesso in sola lettura</strong> a entrambi i moduli TPRM e GRC &mdash; può visualizzare tutto, scaricare prove e generare report, ma non può creare, modificare o eliminare</td></tr>
-        <tr><td><strong>Procurement</strong></td><td>Creare e gestire le richieste di onboarding dei fornitori, caricare documenti dei fornitori</td></tr>
+        <tr><td><strong>Procurement</strong></td><td>Creare e gestire le richieste di onboarding dei fornitori, caricare documenti dei fornitori, seguire la revisione cyber e presentare richieste di contratto per l'ufficio Legale</td></tr>
+        <tr><td><strong>Legal</strong></td><td>Lo stesso accesso ai fornitori del gruppo Procurement, più i fornitori CCPA, l'invio delle valutazioni legali e la revisione delle relative lacune, la gestione dei contratti (CLM) e la lettura dei dettagli FAIR e SRS di un fornitore per le negoziazioni</td></tr>
+        <tr><td><strong>Signing Authorities</strong></td><td>Solo mentre il CLM è attivo: firmare nell'app i contratti per conto dell'azienda quando l'ufficio Legale glieli assegna. Vedi <a href="#legal-clm-signing-authorities">Firmatari autorizzati</a></td></tr>
         <tr><td><strong>Stakeholder</strong></td><td>Visualizzare le proprie richieste di fornitori e rispondere alle attività assegnate</td></tr>
-        <tr><td><strong>Posture Management</strong> <span class="new-badge">Novità in 2.6.2</span></td><td>Solo mentre Grip è connesso: vedere <strong>Gestione della postura</strong> e <strong>ITDR</strong> di Shadow SaaS per i tenant SaaS connessi concessi da un amministratore, e <strong>richiedere</strong> esenzioni per i relativi risultati. Vedi <a href="#posture-management-role">Ruolo Posture Management</a>.</td></tr>
+        <tr><td><strong>Posture Management</strong></td><td>Solo mentre Grip è connesso: vedere <strong>Gestione della postura</strong> e <strong>ITDR</strong> di Shadow SaaS per i tenant SaaS connessi concessi da un amministratore, e <strong>richiedere</strong> esenzioni per i relativi risultati. Vedi <a href="#posture-management-role">Ruolo Posture Management</a>.</td></tr>
     </table>
 
     <div class="callout callout-info">
@@ -138,22 +159,50 @@
 
 
 <!-- ================================================================
-     WHAT'S NEW IN 2.6.2
+     NOVITÀ NELLA VERSIONE 3.1.0
      ================================================================ -->
 <div class="doc-section" id="whats-new">
-    <h2>Novità della Versione 2.6.2</h2>
-    <p>La versione 2.6.2 aggiunge funzionalità incentrate su <strong>onboarding dei fornitori, collaborazione negli acquisti, supporto multilingue, scoperta di shadow-SaaS, configurazione del punteggio di rischio, personalizzazione del modello di maturità e automazione dei workflow</strong>. Se hai utilizzato una versione precedente, ecco le novità. Ogni voce rimanda alla relativa guida completa più avanti in questa guida.</p>
+    <h2>Novità nella versione 3.1.0</h2>
+    <p>La versione 3.1.0 porta la piattaforma su un nuovo sistema operativo e un nuovo server di database ed estende la <strong>gestione dei contratti (CLM)</strong>. Ogni voce rimanda alla spiegazione completa in questa guida.</p>
     <table class="doc-table">
-        <tr><th>Nuova Funzionalità</th><th>Cosa Fa</th><th>Per Chi È</th></tr>
+        <tr><th>Nuova funzionalità</th><th>Cosa fa</th><th>A chi è destinata</th></tr>
+        <tr><td><strong><a href="#admin-updates">Ubuntu 26.04 LTS e MariaDB 11.8</a></strong></td><td>Un nuovo sistema operativo e un nuovo server di database. Esegui l'aggiornamento sull'host e fai prima un backup: l'aggiornamento del database non può essere annullato.</td><td>Amministratori</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Politica di accesso ai contratti</a></strong></td><td>Un'unica politica decide chi legge, esamina e gestisce i contratti: Small team o Enterprise, contratti riservati con un elenco di accesso nominativo, e accesso eccezionale con una motivazione e la revisione di una seconda persona.</td><td>Legale, Admin</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">Compiti sui contratti quando un account cambia</a></strong></td><td>Quando una persona viene disattivata, eliminata o perde un ruolo, le sue approvazioni, le sue responsabilità e le sue firme vanno in una coda per il Legale; nulla viene riassegnato automaticamente.</td><td>Legale, Admin</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">Regole e passaggi di approvazione</a></strong></td><td>Regole per tipo e valore del contratto indicano chi deve approvare, in un massimo di cinque passaggi ordinati, prima che una versione venga bloccata o inviata per la firma.</td><td>Legale</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">Prove di firma e correzioni</a></strong></td><td>Registra una copia firmata ritrovata in seguito, correggi i dati della firma con una motivazione, oppure annulla una registrazione errata con la conferma di una seconda persona.</td><td>Legale</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">Connettore DocuSign</a></strong></td><td>Invia la versione bloccata tramite il tuo account DocuSign; il PDF completato viene scaricato, controllato e archiviato, e il contratto diventa Firmato.</td><td>Legale, Admin</td></tr>
+        <tr><td><strong><a href="#legal-clm-acrobat-sign">Connettore Adobe Acrobat Sign</a></strong></td><td>Invia la versione bloccata tramite il tuo account Acrobat Sign; la copia firmata e il relativo report di audit tornano nel contratto.</td><td>Ufficio Legale, amministratori</td></tr>
+        <tr><td><strong><a href="#legal-clm-import">Importa contratti firmati</a></strong></td><td>Trasferisci i contratti firmati da un altro sistema con un file ZIP o CSV, controlla un'anteprima e poi attivali.</td><td>Ufficio Legale, amministratori</td></tr>
+        <tr><td><strong><a href="#legal-clm-terms">Condizioni vigenti</a></strong></td><td>Vedi quale clausola di quale accordo regola un contratto in un giorno scelto, con il passaggio citato.</td><td>Ufficio Legale, Approvvigionamento</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Accesso temporaneo in lettura</a></strong></td><td>Consenti a una sola persona di leggere un solo contratto fino a una data, al massimo a 30 giorni di distanza.</td><td>Ufficio Legale, Approvvigionamento, amministratori</td></tr>
+        <tr><td><strong><a href="#legal-clm-delete">Eliminazione di un contratto</a></strong></td><td>Devono essere d'accordo due persone e viene conservata una registrazione dell'eliminazione.</td><td>Ufficio Legale, amministratori</td></tr>
+        <tr><td><strong><a href="#admin-users">Utenti cessati</a></strong></td><td>Quando una persona viene rimossa, tutto ciò di cui era responsabile viene elencato e può essere assegnato a un'altra persona.</td><td>Amministratori</td></tr>
+    </table>
+
+    <h3>Aggiunto nelle versioni 2.6.2 e 3.0.1</h3>
+    <table class="doc-table">
+        <tr><th>Nuova funzionalità</th><th>Cosa fa</th><th>A chi è destinata</th></tr>
+        <tr><td><strong><a href="#legal-ccpa">Fornitori CCPA</a></strong></td><td>Individua i fornitori nell'ambito del California Consumer Privacy Act, invia il questionario CCPA e tieni traccia delle lacune.</td><td>Ufficio Legale, Cyber TPRM, amministratori</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contratti (CLM)</a></strong></td><td>Stati del contratto da Acquisizione a Firmato, ogni versione conservata esattamente, confronti Word con revisioni, rilevamento delle modifiche fatte senza rilevamento modifiche, approvazione o contestazione delle modifiche della controparte, commenti interni, revisione IA facoltativa e un registro a prova di manomissione.</td><td>Legale, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Link sicuro per la controparte</a></strong></td><td>Condividi una versione del contratto tramite un link a scadenza protetto da un codice inviato via email; la controparte scarica, carica la sua risposta, ti scrive o conferma di essere d'accordo.</td><td>Legale</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Firma elettronica</a></strong></td><td>Invia la versione bloccata per la firma: codice via email, consenso, apertura del PDF, nome digitato; viene aggiunto un certificato di completamento e il PDF viene sigillato, con una marca temporale attendibile facoltativa.</td><td>Legale</td></tr>
+        <tr><td><strong><a href="#admin-super-admin">Livello account Super-Admin</a></strong></td><td>Solo i Super Admin possono creare, modificare o eliminare altri account amministratore.</td><td>Super Admin</td></tr>
+        <tr><td><strong><a href="#legal-clm-renewals">Rinnovi e comunicazioni</a></strong></td><td>Termini di preavviso, decisioni di rinnovo, avvisi via email, lettere di comunicazione e prova dell'invio di una comunicazione.</td><td>Ufficio Legale, Approvvigionamento</td></tr>
+        <tr><td><strong><a href="#legal-clm-ai">Playbook, revisione con IA e runbook</a></strong></td><td>Controlla un contratto rispetto alle posizioni dell'ufficio Legale, fai domande su di esso e aggiungi le tutele mancanti come revisioni tracciate.</td><td>Ufficio Legale</td></tr>
+        <tr><td><strong><a href="#legal-clm-insurance">Certificati di assicurazione</a></strong></td><td>Chiedi ai fornitori il loro certificato e confrontalo con la copertura richiesta dal contratto.</td><td>Ufficio Legale</td></tr>
+        <tr><td><strong><a href="#tprm-srs">Altre fonti di valutazione della sicurezza</a></strong></td><td>Bitsight, SecurityScorecard e Black Kite accanto a UpGuard.</td><td>Amministratori</td></tr>
+        <tr><td><strong><a href="#navigation">Casella di ricerca e pagina principale delle impostazioni</a></strong></td><td>Premi <code>/</code> o <code>Ctrl+K</code> per trovare qualsiasi pagina. Le impostazioni admin sono raggruppate per area.</td><td>Tutti</td></tr>
+        <tr><td><strong><a href="#dashboard-modules">Modalità scura</a></strong></td><td>Chiaro, scuro o come il dispositivo.</td><td>Tutti</td></tr>
         <tr><td><strong><a href="#language">Impostazioni lingua</a></strong></td><td>Usa la piattaforma in 8 lingue. Ogni persona sceglie la propria lingua; gli admin scelgono quali lingue sono disponibili.</td><td>Tutti</td></tr>
         <tr><td><strong><a href="#onboarding-workflow">Onboarding Procurement &amp; ID Fornitore</a></strong></td><td>Un fornitore deve essere inserito tramite procurement e avere un ID Fornitore (VID) valido prima di poter essere sottoposto a revisione cyber.</td><td>Procurement, Stakeholder</td></tr>
         <tr><td><strong><a href="#ai-review">Revisione AI per i fornitori</a></strong></td><td>Uno stato di revisione dedicato per i fornitori i cui servizi utilizzano AI, oltre a un'azione "Forza Revisione AI".</td><td>Cyber TPRM, Admin</td></tr>
         <tr><td><strong><a href="#procurement-cyber-status">Stato Cyber Procurement</a></strong></td><td>Una pagina live che mostra i fornitori in revisione, con uno storico degli aggiornamenti che il team cyber condivide con il procurement, più un digest email settimanale.</td><td>Procurement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#shadow-saas-grip">Integrazione Grip Shadow SaaS</a></strong></td><td>Scopri automaticamente le app SaaS utilizzate in tutta l'organizzazione e aggiungile all'elenco Shadow SaaS.</td><td>Admin</td></tr>
-        <tr><td><strong><a href="#posture-management-role">Ruolo Posture Management (Grip)</a></strong></td><td>Concedi a un utente Gestione della postura e ITDR di Shadow SaaS solo per i tenant SaaS connessi scelti, con richieste di esenzione approvate da un amministratore.</td></tr>
+        <tr><td><strong><a href="#posture-management-role">Ruolo Gestione della postura (Grip)</a></strong></td><td>Concedi a un utente la Gestione della postura e l'ITDR di Shadow SaaS solo per i tenant SaaS connessi scelti, con richieste di esenzione approvate da un amministratore.</td><td>Amministratori</td></tr>
         <tr><td><strong><a href="#shadow-saas-hero">Integrazione Hero Shadow SaaS</a></strong></td><td>Un provider Shadow SaaS alternativo: scopri fornitori e problemi di sicurezza da HERO Security e inseriscili nello stesso elenco Shadow SaaS. Grip e Hero si escludono a vicenda &mdash; usa uno o l'altro.</td><td>Admin</td></tr>
         <tr><td><strong><a href="#zscaler">Blocco Zscaler</a></strong></td><td>Blocca il dominio web di un'app non autorizzata direttamente in Zscaler con un solo clic.</td><td>Admin</td></tr>
-        <tr><td><strong><a href="#admin-updates">Aggiornamenti in-app</a></strong></td><td>Controlla il tuo registry per una versione più recente e aggiorna dall'interno del Portale Admin.</td><td>Admin</td></tr>
+        <tr><td><strong><a href="#admin-updates">Aggiornamenti in-app</a></strong></td><td>Controlla dal Portale Admin se nel tuo registro è presente una versione più recente e vedi i passaggi di aggiornamento.</td><td>Amministratori</td></tr>
         <tr><td><strong><a href="#question-types">Tipi di domanda Telefono &amp; VAT</a></strong></td><td>Nuovi tipi di campo per valutazione/onboarding: un numero di telefono con selettore prefisso internazionale &amp; bandiera (formattato automaticamente), e un numero di partita IVA UE con doppia immissione e validazione live gratuita rispetto al servizio ufficiale EU VIES.</td><td>Tutti</td></tr>
         <tr><td><strong><a href="#question-types">Miglioramenti ai dati fornitore &amp; ricerca</a></strong></td><td>Archivia un numero di partita IVA per ogni fornitore (mostrato nella pagina fornitore con un collegamento rapido "Aggiungi VAT"), trova i fornitori per numero di partita IVA nella ricerca rapida, e un banner di punteggio Procurement-Onboarding più chiaro.</td><td>Procurement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#admin-backup">Backup di database di grandi dimensioni</a></strong></td><td>Il backup e il ripristino supportano ora database di diversi gigabyte e record molto grandi senza timeout.</td><td>Admin</td></tr>
@@ -165,32 +214,22 @@
         <tr><td><strong><a href="#admin-templates">Generatore di Template di Valutazione</a></strong></td><td>Nuovi tipi di domanda (selezione multipla, telefono, VAT), istruzioni sui certificati definite dal template, gating dei campi per ruolo e template disattivati nascosti per impostazione predefinita.</td><td>Admin, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#admin-risk-scoring">Punteggio rischio personalizzabile</a></strong></td><td>Rinomina le fasce di rischio, regola le soglie di punteggio, scegli colori personalizzati e rinomina tutti i cinque livelli di probabilità, cinque livelli di impatto e sette categorie di rischio per corrispondere alla tua matrice di rischio approvata.</td><td>Admin</td></tr>
         <tr><td><strong><a href="#admin-risk-scoring">Modelli di maturità configurabili (SSE-CMM / CMMI)</a></strong></td><td>Scegli una scala di maturità a 4 o 5 livelli, rinomina ogni livello e applica un preset SSE-CMM con un clic. La scala predefinita a 4 livelli rimane completamente invariata quando la funzionalità è disattivata.</td><td>Admin</td></tr>
-        <tr><td><strong><a href="#workflow-rules">Regole Workflow</a></strong></td><td>Attiva automaticamente valutazioni e altre azioni quando un fornitore viene approvato. Imposta condizioni (sempre, per livello), aggiungi target multipli e crea catene di passaggi multipli.</td><td>Admin</td></tr>
+        <tr><td><strong><a href="#workflow-rules">Regole di Workflow</a></strong></td><td>Crea automaticamente valutazioni di follow-up quando un fornitore viene approvato o completa una valutazione, sempre o solo per una determinata risposta.</td><td>Amministratori, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#alternate-stakeholders">Stakeholder Alternativo</a></strong></td><td>Assegna uno stakeholder di backup a un fornitore. L'alternativo ha lo stesso accesso di visualizzazione e attività del primario, ma non può riassegnare stakeholder, trasferire il fornitore o gestire altri alternativi.</td><td>Cyber TPRM, Admin</td></tr>
         <tr><td><strong><a href="#dashboard-modules">Selezione dei moduli del cruscotto</a></strong></td><td>Personalizza quali riquadri appaiono sul tuo cruscotto (fino a 10). Le modifiche sono per utente.</td><td>Tutti gli utenti</td></tr>
-        <tr><td><strong><a href="#shadow-saas-requests">Metodo di richiesta Shadow SaaS</a></strong></td><td>Invia e gestisci le richieste di dismissione SaaS direttamente in FairTPRM senza lasciare la piattaforma.</td><td>Admin, Utenti TPRM</td></tr>
+        <tr><td><strong><a href="#shadow-saas-requests">Richieste Shadow SaaS</a></strong></td><td>Invia un'email alle persone che usano un'app non approvata, lascia che spieghino come la usano e poi approvala, inseriscila tramite onboarding o rifiutala.</td><td>Amministratori, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#assessment-respondent">Rispondente alla valutazione</a></strong></td><td>Imposta un destinatario predefinito del questionario per fornitore nella scheda Dati Personalizzati.</td><td>Cyber TPRM, Admin</td></tr>
-        <tr><td><strong><a href="#assessment-stakeholder-copy">Invia valutazione allo stakeholder</a></strong></td><td>CC opzionale allo stakeholder quando si invia una valutazione al fornitore.</td><td>Cyber TPRM, Admin</td></tr>
+        <tr><td><strong><a href="#assessment-stakeholder-copy">Invio della valutazione allo stakeholder</a></strong></td><td>Se vuoi, invia allo stakeholder e agli stakeholder alternativi una copia dell'email della valutazione.</td><td>Cyber TPRM, amministratori</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">Stimatore dei costi IA</a></strong></td><td>Tariffe di costo per piattaforma e un limite di spesa mensile che mette in pausa le funzionalit&agrave; IA quando raggiunto.</td><td>Admin</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Avvisi sulla privacy Shadow SaaS</a></strong></td><td>Avvisi email quando la valutazione del rischio per la privacy di un'app aumenta.</td><td>Admin</td></tr>
-        <tr><td><strong><a href="#legal-ccpa">Fornitori CCPA</a></strong></td><td>Trova i fornitori che rientrano nell'ambito del California Consumer Privacy Act, invia un'email al gruppo Legale, invia il questionario CCPA e tieni traccia delle lacune.</td><td>Legale, Cyber TPRM, Admin</td></tr>
-        <tr><td><strong><a href="#legal-contracts">Contratti (CLM)</a></strong></td><td>Stati del contratto da Acquisizione a Firmato, ogni versione conservata esattamente, confronti Word con revisioni, rilevamento delle modifiche fatte senza rilevamento modifiche, approvazione o contestazione delle modifiche della controparte, commenti interni, revisione IA facoltativa e un registro a prova di manomissione.</td><td>Legale, Procurement</td></tr>
-        <tr><td><strong><a href="#legal-contract-portal">Link sicuro per la controparte</a></strong></td><td>Condividi una versione del contratto tramite un link a scadenza protetto da un codice inviato via email; la controparte scarica, carica la sua risposta, ti scrive o conferma di essere d'accordo.</td><td>Legale</td></tr>
-        <tr><td><strong><a href="#legal-contract-signature">Firma elettronica</a></strong></td><td>Invia la versione bloccata per la firma: codice via email, consenso, apertura del PDF, nome digitato; viene aggiunto un certificato di completamento e il PDF viene sigillato, con una marca temporale attendibile facoltativa.</td><td>Legale</td></tr>
-        <tr><td><strong><a href="#legal-clm-access">Politica di accesso ai contratti</a></strong></td><td>Un'unica politica decide chi legge, esamina e gestisce i contratti: Small team o Enterprise, contratti riservati con un elenco di accesso nominativo, e accesso eccezionale con una motivazione e la revisione di una seconda persona.</td><td>Legale, Admin</td></tr>
-        <tr><td><strong><a href="#legal-clm-account-changes">Compiti sui contratti quando un account cambia</a></strong></td><td>Quando una persona viene disattivata, eliminata o perde un ruolo, le sue approvazioni, le sue responsabilità e le sue firme vanno in una coda per il Legale; nulla viene riassegnato automaticamente.</td><td>Legale, Admin</td></tr>
-        <tr><td><strong><a href="#legal-clm-approval-rules">Regole e passaggi di approvazione</a></strong></td><td>Regole per tipo e valore del contratto indicano chi deve approvare, in un massimo di cinque passaggi ordinati, prima che una versione venga bloccata o inviata per la firma.</td><td>Legale</td></tr>
-        <tr><td><strong><a href="#legal-clm-execution-evidence">Prove di firma e correzioni</a></strong></td><td>Registra una copia firmata ritrovata in seguito, correggi i dati della firma con una motivazione, oppure annulla una registrazione errata con la conferma di una seconda persona.</td><td>Legale</td></tr>
-        <tr><td><strong><a href="#legal-clm-docusign">Connettore DocuSign</a></strong></td><td>Invia la versione bloccata tramite il tuo account DocuSign; il PDF completato viene scaricato, controllato e archiviato, e il contratto diventa Firmato.</td><td>Legale, Admin</td></tr>
-        <tr><td><strong><a href="#admin-super-admin">Livello account Super-Admin</a></strong></td><td>Solo i Super Admin possono creare, modificare o eliminare altri account amministratore.</td><td>Super Admin</td></tr>
     </table>
     <div class="callout callout-info">
-        <strong>Come faccio a sapere quale versione sto usando?</strong> Gli amministratori possono andare su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Versione</span> per vedere la versione installata. Questa guida descrive la <strong>v2.6.2</strong>. Vedi <a href="#admin-updates">Aggiornamento della Piattaforma</a>.
+        <strong>Come faccio a sapere quale versione sto usando?</strong> Gli amministratori possono andare in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Versione</span> per vedere la versione installata. Questa guida descrive la <strong>v3.1.0</strong>. Vedi <a href="#admin-updates">Aggiornamento della piattaforma</a>.
     </div>
 </div>
 
 <div class="doc-section" id="language">
-    <h2>Cambiare la Lingua <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Cambiare la Lingua</h2>
     <p>L'interfaccia della piattaforma può essere visualizzata in <strong>8 lingue</strong>. Ogni persona sceglie la propria lingua &mdash; cambiarla influenza solo il <em>tuo</em> schermo, non quello degli altri. La tua scelta viene ricordata ogni volta che accedi.</p>
 
     <h3>Lingue disponibili</h3>
@@ -237,13 +276,29 @@
     </div>
 </div>
 
+<div class="doc-section" id="dashboard-modules">
+    <h2>Il tuo profilo: moduli dashboard e aspetto</h2>
+    <p>Apri <span class="menu-label">Profilo</span> in fondo alla barra laterale o nella barra superiore. Le modifiche effettuate lì riguardano solo il tuo account.</p>
+    <h3>Moduli dashboard</h3>
+    <p>Nel riquadro <span class="field-label">Moduli dashboard</span>, seleziona fino a 10 moduli per la tua dashboard e fai clic su <span class="btn-label">Salva moduli</span>. Sono elencati solo i moduli a cui hai accesso:</p>
+    <ul>
+        <li>Analisi del rischio FAIR, Punteggio SRS</li>
+        <li>Onboarding Fornitori, Valutazioni Fornitori, Revisioni Annuali, Contratti, Attività Cyber</li>
+        <li>Conformità GRC</li>
+        <li>Gestione della postura (solo quando Grip è connesso)</li>
+        <li>Amministrazione di sistema (amministratori)</li>
+    </ul>
+    <h3>Chiaro o scuro</h3>
+    <p>Nel riquadro <span class="field-label">Aspetto</span> scegli <span class="field-label">Come il sistema</span> (impostazione predefinita, segue il dispositivo), <span class="field-label">Chiaro</span> o <span class="field-label">Scuro</span>, quindi fai clic su <span class="btn-label">Salva aspetto</span>.</p>
+</div>
+
 
 <!-- ================================================================
      PHONE & VAT QUESTION TYPES + VENDOR DATA IMPROVEMENTS
      ================================================================ -->
 <div class="doc-section" id="question-types">
-    <h2>Tipi di Domanda Telefono &amp; VAT <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Il <strong>Generatore di Template</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template di Valutazione</span>) acquisisce due nuovi tipi di domanda che acquisiscono i dettagli di contatto e fiscali in un formato pulito e coerente. Possono essere utilizzati su qualsiasi template di valutazione o onboarding, e come le altre domande possono essere mappati a un campo fornitore in modo che la risposta venga trasmessa al record del fornitore.</p>
+    <h2>Tipi di Domanda Telefono &amp; VAT</h2>
+    <p>Il <strong>Generatore di modelli</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Generatore di modelli</span>) dispone di due tipi di domanda che raccolgono i dati di contatto e fiscali in un formato pulito e coerente. Possono essere usati in qualsiasi modello di valutazione o di onboarding e, come le altre domande, possono essere associati a un campo del fornitore, in modo che la risposta confluisca nella scheda del fornitore.</p>
 
     <h3>Telefono</h3>
     <p>Il tipo <strong>Telefono</strong> mostra un selettore del paese con una bandiera e il prefisso internazionale accanto alla casella del numero. Gli Stati Uniti sono elencati per primi; tutti gli altri paesi seguono in ordine alfabetico. Qualunque formato la persona digiti &mdash; <code>314-444-5544</code>, <code>(314)&nbsp;444-5544</code> o <code>3144445544</code> &mdash; il numero viene memorizzato in un unico formato internazionale uniforme (ad esempio, selezionando la bandiera degli Stati Uniti e digitando <code>3144445544</code> si memorizza <code>+13144445544</code>). Il modulo predefinito di Richiesta di Onboarding Fornitore utilizza ora questo tipo per il numero di telefono del contatto principale, e anche il campo telefono dell'<strong>attestazione</strong> della valutazione lo utilizza.</p>
@@ -265,23 +320,11 @@
     <h3>Trovare fornitori per numero di partita IVA</h3>
     <p>La casella di <strong>ricerca rapida</strong> in alto a destra della piattaforma ora trova corrispondenze anche sul numero di partita IVA, oltre al nome del fornitore, al dominio e allo stakeholder. Le corrispondenze dirette sul nome, dominio o numero di partita IVA del fornitore vengono sempre mostrate per prime.</p>
 
-    <h2>Banner di punteggio Onboarding Procurement <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Banner di punteggio Onboarding Procurement</h2>
     <p>Quando lo stato di <strong>Onboarding Procurement</strong> di un fornitore è impostato su <strong>No</strong>, un banner ora chiarisce che <em>il punteggio automatico del fornitore è disabilitato finché il fornitore non completa l'Onboarding Procurement</em>. Appare sia nella pagina di onboarding del fornitore che sotto la corrispondente domanda di valutazione, e si aggiorna immediatamente al cambiare della risposta.</p>
 
-    <h2>Invio di una valutazione: prima si verificano i campi obbligatori <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Invio di una valutazione: prima si verificano i campi obbligatori</h2>
     <p>Quando un fornitore fa clic su <strong>Invia</strong> in una valutazione, la piattaforma ora verifica che ogni domanda obbligatoria abbia una risposta <em>prima</em> di richiedere i dettagli di attestazione dell'autore. In precedenza, una risposta mancante veniva segnalata solo dopo che l'attestazione era stata compilata, costringendo a reinserirla.</p>
-</div>
-
-<!-- ================================================================
-     LARGE DATABASE BACKUPS
-     ================================================================ -->
-<div class="doc-section" id="admin-backup">
-    <h2>Backup &amp; Ripristini di Database di Grandi Dimensioni <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p><strong>Solo un super amministratore può aprire questa pagina.</strong></p>
-    <p>Backup e ripristino (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>) ora gestiscono <strong>database di diversi gigabyte</strong> e singoli record che si avvicinano a <strong>1&nbsp;GB</strong> senza che l'operazione venga interrotta da un timeout o dall'esaurimento della memoria. Dietro le quinte, il limite del pacchetto del database, i timeout di rete, la dimensione di caricamento e i limiti di tempo delle richieste sono stati tutti aumentati per gestire dati molto grandi.</p>
-    <div class="callout callout-info">
-        <strong>Per database molto grandi:</strong> Un backup o un ripristino di un file di diversi gigabyte può richiedere del tempo &mdash; lascia la pagina aperta fino al completamento. I dataset estremamente grandi (decine di gigabyte) è meglio ripristinarli dalla riga di comando del server.
-    </div>
 </div>
 
 
@@ -305,7 +348,7 @@
     </ul>
 
     <div class="callout callout-warning">
-        <strong>Concetto Importante &mdash; Domande Unificate:</strong> La piattaforma contiene <strong>146 domande di sicurezza unificate</strong> organizzate in <strong>14 domini di sicurezza</strong> (Governance, Identity &amp; Access Management, Sicurezza dei Dati, Sicurezza della Rete, ecc.). Ogni domanda è pre-mappata a requisiti specifici in più framework di conformità. Quando rispondi a una domanda una volta, la risposta si applica automaticamente a ogni framework a cui quella domanda è mappata. Questo elimina la necessità di rispondere alla stessa domanda separatamente per SOC 2, ISO 27001 e PCI DSS.
+        <strong>Concetto Importante &mdash; Domande Unificate:</strong> La piattaforma contiene <strong>173 domande di sicurezza unificate</strong> organizzate in <strong>15 domini di sicurezza</strong> (Governance, Identity &amp; Access Management, Sicurezza dei Dati, Sicurezza della Rete, ecc.). Ogni domanda è pre-mappata a requisiti specifici in più framework di conformità. Quando rispondi a una domanda una volta, la risposta si applica automaticamente a ogni framework a cui quella domanda è mappata. Questo elimina la necessità di rispondere alla stessa domanda separatamente per SOC 2, ISO 27001 e PCI DSS.
     </div>
 </div>
 
@@ -318,13 +361,13 @@
         <strong>Prerequisiti:</strong><br>
         &bull; Devi essere connesso come utente nel gruppo <strong>Administrator</strong> o <strong>Cyber GRC</strong><br>
         &bull; Devi poter vedere <span class="menu-label">Modulo GRC</span> nella barra laterale sinistra<br>
-        &bull; Se non lo vedi, chiedi al tuo amministratore di assegnarti al gruppo Cyber GRC (Admin &rarr; Utenti &rarr; fai clic sul pulsante Gruppi accanto al tuo nome &rarr; seleziona "Cyber GRC" &rarr; Salva)
+        &bull; Se non lo vedi, chiedi al tuo amministratore di assegnarti il gruppo Cyber GRC (Admin &rarr; Utenti &rarr; fai clic sul pulsante Gruppi accanto al tuo nome &rarr; seleziona "Cyber GRC" &rarr; Salva assegnazioni)
     </div>
 
     <p>Il flusso di lavoro raccomandato è:</p>
     <ol>
         <li><strong>Crea una Valutazione</strong> &mdash; Questo definisce l'ambito e lo scopo della tua revisione di conformità</li>
-        <li><strong>Rispondi alle Domande</strong> &mdash; Lavora attraverso le 146 domande unificate, valutando il tuo livello di maturità per ciascuna</li>
+        <li><strong>Rispondi alle Domande</strong> &mdash; Lavora attraverso le 173 domande unificate, valutando il tuo livello di maturità per ciascuna</li>
         <li><strong>Carica le Prove</strong> &mdash; Allega documenti, screenshot e file che comprovano le tue risposte</li>
         <li><strong>Visualizza i Tuoi Punteggi</strong> &mdash; Controlla le tue percentuali di conformità nella pagina Framework</li>
         <li><strong>Genera Report</strong> &mdash; Crea report dettagliati di conformità per framework per gli auditor</li>
@@ -356,9 +399,8 @@
                     </ul>
                 </li>
                 <li><span class="field-label">Ambito</span> &mdash; Seleziona o descrivi l'ambito organizzativo. Definisce quale parte della tua organizzazione viene valutata (es. "Tutti i sistemi IT" o "Infrastruttura Cloud").</li>
-                <li><span class="field-label">Auditor Principale</span> &mdash; Seleziona la persona che guida questa valutazione. Il menu a discesa mostra solo gli utenti nei gruppi Administrator o Cyber GRC.</li>
-                <li><span class="field-label">Data di Inizio Prevista</span> &mdash; Quando prevedi di iniziare la valutazione.</li>
-                <li><span class="field-label">Data di Fine Prevista</span> &mdash; La data di completamento prevista.</li>
+                <li><span class="field-label">Auditor responsabile</span>: seleziona la persona che guida questa valutazione. Il menu a discesa mostra solo gli utenti dei gruppi Administrator o Cyber GRC.</li>
+                <li><span class="field-label">Inizio pianificato</span> e <span class="field-label">Fine pianificata</span>: quando prevedi di iniziare e di terminare.</li>
             </ul>
         </li>
         <li>Fai clic su <span class="btn-label">Crea Valutazione</span>.</li>
@@ -393,9 +435,9 @@
 
 <div class="doc-section" id="grc-step2">
     <h2>Passo 2: Rispondi alle Domande della Valutazione</h2>
-    <p>Una volta creata una valutazione, devi rispondere alle 146 domande di sicurezza unificate. Ogni domanda appartiene a uno dei 14 domini di sicurezza.</p>
+    <p>Una volta creata una valutazione, devi rispondere alle 173 domande di sicurezza unificate. Ogni domanda appartiene a uno dei 15 domini di sicurezza.</p>
 
-    <h3>I 14 Domini di Sicurezza</h3>
+    <h3>I 15 Domini di Sicurezza</h3>
     <table class="doc-table">
         <tr><th>Codice</th><th>Nome del Dominio</th><th>Domande</th><th>Cosa Copre</th></tr>
         <tr><td><code>GOV</code></td><td>Governance &amp; Leadership</td><td>12</td><td>Leadership del programma di sicurezza, strategia, budget, reportistica al consiglio</td></tr>
@@ -412,13 +454,14 @@
         <tr><td><code>BCP</code></td><td>Business Continuity</td><td>10</td><td>Backup, disaster recovery, test BCP, RTO/RPO</td></tr>
         <tr><td><code>CRY</code></td><td>Cryptography &amp; Key Management</td><td>8</td><td>Standard di crittografia, rotazione delle chiavi, gestione dei certificati</td></tr>
         <tr><td><code>CMP</code></td><td>Compliance &amp; Assurance</td><td>9</td><td>Conformità normativa, audit interno, prontezza all'audit esterno</td></tr>
+        <tr><td><code>AIG</code></td><td>Governance e affidabilità dell'IA</td><td>27</td><td>Politiche e inventario dell'IA, gestione dei rischi dell'IA, equità, trasparenza, IA di terze parti</td></tr>
     </table>
 
     <h3>Come Rispondere alle Domande</h3>
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Valutazione &amp; Audit</span> &rarr; <span class="menu-label">Questionario di Valutazione</span>.</li>
         <li>Se hai più valutazioni, seleziona quella corretta dal menu a discesa in cima alla pagina.</li>
-        <li>Vedrai elencati i 14 domini di sicurezza. Fai clic sul nome di un dominio (es. <strong>GOV - Governance &amp; Leadership</strong>) per espanderlo e vedere le sue domande.</li>
+        <li>Vedrai elencati i 15 domini di sicurezza. Fai clic sul nome di un dominio (es. <strong>GOV - Governance &amp; Leadership</strong>) per espanderlo e vedere le sue domande.</li>
         <li>Per ogni domanda, devi fornire due informazioni:
             <ul>
                 <li><span class="field-label">Livello di Maturità</span> &mdash; Quanto è matura l'implementazione di questo controllo nella tua organizzazione? La scala è 1&ndash;4 per impostazione predefinita, o 1&ndash;5 con un modello di maturità personalizzato (vedi <a href="#admin-risk-scoring">Modelli di Maturità Configurabili</a>).
@@ -441,7 +484,7 @@
         </li>
         <li>Facoltativamente, aggiungi <span class="field-label">Note</span> per spiegare la tua risposta. È altamente raccomandato &mdash; gli auditor vorranno vedere il tuo ragionamento.</li>
         <li>Le tue risposte si <strong>salvano automaticamente</strong> mentre lavori. Non è necessario fare clic su un pulsante di salvataggio.</li>
-        <li>Continua a rispondere alle domande in tutti i 14 domini. Non è necessario completare tutto in una sola sessione &mdash; torna in qualsiasi momento per riprendere.</li>
+        <li>Continua a rispondere alle domande in tutti i 15 domini. Non è necessario completare tutto in una sola sessione &mdash; torna in qualsiasi momento per riprendere.</li>
     </ol>
 
     <div class="callout callout-info">
@@ -494,7 +537,7 @@
                 <li>Un <strong>grafico a ciambella</strong> che mostra la percentuale di conformità complessiva (es. 75%)</li>
                 <li>Il <strong>codice e il nome del framework</strong> (es. "SOC2 &mdash; SOC 2 Type II")</li>
                 <li>Il punteggio di <strong>Maturità Media</strong> (se esistono dati di maturità, visualizzato come es. "3,50 / 4,00")</li>
-                <li>Conteggi metrici: <strong>Conforme</strong>, <strong>Parziale</strong>, <strong>Non Conforme</strong> e <strong>Totale Mappato</strong></li>
+                <li>Conteggi metrici: <strong>Conforme</strong>, <strong>Parziale</strong>, <strong>Non Conforme</strong> e <strong>Domande mappate</strong></li>
             </ul>
         </li>
         <li>Fai clic su una qualsiasi scheda del framework per aprire il <strong>Report di Conformità</strong> dettagliato per quel framework.</li>
@@ -521,6 +564,8 @@
         <tr><td>CIS Controls</td><td>v8</td><td>95</td></tr>
         <tr><td>NIST SP 800-171</td><td>Rev 2</td><td>90</td></tr>
         <tr><td>HIPAA Security Rule</td><td>2013</td><td>61</td></tr>
+        <tr><td>NIST AI Risk Management Framework</td><td>1.0</td><td>43</td></tr>
+        <tr><td>Sarbanes-Oxley Act (SOX)</td><td>2002</td><td>19</td></tr>
     </table>
 </div>
 
@@ -570,7 +615,7 @@
 
 <div class="doc-section" id="grc-fairscore">
     <h2>Dashboard del Punteggio di Maturità CSF</h2>
-    <p>La pagina <strong>Punteggio di Maturità CSF</strong> fornisce una dashboard visiva che mostra la maturità della tua organizzazione in tutti i 14 domini di sicurezza, allineata al NIST Cybersecurity Framework.</p>
+    <p>La pagina <strong>Punteggio di Maturità CSF</strong> fornisce una dashboard visiva che mostra la maturità della tua organizzazione in tutti i 15 domini di sicurezza, allineata al NIST Cybersecurity Framework.</p>
 
     <h3>Come Accedere</h3>
     <ol class="steps">
@@ -579,7 +624,7 @@
         <li>La pagina mostra:
             <ul>
                 <li><strong>Punteggio FAIR Complessivo</strong> &mdash; Un punteggio di maturità medio ponderato su tutti i domini</li>
-                <li><strong>Grafico Radar</strong> &mdash; Un grafico visivo a ragno/radar che traccia i tuoi punteggi su tutti i 14 domini</li>
+                <li><strong>Grafico Radar</strong> &mdash; Un grafico visivo a ragno/radar che traccia i tuoi punteggi su tutti i 15 domini</li>
                 <li><strong>Schede Punteggio del Dominio</strong> &mdash; Schede individuali per ogni dominio che mostrano maturità media, domande risposte e suddivisione della conformità</li>
                 <li><strong>Barre di Conformità del Framework</strong> &mdash; Barre orizzontali che mostrano le percentuali di conformità per framework</li>
                 <li><strong>Riepilogo Analisi delle Lacune</strong> &mdash; Domini in cui i punteggi sono al di sotto del target</li>
@@ -588,7 +633,7 @@
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/grc-fairscore.png" alt="CSF Maturity Score dashboard with radar chart" loading="lazy">
-        <figcaption><strong>Modulo GRC &rarr; Punteggio di Maturità CSF.</strong> Le quattro tessere principali &mdash; <em>Punteggio di Maturità CSF</em> (scala 1&ndash;4 per impostazione predefinita, o 1&ndash;5 con modello personalizzato), <em>Tasso di Conformità</em>, <em>Domande Risposte</em> e <em>Lacune Trovate</em> &mdash; riassumono la tua postura a colpo d'occhio. Il <strong>Radar di Maturità dei Domini di Sicurezza</strong> traccia tutti i 14 domini, e l'elenco a destra fornisce il punteggio medio esatto di ogni dominio. Scegli la valutazione che vuoi dal menu a discesa in cima.</figcaption>
+        <figcaption><strong>Modulo GRC &rarr; Punteggio di Maturità CSF.</strong> Le quattro tessere principali &mdash; <em>Punteggio di Maturità CSF</em> (scala 1&ndash;4 per impostazione predefinita, o 1&ndash;5 con modello personalizzato), <em>Tasso di Conformità</em>, <em>Domande Risposte</em> e <em>Lacune Trovate</em> &mdash; riassumono la tua postura a colpo d'occhio. Il <strong>Radar di Maturità dei Domini di Sicurezza</strong> traccia tutti i 15 domini, e l'elenco a destra fornisce il punteggio medio esatto di ogni dominio. Scegli la valutazione che vuoi dal menu a discesa in cima.</figcaption>
     </figure>
 </div>
 
@@ -633,7 +678,7 @@
 
     <figure class="doc-figure">
         <img src="app/docs/grc-frameworks.png" alt="Compliance Frameworks page with per-framework compliance cards" loading="lazy">
-        <figcaption><strong>Modulo GRC &rarr; Framework.</strong> Le tessere superiori contano i tuoi framework, la prontezza media, i requisiti totali e quanti <em>necessitano di attenzione</em>. Ogni scheda mostra il grafico a ciambella di conformità di un framework, la sua maturità media e la suddivisione Conforme / Parziale / Non Conforme / Totale Mappato. Fai clic su qualsiasi scheda per aprire il report completo di conformità di quel framework.</figcaption>
+        <figcaption><strong>Modulo GRC &rarr; Framework.</strong> Le tessere superiori contano i tuoi framework, la prontezza media, i requisiti totali e quanti <em>necessitano di attenzione</em>. Ogni scheda mostra il grafico a ciambella di conformità di un framework, la sua maturità media e la suddivisione Conforme / Parziale / Non Conforme / Domande mappate. Fai clic su qualsiasi scheda per aprire il report completo di conformità di quel framework. La percentuale della scheda è la prontezza per domande: quante domande mappate sono soddisfatte. Il report conta invece i requisiti, quindi le due cifre differiscono.</figcaption>
     </figure>
 
     <h3>Albero dei Requisiti del Framework</h3>
@@ -651,19 +696,18 @@
         <li>Fai clic su <span class="btn-label">+ Nuovo Controllo</span>.</li>
         <li>Compila i campi:
             <ul>
-                <li><span class="field-label">Titolo del Controllo</span> &mdash; Un nome breve (es. "MFA per tutti gli account utente")</li>
-                <li><span class="field-label">Descrizione</span> &mdash; Descrizione dettagliata di cosa fa questo controllo</li>
-                <li><span class="field-label">Tipo di Controllo</span> &mdash; Preventivo, Investigativo, Correttivo o Direttivo</li>
-                <li><span class="field-label">Categoria</span> &mdash; Tecnica, Amministrativa o Fisica</li>
-                <li><span class="field-label">Stato di Implementazione</span> &mdash; Pianificato, In Corso, Implementato o Non Applicabile</li>
-                <li><span class="field-label">Efficacia</span> &mdash; Non Testato, Inefficace, Parzialmente Efficace o Efficace</li>
-                <li><span class="field-label">Livello di Rischio</span> &mdash; Basso, Medio, Alto o Critico</li>
-                <li><span class="field-label">Responsabile</span> &mdash; La persona responsabile (limitata ai membri dei gruppi Administrator e Cyber GRC)</li>
-                <li><span class="field-label">Frequenza di Test</span> &mdash; Con quale frequenza viene testato questo controllo (Giornaliera, Settimanale, Mensile, ecc.)</li>
+                <li><span class="field-label">Titolo</span>: un nome breve (per esempio "MFA per tutti gli account utente")</li>
+                <li><span class="field-label">Descrizione</span>: cosa fa questo controllo</li>
+                <li><span class="field-label">Tipo</span>: Preventivo, Investigativo, Correttivo o Direttivo</li>
+                <li><span class="field-label">Categoria</span>: Tecnico, Amministrativo o Fisico</li>
+                <li><span class="field-label">Stato</span>: Pianificato, In corso, Implementato o Non applicabile</li>
+                <li><span class="field-label">Responsabile</span>: la persona responsabile (membri dei gruppi Administrator e Cyber GRC)</li>
+                <li><span class="field-label">Frequenza</span>: con quale frequenza viene eseguito il controllo (Continua, Giornaliera, Settimanale, Mensile, Trimestrale, Annuale o Ad hoc)</li>
+                <li><span class="field-label">Livello di rischio</span>: Basso, Medio, Alto o Critico</li>
             </ul>
         </li>
-        <li>Sotto <strong>Mappatura del Framework</strong>, seleziona i requisiti del framework che questo controllo soddisfa. Puoi mappare un controllo ai requisiti su più framework.</li>
-        <li>Fai clic su <span class="btn-label">Salva</span>.</li>
+        <li>Fai clic su <span class="btn-label">Crea controllo</span>.</li>
+        <li>Apri il controllo e usa <span class="btn-label">Aggiungi mappatura</span> per collegare i requisiti dei framework che soddisfa, con copertura completa o parziale. Un controllo può coprire requisiti di più framework.</li>
     </ol>
 
     <div class="callout callout-success">
@@ -681,7 +725,7 @@
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Conformità</span> &rarr; <span class="menu-label">Crosswalk dei Framework</span>.</li>
         <li>Seleziona un <span class="field-label">Framework di Origine</span> (il framework che hai già completato, es. "SOC 2").</li>
         <li>Seleziona un <span class="field-label">Framework di Destinazione</span> (il framework con cui vuoi confrontare, es. "ISO 27001").</li>
-        <li>La tabella di crosswalk mostra quali requisiti di destinazione sono coperti dai tuoi controlli di origine e quali hanno lacune.</li>
+        <li>Fai clic su <span class="btn-label">Genera crosswalk</span>. La pagina mostra quali requisiti di destinazione sono coperti dai controlli di origine e quali presentano lacune.</li>
     </ol>
 </div>
 
@@ -694,10 +738,10 @@
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Prove &amp; Monitoraggio</span> &rarr; <span class="menu-label">Libreria delle Prove</span>.</li>
         <li>Fai clic su <span class="btn-label">+ Carica Prova</span>.</li>
-        <li>Compila: <span class="field-label">Titolo</span>, <span class="field-label">Tipo di Prova</span> (screenshot, documento, certificato, configurazione, report, ecc.), <span class="field-label">Descrizione</span>, e facoltativamente una <span class="field-label">Data di Scadenza</span>.</li>
-        <li>Seleziona il file da caricare.</li>
-        <li>Fai clic su <span class="btn-label">Carica</span>. Il file viene crittografato e archiviato in modo sicuro.</li>
-        <li>Puoi quindi collegare questa prova a controlli specifici o a risposte della valutazione.</li>
+        <li>Compila <span class="field-label">Titolo</span>, <span class="field-label">Tipo di evidenza</span> (screenshot, documento, certificato, configurazione, report, ecc.), <span class="field-label">Descrizione</span> e, se l'evidenza scade, <span class="field-label">Valido fino al (facoltativo)</span>.</li>
+        <li>Seleziona il file da caricare oppure inserisci un link al luogo in cui è conservata l'evidenza.</li>
+        <li>Fai clic su <span class="btn-label">Carica evidenza</span>. Il file viene crittografato e archiviato in modo sicuro.</li>
+        <li>Puoi poi collegare questa evidenza a controlli specifici o a risposte di valutazione.</li>
     </ol>
 
     <h3>Stati delle Prove</h3>
@@ -719,10 +763,10 @@
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Gestione Policy</span> &rarr; <span class="menu-label">Policy</span>.</li>
         <li>Fai clic su <span class="btn-label">+ Nuova Policy</span>.</li>
-        <li>Compila: <span class="field-label">Titolo</span>, <span class="field-label">Categoria</span> (Sicurezza, Privacy, Conformità, Operativa, HR, IT, ecc.), <span class="field-label">Frequenza di Revisione</span> (con quale frequenza la policy deve essere rivista).</li>
-        <li>Scrivi il contenuto della policy usando l'editor di testo ricco.</li>
-        <li>Fai clic su <span class="btn-label">Salva</span>. La policy viene creata con lo stato <span class="status-label">Bozza</span>.</li>
-        <li>Quando è pronta, invia per <strong>Revisione</strong> &rarr; <strong>Approvazione</strong> &rarr; <strong>Pubblicazione</strong>.</li>
+        <li>Compila il titolo, la categoria (Sicurezza, Privacy, Conformità, Operativa, Risorse umane, IT, ecc.) e quanti mesi possono trascorrere tra una revisione e l'altra.</li>
+        <li>Scrivi il contenuto della policy. È supportata la formattazione Markdown. La pagina lo mostra formattato. Il responsabile riceve un'email quando la revisione scade entro 30 giorni o è in ritardo, al massimo una volta a settimana.</li>
+        <li>Fai clic su <span class="btn-label">Crea policy</span>. La policy inizia nello stato <span class="status-label">Bozza</span>.</li>
+        <li>Quando è pronta, falla avanzare attraverso <strong>Revisione</strong> &rarr; <strong>Approvata</strong> &rarr; <strong>Pubblicata</strong>. I lettori potranno quindi confermare di averne preso visione.</li>
     </ol>
 
     <h3>Ciclo di Vita della Policy</h3>
@@ -738,17 +782,18 @@
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Valutazione &amp; Audit</span> &rarr; <span class="menu-label">Audit</span>.</li>
         <li>Fai clic su <span class="btn-label">+ Nuovo Audit</span>.</li>
-        <li>Compila: <span class="field-label">Titolo</span>, <span class="field-label">Tipo di Audit</span> (Interno, Esterno, Certificazione, Sorveglianza, Prontezza), <span class="field-label">Framework</span>, <span class="field-label">Auditor Principale</span>, <span class="field-label">Date Previste di Inizio/Fine</span>.</li>
-        <li>Fai clic su <span class="btn-label">Crea</span>.</li>
+        <li>Compila il titolo, il tipo (Interno, Esterno, Certificazione, Sorveglianza, Preparazione), <span class="field-label">Framework</span>, <span class="field-label">Auditor responsabile</span>, <span class="field-label">Inizio pianificato</span> e <span class="field-label">Fine pianificata</span>.</li>
+        <li>Fai clic su <span class="btn-label">Crea audit</span>. Il report di audit si apre con un testo modello; <span class="btn-label">Redigi con l'IA</span> scrive una bozza se è configurata una piattaforma AI.</li>
     </ol>
 
-    <h3>Registrazione dei Riscontri</h3>
+    <h3>Registrazione dei rilievi</h3>
+    <p>I rilievi sono conservati all'interno del relativo audit; non esiste una pagina separata dei rilievi.</p>
     <ol class="steps">
-        <li>Apri un audit e fai clic su <span class="btn-label">+ Aggiungi Riscontro</span>.</li>
-        <li>Compila: <span class="field-label">Titolo</span>, <span class="field-label">Gravità</span> (Informativo, Basso, Medio, Alto, Critico), <span class="field-label">Tipo di Riscontro</span> (Non Conformità, Osservazione, Opportunità, Punto di Forza) e <span class="field-label">Descrizione</span>.</li>
-        <li>Mappa il riscontro a requisiti o controlli specifici del framework.</li>
-        <li>Assegna la rimediazione a un membro del team con una data di scadenza.</li>
-        <li>Monitora il progresso della rimediazione fino allo stato <strong>Verificato Chiuso</strong>.</li>
+        <li>Apri un audit e fai clic su <span class="btn-label">Aggiungi rilievo</span>.</li>
+        <li>Compila <span class="field-label">Titolo del rilievo</span>, <span class="field-label">Gravità</span> (Informativo, Basso, Medio, Alto, Critico), <span class="field-label">Tipo di rilievo</span> (Non conformità, Osservazione, Opportunità, Punto di forza) e <span class="field-label">Descrizione</span>.</li>
+        <li>Collega il rilievo a un requisito o a un controllo correlato.</li>
+        <li>In <strong>Piani di rimedio</strong>, assegna la correzione a una persona con una data obiettivo.</li>
+        <li>Segui il rilievo finché non è <strong>Chiuso verificato</strong>, oppure registralo come <strong>Rischio accettato</strong>.</li>
     </ol>
 
     <h3>Stati degli Audit</h3>
@@ -771,11 +816,11 @@
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Valutazione &amp; Audit</span> &rarr; <span class="menu-label">Registro dei Rischi</span>.</li>
         <li>Fai clic su <span class="btn-label">+ Nuovo Rischio</span>.</li>
-        <li>Compila: <span class="field-label">Titolo</span>, <span class="field-label">Descrizione</span>, <span class="field-label">Categoria</span> (Strategico, Operativo, Finanziario, Conformità, Reputazionale, Tecnologico, Terze Parti).</li>
-        <li>Imposta <span class="field-label">Probabilità</span> (Raro, Improbabile, Possibile, Probabile, Quasi Certo) e <span class="field-label">Impatto</span> (Irrilevante, Minore, Moderato, Grave, Catastrofico).</li>
-        <li>Il sistema calcola il <strong>Punteggio di Rischio Intrinseco</strong> (Probabilità &times; Impatto, su una scala da 1 a 25).</li>
-        <li>Seleziona una <span class="field-label">Strategia di Trattamento</span>: Accettare, Mitigare, Trasferire o Evitare.</li>
-        <li>Collega i controlli interni pertinenti per mostrare come il rischio viene mitigato. Il sistema calcola il <strong>Punteggio di Rischio Residuo</strong> dopo i controlli.</li>
+        <li>Compila <span class="field-label">Titolo del rischio</span>, <span class="field-label">Descrizione</span> e <span class="field-label">Categoria</span> (Strategico, Operativo, Finanziario, Conformità, Reputazionale, Tecnologico, Terze parti).</li>
+        <li>Imposta <span class="field-label">Probabilità</span> (Rara, Improbabile, Possibile, Probabile, Quasi certa) e <span class="field-label">Impatto</span> (Insignificante, Minore, Moderato, Grave, Catastrofico).</li>
+        <li>Il sistema calcola il <strong>Punteggio di rischio inerente</strong> (Probabilità &times; Impatto, su una scala da 1 a 25).</li>
+        <li>Seleziona un <span class="field-label">Trattamento</span>: Accetta, Mitiga, Trasferisci o Evita.</li>
+        <li>Collega i controlli interni che mitigano il rischio e inserisci il <strong>Punteggio di rischio residuo</strong> che rimane. Se lasciato vuoto, è uguale al punteggio inerente.</li>
     </ol>
 </div>
 
@@ -788,9 +833,9 @@
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Prove &amp; Monitoraggio</span> &rarr; <span class="menu-label">Monitor Continui</span>.</li>
         <li>Fai clic su <span class="btn-label">+ Nuovo Monitor</span>.</li>
-        <li>Compila: <span class="field-label">Titolo</span>, <span class="field-label">Tipo di Controllo</span>, <span class="field-label">Frequenza</span> (Oraria, Giornaliera, Settimanale, Mensile) e la <span class="field-label">Configurazione del Collettore</span> (impostazioni JSON per il controllo).</li>
+        <li>Compila il nome del monitor, il collettore (cosa viene controllato), la frequenza di esecuzione (Oraria, Giornaliera, Settimanale, Mensile) e le impostazioni del collettore in JSON.</li>
         <li>Collega il monitor a un controllo interno.</li>
-        <li>Abilita il monitor. Verrà eseguito automaticamente in base alla pianificazione configurata.</li>
+        <li>Salvalo. Un monitor abilitato viene eseguito automaticamente secondo la sua pianificazione; puoi disabilitarlo in qualsiasi momento.</li>
         <li>Visualizza i risultati (Superato, Fallito, Errore, Avviso) e la cronologia di esecuzione nella pagina dei dettagli del monitor.</li>
     </ol>
 </div>
@@ -804,8 +849,8 @@
     <ol class="steps">
         <li>Vai su <span class="menu-label">Modulo GRC</span> &rarr; <span class="menu-label">Valutazione &amp; Audit</span> &rarr; <span class="menu-label">Casella delle Attività</span>.</li>
         <li>Vedrai un elenco di attività assegnate a te. Ogni attività mostra: titolo, tipo (Richiesta di Prove, Rimediazione, Revisione, Documentazione, Implementazione), priorità, data di scadenza e stato.</li>
-        <li>Fai clic su un'attività per visualizzarne i dettagli e aggiornarne lo stato.</li>
-        <li>Contrassegna le attività come <span class="status-label">In Corso</span> quando inizi a lavorare e <span class="status-label">Completate</span> quando hai finito.</li>
+        <li>Filtra l'elenco per stato o priorità e usa il nome della <span class="field-label">Valutazione</span> di ogni attività per vedere a cosa appartiene.</li>
+        <li>Fai clic su <span class="btn-label">Inizia a lavorare</span> quando inizi un'attività e su <span class="btn-label">Segna come completata</span> quando è terminata.</li>
     </ol>
 </div>
 
@@ -816,13 +861,12 @@
 
     <h3>Cosa Mostra la Dashboard</h3>
     <ul>
-        <li><strong>Mappa di Calore della Conformità dei Framework</strong> &mdash; Percentuali di conformità codificate a colori per ogni framework</li>
-        <li><strong>Progresso dell'Implementazione dei Controlli</strong> &mdash; Quanti controlli sono implementati rispetto a quelli pianificati</li>
-        <li><strong>Freschezza delle Prove</strong> &mdash; Quante prove sono correnti, in scadenza o scadute</li>
-        <li><strong>Riscontri Aperti</strong> &mdash; Conteggio e suddivisione per gravità dei riscontri di audit non risolti</li>
-        <li><strong>Stato di Revisione delle Policy</strong> &mdash; Policy che devono essere riviste</li>
-        <li><strong>Salute dei Monitor</strong> &mdash; Stato di superamento/fallimento dei monitor continui</li>
-        <li><strong>Riepilogo del Registro dei Rischi</strong> &mdash; Rischi aperti per gravità</li>
+        <li><strong>Panoramica della conformità ai framework</strong> e <strong>Preparazione ai framework</strong>: percentuali di conformità per ogni framework</li>
+        <li><strong>Stato di implementazione dei controlli</strong>: quanti controlli sono implementati e quanti sono pianificati</li>
+        <li><strong>Evidenze attuali</strong> ed <strong>Evidenze in scadenza (30g)</strong>: le evidenze valide e quelle da rinnovare a breve</li>
+        <li><strong>Rilievi aperti</strong> e <strong>Rimedi in ritardo</strong>: rilievi di audit ancora da correggere</li>
+        <li><strong>Politiche da rivedere</strong>: policy la cui data di revisione è arrivata</li>
+        <li><strong>Stato del monitoraggio continuo</strong>: esito positivo o negativo dei monitor continui</li>
     </ul>
 
     <h3>Come Accedere</h3>
@@ -843,7 +887,8 @@
         <li>Assegna automaticamente punteggi ai fornitori usando servizi esterni di valutazione della sicurezza</li>
         <li>Esegui analisi quantitative del rischio (FAIR) per stimare le potenziali perdite finanziarie</li>
         <li>Monitora il rischio di quarte parti (i fornitori dei tuoi fornitori)</li>
-        <li>Scopri applicazioni SaaS non gestite (Shadow SaaS)</li>
+        <li>Individua le applicazioni SaaS non gestite (Shadow SaaS)</li>
+        <li>Verifica i fornitori rispetto alla legge sulla privacy della California e conserva i relativi contratti, firme e rinnovi (<a href="#legal-overview">La sezione Legale</a>)</li>
     </ul>
 </div>
 
@@ -851,42 +896,36 @@
     <h2>Aggiungere un Nuovo Fornitore</h2>
     <ol class="steps">
         <li>Nella barra laterale sinistra, espandi <span class="menu-label">Modulo TPRM</span>, quindi espandi la sezione <span class="menu-label">Stakeholder</span>.</li>
-        <li>Fai clic su <span class="menu-label">Nuova Richiesta</span>. Si apre il modulo di onboarding del fornitore.</li>
-        <li>Compila i campi obbligatori:
+        <li>Fai clic su <span class="menu-label">Nuova richiesta</span>. Si apre il modulo di onboarding creato dal tuo amministratore. Se ce n'è più di uno, scegli quello adatto.</li>
+        <li>Rispondi alle domande obbligatorie, contrassegnate nel modulo. Le più importanti sono:
             <ul>
-                <li><span class="field-label">Nome Fornitore</span> &mdash; Il nome legale dell'azienda (es. "Acme Cloud Services")</li>
-                <li><span class="field-label">Dominio Fornitore</span> &mdash; Il loro dominio web senza https:// (es. "acmecloud.com"). Usato dai motori di punteggio della sicurezza per scansionare il fornitore.</li>
+                <li><strong>Denominazione legale</strong> dell'azienda</li>
+                <li><strong>Dominio principale</strong>, senza https:// (per esempio "acmecloud.com"). Le valutazioni di sicurezza lo usano per trovare il fornitore</li>
+                <li><strong>Contatto principale</strong>: nome, email e telefono</li>
+                <li><strong>Dati che il fornitore tratterà</strong>: il numero di record PII, PII sensibili (SPII) e SOX</li>
+                <li>Domande sulla <strong>Privacy California (CCPA)</strong>, quando il <a href="#legal-ccpa">modulo CCPA</a> è attivo</li>
             </ul>
         </li>
-        <li>Compila i campi facoltativi consigliati:
-            <ul>
-                <li><span class="field-label">Tipo di Fornitore</span> &mdash; Tecnologia, Servizi Professionali, Servizi Finanziari, HR/Benefit, ecc.</li>
-                <li><span class="field-label">Tier del Fornitore</span> &mdash; 1 (Critico), 2 (Importante) o 3 (Standard)</li>
-                <li><span class="field-label">Nome del Contatto Principale</span>, <span class="field-label">Email</span>, <span class="field-label">Telefono</span></li>
-                <li><span class="field-label">Conteggio Record PII</span> &mdash; Quanti record personali accede questo fornitore</li>
-                <li><span class="field-label">Conteggio Record SPII</span> &mdash; Quanti record personali sensibili (CF, dati sanitari)</li>
-            </ul>
-        </li>
-        <li>Fai clic su <span class="btn-label">Salva</span>. Il fornitore viene creato con stato <strong>Bozza</strong>.</li>
+        <li>Salva il modulo. Il fornitore inizia nello stato <span class="status-label">Bozza</span>. Vedi <a href="#onboarding-workflow">Onboarding Fornitori</a> per inviarlo in revisione.</li>
     </ol>
 
     <div class="callout callout-info">
         <strong>Spiegazione dei Tier dei Fornitori:</strong><br>
-        &bull; <strong>Tier 1 (Critico)</strong> &mdash; Fornitori con accesso a dati sensibili o sistemi critici. Richiedono una valutazione completa.<br>
-        &bull; <strong>Tier 2 (Importante)</strong> &mdash; Fornitori con accesso moderato. Richiedono una valutazione standard.<br>
-        &bull; <strong>Tier 3 (Standard)</strong> &mdash; Fornitori a basso rischio. Potrebbero richiedere solo una revisione di base.
+        &bull; <strong>Livello 1 - Critico</strong>: una violazione potrebbe causare un danno finanziario reale, oppure un'interruzione potrebbe compromettere gravemente l'attività. Punteggio ricalcolato ogni mese.<br>
+        &bull; <strong>Livello 2 - Standard</strong>: sono possibili danni finanziari o sanzioni, ma molto minori. Punteggio ricalcolato ogni 90 giorni.<br>
+        &bull; <strong>Livello 3 - Priorità bassa</strong>: dati e rischio finanziario minimi o nulli. Punteggio ricalcolato una volta all'anno.
     </div>
 </div>
 
 <div class="doc-section" id="tprm-lifecycle">
     <h2>Ciclo di Vita del Fornitore</h2>
-    <p>I fornitori passano attraverso un ciclo di vita definito:</p>
-    <p><span class="status-label">Bozza</span> &rarr; <span class="status-label">In attesa di Revisione</span> &rarr; <span class="status-label">In Revisione</span> &rarr; <span class="status-label">Approvato</span> (o <span class="status-label">Rifiutato</span>) &rarr; <span class="status-label">Attivo</span> &rarr; <span class="status-label">Revisione Annuale</span> &rarr; <span class="status-label">Dismesso</span></p>
-    <p>Ogni fase attiva flussi di lavoro appropriati, notifiche e azioni richieste.</p>
+    <p>Un fornitore inizia come richiesta e passa attraverso questi stati:</p>
+    <p><span class="status-label">Bozza</span> &rarr; <span class="status-label">Inviata</span> &rarr; <span class="status-label">In revisione</span>, <span class="status-label">Revisione con IA</span> o <span class="status-label">Valutazione</span> &rarr; <span class="status-label">Approvata</span> o <span class="status-label">Respinta</span></p>
+    <p>Ogni stato è spiegato in <a href="#onboarding-workflow">Onboarding Fornitori</a>. Un fornitore che non utilizzi più viene contrassegnato come <span class="status-label">Inattivo</span>. Un fornitore approvato viene riesaminato ogni 365 giorni: apri <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Revisioni Annuali</span> &rarr; <span class="menu-label">Revisioni Fornitori</span> per vedere quali revisioni sono in ritardo o in scadenza, e fai clic su <span class="btn-label">Completa revisione</span> su un fornitore per eseguirne una. Un certificato nella scheda Documenti di un fornitore che sta per scadere compare nell'elenco attività Cyber, e gli utenti Cyber TPRM ricevono un'email 30 giorni prima della scadenza e una a scadenza avvenuta.</p>
 </div>
 
 <div class="doc-section" id="assessment-respondent">
-    <h2>Rispondente alla Valutazione <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Rispondente alla Valutazione</h2>
     <p>Ogni fornitore pu&ograve; avere un <strong>Rispondente al Questionario</strong> designato -- un contatto specifico che riceve le valutazioni di sicurezza invece del (o in aggiunta al) contatto principale del fornitore.</p>
     <h3>Impostazione del rispondente</h3>
     <p>Apri la scheda <span class="menu-label">Dati Personalizzati</span> di un fornitore e scorri fino alla sezione <span class="field-label">Rispondente al Questionario</span>. Inserisci un nome e un indirizzo email, quindi spunta <span class="field-label">Usa come destinatario predefinito per le valutazioni di questo fornitore</span> e salva.</p>
@@ -897,25 +936,24 @@
 </div>
 
 <div class="doc-section" id="assessment-stakeholder-copy">
-    <h2>Invia Valutazione allo Stakeholder <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Quando si crea o si invia una valutazione, l'opzione <span class="field-label">Invia anche allo stakeholder</span> appare nel modulo Crea Valutazione e nel pulsante Invia Valutazione. Quando &egrave; spuntata, la notifica email della valutazione viene inviata anche allo stakeholder assegnato al fornitore e a qualsiasi stakeholder alternativo.</p>
-    <p>Questo &egrave; utile quando la valutazione va a un rispondente del fornitore ma vuoi che il tuo team interno abbia visibilit&agrave; del fatto che &egrave; stata inviata -- senza doverli costringere a controllare la piattaforma manualmente.</p>
+    <h2>Invia Valutazione allo Stakeholder</h2>
+    <p>Quando crei o reinvii una valutazione, seleziona <span class="field-label">Invia anche allo stakeholder</span> per informare lo stakeholder del fornitore. Ogni stakeholder alternativo è elencato sotto <span class="field-label">Invia anche agli stakeholder alternativi:</span> con una propria casella di controllo. Per impostazione predefinita non è selezionato nulla.</p>
+    <p>Se scrivi una nota in <span class="field-label">Per lo stakeholder</span>, lo stakeholder riceve una propria copia dell'email con la nota in evidenza in alto; il fornitore non la vede mai. Il campo contiene già una nota standard; se la cancelli, lo stakeholder viene semplicemente messo in copia (CC). La compilazione del questionario resta comunque compito del fornitore.</p>
 </div>
 
 <div class="doc-section" id="tprm-assessments">
     <h2>Valutazioni dei Fornitori</h2>
-    <p>Le valutazioni dei fornitori sono questionari di sicurezza inviati ai fornitori per valutare la loro postura di sicurezza. Vai su <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Valutazioni dei Fornitori</span> per gestirle.</p>
+    <p>Le valutazioni dei fornitori sono questionari di sicurezza inviati ai fornitori per valutarne la postura di sicurezza. <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Valutazioni Fornitori</span> &rarr; <span class="menu-label">Tutte le Valutazioni</span> le elenca; <span class="menu-label">In attesa</span> e <span class="menu-label">In corso</span> mostrano quelle ancora aperte.</p>
     <ol class="steps">
-        <li>Apri la pagina di dettaglio di un fornitore.</li>
-        <li>Fai clic su <span class="btn-label">Invia Valutazione</span>.</li>
-        <li>Seleziona il template di valutazione appropriato per il tier del fornitore.</li>
-        <li>Il fornitore riceve una email con un link per completare il questionario.</li>
-        <li>Una volta inviato, esamina le risposte del fornitore e assegna loro un punteggio.</li>
+        <li>Apri un fornitore, vai alla scheda <strong>Valutazioni</strong> e fai clic su <span class="btn-label">+ Nuova valutazione</span>. Puoi iniziare anche dalla pagina Valutazioni Fornitori.</li>
+        <li>Scegli il <span class="field-label">Tipo di valutazione</span> e la durata di validità del link, e controlla il contatto del fornitore che lo riceverà.</li>
+        <li>Fai clic su <span class="btn-label">Crea valutazione</span>. Il fornitore riceve un'email con un link al questionario.</li>
+        <li>Una volta inviata, aprila per esaminare le risposte. Per le valutazioni con regole sulle lacune, come il questionario CCPA, le risposte che non soddisfano il requisito sono elencate come lacune.</li>
     </ol>
 </div>
 
 <div class="doc-section" id="assessment-forms">
-    <h2>Moduli di Valutazione: Scarica, Compila, Importa &amp; Compilazione automatica AI <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Moduli di Valutazione: Scarica, Compila, Importa &amp; Compilazione automatica AI</h2>
     <p>Non tutti i fornitori vogliono rispondere a un questionario nel browser. Dalla pagina di una singola valutazione (<span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Valutazioni dei Fornitori</span> &rarr; apri una valutazione) puoi consegnare al fornitore una copia offline, riprendere un file completato, o lasciare che un provider AI precompili le risposte dai certificati del fornitore stesso. I pulsanti si trovano in una riga vicino alla parte superiore della valutazione.</p>
 
     <h3>Scarica la valutazione come file compilabile</h3>
@@ -928,15 +966,15 @@
     </div>
 
     <h3>Importa una valutazione completata (PDF, Excel o CSV)</h3>
-    <p>Quando il fornitore rimanda indietro il file completato, fai clic su <span class="btn-label">Importa Valutazione Completata</span> e caricalo. La piattaforma rileva automaticamente il formato &mdash; un <strong>PDF</strong>, <strong>Excel (.xlsx)</strong> o <strong>CSV</strong> completato &mdash; e unisce le risposte alle risposte esistenti della valutazione.</p>
+    <p>Quando il fornitore rimanda indietro il file completato, fai clic su <span class="btn-label">Importa Valutazione Completata</span> e caricalo. La piattaforma rileva automaticamente il formato &mdash; un <strong>PDF</strong>, <strong>Excel (.xlsx)</strong> o <strong>CSV</strong> completato &mdash; e unisce le risposte alle risposte esistenti della valutazione. Il pulsante scompare quando la valutazione è completata o tutte le domande hanno una risposta.</p>
     <div class="callout callout-warning">
         <strong>Il Riferimento del file deve corrispondere.</strong> Ogni file scaricato contiene un <strong>Riferimento</strong> nascosto (l'ID della valutazione). Se il Riferimento è mancante o appartiene a una valutazione diversa, l'importazione viene rifiutata e nulla viene scritto &mdash; così le risposte non possono mai finire sulla valutazione sbagliata.
     </div>
 
-    <h3>Hai invece un certificato? <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Hai invece un certificato?</h3>
     <p>A un fornitore che completa una valutazione può essere offerta una scorciatoia: se possiede una certificazione pertinente, può caricarla invece di rispondere a ogni domanda. Il messaggio <strong>&ldquo;Hai un Certificato?&rdquo;</strong> ora mostra qualsiasi <strong>Istruzioni per il Caricamento del Certificato</strong> l'autore del template abbia scritto, quindi non è più limitato a ISO 27001 &mdash; un template può invitare un SOC 2 Type 2, un ISO 27001 o qualsiasi altro certificato. (Gli autori dei template impostano questo testo nel Generatore di Template; vedi <a href="#admin-templates">Generatore di Template di Valutazione</a>.)</p>
 
-    <h3>Compilazione automatica AI dalle Certificazioni <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Compilazione automatica AI dalle Certificazioni</h3>
     <p>Se il tuo amministratore ha configurato un <a href="#admin-ai">provider AI</a>, un revisore autorizzato può lasciare che l'AI legga i documenti di certificazione caricati dal fornitore e precompili il questionario. Fai clic su <span class="btn-label">&#9889; Compila automaticamente dalle Certificazioni</span> nella pagina della valutazione.</p>
     <figure class="doc-figure">
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
@@ -955,9 +993,9 @@
 </div>
 
 <div class="doc-section" id="tprm-action-plan">
-    <h2>Piano d'Azione Fornitore <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Piano d'Azione Fornitore</h2>
     <p>La scheda <strong>Piano d'Azione</strong> nella pagina di un fornitore consente al team cyber di pianificare lavoro di follow-up per quel fornitore &mdash; contattare il fornitore, inviare un'altra valutazione, forzare una revisione annuale &mdash; con una data di scadenza, responsabili e un insieme di note di stato. Un job giornaliero attiva ogni azione all'arrivo della sua data e la trasforma in un'attività da fare monitorata.</p>
-    <p>Apri un fornitore da <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Onboarding Fornitore</span> &rarr; <span class="menu-label">I Miei Fornitori</span>, quindi fai clic sulla scheda <strong>Piano d'Azione</strong>. La scheda è disponibile per gli utenti <strong>Administrator</strong> e <strong>Cyber TPRM</strong>.</p>
+    <p>Apri un fornitore da <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Stakeholder</span> &rarr; <span class="menu-label">Onboarding Fornitori</span>, quindi fai clic sulla scheda <strong>Piano d'azione</strong>. La scheda è disponibile agli utenti <strong>Administrator</strong> e <strong>Cyber TPRM</strong>.</p>
 
     <h3>Pianificare un'azione</h3>
     <ol class="steps">
@@ -984,10 +1022,34 @@
     </div>
 </div>
 
+<div class="doc-section" id="alternate-stakeholders">
+    <h2>Stakeholder Alternativo</h2>
+    <p>Uno <strong>stakeholder alternativo</strong> sostituisce lo stakeholder di un fornitore, per esempio durante le ferie.</p>
+
+    <h3>Cosa può fare uno stakeholder alternativo</h3>
+    <p>Sui fornitori a cui è collegato, uno stakeholder alternativo può fare ciò che può fare lo stakeholder: vedere e modificare il fornitore, lavorare su valutazioni, note e casi e completare la revisione annuale. Riceve gli stessi promemoria. Uno stakeholder alternativo <strong>non può</strong>:</p>
+    <ul>
+        <li>Riassegnare il fornitore a un altro stakeholder</li>
+        <li>Passare il fornitore a un'altra persona nella revisione annuale</li>
+        <li>Aggiungere o rimuovere stakeholder alternativi</li>
+        <li>Aprire i file della scheda Documenti del fornitore</li>
+    </ul>
+
+    <h3>Assegnazione di uno stakeholder alternativo</h3>
+    <ol class="steps">
+        <li>Apri la pagina del fornitore e fai clic su <span class="btn-label">Alternativi</span>.</li>
+        <li>Nella finestra <strong>Stakeholder alternativi</strong>, cerca l'utente per nome o email.</li>
+        <li>Fai clic su <span class="btn-label">Aggiungi alternativo</span>. Un fornitore può averne più di uno e li rimuovi nella stessa finestra.</li>
+    </ol>
+
+    <h3>Copie della valutazione per gli stakeholder alternativi</h3>
+    <p>Gli stakeholder alternativi possono ricevere una copia dell'email della valutazione, con una casella di controllo per persona. Vedi <a href="#assessment-stakeholder-copy">Invio della valutazione allo stakeholder</a>.</p>
+</div>
+
 <div class="doc-section" id="tprm-srs">
-    <h2>Security Risk Scorecard (SRS)</h2>
-    <p>L'SRS fornisce un punteggio di sicurezza esterno automatizzato per ogni fornitore basato sulla configurazione DNS, SSL/TLS, sicurezza email (SPF, DKIM, DMARC), porte aperte e altri indicatori tecnici.</p>
-    <p>Vai su <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Moduli</span> &rarr; <span class="menu-label">Security Risk Scorecard</span>.</p>
+    <h2>Punteggio SRS (valutazioni di sicurezza)</h2>
+    <p>Il punteggio SRS assegna a ogni fornitore un punteggio di sicurezza automatico ed esterno basato su configurazione DNS, SSL/TLS, sicurezza delle email (SPF, DKIM, DMARC), porte aperte e altri indicatori tecnici. Vai in <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Moduli</span> &rarr; <span class="menu-label">Punteggio SRS</span> per vedere il punteggio di ogni fornitore, cercare un CVE o ricalcolare il punteggio di un fornitore.</p>
+    <p>Un amministratore sceglie la provenienza dei punteggi in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SRS</span>. È attiva una sola fonte di valutazione alla volta: <strong>UpGuard</strong> (predefinita), <strong>Bitsight</strong>, <strong>SecurityScorecard</strong> o <strong>Black Kite</strong>, ciascuna con la propria scheda e il tuo account presso quella società. <strong>Shodan</strong> può essere usato in aggiunta. I punteggi dei fornitori vengono ricalcolati secondo una pianificazione che dipende dal loro livello.</p>
 </div>
 
 <div class="doc-section" id="tprm-fair">
@@ -1000,10 +1062,10 @@
     <h2>Rischio di Quarte Parti</h2>
     <p>Monitora i fornitori da cui dipendono <em>i tuoi fornitori</em>. Se il tuo provider cloud utilizza un subappaltatore per l'archiviazione dei dati, questo è un rischio di quarta parte. Dalla barra laterale puoi aprire <span class="menu-label">Rischio di Quarte Parti</span> (concentrazione tecnologica), <span class="menu-label">Ricerca CVE</span> e <span class="menu-label">Subprocessori</span>. È disponibile per gli amministratori e gli utenti Cyber TPRM; gli auditor possono visualizzare ma non agire.</p>
 
-    <h3>Concentrazione dei subprocessori <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Concentrazione dei subprocessori</h3>
     <p>Apri <span class="menu-label">Subprocessori</span> per vedere la visualizzazione <strong>Concentrazione dei Subprocessori</strong>: ogni subprocessore che i tuoi fornitori hanno dichiarato, e quanti dei tuoi fornitori usano ciascuno. Un subprocessore condiviso tra più fornitori viene evidenziato &mdash; quella dipendenza condivisa è un rischio di concentrazione della catena di approvvigionamento. (I subprocessori vengono aggiunti a un fornitore dalla pagina di dettaglio di quel fornitore.)</p>
 
-    <h3>Invia una valutazione a tutti coloro che usano un subprocessore <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Invia una valutazione a tutti coloro che usano un subprocessore</h3>
     <p>Quando un subprocessore concentra il rischio, puoi indagare i fornitori che ne dipendono in un'unica azione:</p>
     <ol class="steps">
         <li>Nell'elenco Subprocessori, fai clic su <span class="btn-label">Invia Valutazione</span> nella riga di quel subprocessore.</li>
@@ -1013,28 +1075,38 @@
     <p>A ogni fornitore selezionato viene inviato via email il questionario (una richiesta di informazioni), e un promemoria viene monitorato in modo che i follow-up partano automaticamente. I fornitori senza email registrata vengono saltati, e qualsiasi invio fallito viene ritentato dal job dei promemoria. Lo stesso flusso <strong>Assegna Valutazione</strong> è disponibile dalle visualizzazioni di concentrazione tecnologica e CVE.</p>
 </div>
 
+<div class="doc-section" id="tprm-shadow-saas">
+    <h2>Scoperta Shadow SaaS</h2>
+    <p>Individua le applicazioni SaaS usate nell'organizzazione che potrebbero non essere state formalmente approvate o valutate. Vai in <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Moduli</span> &rarr; <span class="menu-label">Shadow SaaS</span>. L'elenco può essere popolato automaticamente dall'integrazione <a href="#shadow-saas-grip">Grip</a> o <a href="#shadow-saas-hero">Hero</a>, e le app non autorizzate possono essere bloccate in <a href="#zscaler">Zscaler</a>.</p>
+    <p>Con Grip connesso, Shadow SaaS diventa un gruppo con queste pagine: <span class="menu-label">Applicazioni</span>, <span class="menu-label">Nuove</span>, <span class="menu-label">Sicurezza IA</span>, <span class="menu-label">Postura</span>, <span class="menu-label">Rilevamento e risposta alle minacce all'identità</span> e <span class="menu-label">Richieste</span>.</p>
+</div>
+
 <div class="doc-section" id="shadow-saas-requests">
-    <h2>Metodo di Richiesta Shadow SaaS <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Per impostazione predefinita, quando un'applicazione Shadow SaaS viene ignorata, la giustificazione viene gestita all'interno di Grip. Con il metodo di richiesta FairTPRM abilitato, gli utenti inviano le giustificazioni di dismissione direttamente in FairTPRM -- senza bisogno di lasciare la piattaforma.</p>
-    <h3>Abilitare le richieste FairTPRM</h3>
-    <p>Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> e imposta <span class="field-label">Metodo di Richiesta</span> su <strong>FairTPRM</strong>. Salva.</p>
-    <h3>Come funziona</h3>
+    <h2>Metodo di Richiesta Shadow SaaS</h2>
+    <p>Quando trovi un'app che nessuno ha approvato, puoi chiedere alle persone che la usano a cosa serve loro. Il <span class="field-label">Metodo di richiesta Shadow SaaS</span> stabilisce come: tramite <strong>Grip</strong> oppure con le email di richiesta di <strong>FairTPRM</strong> descritte qui.</p>
+    <h3>Configurazione (amministratori)</h3>
+    <ol class="steps">
+        <li>In <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>, imposta <span class="field-label">Metodo di richiesta Shadow SaaS</span> su <strong>FairTPRM</strong> e fai clic su <span class="btn-label">Salva metodo di richiesta</span>.</li>
+        <li>In <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni email</span>, apri la scheda <strong>Shadow SaaS</strong>. Indica chi viene informato quando un modulo torna compilato, per quanti giorni è valido un link e le scelte offerte nell'email (fino a 4 pulsanti). Per impostazione predefinita sono Uso personale e Uso aziendale. Ogni pulsante apre un modulo del Generatore di modelli.</li>
+    </ol>
+    <h3>Invio di una richiesta</h3>
+    <ol class="steps">
+        <li>Apri <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Moduli</span> &rarr; <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Richieste</span> e fai clic su <span class="btn-label">Nuova richiesta</span>.</li>
+        <li>Scegli l'applicazione, inserisci gli indirizzi email delle persone che la usano e, se vuoi, aggiungi una nota. Fai clic su <span class="btn-label">Invia richiesta</span>.</li>
+        <li>Ogni persona riceve un proprio link a scadenza e indica come usa l'app. Un modulo di tipo User Request termina con un'attestazione firmata; un modulo di onboarding avvia l'onboarding del fornitore per l'app.</li>
+    </ol>
+    <h3>La decisione</h3>
+    <p>Filtra l'elenco per <span class="field-label">In attesa di revisione</span>, <span class="field-label">In attesa dell'utente</span>, <span class="field-label">Approvata</span>, <span class="field-label">Respinte</span> o <span class="field-label">Chiusi</span> e apri una richiesta per decidere:</p>
     <ul>
-        <li>Un pulsante <strong>Richiedi Dismissione</strong> appare nelle righe delle applicazioni Shadow SaaS.</li>
-        <li>Gli utenti compilano una giustificazione e una data di scadenza opzionale, quindi inviano.</li>
-        <li>Gli amministratori esaminano le richieste in sospeso sotto <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Richieste</span>.</li>
-        <li><strong>Approva</strong> -- ignora l'app in FairTPRM e sincronizza la decisione con Grip.</li>
-        <li><strong>Rifiuta</strong> -- mantiene l'app visibile (nessuna sincronizzazione Grip).</li>
-        <li><strong>Nega</strong> -- contrassegna l'app come negata e sincronizza con Grip.</li>
+        <li><span class="btn-label">Approva</span> o <span class="btn-label">Approva e integra</span>, che crea anche un fornitore in bozza a partire dall'app.</li>
+        <li><span class="btn-label">Rifiuta</span>. Una decisione può essere annullata in seguito, indicando un motivo.</li>
+        <li><span class="btn-label">Annulla</span> una richiesta a cui nessuno ha risposto; il relativo link smette di funzionare. Gli amministratori possono anche eliminare una richiesta.</li>
     </ul>
-    <div class="callout callout-info">
-        Le decisioni approvate e negate vengono sincronizzate automaticamente con Grip. Il cron dei promemoria utilizza un campo destinatario separato -- non impostare l'email di contatto del fornitore dal flusso di richiesta.
-    </div>
 </div>
 
 <div class="doc-section" id="shadow-saas-privacy-alerts">
-    <h2>Avvisi sulla Privacy Shadow SaaS <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email</span> &rarr; scheda <span class="menu-label">Shadow SaaS</span> per configurare gli avvisi di aumento del rischio per la privacy.</p>
+    <h2>Avvisi sulla Privacy Shadow SaaS</h2>
+    <p>Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni email</span> e apri la scheda <strong>Shadow SaaS</strong> per configurare gli avvisi di aumento del rischio per la privacy.</p>
     <p>Quando abilitato, una notifica email viene inviata a un elenco di destinatari ogni volta che la valutazione del rischio per la privacy di un'applicazione aumenta. Puoi scegliere:</p>
     <ul>
         <li><strong>Qualsiasi aumento</strong> -- avvisa quando la valutazione aumenta (es. da Basso a Medio, o da Medio ad Alto).</li>
@@ -1043,17 +1115,13 @@
     <p>I destinatari vengono inseriti come elenco separato da virgole di indirizzi email. Questo &egrave; utile per i team di sicurezza che desiderano una notifica proattiva quando il rischio per la privacy di un'app Shadow SaaS peggiora.</p>
 </div>
 
-<div class="doc-section" id="tprm-shadow-saas">
-    <h2>Scoperta Shadow SaaS</h2>
-    <p>Scopri le applicazioni SaaS utilizzate nella tua organizzazione che potrebbero non essere state formalmente approvate o valutate. Vai su <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Moduli</span> &rarr; <span class="menu-label">Shadow SaaS</span>. Nella versione v2.6.2 questo elenco può essere compilato automaticamente dall'integrazione Shadow SaaS <a href="#shadow-saas-grip">Grip</a> o <a href="#shadow-saas-hero">Hero</a>, e le app non autorizzate possono essere bloccate in <a href="#zscaler">Zscaler</a>.</p>
-</div>
 
 
 <!-- ================================================================
-     VENDOR ONBOARDING & PROCUREMENT (NEW IN 2.6.2)
+     VENDOR ONBOARDING & PROCUREMENT
      ================================================================ -->
 <div class="doc-section" id="onboarding-workflow">
-    <h2>Onboarding dei Fornitori &amp; Onboarding Procurement <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Onboarding dei Fornitori &amp; Onboarding Procurement</h2>
     <p>Una <strong>richiesta di onboarding fornitore</strong> è il modo in cui un nuovo fornitore entra nella piattaforma. Passa attraverso una serie di <strong>stati</strong> dalla prima bozza alla decisione finale. Prima che il team cyber esamini un fornitore, il fornitore deve essere prima <strong>inserito attraverso il tuo processo di procurement</strong> e avere un <strong>ID Fornitore (VID)</strong> valido. Questa sezione spiega perché e come funziona esattamente.</p>
 
     <h3>Il percorso di onboarding (stati)</h3>
@@ -1084,14 +1152,14 @@
     </ul>
     <figure class="doc-figure">
         <img src="app/docs/vendor-info-card.png" alt="Vendor Information card showing Procurement Onboarding and Vendor ID fields" loading="lazy">
-        <figcaption><strong>Scheda Informazioni Fornitore.</strong> L'<strong>ID Fornitore (VID)</strong> e il campo di onboarding procurement devono essere entrambi compilati prima che il fornitore possa essere inviato. <em>Nota:</em> nelle istanze aggiornate da una versione precedente questo campo potrebbe ancora leggere <strong>"VSU Onboarded"</strong>; nella v2.6.2 è etichettato <strong>"Procurement Onboarding"</strong> &mdash; è lo stesso campo.</figcaption>
+        <figcaption><strong>Riquadro Informazioni sul fornitore.</strong> Il <strong>Vendor ID (VID)</strong> e il campo dell'onboarding dell'approvvigionamento devono essere entrambi compilati prima che il fornitore possa essere inviato. <em>Nota:</em> un modello di una versione precedente può ancora chiamare questo campo <strong>"VSU Onboarded"</strong>; è lo stesso campo.</figcaption>
     </figure>
 
     <h3>Invio di un fornitore per la revisione</h3>
     <ol class="steps">
         <li>Apri il fornitore dall'elenco <span class="menu-label">Onboarding Fornitore</span> (la richiesta deve essere in stato <strong>Bozza</strong>).</li>
         <li>Nella scheda <strong>Informazioni Fornitore</strong>, imposta <span class="field-label">Onboarding Procurement</span> su <strong>Sì</strong> e inserisci un <span class="field-label">ID Fornitore (VID)</span> valido (4&ndash;8 cifre). Salva le modifiche.</li>
-        <li>Fai clic su <span class="btn-label">Invia per Revisione</span>. Ti verrà chiesto di confermare: <em>"Inviare questo fornitore per la revisione? Il fornitore deve avere un VID valido ed essere inserito presso VSU."</em></li>
+        <li>Fai clic su <span class="btn-label">Invia per Revisione</span>. Ti verrà chiesto di confermare: <em>"Inviare questo fornitore per la revisione? Il fornitore deve avere un VID valido ed essere inserito presso VSU."</em> Questo vale per il pulsante nella pagina del fornitore. Una richiesta inviata con il modulo di onboarding non richiede nessuno dei due, perché un nuovo fornitore viene di solito valutato prima che l'ufficio acquisti possa creare il suo ID fornitore.</li>
         <li>Se entrambi i controlli sono superati, lo stato cambia in <strong>Inviato</strong> e il team cyber viene notificato.</li>
     </ol>
     <div class="callout callout-danger">
@@ -1105,11 +1173,11 @@
 </div>
 
 <div class="doc-section" id="custom-onboarding">
-    <h2>Campi di Onboarding Personalizzati &amp; la Scheda Dati Personalizzati <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>I campi standard del fornitore (nome, dominio, tier, VAT e così via) coprono la maggior parte delle esigenze, ma ogni organizzazione monitora qualcosa in più. Nella v2.6.2 un template di onboarding può definire <strong>campi personalizzati</strong> che non hanno una colonna fornitore standard. I loro valori vengono acquisiti per fornitore e mostrati nella scheda <strong>Dati Personalizzati</strong> del fornitore.</p>
+    <h2>Campi di Onboarding Personalizzati &amp; la Scheda Dati Personalizzati</h2>
+    <p>I campi standard del fornitore (nome, dominio, livello, partita IVA e così via) coprono la maggior parte delle esigenze, ma ogni organizzazione tiene traccia di qualcosa in più. Un modello di onboarding può definire <strong>campi personalizzati</strong> che non hanno una colonna standard del fornitore. I loro valori vengono raccolti per ogni fornitore e mostrati nella scheda <strong>Dati personalizzati</strong> del fornitore.</p>
 
     <h3>Dove risiedono i valori personalizzati: la scheda Dati Personalizzati</h3>
-    <p>Apri un fornitore (<span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Onboarding Fornitore</span> &rarr; <span class="menu-label">I Miei Fornitori</span> &rarr; apri un fornitore). Se il template di onboarding del fornitore definisce campi personalizzati, appare una scheda <strong>Dati Personalizzati</strong> accanto alle altre schede del fornitore, con un conteggio di quanti valori personalizzati sono registrati. La scheda è di sola lettura finché non fai clic su <span class="btn-label">Modifica</span>; apporta le modifiche e fai clic su <span class="btn-label">Salva Dati Personalizzati</span>. I campi sono raggruppati per sezione del template. Gli utenti a cui è consentito vedere un campo ma non modificarlo lo vedono contrassegnato come <em>(solo visualizzazione)</em>.</p>
+    <p>Apri un fornitore da <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Stakeholder</span> &rarr; <span class="menu-label">Onboarding Fornitori</span>. Se il modello di onboarding del fornitore definisce campi personalizzati, accanto alle altre schede del fornitore compare una scheda <strong>Dati personalizzati</strong>, con il numero di valori personalizzati registrati. La scheda è di sola lettura finché non fai clic su <span class="btn-label">Modifica</span>; apporta le modifiche e fai clic su <span class="btn-label">Salva dati personalizzati</span>. I campi sono raggruppati per sezione del modello. Gli utenti autorizzati a vedere un campo ma non a modificarlo lo vedono contrassegnato come <em>(sola visualizzazione)</em>. La scheda è presente anche senza campi personalizzati, perché contiene anche il referente del questionario, modificabile senza fare clic su Modifica.</p>
 
     <h3>Definire un campo personalizzato (amministratori)</h3>
     <p>Un campo personalizzato è semplicemente una domanda su un template di categoria <strong>Onboarding</strong> il cui <span class="field-label">Nome Campo</span> è uno che <em>non</em> è una colonna fornitore integrata. Ci sono due passaggi, entrambi nel Portale Admin:</p>
@@ -1118,7 +1186,7 @@
         <li><strong>Aggiungi una domanda che vi mappa.</strong> In <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Generatore di Template</span>, apri il tuo template di onboarding, aggiungi una domanda e imposta il suo <span class="field-label">Nome Campo</span> sul campo che hai appena registrato. Vedi <a href="#admin-templates">Generatore di Template di Valutazione</a>.</li>
     </ol>
 
-    <h3>Nuovi tipi di campo per risposte più ricche <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Nuovi tipi di campo per risposte più ricche</h3>
     <p>Oltre ai tipi esistenti testo, numero, data, menu a discesa e radio, le domande (personalizzate o standard) possono ora usare:</p>
     <table class="doc-table">
         <tr><th>Tipo</th><th>Cosa vede il fornitore</th></tr>
@@ -1129,7 +1197,7 @@
     </table>
     <p>Le controparti a selezione singola (<strong>Menu a discesa</strong>, <strong>Pulsanti Radio</strong>, <strong>Gruppo di Pulsanti</strong>) sono ancora disponibili. I tipi a selezione multipla richiedono un elenco di <span class="field-label">Opzioni</span> (una per riga).</p>
 
-    <h3>Controllare chi può vedere e modificare un campo (gating basato sui ruoli) <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Controllare chi può vedere e modificare un campo (gating basato sui ruoli)</h3>
     <p>Nei template di onboarding, ogni sezione e domanda <strong>personalizzata</strong> porta due controlli di ruolo, così puoi tenere i campi sensibili lontani dalle persone che non dovrebbero vederli:</p>
     <ul>
         <li><span class="field-label">Visibile ai Ruoli</span> &mdash; quali ruoli possono <em>vedere</em> il campo.</li>
@@ -1149,24 +1217,24 @@
 </div>
 
 <div class="doc-section" id="ai-review">
-    <h2>Revisione AI per i Fornitori <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Alcuni fornitori offrono servizi che utilizzano l'intelligenza artificiale. Questi fornitori possono comportare rischi diversi, quindi la versione v2.6.2 aggiunge uno stato dedicato di <strong>Revisione AI</strong> per tracciarli separatamente durante il processo di revisione.</p>
+    <h2>Revisione AI per i Fornitori</h2>
+    <p>Alcuni fornitori erogano servizi che usano l'intelligenza artificiale. Questi fornitori possono comportare rischi diversi, per cui uno stato dedicato, <strong>Revisione con IA</strong>, li segue separatamente durante il processo di revisione.</p>
 
     <h3>Come un fornitore entra in Revisione AI</h3>
-    <p>Nella scheda <strong>Informazioni Fornitore</strong> c'è un campo <span class="field-label">I Servizi Utilizzano AI</span>. Quando questo è impostato su <strong>Sì</strong>, un revisore autorizzato (un utente <strong>Cyber TPRM</strong> o <strong>Administrator</strong>, durante la modifica del fornitore) vede un link <span class="btn-label">Forza Revisione AI</span> direttamente sotto quel campo.</p>
+    <p>Nella scheda <strong>Informazioni Fornitore</strong> c'è un campo <span class="field-label">I Servizi Utilizzano AI</span>. Quando questo è impostato su <strong>Sì</strong>, un revisore autorizzato (un utente <strong>Cyber TPRM</strong> o <strong>Administrator</strong>) vede un link <span class="btn-label">Forza Revisione AI</span> direttamente sotto quel campo.</p>
     <ol class="steps">
         <li>Apri il fornitore e conferma che <span class="field-label">I Servizi Utilizzano AI</span> sia impostato su <strong>Sì</strong>.</li>
         <li>Fai clic su <span class="btn-label">Forza Revisione AI</span>. Conferma il messaggio: <em>"Forzare questo fornitore in Revisione AI?"</em></li>
         <li>Lo stato del fornitore cambia in <strong>Revisione AI</strong>.</li>
     </ol>
     <div class="callout callout-info">
-        <strong>Perché il link potrebbe non apparire?</strong> Il link <strong>Forza Revisione AI</strong> appare solo quando (1) hai il permesso di approvare, (2) sei in modalità di modifica, (3) <strong>I Servizi Utilizzano AI</strong> è <strong>Sì</strong>, e (4) il fornitore non è già in Revisione AI. Se <strong>I Servizi Utilizzano AI</strong> è "No", vedrai il messaggio <em>"La Revisione AI può essere forzata solo per i fornitori i cui servizi utilizzano AI."</em></p>
+        <strong>Perché il link potrebbe non apparire?</strong> Il link <strong>Forza Revisione AI</strong> appare solo quando (1) hai il permesso di approvare, (2) <strong>I Servizi Utilizzano AI</strong> è <strong>Sì</strong>, e (3) il fornitore non è già in Revisione AI. Se <strong>I Servizi Utilizzano AI</strong> è "No", vedrai il messaggio <em>"La Revisione AI può essere forzata solo per i fornitori i cui servizi utilizzano AI."</em>
     </div>
     <p>Nella pagina <a href="#procurement-cyber-status">Stato Cyber Procurement</a> e nel filtro <strong>In Revisione</strong> dell'elenco fornitori, i fornitori in <strong>In Revisione</strong> e <strong>Revisione AI</strong> vengono mostrati insieme &mdash; quindi nulla in revisione è mai nascosto solo perché viene revisionato con AI.</p>
 </div>
 
 <div class="doc-section" id="procurement-cyber-status">
-    <h2>Stato Cyber Procurement <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Stato Cyber Procurement</h2>
     <p>La pagina <strong>Stato Cyber</strong> offre al <strong>team di procurement</strong> una visione semplice e sempre aggiornata di quali fornitori il team cyber sta esaminando e qual è l'ultima notizia su ciascuno &mdash; senza bisogno di accedere agli strumenti di sicurezza completi. Il team cyber pubblica aggiornamenti brevi e datati; il procurement li legge qui (e in una email settimanale).</p>
     <p>Aprila da <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Stato Cyber</span>. È disponibile per gli utenti <strong>Procurement</strong>, <strong>Cyber TPRM</strong> e <strong>Administrator</strong>.</p>
     <figure class="doc-figure">
@@ -1208,11 +1276,11 @@
 </div>
 
 <!-- ================================================================
-     INTEGRATIONS: GRIP + ZSCALER (NEW IN 2.6.2)
+     INTEGRATIONS: GRIP, HERO, ZSCALER
      ================================================================ -->
 <div class="doc-section" id="shadow-saas-grip">
-    <h2>Integrazione Grip Shadow SaaS <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>"Shadow SaaS" indica le app cloud che i dipendenti usano senza che siano mai state formalmente approvate. <strong>Grip Security</strong> è un servizio che scopre queste app. Nella v2.6.2 puoi connettere il tuo account Grip in modo che la piattaforma importi automaticamente le app trovate da Grip &mdash; insieme a quante persone le usano, un punteggio di rischio e avvisi di sicurezza &mdash; e le elenca nella tua pagina <a href="#tprm-shadow-saas">Shadow SaaS</a>.</p>
+    <h2>Integrazione Grip Shadow SaaS</h2>
+    <p>Per "Shadow SaaS" si intendono le app cloud usate dai dipendenti e mai formalmente approvate. <strong>Grip Security</strong> è un servizio che individua queste app. Collegando il tuo account Grip, la piattaforma importa automaticamente le app trovate da Grip, insieme al numero di persone che usano ciascuna, un punteggio di rischio e gli avvisi di sicurezza, e le elenca nella tua pagina <a href="#tprm-shadow-saas">Shadow SaaS</a>.</p>
     <p>Viene configurato da un amministratore in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> nella scheda <strong>Grip</strong>. Grip è uno dei due provider Shadow SaaS (l'altro è <a href="#shadow-saas-hero">Hero</a>); solo uno può essere abilitato alla volta.</p>
 
     <h3>Connessione di Grip (passo dopo passo)</h3>
@@ -1238,23 +1306,23 @@
         <figcaption><strong>La pagina Shadow SaaS.</strong> App scoperte e importate con il loro rischio e le azioni. Le app inserite come fornitori vengono saltate nelle sincronizzazioni future, e tutto ciò che hai ignorato rimane ignorato.</figcaption>
     </figure>
 
-    <h3>Origine dati Live vs. Locale (in cache) <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Origine dati Live vs. Locale (in cache)</h3>
     <p>Nella scheda Grip Security Connection, <span class="field-label">Origine dati</span> controlla da dove leggono le pagine Grip:</p>
     <ul>
         <li><strong>Live</strong> &mdash; chiama l'API Grip per ogni pagina. Sempre aggiornata, ma più pesante sull'API.</li>
         <li><strong>Locale (Idratata/in cache)</strong> &mdash; serve dalla copia dei dati Grip conservata nel database della piattaforma. Più leggera sull'API. In modalità Locale ogni sincronizzazione <strong>aggiorna completamente</strong> quella copia; tra una sincronizzazione e l'altra le pagine servono dallo snapshot invece di chiamare Grip.</li>
     </ul>
 
-    <h3>Osservare e controllare una sincronizzazione <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Osservare e controllare una sincronizzazione</h3>
     <p>Mentre una sincronizzazione è in esecuzione, la scheda <strong>Ultima Sincronizzazione</strong> mostra un indicatore di avanzamento live &mdash; <em>&ldquo;Idratazione dei roster per app &mdash; NN% (D / T app)&rdquo;</em> &mdash; sopra un pulsante <span class="btn-label">Interrompi Sincronizzazione</span> che annulla l'esecuzione in modo cooperativo. Per cancellare completamente i dati Grip serviti localmente, usa <span class="btn-label">Cancella Dati</span> sulla stessa scheda: cancella le tabelle mirror di Grip, le righe Grip nell'elenco Shadow SaaS e la telemetria Grip registrata sui record dei fornitori (la scheda SaaS Data). La tua cronologia di sincronizzazione viene conservata, e la sincronizzazione successiva reidrata tutto da Grip.</p>
 
-    <h3>Valutazione SecurityScorecard (SSC) <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Valutazione SecurityScorecard (SSC)</h3>
     <p>Quando Grip è connesso, una colonna <strong>SSC</strong> mostra il voto in lettere <strong>SecurityScorecard</strong> (A&ndash;F) di ogni app o fornitore nell'elenco Shadow SaaS e nell'elenco SRS dei fornitori, e nella scheda SaaS Data del fornitore. Appare solo mentre Grip è abilitato.</p>
 
-    <h3>La scheda &ldquo;SaaS Data&rdquo; del fornitore <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>La scheda &ldquo;SaaS Data&rdquo; del fornitore</h3>
     <p>Quando un fornitore corrisponde a un'app scoperta da Grip, sulla pagina di quel fornitore appare una scheda <strong>SaaS Data</strong> di sola lettura, che mostra la telemetria Grip raccolta durante la sincronizzazione senza lasciare il fornitore: <strong>Prima Scoperta</strong>, <strong>Account Attivi</strong> (un link nell'elenco degli utenti interessati), <strong>Ultimo Utilizzo Noto</strong>, classificazione dell'app, il voto <strong>Security Scorecard</strong>, categoria, profondità AI, segnali di conformità e supporto SAML/MFA.</p>
 
-    <h3>Avvisi di violazione Grip <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Avvisi di violazione Grip</h3>
     <p>Grip può anche inviare gli incidenti di sicurezza nella piattaforma. Seleziona <span class="field-label">Invia le informazioni sulle violazioni di Grip in Avvisi di Violazione / Cyber</span> nella scheda di connessione e gli avvisi Grip &ldquo;Security Incident Detected&rdquo; vengono scritti nel tuo elenco <a href="#breach-alerts">Avvisi di Violazione / Cyber</a> a ogni sincronizzazione. (Questo richiede anche che la funzionalità Avvisi di Violazione/Cyber sia abilitata in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni Email</span>.)</p>
     <div class="callout callout-info">
         <strong>I dati personali sono crittografati a riposo.</strong> Nomi, indirizzi email e altri dettagli personali nei dati Grip in cache sono crittografati nel database e decrittografati solo quando vengono mostrati nell'app o restituiti dall'API. Questo è automatico e non richiede alcuna configurazione.
@@ -1262,8 +1330,8 @@
 </div>
 
 <div class="doc-section" id="posture-management-role">
-    <h2>Ruolo Posture Management (Grip) <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Grip verifica le impostazioni di sicurezza dei tuoi tenant SaaS connessi, ad esempio un tenant Okta o un tenant Microsoft 365, e i risultati compaiono in <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Gestione della postura</span>. Il gruppo <strong>Posture Management</strong> ti consente di dare a qualcuno l'accesso alla postura dei soli tenant <em>scelti</em>. Un amministratore Okta, ad esempio, può vedere la postura del tenant Okta senza vedere nient'altro nella piattaforma. Il gruppo è disponibile solo mentre l'<a href="#shadow-saas-grip">integrazione Grip</a> è abilitata.</p>
+    <h2>Ruolo Posture Management (Grip)</h2>
+    <p>Grip controlla le impostazioni di sicurezza dei tenant SaaS connessi, per esempio un tenant Okta o un tenant Microsoft 365, e i risultati compaiono in <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Moduli</span> &rarr; <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Postura</span> &rarr; <span class="menu-label">Gestione della postura</span>. Il gruppo <strong>Posture Management</strong> consente di dare a qualcuno l'accesso alla postura dei soli tenant <em>scelti</em>. Un amministratore Okta, per esempio, può vedere la postura del tenant Okta senza vedere nient'altro nella piattaforma. Il gruppo è disponibile solo mentre l'<a href="#shadow-saas-grip">integrazione Grip</a> è abilitata.</p>
 
     <h3>Cosa vede un utente Posture Management</h3>
     <ul>
@@ -1298,8 +1366,8 @@
     <p>Per interrompere queste email, deseleziona <span class="field-label">Invia email di esenzione della postura</span> nella stessa scheda. Richieste e approvazioni continuano a funzionare; si interrompono solo le email.</p>
     <p>Per inviare le nuove richieste a indirizzi specifici, ad esempio una casella condivisa, inseriscili in <span class="field-label">Destinatari delle richieste di esenzione</span> nella stessa scheda, separati da virgole. Se il campo è vuoto, riceve l'email ogni approvatore che vede tutti i tenant. Le email di decisione vanno sempre al richiedente.</p>
 
-    <h3>Permessi in Gestione dei gruppi ACL</h3>
-    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">Gestione dei gruppi ACL</span> mostra una sezione <strong>Gestione della postura (Grip)</strong> con tre permessi:</p>
+    <h3>Autorizzazioni nella pagina Gruppi ACL</h3>
+    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">Gruppi ACL</span> mostra una sezione <strong>Gestione della postura (Grip)</strong> con tre autorizzazioni:</p>
     <table class="doc-table">
         <tr><th>Permesso</th><th>Cosa consente</th></tr>
         <tr><td><code>posture.view</code></td><td>Vedere Gestione della postura e ITDR per i tenant concessi all'utente</td></tr>
@@ -1313,7 +1381,7 @@
 </div>
 
 <div class="doc-section" id="shadow-saas-hero">
-    <h2>Integrazione Hero Shadow SaaS <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Integrazione Hero Shadow SaaS</h2>
     <p><strong>HERO Security</strong> è un provider alternativo di Shadow SaaS. Invece di Grip, puoi connettere un account HERO e la piattaforma importa i fornitori scoperti da HERO &mdash; con il loro stato, un punteggio di rischio, il contatto più attivo e un conteggio degli utenti &mdash; nello stesso elenco <a href="#tprm-shadow-saas">Shadow SaaS</a>. Grip e Hero si <strong>escludono a vicenda</strong>: abilitare Hero disabilita automaticamente Grip (e viceversa), quindi l'elenco è sempre alimentato esattamente da un provider.</p>
     <p>Viene configurato da un amministratore in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> nella scheda <strong>Hero</strong>.</p>
 
@@ -1342,7 +1410,7 @@
 </div>
 
 <div class="doc-section" id="zscaler">
-    <h2>Integrazione Blocco Zscaler <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Integrazione Blocco Zscaler</h2>
     <p><strong>Zscaler</strong> è un servizio di sicurezza web che può bloccare l'accesso ai siti web. Con questa integrazione, quando <strong>Neghi</strong> un'app non autorizzata nella pagina Shadow SaaS, la piattaforma può aggiungere automaticamente il dominio web di quell'app a una lista di blocco nel tuo account Zscaler &mdash; così le persone non possono più raggiungerlo. Fare clic su <strong>Consenti</strong> in seguito rimuove il blocco.</p>
     <p>Viene configurato da un amministratore in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>, nella scheda <strong>Zscaler Connection</strong>.</p>
 
@@ -1365,8 +1433,8 @@
 
 
 <div class="doc-section" id="breach-alerts">
-    <h2>Avvisi di Violazione / Cyber <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>La pagina <strong>Avvisi di Violazione / Cyber</strong> raccoglie in un unico posto i segnali di violazione e threat-intelligence per la tua catena di approvvigionamento dei fornitori. Aprila dalla barra laterale sotto <span class="menu-label">Avvisi di Violazione / Cyber</span> &rarr; <span class="menu-label">Avvisi di Violazione</span>; un badge rosso mostra il numero di nuovi avvisi.</p>
+    <h2>Avvisi di Violazione / Cyber</h2>
+    <p>La pagina <strong>Violazioni / Avvisi Cyber</strong> raccoglie in un unico posto i segnali di violazione e di intelligence sulle minacce per la catena di fornitura dei fornitori. Aprila da <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Violazioni / Avvisi Cyber</span> &rarr; <span class="menu-label">Avvisi di Violazione</span>; un contrassegno rosso mostra il numero di nuovi avvisi. Possono vederla gli amministratori, gli utenti Cyber TPRM e gli auditor.</p>
 
     <h3>Da dove provengono gli avvisi</h3>
     <p>Gli avvisi includono le violazioni rilevate dagli scanner AI di Violazione &amp; OSINT (vedi <a href="#admin-ai">Integrazione AI</a>) e, quando abilitati, gli incidenti di sicurezza da <a href="#shadow-saas-grip">Grip</a>. Ogni avviso mostra l'entità interessata, gli utenti potenzialmente colpiti, la tecnologia e quando è stato rilevato. Un incidente su un'app SaaS che <strong>non</strong> hai inserito come fornitore viene contrassegnato come <strong>&ldquo;Shadow SaaS&rdquo;</strong> con il numero di utenti potenzialmente colpiti; se quell'app viene inserita in seguito, gli incidenti futuri si collegano invece al fornitore.</p>
@@ -1385,25 +1453,76 @@
 
 
 <!-- ================================================================
-     ADMIN PORTAL
+     LEGAL: CCPA AND CONTRACTS (CLM)
      ================================================================ -->
+<div class="doc-section" id="legal-overview">
+    <h2>La sezione Legale: CCPA e Contratti (CLM)</h2>
+    <p>La sezione <span class="menu-label">Legale</span> della barra laterale contiene due moduli facoltativi. Entrambi sono disattivati finché un amministratore non li attiva.</p>
+    <ol class="steps">
+        <li>Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>.</li>
+        <li>Attiva il <strong>Modulo CCPA</strong>, la <strong>Gestione del ciclo di vita dei contratti (CLM)</strong> o entrambi, quindi fai clic su <span class="btn-label">Salva funzionalità</span>.</li>
+        <li>Assegna alle persone i gruppi corretti in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span> con il pulsante <span class="btn-label">Gruppi</span>, per esempio <strong>Legal</strong> o <strong>Procurement</strong>.</li>
+    </ol>
+    <p>Disattivando un modulo nascondi le sue pagine, i suoi modelli e le sue domande. I dati vengono conservati e tornano quando lo riattivi.</p>
+    <h3>Dove si trova tutto</h3>
+    <table class="doc-table">
+        <tr><th>Pagina</th><th>Cosa fai</th><th>Chi la vede</th></tr>
+        <tr><td><span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span></td><td>L'elenco dei contratti, i nuovi contratti, i rinnovi, le approvazioni in attesa di te. Rimanda alla dashboard, al playbook, alla pagina di importazione e alle impostazioni</td><td>Legal, Procurement, Cyber TPRM, Administrator *</td></tr>
+        <tr><td><span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Dashboard contratti</span></td><td>Grafici e un elenco dei contratti che richiedono attenzione</td><td>Le stesse persone</td></tr>
+        <tr><td><span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Fornitori CCPA</span></td><td>Fornitori nell'ambito del CCPA, i loro questionari e le loro lacune</td><td>Legal, Cyber TPRM, Administrator</td></tr>
+        <tr><td><span class="menu-label">Firme in sospeso</span> (in cima alla barra laterale)</td><td>Contratti in attesa della tua firma</td><td>Firmatari autorizzati</td></tr>
+        <tr><td><span class="menu-label">Impostazioni CLM</span> (nella pagina Contratti, oppure <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni CLM</span>)</td><td>Politica di accesso, regole di approvazione, avvisi e le connessioni a Microsoft 365, DocuSign e Acrobat Sign</td><td>Le persone che gestiscono i contratti; le connessioni sono riservate agli amministratori</td></tr>
+    </table>
+    <p>* Questa è l'impostazione predefinita. La <a href="#legal-clm-access">Politica di accesso ai contratti</a> può modificare chi legge e chi gestisce i contratti.</p>
+    <h3>Un contratto dall'inizio alla fine</h3>
+    <ol>
+        <li>L'ufficio Approvvigionamento o l'ufficio Legale <a href="#legal-clm-create">crea il contratto</a> e carica la prima bozza.</li>
+        <li>L'ufficio Legale <a href="#legal-clm-ai">lo confronta con il playbook</a> e con il rischio del fornitore e aggiunge le tutele mancanti.</li>
+        <li>L'ufficio Legale <a href="#legal-contract-portal">lo condivide con la controparte</a> ed esamina le sue modifiche.</li>
+        <li>I colleghi <a href="#legal-clm-approval-rules">approvano</a> la versione finale dopo una <a href="#legal-clm-final-review">revisione finale</a>.</li>
+        <li>Il contratto viene <a href="#legal-contract-signature">firmato</a> e passa allo stato Firmato.</li>
+        <li>Gli <a href="#legal-clm-renewals">avvisi di rinnovo</a> ricordano in tempo utile di rinnovare, rinegoziare o dare preavviso.</li>
+    </ol>
+</div>
+
 <div class="doc-section" id="legal-ccpa">
-    <h2>Legale: Fornitori CCPA <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Il <strong>modulo CCPA</strong> facoltativo aiuta il team legale a trovare e valutare i fornitori che trattano informazioni personali di residenti in California ai sensi del California Consumer Privacy Act. Un amministratore lo attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>.</p>
+    <h2>Fornitori CCPA</h2>
+    <p>Il <strong>Modulo CCPA</strong> aiuta a individuare e valutare i fornitori che trattano informazioni personali di residenti in California ai sensi del California Consumer Privacy Act. Un amministratore lo attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>.</p>
+    <h3>1. Il modulo di onboarding pone le domande per definire l'ambito</h3>
+    <p>Le nuove richieste di fornitori includono una sezione <strong>Privacy California (CCPA)</strong> con cinque brevi domande: se il fornitore accederà a informazioni personali di residenti in California, se effettua tracciamento pubblicitario o usa i nostri dati per sé, se i dati sono sensibili, se il fornitore ci fornisce dati personali e se sono coinvolti minori di 16 anni o decisioni automatizzate. Le risposte determinano tre elementi:</p>
     <ul>
-        <li><strong>Ambito in fase di onboarding:</strong> la richiesta di onboarding del fornitore include una breve sezione <span class="field-label">Privacy California (CCPA)</span>. Quando le risposte indicano che il fornitore rientra nell'ambito, il fornitore riceve un badge CCPA e tutti i membri del gruppo <strong>Legale</strong> ricevono un'email.</li>
-        <li><strong>Elenco Fornitori CCPA:</strong> <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Fornitori CCPA</span> mostra i fornitori nell'ambito, fuori ambito o non ancora valutati, con il loro livello di rischio, il ruolo probabile (fornitore di servizi, appaltatore o terza parte) e lo stato del loro questionario.</li>
-        <li><strong>Questionario e lacune:</strong> Legale, Cyber TPRM e gli amministratori inviano la <span class="field-label">Valutazione privacy fornitori CCPA</span> dalla scheda Valutazioni del fornitore. Ogni risposta che non soddisfa il requisito viene elencata come lacuna, con il relativo riferimento normativo e la gravità.</li>
-        <li><strong>Modifica manuale:</strong> gli amministratori e gli utenti Cyber TPRM possono impostare o rimuovere il flag CCPA nella scheda del fornitore. La modifica viene registrata nell'audit.</li>
+        <li><strong>Stato:</strong> <span class="status-label">Nell'ambito CCPA</span>, <span class="status-label">Fuori ambito CCPA</span> o <span class="status-label">Non valutato</span>.</li>
+        <li><strong>Rischio:</strong> Rischio alto o Rischio standard.</li>
+        <li><strong>Ruolo probabile:</strong> fornitore di servizi o contraente, terza parte (vendita o condivisione), oppure fonte di dati o data broker. L'ufficio Legale conferma il ruolo.</li>
     </ul>
+    <p>Quando un fornitore risulta nell'ambito, riceve un contrassegno CCPA e il gruppo <strong>Legal</strong> viene informato via email. Il risultato è mostrato nel riquadro <strong>Privacy California (CCPA)</strong> della scheda <strong>Fornitore</strong> del fornitore.</p>
+    <h3>2. Lavora sull'elenco Fornitori CCPA</h3>
+    <p>Apri <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Fornitori CCPA</span>. Le schede <span class="field-label">Nell'ambito</span>, <span class="field-label">Fuori ambito</span> e <span class="field-label">Non valutato</span> suddividono i fornitori. Ogni riga mostra il rischio, il ruolo probabile, se lo stato deriva dalle risposte o è stato impostato manualmente, lo stato del questionario e le lacune aperte. Nell'elenco Onboarding Fornitori, il filtro <span class="field-label">Solo CCPA</span> mostra gli stessi fornitori.</p>
+    <h3>3. Invia il questionario</h3>
+    <ol class="steps">
+        <li>Apri il fornitore e vai alla relativa scheda <strong>Valutazioni</strong>.</li>
+        <li>Fai clic su <span class="btn-label">+ Nuova valutazione</span> e scegli <strong>CCPA Vendor Privacy Assessment</strong>.</li>
+        <li>Controlla il destinatario e creala. Il fornitore riceve un link via email.</li>
+    </ol>
+    <p>Il questionario contiene 60 domande in 10 sezioni; le domande non pertinenti al fornitore restano nascoste. Non viene mai inviato automaticamente. L'ufficio Legale, Cyber TPRM e gli amministratori possono inviarlo a qualsiasi fornitore.</p>
+    <h3>4. Colma le lacune</h3>
+    <p>Ogni risposta che non soddisfa il requisito è elencata come <strong>lacuna</strong>, con il riferimento normativo, la gravità e indicazioni su cosa richiedere. Il fornitore non vede mai questo elenco. Per ogni lacuna registra una decisione con una nota: Aperta, In correzione, Rischio accettato, Risolta o Non applicabile. Gli amministratori e gli utenti Cyber TPRM possono anche trasformare una lacuna in un follow-up nel <a href="#tprm-action-plan">Piano d'azione</a> del fornitore.</p>
+    <h3>Impostazione manuale dello stato</h3>
+    <p>Gli amministratori e gli utenti Cyber TPRM possono aprire <span class="field-label">Imposta manualmente lo stato CCPA</span> nel riquadro CCPA, scegliere lo stato e indicare un motivo. Uno stato manuale rimane finché non scegli di nuovo <span class="field-label">Usa le risposte di onboarding</span>. Ogni modifica viene registrata.</p>
+    <div class="callout callout-info">
+        <strong>CCPA e contratti:</strong> quando è attivo anche il CLM, il contratto di un fornitore nell'ambito mostra un <strong>Runbook CCPA</strong> che inserisce nel contratto le clausole richieste. Vedi <a href="#legal-clm-ai">Playbook, revisione con IA e runbook</a>.
+    </div>
+    <div class="callout callout-warning">
+        <strong>Non costituisce consulenza legale:</strong> il risultato sull'ambito e l'elenco delle lacune aiutano i tuoi consulenti legali a lavorare più rapidamente. Non sostituiscono una decisione legale.
+    </div>
 </div>
 
 <div class="doc-section" id="legal-contracts">
-    <h2>Legale: Contratti (CLM) <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>La <strong>gestione del ciclo di vita dei contratti</strong> conserva in un unico posto ogni contratto, ogni sua versione e tutto ciò che gli è successo. Un amministratore la attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>; aprila da <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span>. Amministratori, Cyber TPRM, Legale e Procurement possono vedere i contratti.</p>
+    <h2>Contratti (CLM): stati, versioni e commenti</h2>
+    <p>La <strong>Gestione del ciclo di vita dei contratti</strong> conserva in un unico posto ogni contratto, ogni sua versione e tutto ciò che gli è accaduto. Un amministratore la attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>; la apri da <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span>. La <a href="#legal-clm-access">Politica di accesso ai contratti</a> stabilisce chi legge e chi gestisce i contratti.</p>
 
     <h3>Stati e chi può modificare</h3>
-    <p>Un contratto passa per <strong>Acquisizione, Redazione, Revisione legale, Negoziazione, Approvazione, Pronto per la firma, Firmato</strong> (oppure <strong>Scaduto</strong> / <strong>Risolto</strong>). Il Procurement apre le richieste e può modificarle in Acquisizione e Redazione, poi le invia in Revisione legale. Da Revisione legale fino ad Approvazione, il Procurement può solo visualizzare il contratto, a meno che un utente del Legale non conceda i diritti di modifica a una persona specifica nella scheda <span class="field-label">Accesso in modifica per l'approvvigionamento</span>. <strong>Pronto per la firma</strong> blocca un'unica versione finale (senza revisioni o commenti rimasti): non si può caricare nulla di nuovo finché il Legale non riporta indietro il contratto.</p>
+    <p>Un contratto passa attraverso <strong>Acquisizione, Redazione, Revisione legale, Negoziazione, Approvazione, Pronto per la firma, Firmato</strong> (oppure <strong>Scaduto</strong> / <strong>Risolto</strong>). L'ufficio Approvvigionamento apre le richieste e può modificarle in Acquisizione e Redazione, poi le invia in Revisione legale. Dalla Revisione legale fino all'Approvazione, l'ufficio Approvvigionamento può solo visualizzare un contratto, a meno che un utente del gruppo Legal non conceda a una persona specifica i diritti di modifica nel riquadro <span class="field-label">Accesso in modifica per l'approvvigionamento</span>. <strong>Pronto per la firma</strong> blocca un'unica versione finale (senza revisioni tracciate, commenti o testo nascosto): non puoi caricare nulla di nuovo finché l'ufficio Legale non riporta indietro il contratto.</p>
 
     <h3>Versioni, confronto e revisione di ogni file</h3>
     <ul>
@@ -1424,19 +1543,79 @@
     <p>I commenti Word di una versione sono contrassegnati come <strong>interni</strong> o <strong>condivisi</strong>. Solo i commenti condivisi finiscono nella copia per la controparte. Puoi anche aggiungere un commento al documento, oppure una nota interna che non viene mai scritta in alcun file.</p>
 
     <h3>Revisione IA e domande (facoltativo)</h3>
-    <p>Quando un amministratore attiva <span class="field-label">Revisione dei contratti con IA</span> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>, il Legale può verificare una versione rispetto al <span class="field-label">Playbook</span> dei contratti, farsi spiegare le modifiche tra le versioni e porre domande come &quot;Questo contratto consente al fornitore di usare l'IA sui nostri dati?&quot;. Le risposte citano il contratto e la formulazione suggerita può essere applicata al documento come revisioni. Il testo del contratto viene inviato alla piattaforma IA configurata in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione IA</span>.</p>
+    <p>L'ufficio Legale può confrontare una versione con il proprio playbook, fare domande su di essa e far redigere modifiche. Vedi <a href="#legal-clm-ai">Playbook, revisione con IA e runbook</a>.</p>
 
     <h3>Registro attività</h3>
     <p>Ogni caricamento, download, cambio di stato, decisione e azione sul portale viene registrato in un registro a prova di manomissione: ogni voce è concatenata alla precedente e la pagina mostra se la catena è intatta.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-create">
+    <h2>Creare un contratto e ritrovarlo</h2>
+    <h3>Nuovo contratto</h3>
+    <ol class="steps">
+        <li>Apri <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span> e fai clic su <strong>Nuovo contratto</strong>.</li>
+        <li>Inserisci un <span class="field-label">Titolo</span> e scegli il <span class="field-label">Tipo di contratto</span>: Accordo quadro di servizi (MSA), Contratto di servizi professionali (PSA), Descrizione delle attività (SOW), Modulo d'ordine, Accordo sul trattamento dei dati (DPA), Accordo di riservatezza (NDA), Business Associate Agreement (BAA), Emendamento, Rinnovo, Contratto di licenza, Lettera integrativa o Altro.</li>
+        <li>Digita nella casella <span class="field-label">Fornitore</span> per trovare il fornitore per azienda, dominio oppure nome o email del contatto, e <strong>sceglilo dall'elenco</strong>. Il testo solo digitato non collega alcun fornitore. Il collegamento è ciò che porta nel contratto il rischio, l'assicurazione e lo stato CCPA del fornitore.</li>
+        <li>Aggiungi la <span class="field-label">Controparte (entità giuridica)</span>, il valore, la valuta e le date note. L'ufficio Legale può impostare il <span class="field-label">Responsabile legale</span>; puoi impostare anche un <span class="field-label">Responsabile acquisti/approvvigionamento</span>.</li>
+        <li>Crealo. Il contratto inizia in <span class="status-label">Acquisizione</span>. Carica la prima bozza Word o PDF nella sua pagina.</li>
+    </ol>
+    <h3>L'elenco dei contratti</h3>
+    <ul>
+        <li><strong>Schede:</strong> <span class="field-label">Aperti</span>, <span class="field-label">Rinnovi</span>, <span class="field-label">In revisione legale</span>, <span class="field-label">Pronti per la firma</span>, <span class="field-label">Chiusi</span> e <span class="field-label">Tutti</span>. La casella di ricerca cerca in tutte, e <span class="btn-label">Esporta CSV</span> scarica l'elenco visualizzato.</li>
+        <li><strong>In attesa di te:</strong> le approvazioni che ti sono state richieste, i compiti lasciati da un collega e le richieste di eliminazione sono mostrati sopra l'elenco.</li>
+    </ul>
+    <h3>Dashboard contratti</h3>
+    <p><span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Dashboard contratti</span> mostra i contratti aperti, il valore in vigore, ciò che è in attesa di firma, ciò che si rinnova o scade nei prossimi 90 giorni, quanto dura ogni fase e quali clausole del playbook i fornitori contestano più spesso. Fai clic su una barra per aprire i contratti corrispondenti. <span class="field-label">Da gestire</span> elenca quelli con una scadenza e nessuna decisione, una comunicazione mancante o tardiva, una lacuna assicurativa o nessun avanzamento da più di 30 giorni.</p>
+    <h3>Contratti per l'approvvigionamento</h3>
+    <p><span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Approvvigionamento</span> &rarr; <span class="menu-label">Contratti</span> è una pagina diversa: elenca i documenti contrattuali archiviati con i fornitori. Un contratto CLM firmato vi viene archiviato automaticamente e la sua data di scadenza segue il contratto, così l'ufficio Legale e l'ufficio Approvvigionamento lavorano sempre con una sola data.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-ai">
+    <h2>Playbook, revisione con IA, rischio del fornitore e runbook</h2>
+    <h3>Il playbook</h3>
+    <p>Il playbook è l'elenco delle clausole dell'ufficio Legale con la sua posizione su ciascuna: la formulazione preferita, un'alternativa accettabile e la linea rossa. Lo apri con <span class="menu-label">Playbook</span> nella pagina Contratti. Una clausola può contenere un testo standard, applicarsi solo ad alcuni tipi di contratto ed essere obbligatoria quando il fornitore presenta un determinato rischio, per esempio quando tratta informazioni personali. La piattaforma include un playbook predefinito che l'ufficio Legale può modificare.</p>
+    <h3>Revisione con IA</h3>
+    <p>Un amministratore attiva la <span class="field-label">Revisione dei contratti con IA</span> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>, con una piattaforma di IA configurata in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione IA</span>. Il testo del contratto viene quindi inviato a tale piattaforma.</p>
+    <ul>
+        <li><strong>Esamina una versione:</strong> ogni clausola del playbook riceve un risultato (Conforme alla nostra posizione, Alternativa accettabile, Peggiore della nostra alternativa o Mancante) con la citazione su cui si basa. Le modifiche rispetto all'ultima versione sono spiegate in parole semplici.</li>
+        <li><strong>Fai una domanda su questo contratto:</strong> digita una domanda come "Il fornitore può modificare i prezzi senza il nostro consenso?". La risposta proviene solo dal contratto, con citazioni.</li>
+        <li><strong>Redigi le modifiche:</strong> l'IA trasforma un suggerimento in modifiche precise. Le controlli, e quelle che mantieni diventano revisioni tracciate in una nuova versione.</li>
+    </ul>
+    <p>Ogni citazione viene verificata rispetto al documento, il testo nascosto non viene mai inviato e il testo di un contratto che tenta di impartire istruzioni all'IA non viene seguito, ma ti viene segnalato. La revisione con IA non è consulenza legale e può omettere o interpretare in modo errato delle clausole.</p>
+    <h3>Rischio del fornitore e "Aggiungi al documento"</h3>
+    <p>Il riquadro <span class="field-label">Rischio fornitori</span> mostra ciò che i tuoi registri dicono del fornitore (risposte di onboarding, valutazione di sicurezza, avvisi di violazione, revisione della privacy) e quali tutele ciò richiede. <span class="btn-label">Aggiungi al documento</span> inserisce una tutela mancante nell'ultima versione Word come revisione tracciata. La controparte non vede mai questo riquadro.</p>
+    <h3>Runbook</h3>
+    <p>Un runbook è una checklist che compare nella pagina del contratto quando è pertinente. Ciascuno può aggiungere le proprie clausole mancanti come revisioni tracciate e mostra cosa resta da fare prima della firma.</p>
+    <table class="doc-table">
+        <tr><th>Runbook</th><th>Mostrato quando</th><th>Cosa controlla</th></tr>
+        <tr><td><strong>CCPA</strong></td><td>Il fornitore è nell'ambito CCPA</td><td>Il ruolo del fornitore, le clausole che il CCPA richiede per quel ruolo, il questionario e le relative lacune aperte</td></tr>
+        <tr><td><strong>Crittografia resistente ai computer quantistici</strong></td><td>Il fornitore tratta dati sensibili</td><td>La clausola sulla crittografia post-quantistica e se il server del fornitore accetta uno scambio di chiavi resistente ai computer quantistici</td></tr>
+        <tr><td><strong>Prezzi al rinnovo automatico</strong></td><td>Il contratto si rinnova automaticamente</td><td>Il prezzo resta invariato a meno che entrambe le parti non firmino un emendamento, e risulta registrato un periodo di preavviso</td></tr>
+    </table>
+</div>
+
+<div class="doc-section" id="legal-clm-word">
+    <h2>Modificare insieme in Word per il Web (SharePoint)</h2>
+    <p>I colleghi possono modificare insieme una bozza in Word per il Web. La controparte non vede mai SharePoint; continua a usare il link sicuro.</p>
+    <h3>Quando Microsoft 365 è connesso</h3>
+    <ol class="steps">
+        <li>Nel contratto, apri <span class="field-label">Modifica in Word per il Web (SharePoint)</span>, scegli la versione e fai clic su <span class="btn-label">Modifica in Word per il Web</span>. Nella tua raccolta SharePoint viene inserita una copia con Revisioni attivate.</li>
+        <li>Modificala e commentala con i tuoi colleghi. <span class="btn-label">Verifica le modifiche</span> mostra chi l'ha modificata per ultimo.</li>
+        <li>Fai clic su <span class="btn-label">Riporta come nuova versione</span>. Diventa una nuova versione interna con i consueti controlli. I commenti inseriti lì restano interni finché non li condividi.</li>
+    </ol>
+    <h3>Quando non è connesso</h3>
+    <p>Scarica la copia per SharePoint dallo stesso riquadro, caricala personalmente in SharePoint e, al termine, carica la copia revisionata.</p>
+    <h3>Connessione di Microsoft 365 (amministratori)</h3>
+    <p>Apri <span class="menu-label">Impostazioni CLM</span> e compila il riquadro <strong>Microsoft 365</strong>: ID directory, ID applicazione, certificato o segreto client, sito e raccolta SharePoint. Il riquadro elenca ogni passaggio per l'amministratore di Microsoft 365. L'app ottiene l'accesso a un solo sito (Sites.Selected). Fai clic su <span class="btn-label">Salva e verifica</span>.</p>
+</div>
+
 <div class="doc-section" id="legal-contract-portal">
-    <h2>Condividere un contratto con la controparte (link sicuro) <span class="new-badge">Novità in 2.6.2</span></h2>
+    <h2>Condividere un contratto con la controparte (link sicuro)</h2>
     <p>Invece di scambiarsi file via email, il Legale può inviare al team legale della controparte un <strong>link sicuro</strong>. Tramite il link possono scaricare la versione che hai scelto, caricare la loro risposta, inviarti un messaggio o confermare di essere d'accordo.</p>
     <ol class="steps">
-        <li>Nel contratto, apri <span class="field-label">Condividi con la controparte</span> e <span class="field-label">Invia un link sicuro</span>.</li>
-        <li>Inserisci la loro email (e il nome), scegli la versione da condividere, per quanti giorni il link resta valido (da 1 a 60, predefinito 14), se possono caricare una risposta e un messaggio facoltativo.</li>
-        <li>Fai clic su <span class="btn-label">Crea link</span>. Il link viene inviato loro via email e mostrato a te <strong>una sola volta</strong>, da copiare. FairTPRM ne conserva solo un'impronta, quindi non può essere mostrato di nuovo.</li>
+        <li>Nel contratto, apri il riquadro <span class="field-label">Condividi con la controparte</span> e <span class="field-label">Invia un link sicuro</span>.</li>
+        <li>Inserisci l'email (e il nome) del destinatario, scegli la versione da condividere, per quanti giorni il link è valido (da 1 a 60, predefinito 14), se può caricare una risposta e un messaggio facoltativo.</li>
+        <li>Fai clic su <span class="btn-label">Crea link</span>. Il link viene inviato via email al destinatario e mostrato a te perché tu possa copiarlo. Finché è valido, puoi mostrarlo di nuovo con <span class="btn-label">Mostra link</span>; l'operazione viene registrata nel registro attività.</li>
     </ol>
     <p><strong>Cosa vede la controparte:</strong> ogni volta che apre il link in un nuovo browser, le inviamo via email un codice di 6 cifre, così un link inoltrato è inutile per chiunque altro. Dopo aver inserito il codice può scaricare la versione condivisa (senza i commenti interni), caricare file Word o PDF, inviare un messaggio e spuntare una casella per confermare di essere d'accordo con la versione condivisa. I suoi caricamenti diventano nuove versioni della controparte, associate alla versione che hai condiviso, con tutti i controlli consueti.</p>
     <p><strong>Cosa vedi tu:</strong> la scheda elenca ogni link con il suo stato (attivo, scaduto, ritirato, sostituito, bloccato) e quante volte è stato aperto, e mostra i loro messaggi e le loro conferme. Il referente legale del contratto (o, se manca, il gruppo Legale) riceve un'email ogni volta che la controparte carica un file, scrive o dà il suo accordo.</p>
@@ -1445,83 +1624,20 @@
     </div>
 </div>
 
-<div class="doc-section" id="legal-contract-signature">
-    <h2>Firma elettronica <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Quando un contratto è <strong>Pronto per la firma</strong>, il Legale può inviare la versione bloccata a tutte le persone che devono firmare, sia della nostra parte sia della controparte. I firmatari non hanno bisogno di un account. Quando l'ultima persona firma, FairTPRM aggiunge un certificato di completamento, sigilla il PDF e porta il contratto allo stato <strong>Firmato</strong>.</p>
+<div class="doc-section" id="legal-clm-final-review">
+    <h2>Revisione finale prima della firma</h2>
+    <p>Il riquadro <span class="field-label">Revisione finale</span> è l'ultimo controllo della versione più recente prima che venga inviata per l'accordo o la firma. Richiede che la revisione con IA sia attiva. Cerca modifiche e commenti irrisolti, segnaposto e note di redazione rimasti nel testo, clausole del playbook mancanti o peggiorate, e importi, date, definizioni, riferimenti incrociati e nomi delle parti che non corrispondono tra loro.</p>
     <ol class="steps">
-        <li>Porta il contratto allo stato <span class="field-label">Pronto per la firma</span>. In questo modo si blocca la versione da firmare (che non deve contenere revisioni, commenti o testo nascosto).</li>
-        <li>Nella scheda <span class="field-label">Firme</span>, aggiungi ogni firmatario: nome, email e, facoltativamente, ruolo, azienda e parte (la nostra o la controparte). Fino a 10 firmatari.</li>
-        <li>Scegli se devono firmare <strong>uno dopo l'altro</strong> nell'ordine indicato oppure tutti insieme, per quanti giorni la richiesta resta aperta (da 1 a 60, predefinito 30) e un messaggio facoltativo.</li>
-        <li>Fai clic su <span class="btn-label">Invia per la firma</span>. Ogni firmatario di turno riceve un'email con il proprio link. I link vengono mostrati anche a te <strong>una sola volta</strong>, da copiare nel caso in cui un'email non arrivi.</li>
+        <li>Esegui la revisione finale sulla versione più recente. Può richiedere alcuni minuti.</li>
+        <li>Esamina l'elenco dei punti da rimandare. Ogni voce può essere trasformata in revisioni tracciate con <span class="btn-label">Redigi le modifiche</span>.</li>
+        <li>Carica o crea una nuova versione ed esegui di nuovo la revisione finché il riquadro non indica che la versione è pronta.</li>
     </ol>
-    <h3>Cosa fa un firmatario</h3>
-    <ol class="steps">
-        <li><strong>Conferma la propria identità:</strong> all'apertura del link viene richiesto un codice di 6 cifre, inviato al firmatario via email. Un link inoltrato è inutile senza accesso alla sua casella di posta.</li>
-        <li><strong>Accetta di firmare elettronicamente:</strong> legge una breve informativa sul consenso (documenti e firme elettronici, copia cartacea su richiesta, come revocare il consenso) e spunta una casella.</li>
-        <li><strong>Apre il documento:</strong> il PDF da firmare si apre in una nuova scheda del browser. Non è possibile firmare prima di averlo aperto.</li>
-        <li><strong>Firma:</strong> digita il proprio nome completo (e, facoltativamente, il proprio ruolo) e spunta una casella per confermare che intende firmare questo documento, identificato dalla sua impronta. Può anche <strong>rifiutare</strong>, indicando un motivo.</li>
-    </ol>
-    <p>Tutti firmano lo stesso PDF. La sua impronta SHA-256 viene registrata all'invio della richiesta e confermata da ogni firmatario, quindi nessuno può firmare un file diverso.</p>
-    <h3>La copia firmata</h3>
-    <p>Dopo l'ultima firma, FairTPRM aggiunge in fondo un <strong>certificato di completamento</strong> che riporta ogni firmatario, la sua email, quando ha verificato l'identità, dato il consenso, aperto il documento e firmato, il nome digitato, il suo indirizzo IP e il browser, oltre all'impronta del documento. Il PDF viene poi sigillato con una firma digitale: qualsiasi modifica successiva risulta non valida nel pannello delle firme di Adobe Acrobat o di un altro lettore PDF. I firmatari e il Legale ricevono via email un link alla copia firmata, e il Legale può scaricarla, insieme al PDF inviato, dalla scheda Firme.</p>
-    <p><strong>Marca temporale attendibile facoltativa:</strong> un amministratore può impostare un server di marcatura temporale (RFC 3161) in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span> &rarr; <span class="field-label">Gestione del ciclo di vita dei contratti (CLM)</span>. Da quel momento ogni copia firmata riporta anche una marca temporale di quel server, che dimostra quando è stata firmata indipendentemente da questo sistema. Se il server non è raggiungibile, le firme restano valide e il Legale può riprovare a sigillare dalla scheda Firme.</p>
-    <h3>Monitoraggio e modifiche</h3>
-    <p>La scheda Firme mostra il passaggio raggiunto da ogni firmatario (invitato, ha aperto il link, ha verificato l'identità, ha accettato, ha aperto il documento, ha firmato, ha rifiutato, bloccato). Il Legale riceve un'email quando qualcuno firma, rifiuta o blocca il proprio link. Il Legale può inviare a un firmatario un nuovo link (quello precedente smette di funzionare e un link bloccato viene sbloccato) oppure ritirare l'intera richiesta indicando un motivo. Se il contratto esce dallo stato Pronto per la firma, una richiesta aperta viene ritirata automaticamente. Una richiesta rifiutata, ritirata o scaduta può essere sostituita da una nuova.</p>
-    <div class="callout callout-info">
-        <strong>Protezioni integrate:</strong> solo il Legale può inviare, inviare di nuovo o ritirare una richiesta. I link vengono conservati solo come impronte. I codici scadono dopo 10 minuti e sono limitati a 5 all'ora; 20 codici errati bloccano il link. Ogni passaggio (invio, richiesta del codice, verifica, consenso, apertura del documento, firma, rifiuto, ritiro, completamento, download) viene registrato nel registro attività a prova di manomissione del contratto.
-    </div>
-    <div class="callout callout-warning">
-        <strong>Sul valore legale:</strong> si tratta di una firma elettronica semplice, riconosciuta negli Stati Uniti dall'ESIGN Act e dall'UETA e nell'UE dal regolamento eIDAS. Alcuni documenti (ad esempio determinati atti immobiliari, di diritto di famiglia o notarili, oppure contratti che richiedono una firma elettronica qualificata) non possono essere firmati in questo modo. In caso di dubbio, rivolgiti al tuo consulente legale.
-    </div>
-</div>
-
-<div class="doc-section" id="legal-clm-access">
-    <h2>Politica di accesso ai contratti <span class="new-badge">Novità in 3.1.0</span></h2>
-    <p>Un'unica politica decide chi può leggere, esaminare e gestire i contratti. Ogni pagina, elenco, download di file, dato della dashboard, email e chiamata API interroga la stessa politica, così una persona non vede mai in un punto ciò che le viene negato in un altro. Impostala in <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="field-label">Politica di accesso</span>.</p>
-    <table class="doc-table">
-        <tr><th>Impostazione</th><th>Chi può fare cosa</th></tr>
-        <tr><td><strong>Small team</strong> (predefinita)</td><td>Amministratori e Legale gestiscono i contratti. Cyber TPRM legge e commenta. Il Procurement lavora su acquisizione e redazione e legge il resto.</td></tr>
-        <tr><td><strong>Enterprise</strong></td><td>I compiti sono separati. Solo il Legale gestisce i contratti. Cyber TPRM legge e commenta. Il Procurement lavora su acquisizione e redazione. Gli auditor leggono. Un account amministratore non ha, di per sé, alcun accesso ai contratti. Una versione può essere bloccata per la firma solo dopo che un pacchetto di approvazione è stato approvato.</td></tr>
-    </table>
-    <p>Prima che tu cambi l'impostazione, la pagina mostra che cosa comporta il cambiamento per ogni persona. <strong>Restringere</strong> la politica si applica subito. <strong>Allentarla</strong> viene solo proposto: ha effetto quando una seconda persona del gruppo Legale lo conferma. La revisione della politica in vigore viene scritta nel registro attività ogni volta che una versione viene bloccata per la firma.</p>
-    <h3>Contratti riservati</h3>
-    <p>Un contratto può essere riservato al suo responsabile legale e a un elenco di accesso nominativo, con una motivazione. Per tutti gli altri il contratto viene omesso ovunque: elenchi, conteggi, vista dei rinnovi, accordi collegati, dashboard, suggerimenti di nomi, email di rinnovo e di assicurazione, download di file e API (un token API non raggiunge mai un contratto riservato). Aprendo il suo indirizzo compare un avviso che non nomina nulla.</p>
-    <ul>
-        <li>Gli approvatori, i delegati e la persona a cui viene affidata una lettera di comunicazione vengono aggiunti automaticamente all'elenco di accesso.</li>
-        <li>L'ultima persona che gestisce il contratto non può essere rimossa dall'elenco.</li>
-        <li>Una persona senza un ruolo sui contratti può essere aggiunta per leggere un solo contratto.</li>
-    </ul>
-    <h3>Accesso eccezionale</h3>
-    <p>Solo un super amministratore può aprire un contratto che non è autorizzato a vedere, e solo indicando una motivazione scritta. Non funziona mentre un amministratore agisce come un altro utente. L'accesso:</p>
-    <p><strong>Contratti riservati.</strong> Questi contratti sono riservati alle persone del loro elenco di accesso. Puoi vedere che esistono e la loro durata, non il nome né il file. Per leggerne uno, chiedi un accesso temporaneo.</p>
-    <ul>
-        <li>termina da solo dopo un numero di ore stabilito (4 per impostazione predefinita; da 1 a 24, impostato nella scheda Politica di accesso);</li>
-        <li>viene scritto nel registro attività del contratto e nel registro di audit;</li>
-        <li>viene segnalato via email al responsabile legale e all'elenco di accesso;</li>
-        <li>resta in un elenco di revisione finché una seconda persona non lo ha esaminato;</li>
-        <li>concede solo diritti di lettura a chi ha un ruolo che non gestisce i contratti.</li>
-    </ul>
-    <div class="callout callout-info">
-        <strong>Buono a sapersi:</strong> la dashboard tiene separati i dati in cache per ciascun pubblico, così un conteggio non rivela mai che esiste un contratto riservato.
-    </div>
-</div>
-
-<div class="doc-section" id="legal-clm-account-changes">
-    <h2>Compiti sui contratti quando un account cambia <span class="new-badge">Novità in 3.1.0</span></h2>
-    <p>Quando un account viene disattivato o eliminato (tramite SCIM, da un amministratore o da un'azione pianificata), oppure perde il ruolo richiesto da un compito, FairTPRM si occupa dei compiti di quella persona sui contratti. Un controllo giornaliero rileva le modifiche fatte in qualsiasi altro punto. <strong>Nulla viene riassegnato automaticamente:</strong> una persona del Legale decide chi subentra.</p>
-    <table class="doc-table">
-        <tr><th>La persona era</th><th>Che cosa succede</th></tr>
-        <tr><td>Un approvatore con un'approvazione in sospeso</td><td>L'approvazione viene rilasciata. Il pacchetto di approvazione resta aperto e il contratto non può essere bloccato per la firma finché il Legale non nomina un sostituto o ritira il pacchetto. Le decisioni già prese restano registrate, e il sostituto le vede.</td></tr>
-        <tr><td>Il responsabile legale o il responsabile acquisti di un contratto aperto</td><td>Il contratto va in una coda nell'elenco dei contratti. Il Legale nomina il successore nella pagina del contratto.</td></tr>
-        <tr><td>Un firmatario che deve ancora una firma nell'applicazione</td><td>La firma va nella stessa coda. Un firmatario non viene mai sostituito dal sistema.</td></tr>
-        <tr><td>Titolare di diritti di modifica, di una voce in un elenco di accesso, di una lettera di comunicazione o di una modifica della politica proposta</td><td>Questi vengono ritirati.</td></tr>
-    </table>
-    <p>Un provider di identità segnala spesso la stessa modifica più di una volta: una segnalazione ripetuta non crea un secondo compito. Riattivare l'account non ripristina nulla; i compiti vengono assegnati di nuovo da una persona. Ogni passaggio viene scritto nel registro attività del contratto e nel registro di audit, e le persone che gestiscono i contratti ricevono un'email per ogni modifica.</p>
+    <p>In <span class="menu-label">Impostazioni CLM</span> l'ufficio Legale può richiedere una revisione finale superata prima di Pronto per la firma. È comunque possibile saltarla indicando un motivo scritto, che viene registrato nel registro attività.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
     <h2>Regole e passaggi di approvazione <span class="new-badge">Novità in 3.1.0</span></h2>
-    <p>Le regole di approvazione stabiliscono chi deve approvare un contratto prima che possa essere firmato. Sono tenute in <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="field-label">Regole di approvazione</span> dalle persone che gestiscono i contratti. Senza regole non cambia nulla.</p>
+    <p>Le regole di approvazione stabiliscono chi deve approvare un contratto prima che possa essere firmato. Sono gestite nella pagina Contratti in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">Regole di approvazione</span> dalle persone che gestiscono i contratti. Senza regole, l'ufficio Legale sceglie gli approvatori nel riquadro <span class="field-label">Approvazioni</span> di un contratto, e l'approvazione è necessaria solo dopo che è stata richiesta.</p>
     <p>Una regola si legge così: i contratti di <em>un tipo</em> (o di qualsiasi tipo) con un valore di <em>almeno un importo</em> (o di qualsiasi importo) richiedono l'approvazione di <em>una persona indicata per nome</em>, oppure di <em>un qualsiasi membro di un gruppo</em>, in <em>un passaggio</em> da 1 a 5.</p>
     <ol class="steps">
         <li>Nella scheda Regole di approvazione, scegli il tipo di contratto, l'importo e la sua valuta, l'approvatore (una persona o un gruppo) e il passaggio, poi aggiungi la regola.</li>
@@ -1534,10 +1650,122 @@
         <li><strong>Una regola non può essere saltata.</strong> Senza un approvatore per ogni regola la richiesta viene rifiutata, il richiedente non può rispondere per una regola, e ritirare un pacchetto non elimina ciò che una regola richiede.</li>
         <li><strong>Un valore sconosciuto conta come superiore all'importo.</strong> Un contratto senza valore, o con un valore in una valuta diversa da quella della regola, viene trattato come se richiedesse l'approvazione.</li>
         <li><strong>L'approvazione è legata alle condizioni.</strong> Copre la versione esatta e il tipo, il valore e la valuta del contratto. Quando uno di questi cambia, il pacchetto non conta più e l'approvazione viene chiesta di nuovo.</li>
-        <li><strong>Controllo doppio.</strong> Le regole vengono controllate quando la versione viene bloccata per la firma e di nuovo quando viene inviata per la firma (firma elettronica integrata o DocuSign), rispetto al contratto e alle regole così come sono in quel momento.</li>
+        <li><strong>Controllate due volte.</strong> Le regole vengono verificate quando la versione viene bloccata per la firma e di nuovo quando viene inviata per la firma (firma elettronica integrata, DocuSign o Acrobat Sign), in base al contratto e alle regole in vigore in quel momento.</li>
         <li><strong>I sostituti mantengono il posto.</strong> Il sostituto di un approvatore che se n'è andato subentra nello stesso passaggio e nella stessa regola.</li>
     </ul>
     <p>L'aggiunta, la disattivazione e l'eliminazione di una regola vengono scritte nel registro di audit.</p>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>Firma elettronica</h2>
+    <p>Quando un contratto è <strong>Pronto per la firma</strong>, il Legale può inviare la versione bloccata a tutte le persone che devono firmare, sia della nostra parte sia della controparte. I firmatari non hanno bisogno di un account. Quando l'ultima persona firma, FairTPRM aggiunge un certificato di completamento, sigilla il PDF e porta il contratto allo stato <strong>Firmato</strong>.</p>
+    <ol class="steps">
+        <li>Porta il contratto allo stato <span class="field-label">Pronto per la firma</span>. In questo modo si blocca la versione da firmare (che non deve contenere revisioni, commenti o testo nascosto).</li>
+        <li>Nel riquadro <span class="field-label">Firme</span>, aggiungi ogni firmatario: nome, email e, facoltativamente, qualifica, azienda e parte (la nostra o la controparte). Per la nostra parte puoi scegliere invece un <a href="#legal-clm-signing-authorities">firmatario autorizzato</a>. Al massimo 10 firmatari.</li>
+        <li>Scegli se devono firmare <strong>uno dopo l'altro</strong> nell'ordine indicato oppure tutti insieme, per quanti giorni la richiesta resta aperta (da 1 a 60, predefinito 30) e un messaggio facoltativo.</li>
+        <li>Fai clic su <span class="btn-label">Invia per la firma</span>. Ogni firmatario di turno riceve un'email con il proprio link. I link vengono mostrati anche a te <strong>una sola volta</strong>, da copiare nel caso in cui un'email non arrivi.</li>
+    </ol>
+    <h3>Cosa fa un firmatario</h3>
+    <ol class="steps">
+        <li><strong>Conferma la propria identità:</strong> all'apertura del link viene richiesto un codice di 6 cifre, inviato al firmatario via email. Un link inoltrato è inutile senza accesso alla sua casella di posta.</li>
+        <li><strong>Accetta di firmare elettronicamente:</strong> legge una breve informativa sul consenso (documenti e firme elettronici, copia cartacea su richiesta, come revocare il consenso) e spunta una casella.</li>
+        <li><strong>Apre il documento:</strong> il PDF da firmare si apre in una nuova scheda del browser. Non è possibile firmare prima di averlo aperto.</li>
+        <li><strong>Firma:</strong> digita il proprio nome completo (e, facoltativamente, il proprio ruolo) e spunta una casella per confermare che intende firmare questo documento, identificato dalla sua impronta. Può anche <strong>rifiutare</strong>, indicando un motivo.</li>
+    </ol>
+    <p>Tutti firmano lo stesso PDF. La sua impronta SHA-256 viene registrata all'invio della richiesta e confermata da ogni firmatario, quindi nessuno può firmare un file diverso.</p>
+    <h3>La copia firmata</h3>
+    <p>Dopo l'ultima firma, FairTPRM redige un <strong>Certificato di completamento</strong> che elenca ogni firmatario, la sua email, quando si è verificato, ha dato il consenso, ha aperto e firmato, il nome che ha digitato, il suo indirizzo IP e browser, e l'impronta del documento. Il certificato viene allegato in coda all'accordo o conservato come documento separato: l'impostazione predefinita si configura in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>, e l'ufficio Legale può scegliere diversamente su un singolo contratto. Il PDF viene poi sigillato con una firma digitale: qualsiasi modifica successiva risulta non valida nel pannello delle firme di un lettore PDF. I firmatari e l'ufficio Legale ricevono via email un link alla copia firmata, e l'ufficio Legale può scaricarla, insieme al PDF inviato, dal riquadro Firme.</p>
+    <p><strong>Marca temporale attendibile facoltativa:</strong> un amministratore può configurare un server di marcatura temporale (RFC 3161) in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>. Ogni copia firmata riporta allora anche una marca temporale di quel server, che prova quando è stata firmata indipendentemente da questo sistema. Se il server non è raggiungibile, le firme restano valide e l'ufficio Legale può ritentare la sigillatura dal riquadro Firme.</p>
+    <h3>Dove vanno le firme nel documento</h3>
+    <p>I tag di firma già presenti nel documento vengono rilevati e utilizzati. Per posizionare i campi manualmente, apri <span class="field-label">Posiziona i campi firma</span> su un contratto Pronto per la firma e trascina Firma, Iniziali, Nome, Qualifica, Data di firma, Azienda o Email sulla pagina per ogni firmatario. Il firmatario 1 è la riga 1 dell'elenco dei firmatari. Chi non ha un campo firma in una pagina delle firme aggiunta dopo il documento.</p>
+    <h3>Firmato altrove</h3>
+    <p>Per un contratto firmato su carta o con un altro servizio, usa <span class="field-label">Registra come firmato altrove</span> nel riquadro Firme e carica il PDF firmato esattamente come è stato consegnato. Le sue firme digitali vengono controllate, il contratto passa allo stato Firmato e la copia viene archiviata con il fornitore.</p>
+    <h3>Monitoraggio e modifiche</h3>
+    <p>La scheda Firme mostra il passaggio raggiunto da ogni firmatario (invitato, ha aperto il link, ha verificato l'identità, ha accettato, ha aperto il documento, ha firmato, ha rifiutato, bloccato). Il Legale riceve un'email quando qualcuno firma, rifiuta o blocca il proprio link. Il Legale può inviare a un firmatario un nuovo link (quello precedente smette di funzionare e un link bloccato viene sbloccato) oppure ritirare l'intera richiesta indicando un motivo. Se il contratto esce dallo stato Pronto per la firma, una richiesta aperta viene ritirata automaticamente. Una richiesta rifiutata, ritirata o scaduta può essere sostituita da una nuova.</p>
+    <div class="callout callout-info">
+        <strong>Protezioni integrate:</strong> solo il Legale può inviare, inviare di nuovo o ritirare una richiesta. I link vengono conservati solo come impronte. I codici scadono dopo 10 minuti e sono limitati a 5 all'ora; 20 codici errati bloccano il link. Ogni passaggio (invio, richiesta del codice, verifica, consenso, apertura del documento, firma, rifiuto, ritiro, completamento, download) viene registrato nel registro attività a prova di manomissione del contratto.
+    </div>
+    <div class="callout callout-warning">
+        <strong>Sul valore legale:</strong> si tratta di una firma elettronica semplice, riconosciuta negli Stati Uniti dall'ESIGN Act e dall'UETA e nell'UE dal regolamento eIDAS. Alcuni documenti (ad esempio determinati atti immobiliari, di diritto di famiglia o notarili, oppure contratti che richiedono una firma elettronica qualificata) non possono essere firmati in questo modo. In caso di dubbio, rivolgiti al tuo consulente legale.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-signing-authorities">
+    <h2>Firmatari autorizzati e Firme in sospeso</h2>
+    <p>Un <strong>firmatario autorizzato</strong> firma i contratti per la tua azienda all'interno dell'app, senza link via email. Il gruppo esiste solo mentre il CLM è attivo.</p>
+    <h3>Configurazione</h3>
+    <ol class="steps">
+        <li>Un amministratore aggiunge la persona al gruppo <strong>Signing Authorities</strong> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span> con il pulsante <span class="btn-label">Gruppi</span>.</li>
+        <li>Quando l'ufficio Legale invia un contratto per la firma, sceglie la persona nell'elenco <span class="field-label">Firmatario autorizzato</span> di un firmatario della nostra parte.</li>
+    </ol>
+    <h3>Firmare un contratto</h3>
+    <ol class="steps">
+        <li>Ricevi un'email e <span class="menu-label">Firme in sospeso</span>, in cima alla tua barra laterale, mostra un conteggio. Aprilo.</li>
+        <li>La prima volta, fai clic su <span class="btn-label">Configura la mia firma</span>: digitala, disegnala o carica un'immagine. Viene conservata crittografata e inserita in ogni contratto che firmi.</li>
+        <li>Fai clic su <span class="btn-label">Esamina e firma</span>, quindi apri e leggi il documento. Non puoi firmare prima di averlo aperto.</li>
+        <li>Inserisci la tua password, e il codice dell'app di autenticazione se ne usi una, quindi fai clic su <span class="btn-label">Firma il contratto</span>. Puoi anche rifiutare.</li>
+    </ol>
+    <p>Vedi solo i contratti che ti sono stati assegnati. Ripetute password errate bloccano la richiesta; l'ufficio Legale può inviarla di nuovo.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>Connettore DocuSign <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>La versione bloccata per la firma può essere inviata tramite il tuo account DocuSign invece che con la firma elettronica integrata. L'invio usa gli stessi controlli, la stessa versione bloccata ed esattamente lo stesso PDF. I firmatari ricevono l'email di DocuSign e firmano lì. Quando la busta è completata, FairTPRM scarica il PDF combinato (documenti e certificato di completamento), lo conserva byte per byte, lo controlla come qualsiasi copia firmata, lo archivia con il fornitore e porta il contratto allo stato <strong>Firmato</strong>.</p>
+    <h3>Collegare il tuo account DocuSign</h3>
+    <p>Un amministratore esegue questa operazione una sola volta, nella pagina Contratti in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">DocuSign</span>. Serve un account DocuSign con accesso API; un account sviluppatore gratuito è sufficiente per una prova.</p>
+    <ol class="steps">
+        <li><strong>Crea un'app.</strong> In DocuSign, apri <span class="menu-label">Apps and Keys</span> e aggiungi un'app. Se DocuSign chiede il tipo di integrazione, scegli quello per un'integrazione usata dalla tua organizzazione (indicato come <em>Private custom integration</em>), non un tipo per partner o rivenditori. Copia la <strong>chiave di integrazione</strong> dell'app.</li>
+        <li><strong>Aggiungi una coppia di chiavi.</strong> Nell'app, sotto Service Integration, genera una coppia di chiavi RSA e copia subito la <strong>chiave privata</strong>: DocuSign la mostra una sola volta. Non serve alcuna chiave segreta.</li>
+        <li><strong>Aggiungi un URI di reindirizzamento.</strong> Nell'app, aggiungi l'indirizzo della tua pagina Impostazioni CLM (mostrato nella scheda DocuSign) come URI di reindirizzamento. Viene usato solo per il passaggio di consenso qui sotto.</li>
+        <li><strong>Trova l'ID utente.</strong> Nella pagina Apps and Keys, copia lo <strong>User ID</strong> dell'utente DocuSign a nome del quale vengono inviati i contratti.</li>
+        <li><strong>Inserisci i valori.</strong> Nella scheda DocuSign, scegli l'ambiente (sviluppatore o produzione), inserisci la chiave di integrazione, l'ID utente e la chiave privata, e salva. La connessione viene testata subito.</li>
+        <li><strong>Concedi il consenso una volta.</strong> Il primo test risponde che è richiesto il consenso. Fai clic su <span class="btn-label">Apri la pagina di consenso di DocuSign</span>, accedi come quell'utente DocuSign (o come amministratore DocuSign) e accetta. Torni a Impostazioni CLM, che testa di nuovo la connessione e mostra il risultato.</li>
+    </ol>
+    <p>La chiave privata, la chiave di Connect e il token di accesso vengono archiviati cifrati e non vengono mai più mostrati. Il server deve poter raggiungere <code>account.docusign.com</code> (produzione) o <code>account-d.docusign.com</code> (sviluppatore) e <code>*.docusign.net</code> tramite HTTPS.</p>
+    <h3>Facoltativo: messaggi di stato da DocuSign (Connect)</h3>
+    <p>Senza questa opzione, un processo pianificato (<span class="field-label">CLM DocuSign Status</span>, ogni 15 minuti) legge ogni busta aperta. Con questa opzione, DocuSign comunica a FairTPRM una firma entro pochi secondi. Il tuo indirizzo FairTPRM deve essere raggiungibile da Internet tramite HTTPS.</p>
+    <ol class="steps">
+        <li>In DocuSign, apri le pagine di amministrazione, poi <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, e aggiungi una chiave segreta. Copiala subito.</li>
+        <li>Nella scheda DocuSign, inseriscila come <span class="field-label">Chiave HMAC di Connect</span> e seleziona <span class="field-label">Ricevi i messaggi di stato da DocuSign (Connect)</span>.</li>
+    </ol>
+    <p>In DocuSign non serve alcuna configurazione di Connect: ogni busta porta con sé l'indirizzo a cui inviare la notifica. Un messaggio viene accettato solo quando la sua firma HMAC-SHA256 corrisponde alla chiave archiviata, un messaggio ripetuto viene gestito una sola volta, e nulla di ciò che un messaggio contiene viene preso per vero: fa soltanto in modo che FairTPRM legga quella busta da DocuSign.</p>
+    <h3>Inviare e seguire una busta</h3>
+    <ol class="steps">
+        <li>Blocca la versione per la firma e aggiungi i firmatari, come per la firma elettronica integrata.</li>
+        <li>In <span class="field-label">Invia con</span>, scegli <strong>DocuSign</strong>, poi fai clic su <span class="btn-label">Invia per la firma</span>. I campi firma derivano dagli spazi per la firma presenti nel documento; un firmatario che non ne ha uno riceve un campo in fondo all'ultima pagina. I firmatari firmano in ordine oppure tutti insieme, e la busta scade dopo il numero di giorni che hai scelto.</li>
+        <li>La scheda Firme mostra lo stato della busta. Il Legale può leggere lo stato su richiesta oppure annullare la busta con una motivazione. Lo stato si può rileggere dopo un minuto.</li>
+    </ol>
+    <ul>
+        <li>Nessuna busta viene inviata due volte: quando una risposta di DocuSign va persa, la busta viene cercata prima di inviare di nuovo qualsiasi cosa.</li>
+        <li>Le buste rifiutate, annullate e scadute si chiudono con la motivazione e lasciano il contratto pronto per essere inviato di nuovo.</li>
+        <li>Mentre una busta è in corso, il contratto non può essere sbloccato, inviato di nuovo o registrato come firmato altrove. Annulla prima la busta.</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>Limiti di questa versione:</strong> un solo PDF per busta, nessuna firma incorporata (embedded signing) e nessun modello DocuSign. Il passaggio da un account sviluppatore alla produzione segue la revisione di go-live dell'app prevista da DocuSign.
+    </div>
+    <p>DocuSign è un marchio di Docusign, Inc. FairTPRM non è affiliato a Docusign, Inc. né è da essa approvato.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-acrobat-sign">
+    <h2>Connettore Adobe Acrobat Sign <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>La versione bloccata può essere inviata anche tramite il tuo account Acrobat Sign. Funziona come il connettore DocuSign: gli stessi controlli, lo stesso PDF, e la copia firmata con il relativo report di audit torna nel contratto, che passa allo stato <strong>Firmato</strong>. Solo il mittente ha bisogno di una licenza Acrobat Sign.</p>
+    <h3>Connessione del tuo account (amministratori)</h3>
+    <ol class="steps">
+        <li>In Acrobat Sign, apri le applicazioni API del tuo account e crea un'applicazione per il tuo account (domain: Customer).</li>
+        <li>Nel riquadro <span class="field-label">Adobe Acrobat Sign</span> in <span class="menu-label">Impostazioni CLM</span>, copia l'indirizzo di reindirizzamento e inseriscilo nelle impostazioni OAuth dell'applicazione. Attiva gli ambiti (scope) elencati nel riquadro, ciascuno con il modificatore "self".</li>
+        <li>Inserisci l'<span class="field-label">ID applicazione (client ID)</span> e il <span class="field-label">Segreto client</span> nel riquadro, seleziona <span class="field-label">Usa Acrobat Sign per le firme dei contratti</span> e salva.</li>
+        <li>Fai clic su <span class="btn-label">Connetti ad Acrobat Sign</span>, accedi come l'utente a nome del quale vengono inviati i contratti e autorizza l'applicazione.</li>
+    </ol>
+    <div class="callout callout-info">
+        <strong>La pagina di accesso segnala una richiesta non valida?</strong> Il tuo account potrebbe trovarsi su un indirizzo proprio. Copia l'indirizzo mostrato nel tuo browser dopo l'accesso ad Acrobat Sign, per esempio <code>secure.na4.adobesign.com</code>, in <span class="field-label">Indirizzo di accesso dell'account (facoltativo)</span>, salva e connetti di nuovo.
+    </div>
+    <h3>Invio e monitoraggio di un accordo</h3>
+    <ol class="steps">
+        <li>Blocca la versione per la firma, aggiungi i firmatari e scegli <strong>Acrobat Sign</strong> in <span class="field-label">Invia con</span>.</li>
+        <li>I firmatari ricevono l'email di Acrobat Sign e firmano lì. Il processo <span class="field-label">CLM Acrobat Sign Status</span> legge lo stato ogni 15 minuti, oppure entro un minuto quando attivi i messaggi di stato (webhook) nel riquadro.</li>
+        <li>Un accordo rifiutato, annullato o scaduto viene chiuso e lascia il contratto pronto per un nuovo invio. L'ufficio Legale può annullare un accordo indicando un motivo.</li>
+    </ol>
+    <p>Adobe e Acrobat Sign sono marchi di Adobe. FairTPRM non è affiliato ad Adobe, né approvato o sponsorizzato da Adobe.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-execution-evidence">
@@ -1560,87 +1788,196 @@
     </div>
 </div>
 
-<div class="doc-section" id="legal-clm-docusign">
-    <h2>Connettore DocuSign <span class="new-badge">Novità in 3.1.0</span></h2>
-    <p>La versione bloccata per la firma può essere inviata tramite il tuo account DocuSign invece che con la firma elettronica integrata. L'invio usa gli stessi controlli, la stessa versione bloccata ed esattamente lo stesso PDF. I firmatari ricevono l'email di DocuSign e firmano lì. Quando la busta è completata, FairTPRM scarica il PDF combinato (documenti e certificato di completamento), lo conserva byte per byte, lo controlla come qualsiasi copia firmata, lo archivia con il fornitore e porta il contratto allo stato <strong>Firmato</strong>.</p>
-    <h3>Collegare il tuo account DocuSign</h3>
-    <p>Un amministratore lo fa una sola volta, in <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="field-label">DocuSign</span>. Ti serve un account DocuSign con accesso all'API; per una prova basta un account sviluppatore gratuito.</p>
+<div class="doc-section" id="legal-clm-renewals">
+    <h2>Rinnovi, comunicazioni e lettere di comunicazione</h2>
+    <p>Il riquadro <span class="field-label">Rinnovo e preavviso</span> di un contratto calcola l'ultimo giorno utile per dare preavviso in base alla data di scadenza e al periodo di preavviso.</p>
+    <table class="doc-table">
+        <tr><th>Tipo di rinnovo</th><th>Cosa succede alla data di fine</th></tr>
+        <tr><td><strong>Durata fissa</strong></td><td>Il contratto scade</td></tr>
+        <tr><td><strong>Si rinnova automaticamente</strong></td><td>Il contratto passa al periodo successivo, a meno che non sia stata inviata in tempo una comunicazione che vi pone fine</td></tr>
+        <tr><td><strong>Evergreen</strong></td><td>Non esiste una data di fine; resta in vigore finché qualcuno non dà preavviso</td></tr>
+    </table>
+    <h3>Decidere in tempo</h3>
     <ol class="steps">
-        <li><strong>Crea un'app.</strong> In DocuSign, apri <span class="menu-label">Apps and Keys</span> e aggiungi un'app. Se DocuSign chiede il tipo di integrazione, scegli quello per un'integrazione usata dalla tua organizzazione (indicato come <em>Private custom integration</em>), non un tipo per partner o rivenditori. Copia la <strong>chiave di integrazione</strong> dell'app.</li>
-        <li><strong>Aggiungi una coppia di chiavi.</strong> Nell'app, sotto Service Integration, genera una coppia di chiavi RSA e copia subito la <strong>chiave privata</strong>: DocuSign la mostra una sola volta. Non serve alcuna chiave segreta.</li>
-        <li><strong>Aggiungi un URI di reindirizzamento.</strong> Nell'app, aggiungi l'indirizzo della tua pagina Impostazioni CLM (mostrato nella scheda DocuSign) come URI di reindirizzamento. Viene usato solo per il passaggio di consenso qui sotto.</li>
-        <li><strong>Trova l'ID utente.</strong> Nella pagina Apps and Keys, copia lo <strong>User ID</strong> dell'utente DocuSign a nome del quale vengono inviati i contratti.</li>
-        <li><strong>Inserisci i valori.</strong> Nella scheda DocuSign, scegli l'ambiente (sviluppatore o produzione), inserisci la chiave di integrazione, l'ID utente e la chiave privata, e salva. La connessione viene testata subito.</li>
-        <li><strong>Concedi il consenso una volta.</strong> Il primo test risponde che è richiesto il consenso. Fai clic su <span class="btn-label">Apri la pagina di consenso di DocuSign</span>, accedi come quell'utente DocuSign (o come amministratore DocuSign) e accetta. Torni a Impostazioni CLM, che testa di nuovo la connessione e mostra il risultato.</li>
+        <li>Apri <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span> e scegli la scheda <span class="field-label">Rinnovi</span>. Elenca i contratti firmati con una scadenza nei prossimi 120 giorni, a partire dalla più vicina.</li>
+        <li>Apri il contratto e registra la decisione: <span class="field-label">Rinnovare</span>, <span class="field-label">Rinegoziare</span> o <span class="field-label">Risolvere</span>. Solo l'ufficio Legale può registrare Risolvere.</li>
+        <li>Se il contratto deve terminare, invia la comunicazione e assicurati che sia registrata, come descritto di seguito.</li>
     </ol>
-    <p>La chiave privata, la chiave di Connect e il token di accesso vengono archiviati cifrati e non vengono mai più mostrati. Il server deve poter raggiungere <code>account.docusign.com</code> (produzione) o <code>account-d.docusign.com</code> (sviluppatore) e <code>*.docusign.net</code> tramite HTTPS.</p>
-    <h3>Facoltativo: messaggi di stato da DocuSign (Connect)</h3>
-    <p>Senza questa opzione, un processo pianificato (<span class="field-label">CLM DocuSign Status</span>, ogni 15 minuti) legge ogni busta aperta. Con questa opzione, DocuSign comunica a FairTPRM una firma entro pochi secondi. Il tuo indirizzo FairTPRM deve essere raggiungibile da Internet tramite HTTPS.</p>
-    <ol class="steps">
-        <li>In DocuSign, apri le pagine di amministrazione, poi <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, e aggiungi una chiave segreta. Copiala subito.</li>
-        <li>Nella scheda DocuSign, inseriscila come <span class="field-label">Chiave HMAC di Connect</span> e seleziona <span class="field-label">Ricevi i messaggi di stato da DocuSign (Connect)</span>.</li>
-    </ol>
-    <p>In DocuSign non serve alcuna configurazione di Connect: ogni busta porta con sé l'indirizzo a cui inviare la notifica. Un messaggio viene accettato solo quando la sua firma HMAC-SHA256 corrisponde alla chiave archiviata, un messaggio ripetuto viene gestito una sola volta, e nulla di ciò che un messaggio contiene viene preso per vero: fa soltanto in modo che FairTPRM legga quella busta da DocuSign.</p>
-    <h3>Inviare e seguire una busta</h3>
-    <ol class="steps">
-        <li>Blocca la versione per la firma e aggiungi i firmatari, come per la firma elettronica integrata.</li>
-        <li>In <span class="field-label">Invia con</span>, scegli <strong>DocuSign</strong>, poi fai clic su <span class="btn-label">Invia per la firma</span>. I campi firma derivano dagli spazi per la firma presenti nel documento; un firmatario che non ne ha uno riceve un campo in fondo all'ultima pagina. I firmatari firmano in ordine oppure tutti insieme, e la busta scade dopo il numero di giorni che hai scelto.</li>
-        <li>La scheda Firme mostra lo stato della busta. Il Legale può leggere lo stato su richiesta oppure annullare la busta con una motivazione.</li>
-    </ol>
-    <ul>
-        <li>Nessuna busta viene inviata due volte: quando una risposta di DocuSign va persa, la busta viene cercata prima di inviare di nuovo qualsiasi cosa.</li>
-        <li>Le buste rifiutate, annullate e scadute si chiudono con la motivazione e lasciano il contratto pronto per essere inviato di nuovo.</li>
-        <li>Mentre una busta è in corso, il contratto non può essere sbloccato, inviato di nuovo o registrato come firmato altrove. Annulla prima la busta.</li>
-    </ul>
+    <p>I responsabili e il richiedente ricevono un'email 120, 90, 60, 30, 14, 7 e 1 giorno prima di un termine di preavviso o di una scadenza. I giorni, e i gruppi informati in aggiunta, si impostano in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">Avvisi di rinnovo</span>. Il processo giornaliero <strong>CLM Renewals</strong> invia gli avvisi e fa passare i contratti al periodo successivo.</p>
     <div class="callout callout-warning">
-        <strong>Limiti di questa versione:</strong> un solo PDF per busta, nessuna firma incorporata (embedded signing) e nessun modello DocuSign. Il passaggio da un account sviluppatore alla produzione segue la revisione di go-live dell'app prevista da DocuSign.
+        <strong>La sola scelta Risolvere non pone fine a un contratto a rinnovo automatico.</strong> Il contratto termina solo quando risulta registrata una comunicazione inviata entro il termine. In sua assenza, il contratto rimane nello stato Firmato e i responsabili vengono informati, affinché l'ufficio Legale possa definirlo.
     </div>
-    <p>DocuSign è un marchio di Docusign, Inc. FairTPRM non è affiliato a Docusign, Inc. né è da essa approvato.</p>
+    <h3>Lettere di comunicazione</h3>
+    <p>Su un contratto firmato, l'ufficio Legale può fare clic su <span class="btn-label">Scrivi una lettera di comunicazione</span> per un mancato rinnovo, una risoluzione o una rinegoziazione, modificare il testo e poi scegliere come inviarla:</p>
+    <ul>
+        <li><strong>Inviala via email dall'app.</strong> La lettera viene inviata come PDF e la comunicazione viene registrata con il PDF come prova.</li>
+        <li><strong>Inviala personalmente,</strong> poi registra a chi è stata inviata, quando e in che modo.</li>
+        <li><strong>Affidala all'ufficio Approvvigionamento.</strong> La invia dalla propria casella di posta e la registra.</li>
+    </ul>
+    <h3>Comunicazioni inviate</h3>
+    <p>L'elenco <span class="field-label">Comunicazioni inviate</span> conserva ogni comunicazione con data, modalità, destinatario e prova, e indica se è stata tempestiva. Una registrazione errata viene annullata con un motivo, mai eliminata.</p>
 </div>
 
-<div class="doc-section" id="dashboard-modules">
-    <h2>Selezione dei Moduli del Cruscotto <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Ogni utente pu&ograve; scegliere quali riquadri appaiono sul proprio cruscotto. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profilo</span> &rarr; <span class="menu-label">Moduli del Cruscotto</span> (o la pagina del tuo profilo) e seleziona fino a 10 moduli.</p>
-    <h3>Moduli disponibili</h3>
+<div class="doc-section" id="legal-clm-insurance">
+    <h2>Certificati di assicurazione (COI)</h2>
+    <p>Il riquadro <span class="field-label">Assicurazioni</span> di un contratto confronta la copertura richiesta dal contratto con il certificato di assicurazione del fornitore.</p>
+    <ol class="steps">
+        <li>Nel riquadro, apri <span class="field-label">Assicurazioni richieste da questo contratto</span> e inserisci il massimale minimo per la responsabilità cyber, generale, professionale (E&amp;O) e umbrella. Lascia vuoto ciò che non è richiesto.</li>
+        <li>Fai clic su <span class="btn-label">Chiedi al fornitore un certificato di assicurazione</span>. Il fornitore riceve un breve modulo, carica il certificato e inserisce massimali e date.</li>
+        <li>Il certificato viene archiviato tra i documenti del fornitore. Il riquadro mostra ciò che è soddisfatto, mancante, insufficiente o scaduto. Quando la piattaforma di IA è attiva, legge anch'essa il certificato; dove i due valori differiscono, vale il massimale inferiore.</li>
+    </ol>
+    <p>Conta il certificato in vigore oggi. Uno con decorrenza successiva è indicato come presente agli atti. Il processo <strong>COI Expiry Reminders</strong> chiede al fornitore un nuovo certificato 30 giorni prima della scadenza del precedente e invia un'email alle persone impostate in <span class="menu-label">Impostazioni CLM</span>.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-terms">
+    <h2>Condizioni vigenti e accordi correlati <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Un accordo quadro, un ordine e un emendamento possono dire ciascuno qualcosa di diverso sullo stesso argomento, per esempio entro quanto tempo deve essere segnalato un incidente. Il riquadro <span class="field-label">Condizioni vigenti</span> indica quale regola questo contratto in un giorno scelto e ne cita il passaggio.</p>
+    <ol class="steps">
+        <li><strong>Registra una condizione.</strong> L'ufficio Legale sceglie la condizione (notifica degli incidenti, notifica delle violazioni, cancellazione dei dati, periodo di preavviso, termini di pagamento, limite di responsabilità, assicurazione cyber, disponibilità, diritti di audit o legge applicabile) e inserisce il valore, la sezione e il passaggio citato.</li>
+        <li><strong>Confermala.</strong> Una condizione conta solo dopo che un utente del gruppo Legal l'ha confermata, e solo quando l'accordo è firmato.</li>
+        <li><strong>Registra le relazioni tra gli accordi.</strong> Indica che questo accordo modifica, sostituisce, incorpora, rinnova o si applica a un altro. Una condizione ne sostituisce un'altra solo quando una relazione di questo tipo lo stabilisce; altrimenti il riquadro mostra un conflitto invece di tirare a indovinare.</li>
+    </ol>
+    <p>Il semplice collegamento all'accordo principale (<span class="field-label">Parte di (accordo principale)</span>) in Rinnovo e preavviso serve per la navigazione, per esempio da un ordine al relativo accordo quadro.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>Politica di accesso ai contratti <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Un'unica politica stabilisce chi può leggere, esaminare e gestire i contratti. Ogni pagina, elenco, download di file, valore della dashboard, email e chiamata API interroga la stessa politica, quindi una persona non vede mai in un punto ciò che le viene negato in un altro. La imposti nella pagina Contratti in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">Politica di accesso</span>.</p>
+    <table class="doc-table">
+        <tr><th>Impostazione</th><th>Chi può fare cosa</th></tr>
+        <tr><td><strong>Small team</strong> (predefinita)</td><td>Amministratori e Legale gestiscono i contratti. Cyber TPRM legge e commenta. Il Procurement lavora su acquisizione e redazione e legge il resto.</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>I compiti sono separati. Solo il Legale gestisce i contratti. Cyber TPRM legge e commenta. Il Procurement lavora su acquisizione e redazione. Gli auditor leggono. Un account amministratore non ha, di per sé, alcun accesso ai contratti. Una versione può essere bloccata per la firma solo dopo che un pacchetto di approvazione è stato approvato.</td></tr>
+    </table>
+    <p>Prima che tu cambi l'impostazione, la pagina mostra che cosa comporta il cambiamento per ogni persona. <strong>Restringere</strong> la politica si applica subito. <strong>Allentarla</strong> viene solo proposto: ha effetto quando una seconda persona del gruppo Legale lo conferma. La revisione della politica in vigore viene scritta nel registro attività ogni volta che una versione viene bloccata per la firma.</p>
+    <h3>Contratti riservati</h3>
+    <p>Un contratto può essere riservato al suo responsabile legale e a un elenco di accesso nominativo, con una motivazione. Per tutti gli altri il contratto viene omesso ovunque: elenchi, conteggi, vista dei rinnovi, accordi collegati, dashboard, suggerimenti di nomi, email di rinnovo e di assicurazione, download di file e API (un token API non raggiunge mai un contratto riservato). Aprendo il suo indirizzo compare un avviso che non nomina nulla.</p>
     <ul>
-        <li><strong>Panoramica Rischi</strong> -- rischi aperti per fascia e tendenza.</li>
-        <li><strong>Riepilogo Fornitori</strong> -- conteggi dei fornitori per livello e stato.</li>
-        <li><strong>Stato Valutazioni</strong> -- valutazioni in sospeso, in corso e completate.</li>
-        <li><strong>Punteggio di Conformit&agrave;</strong> -- maturit&agrave; GRC attuale e percentuale di conformit&agrave;.</li>
-        <li><strong>Attivit&agrave; Shadow SaaS</strong> -- applicazioni recentemente scoperte o modificate.</li>
-        <li><strong>Gestione della Postura</strong> -- punteggio di postura Grip SSPM e controlli non superati (mostrato solo quando Grip &egrave; abilitato).</li>
-        <li><strong>Attivit&agrave; in Arrivo</strong> -- elementi del piano d'azione in scadenza a breve.</li>
-        <li><strong>Attivit&agrave; Recente</strong> -- ultimi eventi del registro di audit.</li>
-        <li><strong>Riepilogo Analisi FAIR</strong> -- esposizione alle perdite annualizzate tra i fornitori.</li>
-        <li><strong>Avvisi di Violazione</strong> -- conteggi recenti di violazioni e avvisi cyber.</li>
+        <li>Gli approvatori, i delegati e la persona a cui viene affidata una lettera di comunicazione vengono aggiunti automaticamente all'elenco di accesso.</li>
+        <li>L'ultima persona che gestisce il contratto non può essere rimossa dall'elenco.</li>
+        <li>Una persona senza un ruolo sui contratti può essere aggiunta per leggere un solo contratto.</li>
+        <li>Una persona senza un ruolo relativo ai contratti può essere aggiunta per leggere un solo contratto.</li>
+        <li>Un contratto firmato e riservato lascia una riga nella scheda <strong>Documenti</strong> del fornitore con il tipo e le date: nessun nome e nessun file. In questo modo i colleghi sanno che esiste e possono chiedere di leggerlo.</li>
     </ul>
-    <p>Trascina i moduli per riordinarli. Le modifiche sono per utente -- i cruscotti degli altri utenti non sono interessati. Fai clic su <span class="btn-label">Salva</span> per applicare.</p>
+    <h3>Accesso temporaneo in lettura</h3>
+    <p>Ci sono due modi per consentire a una sola persona di leggere un solo contratto fino a una data, al massimo a 30 giorni di distanza:</p>
+    <ul>
+        <li><strong>Su richiesta:</strong> nella scheda <strong>Documenti</strong> del fornitore, una persona fa clic sulla riga di un contratto riservato e scrive perché ne ha bisogno. Il responsabile legale e l'elenco di accesso ricevono un'email e concedono o rifiutano l'accesso nel riquadro <span class="field-label">Accesso</span> del contratto.</li>
+        <li><strong>Su iniziativa:</strong> l'ufficio Legale, l'ufficio Approvvigionamento o un amministratore apre il riquadro <span class="field-label">Accesso</span> di un contratto che può leggere, sceglie la persona, la data di fine e un motivo, quindi fa clic su <span class="btn-label">Concedi accesso in lettura</span>.</li>
+    </ul>
+    <p>La persona può leggere e scaricare, e non può modificare nulla. L'accesso non può essere trasferito. Termina da solo, oppure prima con <span class="btn-label">Termina ora</span>.</p>
+    <h3>Accesso eccezionale</h3>
+    <p>Solo un super amministratore può aprire un contratto che non è autorizzato a vedere, e solo indicando un motivo scritto. Questo non funziona mentre un amministratore agisce come un altro utente. L'accesso:</p>
+    <ul>
+        <li>termina da solo dopo un numero di ore stabilito (4 per impostazione predefinita; da 1 a 24, impostato nel riquadro Politica di accesso);</li>
+        <li>viene scritto nel registro attività del contratto e nel registro di audit;</li>
+        <li>viene segnalato via email al responsabile legale e all'elenco di accesso;</li>
+        <li>resta in un elenco di revisione finché una seconda persona non lo ha esaminato;</li>
+        <li>concede solo diritti di lettura, a chi ha un ruolo che non gestisce contratti.</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>Utile da sapere:</strong> la dashboard mantiene i valori memorizzati nella cache separati per ciascun pubblico, quindi un conteggio non rivela mai l'esistenza di un contratto riservato.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>Compiti sui contratti quando un account cambia <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Quando un account viene disattivato o eliminato (tramite SCIM, da un amministratore o da un'azione pianificata), oppure perde il ruolo richiesto da un compito, FairTPRM si occupa dei compiti di quella persona sui contratti. Un controllo giornaliero rileva le modifiche fatte in qualsiasi altro punto. <strong>Nulla viene riassegnato automaticamente:</strong> una persona del Legale decide chi subentra.</p>
+    <table class="doc-table">
+        <tr><th>La persona era</th><th>Che cosa succede</th></tr>
+        <tr><td>Un approvatore con un'approvazione in sospeso</td><td>L'approvazione viene rilasciata. Il pacchetto di approvazione resta aperto e il contratto non può essere bloccato per la firma finché il Legale non nomina un sostituto o ritira il pacchetto. Le decisioni già prese restano registrate, e il sostituto le vede.</td></tr>
+        <tr><td>Il responsabile legale o il responsabile acquisti di un contratto aperto</td><td>Il contratto va in una coda nell'elenco dei contratti. Il Legale nomina il successore nella pagina del contratto.</td></tr>
+        <tr><td>Un firmatario che deve ancora una firma nell'applicazione</td><td>La firma va nella stessa coda. Un firmatario non viene mai sostituito dal sistema.</td></tr>
+        <tr><td>Titolare di diritti di modifica, di una voce in un elenco di accesso, di una lettera di comunicazione o di una modifica della politica proposta</td><td>Questi vengono ritirati.</td></tr>
+    </table>
+    <p>Un provider di identità segnala spesso la stessa modifica più di una volta: una segnalazione ripetuta non crea un secondo compito. Riattivare l'account non ripristina nulla; i compiti vengono assegnati di nuovo da una persona. Ogni passaggio viene scritto nel registro attività del contratto e nel registro di audit, e le persone che gestiscono i contratti ricevono un'email per ogni modifica.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-import">
+    <h2>Importazione di contratti firmati <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Trasferisci in CLM in un'unica operazione i contratti firmati altrove. Possono importare le persone che gestiscono i contratti.</p>
+    <ol class="steps">
+        <li>Nella pagina Contratti fai clic su <span class="menu-label">Importa contratti firmati</span>, poi su <span class="btn-label">Scarica il modello (ZIP)</span>. Contiene un file di esempio <code>contracts.csv</code>, un README che spiega ogni colonna e due PDF di esempio.</li>
+        <li>Compila <code>contracts.csv</code>, aggiungi i tuoi file PDF e carica lo ZIP. Puoi anche caricare solo il CSV quando la colonna del file contiene link https.</li>
+        <li>Fai clic su <span class="btn-label">Controlla il file</span>. L'anteprima mostra ogni riga con il fornitore a cui è stata abbinata, il controllo della firma digitale e gli eventuali elementi da correggere. Non è ancora stato creato nulla. Quando la piattaforma di IA è attiva, <span class="btn-label">Auto Attribution</span> può proporre i fornitori per le righe senza corrispondenza.</li>
+        <li>Seleziona la conferma e importa le righe pronte. L'operazione viene eseguita in background.</li>
+        <li>I contratti importati arrivano come <strong>inattivi</strong>: li vedono solo tu e gli amministratori. Controllali, poi attiva quelli da conservare. Fino ad allora puoi eliminarli subito.</li>
+    </ol>
+    <p>Se importi di nuovo lo stesso file, ogni contratto già presente viene saltato.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-delete">
+    <h2>Eliminazione di un contratto <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>L'eliminazione rimuove un contratto con i suoi file, le versioni, i commenti e la cronologia, e non può essere annullata. Per questo un contratto attivo richiede due persone:</p>
+    <ul>
+        <li>Quando lo chiede l'ufficio Legale, decide un amministratore.</li>
+        <li>Quando lo chiede un amministratore, decide il responsabile legale del contratto o qualcuno dell'ufficio Legale.</li>
+        <li>Un super amministratore può eliminare un contratto da solo, indicando un motivo.</li>
+    </ul>
+    <p>La richiesta richiede un motivo e decade dopo 14 giorni senza una decisione. La seconda persona può respingerla con una nota, e chi l'ha presentata può ritirarla. Un contratto con altri contratti sotto di sé non può essere eliminato finché questi non vengono spostati o rimossi. Viene conservata una registrazione permanente dell'eliminazione, e la copia firmata resta tra i documenti del fornitore.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-settings">
+    <h2>Panoramica delle Impostazioni CLM</h2>
+    <p>Apri <span class="menu-label">Modulo TPRM</span> &rarr; <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span> &rarr; <span class="menu-label">Impostazioni CLM</span>, oppure <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni CLM</span>. L'interruttore del modulo stesso, la revisione con IA, il certificato e il server di marcatura temporale si trovano in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>.</p>
+    <table class="doc-table">
+        <tr><th>Riquadro</th><th>Cosa controlla</th></tr>
+        <tr><td><strong>Politica di accesso</strong></td><td>Chi legge, esamina e gestisce i contratti. Vedi <a href="#legal-clm-access">Politica di accesso ai contratti</a></td></tr>
+        <tr><td><strong>Regole di approvazione</strong></td><td>Chi deve approvare, in base al tipo e al valore del contratto. Vedi <a href="#legal-clm-approval-rules">Regole e passaggi di approvazione</a></td></tr>
+        <tr><td><strong>Avvisi di rinnovo</strong></td><td>Quando vengono inviati gli avvisi, chi altro viene informato e il periodo di rinnovo predefinito</td></tr>
+        <tr><td><strong>Email sui certificati di assicurazione</strong></td><td>Chi riceve un'email quando il certificato di un fornitore sta per scadere</td></tr>
+        <tr><td><strong>Revisione finale</strong></td><td>Se è necessaria una revisione finale superata prima di Pronto per la firma</td></tr>
+        <tr><td><strong>Microsoft 365</strong></td><td>La connessione per Word per il Web. Vedi <a href="#legal-clm-word">Modificare insieme in Word per il Web</a></td></tr>
+        <tr><td><strong>DocuSign</strong></td><td>Vedi <a href="#legal-clm-docusign">Connettore DocuSign</a></td></tr>
+        <tr><td><strong>Adobe Acrobat Sign</strong></td><td>Vedi <a href="#legal-clm-acrobat-sign">Connettore Adobe Acrobat Sign</a></td></tr>
+    </table>
+</div>
+
+
+<!-- ================================================================
+     ADMIN PORTAL
+     ================================================================ -->
+<div class="doc-section" id="admin-pages">
+    <h2>Orientarsi nel Portale Admin</h2>
+    <p>Fai clic su <span class="menu-label">Amministrazione</span> nella barra laterale, oppure su <span class="btn-label">Admin</span> nella barra superiore. La pagina si apre su <span class="menu-label">Tutte le impostazioni</span>, dove ogni pagina di impostazioni è raggruppata per area. La riga in cima a ogni pagina (Impostazioni &rsaquo; Area &rsaquo; Pagina) indica dove ti trovi. In questa guida, <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni email</span> significa: apri Amministrazione, poi Impostazioni email.</p>
+    <table class="doc-table">
+        <tr><th>Area</th><th>Pagine</th></tr>
+        <tr><td><strong>Piattaforma</strong></td><td><strong>Generale</strong> (nome, branding, lingue, fuso orario, limiti di accesso), <strong>Funzionalità</strong> (interruttori CCPA e CLM), <strong>Impostazioni email</strong>, <strong>Pianificatore</strong> (processi automatici), <strong>Blocco</strong> (firewall web e limiti di frequenza), <strong>Backup del database</strong> *, <strong>Aggiornamenti SQL</strong>, <strong>Registro attività</strong>, <strong>Versione</strong></td></tr>
+        <tr><td><strong>Identità e accesso</strong></td><td><strong>Utenti</strong>, <strong>Gruppi ACL</strong>, <strong>Utenti cessati</strong>, <strong>SAML SSO</strong> *, <strong>API RESTful</strong> (token API e documentazione), <strong>Token di incorporamento</strong></td></tr>
+        <tr><td><strong>Rischio fornitori</strong></td><td><strong>Regole di Workflow</strong>, <strong>Generatore di modelli</strong>, <strong>Riferimento campi</strong>, <strong>Punteggio di rischio</strong>, <strong>Impostazioni predefinite FAIR</strong> (costi delle violazioni e limiti di perdita)</td></tr>
+        <tr><td><strong>Monitoraggio e integrazioni</strong></td><td><strong>SRS</strong> (fonti di valutazione), <strong>Shadow SaaS</strong> (Grip, Hero, Zscaler), <strong>Integrazione IA</strong>, <strong>open-ctem</strong></td></tr>
+        <tr><td><strong>Legale</strong></td><td><strong>Impostazioni CLM</strong></td></tr>
+    </table>
+    <p>* Solo super amministratori. Gli utenti Cyber TPRM che non sono amministratori possono aprire Regole di Workflow, Generatore di modelli e Riferimento campi.</p>
 </div>
 
 <div class="doc-section" id="admin-general">
     <h2>Portale Admin: Impostazioni Generali</h2>
-    <p>Il Portale Admin è accessibile tramite <span class="menu-label">Amministrazione</span> nella barra laterale (solo utenti admin) o il link <span class="btn-label">Admin</span> nella barra superiore.</p>
-    <p>Le Impostazioni Generali includono: nome dell'applicazione, nome dell'azienda, email di supporto e opzioni di configurazione a livello di sistema.</p>
+    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">Generale</span> contiene il nome dell'azienda, l'indirizzo della piattaforma, il timeout di sessione, il numero di accessi non riusciti prima del blocco di un account, il periodo di conservazione del registro attività, il fuso orario, le <a href="#language">lingue</a> e il <a href="#admin-branding">branding</a>. Fai clic su <span class="btn-label">Salva configurazione</span> per applicare. Il timeout di sessione (da 5 minuti a 24 ore), gli accessi non riusciti (da 1 a 50) e la durata del blocco (da 1 minuto a 24 ore) si applicano come salvati.</p>
 </div>
 
 <div class="doc-section" id="admin-branding">
     <h2>Branding &amp; Tema</h2>
-    <p>Personalizza l'aspetto della piattaforma: carica il logo della tua azienda, imposta i colori della barra laterale, i colori dell'intestazione, i colori dei pulsanti e la larghezza di navigazione. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Branding</span>.</p>
+    <p>Personalizza l'aspetto della piattaforma: carica i loghi dell'intestazione e del piè di pagina e la favicon, e imposta i colori dell'intestazione, del piè di pagina, dei pulsanti e della navigazione, nonché la sua larghezza. Scorri fino alla parte sul branding di <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Generale</span>. Ogni utente può comunque scegliere per sé il tema chiaro o scuro, vedi <a href="#dashboard-modules">Il tuo profilo</a>.</p>
 </div>
 
 <div class="doc-section" id="admin-super-admin">
-    <h2>Livello Account Super-Admin <span class="new-badge">New in 2.6.2</span></h2>
-    <p>FairTPRM dispone di due livelli di account di livello amministrativo: <strong>Super Amministratori</strong> e <strong>Amministratori</strong> standard. Solo un Super Amministratore pu&ograve; creare, modificare, disattivare o eliminare altri account amministratore.</p>
-    <h3>Identificazione dei Super Admin</h3>
-    <p>Un utente &egrave; un Super Amministratore se &egrave; vera una delle seguenti condizioni:</p>
+    <h2>Livello Account Super-Admin</h2>
+    <p>FairTPRM prevede due livelli di account amministratore: <strong>Super amministratori</strong> e <strong>Amministratori</strong>.</p>
+    <table class="doc-table">
+        <tr><th>Livello</th><th>Come riconoscerlo</th></tr>
+        <tr><td><strong>Super amministratore</strong></td><td>L'account ha il contrassegno <span class="field-label">Super Admin</span>, mostrato in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span></td></tr>
+        <tr><td><strong>Amministratore</strong></td><td>L'account è un amministratore o appartiene al gruppo integrato Administrator, senza il contrassegno Super Admin</td></tr>
+    </table>
+    <h3>Cosa può fare solo un super amministratore</h3>
     <ul>
-        <li>Il flag <span class="field-label">Super Admin</span> &egrave; impostato sul suo account (visibile in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span> quando si modifica un utente).</li>
-        <li>&Egrave; membro del gruppo integrato <strong>Amministratore</strong>.</li>
+        <li>Creare, modificare, disattivare o rimuovere account amministratore e aggiungere persone al gruppo Administrator</li>
+        <li>Creare e modificare i gruppi ACL</li>
+        <li>Aprire <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup del database</span> e <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML SSO</span></li>
+        <li>Ottenere l'accesso eccezionale a un contratto riservato o eliminare un contratto da solo</li>
     </ul>
-    <h3>Perch&eacute; questo &egrave; importante</h3>
-    <p>Gli amministratori standard hanno accesso completo alla piattaforma ma non possono gestire altri account amministratore. Questo previene uno scenario di escalation in cui un amministratore normale potrebbe creare account amministratore non autorizzati. Se devi concedere l'accesso admin a un utente, accedi come Super Admin e imposta il flag o aggiungi l'utente al gruppo Amministratore.</p>
+    <p>Questo impedisce a un amministratore ordinario di creare altri amministratori o di ampliare i propri diritti.</p>
     <div class="callout callout-warning">
-        <strong>Recupero:</strong> Il primo account admin creato durante l'installazione &egrave; un Super Admin. Se ti blocchi fuori da tutti gli account Super Admin, usa il <a href="#admin-saml">accesso locale di emergenza</a> per recuperare l'accesso.
+        <strong>Ripristino dell'accesso:</strong> il primo account creato durante l'installazione è un super amministratore. Mantieni almeno due account di questo tipo. Se il single sign-on non funziona, l'<a href="#admin-saml">accesso locale di emergenza</a> ti consente di rientrare.
     </div>
 </div>
 
@@ -1654,23 +1991,31 @@
         <li>Trova l'utente nell'elenco.</li>
         <li>Fai clic sul pulsante <span class="btn-label">Gruppi</span> accanto al nome dell'utente.</li>
         <li>Apparirà una finestra modale che mostra tutti i gruppi disponibili con caselle di controllo. Seleziona i gruppi che vuoi assegnare (es. <strong>Cyber GRC</strong>, <strong>Administrator</strong>).</li>
-        <li>Fai clic su <span class="btn-label">Salva Modifiche</span>.</li>
+        <li>Fai clic su <span class="btn-label">Salva assegnazioni</span>.</li>
     </ol>
-    <p>Oltre ad assegnare i gruppi predefiniti, i super amministratori possono costruire i propri gruppi con un set di permessi personalizzato &mdash; vedi <a href="#admin-acl-groups">Gruppi ACL &amp; Controllo Accessi Personalizzato</a>.</p>
+    <p>Oltre ad assegnare i gruppi forniti, i super amministratori possono creare gruppi propri con un insieme di autorizzazioni personalizzato, vedi <a href="#admin-acl-groups">Gruppi ACL e controllo degli accessi personalizzato</a>.</p>
+
+    <h3>Quando qualcuno lascia: Utenti cessati</h3>
+    <p>La disattivazione di un account impedisce soltanto alla persona di accedere. La sua rimozione (qui, o dal tuo provider di identità tramite SCIM) pone fine definitivamente a ogni accesso, ma il nome resta su tutto ciò che la persona ha fatto. Ciò di cui era responsabile, come fornitori, attività e controlli, diventa non assegnato:</p>
+    <ol class="steps">
+        <li>Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti cessati</span> e fai clic su <span class="btn-label">Apri</span> accanto alla persona.</li>
+        <li>Seleziona alcuni o tutti i record, scegli una persona che può esserne titolare e fai clic su <span class="btn-label">Riassegna selezionati</span>. I record di cui nessuno ha bisogno possono essere chiusi con una nota.</li>
+        <li>I compiti contrattuali passano invece all'ufficio Legale, vedi <a href="#legal-clm-account-changes">Compiti contrattuali quando cambia un account</a>.</li>
+    </ol>
 </div>
 
 <div class="doc-section" id="admin-acl-groups">
-    <h2>Gruppi ACL &amp; Controllo Accessi Personalizzato <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>La piattaforma include sette gruppi predefiniti (administrator, cyber_tprm, procurement, stakeholder, auditor, cyber_grc, grc_contributors). Nella v2.6.2, i <strong>super amministratori</strong> possono anche creare i propri gruppi e regolare esattamente cosa può fare ciascuno. Apri <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Controllo Accessi</span> &rarr; <span class="menu-label">Gruppi ACL</span>. Qualsiasi amministratore può visualizzare questa pagina; solo i super amministratori vedono i controlli di creazione, modifica e permessi.</p>
+    <h2>Gruppi ACL &amp; Controllo Accessi Personalizzato</h2>
+    <p>La piattaforma include gruppi integrati: Administrator, Cyber TPRM, Procurement, Stakeholder, Auditor, Cyber GRC, GRC Contributors, Legal, Posture Management (usato con Grip) e Signing Authorities (usato con il CLM). I <strong>super amministratori</strong> possono anche creare gruppi propri e definire esattamente cosa può fare ciascuno. Apri <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Gruppi ACL</span>. Qualsiasi amministratore può visualizzare questa pagina; solo i super amministratori vedono i comandi per creare, modificare e gestire le autorizzazioni.</p>
 
     <h3>I gruppi predefiniti sono protetti</h3>
-    <p>I sette gruppi predefiniti sono contrassegnati come <strong>Sistema</strong>. Non possono essere eliminati o rinominati, e i loro permessi sono di sola lettura &mdash; puoi aprire <span class="btn-label">Visualizza Permessi</span> per vedere esattamente cosa concedono, ma non modificarli. Questo mantiene stabili le impostazioni predefinite su cui tutti fanno affidamento.</p>
+    <p>I gruppi integrati sono contrassegnati come <strong>Sistema</strong>. Non possono essere eliminati né rinominati e le loro autorizzazioni sono di sola lettura: puoi aprire <span class="btn-label">Visualizza autorizzazioni</span> per vedere esattamente cosa concedono, ma non modificarle. In questo modo le impostazioni predefinite su cui tutti fanno affidamento restano stabili.</p>
 
     <h3>Creare un gruppo personalizzato</h3>
     <ol class="steps">
         <li>Fai clic su <span class="btn-label">+ Crea Gruppo</span>.</li>
         <li>Inserisci un <span class="field-label">Nome Gruppo (macchina)</span> (lettere minuscole, numeri, trattini bassi &mdash; è fisso una volta creato), un <span class="field-label">Nome Visualizzato</span> descrittivo e una <span class="field-label">Descrizione</span>.</li>
-        <li>Facoltativamente usa <span class="field-label">Copia permessi da</span> per <strong>clonare</strong> un gruppo esistente (incluso un gruppo di Sistema) come punto di partenza &mdash; poi perfezionalo. Lascialo su <em>&mdash; Inizia senza permessi &mdash;</em> per costruire da zero.</li>
+        <li>Facoltativamente, usa <span class="field-label">Copia autorizzazioni da</span> per <strong>clonare</strong> un gruppo esistente (anche un gruppo di Sistema) come punto di partenza, poi perfezionalo. Lascia <em>Nessuna autorizzazione iniziale</em> per costruirlo da zero.</li>
         <li>Fai clic su <span class="btn-label">Crea Gruppo</span>.</li>
     </ol>
 
@@ -1685,8 +2030,11 @@
 </div>
 
 <div class="doc-section" id="admin-templates">
-    <h2>Generatore di Template di Valutazione <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Il <strong>Generatore di Template</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Generatore di Template</span>) è dove gli amministratori e gli utenti Cyber TPRM progettano i questionari di valutazione e onboarding. Usa <span class="btn-label">+ Aggiungi Sezione</span> e <span class="btn-label">+ Aggiungi Domanda</span> per costruire un template. Vale la pena evidenziare alcune aggiunte della v2.6.2.</p>
+    <h2>Generatore di Template di Valutazione</h2>
+    <p>Il <strong>Generatore di modelli</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Generatore di modelli</span>) è il luogo in cui gli amministratori e gli utenti Cyber TPRM progettano i questionari di valutazione e di onboarding. Usa <span class="btn-label">+ Aggiungi sezione</span> e <span class="btn-label">+ Aggiungi domanda</span> per costruire un modello.</p>
+
+    <h3>Chi può inviare un modello e regole sulle lacune</h3>
+    <p><span class="field-label">Chi può inviare questa valutazione</span> limita un modello ai gruppi scelti; gli amministratori e Cyber TPRM possono sempre inviarlo. Il questionario CCPA usa questa funzione per consentire all'ufficio Legale di inviarlo a qualsiasi fornitore. Una domanda può anche avere una regola sulle lacune: quando la risposta non è quella conforme, i revisori la vedono come lacuna con una gravità e delle indicazioni. Chi risponde non vede mai le regole sulle lacune.</p>
 
     <h3>Tipi di domanda e mappatura dei campi</h3>
     <p>Il <span class="field-label">Tipo di Domanda</span> di una domanda ora include <strong>Telefono</strong>, <strong>Numero VAT</strong>, <strong>Caselle di controllo</strong> e <strong>Gruppo di Pulsanti (Multi)</strong> oltre ai familiari tipi testo, menu a discesa e radio (vedi <a href="#custom-onboarding">Campi di Onboarding Personalizzati</a> per cosa acquisisce ciascuno). Il <span class="field-label">Nome Campo</span> di una domanda mappa la sua risposta a un campo fornitore; scegli un campo integrato o uno personalizzato che hai registrato in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Riferimento Campi</span>.</p>
@@ -1702,8 +2050,8 @@
 </div>
 
 <div class="doc-section" id="admin-risk-scoring">
-    <h2>Configurazione Punteggio Rischio &amp; Maturità <span class="new-badge">Nuovo in 2.6.2</span></h2>
-    <p>Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Punteggio Rischio</span> per personalizzare come i rischi vengono visualizzati e ponderati nel Registro Rischi, nella heatmap FairScore e in tutti i moduli di rischio. Le modifiche hanno effetto immediato -- non è necessario riavviare.</p>
+    <h2>Configurazione Punteggio Rischio &amp; Maturità</h2>
+    <p>Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Punteggio di rischio</span> per personalizzare come i rischi vengono visualizzati e valutati nel Registro dei Rischi, nella relativa mappa di calore e in tutti i moduli sui rischi. Le modifiche hanno effetto immediato; non è necessario alcun riavvio.</p>
 
     <h3>Fasce di rischio</h3>
     <p>La piattaforma utilizza quattro fasce di rischio: <strong>Critico</strong>, <strong>Alto</strong>, <strong>Medio</strong> e <strong>Basso</strong>. Per ogni fascia puoi modificare tre cose:</p>
@@ -1712,7 +2060,7 @@
         <li><strong>Soglia punteggio</strong> -- Il punteggio minimo (1&ndash;25) che un rischio deve raggiungere per rientrare in questa fascia. Le soglie devono rimanere in ordine: Critico &gt; Alto &gt; Medio. La piattaforma lo applica automaticamente.</li>
         <li><strong>Colore</strong> -- Usa il selettore colore o digita direttamente un codice esadecimale. Un badge di anteprima live si aggiorna mentre digiti così puoi vedere il risultato prima di salvare.</li>
     </ul>
-    <p>Fai clic su <span class="btn-label">Salva Configurazione Rischio</span> per applicare. Fai clic su <span class="btn-label">Ripristina Predefiniti</span> per ripristinare tutti i valori originali.</p>
+    <p>Fai clic su <span class="btn-label">Salva impostazioni</span> per applicare. Fai clic su <span class="btn-label">Ripristina i valori predefiniti</span> per ripristinare tutti i valori originali.</p>
 
     <div class="callout callout-info">
         <strong>Soglie predefinite:</strong> Critico &ge;20, Alto &ge;12, Medio &ge;6, Basso &lt;6. La formula del punteggio sottostante (Probabilità &times; Impatto, 1&ndash;25) non cambia.
@@ -1724,8 +2072,8 @@
     <h3>Nomi delle categorie di rischio</h3>
     <p>Le sette etichette delle categorie di rischio (Strategico, Operativo, Finanziario, Conformità, Reputazionale, Tecnologia, Terze Parti) possono anche essere rinominate per corrispondere al linguaggio interno della tua organizzazione.</p>
 
-    <h3>Modelli di maturità configurabili (SSE-CMM / CMMI) <span class="new-badge">Nuovo in 2.6.2</span></h3>
-    <p>Scorri verso il basso nella pagina Punteggio Rischio per raggiungere la sezione <strong>Impostazioni Modello di Maturità</strong>. Per impostazione predefinita la piattaforma usa una scala di maturità integrata a 4 livelli (Iniziale / In Sviluppo / Definito / Gestito). Questa funzionalità ti permette di passare a una scala a 5 livelli o di rinominare i livelli per corrispondere a CMMI o SSE-CMM -- senza cambiare nient'altro.</p>
+    <h3>Modelli di maturità configurabili (SSE-CMM / CMMI)</h3>
+    <p>Scorri la pagina Punteggio di rischio fino alla sezione <strong>Modello di maturità</strong>. Per impostazione predefinita la piattaforma usa una scala di maturità integrata a 4 livelli (Iniziale / In sviluppo / Definito / Gestito). Questa funzionalità consente di passare a una scala a 5 livelli o di rinominare i livelli per allinearli a CMMI o SSE-CMM, senza modificare nient'altro.</p>
 
     <h4>Abilitare il modello personalizzato</h4>
     <ol class="steps">
@@ -1755,91 +2103,59 @@
 </div>
 
 <div class="doc-section" id="workflow-rules">
-    <h2>Regole Workflow <span class="new-badge">Nuovo in 2.6.2</span></h2>
-    <p>Le regole workflow ti permettono di attivare azioni automatiche quando un fornitore attraversa il ciclo di vita. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Regole Workflow</span>.</p>
+    <h2>Regole Workflow</h2>
+    <p>Le regole del flusso di lavoro creano automaticamente valutazioni di follow-up. Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Regole di Workflow</span>. Possono gestirle gli amministratori e gli utenti Cyber TPRM.</p>
 
     <h3>Come funzionano le regole</h3>
-    <p>Ogni regola ha tre parti:</p>
+    <p>Ogni regola è composta da tre parti:</p>
     <ul>
-        <li><strong>Trigger</strong> -- quale evento avvia la regola. Attualmente supportato: <em>Fornitore Approvato</em> (si attiva quando lo stato di revisione di un fornitore cambia in Approvato).</li>
-        <li><strong>Condizione</strong> -- filtro opzionale su quando viene eseguita la regola. <em>Sempre</em> significa ogni fornitore approvato. Puoi anche filtrare per livello fornitore (es., solo fornitori di Livello 1).</li>
-        <li><strong>Azione</strong> -- cosa fare (es., inviare una valutazione, inviare una notifica di revisione annuale).</li>
+        <li><strong>Trigger:</strong> l'onboarding di un fornitore viene approvato, oppure viene completato un modello di valutazione scelto.</li>
+        <li><strong>Condizione:</strong> sempre, oppure solo quando una domanda è uguale a un valore. Per esempio: il fornitore ha risposto che il suo prodotto usa l'IA.</li>
+        <li><strong>Azione:</strong> una o più valutazioni vengono create e inviate via email al <span class="field-label">Contatto Fornitore</span>, allo <span class="field-label">Stakeholder</span> o al <span class="field-label">Creatore dell'Assessment</span>.</li>
     </ul>
 
-    <h3>Target multipli e concatenamento</h3>
-    <p>Una singola regola può avere come target <strong>più destinatari o valutazioni</strong> contemporaneamente. Puoi anche creare una catena: quando l'azione della regola A si attiva, può essa stessa attivare la regola B. Un guard di loop previene catene infinite.</p>
+    <h3>Catene</h3>
+    <p>Quando viene completata una valutazione creata da una regola, vengono eseguite a loro volta le regole di quel modello, così puoi costruire una catena. Una protezione contro i cicli ferma le regole che si attiverebbero a vicenda all'infinito.</p>
 
-    <h3>Creare una regola</h3>
+    <h3>Creazione di una regola</h3>
     <ol class="steps">
-        <li>Fai clic su <span class="btn-label">+ Nuova Regola</span>.</li>
-        <li>Scegli il <span class="field-label">Trigger</span> (es., Fornitore Approvato).</li>
-        <li>Imposta la <span class="field-label">Condizione</span>. Scegli <strong>Sempre</strong> per eseguire per ogni fornitore, o aggiungi un filtro.</li>
-        <li>Aggiungi una o più <span class="field-label">Azioni</span>. Ogni azione specifica cosa fare e chi è il target.</li>
-        <li>Fai clic su <span class="btn-label">Salva Regola</span>.</li>
+        <li>Fai clic su <span class="btn-label">+ Crea Regola</span> e inserisci un <span class="field-label">Nome Regola</span>.</li>
+        <li>Scegli il trigger.</li>
+        <li>Scegli la condizione: sempre, oppure una domanda e il valore a cui deve essere uguale.</li>
+        <li>Seleziona le valutazioni da creare e scegli chi le riceve.</li>
+        <li>Fai clic su <span class="btn-label">Crea Regola</span>. In seguito puoi disabilitare, modificare o eliminare una regola.</li>
     </ol>
 
     <div class="callout callout-info">
-        <strong>Entrambi i percorsi di approvazione attivano le regole.</strong> Un fornitore può essere approvato dalla pagina del fornitore e dall'azione di approvazione in blocco nell'elenco dei fornitori. Le regole workflow si attivano da entrambi i percorsi.
+        <strong>Ogni approvazione conta.</strong> Le regole vengono eseguite sia che un fornitore venga approvato nella sua pagina, sia in blocco nell'elenco dei fornitori.
     </div>
 </div>
 
-<div class="doc-section" id="alternate-stakeholders">
-    <h2>Stakeholder Alternativo <span class="new-badge">Nuovo in 2.6.2</span></h2>
-    <p>Uno <strong>stakeholder alternativo</strong> è un contatto di backup assegnato a un fornitore insieme allo stakeholder primario. Questo è utile quando un fornitore ha due contatti nella tua organizzazione, o quando vuoi che un manager abbia visibilità insieme alla persona che gestisce direttamente la relazione.</p>
-
-    <h3>Cosa può fare un alternativo</h3>
-    <p>Un alternativo ha quasi lo stesso accesso dello stakeholder primario su quel fornitore:</p>
-    <ul>
-        <li>Visualizzare la pagina di onboarding, i documenti e lo stato del fornitore</li>
-        <li>Completare le attività assegnate al fornitore</li>
-        <li>Ricevere copie delle valutazioni quando ha optato (vedi sotto)</li>
-    </ul>
-    <p>Un alternativo <strong>non può</strong>:</p>
-    <ul>
-        <li>Riassegnare il fornitore a un diverso stakeholder primario</li>
-        <li>Trasferire il fornitore a un altro utente</li>
-        <li>Gestire (aggiungere, rimuovere o modificare) altri alternativi</li>
-    </ul>
-
-    <h3>Assegnare un alternativo</h3>
-    <ol class="steps">
-        <li>Apri la pagina del fornitore.</li>
-        <li>Nella sezione <strong>Stakeholder</strong>, fai clic su <span class="btn-label">Aggiungi Alternativo</span>.</li>
-        <li>Cerca e seleziona l'utente che vuoi come alternativo.</li>
-        <li>Fai clic su <span class="btn-label">Salva</span>.</li>
-    </ol>
-    <p>L'alternativo appare nella sezione Stakeholder con un'etichetta "Alternativo". Un fornitore può avere più di un alternativo.</p>
-
-    <h3>Copie delle valutazioni per gli alternativi</h3>
-    <p>Quando si invia una valutazione a un fornitore, un amministratore può spuntare <span class="field-label">Invia anche una copia agli alternativi</span>. Se spuntato, ogni stakeholder alternativo di quel fornitore riceve la propria copia della valutazione da completare indipendentemente.</p>
-</div>
-
 <div class="doc-section" id="admin-ai-costs">
-    <h2>Utilizzo e Limiti di Costo IA <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione API</span> per gestire le impostazioni della piattaforma IA e monitorare le spese.</p>
-    <h3>Monitoraggio utilizzo</h3>
-    <p>Il riquadro <strong>Utilizzo IA, Costo e Limite Mensile</strong> mostra i totali di utilizzo dei token per il mese corrente suddivisi per piattaforma (OpenWebUI, LibreChat, Custom, Anthropic, OpenAI). Per ogni piattaforma puoi inserire i costi per 1.000 token (input e output separatamente) in modo che il sistema possa stimare la spesa mensile in USD.</p>
-    <h3>Limite di budget mensile</h3>
-    <p>Imposta un limite di budget mensile in USD. Quando la spesa stimata raggiunge il limite, le funzionalit&agrave; basate sull'IA (compilazione automatica, revisione della privacy, valutazione delle regole IA) vengono messe in pausa per il resto del mese. Il limite si azzera automaticamente il primo di ogni mese. Imposta a <strong>0</strong> per disabilitare completamente il limite.</p>
-    <p>Le tariffe e il limite vengono salvati insieme quando si fa clic su <span class="btn-label">Salva</span>.</p>
+    <h2>Utilizzo e Limiti di Costo IA</h2>
+    <p>Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione IA</span> per gestire le impostazioni della piattaforma di IA e monitorare la spesa.</p>
+    <h3>Utilizzo e tariffe</h3>
+    <p>Il riquadro <strong>Utilizzo, costo e limite mensile dell'IA</strong> mostra l'utilizzo dell'IA di questo mese per funzionalità e il relativo costo, con una proiezione fino alla fine del mese. Per ogni piattaforma puoi inserire le tariffe del tuo fornitore: dollari statunitensi per <strong>1 milione</strong> di token in input e in output, e per 1.000 ricerche web. La <span class="field-label">Stima dei costi</span> calcola il prezzo dell'utilizzo di questo mese su ogni piattaforma, così puoi confrontarle prima di cambiare.</p>
+    <h3>Limite mensile</h3>
+    <p>Imposta il <span class="field-label">Limite mensile di IA</span> in dollari statunitensi o in token, oppure lascialo senza limite. Quando l'utilizzo lo raggiunge, ogni funzionalità di IA si ferma fino al primo giorno del mese successivo. <span class="field-label">Avvisa al (% del limite)</span> mostra un avviso in anticipo, e a quel punto puoi sospendere i processi in background, come la revisione della privacy dei fornitori, per riservare il resto alle persone. Fai clic su <span class="btn-label">Salva tariffe e limite</span>.</p>
     <div class="callout callout-info">
-        <strong>Nota sulla privacy:</strong> Il contenuto delle valutazioni e i dati dei fornitori inviati al provider IA sono regolati dalle impostazioni sulla privacy IA della tua piattaforma e dal tuo accordo con il provider IA. Rivedi queste impostazioni in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione API</span>.
+        <strong>Nota sulla privacy:</strong> le risposte alle valutazioni, i dati dei fornitori e, quando è attiva la revisione dei contratti con IA, il testo dei contratti vengono inviati alla piattaforma di IA che configuri. Verifica il tuo accordo con tale fornitore.
     </div>
 </div>
 
 <div class="doc-section" id="admin-email">
     <h2>Configurazione Email</h2>
-    <p>Configura le impostazioni SMTP per l'invio di notifiche email. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email</span>. Le impostazioni includono host SMTP, porta, nome utente, password, metodo di crittografia (TLS/SSL) e indirizzo mittente.</p>
+    <p>Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni email</span>. Le email vengono inviate tramite <strong>Microsoft 365 (Graph API)</strong> o un server <strong>SMTP</strong> (host, porta, nome utente, password, crittografia e indirizzo del mittente). Fai clic su <span class="btn-label">Salva impostazioni email</span>, poi invia un'email di prova. Le altre schede contengono i testi delle email e le impostazioni per gli aggiornamenti sull'approvvigionamento, gli avvisi di violazione e Shadow SaaS.</p>
 </div>
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
     <p><strong>Solo un super amministratore può aprire questa pagina.</strong></p>
-    <p>Configura il Single Sign-On usando SAML 2.0. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. Questo consente agli utenti di accedere usando il provider di identità della tua organizzazione (Okta, Azure AD, ecc.).</p>
+    <p>Configura il Single Sign-On con SAML 2.0. Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML SSO</span>. Consente agli utenti di accedere con il provider di identità della tua organizzazione (Okta, Microsoft Entra ID, ecc.).</p>
     <ol class="steps">
         <li>Seleziona <span class="field-label">Abilita SAML 2.0</span>.</li>
-        <li>Compila ogni campo obbligatorio del Provider di Identità (<span class="field-label">IdP Entity ID</span>, <span class="field-label">IdP Single Sign-On URL</span>, <span class="field-label">IdP X.509 Certificate</span>) e del Provider di Servizi (<span class="field-label">SP Entity ID</span>, <span class="field-label">SP ACS URL</span>). L'SSO si attiva solo quando <strong>tutti</strong> questi campi sono compilati &mdash; un modulo parzialmente compilato rimane disabilitato.</li>
-        <li>Fai clic su <span class="btn-label">Salva</span>.</li>
+        <li>Compila tutti i campi obbligatori dell'Identity Provider (<span class="field-label">Entity ID dell'IdP</span>, <span class="field-label">URL Single Sign-On dell'IdP</span>, <span class="field-label">Certificato X.509 dell'IdP</span>) e del Service Provider (<span class="field-label">Entity ID dell'SP</span>, <span class="field-label">URL Assertion Consumer Service dell'SP</span>). L'SSO si attiva solo quando <strong>tutti</strong> questi campi sono compilati; un modulo compilato parzialmente resta disabilitato.</li>
+        <li>Fai clic su <span class="btn-label">Salva configurazione SAML</span>.</li>
     </ol>
 
     <h3>Utilizzo contemporaneo del login locale e SSO</h3>
@@ -1851,11 +2167,11 @@
     </table>
     <p>Se SAML non è effettivamente configurato, l'interruttore viene ignorato e il login locale rimane sempre disponibile (rete di sicurezza anti-blocco).</p>
 
-    <h3>Break-glass: consentire SAML e login locale insieme (file di configurazione) <span class="new-badge">Novità in 2.6.2</span></h3>
+    <h3>Break-glass: consentire SAML e login locale insieme (file di configurazione)</h3>
     <p>L'interruttore di login locale può essere impostato in due modi. L'impostazione del file di configurazione, quando presente, <strong>ha la precedenza sul valore del database</strong> &mdash; un controllo break-glass che non necessita di accesso al database, così puoi sempre ripristinare il login locale anche se SSO non funziona correttamente.</p>
     <table>
         <tr><th>Dove</th><th>Come</th></tr>
-        <tr><td>Pagina Admin &rarr; SAML</td><td>Nella scheda <strong>Impostazioni di Connessione</strong>, seleziona o deseleziona <span class="field-label">Consenti login locale con nome utente/password (in aggiunta a SSO)</span> e fai clic su <span class="btn-label">Salva Configurazione SAML</span>. Questo scrive l'impostazione <code>local_login_enabled</code> (abilitata per impostazione predefinita) &mdash; nessuna SQL necessaria.</td></tr>
+        <tr><td>Pagina Admin &rarr; SAML SSO</td><td>Nel riquadro <strong>Impostazioni di connessione</strong>, seleziona o deseleziona <span class="field-label">Consenti login locale con nome utente/password (oltre a SSO)</span> e fai clic su <span class="btn-label">Salva configurazione SAML</span>. Questo scrive l'impostazione <code>local_login_enabled</code> (abilitata per impostazione predefinita); non è necessario alcun SQL.</td></tr>
         <tr><td>File di configurazione (ha la precedenza se impostato)</td><td>In <code>config/config.php</code>, sotto il blocco <code>auth</code>, imposta <code>'local_login_enabled' =&gt; true</code> per mantenere il login locale sempre disponibile (sia locale + SSO), o <code>false</code> per solo SSO. Questo <strong>sostituisce</strong> l'interruttore sopra; mentre è impostato, la casella di controllo nella pagina SAML viene mostrata in sola lettura. Rimuovi la riga per gestirla nuovamente dall'interfaccia utente. Riavvia il container dopo aver modificato <code>config.php</code>.</td></tr>
     </table>
     <p>Per eseguire <strong>sia SAML che il login locale</strong> senza modifiche al database, configura SAML come sopra e aggiungi questo al blocco <code>auth</code> di <code>config/config.php</code>, poi riavvia il container:</p>
@@ -1869,11 +2185,11 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>Integrazione AI</h2>
-    <p>Abilita le funzionalità basate sull'AI tra cui il perfezionamento delle note di valutazione, i suggerimenti sui controlli, i commenti sui fornitori, l'analisi del rischio FAIR assistita dall'AI e l'assistenza linguistica nei report. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Piattaforma AI</span> per scegliere un provider e inserire la sua chiave API. È attiva solo una piattaforma alla volta.</p>
+    <p>Abilita le funzionalità basate sull'IA, tra cui il perfezionamento delle note di valutazione, i suggerimenti sui controlli, i commenti sui fornitori, l'analisi del rischio FAIR assistita dall'IA, la revisione dei contratti, la revisione della privacy dei fornitori e l'assistenza linguistica per i report. Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione IA</span> per scegliere un provider e inserirne la chiave API. È attiva una sola piattaforma alla volta.</p>
     <p>Piattaforme AI supportate:</p>
     <ul>
-        <li><strong>Anthropic (Claude)</strong> <span class="new-badge">Novità in 2.6.2</span> &mdash; si connette direttamente all'API nativa di Claude (es. <code>claude-opus-4-8</code>). Incolla la tua chiave API Anthropic; l'endpoint viene impostato di default sull'URL Messages standard. Supporta la <strong>ricerca web</strong> live, così gli Avvisi di Violazione e le scansioni OSINT sono basati su fonti correnti e citate.</li>
-        <li><strong>OpenAI (ChatGPT)</strong> <span class="new-badge">Novità in 2.6.2</span> &mdash; si connette direttamente a OpenAI (es. <code>gpt-4o</code>). Incolla la tua chiave API OpenAI. Per le scansioni Violazione &amp; OSINT usa un modello con capacità di ricerca web (predefinito <code>gpt-4o-search-preview</code>) così quelle scansioni sono basate su fonti live.</li>
+        <li><strong>Anthropic (Claude)</strong> &mdash; si connette direttamente all'API nativa di Claude (es. <code>claude-opus-4-8</code>). Incolla la tua chiave API Anthropic; l'endpoint viene impostato di default sull'URL Messages standard. Supporta la <strong>ricerca web</strong> live, così gli Avvisi di Violazione e le scansioni OSINT sono basati su fonti correnti e citate.</li>
+        <li><strong>OpenAI (ChatGPT)</strong> &mdash; si connette direttamente a OpenAI (es. <code>gpt-4o</code>). Incolla la tua chiave API OpenAI. Per le scansioni Violazione &amp; OSINT usa un modello con capacità di ricerca web (predefinito <code>gpt-4o-search-preview</code>) così quelle scansioni sono basate su fonti live.</li>
         <li><strong>OpenWebUI</strong> &mdash; token bearer JWT contro un endpoint compatibile con OpenAI.</li>
         <li><strong>LibreChat</strong> &mdash; autenticazione tramite chiave API, basata su agenti; l'agente gestisce il proprio modello e il campionamento.</li>
         <li><strong>Personalizzato</strong> &mdash; incolla un template di intestazioni + corpo in stile curl per qualsiasi altro endpoint compatibile con OpenAI (o orchestratore).</li>
@@ -1883,18 +2199,30 @@
     <p>Il provider AI attivo alimenta anche la <strong>traduzione automatica delle domande di valutazione</strong> (vedi <a href="#language">Cambiare la Lingua</a>).</p>
 </div>
 
+<!-- ================================================================
+     LARGE DATABASE BACKUPS
+     ================================================================ -->
+<div class="doc-section" id="admin-backup">
+    <h2>Backup &amp; Ripristini di Database di Grandi Dimensioni</h2>
+    <p><strong>Solo un super amministratore può aprire questa pagina.</strong></p>
+    <p>Il backup e il ripristino (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup del database</span>) gestiscono <strong>database di diversi gigabyte</strong> e singoli record che si avvicinano a <strong>1&nbsp;GB</strong>. Crea un backup e scaricalo prima di ogni aggiornamento, e conservane una copia fuori dal server. Il ripristino sostituisce tutti i dati attuali; per confermare digita <code>RESTORE</code>.</p>
+    <div class="callout callout-info">
+        <strong>Per database molto grandi:</strong> Un backup o un ripristino di un file di diversi gigabyte può richiedere del tempo &mdash; lascia la pagina aperta fino al completamento. I dataset estremamente grandi (decine di gigabyte) è meglio ripristinarli dalla riga di comando del server.
+    </div>
+</div>
+
 <div class="doc-section" id="admin-updates">
-    <h2>Aggiornamento della Piattaforma <span class="new-badge">Novità in 2.6.2</span></h2>
-    <p>Gli amministratori possono verificare e applicare nuove versioni dall'interno della piattaforma. Vai su <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Versione</span>.</p>
+    <h2>Aggiornamento della Piattaforma</h2>
+    <p>Gli amministratori possono controllare la presenza di nuove versioni nella piattaforma. Vai in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Versione</span>.</p>
     <ol class="steps">
-        <li>La scheda <strong>Stato Attuale</strong> mostra la tua <span class="field-label">Versione Installata</span> e se ne è disponibile una più recente.</li>
-        <li>Conferma che il <span class="field-label">Nome Host del Registry</span> sia corretto (il tuo image registry), poi fai clic su <span class="btn-label">Verifica Aggiornamenti</span>.</li>
-        <li>Se è elencata una versione più recente, segui l'azione di <strong>Aggiornamento</strong> sullo schermo per applicarla.</li>
+        <li>Il riquadro <strong>Stato attuale</strong> mostra la <span class="field-label">Versione installata</span> e se ne è disponibile una più recente.</li>
+        <li>Verifica che il <span class="field-label">Nome host del registro</span> sia corretto (il tuo registro di immagini), poi fai clic su <span class="btn-label">Controlla aggiornamenti</span>.</li>
+        <li>Apri i passaggi di aggiornamento consigliati nella pagina e seguili sull'host: esegui il backup, scarica la nuova immagine e sostituisci il container.</li>
     </ol>
-    <figure class="doc-figure">
-        <img src="app/docs/admin-version.png?v=20260711" alt="Version Management page showing installed version 2.6.2" loading="lazy">
-        <figcaption><strong>Admin &rarr; Versione.</strong> Qui la versione installata è <strong>v2.6.2</strong> e la piattaforma riporta che è aggiornata. Questo è anche dove confermi a quale versione si applica questa guida.</figcaption>
-    </figure>
+    <p><strong>Aggiornamento sull'host o pulsante Aggiorna?</strong> L'aggiornamento sull'host sostituisce l'intero container, compresi il sistema operativo e le relative correzioni di sicurezza. Il pulsante Aggiorna sostituisce solo i file dell'applicazione.</p>
+    <div class="callout callout-danger">
+        <strong>Passaggio alla 3.1.0 dalla 3.0.1 o versioni precedenti:</strong> usa l'aggiornamento sull'host. Il primo avvio aggiorna la cartella del database a MariaDB 11.8. L'operazione non può essere annullata e un'immagine precedente non può più aprire quella cartella. Crea prima un backup in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup del database</span> e scaricalo. Non eseguire mai <code>docker compose down -v</code>: elimina il database.
+    </div>
 </div>
 
 
@@ -1911,7 +2239,7 @@
     <div id="faqList">
 
         <details class="faq-item"><summary>Gli utenti possono accedere contemporaneamente con SSO e una password locale?<span class="faq-tag">SSO</span></summary>
-            <div class="faq-body"><p>Sì. Abilitare SAML/SSO <strong>non</strong> disattiva il login locale per impostazione predefinita &mdash; la pagina di accesso mostra un pulsante <strong>Accedi con SSO</strong> e un'opzione locale di nome utente/password insieme. Lo controlli con la casella di controllo <strong>Consenti login locale con nome utente/password</strong> nella pagina <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span> (lasciala selezionata per eseguire entrambi; deselezionala per solo SSO, dove l'admin break-glass può ancora accedere localmente). Per un controllo break-glass senza database, la stessa impostazione può essere forzata in <code>config/config.php</code> tramite <code>'local_login_enabled' =&gt; true</code>, che sovrascrive la casella di controllo. Vedi <a href="#admin-saml">SAML / SSO</a>.</p></div></details>
+            <div class="faq-body"><p>Sì. L'abilitazione di SAML/SSO <strong>non</strong> disattiva il login locale per impostazione predefinita: la pagina di accesso mostra insieme un pulsante <strong>Accedi con SSO</strong> e un'opzione con nome utente/password locali. Questo comportamento si controlla con la casella <strong>Consenti login locale con nome utente/password</strong> nella pagina <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML SSO</span> (lasciala selezionata per avere entrambi; deselezionala per il solo SSO, nel qual caso l'amministratore di emergenza può comunque accedere localmente). Per un controllo di emergenza che non richiede il database, la stessa impostazione può essere forzata in <code>config/config.php</code> tramite <code>'local_login_enabled' =&gt; true</code>, che ha la precedenza sulla casella. Vedi <a href="#admin-saml">SAML / SSO</a>.</p></div></details>
 
         <details class="faq-item"><summary>L'SSO è mal configurato e nessuno riesce ad accedere. Come rientro?<span class="faq-tag">SSO</span></summary>
             <div class="faq-body"><p>Usa il controllo break-glass: in <code>config/config.php</code>, sotto il blocco <code>auth</code>, imposta <code>'local_login_enabled' =&gt; true</code> e riavvia il container. Questo riabilita il modulo locale di nome utente/password indipendentemente dall'impostazione del database, così puoi accedere e correggere la configurazione SAML. Vedi <a href="#admin-saml">SAML / SSO</a>.</p></div></details>
@@ -1938,14 +2266,29 @@
         <details class="faq-item"><summary>Cos'è un ID Fornitore (VID) e dove lo ottengo?<span class="faq-tag">Onboarding</span></summary>
             <div class="faq-body"><p>Il VID è un numero di 4&ndash;8 cifre assegnato al fornitore dal tuo sistema di procurement quando il fornitore viene inserito. Collega il fornitore qui ai tuoi record di procurement e finanziari. Se non ne hai uno, il fornitore non ha ancora completato l'onboarding procurement.</p></div></details>
 
-        <details class="faq-item"><summary>Il campo nel mio fornitore dice "VSU Onboarded", ma la guida dice "Procurement Onboarding". Qual è quello corretto?<span class="faq-tag">Onboarding</span></summary>
-            <div class="faq-body"><p>Sono lo stesso campo. È stato rinominato nel più chiaro <strong>"Procurement Onboarding"</strong> nella v2.6.2. Se il tuo schermo mostra ancora <strong>"VSU Onboarded"</strong>, la tua istanza non è ancora stata aggiornata all'ultima immagine v2.6.2 &mdash; il comportamento è identico.</p></div></details>
+        <details class="faq-item"><summary>Il campo nel mio fornitore dice "VSU Onboarded", ma la guida dice "Onboarding dell'approvvigionamento". Qual è quello giusto?<span class="faq-tag">Onboarding</span></summary>
+            <div class="faq-body"><p>Sono lo stesso campo. È stato rinominato con il nome più chiaro <strong>"Onboarding dell'approvvigionamento"</strong>. Un modello creato in una versione precedente può ancora mostrare il vecchio nome; un amministratore può modificare il testo della domanda nel Generatore di modelli.</p></div></details>
+
+        <details class="faq-item"><summary>Non vedo la sezione Legale nella barra laterale. Perché?<span class="faq-tag">Legale</span></summary>
+            <div class="faq-body"><p>Compare solo quando un amministratore ha attivato il modulo CCPA o CLM in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span>, e solo per le persone il cui gruppo può usarlo. Vedi <a href="#legal-overview">La sezione Legale</a>.</p></div></details>
+
+        <details class="faq-item"><summary>Chi può vedere e modificare i contratti?<span class="faq-tag">Legale</span></summary>
+            <div class="faq-body"><p>Per impostazione predefinita l'ufficio Legale e gli amministratori gestiscono i contratti, Cyber TPRM legge e commenta, e l'ufficio Approvvigionamento lavora su acquisizione e redazione e legge il resto. L'ufficio Legale può scegliere una politica più restrittiva o limitare l'accesso a un singolo contratto. Vedi <a href="#legal-clm-access">Politica di accesso ai contratti</a>.</p></div></details>
+
+        <details class="faq-item"><summary>Qual è la differenza tra i contratti dell'approvvigionamento e i contratti legali (CLM)?<span class="faq-tag">Legale</span></summary>
+            <div class="faq-body"><p><span class="menu-label">Legale</span> &rarr; <span class="menu-label">Contratti (CLM)</span> è dove un contratto viene redatto, negoziato, firmato e rinnovato. <span class="menu-label">Approvvigionamento</span> &rarr; <span class="menu-label">Contratti</span> elenca i documenti contrattuali archiviati con i fornitori. Un contratto firmato in CLM vi viene archiviato automaticamente, con la stessa data di scadenza.</p></div></details>
+
+        <details class="faq-item"><summary>Come faccio a sapere se un fornitore rientra nel CCPA?<span class="faq-tag">Legale</span></summary>
+            <div class="faq-body"><p>Controlla il riquadro <strong>Privacy California (CCPA)</strong> nella pagina del fornitore, oppure apri <span class="menu-label">Legale</span> &rarr; <span class="menu-label">Fornitori CCPA</span>. Lo stato deriva dalle risposte di onboarding o è stato impostato manualmente. Vedi <a href="#legal-ccpa">Fornitori CCPA</a>.</p></div></details>
+
+        <details class="faq-item"><summary>Dove firmo un contratto?<span class="faq-tag">Legale</span></summary>
+            <div class="faq-body"><p>Se sei un firmatario autorizzato, apri <span class="menu-label">Firme in sospeso</span> in cima alla barra laterale. Tutti gli altri firmano tramite il link ricevuto via email. Vedi <a href="#legal-clm-signing-authorities">Firmatari autorizzati</a> e <a href="#legal-contract-signature">Firma elettronica</a>.</p></div></details>
 
         <details class="faq-item"><summary>Cosa significa "Revisione AI" per un fornitore?<span class="faq-tag">Revisione AI</span></summary>
             <div class="faq-body"><p>È uno stato di revisione separato per i fornitori i cui servizi usano AI, così possono essere tracciati separatamente dalle revisioni ordinarie. Un utente Cyber TPRM o admin sposta un fornitore in esso con il link <strong>Forza Revisione AI</strong>. Vedi <a href="#ai-review">Revisione AI per i Fornitori</a>.</p></div></details>
 
         <details class="faq-item"><summary>Non vedo il link "Forza Revisione AI". Perché?<span class="faq-tag">Revisione AI</span></summary>
-            <div class="faq-body"><p>Appare solo quando stai modificando il fornitore con permesso di approvazione, il campo <strong>I Servizi Utilizzano AI</strong> del fornitore è <strong>Sì</strong>, e il fornitore non è già in Revisione AI.</p></div></details>
+            <div class="faq-body"><p>Appare solo quando hai il permesso di approvazione, il campo <strong>I Servizi Utilizzano AI</strong> del fornitore è <strong>Sì</strong>, e il fornitore non è già in Revisione AI.</p></div></details>
 
         <details class="faq-item"><summary>Cos'è la pagina Stato Cyber Procurement?<span class="faq-tag">Procurement</span></summary>
             <div class="faq-body"><p>Una pagina in linguaggio semplice (<strong>TPRM &rarr; Procurement &rarr; Stato Cyber</strong>) dove il procurement può vedere quali fornitori il team cyber sta esaminando e leggere gli aggiornamenti datati che il team cyber pubblica. Vedi <a href="#procurement-cyber-status">Stato Cyber Procurement</a>.</p></div></details>
@@ -1966,7 +2309,10 @@
             <div class="faq-body"><p>Quando <strong>Neghi</strong> un'app non autorizzata, la piattaforma può aggiungere il suo dominio web a una Categoria URL di blocco nel tuo account Zscaler in modo che le persone non possano raggiungerlo. Facendo clic su <strong>Consenti</strong> in seguito si rimuove il blocco. Vedi <a href="#zscaler">Integrazione Blocco Zscaler</a>.</p></div></details>
 
         <details class="faq-item"><summary>Qual è la differenza tra Consenti, Nega e Ignora su un'app Shadow SaaS?<span class="faq-tag">Integrazioni</span></summary>
-            <div class="faq-body"><p><strong>Consenti</strong> inizia l'onboarding dell'app come fornitore; <strong>Nega</strong> la contrassegna come non autorizzata (e può bloccarla in Zscaler); <strong>Ignora</strong> la nasconde dall'elenco. Le app ignorate rimangono ignorate anche dopo le sincronizzazioni future.</p></div></details>
+            <div class="faq-body"><p><strong>Consenti</strong> avvia l'onboarding dell'app come fornitore; <strong>Rifiuta</strong> la contrassegna come non autorizzata (e può bloccarla in Zscaler); <strong>Ignora</strong> la nasconde dall'elenco. Le app ignorate restano tali anche dopo le sincronizzazioni successive.</p></div></details>
+
+        <details class="faq-item"><summary>Come trovo rapidamente una pagina o un'impostazione?<span class="faq-tag">Generale</span></summary>
+            <div class="faq-body"><p>Premi <code>/</code> o <code>Ctrl+K</code>, oppure fai clic su <span class="btn-label">Cerca</span> in cima alla barra laterale, e digita una parte del nome.</p></div></details>
 
         <details class="faq-item"><summary>Chi può vedere il modulo GRC?<span class="faq-tag">Accesso</span></summary>
             <div class="faq-body"><p>Gli utenti nei gruppi <strong>Administrator</strong>, <strong>Cyber GRC</strong> o <strong>Auditor</strong>. Se non lo vedi, chiedi al tuo amministratore di aggiungerti a uno di questi gruppi. Vedi <a href="#roles">Ruoli Utente &amp; Permessi</a>.</p></div></details>
@@ -1978,7 +2324,7 @@
             <div class="faq-body"><p>Sì. Fai clic su <strong>Scarica PDF</strong> in cima a questa pagina. Produce un documento formattato con una pagina di copertina, un indice dei contenuti e numeri di pagina.</p></div></details>
 
         <details class="faq-item"><summary>Come faccio a sapere quale versione sto usando?<span class="faq-tag">Generale</span></summary>
-            <div class="faq-body"><p>Gli amministratori possono controllare <strong>Admin &rarr; Versione</strong>. Questa guida descrive la <strong>v2.6.2</strong>. Vedi <a href="#admin-updates">Aggiornamento della Piattaforma</a>.</p></div></details>
+            <div class="faq-body"><p>Gli amministratori possono controllare <strong>Admin &rarr; Versione</strong>. Questa guida descrive la <strong>v3.1.0</strong>. Vedi <a href="#admin-updates">Aggiornamento della piattaforma</a>.</p></div></details>
 
     </div>
     <p class="faq-no-results" id="faqNoResults">Nessuna domanda corrisponde alla tua ricerca. Prova una parola chiave diversa.</p>
@@ -2014,8 +2360,14 @@
         <tr><td>La mia modifica della lingua non è stata salvata</td><td>Assicurati di aver fatto clic su <strong>Aggiorna Lingua</strong> (non solo cambiato il menu a discesa) e che la lingua sia abilitata dal tuo amministratore.</td></tr>
         <tr><td>Il "Test Connessione" di Grip fallisce</td><td>Verifica che l'URL base termini con <code>/public/saas</code> e che il token API sia valido e aggiornato.</td></tr>
         <tr><td>Negare un'app Shadow SaaS non l'ha bloccata in Zscaler</td><td>Il blocco Zscaler deve essere abilitato e configurato, e la <strong>Categoria URL</strong> nominata deve già esistere in Zscaler.</td></tr>
-        <tr><td>Il procurement non ha ricevuto l'email digest</td><td>Conferma che il digest sia abilitato con i destinatari in <strong>Admin &rarr; Impostazioni Email</strong> e che le impostazioni SMTP di <strong>Admin &rarr; Email</strong> siano corrette.</td></tr>
-        <tr><td>Il pulsante Aggiorna dice "Impossibile recuperare il manifest"</td><td>Un problema di registry/rete nel raggiungere il tuo image registry. Verifica il <strong>Nome Host del Registry</strong> in <strong>Admin &rarr; Versione</strong> e che l'host possa raggiungerlo.</td></tr>
+        <tr><td>L'ufficio Approvvigionamento non ha ricevuto l'email di riepilogo</td><td>In <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Impostazioni email</span>, verifica che il riepilogo sia abilitato con dei destinatari e che un'email di prova arrivi.</td></tr>
+        <tr><td>Il pulsante Aggiorna dice "Could not fetch manifest"</td><td>Un problema di registro o di rete nel raggiungere il registro di immagini. Verifica il <strong>Nome host del registro</strong> in <strong>Admin &rarr; Versione</strong> e che l'host possa raggiungerlo.</td></tr>
+        <tr><td>La sezione Legale non compare nella barra laterale</td><td>Attiva il modulo CCPA o CLM in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span> e controlla di appartenere al gruppo <strong>Legal</strong> (o a un altro gruppo che può usarlo).</td></tr>
+        <tr><td>Non riesco a portare un contratto a Pronto per la firma</td><td>La versione più recente contiene ancora revisioni tracciate, commenti o testo nascosto, manca un'approvazione oppure è richiesta una revisione finale. La pagina del contratto indica il motivo.</td></tr>
+        <tr><td>Non riesco a modificare un contratto o a caricarvi file</td><td>È bloccato per la firma, in attesa di firma o in uno stato in cui solo l'ufficio Legale può modificare. L'ufficio Legale può concedere a un utente Procurement l'accesso in modifica al contratto. Non è possibile quando il contratto è eseguito, scaduto o risolto.</td></tr>
+        <tr><td>"Non collegato a un fornitore" su un contratto</td><td>Il fornitore è stato digitato ma non scelto dall'elenco. Modifica i dettagli del contratto, digita il nome e seleziona il fornitore.</td></tr>
+        <tr><td>La revisione con IA non è disponibile su un contratto</td><td>Attiva la <span class="field-label">Revisione dei contratti con IA</span> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span> e configura una piattaforma in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integrazione IA</span>. Anche il raggiungimento del limite mensile la blocca.</td></tr>
+        <tr><td>Acrobat Sign risponde "invalid request" durante la connessione</td><td>Inserisci l'indirizzo proprio del tuo account in <span class="field-label">Indirizzo di accesso dell'account (facoltativo)</span>. Vedi <a href="#legal-clm-acrobat-sign">Connettore Adobe Acrobat Sign</a>.</td></tr>
     </table>
     <div class="callout callout-info">
         <strong>Ancora bloccato?</strong> Annota il messaggio esatto sullo schermo e la pagina in cui ti trovavi, poi contatta l'amministratore della piattaforma. Gli amministratori possono consultare <strong>Admin &rarr; Log Attività</strong> per i dettagli.
@@ -2033,10 +2385,14 @@
         <tr><td><strong>ACL</strong></td><td>Access Control List &mdash; definisce le azioni che gli utenti di un gruppo possono eseguire</td></tr>
         <tr><td><strong>Action Plan (Piano d'Azione)</strong></td><td>Una scheda per fornitore per pianificare azioni di follow-up (contatto, invio valutazione, forzatura revisione annuale) con date di scadenza, responsabili e note di stato; attivata quotidianamente dal job Vendor Remediation Schedule</td></tr>
         <tr><td><strong>AI Review</strong></td><td>Uno stato di onboarding fornitore per i fornitori i cui servizi usano AI, tracciati separatamente durante la revisione</td></tr>
-        <tr><td><strong>Valutazione</strong></td><td>Una valutazione di conformità in un determinato momento utilizzando il questionario unificato</td></tr>
-        <tr><td><strong>CIS Controls</strong></td><td>Center for Internet Security Controls &mdash; un insieme prioritizzato di best practice di sicurezza</td></tr>
+        <tr><td><strong>Valutazione</strong></td><td>Una verifica di conformità riferita a un momento preciso, basata sul questionario unificato</td></tr>
+        <tr><td><strong>CCPA</strong></td><td>California Consumer Privacy Act: una legge che riconosce ai residenti in California diritti sulle proprie informazioni personali e stabilisce clausole per i contratti con i fornitori (vedi <a href="#legal-ccpa">Fornitori CCPA</a>)</td></tr>
+        <tr><td><strong>Certificato di completamento</strong></td><td>La registrazione di chi ha firmato un contratto, quando e come, aggiunta a un contratto firmato</td></tr>
+        <tr><td><strong>CIS Controls</strong></td><td>Controlli del Center for Internet Security &mdash; un insieme di best practice di sicurezza ordinate per priorità</td></tr>
+        <tr><td><strong>CLM</strong></td><td>Contract Lifecycle Management (gestione del ciclo di vita dei contratti): il modulo per redigere, negoziare, firmare e rinnovare i contratti (vedi <a href="#legal-contracts">Contratti (CLM)</a>)</td></tr>
         <tr><td><strong>CMMC</strong></td><td>Cybersecurity Maturity Model Certification &mdash; richiesta per i contractor del Dipartimento della Difesa degli Stati Uniti</td></tr>
-        <tr><td><strong>Stato di Conformità</strong></td><td>Se un requisito è Conforme, Parziale, Non Conforme, Non Applicabile o Non Valutato</td></tr>
+        <tr><td><strong>COI</strong></td><td>Certificato di assicurazione: prova della copertura di cui dispone un fornitore (vedi <a href="#legal-clm-insurance">Certificati di assicurazione</a>)</td></tr>
+        <tr><td><strong>Stato di conformità</strong></td><td>Se un requisito è Conforme, Parziale, Non conforme, Non applicabile o Non valutato</td></tr>
         <tr><td><strong>Controllo</strong></td><td>Una misura di sicurezza specifica implementata per soddisfare i requisiti di conformità</td></tr>
         <tr><td><strong>Crosswalk</strong></td><td>Una mappatura tra due framework che mostra quali requisiti si sovrappongono</td></tr>
         <tr><td><strong>CSF</strong></td><td>NIST Cybersecurity Framework &mdash; un framework di gestione del rischio di sicurezza informatica ampiamente utilizzato</td></tr>
@@ -2047,19 +2403,25 @@
         <tr><td><strong>FairScore</strong></td><td>Il punteggio di maturità complessivo della piattaforma calcolato dalle risposte della valutazione</td></tr>
         <tr><td><strong>Riscontro</strong></td><td>Un problema scoperto durante un audit (non conformità, osservazione, opportunità o punto di forza)</td></tr>
         <tr><td><strong>Framework</strong></td><td>Uno standard di conformità come SOC 2, ISO 27001, PCI DSS, ecc.</td></tr>
-        <tr><td><strong>GRC</strong></td><td>Governance, Risk, and Compliance</td></tr>
+        <tr><td><strong>Lacuna (CCPA)</strong></td><td>Una risposta in un questionario del fornitore che non soddisfa il requisito, elencata con il riferimento normativo e la gravità</td></tr>
+        <tr><td><strong>GRC</strong></td><td>Governance, Risk, and Compliance (governance, rischio e conformità)</td></tr>
         <tr><td><strong>Grip</strong></td><td>Grip Security &mdash; un servizio che scopre le app SaaS in uso; può alimentare l'elenco Shadow SaaS (vedi <a href="#shadow-saas-grip">Integrazione Grip Shadow SaaS</a>)</td></tr>
         <tr><td><strong>Hero</strong></td><td>HERO Security &mdash; un servizio alternativo di scoperta Shadow SaaS che può alimentare l'elenco Shadow SaaS (si esclude a vicenda con Grip; vedi <a href="#shadow-saas-hero">Integrazione Hero Shadow SaaS</a>)</td></tr>
         <tr><td><strong>HIPAA</strong></td><td>Health Insurance Portability and Accountability Act &mdash; legge statunitense sulla protezione dei dati sanitari</td></tr>
         <tr><td><strong>ISO 27001</strong></td><td>Standard internazionale per i sistemi di gestione della sicurezza delle informazioni</td></tr>
-        <tr><td><strong>Livello di Maturità</strong></td><td>Un punteggio da 1 a 4 che indica quanto matura è una pratica di sicurezza (1=Ad Hoc, 4=Ottimizzata)</td></tr>
+        <tr><td><strong>Valutazione di maturità</strong></td><td>Un punteggio che indica quanto è matura una pratica di sicurezza: da 1 (Iniziale) a 4 (Gestito) per impostazione predefinita, o fino a 5 con un modello di maturità personalizzato</td></tr>
+        <tr><td><strong>Termine di preavviso</strong></td><td>L'ultimo giorno utile per comunicare alla controparte che un contratto non sarà rinnovato</td></tr>
         <tr><td><strong>NIST 800-171</strong></td><td>Linee guida NIST per la protezione delle Informazioni Non Classificate Controllate (CUI)</td></tr>
-        <tr><td><strong>PCI DSS</strong></td><td>Payment Card Industry Data Security Standard</td></tr>
+        <tr><td><strong>PCI DSS</strong></td><td>Payment Card Industry Data Security Standard (standard di sicurezza dei dati del settore delle carte di pagamento)</td></tr>
+        <tr><td><strong>Playbook</strong></td><td>La posizione dell'ufficio Legale su ogni clausola contrattuale: formulazione preferita, alternativa e linea rossa</td></tr>
         <tr><td><strong>PII</strong></td><td>Personally Identifiable Information &mdash; Informazioni di Identificazione Personale (nomi, email, indirizzi, ecc.)</td></tr>
-        <tr><td><strong>Onboarding Procurement</strong></td><td>Conferma (Sì/No) che un fornitore è stato configurato attraverso il tuo processo di procurement; richiesto, insieme a un VID valido, prima che un fornitore possa essere inviato per la revisione. (Etichettato "VSU Onboarded" sulle istanze aggiornate da versioni precedenti.)</td></tr>
-        <tr><td><strong>Requisito</strong></td><td>Una clausola specifica o un obiettivo di controllo all'interno di un framework di conformità</td></tr>
+        <tr><td><strong>Onboarding dell'approvvigionamento</strong></td><td>Conferma (Sì/No) che un fornitore è stato registrato tramite il processo di approvvigionamento; obbligatoria, insieme a un VID valido, prima che un fornitore possa essere inviato in revisione. (Alcuni modelli più vecchi la chiamano "VSU Onboarded".)</td></tr>
+        <tr><td><strong>Redline</strong></td><td>Una copia di un contratto che mostra ogni modifica come revisione tracciata</td></tr>
+        <tr><td><strong>Requisito</strong></td><td>Una clausola o un obiettivo di controllo specifico all'interno di un framework di conformità</td></tr>
+        <tr><td><strong>Runbook</strong></td><td>Una checklist in una pagina di contratto per un tema specifico, come il CCPA</td></tr>
         <tr><td><strong>SaaS</strong></td><td>Software as a Service &mdash; applicazioni cloud accessibili tramite web</td></tr>
-        <tr><td><strong>Shadow SaaS</strong></td><td>App SaaS utilizzate nell'organizzazione che non sono mai state formalmente approvate o valutate</td></tr>
+        <tr><td><strong>Shadow SaaS</strong></td><td>App SaaS usate nell'organizzazione che non sono mai state formalmente approvate o valutate</td></tr>
+        <tr><td><strong>Firmatario autorizzato</strong></td><td>Una persona che firma i contratti per conto dell'azienda all'interno dell'app</td></tr>
         <tr><td><strong>SOC 2</strong></td><td>Service Organization Control Type 2 &mdash; criteri di trust services per le organizzazioni di servizi</td></tr>
         <tr><td><strong>SPII</strong></td><td>Sensitive PII &mdash; PII Sensibili (codici fiscali, dati finanziari, cartelle cliniche)</td></tr>
         <tr><td><strong>SRS</strong></td><td>Security Risk Scorecard &mdash; la valutazione/il voto di sicurezza esterno della piattaforma per un fornitore</td></tr>
@@ -2083,8 +2445,9 @@
                     <a href="#navigation">Navigazione nella Barra Laterale</a>
                     <a href="#roles">Ruoli Utente &amp; Permessi</a>
                     <a href="#first-login">Il Tuo Primo Accesso</a>
-                    <a href="#whats-new">Novità in 2.6.2</a>
+                    <a href="#whats-new">Novità nella versione 3.1.0</a>
                     <a href="#language">Cambiare la Lingua</a>
+                    <a href="#dashboard-modules">Il tuo profilo e la dashboard</a>
                     <a href="#question-types">Tipi di Domanda Telefono &amp; VAT</a>
 
                     <h4>GRC — Guida Rapida</h4>
@@ -2120,12 +2483,12 @@
                     <a href="#assessment-forms">Moduli di Valutazione &amp; Compilazione AI</a>
                     <a href="#tprm-action-plan">Piano d'Azione Fornitore</a>
                     <a href="#alternate-stakeholders">Stakeholder Alternativo</a>
-                    <a href="#tprm-srs">Security Risk Scorecard</a>
+                    <a href="#tprm-srs">Punteggio SRS</a>
                     <a href="#tprm-fair">Analisi FAIR</a>
                     <a href="#tprm-fourth-party">Rischio di Quarte Parti</a>
+                    <a href="#tprm-shadow-saas">Shadow SaaS</a>
                     <a href="#shadow-saas-requests">Richieste Shadow SaaS</a>
                     <a href="#shadow-saas-privacy-alerts">Avvisi sulla privacy Shadow SaaS</a>
-                    <a href="#tprm-shadow-saas">Shadow SaaS</a>
 
                     <h4>Onboarding &amp; Procurement</h4>
                     <a href="#onboarding-workflow">Onboarding Fornitore</a>
@@ -2138,8 +2501,32 @@
                     <a href="#zscaler">Blocco Zscaler</a>
                     <a href="#breach-alerts">Avvisi di Violazione / Cyber</a>
 
+                    <h4>Legale: CCPA e contratti</h4>
+                    <a href="#legal-overview">La sezione Legale</a>
+                    <a href="#legal-ccpa">Fornitori CCPA</a>
+                    <a href="#legal-contracts">Contratti (CLM)</a>
+                    <a href="#legal-clm-create">Creare e trovare contratti</a>
+                    <a href="#legal-clm-ai">Playbook, IA e runbook</a>
+                    <a href="#legal-clm-word">Word per il Web</a>
+                    <a href="#legal-contract-portal">Link sicuro</a>
+                    <a href="#legal-clm-final-review">Revisione finale</a>
+                    <a href="#legal-clm-approval-rules">Regole di approvazione</a>
+                    <a href="#legal-contract-signature">Firma elettronica</a>
+                    <a href="#legal-clm-signing-authorities">Firmatari autorizzati</a>
+                    <a href="#legal-clm-docusign">Connettore DocuSign</a>
+                    <a href="#legal-clm-acrobat-sign">Connettore Acrobat Sign</a>
+                    <a href="#legal-clm-execution-evidence">Prove di firma</a>
+                    <a href="#legal-clm-renewals">Rinnovi e comunicazioni</a>
+                    <a href="#legal-clm-insurance">Certificati di assicurazione</a>
+                    <a href="#legal-clm-terms">Condizioni vigenti</a>
+                    <a href="#legal-clm-access">Politica di accesso ai contratti</a>
+                    <a href="#legal-clm-account-changes">Compiti quando cambiano gli account</a>
+                    <a href="#legal-clm-import">Importazione dei contratti</a>
+                    <a href="#legal-clm-delete">Eliminazione di un contratto</a>
+                    <a href="#legal-clm-settings">Impostazioni CLM</a>
+
                     <h4>Portale Admin</h4>
-                    <a href="#dashboard-modules">Moduli del cruscotto</a>
+                    <a href="#admin-pages">Orientarsi</a>
                     <a href="#admin-general">Impostazioni Generali</a>
                     <a href="#admin-branding">Branding &amp; Tema</a>
                     <a href="#admin-super-admin">Livello Super-Admin</a>

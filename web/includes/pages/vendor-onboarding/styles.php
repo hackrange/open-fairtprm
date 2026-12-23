@@ -338,6 +338,8 @@
         .status-draft { background: #ffc107; color: #000; }
         .status-submitted { background: #17a2b8; color: #fff; }
         .status-in_review { background: #6f42c1; color: #fff; }
+        .status-ai_review { background: #4338ca; color: #fff; }
+        .status-evaluation { background: #0ea5e9; color: #fff; }
         .status-approved { background: #28a745; color: #fff; }
         .status-rejected { background: #dc3545; color: #fff; }
         .status-inactive { background: #6c757d; color: #fff; }

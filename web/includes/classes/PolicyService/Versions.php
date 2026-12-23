@@ -18,13 +18,14 @@ trait PolicyServiceVersions
             'status' => 'draft',
             'created_by' => $userId,
         ]);
+        $versionId = (int)$this->db->lastInsertId();   // read before the update below resets it
 
         $this->db->update('grc_policies',
             ['current_version' => $nextVersion],
             'id = :id', [':id' => $policyId]
         );
 
-        return (int)$this->db->lastInsertId();
+        return $versionId;
     }
 
     public function approveVersion(int $versionId, int $approverId): void {

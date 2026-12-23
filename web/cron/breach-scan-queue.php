@@ -207,6 +207,7 @@ try {
 
         if ($osintResult['success']) {
             $osintAlerts = $osintResult['alerts'];
+            if (!empty($osintResult['message'])) CronHelper::info($osintResult['message']);
             CronHelper::info("OSINT returned " . count($osintAlerts) . " potential exposure(s)");
             $alerts = array_merge($alerts, $osintAlerts);
             $processed = count($alerts);

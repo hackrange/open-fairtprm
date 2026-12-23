@@ -1,137 +1,27 @@
 <?php /*
-   view-result.php: Page styles. Included in place; runs in the page's scope.
+   view-result.php: Styles of the analysis itself; the page frame is in includes/partials/fair-page-styles.php.
 */ ?>
     <style>
-        :root {
-            --theme-header-color: <?php echo e($theme['header_color']); ?>;
-            --theme-footer-color: <?php echo e($theme['footer_color']); ?>;
-            --theme-button-color: <?php echo e($theme['button_color']); ?>;
-        }
-
-        /* Remove yellow background from navbar pseudo-element */
-        nav.rd-navbar.rd-navbar-modern.rd-navbar-modern-1::before,
-        nav.rd-navbar.rd-navbar-modern.rd-navbar-static::before {
-            display: none !important;
-        }
-        .view-container {
-            padding: 40px 0;
-        }
-        .section-header {
-            
-            color: white;
-            padding: 15px 25px;
-            border-radius: 8px 8px 0 0;
-            margin-top: 25px;
-        }
-        .section-header:first-of-type {
-            margin-top: 0;
-        }
-        .section-header h3 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 500;
-        }
-        .section-content {
-            background: white;
-            border: 1px solid #ddd;
-            border-top: none;
-            border-radius: 0 0 8px 8px;
-            padding: 25px;
-        }
-        .field-row {
-            padding: 15px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .field-row:last-child {
-            border-bottom: none;
-        }
-        .field-label {
-            font-weight: 500;
-            color: #666;
-            margin-bottom: 8px;
-        }
-        .field-value {
-            color: #333;
-            white-space: pre-wrap;
-        }
-        .empty-value {
-            color: #999;
-            font-style: italic;
-        }
-        .status-badge {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 500;
-            display: inline-block;
-        }
-        .status-draft {
-            background: #fff3cd;
-            color: #856404;
-        }
-        .status-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-        .btn {
-            padding: 10px 20px;
-            border-radius: 4px;
-            text-decoration: none;
-            display: inline-block;
-            margin-right: 10px;
-            font-weight: 500;
-        }
-        .btn-primary {
-            background: #ffc211;
-            
-            color: white;
-        }
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-        }
-        .print-btn {
-            background: #007bff;
-            color: white;
-        }
-        .page-title { font-size: 18px; font-weight: 600; color: #333; }
+        .result-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+        .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .page-title { font-size: 18px; font-weight: 600; color: #333; margin: 0 0 5px; }
+        .result-vendor { color: #666; font-size: 14px; margin: 0; }
+        .result-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px 24px; margin-bottom: 20px; }
+        .result-card h2 { font-size: 16px; font-weight: 600; color: #333; margin: 0 0 12px; }
+        .result-card h3 { font-size: 14px; font-weight: 600; color: #333; margin: 18px 0 6px; }
+        .result-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #374151; }
+        .result-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .result-figure { border: 1px solid #e5e7eb; border-left: 3px solid var(--theme-button-color); border-radius: 6px; padding: 12px 14px; }
+        .figure-value { font-size: 18px; font-weight: 600; color: #333; margin: 2px 0 4px; }
+        .field-row { display: grid; grid-template-columns: 240px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+        .field-row:last-child { border-bottom: none; }
+        .field-label { color: #6b7280; font-size: 13px; font-weight: 500; }
+        .field-value { color: #374151; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .field-note { color: #6b7280; font-size: 12px; line-height: 1.6; margin: 0; }
+        @media (max-width: 700px) { .field-row { grid-template-columns: 1fr; gap: 4px; } }
         @media print {
-            .no-print {
-                display: none;
-            }
-            .section-header {
-                background: #ff6543 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-        }
-        .user-menu {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 10px;
-        }
-        .user-menu a {
-            color: #333;
-            text-decoration: none;
-            padding: 8px 15px;
-            border-radius: 4px;
-            background: rgba(255,101,67,0.1);
-            transition: background 0.2s;
-        }
-        .user-menu a:hover {
-            background: rgba(255,101,67,0.2);
-        }
-        .rd-navbar-brand {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            background-color: var(--theme-header-color);
-            padding: 15px 20px;
-            border-radius: 8px;
-        }
-        .rd-navbar-brand a,
-        .rd-navbar-brand div {
-            color: white !important;
+            .no-print, .sidebar { display: none !important; }
+            .main-content { padding: 0; background: #fff; }
+            .result-card { break-inside: avoid; }
         }
     </style>

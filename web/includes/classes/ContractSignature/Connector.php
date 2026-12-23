@@ -22,6 +22,15 @@ trait ContractSignConnector
             || (bool)$this->db->fetchOne("SELECT 1 FROM contract_adobesign_agreements WHERE contract_id = :c AND status IN ('creating', 'sent') LIMIT 1", [':c' => $contractId]);
     }
 
+    /** Signature requests of this contract that a connector recorded: [request id => true]. */
+    public function connectorRequests(int $contractId): array
+    {
+        $rows = $this->db->fetchAll("SELECT request_id FROM contract_docusign_envelopes WHERE contract_id = :c AND request_id IS NOT NULL
+                                     UNION SELECT request_id FROM contract_adobesign_agreements WHERE contract_id = :d AND request_id IS NOT NULL",
+                                    [':c' => $contractId, ':d' => $contractId]);
+        return array_fill_keys(array_map('intval', array_column($rows, 'request_id')), true);
+    }
+
     /**
      * Everything checked and prepared for sending the locked version: the same gates as create().
      * Returns ['contract', 'version', 'pdf', 'sha256', 'pages', 'signers' => [...], 'fields' => [signer position => [spot, ...]]].
@@ -36,7 +45,7 @@ trait ContractSignConnector
         if ($block !== '') throw new RuntimeException($block);
         $list = $this->validSigners($signers);
         $v = $this->svc->version($contractId, (int)$contract['signature_version_id']);
-        if ($this->svc->finalityIssues($v)) throw new RuntimeException('contracts.err_not_final');
+        if ($this->svc->finalityIssues($v)) throw new ContractNotFinalError($this->svc->finalityDetail($v));
         $seal = new ContractSeal($this->db);
         $cache = $this->signCache($v);
         $pdf = $cache['pdf'];

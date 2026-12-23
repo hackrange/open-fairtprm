@@ -1,26 +1,6 @@
 <?php // vendor-onboarding: tab bar and the Vendor tab cards. ?>
 
                 <?php
-                // Determine which tab to show (from URL param after note redirect, etc.)
-                $activeTab = isset($_GET['tab']) ? $_GET['tab'] : 'vendor';
-                // saas_data is valid only when that tab is shown (Grip data or the privacy review).
-                if (!in_array($activeTab, array_merge(['vendor', 'custom_data', 'notes', 'assessments', 'fair', 'risks', 'documents', 'subprocessors', 'action_plan'], !empty($showGripSaasTab) ? ['saas_data'] : []))) {
-                    $activeTab = 'vendor';
-                }
-                // Action Plan is admin/cyber_tprm only
-                if ($activeTab === 'action_plan' && !$canManageScheduledActions) {
-                    $activeTab = 'vendor';
-                }
-                // Procurement-only users cannot access FAIR or Assessments tabs
-                if (($activeTab === 'fair' && !$canSeeFairTab) || ($activeTab === 'assessments' && !$canSeeAssessmentsTab)) {
-                    $activeTab = 'vendor';
-                }
-                // SECURITY (OPE-037): stakeholder-only users cannot access the FAIR tab
-                // (confidential financials, and the lookup keys on a mutable name). The
-                // tab button is already hidden from them; this blocks a direct ?tab=fair.
-                if ($isStakeholderOnly && $activeTab === 'fair') {
-                    $activeTab = 'vendor';
-                }
                 // Custom Data tab badge counts only POPULATED fields (a non-empty
                 // scalar value or a non-empty multi-select list), not the number of
                 // fields defined on the template. When nothing is filled in, no badge.
@@ -39,13 +19,13 @@
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'vendor' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'vendor' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'vendor' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_vendor')); ?>
                     </button>
-                    <?php if ($showGripSaasTab): ?>
+                    <?php if ($tabAllowed['saas_data']): ?>
                     <button type="button" data-action="showVendorTab" data-arg="saas_data" id="vendorTab_saas_data" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'saas_data' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'saas_data' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'saas_data' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_saas_data')); ?>
                     </button>
                     <?php endif; ?>
-                    <?php if (!empty($customOnboardingData) || ($editMode && $requestId > 0)): ?>
+                    <?php if ($tabAllowed['custom_data']): ?>
                     <button type="button" data-action="showVendorTab" data-arg="custom_data" id="vendorTab_custom_data" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'custom_data' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'custom_data' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'custom_data' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_custom_data')); ?>
@@ -61,7 +41,7 @@
                             <span style="background: var(--theme-header-color); color: white; font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-left: 4px;"><?php echo $vendorNotesCount; ?></span>
                         <?php endif; ?>
                     </button>
-                    <?php if ($canManageScheduledActions): ?>
+                    <?php if ($tabAllowed['action_plan']): ?>
                     <button type="button" data-action="showVendorTab" data-arg="action_plan" id="vendorTab_action_plan" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'action_plan' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'action_plan' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'action_plan' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_action_plan')); ?>
@@ -70,7 +50,7 @@
                         <?php endif; ?>
                     </button>
                     <?php endif; ?>
-                    <?php if (!$isStakeholderOnly && $canSeeAssessmentsTab): ?>
+                    <?php if ($tabAllowed['assessments']): ?>
                     <button type="button" data-action="showVendorTab" data-arg="assessments" id="vendorTab_assessments" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'assessments' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'assessments' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'assessments' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_assessments')); ?>
@@ -79,14 +59,14 @@
                         <?php endif; ?>
                     </button>
                     <?php endif; ?>
-                    <?php if ($canSeeFairTab && !empty($vendorFairAnalyses)): ?>
+                    <?php if ($tabAllowed['fair']): ?>
                     <button type="button" data-action="showVendorTab" data-arg="fair" id="vendorTab_fair" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'fair' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'fair' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'fair' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_fair_assessment')); ?>
                         <span style="background: var(--theme-header-color); color: white; font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-left: 4px;"><?php echo count($vendorFairAnalyses); ?></span>
                     </button>
                     <?php endif; ?>
-                    <?php if (!$isStakeholderOnly): ?>
+                    <?php if ($tabAllowed['risks']): ?>
                     <button type="button" data-action="showVendorTab" data-arg="risks" id="vendorTab_risks" class="vendor-section-tab"
                         style="padding: 10px 18px; border: none; border-bottom: 2px solid <?php echo $activeTab === 'risks' ? 'var(--theme-header-color)' : 'transparent'; ?>; background: none; cursor: pointer; font-size: 13px; font-weight: <?php echo $activeTab === 'risks' ? '600' : '500'; ?>; color: <?php echo $activeTab === 'risks' ? 'var(--theme-header-color)' : '#6b7280'; ?>; margin-bottom: -2px;">
                         <?php echo e(t('vendor-onboarding.tab_risks')); ?>
@@ -176,7 +156,7 @@
                     // Fields that procurement-only users are allowed to edit
                     $procurementEditableFields = ['vendor_name', 'vendor_type', 'vendor_id',
                         'primary_contact_details', 'primary_contact_email',
-                        'primary_contact_title', 'primary_contact_phone'];
+                        'primary_contact_title', 'primary_contact_phone', 'vsu_onboarded'];
                     // Helper: render a dual-mode field (display + edit input)
                     function dualField($request, $field, $label, $type = 'text', $options = []) {
                         global $canEdit, $canEditProcurementFields, $procurementEditableFields, $hiddenOnboardingFields;
@@ -185,10 +165,11 @@
                         // never wipes the value).
                         if (!empty($hiddenOnboardingFields) && isset($hiddenOnboardingFields[strtolower($field)])) return;
                         $val = getFieldValue($request, $field);
+                        $fieldEditable = $canEdit || ($canEditProcurementFields && in_array($field, $procurementEditableFields, true));
                         echo '<div class="vendor-field-row">';
                         echo '<span class="vendor-field-label">' . e($label) . '</span>';
-                        // Display mode
-                        echo '<span class="vendor-field-display">';
+                        // Display mode. A field this viewer cannot edit keeps its value on screen in edit mode.
+                        echo '<span class="' . ($fieldEditable ? 'vendor-field-display' : 'vendor-field-static') . '">';
                         if ($type === 'yes_no') {
                             echo renderYesNo($val);
                         } elseif ($type === 'yes_no_unknown') {
@@ -260,7 +241,6 @@
                         }
                         echo '</span>';
                         // Edit mode — only render if this field is editable
-                        $fieldEditable = $canEdit || ($canEditProcurementFields && in_array($field, $procurementEditableFields));
                         if ($fieldEditable) {
                         echo '<span class="vendor-field-edit" style="display:none;">';
                         if ($type === 'yes_no') {
@@ -316,7 +296,7 @@
                         if (!empty($hiddenOnboardingFields) && isset($hiddenOnboardingFields[strtolower($field)])) return;
                         $val = getFieldValue($request, $field);
                         echo '<div class="vendor-field-justification-wrap">';
-                        if ($val) echo '<div class="vendor-field-justification vendor-field-display">' . e($val) . '</div>';
+                        if ($val) echo '<div class="vendor-field-justification' . ($canEdit ? ' vendor-field-display' : '') . '">' . e($val) . '</div>';
                         if ($canEdit) {
                             echo '<div class="vendor-field-edit" style="display:none;padding:0 0 8px 0;"><textarea name="' . e($field) . '" style="width:100%;padding:4px 8px;border:1px solid #ddd;border-radius:4px;font-size:12px;font-family:inherit;" rows="2" placeholder="' . e(t('vendor-onboarding.justification_placeholder')) . '">' . e($val) . '</textarea></div>';
                         }

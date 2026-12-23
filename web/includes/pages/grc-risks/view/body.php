@@ -287,7 +287,8 @@
                 <span class="heatmap-active-label" id="heatmapFilterLabel"></span>
             </div>
 
-            <table class="grc-table">
+            <div class="risk-table-wrap">
+            <table class="grc-table risk-table">
                 <thead>
                     <tr>
                         <th class="sortable" data-sort-key="ref"><?php echo e(t('grc-risks.col_reference')); ?></th>
@@ -325,9 +326,9 @@
                         $rowLikelihood = $likelihoodNumeric[$r['likelihood'] ?? 'possible'] ?? 3;
                         $rowImpact = $impactNumeric[$r['impact'] ?? 'moderate'] ?? 3;
                     ?>
-                    <tr class="risk-row" data-title="<?php echo e(strtolower($r['title'])); ?>" data-controls="<?php echo e(strtolower($rowControlNames)); ?>" data-likelihood="<?php echo $rowLikelihood; ?>" data-impact="<?php echo $rowImpact; ?>" data-ref="<?php echo e($r['risk_ref']); ?>" data-category="<?php echo e($r['risk_category'] ?? ''); ?>" data-owner="<?php echo e(strtolower($r['owner_name'] ?? '')); ?>" data-inherent="<?php echo $iScore; ?>" data-residual="<?php echo $rScore; ?>" data-treatment="<?php echo e($r['risk_treatment'] ?? ''); ?>" data-status="<?php echo e($r['status'] ?? ''); ?>">
+                    <tr class="risk-row" data-title="<?php echo e(strtolower($r['title'])); ?>" data-controls="<?php echo e(strtolower($rowControlNames)); ?>" data-control-names="<?php echo e($rowControlNames); ?>" data-likelihood="<?php echo $rowLikelihood; ?>" data-impact="<?php echo $rowImpact; ?>" data-ref="<?php echo e($r['risk_ref']); ?>" data-category="<?php echo e($r['risk_category'] ?? ''); ?>" data-owner="<?php echo e(strtolower($r['owner_name'] ?? '')); ?>" data-inherent="<?php echo $iScore; ?>" data-residual="<?php echo $rScore; ?>" data-treatment="<?php echo e($r['risk_treatment'] ?? ''); ?>" data-status="<?php echo e($r['status'] ?? ''); ?>">
                         <td><a href="grc-risks.php?view=<?php echo (int)$r['id']; ?>" style="color:#3b82f6;text-decoration:none;font-weight:500;"><?php echo e($r['risk_ref']); ?></a></td>
-                        <td><?php echo e($r['title']); ?></td>
+                        <td class="risk-title"><span title="<?php echo e($r['title']); ?>"><?php echo e($r['title']); ?></span></td>
                         <td><?php echo e($rc['category_labels'][$r['risk_category'] ?? ''] ?? ucfirst(str_replace('_', ' ', $r['risk_category'] ?? '-'))); ?></td>
                         <td><?php echo e($r['owner_name'] ?? '-'); ?></td>
                         <td><?php echo e($rc['likelihood_labels'][$r['likelihood'] ?? ''] ?? ucfirst(str_replace('_', ' ', $r['likelihood'] ?? '-'))); ?></td>
@@ -352,6 +353,7 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
             <?php if (!empty($risks)): ?>
             <div class="pagination-bar" id="paginationBar">

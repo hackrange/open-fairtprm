@@ -20,7 +20,7 @@
                     <div class="clm-cmt clm-cmt-<?php echo e($cm['visibility']); ?>" data-comment="<?php echo e($cm['id']); ?>" data-visibility="<?php echo e($cm['visibility']); ?>">
                         <span class="clm-pill <?php echo $cm['visibility'] === 'internal' ? 'clm-warn' : 'clm-good'; ?>"><?php echo e(t('contracts.vis_' . $cm['visibility'])); ?></span>
                         <?php if ($cm['parent'] !== ''): ?><span class="clm-small"><?php echo e(t('contracts.comment_reply')); ?></span><?php endif; ?>
-                        <strong><?php echo e($cm['author'] ?: '?'); ?></strong> <span class="clm-small"><?php echo e($cm['date']); ?></span>
+                        <strong><?php echo e($cm['author'] ?: '?'); ?></strong> <span class="clm-small"><?php echo e(ContractService::localTime($cm['date'])); ?></span>
                         <div><?php echo nl2br(e($cm['text'])); ?></div>
                         <?php if ($clmCanComment): ?>
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-vis-form" data-disable-on-submit>

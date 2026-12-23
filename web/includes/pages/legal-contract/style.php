@@ -43,6 +43,7 @@
         .clm-sd-pageno { position:absolute; top:-12px; left:0; font-size:11px; color:#6b7280; }
         .clm-sd-field { position:absolute; box-sizing:border-box; border:2px solid var(--sd, #2563eb); background:color-mix(in srgb, var(--sd, #2563eb) 14%, transparent); border-radius:3px; font-size:11px; line-height:1.1; color:#111; cursor:move; touch-action:none; user-select:none; overflow:visible; }
         .clm-sd-field span { position:absolute; left:3px; top:1px; right:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+        .clm-sd-field.over { outline:2px dashed #b91c1c; outline-offset:1px; }
         .clm-sd-field.sel { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--sd, #2563eb); z-index:3; }
         .clm-sd-x { position:absolute; top:-9px; right:-9px; width:18px; height:18px; border-radius:50%; border:0; background:#111; color:#fff; font-size:12px; line-height:18px; padding:0; cursor:pointer; display:none; }
         .clm-sd-field.sel .clm-sd-x, .clm-sd-field:hover .clm-sd-x { display:block; }

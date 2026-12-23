@@ -10,12 +10,12 @@ $pdfHtml .= '<div style="margin-bottom:12pt;">';
 $pdfHtml .= '<div class="stat-box"><div class="stat-label">CSF Maturity</div><div class="stat-value" style="color:' . scoreColor($sc) . ';">' . $h($overallScore) . '</div><div class="stat-label">' . $h(scoreTier($sc)) . '</div></div>';
 $pdfHtml .= '<div class="stat-box"><div class="stat-label">Compliance</div><div class="stat-value" style="color:#3b82f6;">' . $compliancePct . '%</div><div class="stat-label">Overall Rate</div></div>';
 $pdfHtml .= '<div class="stat-box"><div class="stat-label">Questions</div><div class="stat-value" style="color:#374151;">' . $answered . '/' . $totalQuestions . '</div><div class="stat-label">Answered</div></div>';
-$pdfHtml .= '<div class="stat-box"><div class="stat-label">Gaps Found</div><div class="stat-value" style="color:' . ($gapCount > 0 ? '#dc3545' : '#059669') . ';">' . $gapCount . '</div><div class="stat-label">Non-Conformities</div></div>';
+$pdfHtml .= '<div class="stat-box"><div class="stat-label">Gaps Found</div><div class="stat-value" style="color:' . ($gapCount > 0 ? '#dc3545' : '#059669') . ';">' . $gapCount . '</div><div class="stat-label">Partial or Non-Conforming</div></div>';
 $pdfHtml .= '</div>';
 
 $pdfHtml .= '<h2>Security Domain Scores</h2>';
 $_mc_dom = getMaturityConfig();
-$pdfHtml .= '<p style="font-size:8pt;color:#374151;">The following table shows the maturity score for each of the 14 unified security domains, scored on a 1&ndash;' . $_mc_dom['level_count'] . ' maturity scale.</p>';
+$pdfHtml .= '<p style="font-size:8pt;color:#374151;">The following table shows the maturity score for each of the ' . $domainCount . ' unified security domains, scored on a 1&ndash;' . $_mc_dom['level_count'] . ' maturity scale.</p>';
 
 $pdfHtml .= '<table><thead><tr><th style="width:50pt;">Code</th><th>Domain Name</th><th style="width:45pt;">Score</th><th style="width:100pt;">Tier</th><th style="width:130pt;">Bar</th></tr></thead><tbody>';
 
@@ -45,10 +45,10 @@ $pdfHtml .= '</tbody></table>';
 
 $pdfHtml .= '<div class="page-break"></div>';
 $pdfHtml .= '<h2>Framework Compliance</h2>';
-$pdfHtml .= '<p style="font-size:8pt;color:#374151;">The unified assessment maps each security question to specific framework requirements. The compliance percentage below reflects the proportion of mapped requirements that have been satisfied (conforming, with partial conformity weighted at 50%).</p>';
+$pdfHtml .= '<p style="font-size:8pt;color:#374151;">The unified assessment maps each security question to specific framework requirements. Question readiness below is the proportion of mapped questions that have been satisfied (conforming, with partial conformity weighted at 50%).</p>';
 
 if (!empty($frameworks)) {
-    $pdfHtml .= '<table><thead><tr><th>Framework</th><th style="width:90pt;">Total Requirements</th><th style="width:80pt;">Conforming</th><th style="width:80pt;">Compliance %</th><th style="width:130pt;">Bar</th></tr></thead><tbody>';
+    $pdfHtml .= '<table><thead><tr><th>Framework</th><th style="width:90pt;">Mapped Questions</th><th style="width:80pt;">Conforming</th><th style="width:80pt;">Question Readiness</th><th style="width:130pt;">Bar</th></tr></thead><tbody>';
     foreach ($frameworks as $fw) {
         $fwPct = (int)($fw['compliance_pct'] ?? 0);
         $barColor = $fwPct >= 80 ? '#059669' : ($fwPct >= 50 ? '#f59e0b' : '#dc3545');

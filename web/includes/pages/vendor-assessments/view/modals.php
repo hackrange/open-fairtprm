@@ -76,7 +76,7 @@
                     </div>
                     <div class="form-group">
                         <label><?php echo e(t('vendor-assessments.label_requester_email')); ?></label>
-                        <input type="email" name="vendor_email" id="vendorEmail" class="form-control" value="<?php echo $preselectedVendor ? e($preselectedVendor['vendor_email']) : e($user['email']); ?>">
+                        <input type="email" name="vendor_email" id="vendorEmail" class="form-control" value="<?php echo e($user['email']); ?>">
                         <div class="form-help"><?php echo e(t('vendor-assessments.help_requester_email')); ?></div>
                     </div>
                 </div>

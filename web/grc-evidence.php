@@ -61,7 +61,8 @@ if (!empty($_GET['type'])) {
     $params[':type'] = $_GET['type'];
 }
 if (!empty($_GET['status'])) {
-    $where[] = 'e.status = :status';
+    // The same rule as the status shown: a passed valid-until date turns "current" into "expired".
+    $where[] = "(CASE WHEN e.status = 'current' AND e.valid_until IS NOT NULL AND e.valid_until < NOW() THEN 'expired' ELSE e.status END) = :status";
     $params[':status'] = $_GET['status'];
 }
 if (!empty($_GET['expiry'])) {
@@ -161,19 +162,12 @@ $currentPage = 'grc_evidence';
                 <div class="detail-grid">
                     <div class="detail-item">
                         <div class="label"><?php echo e(t('grc-evidence.type')); ?></div>
-                        <div class="value"><?php echo e(ucfirst($evidenceDetail['evidence_type'] ?? '-')); ?></div>
+                        <div class="value"><?php echo e(GRCService::evidenceTypeLabel($evidenceDetail['evidence_type'] ?? null)); ?></div>
                     </div>
                     <div class="detail-item">
                         <div class="label"><?php echo e(t('grc-evidence.status')); ?></div>
                         <div class="value">
-                            <?php
-                            $evStatus = $evidenceDetail['status'] ?? 'current';
-                            $isExpired = !empty($evidenceDetail['valid_until']) && strtotime($evidenceDetail['valid_until']) < time();
-                            $isExpiring = !empty($evidenceDetail['valid_until']) && !$isExpired && strtotime($evidenceDetail['valid_until']) < strtotime('+30 days');
-                            if ($isExpired) $evStatus = 'expired';
-                            elseif ($isExpiring) $evStatus = 'expiring';
-                            ?>
-                            <span class="status-badge status-<?php echo e($evStatus); ?>"><?php echo e(ucfirst($evStatus)); ?></span>
+                            <span class="status-badge status-<?php echo e(GRCService::evidenceStatus($evidenceDetail)); ?>"><?php echo e(GRCService::evidenceStatusLabel($evidenceDetail)); ?></span>
                         </div>
                     </div>
                     <div class="detail-item">
@@ -397,8 +391,8 @@ $currentPage = 'grc_evidence';
                         <label><?php echo e(t('grc-evidence.type')); ?></label>
                         <select name="type" class="auto-submit">
                             <option value=""><?php echo e(t('grc-evidence.all_types')); ?></option>
-                            <?php foreach (['document', 'screenshot', 'api_log', 'report', 'configuration', 'certificate', 'policy', 'automated', 'manual_upload'] as $t): ?>
-                            <option value="<?php echo e($t); ?>" <?php echo ($_GET['type'] ?? '') === $t ? 'selected' : ''; ?>><?php echo e(ucfirst($t)); ?></option>
+                            <?php foreach (GRCService::evidenceTypes() as $t): ?>
+                            <option value="<?php echo e($t); ?>" <?php echo ($_GET['type'] ?? '') === $t ? 'selected' : ''; ?>><?php echo e(GRCService::evidenceTypeLabel($t)); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -445,12 +439,7 @@ $currentPage = 'grc_evidence';
                     <?php if (empty($evidence)): ?>
                     <tr><td colspan="<?php echo $readOnly ? 7 : 8; ?>" style="text-align:center;color:#6b7280;padding:30px;"><?php echo e(t('grc-evidence.no_evidence')); ?></td></tr>
                     <?php else: ?>
-                    <?php foreach ($evidence as $ev):
-                        $isExp = !empty($ev['valid_until']) && strtotime($ev['valid_until']) < time();
-                        $isExpSoon = !empty($ev['valid_until']) && !$isExp && strtotime($ev['valid_until']) < strtotime('+30 days');
-                        $statusClass = $isExp ? 'expired' : ($isExpSoon ? 'expiring' : ($ev['status'] ?? 'current'));
-                        $statusText = $isExp ? 'Expired' : ($isExpSoon ? 'Expiring Soon' : ucfirst($ev['status'] ?? 'current'));
-                    ?>
+                    <?php foreach ($evidence as $ev): ?>
                     <tr>
                         <td><a href="grc-evidence.php?view=<?php echo (int)$ev['id']; ?>" style="color:#3b82f6;font-weight:500;"><?php echo e($ev['evidence_ref']); ?></a></td>
                         <td>
@@ -459,8 +448,8 @@ $currentPage = 'grc_evidence';
                             <br><a href="<?php echo e($ev['external_url']); ?>" target="_blank" rel="noopener" style="font-size:11px;color:#6b7280;">&#128279; <?php echo e(strlen($ev['external_url']) > 50 ? substr($ev['external_url'], 0, 50) . '...' : $ev['external_url']); ?></a>
                             <?php endif; ?>
                         </td>
-                        <td><?php echo e(ucfirst($ev['evidence_type'] ?? '-')); ?></td>
-                        <td><span class="status-badge status-<?php echo e($statusClass); ?>"><?php echo e($statusText); ?></span></td>
+                        <td><?php echo e(GRCService::evidenceTypeLabel($ev['evidence_type'] ?? null)); ?></td>
+                        <td><span class="status-badge status-<?php echo e(GRCService::evidenceStatus($ev)); ?>"><?php echo e(GRCService::evidenceStatusLabel($ev)); ?></span></td>
                         <td><?php echo $ev['valid_until'] ? e(date('M j, Y', strtotime($ev['valid_until']))) : '-'; ?></td>
                         <td style="text-align:center;"><?php echo (int)$ev['linked_controls']; ?></td>
                         <td><?php echo $ev['collected_at'] ? e(date('M j, Y', strtotime($ev['collected_at']))) : '-'; ?></td>

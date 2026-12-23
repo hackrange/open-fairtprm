@@ -222,13 +222,62 @@ final class ContractVendorRisk
     private const OUR_TERMS = ['Customer', 'Client', 'Buyer', 'Purchaser', 'Licensee', 'Subscriber'];
     private const THEIR_TERMS = ['Supplier', 'Vendor', 'Service Provider', 'Provider', 'Contractor', 'Consultant', 'Licensor', 'Seller'];
 
-    /**
-     * The defined terms the document uses for us and for the vendor
-     * ("Customer" / "Supplier" when it uses none of the usual ones). A term
-     * defined in quotes wins over one that is only mentioned.
-     */
-    public static function partyTerms(array $paragraphs): array
+    /** Defined terms that never name a party. */
+    private const NOT_A_PARTY = '/^(?:part(?:y|ies)|(?:this |the )?(?:master )?(?:services? )?agreement|msa|sow|dpa|effective date|affiliates?|services?|term|exhibit.*|schedule.*)$/i';
+
+    /** A company name without its legal form: "ACME Cloud, Inc." gives "acme cloud". */
+    private static function bareName(string $name): string
     {
+        $n = mb_strtolower(trim(preg_replace('/[^\p{L}\p{N}&]+/u', ' ', $name) ?? ''));
+        return trim(preg_replace('/(?:\s+(?:inc|incorporated|llc|ltd|limited|corp|corporation|company|co|gmbh|plc|llp|lp|ag|sa|bv|pty))+$/u', '', $n) ?? $n);
+    }
+
+    /**
+     * Terms the opening paragraphs define for the parties, such as: ACME Cloud, Inc. ("ACME").
+     * Returns [[term, the text naming the party], ...].
+     */
+    private static function definedParties(array $paragraphs): array
+    {
+        $open = mb_substr(implode("\n", array_map('strval', array_slice($paragraphs, 0, 25))), 0, 8000);
+        if (!preg_match_all('/\(([^()]{2,200})\)/u', $open, $m, PREG_OFFSET_CAPTURE)) return [];
+        $out = []; $from = 0;
+        foreach ($m[1] as $i => [$inner, $at]) {
+            if (!preg_match_all('/["\x{201C}\x{201D}]([^"\x{201C}\x{201D}]{2,40})["\x{201D}]/u', $inner, $q)) continue;
+            $before = mb_substr(mb_scrub(substr($open, $from, $m[0][$i][1] - $from), 'UTF-8'), -300);
+            $from = $m[0][$i][1] + strlen($m[0][$i][0]);
+            $terms = array_values(array_filter(array_map([self::class, 'cleanTerm'], $q[1]), fn($t) => $t !== '' && !preg_match(self::NOT_A_PARTY, $t)));
+            if (!$terms) continue;
+            // ("ACME" or the "Supplier"): the role is the term the clauses use.
+            $role = array_values(array_intersect($terms, self::OUR_TERMS, self::THEIR_TERMS)) ?: array_values(array_intersect($terms, array_merge(self::OUR_TERMS, self::THEIR_TERMS)));
+            $out[] = [$role[0] ?? $terms[0], ' ' . trim(mb_strtolower(preg_replace('/[^\p{L}\p{N}&]+/u', ' ', $before) ?? '')) . ' '];
+        }
+        return $out;
+    }
+
+    /**
+     * The defined terms the document uses for us and for the vendor. The vendor's (or our own) name next to a term
+     * defined in the opening decides; then the usual role words, a defined one before one only mentioned. A side the
+     * document does not settle is "Customer" / "Supplier" with us_known / them_known false.
+     */
+    public static function partyTerms(array $paragraphs, array $vendorNames = [], string $ourName = ''): array
+    {
+        $defs = self::definedParties($paragraphs);
+        $named = function (array $names) use ($defs): ?int {
+            foreach (array_filter(array_map([self::class, 'bareName'], $names), fn($n) => mb_strlen($n) >= 2) as $n) {
+                foreach ($defs as $i => [, $who]) if (str_contains($who, " $n ")) return $i;
+            }
+            return null;
+        };
+        $iThem = $named($vendorNames); $iUs = $named([$ourName]);
+        if ($iUs !== null && $iUs === $iThem) $iUs = $iThem = null;
+        // Two parties are defined and one is known: the other is the other one.
+        $firms = array_keys(array_filter($defs, fn($d) => preg_match('/ (?:inc|incorporated|llc|ltd|limited|corp|corporation|company|gmbh|plc|llp|lp|ag|bv|pty) /', $d[1])));
+        if (count($firms) === 2) {
+            if ($iUs === null && $iThem !== null && in_array($iThem, $firms, true)) $iUs = array_values(array_diff($firms, [$iThem]))[0];
+            elseif ($iThem === null && $iUs !== null && in_array($iUs, $firms, true)) $iThem = array_values(array_diff($firms, [$iUs]))[0];
+        }
+        $us = $iUs !== null ? $defs[$iUs][0] : ''; $them = $iThem !== null ? $defs[$iThem][0] : '';
+        if ($us !== '' && $us === $them) $us = $them = '';
         $text = implode("\n", array_map('strval', $paragraphs));
         $pick = function (array $cands, string $default) use ($text) {
             $best = $default; $bestScore = 0;
@@ -239,11 +288,13 @@ final class ContractVendorRisk
                 $score = $uses ? $defined + $uses : 0;
                 if ($score > $bestScore) { $best = $t; $bestScore = $score; }
             }
-            return $best;
+            // Mentioned once or twice only ("our vendors"): not a term the document uses for a party.
+            return [$best, $bestScore >= 3];
         };
-        $us = $pick(self::OUR_TERMS, 'Customer');
-        $them = $pick(array_values(array_filter(self::THEIR_TERMS, fn($t) => $t !== $us)), 'Supplier');
-        return ['us' => $us, 'them' => $them];
+        $usKnown = $us !== ''; $themKnown = $them !== '';
+        if (!$usKnown) [$us, $usKnown] = $pick(array_values(array_diff(self::OUR_TERMS, [$them])), 'Customer');
+        if (!$themKnown) [$them, $themKnown] = $pick(array_values(array_diff(self::THEIR_TERMS, [$us])), 'Supplier');
+        return ['us' => $us, 'them' => $them, 'us_known' => $usKnown, 'them_known' => $themKnown];
     }
 
     /** A clean defined term from a form ('' when unusable). */
@@ -273,7 +324,7 @@ final class ContractVendorRisk
         $versions = $svc->versions($cid);
         $newest = $versions[0] ?? null;
         $out = ['profile' => null, 'prot' => [], 'gaps' => [], 'review' => null, 'review_version_no' => 0,
-                'newest' => $newest, 'paras' => [], 'terms' => ['us' => 'Customer', 'them' => 'Supplier']];
+                'newest' => $newest, 'paras' => [], 'terms' => ['us' => 'Customer', 'them' => 'Supplier', 'us_known' => false, 'them_known' => false]];
         $out['profile'] = self::profile($db, $contract['vendor_request_id'] ? (int)$contract['vendor_request_id'] : null);
         // A risk of the contract itself: it renews automatically.
         if ($out['profile'] && in_array((string)($contract['renewal_type'] ?? ''), ['auto', 'evergreen'], true)) {
@@ -284,7 +335,8 @@ final class ContractVendorRisk
             try {
                 $out['paras'] = array_values(array_filter(array_map('strval', $svc->versionText($newest, 'accepted')), fn($t) => trim($t) !== ''));
             } catch (Throwable $e) { $out['paras'] = []; }
-            $out['terms'] = self::partyTerms($out['paras']);
+            $out['terms'] = self::partyTerms($out['paras'], [(string)($contract['vendor_name'] ?? ''), (string)($contract['counterparty_name'] ?? '')],
+                                               (string)getAppConfig('company_name', ''));
         }
         if (ContractReviewService::optionOn()) {
             $latest = $ai->latestByVersion($cid);

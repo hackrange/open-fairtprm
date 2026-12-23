@@ -141,11 +141,14 @@
             activeGroupFilter = null;
             document.querySelectorAll('.group-filter-tag').forEach(tag => {
                 tag.classList.remove('active');
+                tag.setAttribute('aria-pressed', 'false');
             });
         } else {
             activeGroupFilter = groupName;
             document.querySelectorAll('.group-filter-tag').forEach(tag => {
-                tag.classList.toggle('active', tag.dataset.group === groupName);
+                const on = tag.dataset.group === groupName;
+                tag.classList.toggle('active', on);
+                tag.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
         }
         currentPage = 1;
@@ -157,6 +160,7 @@
         activeGroupFilter = null;
         document.querySelectorAll('.group-filter-tag').forEach(tag => {
             tag.classList.remove('active');
+            tag.setAttribute('aria-pressed', 'false');
         });
         currentPage = 1;
         searchInput.focus();

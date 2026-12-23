@@ -8,8 +8,8 @@
             <div class="detail-card">
                 <h3><?php echo e($policyDetail['policy_ref']); ?> - <?php echo e($policyDetail['title']); ?></h3>
                 <div class="detail-grid">
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_status')); ?></div><div class="value"><span class="status-badge status-<?php echo e($policyDetail['status']); ?>"><?php echo e(ucfirst($policyDetail['status'])); ?></span></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_category')); ?></div><div class="value"><?php echo e(ucfirst($policyDetail['category'] ?? '-')); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_status')); ?></div><div class="value"><span class="status-badge status-<?php echo e($policyDetail['status']); ?>"><?php echo e(GRCService::policyStatusLabel($policyDetail['status'])); ?></span></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_category')); ?></div><div class="value"><?php echo e(GRCService::policyCategoryLabel($policyDetail['category'] ?? null)); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_owner')); ?></div><div class="value"><?php echo e($policyDetail['owner_name'] ?? '-'); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_current_version')); ?></div><div class="value">v<?php echo (int)$policyDetail['current_version']; ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_next_review')); ?></div><div class="value"><?php echo $policyDetail['next_review_date'] ? e(date('M j, Y', strtotime($policyDetail['next_review_date']))) : '-'; ?></div></div>
@@ -95,7 +95,7 @@
             }
             ?>
             <?php if ($currentContent): ?>
-            <div class="policy-content"><?php echo nl2br(e($currentContent)); ?></div>
+            <div class="policy-content"><?php echo SafeMarkdown::render($currentContent); // encodes the text itself ?></div>
             <?php endif; ?>
 
             <!-- Version History -->
@@ -107,7 +107,7 @@
                     <li>
                         <div style="flex:1;">
                             <strong>v<?php echo (int)$v['version_number']; ?></strong>
-                            <span class="status-badge status-<?php echo e($v['status']); ?>" style="margin-left:8px;"><?php echo e(ucfirst($v['status'])); ?></span>
+                            <span class="status-badge status-<?php echo e($v['status']); ?>" style="margin-left:8px;"><?php echo e(GRCService::policyStatusLabel($v['status'])); ?></span>
                             <div style="font-size:12px;color:#6b7280;margin-top:4px;">
                                 <?php echo e($v['change_summary'] ?? ''); ?>
                                 &middot; by <?php echo e($v['created_by_name'] ?? 'Unknown'); ?>

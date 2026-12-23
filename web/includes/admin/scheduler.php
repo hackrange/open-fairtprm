@@ -319,7 +319,7 @@ $timezones = timezone_identifiers_list();
                         </td>
                         <td>
                             <?php if (!$lastExec): ?>
-                                <span class="badge" style="background: #f3f4f6; color: #6b7280;"><?php echo e(t('admin_scheduler.never_run')); ?></span>
+                                <span class="badge" style="background: #f3f4f6; color: #6b7280;"><?php echo e(t($cfg['enabled'] === '1' ? 'admin_scheduler.never_run' : 'admin_scheduler.switched_off')); ?></span>
                             <?php elseif ($lastExec['status'] === 'completed'): ?>
                                 <span class="badge badge-success"><?php echo e(t('admin_scheduler.status_completed')); ?></span>
                             <?php elseif ($lastExec['status'] === 'failed'): ?>

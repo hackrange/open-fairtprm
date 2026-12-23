@@ -55,30 +55,20 @@ foreach ($configRows as $row) {
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label for="auth_type"><?php echo e(t('admin.general.auth_type_label')); ?></label>
-                <select id="auth_type" name="auth_type" class="form-select">
-                    <option value="local" <?php echo ($appConfig['auth_type'] ?? 'local') === 'local' ? 'selected' : ''; ?>><?php echo e(t('admin.general.auth_type_local')); ?></option>
-                    <option value="saml" <?php echo ($appConfig['auth_type'] ?? 'local') === 'saml' ? 'selected' : ''; ?>><?php echo e(t('admin.general.auth_type_saml')); ?></option>
-                </select>
-                <div class="form-help"><?php echo e(t('admin.general.auth_type_help')); ?></div>
-            </div>
-        </div>
-        <div class="form-row">
-            <div class="form-group">
                 <label for="session_timeout"><?php echo e(t('admin.general.session_timeout_label')); ?></label>
-                <input type="number" id="session_timeout" name="session_timeout" class="form-control" value="<?php echo e($appConfig['session_timeout'] ?? '3600'); ?>" required>
+                <input type="number" id="session_timeout" name="session_timeout" class="form-control" value="<?php echo SignInRules::inForce('session_timeout', $appConfig); ?>" min="<?php echo SignInRules::RULES['session_timeout'][1]; ?>" max="<?php echo SignInRules::RULES['session_timeout'][2]; ?>" required>
                 <div class="form-help"><?php echo e(t('admin.general.session_timeout_help')); ?></div>
             </div>
             <div class="form-group">
                 <label for="max_login_attempts"><?php echo e(t('admin.general.max_login_attempts_label')); ?></label>
-                <input type="number" id="max_login_attempts" name="max_login_attempts" class="form-control" value="<?php echo e($appConfig['max_login_attempts'] ?? '5'); ?>" required>
+                <input type="number" id="max_login_attempts" name="max_login_attempts" class="form-control" value="<?php echo SignInRules::inForce('max_login_attempts', $appConfig); ?>" min="<?php echo SignInRules::RULES['max_login_attempts'][1]; ?>" max="<?php echo SignInRules::RULES['max_login_attempts'][2]; ?>" required>
                 <div class="form-help"><?php echo e(t('admin.general.max_login_attempts_help')); ?></div>
             </div>
         </div>
         <div class="form-row">
             <div class="form-group">
                 <label for="lockout_duration"><?php echo e(t('admin.general.lockout_duration_label')); ?></label>
-                <input type="number" id="lockout_duration" name="lockout_duration" class="form-control" value="<?php echo e($appConfig['lockout_duration'] ?? '1800'); ?>" required>
+                <input type="number" id="lockout_duration" name="lockout_duration" class="form-control" value="<?php echo SignInRules::inForce('lockout_duration', $appConfig); ?>" min="<?php echo SignInRules::RULES['lockout_duration'][1]; ?>" max="<?php echo SignInRules::RULES['lockout_duration'][2]; ?>" required>
                 <div class="form-help"><?php echo e(t('admin.general.lockout_duration_help')); ?></div>
             </div>
             <div class="form-group">

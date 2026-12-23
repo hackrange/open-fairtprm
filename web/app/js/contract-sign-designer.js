@@ -132,10 +132,42 @@
     place(f.el, f, pages[f.p]);
   }
 
+  // More than a hairline shared (edges may touch).
+  function overlaps(a, b) {
+    return a !== b && a.p === b.p && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1
+      && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+  }
+  function markOverlaps() {
+    var n = 0;
+    fields.forEach(function (f) {
+      var over = fields.some(function (g) { return overlaps(f, g); });
+      if (over) n++;
+      if (f.el) f.el.classList.toggle('over', over);
+    });
+    return n;
+  }
   function changed() {
     dirty = true;
     save();
-    if (stateEl) stateEl.textContent = L.unsaved || '';
+    var over = markOverlaps();
+    if (stateEl) stateEl.textContent = (L.unsaved || '') + (over ? '. ' + (L.overlap || '') : '');
+  }
+
+  // A free place for a new field: the wanted spot, else the nearest free one above or below it, else beside it.
+  function freeSpot(p, w, h, x, y) {
+    var pw = pages[p][0], ph = pages[p][1], step = h + 8;
+    var taken = fields.concat(design.tags || []);
+    var xs = [x, clamp(x + w + 8, 0, pw - w), clamp(x - w - 8, 0, pw - w)];
+    for (var c = 0; c < xs.length; c++) {
+      for (var i = 0; i * step < ph; i++) {
+        for (var d = 1; d >= -1; d -= 2) {
+          var s = { p: p, x: xs[c], y: y + d * i * step, w: w, h: h };
+          if (s.y < 0 || s.y > ph - h) continue;
+          if (!taken.some(function (g) { return overlaps(s, g); })) return s;
+        }
+      }
+    }
+    return { x: x, y: y };
   }
 
   function save() {
@@ -160,12 +192,16 @@
     changed();
   }
 
-  function add(kind, p, cx, cy) {
+  function add(kind, p, cx, cy, free) {
     if (fields.length >= MAX_FIELDS || !pages[p]) return null;
     var sz = SIZES[kind] || [170, 16], pw = pages[p][0], ph = pages[p][1];
     var w = Math.min(sz[0], pw), h = Math.min(sz[1], ph);
     var f = { p: p, k: kind, s: parseInt(signerSel ? signerSel.value : '1', 10) || 1, w: w, h: h,
               x: clamp(cx - w / 2, 0, pw - w), y: clamp(cy - h / 2, 0, ph - h) };
+    if (free) {
+      var at = freeSpot(p, w, h, f.x, f.y);
+      f.x = at.x; f.y = at.y;
+    }
     fields.push(f);
     render(f);
     select(f);
@@ -182,6 +218,7 @@
   });
   save();
   relabel();
+  if (markOverlaps() && stateEl) stateEl.textContent = L.overlap || '';
 
   // Moving and resizing a field (kept on its page).
   function startMove(e, f, mode) {
@@ -230,7 +267,7 @@
   }
 
   // Dragging from the palette onto a page; a click (or Enter) adds the field
-  // to the middle of the page in view.
+  // to the middle of the page in view, clear of the fields already there.
   var dragged = false;
   document.querySelectorAll('#sdPalette .clm-sd-tool').forEach(function (btn) {
     var kind = btn.getAttribute('data-kind');
@@ -279,8 +316,8 @@
       });
       var r = pageEls[best].getBoundingClientRect(), k = r.width / pages[best][0];
       var mid = (Math.max(r.top, hr.top) + Math.min(r.bottom, hr.bottom)) / 2;
-      var f = add(kind, best, pages[best][0] / 2, clamp((mid - r.top) / k, 0, pages[best][1]));
-      if (f && f.el) f.el.focus({ preventScroll: true });
+      var f = add(kind, best, pages[best][0] / 2, clamp((mid - r.top) / k, 0, pages[best][1]), true);
+      if (f && f.el) { f.el.focus({ preventScroll: true }); f.el.scrollIntoView({ block: 'nearest' }); }
     });
   });
 
@@ -297,7 +334,11 @@
     changed();
   });
 
-  form.addEventListener('submit', function () { save(); dirty = false; });
+  form.addEventListener('submit', function (e) {
+    save();
+    if (markOverlaps() && !confirm(L.overlap_save || '')) { e.preventDefault(); return; }
+    dirty = false;
+  });
   window.addEventListener('beforeunload', function (e) {
     if (!dirty) return;
     e.preventDefault();

@@ -118,9 +118,11 @@ $partialReqs = 0;
 $nonConformingReqs = 0;
 $naReqs = 0;
 $notAssessedReqs = 0;
+$unmappedReqs = 0;   // requirements no question is mapped to; they count as not assessed
 
 foreach ($requirements as $req) {
     if (empty($req['questions'])) {
+        $unmappedReqs++;
         $notAssessedReqs++;
         continue;
     }

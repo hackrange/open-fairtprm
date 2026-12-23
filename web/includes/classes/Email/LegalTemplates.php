@@ -171,7 +171,7 @@ This is an automated message from {{system_title}}. Please do not reply to this 
                     <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">{{sender_name}}{{#company_name}} at {{company_name}}{{/company_name}} asks you to sign <strong>{{contract_title}}</strong> electronically.</p>
 {{#message}}                    <div style="margin: 0 0 16px 0; padding: 12px 16px; background: #f9fafb; border-left: 3px solid #d1d5db; color: #374151; font-size: 14px; line-height: 1.6;">{{message}}</div>
 {{/message}}                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0;"><tr><td align="center"><a href="{{sign_url}}" style="display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">Review and sign</a></td></tr></table>
-                    <p style="margin: 0 0 16px 0; color: #666666; font-size: 13px; line-height: 1.6;">When you open the link we email you a one-time code, so the link works only for you. Please do not forward it. The request expires on {{expires_at}}.</p>
+                    <p style="margin: 0 0 16px 0; color: #666666; font-size: 13px; line-height: 1.6;">{{#by_code}}When you open the link we email you a one-time code, so the link works only for you. Please do not forward it.{{/by_code}}{{#in_app}}Sign in to {{system_title}} with your own account and confirm with your password to sign.{{/in_app}} The request expires on {{expires_at}}.</p>
                 </td></tr>
                 <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
             </table>
@@ -188,7 +188,7 @@ Message:
 {{/message}}
 Review and sign: {{sign_url}}
 
-When you open the link we email you a one-time code, so the link works only for you. Please do not forward it. The request expires on {{expires_at}}.
+{{#by_code}}When you open the link we email you a one-time code, so the link works only for you. Please do not forward it.{{/by_code}}{{#in_app}}Sign in to {{system_title}} with your own account and confirm with your password to sign.{{/in_app}} The request expires on {{expires_at}}.
 
 ==========================================
 This is an automated message from {{system_title}}. Please do not reply to this email.',

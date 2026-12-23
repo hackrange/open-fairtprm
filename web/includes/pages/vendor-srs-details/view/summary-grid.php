@@ -262,8 +262,7 @@
                     $customScore = $vendor['custom_score'] ?? null;
                     $customGrade = null;
                     if ($customScore !== null && (int)$customScore > 0) {
-                        $cs = (int)$customScore;
-                        $customGrade = $cs >= 90 ? 'A' : ($cs >= 75 ? 'B' : ($cs >= 60 ? 'C' : ($cs >= 40 ? 'D' : 'F')));
+                        $customGrade = ScoreGrade::forPercent((int)$customScore);
                     }
                 ?>
                 <div class="card">

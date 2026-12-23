@@ -196,6 +196,7 @@
         .rd-navbar-brand div {
             color: var(--nav-font-color) !important;
         }
+        .footer-modern, .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #fff; }
         .appearance-intro { color: #666; margin-bottom: 16px; }
         .appearance-options { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
         .appearance-option { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; padding: 10px; border: 2px solid #dee2e6; border-radius: 10px; min-width: 120px; background: #fff; }

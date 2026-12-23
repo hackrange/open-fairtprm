@@ -42,7 +42,7 @@ function cronJobDefinitions(): array
         ],
         'rescore_queue' => [
             'name'            => 'Rescore Queue',
-            'description'     => 'Processes the UpGuard SRS rescore queue',
+            'description'     => 'Processes vendor score requests made with the Score button',
             'script'          => 'rescore-queue.php',
             'log'             => '/var/log/php/cron-rescore-queue.log',
             'default_schedule' => '* * * * *',
@@ -59,7 +59,7 @@ function cronJobDefinitions(): array
         ],
         'srs_rescore' => [
             'name'            => 'SRS Rescoring',
-            'description'     => 'Scheduled UpGuard SRS rescoring for all vendors',
+            'description'     => 'Scores vendors again on the schedule of their tier, with every rating source that is switched on',
             'script'          => 'srs-rescore.php',
             'log'             => '/var/log/php/cron-srs-rescore.log',
             'default_schedule' => '0 * * * *',
@@ -121,6 +121,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '30 6 * * *',
             'history_key'     => 'coi-reminders',
         ],
+        'certificate_reminders' => [
+            'name'            => 'Certificate Expiry Reminders',
+            'description'     => "Emails Cyber TPRM 30 days before a certificate on a vendor's Documents tab expires, and again once it has expired",
+            'script'          => 'certificate-reminders.php',
+            'log'             => '/var/log/php/cron-certificate-reminders.log',
+            'default_schedule' => '45 6 * * *',
+            'history_key'     => 'certificate-reminders',
+        ],
         'assessment_reminders' => [
             'name'            => 'Assessment Reminders',
             'description'     => 'Sends reminder emails for pending vendor assessments',
@@ -131,7 +139,7 @@ function cronJobDefinitions(): array
         ],
         'grc_policy_reminders' => [
             'name'            => 'GRC Policy Reminders',
-            'description'     => 'Sends reminder emails for policies due for review and unacknowledged policies',
+            'description'     => 'Reminds policy owners by email when a policy review is due, at most once a week per policy',
             'script'          => 'grc-policy-reminders.php',
             'log'             => '/var/log/php/cron-grc-policy-reminders.log',
             'default_schedule' => '0 5 * * *',
@@ -164,7 +172,7 @@ function cronJobDefinitions(): array
         ],
         'osint_company' => [
             'name'            => 'OSINT Company Scanner',
-            'description'     => 'Scans GitHub for exposed credentials tied to your own organization domains',
+            'description'     => 'Scans GitHub for exposed credentials tied to your own organization domains. Runs only when a GitHub token is saved',
             'script'          => 'osint-company.php',
             'log'             => '/var/log/php/cron-osint-company.log',
             'default_schedule' => '0 8 * * *',
@@ -173,7 +181,7 @@ function cronJobDefinitions(): array
         ],
         'osint_vendors' => [
             'name'            => 'OSINT Vendor Scanner',
-            'description'     => 'Weekly GitHub scan for exposed credentials across all monitored vendor domains',
+            'description'     => 'Weekly GitHub scan for exposed credentials across all monitored vendor domains. Runs only when a GitHub token is saved',
             'script'          => 'osint-vendors.php',
             'log'             => '/var/log/php/cron-osint-vendors.log',
             'default_schedule' => '0 2 * * 0',

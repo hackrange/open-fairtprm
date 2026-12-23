@@ -291,7 +291,7 @@ require __DIR__ . '/includes/pages/vendor-onboarding-list/data-cases.php';
         </footer>
     </div>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 <?php require __DIR__ . '/includes/pages/vendor-onboarding-list/view/script.php'; ?>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>

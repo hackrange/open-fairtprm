@@ -18,12 +18,12 @@
                     <tbody>
                         <?php foreach ($allContracts as $contract):
                             $contractType = strtolower(str_replace(' ', '_', $contract['contract_type'] ?? ''));
+                            if ($contractType === 'master_service_agreement') $contractType = 'msa'; // the MSA filter
                             $isActive = $contract['is_active'] ? 1 : 0;
                             $isExpiring = false;
                             if ($isActive && !empty($contract['contract_expiration_date'])) {
-                                $expDate = new DateTime($contract['contract_expiration_date']);
-                                $ninetyDays = (clone $today)->modify('+90 days');
-                                $isExpiring = ($expDate <= $ninetyDays);
+                                $daysLeft = daysUntilDate($contract['contract_expiration_date']);
+                                $isExpiring = $daysLeft !== null && $daysLeft <= 90;
                             }
                         ?>
                         <tr data-type="<?php echo e($contractType); ?>"
@@ -164,8 +164,7 @@
                             <td>
                                 <?php if (!empty($contract['contract_expiration_date'])): ?>
                                     <?php
-                                    $expDate = new DateTime($contract['contract_expiration_date']);
-                                    $isExpired = $expDate < $today;
+                                    $isExpired = (int)daysUntilDate($contract['contract_expiration_date']) < 0;
                                     ?>
                                     <span style="<?php echo $isExpired && $contract['is_active'] ? 'color: #dc3545; font-weight: 600;' : ''; ?>">
                                         <?php echo date('M j, Y', strtotime($contract['contract_expiration_date'])); ?>

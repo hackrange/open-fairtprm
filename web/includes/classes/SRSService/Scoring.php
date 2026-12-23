@@ -78,12 +78,23 @@ trait SRSServiceScoring
     }
 
     /**
-     * Public getter for the scoring config. Just a polite wrapper around loadScoringConfig().
-     * Useful for admin settings pages that need to display current thresholds.
+     * The scoring config for pages. While no outside provider is switched on, display_name is a neutral
+     * "Outside rating": the provider is named only by an installation that uses it. configured_name is the saved name
+     * (its own settings page shows that one).
      */
     public function getScoringConfig(): array
     {
-        return $this->loadScoringConfig();
+        $config = $this->loadScoringConfig();
+        $config['configured_name'] = $config['display_name'];
+        if (!$this->isAvailable()) $config['display_name'] = t('common.outside_rating');
+        return $config;
+    }
+
+    /** Is there anything to show from an outside provider: it is switched on, or it left scores behind. */
+    public function hasOutsideRatings(): bool
+    {
+        return $this->isAvailable()
+            || (bool)$this->db->fetchOne('SELECT 1 AS x FROM vendor_onboarding_requests WHERE current_srs_score > 0 LIMIT 1');
     }
 
     /**

@@ -304,7 +304,7 @@ try {
                 if (!empty($shodanIntel['has_tls10'])) $negSignals[] = 'TLS 1.0 (deprecated)';
                 if (!empty($shodanIntel['has_self_signed'])) $negSignals[] = 'Self-Signed Certificate';
 
-                $threatParts[] = '[Shodan Score: ' . ($shodanIntel['score'] ?? 'N/A') . '/100 (Grade ' . ($shodanIntel['grade'] ?? 'N/A') . ')]';
+                $threatParts[] = '[Security scanner score: ' . ($shodanIntel['score'] ?? 'N/A') . '/100 (Grade ' . ($shodanIntel['grade'] ?? 'N/A') . ')]';
                 if (!empty($posSignals)) {
                     $threatParts[] = 'Positive: ' . implode(', ', $posSignals);
                 }
@@ -336,12 +336,12 @@ try {
             // ---------------------------------------------------------------
             $riskParts = [];
             if (!empty($upguardIntel['available'])) {
-                $riskParts[] = 'UpGuard: ' . $upguardIntel['score'] . '/950 (Grade ' . $upguardIntel['grade'] . '). '
+                $riskParts[] = (new SRSService())->getScoringConfig()['display_name'] . ': ' . $upguardIntel['score'] . '/950 (Grade ' . $upguardIntel['grade'] . '). '
                     . 'Critical Risks: ' . $upguardIntel['critical_risks'] . ', High: ' . $upguardIntel['high_risks']
                     . ', Medium: ' . $upguardIntel['medium_risks'];
             }
             if (!empty($shodanIntel['available'])) {
-                $riskParts[] = 'Shodan: ' . ($shodanIntel['score'] ?? 'N/A') . '/100 (Grade ' . ($shodanIntel['grade'] ?? 'N/A') . ')';
+                $riskParts[] = 'Security scanner: ' . ($shodanIntel['score'] ?? 'N/A') . '/100 (Grade ' . ($shodanIntel['grade'] ?? 'N/A') . ')';
             }
             if (!empty($riskParts)) {
                 $data['risk_assessment'] = implode("\n", $riskParts);

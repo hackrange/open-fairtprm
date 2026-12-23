@@ -36,7 +36,7 @@
                             <label for="framework_id"><?php echo e(t('grc-audits.framework')); ?></label>
                             <select id="framework_id" name="framework_id">
                                 <option value=""><?php echo e(t('grc-audits.none')); ?></option>
-                                <?php foreach ($frameworks as $fw): ?>
+                                <?php foreach ($frameworks as $fw): if (!isset($loadedFrameworks[$fw['id']]) && (int)($editAudit['framework_id'] ?? 0) !== (int)$fw['id']) continue; ?>
                                 <option value="<?php echo (int)$fw['id']; ?>" <?php echo ((int)($editAudit['framework_id'] ?? 0)) === (int)$fw['id'] ? 'selected' : ''; ?>><?php echo e($fw['code']); ?> - <?php echo e($fw['name']); ?></option>
                                 <?php endforeach; ?>
                             </select>

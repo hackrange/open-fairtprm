@@ -251,7 +251,7 @@
             if ($canEditProcurementFields && !$canEdit) {
                 $allowedFields = ['vendor_name', 'vendor_type', 'vendor_id',
                     'primary_contact_details', 'primary_contact_email',
-                    'primary_contact_title', 'primary_contact_phone'];
+                    'primary_contact_title', 'primary_contact_phone', 'vsu_onboarded'];
             }
 
             // CCPA scoping answers are editable here like any other vendor field
@@ -260,7 +260,7 @@
                 $allowedFields = array_merge($allowedFields, VendorAssessmentService::CCPA_SCOPING_FIELDS);
             }
 
-            // Tier Justification (additional_information) is only editable by admin/cyber_tprm
+            // additional_information also carries the tier change log: only admin/cyber_tprm may edit it
             if (!$canEditTier) {
                 $allowedFields = array_diff($allowedFields, ['additional_information']);
             }
@@ -278,6 +278,12 @@
                     // Strip scheme/path from a pasted URL so we store just the domain
                     if ($field === 'vendor_domain') {
                         $val = normalizeVendorDomain($val);
+                    }
+
+                    // The tier change log is kept as it is; the form edits only the text before it.
+                    if ($field === 'additional_information') {
+                        $tierLog = splitTierLog($request['additional_information'] ?? '')[1];
+                        $val = splitTierLog($val)[0] . ($tierLog !== '' ? "\n\n" . $tierLog : '');
                     }
 
                     // Validate numeric fields
@@ -338,7 +344,7 @@
                 // Preserve the user's input so the form doesn't reset
                 foreach ($allowedFields as $f) {
                     if (isset($_POST[$f])) {
-                        $request[$f] = trim($_POST[$f]);
+                        $request[$f] = $updateData[$f] ?? trim($_POST[$f]);
                     }
                 }
             } elseif (!empty($updateData)) {

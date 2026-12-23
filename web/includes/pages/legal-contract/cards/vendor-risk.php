@@ -40,7 +40,7 @@
                         <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
                         <div><?php echo $clmRiskAfterOpts('vrAddAllAfter'); ?></div>
                         <button type="submit" class="clm-btn"><?php echo e(t('contracts.vr_add_all', count($clmRiskAddable))); ?></button>
-                        <p class="clm-small" style="flex-basis:100%; margin:4px 0 0;"><?php echo e(t('contracts.vr_add_all_help')); ?></p>
+                        <p class="clm-small" style="flex-basis:100%; margin:4px 0 0;"><?php echo e(t('contracts.vr_add_all_help')); ?><?php if (!($clmRiskSt['terms']['us_known'] && $clmRiskSt['terms']['them_known'])): ?> <?php echo e(t('contracts.vr_wording_unknown', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?><?php endif; ?></p>
                     </form>
                     <?php endif; ?>
                     <?php

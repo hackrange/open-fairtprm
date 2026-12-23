@@ -106,6 +106,22 @@ trait ContractServiceCompare
         return $issues;
     }
 
+    /** Why a version is not final, for the refusal message. Hidden text is quoted, so it can be found and removed. */
+    public function finalityDetail(array $v): string
+    {
+        $out = [];
+        foreach ($this->finalityIssues($v) as $k) {
+            $s = t($k);
+            if ($k === 'contracts.final_hidden') {
+                $full = isset($v['analysis']) ? $v : $this->version((int)$v['contract_id'], (int)$v['id']);
+                $first = ContractDocx::realHidden($full ? ($this->versionAnalysis($full)['hidden'] ?? []) : [])[0] ?? null;
+                if ($first) $s .= ': "' . mb_strimwidth(trim((string)$first['text']), 0, 120, '...') . '"';
+            }
+            $out[] = $s;
+        }
+        return implode('; ', $out);
+    }
+
     public function redlineDocx(array $contract, array $cmp, string $author): string
     {
         $head = [

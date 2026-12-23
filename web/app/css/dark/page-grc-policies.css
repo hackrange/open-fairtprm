@@ -36,6 +36,7 @@ html[data-theme="dark"] .alert-danger { background: #261c1c; color: #ff9386; bor
 html[data-theme="dark"] .back-link { color: #9a9ea7 }
 html[data-theme="dark"] .back-link:hover { color: #bcbcbc }
 html[data-theme="dark"] .status-draft { background: #1a1a1b; color: #9a9ea7 }
+html[data-theme="dark"] .status-review { background: #201b09; color: #f89c70 }
 html[data-theme="dark"] .status-approved { background: #1a2028; color: #8dc0ff }
 html[data-theme="dark"] .status-published { background: #102119; color: #8bd6b8 }
 html[data-theme="dark"] .status-retired { background: #261c1c; color: #ff9386 }
@@ -49,5 +50,7 @@ html[data-theme="dark"] .ack-progress { background: #1f2022 }
 html[data-theme="dark"] .ack-progress-fill { background: #28a745 }
 html[data-theme="dark"] .autosave-status { color: #28a745 }
 html[data-theme="dark"] .policy-content { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .policy-content th, html[data-theme="dark"] .policy-content td { border: 1px solid #363739 }
+html[data-theme="dark"] .policy-content blockquote { border-left: 3px solid #363739 }
 html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
 html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }

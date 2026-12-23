@@ -191,6 +191,74 @@ trait ContractDocxStamps
         return [$out, $acc, $rej, $prop];
     }
 
+    /** The parts of a Word file that hold contract text. */
+    private const TEXT_PARTS = '~^word/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$~';
+
+    /** Who made a tracked change and when. Word saves the time to the minute, so seconds are left out. */
+    private static function changeKey(DOMElement $e): string
+    {
+        $t = strtotime(self::wattr($e, 'date'));
+        return self::wattr($e, 'author') . "\0" . ($t ? gmdate('Y-m-d H:i', $t) : self::wattr($e, 'date'));
+    }
+
+    /** Keys of every tracked change in the file, nested ones included: [key => true]. */
+    public static function changeKeys(string $bytes): array
+    {
+        $keys = [];
+        self::rewrite($bytes, function (ZipArchive $z, array $names) use (&$keys) {
+            foreach (preg_grep(self::TEXT_PARTS, $names) as $n) {
+                $d = self::dom((string)self::part($z, $n));
+                foreach (self::xp($d)->query('//w:ins | //w:del | //w:moveFrom | //w:moveTo') as $e) $keys[self::changeKey($e)] = true;
+            }
+            return null;
+        });
+        return $keys;
+    }
+
+    /**
+     * Reject every tracked change whose key is not in $keep; the ones in $keep stay tracked. Changes nested in another
+     * author's change are settled too: a deletion of theirs inside an insertion of ours gives our text back.
+     * Returns [bytes, how many changes were kept].
+     */
+    public static function rejectOthers(string $bytes, array $keep): array
+    {
+        $kept = 0;
+        $out = self::rewrite($bytes, function (ZipArchive $z, array $names) use ($keep, &$kept) {
+            $parts = [];
+            foreach (preg_grep(self::TEXT_PARTS, $names) as $n) {
+                $d = self::dom((string)self::part($z, $n)); $x = self::xp($d);
+                // Innermost first, so a change is settled before the one around it.
+                foreach (array_reverse(iterator_to_array($x->query('//w:ins | //w:del | //w:moveFrom | //w:moveTo'))) as $e) {
+                    if (isset($keep[self::changeKey($e)])) { $kept++; continue; }
+                    $added = in_array($e->localName, ['ins', 'moveTo'], true);
+                    $in = $e->parentNode->localName;
+                    if ($in === 'rPr') {
+                        // A paragraph mark they added goes again: marked deleted, it joins the next paragraph.
+                        if ($added) $e->parentNode->insertBefore($d->createElementNS(self::W, 'w:del'), $e);
+                        $e->parentNode->removeChild($e);
+                    } elseif ($in === 'trPr') {
+                        if ($added && ($row = $e->parentNode->parentNode) && $row->parentNode) $row->parentNode->removeChild($row);
+                        else $e->parentNode->removeChild($e);
+                    } else {
+                        if (!$added) {
+                            foreach (iterator_to_array($x->query('.//w:delText', $e)) as $t) {
+                                $txt = $d->createElementNS(self::W, 'w:t');
+                                $txt->setAttribute('xml:space', 'preserve');
+                                $txt->appendChild($d->createTextNode($t->textContent));
+                                $t->parentNode->replaceChild($txt, $t);
+                            }
+                            while ($e->firstChild) $e->parentNode->insertBefore($e->firstChild, $e);
+                        }
+                        $e->parentNode->removeChild($e);
+                    }
+                }
+                $parts[$n] = (string)$d->saveXML();
+            }
+            return $parts;
+        });
+        return [$out, $kept];
+    }
+
     /** Decidable tracked-change groups in document order, and the count of other tracked changes. */
     private static function revisionGroups(DOMXPath $x): array
     {

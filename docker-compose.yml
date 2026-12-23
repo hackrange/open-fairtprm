@@ -4,9 +4,7 @@
 
 services:
   open-tprm:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # The image is published ready to run and is pulled, not built (see README, Image and Run Options).
     image: dockerregistry.fairtprm.com/fairtprm:v3.1.0
     container_name: fairtprm
     ports:

@@ -19,6 +19,9 @@ class ContractDocuSignService
 {
     const OPEN = ['creating', 'sent', 'delivered'];
     const POLL_SECONDS = 900;
+    /** The "Read the status now" button. */
+    const CHECK_SECONDS = 60;
+    public string $checkWait = '';
     const MAX_ATTEMPTS = 5;
     /** DocuSign remembers a transaction id for seven days; a send older than this is never retried. */
     const RETRY_SECONDS = 6 * 86400;
@@ -103,11 +106,12 @@ class ContractDocuSignService
         $map = ['signature' => 'signHereTabs', 'initials' => 'initialHereTabs', 'date' => 'dateSignedTabs', 'name' => 'fullNameTabs',
                 'title' => 'titleTabs', 'company' => 'companyTabs', 'email' => 'emailAddressTabs'];
         $tabs = [];
+        // Our spots count pages from 0, DocuSign from 1.
         foreach ($spots as $s) {
             if (!isset($map[$s['kind']])) continue;
             // A signature stands on the line: its top goes a little above the spot.
             $lift = in_array($s['kind'], ['signature', 'initials'], true) ? 22 : 2;
-            $tabs[$map[$s['kind']]][] = ['documentId' => '1', 'pageNumber' => (string)(int)$s['page'],
+            $tabs[$map[$s['kind']]][] = ['documentId' => '1', 'pageNumber' => (string)((int)$s['page'] + 1),
                                          'xPosition' => (string)max(0, (int)round((float)$s['x1'])), 'yPosition' => (string)max(0, (int)round((float)$s['y1']) - $lift)];
         }
         if (empty($tabs['signHereTabs'])) {
@@ -372,12 +376,21 @@ class ContractDocuSignService
         Auth::recordEvent($c['uid'] ?: null, 'contract_docusign_void', 'contracts', $contractId, ['new' => ['row' => $id, 'reason' => $reason]]);
     }
 
-    /** Legal side asks for the status now. A read within the last 15 minutes is not repeated. */
+    /**
+     * Legal side asks for the status now: a fresh read, but not twice within a minute. A skipped read leaves the time
+     * the next one is possible (UTC) in $checkWait. Returns the row's status.
+     */
     public function check(array $c, int $contractId, int $id): string
     {
         if (!ContractSignatureService::canManage($c) || !$this->svc->get($contractId)) throw new RuntimeException('contracts.err_denied');
-        $this->row($id, $contractId);
-        return $this->refresh($id);
+        $r = $this->row($id, $contractId);
+        $last = $r['checked_at'] ? (int)strtotime($r['checked_at'] . ' UTC') : 0;
+        if ($r['status'] !== 'creating' && $last > time() - self::CHECK_SECONDS) {
+            $this->checkWait = gmdate('Y-m-d H:i:s', $last + self::CHECK_SECONDS);
+            return (string)$r['status'];
+        }
+        $this->checkWait = '';
+        return $this->refresh($id, true);
     }
 
     // ------------------------------------------------------------------ job and webhook

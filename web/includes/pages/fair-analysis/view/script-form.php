@@ -211,7 +211,7 @@
                 if (!data.threat_intelligence) {
                     var threatInput = document.getElementById('threat_intelligence');
                     if (threatInput && !threatInput.value && data.vulnerability_summary) {
-                        threatInput.value = '[Shodan Findings] ' + data.vulnerability_summary;
+                        threatInput.value = '[Security scanner findings] ' + data.vulnerability_summary;
                         fieldsPopulated++;
                     }
                 }

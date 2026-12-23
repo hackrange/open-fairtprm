@@ -297,6 +297,15 @@ function redirect($url) {
 }
 
 /**
+ * Whole days from today (the app's time zone) to a date: 0 today, negative when it is past, null without a date.
+ * Only the calendar date counts, never the time of day.
+ */
+function daysUntilDate(?string $date): ?int {
+    $day = $date ? DateTime::createFromFormat('!Y-m-d', substr($date, 0, 10)) : false;
+    return $day ? (int)(new DateTime('today'))->diff($day)->format('%r%a') : null;
+}
+
+/**
  * Builds a full URL from the app's base URL and a relative path.
  * If app.url isn't configured, it auto-detects the protocol and host
  * from the current request. Handles trailing/leading slashes so you

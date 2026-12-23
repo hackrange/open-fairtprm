@@ -160,7 +160,7 @@ class ContractSignatureService
         $list = $this->validSigners($signers);
         $message = self::clean($message, self::MESSAGE_MAX);
         $v = $this->svc->version($contractId, (int)$contract['signature_version_id']);
-        if ($this->svc->finalityIssues($v)) throw new RuntimeException('contracts.err_not_final');
+        if ($this->svc->finalityIssues($v)) throw new ContractNotFinalError($this->svc->finalityDetail($v));
 
         // The one PDF everyone signs: normalized so the seal can be added later.
         // The same bytes the designer showed, so placed fields land where they were put.
@@ -307,6 +307,7 @@ class ContractSignatureService
             'message' => is_string($msg) ? $msg : '',
             'expires_at' => ContractService::localTime((string)$req['expires_at']),
             'sign_url' => $url,
+            'in_app' => !empty($s['user_id']) ? '1' : '', 'by_code' => empty($s['user_id']) ? '1' : '',
         ], (string)$s['email']);
         $this->svc->logEvent((int)$req['contract_id'], $c, $emailed ? 'sign_invited' : 'sign_invite_failed',
                              ['request' => (int)$req['id'], 'signer' => (int)$s['id'], 'email' => (string)$s['email']]);

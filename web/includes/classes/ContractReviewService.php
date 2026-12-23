@@ -111,7 +111,7 @@ task "overview": "findings" holds the results of the other calls. Write a short 
 Rules:
 - "quote" must be copied character for character from "paragraphs" (at most 300 characters; use "..." to skip words). Never paraphrase inside a quote. Use "" when there is nothing to quote.
 - "paragraphs" lists the paragraph numbers ("n") you relied on.
-- "suggestion" is replacement contract language that would reach our preferred position or fallback; "" when status is "meets" or "not_applicable".
+- "suggestion" is contract language only, worded so it can be pasted into the document: it would reach our preferred position or fallback; "" when status is "meets" or "not_applicable". Never write an instruction in it ("Add to section 9:", "Replace ... with"); where the text belongs goes in "analysis".
 - Be specific and brief. Plain US English. This is an aid for a lawyer, not legal advice.
 - Reply with ONLY the JSON for your task, no other text.
 TXT;

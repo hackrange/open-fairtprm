@@ -14,7 +14,7 @@
                         $qApplied = array_values(array_filter(array_map(fn($x) => (int)($x['applied_version'] ?? 0), $qSugs)));
                         $qOpen = array_filter($qSugs, fn($x) => !empty($x['applicable']) && empty($x['applied_version'])); ?>
                     <div class="clm-ask-item<?php echo $qOld ? ' clm-ask-old' : ''; ?>" id="aiq-<?php echo (int)$q['id']; ?>" data-question="<?php echo (int)$q['id']; ?>" data-status="<?php echo e($q['status']); ?>"<?php echo $qOld ? ' data-superseded="1"' : ''; ?>>
-                        <div class="clm-ask-q"><strong><?php echo e($q['asked_by_name']); ?></strong> <span class="clm-small"><?php echo e($q['created_at']); ?></span>
+                        <div class="clm-ask-q"><strong><?php echo e($q['asked_by_name']); ?></strong> <span class="clm-small"><?php echo e(ContractService::localTime($q['created_at'])); ?></span>
                             <?php if ($qKey !== '' && $qApplied && !$qOpen): ?><span class="clm-pill clm-good" data-draft-state="applied"><?php echo e(t('contracts.sug_applied', max($qApplied))); ?></span>
                             <?php elseif ($qOld): ?><span class="clm-pill" data-draft-state="replaced"><?php echo e(t('contracts.ask_replaced')); ?></span>
                             <?php elseif ($qKey !== '' && $qOpen): ?><span class="clm-pill clm-warn" data-draft-state="pending"><?php echo e(t('contracts.vr_draft_pill')); ?></span>

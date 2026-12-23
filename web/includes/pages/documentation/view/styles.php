@@ -41,7 +41,8 @@
         .main-content { flex: 1; padding: 35px 40px; background: #f9fafb; min-width: 0; overflow-y: auto; scroll-behavior: smooth; }
 
         /* Documentation Content Styles */
-        .doc-wrapper { max-width: 900px; }
+        /* On narrower windows the text gives way to the contents list (244px plus a 24px gap) instead of running under it. */
+        .doc-wrapper { max-width: min(900px, calc(100vw - var(--sidebar-width) - 308px)); }
         .doc-body { min-width: 0; }
         .doc-body h1 { font-size: 28px; font-weight: 700; color: #111827; margin: 0 0 6px; }
         .doc-body .doc-subtitle { font-size: 15px; color: #6b7280; margin-bottom: 24px; }
@@ -67,7 +68,7 @@
         .doc-sidebar-toc a.active-toc { color: var(--theme-button-color); border-left-color: var(--theme-button-color); background: #fff7ed; font-weight: 500; }
         .doc-sidebar-toc::-webkit-scrollbar { width: 4px; }
         .doc-sidebar-toc::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 2px; }
-        @media (max-width: 1000px) { .doc-sidebar-toc { display: none; } .doc-wrapper { max-width: 960px; } }
+        @media (max-width: 1150px) { .doc-sidebar-toc { display: none; } .doc-wrapper { max-width: 960px; } }
 
         .doc-toc { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 24px 28px; margin-bottom: 32px; }
         .doc-toc h3 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #374151; margin: 0 0 12px; }
@@ -119,7 +120,7 @@
         figure.doc-figure figcaption strong { color: #374151; }
         figure.doc-figure.narrow { max-width: 640px; }
 
-        /* "New in 2.6.2" badge */
+        /* "New in <version>" badge */
         .new-badge { display: inline-block; vertical-align: middle; background: var(--theme-button-color, #ff6543); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 2px 7px; border-radius: 10px; margin-left: 8px; }
 
         /* Doc-wide search bar — sticky so it stays visible while scrolling */

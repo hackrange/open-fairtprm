@@ -326,7 +326,9 @@
                                     <th class="sortable" data-sort-col="6" data-sort-type="numeric"><?php echo e(t('fourth-party-risk.col_cvss')); ?></th>
                                     <th class="sortable" data-sort-col="7"><?php echo e(t('fourth-party-risk.col_severity')); ?></th>
                                     <th><?php echo e(t('fourth-party-risk.col_status')); ?></th>
+                                    <?php if ($showOutside): ?>
                                     <th style="text-align: center;"><?php echo e($upguardDisplayName); ?></th>
+                                    <?php endif; ?>
                                     <th style="text-align: center;"><?php echo e($shodanDisplayName); ?></th>
                                 </tr>
                             </thead>
@@ -368,6 +370,7 @@
                                         <button type="button" class="cve-waive-btn" title="<?php echo e(t('fourth-party-risk.waive_cve_title')); ?>" style="background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; vertical-align: middle; color: #7c3aed; opacity: 0.4;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.4'">&#128683;</button>
                                         <?php endif; ?>
                                     </td>
+                                    <?php if ($showOutside): ?>
                                     <td style="text-align: center;">
                                         <?php if (!empty($r['upguard_detected'])): ?>
                                         <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #dc2626;" title="<?php echo e($upguardDisplayName); ?> detected risks on this host"></span>
@@ -375,6 +378,7 @@
                                         <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e5e7eb;" title="No <?php echo e($upguardDisplayName); ?> detection on this host"></span>
                                         <?php endif; ?>
                                     </td>
+                                    <?php endif; ?>
                                     <td style="text-align: center;">
                                         <?php if (!empty($r['shodan_detected'])): ?>
                                         <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #dc2626;" title="<?php echo e($shodanDisplayName); ?> detected this CVE"></span>

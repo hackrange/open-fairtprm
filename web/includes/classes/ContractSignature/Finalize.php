@@ -248,7 +248,8 @@ trait ContractSignFinalize
             ] + ($late ? ['late' => true] : []));
             // Already signed elsewhere, so not blocked; whether the final review passed is kept for the audit trail.
             if (!class_exists('ContractReviewService')) require_once dirname(__DIR__) . '/ContractReviewService.php';
-            $fGate = (new ContractReviewService($this->db))->finalPassed($contractId, $vid) ? 'passed' : 'not_passed';
+            $frSvc = new ContractReviewService($this->db);
+            $fGate = $frSvc->finalPassed($contractId, $vid) ? 'passed' : (ContractReviewService::finalRequiredSetting() ? 'not_passed' : 'not_required');
             if (!$late) $this->svc->logEvent($contractId, $c, 'status_changed', ['from' => (string)$cur['status'], 'to' => 'executed', 'by' => 'external', 'request' => $rid,
                                                                      'final_review' => $fGate]);
             $this->execution()->record($contractId, 'external', ContractExecutionService::externalAssurance($service, (string)$chk['verdict'], $override),

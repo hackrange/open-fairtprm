@@ -119,11 +119,11 @@
                 <label><?php echo e(t('vendor-srs-list.filter_grade')); ?></label>
                 <select name="grade">
                     <option value=""><?php echo e(t('vendor-srs-list.all_grades')); ?></option>
-                    <option value="A" <?php echo $gradeFilter === 'A' ? 'selected' : ''; ?>>A (<?php echo $scoringConfig['grade_a_min']; ?>+)</option>
-                    <option value="B" <?php echo $gradeFilter === 'B' ? 'selected' : ''; ?>>B (<?php echo $scoringConfig['grade_b_min']; ?>+)</option>
-                    <option value="C" <?php echo $gradeFilter === 'C' ? 'selected' : ''; ?>>C (<?php echo $scoringConfig['grade_c_min']; ?>+)</option>
-                    <option value="D" <?php echo $gradeFilter === 'D' ? 'selected' : ''; ?>>D (<?php echo $scoringConfig['grade_d_min']; ?>+)</option>
-                    <option value="F" <?php echo $gradeFilter === 'F' ? 'selected' : ''; ?>>F (Below <?php echo $scoringConfig['grade_d_min']; ?>)</option>
+                    <option value="A" <?php echo $gradeFilter === 'A' ? 'selected' : ''; ?>>A (<?php echo $aMin; ?>+)</option>
+                    <option value="B" <?php echo $gradeFilter === 'B' ? 'selected' : ''; ?>>B (<?php echo $bMin; ?>+)</option>
+                    <option value="C" <?php echo $gradeFilter === 'C' ? 'selected' : ''; ?>>C (<?php echo $cMin; ?>+)</option>
+                    <option value="D" <?php echo $gradeFilter === 'D' ? 'selected' : ''; ?>>D (<?php echo $dMin; ?>+)</option>
+                    <option value="F" <?php echo $gradeFilter === 'F' ? 'selected' : ''; ?>>F (Below <?php echo $dMin; ?>)</option>
                 </select>
             </div>
             <div class="filter-group">

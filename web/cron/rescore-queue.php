@@ -197,21 +197,23 @@ try {
 
         $messages = [];
         $vendorErrors = [];
+        $outsideName = $srsService->getScoringConfig()['display_name'];
+        $scannerName = $shodanService->getScoringConfig()['display_name'];
 
         // Score with UpGuard
         if ($scoreUpguard && $upguardAvailable) {
             try {
                 $result = $srsService->scoreVendor($vendorId, $domain, $vendor['vendor_name'], $sourceTable);
                 if ($result) {
-                    $messages[] = "UpGuard: {$result['score']} ({$result['grade']})";
+                    $messages[] = "{$outsideName}: {$result['score']} ({$result['grade']})";
                     if ($verbose) {
                         CronHelper::info("  UpGuard: {$result['score']} (Grade: {$result['grade']})");
                     }
                 } else {
-                    $vendorErrors[] = 'UpGuard: ' . ($srsService->getLastError() ?? 'Unknown error');
+                    $vendorErrors[] = $outsideName . ': ' . ($srsService->getLastError() ?? 'Unknown error');
                 }
             } catch (Exception $e) {
-                $vendorErrors[] = 'UpGuard: ' . $e->getMessage();
+                $vendorErrors[] = $outsideName . ': ' . $e->getMessage();
                 CronHelper::error("  UpGuard error for vendor $vendorId: " . $e->getMessage());
             }
         }
@@ -221,15 +223,15 @@ try {
             try {
                 $shodanResult = $shodanService->scoreVendor($vendorId, $domain, $sourceTable);
                 if ($shodanResult) {
-                    $messages[] = "Shodan: {$shodanResult['score']} ({$shodanResult['grade']})";
+                    $messages[] = "{$scannerName}: {$shodanResult['score']} ({$shodanResult['grade']})";
                     if ($verbose) {
                         CronHelper::info("  Shodan: {$shodanResult['score']} (Grade: {$shodanResult['grade']})");
                     }
                 } else {
-                    $vendorErrors[] = 'Shodan: ' . ($shodanService->getLastError() ?? 'Unknown error');
+                    $vendorErrors[] = $scannerName . ': ' . ($shodanService->getLastError() ?? 'Unknown error');
                 }
             } catch (Exception $e) {
-                $vendorErrors[] = 'Shodan: ' . $e->getMessage();
+                $vendorErrors[] = $scannerName . ': ' . $e->getMessage();
                 CronHelper::error("  Shodan error for vendor $vendorId: " . $e->getMessage());
             }
         }
@@ -263,8 +265,8 @@ try {
         // (ShodanService doesn't update last_srs_score_at, causing perpetual "Needs Rescore")
         if (!empty($messages)) {
             $db->query(
-                "UPDATE {$sourceTable} SET rescore_status = NULL, rescore_started_at = NULL, rescore_result = ?, last_srs_score_at = NOW() WHERE id = ?",
-                [$resultMsg, $vendorId]
+                "UPDATE {$sourceTable} SET rescore_status = NULL, rescore_started_at = NULL, rescore_result = ?, last_srs_score_at = ? WHERE id = ?",
+                [$resultMsg, date('Y-m-d H:i:s'), $vendorId]
             );
         } else {
             $db->query(

@@ -251,8 +251,8 @@ try {
         // (ShodanService doesn't update this field, causing perpetual "Needs Rescore")
         if ($vendorSuccess && !$dryRun) {
             $db->query(
-                'UPDATE vendor_onboarding_requests SET last_srs_score_at = NOW() WHERE id = ?',
-                [$vendor['id']]
+                'UPDATE vendor_onboarding_requests SET last_srs_score_at = ? WHERE id = ?',
+                [date('Y-m-d H:i:s'), $vendor['id']]
             );
         }
 

@@ -150,7 +150,12 @@
                                                 <span style="display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; background: <?php echo $sevBgs[$fdSev] ?? '#f9fafb'; ?>; color: <?php echo $sevColors[$fdSev] ?? '#666'; ?>;"><?php echo e(ucfirst($fdSev)); ?></span>
                                             </td>
                                             <td style="padding: 8px 12px; color: #333;">
-                                                <?php echo e($fd['description'] ?: ucwords(str_replace('_', ' ', $fd['finding_type']))); ?>
+                                                <?php
+                                                    // CVE rows were stored with the severity word as their description
+                                                    $fdText = trim((string)$fd['description']);
+                                                    if (strtolower($fdText) === $fdSev) $fdText = '';
+                                                    echo e($fdText !== '' ? $fdText : (!empty($fd['cve_id']) ? t('vendor-onboarding.finding_known_vulnerability') : ucwords(str_replace('_', ' ', $fd['finding_type']))));
+                                                ?>
                                                 <?php if (!empty($fd['cve_id'])): ?>
                                                     <a href="https://nvd.nist.gov/vuln/detail/<?php echo e(strtolower($fd['cve_id'])); ?>" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: #dc2626; font-weight: 500; margin-left: 4px; text-decoration: none; border-bottom: 1px dashed #dc2626;"><?php echo e($fd['cve_id']); ?><?php echo $fd['cvss_score'] ? ' (' . $fd['cvss_score'] . ')' : ''; ?></a>
                                                 <?php endif; ?>

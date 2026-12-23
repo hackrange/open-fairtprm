@@ -307,7 +307,8 @@ $reviews = $db->fetchAll(
                     // review_date vs due_date. Late reviews get the red badge of shame.
                     $reviewDate = strtotime($review['review_date']);
                     $dueDate = strtotime($review['due_date']);
-                    $isLate = $reviewDate > $dueDate;
+                    // The due date has no time: a review done any time on that day is on time.
+                    $isLate = date('Y-m-d', $reviewDate) > date('Y-m-d', $dueDate);
 
                     // Contact updates are stored as JSON -- decode them for display
                     $contactUpdates = json_decode($review['contact_updates'], true);
@@ -408,7 +409,7 @@ $reviews = $db->fetchAll(
         <?php endif; ?>
     </div>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 <?php $cmdpRemote = true; include __DIR__ . '/includes/partials/command-palette.php'; ?>
 </body>
 </html>

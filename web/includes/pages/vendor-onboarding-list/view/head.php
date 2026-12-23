@@ -227,13 +227,14 @@
             align-items: center;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-        .filter-bar input, .filter-bar select {
+        .filter-bar input:not([type="checkbox"]), .filter-bar select {
             padding: 8px 12px;
             border: 1px solid #ddd;
             border-radius: 4px;
             font-size: 14px;
         }
-        .filter-bar input { flex: 1; min-width: 200px; }
+        .filter-bar input:not([type="checkbox"]) { flex: 1; min-width: 200px; }
+        .filter-bar .filter-check { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; white-space: nowrap; }
 
         /* Status tabs -- pill-shaped filter buttons with counts */
         .status-tabs {
@@ -324,6 +325,7 @@
         .status-draft { background: #ffc107; color: #000; }
         .status-submitted { background: #17a2b8; color: #fff; }
         .status-in_review { background: #6f42c1; color: #fff; }
+        .status-ai_review { background: #4338ca; color: #fff; }
         .status-approved { background: #28a745; color: #fff; }
         .status-rejected { background: #dc3545; color: #fff; }
         .status-inactive { background: #6c757d; color: #fff; }
@@ -438,7 +440,7 @@
             .main-content { padding: 20px 15px; }
             .requests-table { display: block; overflow-x: auto; }
             .filter-bar { flex-direction: column; }
-            .filter-bar input { width: 100%; }
+            .filter-bar input:not([type="checkbox"]) { width: 100%; }
             .page-header-row { flex-direction: column; align-items: flex-start; }
         }
     </style>

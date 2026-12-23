@@ -268,6 +268,8 @@ function csMsg(string $key, string $detail): string
         .clm-banner-err { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
         .cs-card { background:#fff; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.1); padding:16px 20px; margin-bottom:16px; }
         .cs-card h2 { font-size:16px; margin:0 0 6px; }
+        .cs-card h3 { font-size:14px; margin:14px 0 4px; }
+        .clm-grid + .clm-btn { margin-top:14px; }
         .cs-radio { display:flex; gap:18px; font-size:13px; }
         .cs-radio label { font-weight:400; display:flex; gap:6px; align-items:center; }
         .cs-radio input { width:auto; }

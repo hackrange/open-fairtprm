@@ -135,10 +135,9 @@ $dbData = [
 $dbJson = json_encode($dbData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 $k = $dbS['kpi'];
 // Live (not cached): contracts to end whose notice is not on record yet, deadline within 30 days or past.
-$dbToday = new DateTime('today');
 foreach ((new ContractNoticeService($db))->unsent(30) as $u) {
     $uDate = (string)($u['notice_deadline'] ?: $u['expiration_date']);
-    $uDays = (int)$dbToday->diff(new DateTime($uDate))->format('%r%a');
+    $uDays = (int)daysUntilDate($uDate);
     $dbS['attention'] = array_values(array_filter($dbS['attention'], fn($a) => (int)$a['id'] !== (int)$u['id']));
     array_unshift($dbS['attention'], ['id' => (int)$u['id'], 'title' => $u['title'], 'party' => $u['vendor_name'] ?: $u['counterparty_name'],
                                       'reason' => !empty($u['late']) ? 'notice_late' : 'notice_unsent', 'date' => $uDate, 'days' => $uDays]);
@@ -247,7 +246,7 @@ $dbLevel = fn(array $a) => str_starts_with($a['reason'], 'stalled_') ? 'soon' : 
                     <div class="db-kpi" data-kpi="signature"><a href="legal-contracts.php?view=signature"><div class="k"><?php echo e(t('contracts.db_k_signature')); ?></div><div class="v"><?php echo (int)$k['awaiting_signature']; ?></div></a></div>
                     <div class="db-kpi" data-kpi="renewals"><a href="legal-contracts.php?view=renewals"><div class="k"><?php echo e(t('contracts.db_k_renew90')); ?></div><div class="v"><?php echo (int)$k['renewals_90']; ?></div></a></div>
                     <div class="db-kpi<?php echo $k['notice_30_undecided'] ? ' alert' : ''; ?>" data-kpi="notice"><a href="legal-contracts.php?view=renewals"><div class="k"><?php echo e(t('contracts.db_k_notice30')); ?></div><div class="v"><?php echo (int)$k['notice_30_undecided']; ?></div></a></div>
-                    <div class="db-kpi" data-kpi="cycle"><div class="k"><?php echo e(t('contracts.db_k_cycle')); ?></div><div class="v"><?php echo $k['avg_cycle_days'] === null ? '-' : e(number_format($k['avg_cycle_days'], 1)); ?></div>
+                    <div class="db-kpi" data-kpi="cycle"><div class="k"><?php echo e(t('contracts.db_k_cycle')); ?></div><div class="v"><?php echo $k['avg_cycle_days'] === null ? '-' : e($k['avg_cycle_days'] < 0.1 ? '< 0.1' : number_format($k['avg_cycle_days'], 1)); ?></div>
                         <div class="s"><?php echo e($k['cycle_sample'] ? t('contracts.db_k_cycle_n', (int)$k['cycle_sample']) : t('contracts.db_k_none')); ?></div></div>
                 </section>
 

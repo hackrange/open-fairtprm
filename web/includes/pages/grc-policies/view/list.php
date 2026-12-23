@@ -8,8 +8,8 @@
                         <label><?php echo e(t('grc_policies.filter_status')); ?></label>
                         <select name="status" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc_policies.all_statuses')); ?></option>
-                            <?php foreach (['draft', 'approved', 'published', 'retired'] as $s): ?>
-                            <option value="<?php echo e($s); ?>" <?php echo ($filters['status'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e(ucfirst($s)); ?></option>
+                            <?php foreach (['draft', 'review', 'approved', 'published', 'retired'] as $s): ?>
+                            <option value="<?php echo e($s); ?>" <?php echo ($filters['status'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e(GRCService::policyStatusLabel($s)); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -17,8 +17,8 @@
                         <label><?php echo e(t('grc_policies.filter_category')); ?></label>
                         <select name="category" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc_policies.all_categories')); ?></option>
-                            <?php foreach (['security', 'privacy', 'compliance', 'hr', 'it', 'operations', 'other'] as $cat): ?>
-                            <option value="<?php echo e($cat); ?>" <?php echo ($filters['category'] ?? '') === $cat ? 'selected' : ''; ?>><?php echo e(ucfirst($cat)); ?></option>
+                            <?php foreach (GRCService::policyCategories() as $cat): ?>
+                            <option value="<?php echo e($cat); ?>" <?php echo ($filters['category'] ?? '') === $cat ? 'selected' : ''; ?>><?php echo e(GRCService::policyCategoryLabel($cat)); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -64,8 +64,8 @@
                     <tr>
                         <td><a href="grc-policies.php?view=<?php echo (int)$p['id']; ?>" style="color:#3b82f6;text-decoration:none;font-weight:500;"><?php echo e($p['policy_ref']); ?></a></td>
                         <td><?php echo e($p['title']); ?></td>
-                        <td><span class="status-badge status-<?php echo e($p['status']); ?>"><?php echo e(ucfirst($p['status'])); ?></span></td>
-                        <td><?php echo e(ucfirst($p['category'] ?? '-')); ?></td>
+                        <td><span class="status-badge status-<?php echo e($p['status']); ?>"><?php echo e(GRCService::policyStatusLabel($p['status'])); ?></span></td>
+                        <td><?php echo e(GRCService::policyCategoryLabel($p['category'] ?? null)); ?></td>
                         <td><?php echo e($p['owner_name'] ?? '-'); ?></td>
                         <td>v<?php echo (int)$p['current_version']; ?></td>
                         <td style="<?php echo $isOverdue ? 'color:#dc3545;font-weight:600;' : ''; ?>">

@@ -445,6 +445,6 @@ $csrfToken = $security->generateCSRFToken();
     </div>
     <script src="app/js/core.min.js"></script>
     <script src="app/js/script.js"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

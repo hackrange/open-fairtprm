@@ -21,6 +21,7 @@ html[data-theme="dark"] .back-link:hover { color: #bcbcbc }
 html[data-theme="dark"] .report-header { background: #161616; border: 1px solid #363739 }
 html[data-theme="dark"] .report-title { color: #cfcfcf }
 html[data-theme="dark"] .report-subtitle { color: #9a9ea7 }
+html[data-theme="dark"] .coverage-base { color: #9a9ea7 }
 html[data-theme="dark"] .header-field .label { color: #9ca3af }
 html[data-theme="dark"] .header-field .value { color: #bcbcbc }
 html[data-theme="dark"] .scope-notes { border-top: 1px solid #313233 }

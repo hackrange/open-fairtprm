@@ -129,7 +129,7 @@
             <!-- Framework Compliance + Maturity Trend -->
             <div class="chart-row">
                 <div class="chart-card">
-                    <h3><?php echo e(t('grc-fairscore.framework_compliance')); ?></h3>
+                    <h3><?php echo e(t('grc-fairscore.framework_readiness')); ?></h3>
                     <?php if (empty($frameworkCompliance)): ?>
                     <p style="color:#6b7280;font-size:13px;text-align:center;padding:30px 0;"><?php echo e(t('grc-fairscore.no_framework_mappings')); ?></p>
                     <?php else: ?>

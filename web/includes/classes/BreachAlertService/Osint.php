@@ -219,10 +219,9 @@ PROMPT;
             return ['success' => true, 'alerts' => [], 'message' => 'No company name or domains configured.'];
         }
 
-        $patRow = $this->db->fetchOne("SELECT config_value, is_encrypted FROM app_config WHERE config_key = 'github_pat'");
-        $pat = null;
-        if ($patRow && !empty($patRow['config_value'])) {
-            $pat = $patRow['is_encrypted'] ? (new Encryption())->decrypt($patRow['config_value']) : $patRow['config_value'];
+        $pat = $this->githubToken();
+        if ($pat === null) {
+            return ['success' => true, 'alerts' => [], 'message' => 'Skipped: no GitHub token is saved, so nothing was sent to GitHub.'];
         }
 
         require_once __DIR__ . '/../GitHubOSINTScanner.php';
@@ -261,13 +260,21 @@ PROMPT;
         return ['success' => true, 'alerts' => $alerts];
     }
 
+    /** The saved GitHub token, or null. Without one no company or vendor name is sent to GitHub. */
+    private function githubToken(): ?string
+    {
+        $row = $this->db->fetchOne("SELECT config_value, is_encrypted FROM app_config WHERE config_key = 'github_pat'");
+        if (!$row || empty($row['config_value'])) return null;
+        $token = $row['is_encrypted'] ? (new Encryption())->decrypt($row['config_value']) : $row['config_value'];
+        return trim((string)$token) ?: null;
+    }
+
     /**
      * Run OSINT exposure research using direct GitHub Code Search API.
      * No AI model required — searches GitHub directly for exposed credentials
      * in public repositories related to monitored vendors and domains.
      *
-     * Optionally uses a GitHub Personal Access Token (app_config: github_pat)
-     * for higher rate limits (30/min vs 10/min unauthenticated).
+     * Runs only with a saved GitHub token (app_config: github_pat): names and domains leave the server only then.
      *
      * @param callable|null $onProgress  Optional callback: fn(string $message) called during scanning
      */
@@ -278,11 +285,9 @@ PROMPT;
             return ['success' => true, 'alerts' => [], 'message' => 'No company name or domains configured for OSINT research.'];
         }
 
-        // Get optional GitHub PAT for higher rate limits
-        $patRow = $this->db->fetchOne("SELECT config_value, is_encrypted FROM app_config WHERE config_key = 'github_pat'");
-        $pat = null;
-        if ($patRow && !empty($patRow['config_value'])) {
-            $pat = $patRow['is_encrypted'] ? (new Encryption())->decrypt($patRow['config_value']) : $patRow['config_value'];
+        $pat = $this->githubToken();
+        if ($pat === null) {
+            return ['success' => true, 'alerts' => [], 'message' => 'Skipped: no GitHub token is saved, so nothing was sent to GitHub.'];
         }
 
         require_once __DIR__ . '/../GitHubOSINTScanner.php';

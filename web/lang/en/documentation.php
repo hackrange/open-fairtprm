@@ -25,13 +25,14 @@
                     <h3>Scope</h3>
                     <p>This documentation covers the following platform modules and capabilities:</p>
                     <ul>
-                        <li><strong>GRC Module</strong> &mdash; Unified compliance assessments across multiple frameworks (SOC 2, ISO 27001, PCI DSS, NIST CSF, CMMC, HIPAA, CIS Controls, NIST 800-171), internal controls management, evidence collection, policy lifecycle management, audit management, risk register, continuous monitoring, and maturity scoring</li>
-                        <li><strong>TPRM Module</strong> &mdash; Third-party vendor onboarding, risk tiering, security assessments, quantitative risk analysis (FAIR), external security scoring, fourth-party risk tracking, and shadow SaaS discovery</li>
-                        <li><strong>Admin Portal</strong> &mdash; System configuration, user and group management, branding, email settings, SSO/SAML integration, and AI platform configuration</li>
+                        <li><strong>TPRM Module</strong>: third-party vendor onboarding, risk tiering, security assessments, quantitative risk analysis (FAIR), external security scoring, breach alerts, fourth-party risk and Shadow SaaS discovery</li>
+                        <li><strong>Legal</strong>: California privacy (CCPA) scoping of vendors, and Contract Lifecycle Management (CLM) from the first draft to signature, renewal and termination</li>
+                        <li><strong>GRC Module</strong>: unified compliance assessments across multiple frameworks (SOC 2, ISO 27001, PCI DSS, NIST CSF, CMMC, HIPAA, CIS Controls, NIST 800-171), internal controls, evidence, policies, audits, risk register, continuous monitoring and maturity scoring</li>
+                        <li><strong>Admin Portal</strong>: system configuration, users and groups, branding, email, single sign-on, integrations, and AI</li>
                     </ul>
 
                     <h3>How to Use This Guide</h3>
-                    <p>This guide is organized into four parts. <strong>Part 1 (Getting Started)</strong> covers platform navigation, user roles, and your first login. <strong>Part 2 (GRC Module)</strong> provides a detailed walkthrough of the compliance assessment process, starting with creating your first assessment and progressing through evidence collection, scoring, and report generation. <strong>Part 3 (TPRM Module)</strong> covers vendor risk management. <strong>Part 4 (Admin Portal)</strong> covers system administration.</p>
+                    <p>This guide follows the contents list. <strong>Getting Started</strong> covers navigation, user roles and your first login. <strong>GRC</strong> walks through a compliance assessment from creation to report. <strong>TPRM Module</strong> and <strong>Onboarding &amp; Procurement</strong> cover vendor risk management. <strong>Legal</strong> covers CCPA and contracts (CLM). <strong>Admin Portal</strong> covers system administration.</p>
                     <p>If you are new to the platform, start with the <em>Getting Started</em> section and then follow the five-step GRC Quick Start Guide. Each step includes exact, click-by-click instructions.</p>
 
                     <h3>Document Conventions</h3>
@@ -68,15 +69,16 @@
      ================================================================ -->
 <div class="doc-section" id="overview">
     <h2>Platform Overview</h2>
-    <p>This platform provides two integrated modules for managing your organization's security posture:</p>
+    <p>This platform brings vendor risk, contracts and compliance together in one place:</p>
     <ul>
         <li><strong>TPRM (Third Party Risk Management)</strong> &mdash; Track, assess, and score your vendors and suppliers. Understand the security risk each vendor poses to your organization.</li>
         <li><strong>GRC (Governance, Risk &amp; Compliance)</strong> &mdash; Manage compliance frameworks (SOC 2, ISO 27001, PCI DSS, NIST CSF, CMMC, HIPAA, CIS Controls, and more), answer a single unified questionnaire that covers all frameworks simultaneously, track internal controls, upload evidence, manage policies, and run audits.</li>
+        <li><strong>Legal (CCPA and CLM)</strong>: two optional modules inside TPRM. The CCPA module finds vendors that handle personal information of California residents and tracks their privacy gaps. Contract Lifecycle Management (CLM) keeps contracts, versions, approvals, signatures and renewals. An administrator turns them on under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>. See <a href="#legal-overview">The Legal Section</a>.</li>
     </ul>
     <p>Administrators also have access to the <strong>Admin Portal</strong> for system configuration, user management, integrations, and maintenance.</p>
 
     <div class="callout callout-success">
-        <strong>Key Concept &mdash; One Assessment, Many Frameworks:</strong> The GRC module uses a <em>unified assessment questionnaire</em> with 146 questions across 14 security domains. When you answer these questions once, the platform automatically calculates your compliance percentage against every supported framework (SOC 2, ISO 27001, PCI DSS, etc.) &mdash; no duplicate work required.
+        <strong>Key Concept &mdash; One Assessment, Many Frameworks:</strong> The GRC module uses a <em>unified assessment questionnaire</em> with 173 questions across 15 security domains. When you answer these questions once, the platform automatically calculates your compliance percentage against every supported framework (SOC 2, ISO 27001, PCI DSS, etc.) &mdash; no duplicate work required.
     </div>
 </div>
 
@@ -84,11 +86,27 @@
     <h2>Navigating the Sidebar</h2>
     <p>The left sidebar is your primary navigation tool. It is organized into collapsible modules and sections:</p>
     <ol class="steps">
-        <li>At the top of the sidebar you see your company logo and branding text.</li>
-        <li>Below that are two collapsible module headers: <span class="menu-label">TPRM Module</span> and <span class="menu-label">GRC Module</span>. Click either header to expand or collapse it. Your browser remembers which modules are open.</li>
-        <li>Inside each module, there are collapsible <strong>sections</strong> (e.g., "Compliance", "Evidence &amp; Monitoring", "Assessment &amp; Audit"). Click a section title to expand it and see the navigation links inside.</li>
-        <li>At the bottom of the sidebar you will find utility links: <span class="menu-label">Dashboard</span>, <span class="menu-label">Profile</span>, <span class="menu-label">Documentation</span> (this page), and <span class="menu-label">Administration</span> (admin only).</li>
+        <li>At the top are your company logo and a <span class="btn-label">Search</span> button. It opens the <strong>Go to</strong> box, which finds any page or setting by name. You can also press <code>/</code> or <code>Ctrl+K</code> anywhere.</li>
+        <li>If you sign contracts for your company, <span class="menu-label">Pending Signatures</span> comes next, with a count of the contracts waiting for you.</li>
+        <li>Below that are two collapsible module headers: <span class="menu-label">TPRM Module</span> and <span class="menu-label">GRC Module</span>. Click a header to expand or collapse it. Your browser remembers which modules are open.</li>
+        <li>Inside each module are collapsible <strong>sections</strong> (for example "Stakeholders", "Legal" or "Compliance"). Click a section title to see the links inside. Administrators see a gear on some section titles; it opens the settings of that area.</li>
+        <li>At the bottom are <span class="menu-label">Dashboard</span>, <span class="menu-label">Profile</span>, <span class="menu-label">Documentation</span> (this page) and <span class="menu-label">Administration</span> (administrators only).</li>
     </ol>
+    <p>You see only the pages your groups allow, so your sidebar can be shorter than the tables below.</p>
+
+    <h3>TPRM Module Sidebar Structure</h3>
+    <table class="doc-table">
+        <tr><th>Section</th><th>Pages Inside</th><th>What It Contains</th></tr>
+        <tr><td><strong>Breach / Cyber Alerts</strong></td><td>Breach Alerts</td><td>Breach and threat signals about your vendors</td></tr>
+        <tr><td><strong>Stakeholders</strong></td><td>Vendor Onboarding, New Request</td><td>The vendor list, and the form for a new vendor</td></tr>
+        <tr><td><strong>Annual Reviews</strong></td><td>Vendor Reviews</td><td>Vendors whose yearly review is due, overdue or done</td></tr>
+        <tr><td><strong>Case Management</strong></td><td>Opened Cases, Assigned to Me, Closed Cases, Expiring Contracts, Cyber To-Do</td><td>Follow-up work on vendors, contracts about to expire, and the cyber team's task list</td></tr>
+        <tr><td><strong>Procurement</strong></td><td>Contracts, Cyber Status</td><td>Contract documents filed with vendors, and where each cyber review stands</td></tr>
+        <tr><td><strong>Legal</strong></td><td>Contracts (CLM), Contract dashboard, CCPA Vendors</td><td>Shown only when an administrator has turned the modules on. See <a href="#legal-overview">The Legal Section</a></td></tr>
+        <tr><td><strong>Modules</strong></td><td>FAIR Analysis, SRS Scoring, 4th Party Risk, CVE Search, Subprocessors, Shadow SaaS</td><td>Risk analysis, security ratings, supply-chain risk and discovered SaaS apps. More Shadow SaaS pages appear when Grip is connected</td></tr>
+        <tr><td><strong>Vendor Assessments</strong></td><td>All Assessments, Pending, In Progress</td><td>The questionnaires sent to vendors</td></tr>
+    </table>
+    <p>A user whose only group is Stakeholder sees a shorter menu: Dashboard, My Vendors, Vendor Tasks, Required Annual Review and New Request.</p>
 
     <h3>GRC Module Sidebar Structure</h3>
     <p>When you expand <span class="menu-label">GRC Module</span>, you will see these sections:</p>
@@ -97,8 +115,9 @@
         <tr><td><strong>Compliance</strong></td><td>GRC Dashboard, Frameworks, Internal Controls, Framework Crosswalk</td><td>Your compliance posture overview, framework management, control library, and cross-framework mapping</td></tr>
         <tr><td><strong>Evidence &amp; Monitoring</strong></td><td>Evidence Library, Continuous Monitors</td><td>Upload and manage compliance evidence; configure automated compliance checks</td></tr>
         <tr><td><strong>Policy Management</strong></td><td>Policies</td><td>Create, version, approve, and publish organizational policies</td></tr>
-        <tr><td><strong>Assessment &amp; Audit</strong></td><td>CSF Maturity Score, Assessment Questionnaire, Task Inbox, Audits, Findings, Risk Register</td><td>The unified assessment questionnaire, maturity dashboards, audits, and risk tracking</td></tr>
+        <tr><td><strong>Assessment &amp; Audit</strong></td><td>CSF Maturity Score, Assessment Questionnaire, Task Inbox, Audits, Risk Register, Gaps</td><td>The unified assessment questionnaire, maturity dashboards, audits with their findings, risks and gaps</td></tr>
     </table>
+    <p>For the pages of the Admin Portal, see <a href="#admin-pages">Finding Your Way in the Admin Portal</a>.</p>
 </div>
 
 <div class="doc-section" id="roles">
@@ -106,14 +125,16 @@
     <p>Users are assigned to one or more <strong>ACL Groups</strong> that determine what they can see and do. An administrator assigns groups via <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> &rarr; <span class="btn-label">Groups</span> button.</p>
     <table class="doc-table">
         <tr><th>Group</th><th>What You Can Do</th></tr>
-        <tr><td><strong>Administrator</strong></td><td>Full access to everything &mdash; all modules, admin settings, user management, and system configuration</td></tr>
-        <tr><td><strong>Cyber TPRM</strong></td><td>Full access to the TPRM module &mdash; create/edit/delete vendors, run assessments, FAIR analysis, scoring</td></tr>
+        <tr><td><strong>Administrator</strong></td><td>All modules, admin settings and user management. A few pages are kept for super administrators, see <a href="#admin-super-admin">Super-Admin Account Tier</a></td></tr>
+        <tr><td><strong>Cyber TPRM</strong></td><td>Full access to vendor risk: create and edit vendors, run assessments, FAIR analysis, scoring. Reads and comments on contracts. In the Admin Portal: Workflow Rules, Template Builder and Field Reference</td></tr>
         <tr><td><strong>Cyber GRC</strong></td><td>Full access to the GRC module &mdash; manage frameworks, run assessments, upload evidence, manage policies, run audits, manage risks</td></tr>
         <tr><td><strong>GRC Contributors</strong></td><td>Limited GRC access &mdash; complete assigned tasks, provide evidence, answer assigned assessment questions</td></tr>
         <tr><td><strong>Auditor</strong></td><td><strong>Read-only access</strong> to both TPRM and GRC modules &mdash; can view everything, download evidence, and generate reports, but cannot create, edit, or delete</td></tr>
-        <tr><td><strong>Procurement</strong></td><td>Create and manage vendor onboarding requests, upload vendor documents</td></tr>
+        <tr><td><strong>Procurement</strong></td><td>Create and manage vendor onboarding requests, upload vendor documents, follow the cyber review, and file contract requests for Legal</td></tr>
+        <tr><td><strong>Legal</strong></td><td>Procurement's access to vendors, plus CCPA vendors, sending legal assessments and reviewing their gaps, managing contracts (CLM), and reading a vendor's FAIR and SRS details for negotiations</td></tr>
+        <tr><td><strong>Signing Authorities</strong></td><td>Only while CLM is on: sign contracts for the company in the app when Legal assigns them. See <a href="#legal-clm-signing-authorities">Signing Authorities</a></td></tr>
         <tr><td><strong>Stakeholder</strong></td><td>View their own vendor requests and respond to tasks assigned to them</td></tr>
-        <tr><td><strong>Posture Management</strong> <span class="new-badge">New in 2.6.2</span></td><td>Only while Grip is connected: see Shadow SaaS <strong>Posture Management</strong> and <strong>ITDR</strong> for the connected SaaS tenants an administrator grants, and <strong>request</strong> waivers for their findings. See <a href="#posture-management-role">Posture Management Role</a>.</td></tr>
+        <tr><td><strong>Posture Management</strong></td><td>Only while Grip is connected: see Shadow SaaS <strong>Posture Management</strong> and <strong>ITDR</strong> for the connected SaaS tenants an administrator grants, and <strong>request</strong> waivers for their findings. See <a href="#posture-management-role">Posture Management Role</a>.</td></tr>
     </table>
 
     <div class="callout callout-info">
@@ -138,22 +159,50 @@
 
 
 <!-- ================================================================
-     WHAT'S NEW IN 2.6.2
+     WHAT'S NEW IN 3.1.0
      ================================================================ -->
 <div class="doc-section" id="whats-new">
-    <h2>What's New in Version 2.6.2</h2>
-    <p>Version 2.6.2 adds features focused on <strong>vendor onboarding, procurement collaboration, multi-language support, shadow-SaaS discovery, risk scoring configuration, maturity model customization, and workflow automation</strong>. If you have used an earlier version, here is what is new. Each item links to its full walkthrough later in this guide.</p>
+    <h2>What's New in Version 3.1.0</h2>
+    <p>Version 3.1.0 moves the platform to a new operating system and database server and extends <strong>contract management (CLM)</strong>. Each item links to its full walkthrough in this guide.</p>
     <table class="doc-table">
         <tr><th>New Feature</th><th>What It Does</th><th>Who It's For</th></tr>
+        <tr><td><strong><a href="#admin-updates">Ubuntu 26.04 LTS and MariaDB 11.8</a></strong></td><td>A new operating system and database server. Upgrade on the host, and back up first: the database upgrade cannot be reversed.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Contract access policy</a></strong></td><td>One policy decides who reads, reviews and manages contracts: Small team or Enterprise, restricted contracts with a named access list, and exceptional access with a reason and a second-person review.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-account-changes">Contract duties when an account changes</a></strong></td><td>When a person is deactivated, deleted or loses a role, their approvals, ownerships and signatures go to a queue for Legal; nothing is reassigned automatically.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-approval-rules">Approval rules and steps</a></strong></td><td>Rules by contract type and value name who must approve, in up to five ordered steps, before a version is locked or sent for signature.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-execution-evidence">Execution evidence and corrections</a></strong></td><td>Record a signed copy found later, correct the signing details with a reason, or rescind a wrong record with a second person's confirmation.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">DocuSign connector</a></strong></td><td>Send the locked version through your own DocuSign account; the completed PDF is fetched, checked and filed, and the contract becomes Executed.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-acrobat-sign">Adobe Acrobat Sign connector</a></strong></td><td>Send the locked version through your own Acrobat Sign account; the signed copy and its audit report come back into the contract.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-import">Import executed contracts</a></strong></td><td>Bring signed contracts over from another system with a ZIP or CSV file, check a preview, then activate them.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-terms">Effective terms</a></strong></td><td>See which agreement's term governs a contract on a chosen day, with the quoted passage.</td><td>Legal, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">Temporary read access</a></strong></td><td>Let one person read one contract until a date, at most 30 days away.</td><td>Legal, Procurement, Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-delete">Deleting a contract</a></strong></td><td>Two people must agree, and a deletion record is kept.</td><td>Legal, Admins</td></tr>
+        <tr><td><strong><a href="#admin-users">Departed users</a></strong></td><td>When a person is removed, everything they were responsible for is listed and can be handed to someone else.</td><td>Admins</td></tr>
+    </table>
+
+    <h3>Added in 2.6.2 and 3.0.1</h3>
+    <table class="doc-table">
+        <tr><th>New Feature</th><th>What It Does</th><th>Who It's For</th></tr>
+        <tr><td><strong><a href="#legal-ccpa">CCPA Vendors</a></strong></td><td>Find vendors in scope for the California Consumer Privacy Act, send the CCPA questionnaire and track gaps.</td><td>Legal, Cyber TPRM, Admins</td></tr>
+        <tr><td><strong><a href="#legal-contracts">Contracts (CLM)</a></strong></td><td>Contract statuses from Intake to Executed, every version kept exactly, Word redlines, detection of changes made without track changes, approve or push back on the other party's edits, internal comments, optional AI review, and a tamper-evident log.</td><td>Legal, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-contract-portal">Secure link for the other party</a></strong></td><td>Share a contract version through an expiring link protected by an emailed code; they download, upload their reply, message you or confirm they agree.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-contract-signature">Electronic signature</a></strong></td><td>Send the locked version for signature: emailed code, consent, open the PDF, type a name; a certificate of completion is added and the PDF is sealed, with an optional trusted timestamp.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#admin-super-admin">Super-Admin account tier</a></strong></td><td>Only Super Admins can create, edit, or delete other administrator accounts.</td><td>Super Admins</td></tr>
+        <tr><td><strong><a href="#legal-clm-renewals">Renewals and notices</a></strong></td><td>Notice deadlines, renewal decisions, email alerts, notice letters and proof that a notice was sent.</td><td>Legal, Procurement</td></tr>
+        <tr><td><strong><a href="#legal-clm-ai">Playbook, AI review and runbooks</a></strong></td><td>Check a contract against Legal's own positions, ask questions about it, and add missing protections as tracked changes.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#legal-clm-insurance">Certificates of insurance</a></strong></td><td>Ask vendors for their certificate and compare it with the cover the contract requires.</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#tprm-srs">More security rating sources</a></strong></td><td>Bitsight, SecurityScorecard and Black Kite beside UpGuard.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#navigation">Search box and settings home</a></strong></td><td>Press <code>/</code> or <code>Ctrl+K</code> to find any page. Admin settings are grouped by area.</td><td>Everyone</td></tr>
+        <tr><td><strong><a href="#dashboard-modules">Dark mode</a></strong></td><td>Light, dark, or match your device.</td><td>Everyone</td></tr>
         <tr><td><strong><a href="#language">Language settings</a></strong></td><td>Use the platform in 8 languages. Each person picks their own language; admins choose which languages are available.</td><td>Everyone</td></tr>
         <tr><td><strong><a href="#onboarding-workflow">Procurement Onboarding &amp; Vendor ID</a></strong></td><td>A vendor must be onboarded through procurement and have a valid Vendor ID (VID) before it can be submitted for cyber review.</td><td>Procurement, Stakeholders</td></tr>
         <tr><td><strong><a href="#ai-review">AI Review for vendors</a></strong></td><td>A dedicated review status for vendors whose services use AI, plus a "Force AI Review" action.</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#procurement-cyber-status">Procurement Cyber Status</a></strong></td><td>A live page showing vendors in review, with a running history of updates the cyber team shares with procurement, plus a weekly email digest.</td><td>Procurement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#shadow-saas-grip">Grip Shadow SaaS integration</a></strong></td><td>Automatically discover SaaS apps used across your organization and pull them into the Shadow SaaS list.</td><td>Admins</td></tr>
-        <tr><td><strong><a href="#posture-management-role">Posture Management Role (Grip)</a></strong></td><td>Give a user Shadow SaaS Posture Management and ITDR for chosen connected SaaS tenants only, with waiver requests that an administrator approves.</td></tr>
+        <tr><td><strong><a href="#posture-management-role">Posture Management Role (Grip)</a></strong></td><td>Give a user Shadow SaaS Posture Management and ITDR for chosen connected SaaS tenants only, with waiver requests that an administrator approves.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#shadow-saas-hero">Hero Shadow SaaS integration</a></strong></td><td>An alternative Shadow SaaS provider: discover vendors and security issues from HERO Security and feed them into the same Shadow SaaS list. Grip and Hero are mutually exclusive &mdash; use one or the other.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#zscaler">Zscaler blocking</a></strong></td><td>Block an unsanctioned app's web domain directly in Zscaler with one click.</td><td>Admins</td></tr>
-        <tr><td><strong><a href="#admin-updates">In-app upgrades</a></strong></td><td>Check your registry for a newer version and upgrade from inside the Admin Portal.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#admin-updates">In-app updates</a></strong></td><td>Check your registry for a newer version from inside the Admin Portal and see the upgrade steps.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#question-types">Phone &amp; VAT question types</a></strong></td><td>New assessment/onboarding field types: a phone number with a country-code &amp; flag picker (auto-formatted), and an EU VAT number with double entry and free live validation against the official EU VIES service.</td><td>Everyone</td></tr>
         <tr><td><strong><a href="#question-types">Vendor data &amp; search improvements</a></strong></td><td>Store a VAT number on each vendor (shown on the vendor page with an &quot;Add VAT&quot; shortcut), find vendors by VAT number in the quick search, and a clearer Procurement-Onboarding scoring banner.</td><td>Procurement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#admin-backup">Large database backups</a></strong></td><td>Backup and restore now support multi-gigabyte databases and very large records without timing out.</td><td>Admins</td></tr>
@@ -165,32 +214,22 @@
         <tr><td><strong><a href="#admin-templates">Assessment Template Builder</a></strong></td><td>New question types (multi-select, phone, VAT), template-driven certificate instructions, per-role field gating, and deactivated templates hidden by default.</td><td>Admins, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#admin-risk-scoring">Customizable risk scoring</a></strong></td><td>Rename risk bands, adjust score thresholds, pick custom colors, and relabel all five likelihood levels, five impact levels, and seven risk categories to match your approved risk matrix.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#admin-risk-scoring">Configurable maturity models (SSE-CMM / CMMI)</a></strong></td><td>Choose a 4-level or 5-level maturity scale, rename each level, and apply a one-click SSE-CMM preset. The default 4-level scale is completely unchanged when the feature is off.</td><td>Admins</td></tr>
-        <tr><td><strong><a href="#workflow-rules">Workflow Rules</a></strong></td><td>Automatically trigger assessments and other actions when a vendor is approved. Set conditions (always, by tier), add multiple targets, and build multi-step chains.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#workflow-rules">Workflow Rules</a></strong></td><td>Create follow-up assessments automatically when a vendor is approved or completes an assessment, always or only for a given answer.</td><td>Admins, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#alternate-stakeholders">Alternate Stakeholders</a></strong></td><td>Assign a backup stakeholder to a vendor. The alternate has the same view and task access as the primary, but cannot reassign stakeholders, hand off the vendor, or manage other alternates.</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#dashboard-modules">Dashboard module selection</a></strong></td><td>Customize which tiles appear on your dashboard (up to 10). Changes are per-user.</td><td>All Users</td></tr>
-        <tr><td><strong><a href="#shadow-saas-requests">Shadow SaaS request method</a></strong></td><td>Submit and manage SaaS dismissal requests directly in FairTPRM without leaving the platform.</td><td>Admins, TPRM Users</td></tr>
+        <tr><td><strong><a href="#shadow-saas-requests">Shadow SaaS requests</a></strong></td><td>Email the people who use an unapproved app and let them say how they use it, then approve, onboard or deny it.</td><td>Admins, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#assessment-respondent">Assessment respondent</a></strong></td><td>Set a default questionnaire recipient per vendor on the Custom Data tab.</td><td>Cyber TPRM, Admins</td></tr>
-        <tr><td><strong><a href="#assessment-stakeholder-copy">Send assessment to stakeholder</a></strong></td><td>Optionally CC the stakeholder when sending a vendor assessment.</td><td>Cyber TPRM, Admins</td></tr>
+        <tr><td><strong><a href="#assessment-stakeholder-copy">Send assessment to stakeholder</a></strong></td><td>Optionally send the stakeholder and alternates a copy of the assessment email.</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#admin-ai-costs">AI cost estimator</a></strong></td><td>Per-platform cost rates and a monthly spend limit that pauses AI features when reached.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Shadow SaaS privacy alerts</a></strong></td><td>Email alerts when an app's AI-assessed privacy risk rating rises.</td><td>Admins</td></tr>
-        <tr><td><strong><a href="#legal-ccpa">CCPA Vendors</a></strong></td><td>Find vendors in scope for the California Consumer Privacy Act, email the Legal group, send the CCPA questionnaire and track gaps.</td><td>Legal, Cyber TPRM, Admins</td></tr>
-        <tr><td><strong><a href="#legal-contracts">Contracts (CLM)</a></strong></td><td>Contract statuses from Intake to Executed, every version kept exactly, Word redlines, detection of changes made without track changes, approve or push back on the other party's edits, internal comments, optional AI review, and a tamper-evident log.</td><td>Legal, Procurement</td></tr>
-        <tr><td><strong><a href="#legal-contract-portal">Secure link for the other party</a></strong></td><td>Share a contract version through an expiring link protected by an emailed code; they download, upload their reply, message you or confirm they agree.</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-contract-signature">Electronic signature</a></strong></td><td>Send the locked version for signature: emailed code, consent, open the PDF, type a name; a certificate of completion is added and the PDF is sealed, with an optional trusted timestamp.</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-clm-access">Contract access policy</a></strong></td><td>One policy decides who reads, reviews and manages contracts: Small team or Enterprise, restricted contracts with a named access list, and exceptional access with a reason and a second-person review.</td><td>Legal, Admins</td></tr>
-        <tr><td><strong><a href="#legal-clm-account-changes">Contract duties when an account changes</a></strong></td><td>When a person is deactivated, deleted or loses a role, their approvals, ownerships and signatures go to a queue for Legal; nothing is reassigned automatically.</td><td>Legal, Admins</td></tr>
-        <tr><td><strong><a href="#legal-clm-approval-rules">Approval rules and steps</a></strong></td><td>Rules by contract type and value name who must approve, in up to five ordered steps, before a version is locked or sent for signature.</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-clm-execution-evidence">Execution evidence and corrections</a></strong></td><td>Record a signed copy found later, correct the signing details with a reason, or rescind a wrong record with a second person's confirmation.</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-clm-docusign">DocuSign connector</a></strong></td><td>Send the locked version through your own DocuSign account; the completed PDF is fetched, checked and filed, and the contract becomes Executed.</td><td>Legal, Admins</td></tr>
-        <tr><td><strong><a href="#admin-super-admin">Super-Admin account tier</a></strong></td><td>Only Super Admins can create, edit, or delete other administrator accounts.</td><td>Super Admins</td></tr>
     </table>
     <div class="callout callout-info">
-        <strong>How do I know which version I'm on?</strong> Administrators can go to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span> to see the installed version. This guide describes <strong>v2.6.2</strong>. See <a href="#admin-updates">Updating the Platform</a>.
+        <strong>How do I know which version I'm on?</strong> Administrators can go to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span> to see the installed version. This guide describes <strong>v3.1.0</strong>. See <a href="#admin-updates">Updating the Platform</a>.
     </div>
 </div>
 
 <div class="doc-section" id="language">
-    <h2>Changing Your Language <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Changing Your Language</h2>
     <p>The platform interface can be displayed in <strong>8 languages</strong>. Every person chooses their own language &mdash; changing it only affects <em>your</em> screen, not anyone else's. Your choice is remembered every time you log in.</p>
 
     <h3>Languages available</h3>
@@ -237,13 +276,29 @@
     </div>
 </div>
 
+<div class="doc-section" id="dashboard-modules">
+    <h2>Your Profile: Dashboard Modules and Appearance</h2>
+    <p>Open <span class="menu-label">Profile</span> at the bottom of the sidebar or in the top bar. What you change there affects only your own account.</p>
+    <h3>Dashboard modules</h3>
+    <p>On the <span class="field-label">Dashboard Modules</span> card, tick up to 10 modules for your dashboard and click <span class="btn-label">Save Modules</span>. Only modules you have access to are listed:</p>
+    <ul>
+        <li>FAIR Risk Analysis, SRS Scoring</li>
+        <li>Vendor Onboarding, Vendor Assessments, Annual Reviews, Contracts, Cyber To-Do</li>
+        <li>GRC Compliance</li>
+        <li>Posture Management (only when Grip is connected)</li>
+        <li>System Administration (administrators)</li>
+    </ul>
+    <h3>Light or dark</h3>
+    <p>On the <span class="field-label">Appearance</span> card choose <span class="field-label">Match system</span> (the default, follows your device), <span class="field-label">Light</span> or <span class="field-label">Dark</span>, and click <span class="btn-label">Save appearance</span>.</p>
+</div>
+
 
 <!-- ================================================================
      PHONE & VAT QUESTION TYPES + VENDOR DATA IMPROVEMENTS
      ================================================================ -->
 <div class="doc-section" id="question-types">
-    <h2>Phone &amp; VAT Question Types <span class="new-badge">New in 2.6.2</span></h2>
-    <p>The <strong>Template Builder</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Assessment Templates</span>) gains two new question types that capture contact and tax details in a clean, consistent format. They can be used on any assessment or onboarding template, and like other questions they can be mapped to a vendor field so the answer flows onto the vendor record.</p>
+    <h2>Phone &amp; VAT Question Types</h2>
+    <p>The <strong>Template Builder</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template Builder</span>) has two question types that capture contact and tax details in a clean, consistent format. They can be used on any assessment or onboarding template, and like other questions they can be mapped to a vendor field so the answer flows onto the vendor record.</p>
 
     <h3>Phone</h3>
     <p>The <strong>Phone</strong> type shows a country selector with a flag and dialing code next to the number box. The United States is listed first; every other country follows in alphabetical order. Whatever format the person types &mdash; <code>314-444-5544</code>, <code>(314)&nbsp;444-5544</code> or <code>3144445544</code> &mdash; the number is stored in one uniform international format (for example, picking the US flag and typing <code>3144445544</code> stores <code>+13144445544</code>). The default Vendor Onboarding Request form now uses this type for the primary contact's phone number, and the assessment <strong>attestation</strong> phone field uses it too.</p>
@@ -265,23 +320,11 @@
     <h3>Finding vendors by VAT number</h3>
     <p>The <strong>quick search</strong> box in the top-right of the platform now also matches on VAT number, alongside vendor name, domain, and stakeholder. Direct matches on a vendor's own name, domain, or VAT number are always shown first.</p>
 
-    <h2>Procurement Onboarding scoring banner <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Procurement Onboarding scoring banner</h2>
     <p>When a vendor's <strong>Procurement Onboarding</strong> status is set to <strong>No</strong>, a banner now makes clear that <em>automated vendor scoring is disabled until the vendor completes Procurement Onboarding</em>. It appears both on the vendor onboarding page and beneath the matching assessment question, and updates immediately as the answer changes.</p>
 
-    <h2>Submitting an assessment: required fields checked first <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Submitting an assessment: required fields checked first</h2>
     <p>When a vendor clicks <strong>Submit</strong> on an assessment, the platform now checks that every required question is answered <em>before</em> asking for the submitter's attestation details. Previously a missing answer was only reported after the attestation was filled in, forcing it to be re-entered.</p>
-</div>
-
-<!-- ================================================================
-     LARGE DATABASE BACKUPS
-     ================================================================ -->
-<div class="doc-section" id="admin-backup">
-    <h2>Large Database Backups &amp; Restores <span class="new-badge">New in 2.6.2</span></h2>
-    <p><strong>Only a super administrator can open this page.</strong></p>
-    <p>Backup and restore (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>) now handle <strong>multi-gigabyte databases</strong> and individual records approaching <strong>1&nbsp;GB</strong> without the operation being cut short by a timeout or running out of memory. Behind the scenes the database packet limit, network timeouts, upload size, and request time limits were all raised to accommodate very large data.</p>
-    <div class="callout callout-info">
-        <strong>For very large databases:</strong> A backup or restore of a multi-gigabyte file can take a while &mdash; leave the page open until it finishes. Extremely large datasets (tens of gigabytes) are best restored from the server command line.
-    </div>
 </div>
 
 
@@ -305,7 +348,7 @@
     </ul>
 
     <div class="callout callout-warning">
-        <strong>Important Concept &mdash; Unified Questions:</strong> The platform contains <strong>146 unified security questions</strong> organized into <strong>14 security domains</strong> (Governance, Identity &amp; Access Management, Data Security, Network Security, etc.). Each question is pre-mapped to specific requirements in multiple compliance frameworks. When you answer a question once, the answer automatically applies to every framework that question maps to. This eliminates the need to answer the same question separately for SOC 2, ISO 27001, and PCI DSS.
+        <strong>Important Concept &mdash; Unified Questions:</strong> The platform contains <strong>173 unified security questions</strong> organized into <strong>15 security domains</strong> (Governance, Identity &amp; Access Management, Data Security, Network Security, etc.). Each question is pre-mapped to specific requirements in multiple compliance frameworks. When you answer a question once, the answer automatically applies to every framework that question maps to. This eliminates the need to answer the same question separately for SOC 2, ISO 27001, and PCI DSS.
     </div>
 </div>
 
@@ -318,13 +361,13 @@
         <strong>Prerequisites:</strong><br>
         &bull; You must be logged in as a user in the <strong>Administrator</strong> or <strong>Cyber GRC</strong> group<br>
         &bull; You must be able to see <span class="menu-label">GRC Module</span> in the left sidebar<br>
-        &bull; If you do not see it, ask your administrator to assign you to the Cyber GRC group (Admin &rarr; Users &rarr; click Groups button next to your name &rarr; check "Cyber GRC" &rarr; Save)
+        &bull; If you do not see it, ask your administrator to assign you to the Cyber GRC group (Admin &rarr; Users &rarr; click the Groups button next to your name &rarr; check "Cyber GRC" &rarr; Save Assignments)
     </div>
 
     <p>The recommended workflow is:</p>
     <ol>
         <li><strong>Create an Assessment</strong> &mdash; This defines the scope and purpose of your compliance review</li>
-        <li><strong>Answer the Questions</strong> &mdash; Work through the 146 unified questions, rating your maturity level for each</li>
+        <li><strong>Answer the Questions</strong> &mdash; Work through the 173 unified questions, rating your maturity level for each</li>
         <li><strong>Upload Evidence</strong> &mdash; Attach documents, screenshots, and files that prove your answers</li>
         <li><strong>View Your Scores</strong> &mdash; Check your compliance percentages on the Frameworks page</li>
         <li><strong>Generate Reports</strong> &mdash; Create detailed per-framework compliance reports for auditors</li>
@@ -356,9 +399,8 @@
                     </ul>
                 </li>
                 <li><span class="field-label">Scope</span> &mdash; Select or describe the organizational scope. This defines what part of your organization is being assessed (e.g., "All IT systems" or "Cloud Infrastructure").</li>
-                <li><span class="field-label">Lead Auditor</span> &mdash; Select the person leading this assessment. The dropdown only shows users in the Administrator or Cyber GRC groups.</li>
-                <li><span class="field-label">Planned Start Date</span> &mdash; When you plan to begin the assessment.</li>
-                <li><span class="field-label">Planned End Date</span> &mdash; Your target completion date.</li>
+                <li><span class="field-label">Lead Auditor</span>: select the person leading this assessment. The dropdown only shows users in the Administrator or Cyber GRC groups.</li>
+                <li><span class="field-label">Planned Start</span> and <span class="field-label">Planned End</span>: when you plan to begin and to finish.</li>
             </ul>
         </li>
         <li>Click <span class="btn-label">Create Assessment</span>.</li>
@@ -393,9 +435,9 @@
 
 <div class="doc-section" id="grc-step2">
     <h2>Step 2: Answer Assessment Questions</h2>
-    <p>Once you have created an assessment, you need to answer the 146 unified security questions. Each question belongs to one of 14 security domains.</p>
+    <p>Once you have created an assessment, you need to answer the 173 unified security questions. Each question belongs to one of 15 security domains.</p>
 
-    <h3>The 14 Security Domains</h3>
+    <h3>The 15 Security Domains</h3>
     <table class="doc-table">
         <tr><th>Code</th><th>Domain Name</th><th>Questions</th><th>What It Covers</th></tr>
         <tr><td><code>GOV</code></td><td>Governance &amp; Leadership</td><td>12</td><td>Security program leadership, strategy, budget, board reporting</td></tr>
@@ -412,13 +454,14 @@
         <tr><td><code>BCP</code></td><td>Business Continuity</td><td>10</td><td>Backup, disaster recovery, BCP testing, RTO/RPO</td></tr>
         <tr><td><code>CRY</code></td><td>Cryptography &amp; Key Management</td><td>8</td><td>Encryption standards, key rotation, certificate management</td></tr>
         <tr><td><code>CMP</code></td><td>Compliance &amp; Assurance</td><td>9</td><td>Regulatory compliance, internal audit, external audit readiness</td></tr>
+        <tr><td><code>AIG</code></td><td>AI Governance &amp; Trustworthiness</td><td>27</td><td>AI policies and inventory, AI risk management, fairness, transparency, AI from third parties</td></tr>
     </table>
 
     <h3>How to Answer Questions</h3>
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Assessment Questionnaire</span>.</li>
         <li>If you have multiple assessments, select the correct one from the dropdown at the top of the page.</li>
-        <li>You will see the 14 security domains listed. Click on a domain name (e.g., <strong>GOV - Governance &amp; Leadership</strong>) to expand it and see its questions.</li>
+        <li>You will see the 15 security domains listed. Click on a domain name (e.g., <strong>GOV - Governance &amp; Leadership</strong>) to expand it and see its questions.</li>
         <li>For each question, you need to provide two pieces of information:
             <ul>
                 <li><span class="field-label">Maturity Rating</span> &mdash; How mature is your organization's implementation of this control? The scale is 1&ndash;4 by default, or 1&ndash;5 when a custom maturity model is configured (see <a href="#admin-risk-scoring">Configurable Maturity Models</a>). Default level labels:
@@ -441,7 +484,7 @@
         </li>
         <li>Optionally, add <span class="field-label">Notes</span> to explain your answer. This is highly recommended &mdash; auditors will want to see your reasoning.</li>
         <li>Your responses <strong>auto-save</strong> as you work. You do not need to click a save button.</li>
-        <li>Continue answering questions across all 14 domains. You do not need to complete everything in one session &mdash; come back anytime to resume.</li>
+        <li>Continue answering questions across all 15 domains. You do not need to complete everything in one session &mdash; come back anytime to resume.</li>
     </ol>
 
     <div class="callout callout-info">
@@ -494,7 +537,7 @@
                 <li>A <strong>donut chart</strong> showing the overall compliance percentage (e.g., 75%)</li>
                 <li>The <strong>framework code and name</strong> (e.g., "SOC2 &mdash; SOC 2 Type II")</li>
                 <li><strong>Average Maturity</strong> score (if maturity data exists, displayed as e.g., "3.50 / 4.00")</li>
-                <li>Metric counts: <strong>Conforming</strong>, <strong>Partial</strong>, <strong>Non-Conforming</strong>, and <strong>Total Mapped</strong></li>
+                <li>Metric counts: <strong>Conforming</strong>, <strong>Partial</strong>, <strong>Non-Conforming</strong>, and <strong>Mapped Questions</strong></li>
             </ul>
         </li>
         <li>Click on any framework card to open the detailed <strong>Compliance Report</strong> for that framework.</li>
@@ -521,6 +564,8 @@
         <tr><td>CIS Controls</td><td>v8</td><td>95</td></tr>
         <tr><td>NIST SP 800-171</td><td>Rev 2</td><td>90</td></tr>
         <tr><td>HIPAA Security Rule</td><td>2013</td><td>61</td></tr>
+        <tr><td>NIST AI Risk Management Framework</td><td>1.0</td><td>43</td></tr>
+        <tr><td>Sarbanes-Oxley Act (SOX)</td><td>2002</td><td>19</td></tr>
     </table>
 </div>
 
@@ -570,7 +615,7 @@
 
 <div class="doc-section" id="grc-fairscore">
     <h2>CSF Maturity Score Dashboard</h2>
-    <p>The <strong>CSF Maturity Score</strong> page provides a visual dashboard showing your organization's maturity across all 14 security domains, aligned to the NIST Cybersecurity Framework.</p>
+    <p>The <strong>CSF Maturity Score</strong> page provides a visual dashboard showing your organization's maturity across all 15 security domains, aligned to the NIST Cybersecurity Framework.</p>
 
     <h3>How to Access</h3>
     <ol class="steps">
@@ -578,8 +623,8 @@
         <li>If you have multiple assessments, select the desired one from the dropdown.</li>
         <li>The page shows:
             <ul>
-                <li><strong>Overall FAIR Score</strong> &mdash; A weighted average maturity score across all domains</li>
-                <li><strong>Radar Chart</strong> &mdash; A visual spider/radar chart plotting your scores across all 14 domains</li>
+                <li><strong>Overall CSF Maturity Score</strong> &mdash; A weighted average maturity score across all domains</li>
+                <li><strong>Radar Chart</strong> &mdash; A visual spider/radar chart plotting your scores across all 15 domains</li>
                 <li><strong>Domain Score Cards</strong> &mdash; Individual cards for each domain showing average maturity, questions answered, and conformity breakdown</li>
                 <li><strong>Framework Compliance Bars</strong> &mdash; Horizontal bars showing compliance percentages per framework</li>
                 <li><strong>Gap Analysis Summary</strong> &mdash; Domains where scores are below target</li>
@@ -588,19 +633,19 @@
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/grc-fairscore.png" alt="CSF Maturity Score dashboard with radar chart" loading="lazy">
-        <figcaption><strong>GRC Module &rarr; CSF Maturity Score.</strong> The four headline tiles -- <em>CSF Maturity Score</em> (scale reflects your configured maturity model; default 1&ndash;4), <em>Compliance Rate</em>, <em>Questions Answered</em>, and <em>Gaps Found</em> -- summarize your posture at a glance. The <strong>Security Domain Maturity Radar</strong> plots all 14 domains, and the list on the right gives each domain's exact average score. Pick the assessment you want from the dropdown at the top.</figcaption>
+        <figcaption><strong>GRC Module &rarr; CSF Maturity Score.</strong> The four headline tiles -- <em>CSF Maturity Score</em> (scale reflects your configured maturity model; default 1&ndash;4), <em>Compliance Rate</em>, <em>Questions Answered</em>, and <em>Gaps Found</em> -- summarize your posture at a glance. The <strong>Security Domain Maturity Radar</strong> plots all 15 domains, and the list on the right gives each domain's exact average score. Pick the assessment you want from the dropdown at the top.</figcaption>
     </figure>
 </div>
 
 
 <div class="doc-section" id="grc-gaps">
     <h2>Gap Analysis</h2>
-    <p>The <strong>Gap Analysis</strong> page pulls together every weakness found during an assessment &mdash; every question answered <strong>Non-Conforming</strong> or <strong>Partial</strong> &mdash; into one prioritised worklist. It answers the question "where are we falling short, and what does each shortfall affect?"</p>
+    <p>The <strong>Gap Analysis</strong> page pulls together every weakness found during an assessment &mdash; every question answered <strong>Non-Conforming</strong> or <strong>Partial</strong> &mdash; into one prioritized worklist. It answers the question "where are we falling short, and what does each shortfall affect?"</p>
 
     <h3>How to Access</h3>
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Gaps</span>.</li>
-        <li>Select the assessment you want to analyse from the <span class="field-label">Assessment</span> dropdown.</li>
+        <li>Select the assessment you want to analyze from the <span class="field-label">Assessment</span> dropdown.</li>
     </ol>
 
     <h3>What the Page Shows</h3>
@@ -633,7 +678,7 @@
 
     <figure class="doc-figure">
         <img src="app/docs/grc-frameworks.png" alt="Compliance Frameworks page with per-framework compliance cards" loading="lazy">
-        <figcaption><strong>GRC Module &rarr; Frameworks.</strong> The top tiles count your frameworks, average readiness, total requirements, and how many <em>need attention</em>. Each card shows a framework's compliance donut, its average maturity, and the Conforming / Partial / Non-Conforming / Total-Mapped breakdown. Click any card to open that framework's full compliance report.</figcaption>
+        <figcaption><strong>GRC Module &rarr; Frameworks.</strong> The top tiles count your frameworks, average readiness, total requirements, and how many <em>need attention</em>. Each card shows a framework's compliance donut, its average maturity, and the Conforming / Partial / Non-Conforming / Mapped Questions breakdown. Click any card to open that framework's full compliance report. The percentage on a card is its question readiness: how many mapped questions are met. The report counts requirements instead, so the two figures differ.</figcaption>
     </figure>
 
     <h3>Framework Requirement Tree</h3>
@@ -651,19 +696,18 @@
         <li>Click <span class="btn-label">+ New Control</span>.</li>
         <li>Fill in the fields:
             <ul>
-                <li><span class="field-label">Control Title</span> &mdash; A short name (e.g., "MFA for all user accounts")</li>
-                <li><span class="field-label">Description</span> &mdash; Detailed description of what this control does</li>
-                <li><span class="field-label">Control Type</span> &mdash; Preventive, Detective, Corrective, or Directive</li>
-                <li><span class="field-label">Category</span> &mdash; Technical, Administrative, or Physical</li>
-                <li><span class="field-label">Implementation Status</span> &mdash; Planned, In Progress, Implemented, or Not Applicable</li>
-                <li><span class="field-label">Effectiveness</span> &mdash; Not Tested, Ineffective, Partially Effective, or Effective</li>
-                <li><span class="field-label">Risk Level</span> &mdash; Low, Medium, High, or Critical</li>
-                <li><span class="field-label">Owner</span> &mdash; The person responsible (limited to Administrator and Cyber GRC group members)</li>
-                <li><span class="field-label">Test Frequency</span> &mdash; How often this control is tested (Daily, Weekly, Monthly, etc.)</li>
+                <li><span class="field-label">Title</span>: a short name (for example "MFA for all user accounts")</li>
+                <li><span class="field-label">Description</span>: what this control does</li>
+                <li><span class="field-label">Type</span>: Preventive, Detective, Corrective, or Directive</li>
+                <li><span class="field-label">Category</span>: Technical, Administrative, or Physical</li>
+                <li><span class="field-label">Status</span>: Planned, In Progress, Implemented, or Not Applicable</li>
+                <li><span class="field-label">Owner</span>: the person responsible (Administrator and Cyber GRC members)</li>
+                <li><span class="field-label">Frequency</span>: how often the control runs (Continuous, Daily, Weekly, Monthly, Quarterly, Annually, or Ad hoc)</li>
+                <li><span class="field-label">Risk Level</span>: Low, Medium, High, or Critical</li>
             </ul>
         </li>
-        <li>Under <strong>Framework Mapping</strong>, select which framework requirements this control satisfies. You can map one control to requirements across multiple frameworks.</li>
-        <li>Click <span class="btn-label">Save</span>.</li>
+        <li>Click <span class="btn-label">Create Control</span>.</li>
+        <li>Open the control and use <span class="btn-label">Add Mapping</span> to link the framework requirements it satisfies, with full or partial coverage. One control can cover requirements in several frameworks.</li>
     </ol>
 
     <div class="callout callout-success">
@@ -681,7 +725,7 @@
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Compliance</span> &rarr; <span class="menu-label">Framework Crosswalk</span>.</li>
         <li>Select a <span class="field-label">Source Framework</span> (the framework you have already completed, e.g., "SOC 2").</li>
         <li>Select a <span class="field-label">Target Framework</span> (the framework you want to compare against, e.g., "ISO 27001").</li>
-        <li>The crosswalk table shows which target requirements are covered by your source controls, and which have gaps.</li>
+        <li>Click <span class="btn-label">Generate Crosswalk</span>. The page shows which target requirements are covered by your source controls, and which have gaps.</li>
     </ol>
 </div>
 
@@ -694,9 +738,9 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Evidence &amp; Monitoring</span> &rarr; <span class="menu-label">Evidence Library</span>.</li>
         <li>Click <span class="btn-label">+ Upload Evidence</span>.</li>
-        <li>Fill in: <span class="field-label">Title</span>, <span class="field-label">Evidence Type</span> (screenshot, document, certificate, configuration, report, etc.), <span class="field-label">Description</span>, and optionally an <span class="field-label">Expiry Date</span>.</li>
-        <li>Select the file to upload.</li>
-        <li>Click <span class="btn-label">Upload</span>. The file is encrypted and stored securely.</li>
+        <li>Fill in <span class="field-label">Title</span>, <span class="field-label">Evidence Type</span> (screenshot, document, certificate, configuration, report, etc.), <span class="field-label">Description</span> and, if it expires, <span class="field-label">Valid Until (optional)</span>.</li>
+        <li>Select the file to upload, or enter a link to where the evidence is kept.</li>
+        <li>Click <span class="btn-label">Upload Evidence</span>. The file is encrypted and stored securely.</li>
         <li>You can then link this evidence to specific controls or assessment responses.</li>
     </ol>
 
@@ -719,10 +763,10 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Policy Management</span> &rarr; <span class="menu-label">Policies</span>.</li>
         <li>Click <span class="btn-label">+ New Policy</span>.</li>
-        <li>Fill in: <span class="field-label">Title</span>, <span class="field-label">Category</span> (Security, Privacy, Compliance, Operational, HR, IT, etc.), <span class="field-label">Review Frequency</span> (how often the policy should be reviewed).</li>
-        <li>Write the policy content using the rich text editor.</li>
-        <li>Click <span class="btn-label">Save</span>. The policy is created in <span class="status-label">Draft</span> status.</li>
-        <li>When ready, submit for <strong>Review</strong> &rarr; <strong>Approve</strong> &rarr; <strong>Publish</strong>.</li>
+        <li>Fill in the title, the category (Security, Privacy, Compliance, Operational, HR, IT, etc.) and how many months may pass between reviews.</li>
+        <li>Write the policy content. Markdown formatting is supported. The page shows it formatted. The owner is emailed about a review that is due within 30 days or overdue, at most once a week.</li>
+        <li>Click <span class="btn-label">Create Policy</span>. The policy starts in <span class="status-label">Draft</span> status.</li>
+        <li>When it is ready, move it through <strong>Review</strong> &rarr; <strong>Approved</strong> &rarr; <strong>Published</strong>. Readers can then acknowledge it.</li>
     </ol>
 
     <h3>Policy Lifecycle</h3>
@@ -738,17 +782,18 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Audits</span>.</li>
         <li>Click <span class="btn-label">+ New Audit</span>.</li>
-        <li>Fill in: <span class="field-label">Title</span>, <span class="field-label">Audit Type</span> (Internal, External, Certification, Surveillance, Readiness), <span class="field-label">Framework</span>, <span class="field-label">Lead Auditor</span>, <span class="field-label">Planned Start/End Dates</span>.</li>
-        <li>Click <span class="btn-label">Create</span>.</li>
+        <li>Fill in the title, the type (Internal, External, Certification, Surveillance, Readiness), <span class="field-label">Framework</span>, <span class="field-label">Lead Auditor</span>, <span class="field-label">Planned Start</span> and <span class="field-label">Planned End</span>.</li>
+        <li>Click <span class="btn-label">Create Audit</span>. The audit report opens with template text; <span class="btn-label">Draft with AI</span> writes a draft when an AI platform is set up.</li>
     </ol>
 
     <h3>Recording Findings</h3>
+    <p>Findings are kept inside their audit; there is no separate findings page.</p>
     <ol class="steps">
-        <li>Open an audit and click <span class="btn-label">+ Add Finding</span>.</li>
-        <li>Fill in: <span class="field-label">Title</span>, <span class="field-label">Severity</span> (Informational, Low, Medium, High, Critical), <span class="field-label">Finding Type</span> (Nonconformity, Observation, Opportunity, Strength), and <span class="field-label">Description</span>.</li>
-        <li>Map the finding to specific framework requirements or controls.</li>
-        <li>Assign remediation to a team member with a due date.</li>
-        <li>Track remediation progress through to <strong>Verified Closed</strong> status.</li>
+        <li>Open an audit and click <span class="btn-label">Add Finding</span>.</li>
+        <li>Fill in <span class="field-label">Finding Title</span>, <span class="field-label">Severity</span> (Informational, Low, Medium, High, Critical), <span class="field-label">Finding Type</span> (Nonconformity, Observation, Opportunity, Strength) and <span class="field-label">Description</span>.</li>
+        <li>Link the finding to a related requirement or control.</li>
+        <li>Under <strong>Remediation Plans</strong>, assign the fix to a person with a target date.</li>
+        <li>Track the finding until it is <strong>Verified Closed</strong>, or record it as <strong>Risk Accepted</strong>.</li>
     </ol>
 
     <h3>Audit Statuses</h3>
@@ -771,11 +816,11 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Risk Register</span>.</li>
         <li>Click <span class="btn-label">+ New Risk</span>.</li>
-        <li>Fill in: <span class="field-label">Title</span>, <span class="field-label">Description</span>, <span class="field-label">Category</span> (Strategic, Operational, Financial, Compliance, Reputational, Technology, Third Party).</li>
+        <li>Fill in <span class="field-label">Risk Title</span>, <span class="field-label">Description</span> and <span class="field-label">Category</span> (Strategic, Operational, Financial, Compliance, Reputational, Technology, Third Party).</li>
         <li>Set <span class="field-label">Likelihood</span> (Rare, Unlikely, Possible, Likely, Almost Certain) and <span class="field-label">Impact</span> (Insignificant, Minor, Moderate, Major, Catastrophic).</li>
         <li>The system calculates the <strong>Inherent Risk Score</strong> (Likelihood &times; Impact, on a 1-25 scale).</li>
-        <li>Select a <span class="field-label">Treatment Strategy</span>: Accept, Mitigate, Transfer, or Avoid.</li>
-        <li>Link relevant internal controls to show how the risk is being mitigated. The system calculates the <strong>Residual Risk Score</strong> after controls.</li>
+        <li>Select a <span class="field-label">Treatment</span>: Accept, Mitigate, Transfer, or Avoid.</li>
+        <li>Link the internal controls that mitigate the risk, and enter the <strong>Residual Risk Score</strong> that remains. Left empty, it is the same as the inherent score.</li>
     </ol>
 </div>
 
@@ -788,9 +833,9 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Evidence &amp; Monitoring</span> &rarr; <span class="menu-label">Continuous Monitors</span>.</li>
         <li>Click <span class="btn-label">+ New Monitor</span>.</li>
-        <li>Fill in: <span class="field-label">Title</span>, <span class="field-label">Check Type</span>, <span class="field-label">Frequency</span> (Hourly, Daily, Weekly, Monthly), and the <span class="field-label">Collector Configuration</span> (JSON settings for the check).</li>
+        <li>Fill in the monitor name, the collector (what is checked), how often it runs (Hourly, Daily, Weekly, Monthly), and the collector settings in JSON.</li>
         <li>Link the monitor to an internal control.</li>
-        <li>Enable the monitor. It will run automatically on the configured schedule.</li>
+        <li>Save it. An enabled monitor runs automatically on its schedule; you can disable it at any time.</li>
         <li>View results (Pass, Fail, Error, Warning) and execution history on the monitor detail page.</li>
     </ol>
 </div>
@@ -804,8 +849,8 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Task Inbox</span>.</li>
         <li>You will see a list of tasks assigned to you. Each task shows: title, type (Evidence Request, Remediation, Review, Documentation, Implementation), priority, due date, and status.</li>
-        <li>Click a task to view details and update its status.</li>
-        <li>Mark tasks as <span class="status-label">In Progress</span> when you start working, and <span class="status-label">Completed</span> when done.</li>
+        <li>Filter the list by status or priority, and use the <span class="field-label">Assessment</span> name on each task to see where it belongs.</li>
+        <li>Click <span class="btn-label">Start Working</span> when you begin a task and <span class="btn-label">Mark Complete</span> when it is done.</li>
     </ol>
 </div>
 
@@ -816,13 +861,12 @@
 
     <h3>What the Dashboard Shows</h3>
     <ul>
-        <li><strong>Framework Compliance Heatmap</strong> &mdash; Color-coded compliance percentages for each framework</li>
-        <li><strong>Control Implementation Progress</strong> &mdash; How many controls are implemented vs. planned</li>
-        <li><strong>Evidence Freshness</strong> &mdash; How many evidence items are current, expiring, or expired</li>
-        <li><strong>Open Findings</strong> &mdash; Count and severity breakdown of unresolved audit findings</li>
-        <li><strong>Policy Review Status</strong> &mdash; Policies that are due for review</li>
-        <li><strong>Monitor Health</strong> &mdash; Pass/fail status of continuous monitors</li>
-        <li><strong>Risk Register Summary</strong> &mdash; Open risks by severity</li>
+        <li><strong>Framework Compliance Overview</strong> and <strong>Framework Readiness</strong>: compliance percentages for each framework</li>
+        <li><strong>Control Implementation Status</strong>: how many controls are implemented and how many are planned</li>
+        <li><strong>Current Evidence</strong> and <strong>Evidence Expiring (30d)</strong>: evidence that is valid, and evidence to renew soon</li>
+        <li><strong>Open Findings</strong> and <strong>Overdue Remediation</strong>: audit findings still to be fixed</li>
+        <li><strong>Policies Due Review</strong>: policies whose review date has come</li>
+        <li><strong>Continuous Monitor Health</strong>: pass and fail status of continuous monitors</li>
     </ul>
 
     <h3>How to Access</h3>
@@ -844,6 +888,7 @@
         <li>Perform quantitative risk analysis (FAIR) to estimate potential financial losses</li>
         <li>Track 4th-party risk (your vendors' vendors)</li>
         <li>Discover unmanaged SaaS applications (Shadow SaaS)</li>
+        <li>Check vendors against California privacy law, and keep their contracts, signatures and renewals (<a href="#legal-overview">The Legal Section</a>)</li>
     </ul>
 </div>
 
@@ -851,42 +896,36 @@
     <h2>Adding a New Vendor</h2>
     <ol class="steps">
         <li>In the left sidebar, expand <span class="menu-label">TPRM Module</span>, then expand the <span class="menu-label">Stakeholders</span> section.</li>
-        <li>Click <span class="menu-label">New Request</span>. This opens the vendor onboarding form.</li>
-        <li>Fill in the required fields:
+        <li>Click <span class="menu-label">New Request</span>. This opens the onboarding form your administrator built. If there is more than one, choose the one that fits.</li>
+        <li>Answer the required questions, marked on the form. The most important ones are:
             <ul>
-                <li><span class="field-label">Vendor Name</span> &mdash; The company's legal name (e.g., "Acme Cloud Services")</li>
-                <li><span class="field-label">Vendor Domain</span> &mdash; Their website domain without https:// (e.g., "acmecloud.com"). Used by security scoring engines to scan the vendor.</li>
+                <li><strong>Legal name</strong> of the company</li>
+                <li><strong>Primary domain</strong>, without https:// (for example "acmecloud.com"). The security ratings use it to find the vendor</li>
+                <li><strong>Primary contact</strong>: name, email and phone</li>
+                <li><strong>Data the vendor will handle</strong>: the number of PII, sensitive PII (SPII) and SOX records</li>
+                <li><strong>California Privacy (CCPA)</strong> questions, when the <a href="#legal-ccpa">CCPA module</a> is on</li>
             </ul>
         </li>
-        <li>Fill in recommended optional fields:
-            <ul>
-                <li><span class="field-label">Vendor Type</span> &mdash; Technology, Professional Services, Financial Services, HR/Benefits, etc.</li>
-                <li><span class="field-label">Vendor Tier</span> &mdash; 1 (Critical), 2 (Important), or 3 (Standard)</li>
-                <li><span class="field-label">Primary Contact Name</span>, <span class="field-label">Email</span>, <span class="field-label">Phone</span></li>
-                <li><span class="field-label">PII Record Count</span> &mdash; How many personal records this vendor accesses</li>
-                <li><span class="field-label">SPII Record Count</span> &mdash; How many sensitive personal records (SSNs, health data)</li>
-            </ul>
-        </li>
-        <li>Click <span class="btn-label">Save</span>. The vendor is created in <strong>Draft</strong> status.</li>
+        <li>Save the form. The vendor starts in <span class="status-label">Draft</span> status. See <a href="#onboarding-workflow">Vendor Onboarding</a> for submitting it for review.</li>
     </ol>
 
     <div class="callout callout-info">
         <strong>Vendor Tiers Explained:</strong><br>
-        &bull; <strong>Tier 1 (Critical)</strong> &mdash; Vendors with access to sensitive data or critical systems. Require full assessment.<br>
-        &bull; <strong>Tier 2 (Important)</strong> &mdash; Vendors with moderate access. Require standard assessment.<br>
-        &bull; <strong>Tier 3 (Standard)</strong> &mdash; Low-risk vendors. May only require a basic review.
+        &bull; <strong>Tier 1 - Critical</strong>: a breach could cause real financial harm, or an outage could seriously disrupt the business. Rescored every month.<br>
+        &bull; <strong>Tier 2 - Standard</strong>: some financial harm or penalties are possible, but much less. Rescored every 90 days.<br>
+        &bull; <strong>Tier 3 - Low Priority</strong>: little or no data and financial risk. Rescored once a year.
     </div>
 </div>
 
 <div class="doc-section" id="tprm-lifecycle">
     <h2>Vendor Lifecycle</h2>
-    <p>Vendors move through a defined lifecycle:</p>
-    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Pending Review</span> &rarr; <span class="status-label">In Review</span> &rarr; <span class="status-label">Approved</span> (or <span class="status-label">Rejected</span>) &rarr; <span class="status-label">Active</span> &rarr; <span class="status-label">Annual Review</span> &rarr; <span class="status-label">Offboarded</span></p>
-    <p>Each stage triggers appropriate workflows, notifications, and required actions.</p>
+    <p>A vendor starts as a request and moves through these statuses:</p>
+    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Submitted</span> &rarr; <span class="status-label">In Review</span>, <span class="status-label">AI Review</span> or <span class="status-label">Evaluation</span> &rarr; <span class="status-label">Approved</span> or <span class="status-label">Rejected</span></p>
+    <p>Each status is explained under <a href="#onboarding-workflow">Vendor Onboarding</a>. A vendor you stop using is marked <span class="status-label">Inactive</span>. An approved vendor is reviewed again every 365 days: open <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Annual Reviews</span> &rarr; <span class="menu-label">Vendor Reviews</span> to see which reviews are overdue or due soon, and click <span class="btn-label">Complete Review</span> on a vendor to do one. A certificate on a vendor's Documents tab that expires soon shows up in the Cyber To-Do, and Cyber TPRM users are emailed 30 days before it expires and once it has.</p>
 </div>
 
 <div class="doc-section" id="assessment-respondent">
-    <h2>Assessment Respondent <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Assessment Respondent</h2>
     <p>Each vendor can have a designated <strong>Questionnaire Respondent</strong> -- a specific contact who receives security assessments instead of (or in addition to) the main vendor contact.</p>
     <h3>Setting the respondent</h3>
     <p>Open a vendor's <span class="menu-label">Custom Data</span> tab and scroll to the <span class="field-label">Questionnaire Respondent</span> section. Enter a name and email address, then tick <span class="field-label">Use as the default recipient for this vendor's assessments</span> and save.</p>
@@ -897,25 +936,24 @@
 </div>
 
 <div class="doc-section" id="assessment-stakeholder-copy">
-    <h2>Send Assessment to Stakeholder <span class="new-badge">New in 2.6.2</span></h2>
-    <p>When creating or sending an assessment, an <span class="field-label">Also send to stakeholder</span> option appears on the Create Assessment form and the Send Assessment button. When ticked, the assessment notification email is also sent to the vendor's assigned stakeholder and any alternate stakeholders.</p>
-    <p>This is useful when the assessment goes to a vendor respondent but you want your internal team to have visibility that it was sent -- without requiring them to check the platform manually.</p>
+    <h2>Send Assessment to Stakeholder</h2>
+    <p>When you create or resend an assessment, tick <span class="field-label">Also send to the stakeholder</span> to let the vendor's stakeholder know. Each alternate stakeholder is listed under <span class="field-label">Also send to alternate stakeholders:</span> with a checkbox of their own. Nothing is ticked by default.</p>
+    <p>Write a note under <span class="field-label">For the Stakeholder</span> and they get their own copy of the email with your note as a banner at the top; the vendor never sees it. The box starts with a standard note; clear it and they are simply copied (CC). The questionnaire itself is still the vendor's to complete.</p>
 </div>
 
 <div class="doc-section" id="tprm-assessments">
     <h2>Vendor Assessments</h2>
-    <p>Vendor assessments are security questionnaires sent to vendors to evaluate their security posture. Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Assessments</span> to manage them.</p>
+    <p>Vendor assessments are security questionnaires sent to vendors to evaluate their security posture. <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Assessments</span> &rarr; <span class="menu-label">All Assessments</span> lists them; <span class="menu-label">Pending</span> and <span class="menu-label">In Progress</span> show the ones still open.</p>
     <ol class="steps">
-        <li>Open a vendor's detail page.</li>
-        <li>Click <span class="btn-label">Send Assessment</span>.</li>
-        <li>Select the assessment template appropriate for the vendor's tier.</li>
-        <li>The vendor receives an email with a link to complete the questionnaire.</li>
-        <li>Once submitted, review the vendor's responses and score them.</li>
+        <li>Open a vendor and go to the <strong>Assessments</strong> tab, then click <span class="btn-label">+ New Assessment</span>. You can also start from the Vendor Assessments page.</li>
+        <li>Choose the <span class="field-label">Assessment Type</span> and how long the link stays valid, and check the vendor contact who will receive it.</li>
+        <li>Click <span class="btn-label">Create Assessment</span>. The vendor receives an email with a link to the questionnaire.</li>
+        <li>Once it is submitted, open it to review the answers. For assessments with gap rules, such as the CCPA questionnaire, answers that do not meet the requirement are listed as gaps.</li>
     </ol>
 </div>
 
 <div class="doc-section" id="assessment-forms">
-    <h2>Assessment Forms: Download, Fill, Import &amp; AI Auto-Fill <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Assessment Forms: Download, Fill, Import &amp; AI Auto-Fill</h2>
     <p>Not every vendor wants to answer a questionnaire in the browser. From an individual assessment's page (<span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Assessments</span> &rarr; open an assessment) you can hand the vendor an offline copy, take back a completed file, or let an AI provider pre-fill answers from the vendor's own certificates. The buttons sit in a row near the top of the assessment.</p>
 
     <h3>Download the assessment as a fillable file</h3>
@@ -928,15 +966,15 @@
     </div>
 
     <h3>Import a completed assessment (PDF, Excel, or CSV)</h3>
-    <p>When the vendor sends the finished file back, click <span class="btn-label">Import Completed Assessment</span> and upload it. The platform detects the format automatically &mdash; a completed <strong>PDF</strong>, <strong>Excel (.xlsx)</strong>, or <strong>CSV</strong> &mdash; and merges the answers into the assessment's existing responses.</p>
+    <p>When the vendor sends the finished file back, click <span class="btn-label">Import Completed Assessment</span> and upload it. The platform detects the format automatically &mdash; a completed <strong>PDF</strong>, <strong>Excel (.xlsx)</strong>, or <strong>CSV</strong> &mdash; and merges the answers into the assessment's existing responses. The button is gone once the assessment is completed or every question has an answer.</p>
     <div class="callout callout-warning">
         <strong>The file's Reference must match.</strong> Every downloaded file carries a hidden <strong>Reference</strong> (the assessment's ID). If the Reference is missing or belongs to a different assessment, the import is refused and nothing is written &mdash; so answers can never land on the wrong assessment.
     </div>
 
-    <h3>Have a certificate instead? <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Have a certificate instead?</h3>
     <p>A vendor completing an assessment may be offered a shortcut: if they hold a relevant certification, they can upload it instead of answering every question. The <strong>&ldquo;Do you have a Certificate?&rdquo;</strong> prompt now shows whatever <strong>Certificate Upload Instructions</strong> the template author wrote, so it is no longer limited to ISO 27001 &mdash; a template can invite a SOC 2 Type 2, ISO 27001, or any other certificate. (Template authors set this text in the Template Builder; see <a href="#admin-templates">Assessment Template Builder</a>.)</p>
 
-    <h3>AI Auto-Fill from Certifications <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>AI Auto-Fill from Certifications</h3>
     <p>If your administrator has configured an <a href="#admin-ai">AI provider</a>, an authorized reviewer can let the AI read the vendor's uploaded certification documents and pre-fill the questionnaire. Click <span class="btn-label">&#9889; Auto-Fill from Certifications</span> on the assessment page.</p>
     <figure class="doc-figure">
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
@@ -955,9 +993,9 @@
 </div>
 
 <div class="doc-section" id="tprm-action-plan">
-    <h2>Vendor Action Plan <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Vendor Action Plan</h2>
     <p>The <strong>Action Plan</strong> tab on a vendor's page lets the cyber team schedule follow-up work against that vendor &mdash; contact the vendor, send another assessment, force an annual review &mdash; with a due date, owners, and a running set of status notes. A daily job fires each action when its date arrives and turns it into a tracked to-do.</p>
-    <p>Open a vendor from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Onboarding</span> &rarr; <span class="menu-label">My Vendors</span>, then click the <strong>Action Plan</strong> tab. The tab is available to <strong>Administrators</strong> and <strong>Cyber TPRM</strong> users.</p>
+    <p>Open a vendor from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span>, then click the <strong>Action Plan</strong> tab. The tab is available to <strong>Administrators</strong> and <strong>Cyber TPRM</strong> users.</p>
 
     <h3>Scheduling an action</h3>
     <ol class="steps">
@@ -984,10 +1022,34 @@
     </div>
 </div>
 
+<div class="doc-section" id="alternate-stakeholders">
+    <h2>Alternate Stakeholders</h2>
+    <p>An <strong>alternate stakeholder</strong> backs up a vendor's stakeholder, for example during a vacation.</p>
+
+    <h3>What an alternate can do</h3>
+    <p>On the vendors they are linked to, an alternate can do what the stakeholder can: see and edit the vendor, work on assessments, notes and cases, and complete the annual review. They get the same reminders. An alternate <strong>cannot</strong>:</p>
+    <ul>
+        <li>Reassign the vendor to a different stakeholder</li>
+        <li>Hand off the vendor in the annual review</li>
+        <li>Add or remove alternates</li>
+        <li>Open the files on the vendor's Documents tab</li>
+    </ul>
+
+    <h3>Assigning an alternate</h3>
+    <ol class="steps">
+        <li>Open the vendor's page and click <span class="btn-label">Alternates</span>.</li>
+        <li>In the <strong>Alternate Stakeholders</strong> window, search for the user by name or email.</li>
+        <li>Click <span class="btn-label">Add Alternate</span>. A vendor can have more than one, and you remove them in the same window.</li>
+    </ol>
+
+    <h3>Assessment copies for alternates</h3>
+    <p>Alternates can get a copy of the assessment email, one checkbox per person. See <a href="#assessment-stakeholder-copy">Send Assessment to Stakeholder</a>.</p>
+</div>
+
 <div class="doc-section" id="tprm-srs">
-    <h2>Security Risk Scorecard (SRS)</h2>
-    <p>The SRS provides an automated, external security score for each vendor based on DNS configuration, SSL/TLS, email security (SPF, DKIM, DMARC), open ports, and other technical indicators.</p>
-    <p>Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Security Risk Scorecard</span>.</p>
+    <h2>SRS Scoring (Security Ratings)</h2>
+    <p>SRS Scoring gives each vendor an automated, external security score based on DNS configuration, SSL/TLS, email security (SPF, DKIM, DMARC), open ports, and other technical indicators. Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">SRS Scoring</span> to see every vendor's score, search for a CVE, or score a vendor again.</p>
+    <p>An administrator chooses where scores come from under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SRS</span>. One rating source is active at a time: <strong>UpGuard</strong> (the default), <strong>Bitsight</strong>, <strong>SecurityScorecard</strong> or <strong>Black Kite</strong>, each with its own tab and your own account at that company. <strong>Shodan</strong> can be used beside it. Vendors are rescored on a schedule that depends on their tier.</p>
 </div>
 
 <div class="doc-section" id="tprm-fair">
@@ -1000,10 +1062,10 @@
     <h2>4th Party Risk</h2>
     <p>Track the vendors that <em>your vendors</em> rely on. If your cloud provider uses a subcontractor for data storage, that is a 4th-party risk. From the sidebar you can open <span class="menu-label">4th Party Risk</span> (technology concentration), <span class="menu-label">CVE Search</span>, and <span class="menu-label">Subprocessors</span>. It is available to administrators and Cyber TPRM users; auditors can view but not act.</p>
 
-    <h3>Subprocessor concentration <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Subprocessor concentration</h3>
     <p>Open <span class="menu-label">Subprocessors</span> to see the <strong>Subprocessor Concentration</strong> view: every subprocessor your vendors have declared, and how many of your vendors use each one. A subprocessor shared across several vendors is highlighted &mdash; that shared dependency is supply-chain concentration risk. (Subprocessors are added to a vendor from that vendor's detail page.)</p>
 
-    <h3>Send an assessment to everyone using a subprocessor <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Send an assessment to everyone using a subprocessor</h3>
     <p>When a subprocessor concentrates risk, you can survey the vendors that depend on it in one action:</p>
     <ol class="steps">
         <li>On the Subprocessors list, click <span class="btn-label">Send Assessment</span> on that subprocessor's row.</li>
@@ -1013,28 +1075,38 @@
     <p>Each selected vendor is emailed the questionnaire (a request-for-information), and a reminder is tracked so follow-ups go out automatically. Vendors with no email on file are skipped, and any send that fails is retried by the reminder job. The same <strong>Assign Assessment</strong> flow is available from the technology-concentration and CVE views.</p>
 </div>
 
+<div class="doc-section" id="tprm-shadow-saas">
+    <h2>Shadow SaaS Discovery</h2>
+    <p>Discover SaaS applications being used across your organization that may not have been formally approved or assessed. Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Shadow SaaS</span>. The list can be filled automatically by the <a href="#shadow-saas-grip">Grip</a> or <a href="#shadow-saas-hero">Hero</a> integration, and unsanctioned apps can be blocked in <a href="#zscaler">Zscaler</a>.</p>
+    <p>With Grip connected, Shadow SaaS becomes a group with these pages: <span class="menu-label">Applications</span>, <span class="menu-label">New</span>, <span class="menu-label">AI Security</span>, <span class="menu-label">Posture</span>, <span class="menu-label">Identity Threat Detection &amp; Response</span> and <span class="menu-label">Requests</span>.</p>
+</div>
+
 <div class="doc-section" id="shadow-saas-requests">
-    <h2>Shadow SaaS Request Method <span class="new-badge">New in 2.6.2</span></h2>
-    <p>By default, when a Shadow SaaS application is dismissed, the justification is handled inside Grip. With the FairTPRM request method enabled, users submit dismissal justifications directly within FairTPRM -- no need to leave the platform.</p>
-    <h3>Enabling FairTPRM requests</h3>
-    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> and set <span class="field-label">Request Method</span> to <strong>FairTPRM</strong>. Save.</p>
-    <h3>How it works</h3>
+    <h2>Shadow SaaS Request Method</h2>
+    <p>When you find an app nobody approved, you can ask the people who use it what they use it for. The <span class="field-label">Shadow SaaS Request Method</span> decides how: through <strong>Grip</strong>, or with <strong>FairTPRM</strong>'s own request emails described here.</p>
+    <h3>Setting it up (administrators)</h3>
+    <ol class="steps">
+        <li>Under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>, set <span class="field-label">Shadow SaaS Request Method</span> to <strong>FairTPRM</strong> and click <span class="btn-label">Save Request Method</span>.</li>
+        <li>Under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>, open the <strong>Shadow SaaS</strong> tab. Enter who is told when a form comes back, how many days a link is valid, and the choices the email offers (up to 4 buttons). By default these are Personal Use and Business Use. Each button opens a form from the Template Builder.</li>
+    </ol>
+    <h3>Sending a request</h3>
+    <ol class="steps">
+        <li>Open <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Requests</span> and click <span class="btn-label">New Request</span>.</li>
+        <li>Choose the application, enter the email addresses of the people who use it, and add a note if you like. Click <span class="btn-label">Send Request</span>.</li>
+        <li>Each person gets their own expiring link and picks how they use the app. A User Request form ends with a signed attestation; an Onboarding form starts vendor onboarding for the app.</li>
+    </ol>
+    <h3>Deciding</h3>
+    <p>Filter the list by <span class="field-label">Awaiting review</span>, <span class="field-label">Waiting on user</span>, <span class="field-label">Approved</span>, <span class="field-label">Denied</span> or <span class="field-label">Closed</span>, and open a request to decide:</p>
     <ul>
-        <li>A <strong>Request Dismissal</strong> button appears on Shadow SaaS application rows.</li>
-        <li>Users fill in a justification and an optional expiry date, then submit.</li>
-        <li>Admins review pending requests under <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Requests</span>.</li>
-        <li><strong>Approve</strong> -- dismisses the app in FairTPRM and syncs the decision back to Grip.</li>
-        <li><strong>Reject</strong> -- keeps the app visible (no Grip sync).</li>
-        <li><strong>Deny</strong> -- marks the app as denied and syncs back to Grip.</li>
+        <li><span class="btn-label">Approve</span> or <span class="btn-label">Approve and onboard</span>, which also creates a draft vendor from the app.</li>
+        <li><span class="btn-label">Deny</span>. A decision can be reversed later, with a reason.</li>
+        <li><span class="btn-label">Cancel</span> a request nobody answered; its link stops working. Administrators can also delete a request.</li>
     </ul>
-    <div class="callout callout-info">
-        Approved and denied decisions sync back to Grip automatically. The reminder cron uses a separate recipient field -- do not set the vendor contact email from the request flow.
-    </div>
 </div>
 
 <div class="doc-section" id="shadow-saas-privacy-alerts">
-    <h2>Shadow SaaS Privacy Alerts <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email</span> &rarr; <span class="menu-label">Shadow SaaS</span> tab to configure privacy risk increase alerts.</p>
+    <h2>Shadow SaaS Privacy Alerts</h2>
+    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span> and open the <strong>Shadow SaaS</strong> tab to configure privacy risk increase alerts.</p>
     <p>When enabled, an email notification is sent to a list of recipients whenever an application's AI-assessed privacy risk rating rises. You can choose:</p>
     <ul>
         <li><strong>Any rise</strong> -- alert whenever the rating increases (e.g., Low to Medium, or Medium to High).</li>
@@ -1043,17 +1115,13 @@
     <p>Recipients are entered as a comma-separated list of email addresses. This is useful for security teams who want proactive notification when a Shadow SaaS app's privacy risk worsens.</p>
 </div>
 
-<div class="doc-section" id="tprm-shadow-saas">
-    <h2>Shadow SaaS Discovery</h2>
-    <p>Discover SaaS applications being used across your organization that may not have been formally approved or assessed. Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Shadow SaaS</span>. In v2.6.2 this list can be filled automatically by the <a href="#shadow-saas-grip">Grip</a> or <a href="#shadow-saas-hero">Hero</a> Shadow SaaS integration, and unsanctioned apps can be blocked in <a href="#zscaler">Zscaler</a>.</p>
-</div>
 
 
 <!-- ================================================================
-     VENDOR ONBOARDING & PROCUREMENT (NEW IN 2.6.2)
+     VENDOR ONBOARDING & PROCUREMENT
      ================================================================ -->
 <div class="doc-section" id="onboarding-workflow">
-    <h2>Vendor Onboarding &amp; Procurement Onboarding <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Vendor Onboarding &amp; Procurement Onboarding</h2>
     <p>A <strong>vendor onboarding request</strong> is how a new vendor enters the platform. It moves through a series of <strong>statuses</strong> from first draft to final decision. Before the cyber team will review a vendor, the vendor must first be <strong>onboarded through your procurement process</strong> and have a valid <strong>Vendor ID (VID)</strong>. This section explains why, and exactly how it works.</p>
 
     <h3>The onboarding journey (statuses)</h3>
@@ -1063,7 +1131,7 @@
         <tr><td><span class="status-label">Submitted</span></td><td>The request passed the submission checks and has been sent to the cyber team.</td></tr>
         <tr><td><span class="status-label">In Review</span></td><td>The cyber team is reviewing the vendor.</td></tr>
         <tr><td><span class="status-label">AI Review</span></td><td>The vendor's services use AI and it is in the dedicated AI review stage (see <a href="#ai-review">AI Review</a>).</td></tr>
-        <tr><td><span class="status-label">Evaluation</span></td><td>The vendor is being trialled or evaluated.</td></tr>
+        <tr><td><span class="status-label">Evaluation</span></td><td>The vendor is being trialed or evaluated.</td></tr>
         <tr><td><span class="status-label">Approved</span></td><td>The vendor has been approved and is onboarded.</td></tr>
         <tr><td><span class="status-label">Rejected</span></td><td>The vendor was not approved.</td></tr>
         <tr><td><span class="status-label">Inactive</span></td><td>The vendor is no longer active.</td></tr>
@@ -1084,14 +1152,14 @@
     </ul>
     <figure class="doc-figure">
         <img src="app/docs/vendor-info-card.png" alt="Vendor Information card showing Procurement Onboarding and Vendor ID fields" loading="lazy">
-        <figcaption><strong>Vendor Information card.</strong> The <strong>Vendor ID (VID)</strong> and the procurement-onboarding field both need to be filled in before the vendor can be submitted. <em>Note:</em> on instances upgraded from an earlier release this field may still read <strong>"VSU Onboarded"</strong>; in v2.6.2 it is labelled <strong>"Procurement Onboarding"</strong> &mdash; it is the same field.</figcaption>
+        <figcaption><strong>Vendor Information card.</strong> The <strong>Vendor ID (VID)</strong> and the procurement-onboarding field both need to be filled in before the vendor can be submitted. <em>Note:</em> a template from an earlier release can still call this field <strong>"VSU Onboarded"</strong>; it is the same field.</figcaption>
     </figure>
 
     <h3>Submitting a vendor for review</h3>
     <ol class="steps">
         <li>Open the vendor from the <span class="menu-label">Vendor Onboarding</span> list (the request must be in <strong>Draft</strong>).</li>
         <li>In the <strong>Vendor Information</strong> card, set <span class="field-label">Procurement Onboarding</span> to <strong>Yes</strong> and enter a valid <span class="field-label">Vendor ID (VID)</span> (4&ndash;8 digits). Save your changes.</li>
-        <li>Click <span class="btn-label">Submit for Review</span>. You will be asked to confirm: <em>"Submit this vendor for review? The vendor must have a valid VID and be onboarded at VSU."</em></li>
+        <li>Click <span class="btn-label">Submit for Review</span>. You will be asked to confirm: <em>"Submit this vendor for review? The vendor must have a valid VID and be onboarded at VSU."</em> This applies to the button on the vendor page. A request sent with the onboarding form needs neither, because a new vendor is usually reviewed before procurement can create its Vendor ID.</li>
         <li>If both checks pass, the status changes to <strong>Submitted</strong> and the cyber team is notified.</li>
     </ol>
     <div class="callout callout-danger">
@@ -1105,11 +1173,11 @@
 </div>
 
 <div class="doc-section" id="custom-onboarding">
-    <h2>Custom Onboarding Fields &amp; the Custom Data Tab <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Standard vendor fields (name, domain, tier, VAT, and so on) cover most needs, but every organization tracks something extra. In v2.6.2 an onboarding template can define <strong>custom fields</strong> that have no standard vendor column. Their values are captured per vendor and shown on the vendor's <strong>Custom Data</strong> tab.</p>
+    <h2>Custom Onboarding Fields &amp; the Custom Data Tab</h2>
+    <p>Standard vendor fields (name, domain, tier, VAT, and so on) cover most needs, but every organization tracks something extra. An onboarding template can define <strong>custom fields</strong> that have no standard vendor column. Their values are captured per vendor and shown on the vendor's <strong>Custom Data</strong> tab.</p>
 
     <h3>Where custom values live: the Custom Data tab</h3>
-    <p>Open a vendor (<span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Onboarding</span> &rarr; <span class="menu-label">My Vendors</span> &rarr; open a vendor). If the vendor's onboarding template defines any custom fields, a <strong>Custom Data</strong> tab appears alongside the other vendor tabs, with a count of how many custom values are on file. The tab is read-only until you click <span class="btn-label">Edit</span>; make your changes and click <span class="btn-label">Save Custom Data</span>. Fields are grouped by their template section. Users who are allowed to see a field but not edit it see it marked <em>(view only)</em>.</p>
+    <p>Open a vendor from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span>. If the vendor's onboarding template defines any custom fields, a <strong>Custom Data</strong> tab appears alongside the other vendor tabs, with a count of how many custom values are on file. The tab is read-only until you click <span class="btn-label">Edit</span>; make your changes and click <span class="btn-label">Save Custom Data</span>. Fields are grouped by their template section. Users who are allowed to see a field but not edit it see it marked <em>(view only)</em>. The tab is there even without custom fields, because it also holds the Questionnaire Respondent, which can be changed without clicking Edit.</p>
 
     <h3>Defining a custom field (administrators)</h3>
     <p>A custom field is just a question on an <strong>Onboarding</strong>-category template whose <span class="field-label">Field Name</span> is one that is <em>not</em> a built-in vendor column. There are two steps, both in the Admin Portal:</p>
@@ -1118,7 +1186,7 @@
         <li><strong>Add a question that maps to it.</strong> In <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template Builder</span>, open your onboarding template, add a question, and set its <span class="field-label">Field Name</span> to the field you just registered. See <a href="#admin-templates">Assessment Template Builder</a>.</li>
     </ol>
 
-    <h3>New field types for richer answers <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>New field types for richer answers</h3>
     <p>Beyond the existing text, number, date, dropdown, and radio types, questions (custom or standard) can now use:</p>
     <table class="doc-table">
         <tr><th>Type</th><th>What the vendor sees</th></tr>
@@ -1129,7 +1197,7 @@
     </table>
     <p>The single-select counterparts (<strong>Dropdown</strong>, <strong>Radio Buttons</strong>, <strong>Button Group</strong>) are still available. Multi-select types need an <span class="field-label">Options</span> list (one per line).</p>
 
-    <h3>Controlling who can see and edit a field (role-based gating) <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Controlling who can see and edit a field (role-based gating)</h3>
     <p>On onboarding templates, each <strong>custom</strong> section and question carries two role controls, so you can keep sensitive fields away from people who should not see them:</p>
     <ul>
         <li><span class="field-label">Visible to Roles</span> &mdash; which roles can <em>see</em> the field.</li>
@@ -1149,24 +1217,24 @@
 </div>
 
 <div class="doc-section" id="ai-review">
-    <h2>AI Review for Vendors <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Some vendors provide services that use artificial intelligence. These vendors can carry different risks, so v2.6.2 adds a dedicated <strong>AI Review</strong> status to track them separately during the review process.</p>
+    <h2>AI Review for Vendors</h2>
+    <p>Some vendors provide services that use artificial intelligence. These vendors can carry different risks, so a dedicated <strong>AI Review</strong> status tracks them separately during the review process.</p>
 
     <h3>How a vendor enters AI Review</h3>
-    <p>On the <strong>Vendor Information</strong> card there is a <span class="field-label">Services Use AI</span> field. When this is set to <strong>Yes</strong>, an authorized reviewer (a <strong>Cyber TPRM</strong> user or <strong>Administrator</strong>, while editing the vendor) sees a <span class="btn-label">Force AI Review</span> link directly beneath that field.</p>
+    <p>On the <strong>Vendor Information</strong> card there is a <span class="field-label">Services Use AI</span> field. When this is set to <strong>Yes</strong>, an authorized reviewer (a <strong>Cyber TPRM</strong> user or <strong>Administrator</strong>) sees a <span class="btn-label">Force AI Review</span> link directly beneath that field.</p>
     <ol class="steps">
         <li>Open the vendor and confirm <span class="field-label">Services Use AI</span> is set to <strong>Yes</strong>.</li>
         <li>Click <span class="btn-label">Force AI Review</span>. Confirm the prompt: <em>"Force this vendor into AI Review?"</em></li>
         <li>The vendor's status changes to <strong>AI Review</strong>.</li>
     </ol>
     <div class="callout callout-info">
-        <strong>Why might the link not appear?</strong> The <strong>Force AI Review</strong> link only shows when (1) you have permission to approve, (2) you are in edit mode, (3) <strong>Services Use AI</strong> is <strong>Yes</strong>, and (4) the vendor is not already in AI Review. If <strong>Services Use AI</strong> is "No", you will see the message <em>"AI Review can only be forced for vendors whose services use AI."</em></p>
+        <strong>Why might the link not appear?</strong> The <strong>Force AI Review</strong> link only shows when (1) you have permission to approve, (2) <strong>Services Use AI</strong> is <strong>Yes</strong>, and (3) the vendor is not already in AI Review. If <strong>Services Use AI</strong> is "No", you will see the message <em>"AI Review can only be forced for vendors whose services use AI."</em>
     </div>
     <p>On the <a href="#procurement-cyber-status">Procurement Cyber Status</a> page and on the vendor list's <strong>Review</strong> filter, vendors in <strong>In Review</strong> and <strong>AI Review</strong> are shown together &mdash; so nothing in review is ever hidden just because it is being reviewed with AI.</p>
 </div>
 
 <div class="doc-section" id="procurement-cyber-status">
-    <h2>Procurement Cyber Status <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Procurement Cyber Status</h2>
     <p>The <strong>Cyber Status</strong> page gives the <strong>procurement team</strong> a simple, always-current view of which vendors the cyber team is reviewing and what the latest word is on each one &mdash; without needing access to the full security tooling. The cyber team posts short, dated updates; procurement reads them here (and in a weekly email).</p>
     <p>Open it from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Cyber Status</span>. It is available to <strong>Procurement</strong>, <strong>Cyber TPRM</strong>, and <strong>Administrator</strong> users.</p>
     <figure class="doc-figure">
@@ -1208,11 +1276,11 @@
 </div>
 
 <!-- ================================================================
-     INTEGRATIONS: GRIP + ZSCALER (NEW IN 2.6.2)
+     INTEGRATIONS: GRIP, HERO, ZSCALER
      ================================================================ -->
 <div class="doc-section" id="shadow-saas-grip">
-    <h2>Grip Shadow SaaS Integration <span class="new-badge">New in 2.6.2</span></h2>
-    <p>"Shadow SaaS" means cloud apps that employees use which were never formally approved. <strong>Grip Security</strong> is a service that discovers these apps. In v2.6.2 you can connect your Grip account so the platform automatically pulls in the apps Grip finds &mdash; along with how many people use each one, a risk score, and security alerts &mdash; and lists them on your <a href="#tprm-shadow-saas">Shadow SaaS</a> page.</p>
+    <h2>Grip Shadow SaaS Integration</h2>
+    <p>"Shadow SaaS" means cloud apps that employees use which were never formally approved. <strong>Grip Security</strong> is a service that discovers these apps. Connect your Grip account and the platform automatically pulls in the apps Grip finds, along with how many people use each one, a risk score, and security alerts, and lists them on your <a href="#tprm-shadow-saas">Shadow SaaS</a> page.</p>
     <p>It is configured by an administrator at <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> on the <strong>Grip</strong> tab. Grip is one of two Shadow SaaS providers (the other is <a href="#shadow-saas-hero">Hero</a>); only one can be enabled at a time.</p>
 
     <h3>Connecting Grip (step by step)</h3>
@@ -1238,23 +1306,23 @@
         <figcaption><strong>The Shadow SaaS page.</strong> Discovered and imported apps with their risk and actions. Apps onboarded as vendors are skipped on future syncs, and anything you dismiss stays dismissed.</figcaption>
     </figure>
 
-    <h3>Live vs. Local (cached) data source <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Live vs. Local (cached) data source</h3>
     <p>On the Grip Security Connection card, <span class="field-label">Data source</span> controls where Grip pages read from:</p>
     <ul>
         <li><strong>Live</strong> &mdash; calls the Grip API for each page. Always current, but heavier on the API.</li>
         <li><strong>Local (Hydrated/cached)</strong> &mdash; serves from the copy of Grip data held in the platform's database. Lighter on the API. In Local mode each sync <strong>fully refreshes</strong> that copy; between syncs pages serve from the snapshot rather than calling Grip.</li>
     </ul>
 
-    <h3>Watching and controlling a sync <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Watching and controlling a sync</h3>
     <p>While a sync is running, the <strong>Last Sync</strong> card shows a live progress readout &mdash; <em>&ldquo;Hydrating per-app rosters &mdash; NN% (D / T apps)&rdquo;</em> &mdash; above a <span class="btn-label">Stop Sync</span> button that cooperatively cancels the run. To wipe the locally-served Grip data entirely, use <span class="btn-label">Truncate Data</span> on the same card: it clears the Grip mirror tables, the Grip rows on the Shadow SaaS list, and the Grip telemetry stamped on vendor records (the SaaS Data tab). Your sync history is kept, and the next sync re-hydrates everything from Grip.</p>
 
-    <h3>SecurityScorecard (SSC) rating <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>SecurityScorecard (SSC) rating</h3>
     <p>When Grip is connected, an <strong>SSC</strong> column shows each app or vendor's <strong>SecurityScorecard</strong> letter grade (A&ndash;F) on the Shadow SaaS list and on the vendor SRS list, and on the vendor's SaaS Data tab. It appears only while Grip is enabled.</p>
 
-    <h3>The vendor &ldquo;SaaS Data&rdquo; tab <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>The vendor &ldquo;SaaS Data&rdquo; tab</h3>
     <p>When a vendor matches a Grip-discovered app, a read-only <strong>SaaS Data</strong> tab appears on that vendor's page, surfacing the Grip telemetry gathered during sync without leaving the vendor: <strong>First Discovered</strong>, <strong>Active Accounts</strong> (a link into the affected-users list), <strong>Last Known Usage</strong>, app classification, the <strong>Security Scorecard</strong> grade, category, AI depth, compliance signals, and SAML/MFA support.</p>
 
-    <h3>Grip breach alerts <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Grip breach alerts</h3>
     <p>Grip can also feed security incidents into the platform. Tick <span class="field-label">Flow Grip breach information into Breach / Cyber Alerts</span> on the connection card and Grip &ldquo;Security Incident Detected&rdquo; alerts are written into your <a href="#breach-alerts">Breach / Cyber Alerts</a> list on each sync. (This also requires the Breach/Cyber Alerts feature to be enabled under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>.)</p>
     <div class="callout callout-info">
         <strong>Personal data is encrypted at rest.</strong> Names, email addresses, and other personal details in the cached Grip data are encrypted in the database and decrypted only when shown in the app or returned by the API. This is automatic and needs no configuration.
@@ -1262,8 +1330,8 @@
 </div>
 
 <div class="doc-section" id="posture-management-role">
-    <h2>Posture Management Role (Grip) <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Grip checks the security settings of your connected SaaS tenants, for example an Okta tenant or a Microsoft 365 tenant, and the results appear under <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Posture Management</span>. The <strong>Posture Management</strong> group lets you give someone access to the posture of <em>chosen</em> tenants only. An Okta administrator, for example, can see the Okta tenant's posture without seeing anything else in the platform. The group is offered only while the <a href="#shadow-saas-grip">Grip integration</a> is enabled.</p>
+    <h2>Posture Management Role (Grip)</h2>
+    <p>Grip checks the security settings of your connected SaaS tenants, for example an Okta tenant or a Microsoft 365 tenant, and the results appear under <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Posture</span> &rarr; <span class="menu-label">Posture Management</span>. The <strong>Posture Management</strong> group lets you give someone access to the posture of <em>chosen</em> tenants only. An Okta administrator, for example, can see the Okta tenant's posture without seeing anything else in the platform. The group is offered only while the <a href="#shadow-saas-grip">Grip integration</a> is enabled.</p>
 
     <h3>What a Posture Management user sees</h3>
     <ul>
@@ -1298,8 +1366,8 @@
     <p>To stop these emails, untick <span class="field-label">Send posture waiver emails</span> on the same tab. Requests and approvals keep working; only the emails stop.</p>
     <p>To send new requests to specific addresses instead, for example a shared mailbox, enter them in <span class="field-label">Waiver request recipients</span> on the same tab, separated by commas. When that box is empty, every approver who sees all tenants is emailed. Decision emails always go to the requester.</p>
 
-    <h3>Permissions in ACL Group Management</h3>
-    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">ACL Group Management</span> shows a <strong>Posture Management (Grip)</strong> section with three permissions:</p>
+    <h3>Permissions on the ACL Groups page</h3>
+    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">ACL Groups</span> shows a <strong>Posture Management (Grip)</strong> section with three permissions:</p>
     <table class="doc-table">
         <tr><th>Permission</th><th>What it allows</th></tr>
         <tr><td><code>posture.view</code></td><td>See Posture Management and ITDR for the tenants granted to the user</td></tr>
@@ -1313,7 +1381,7 @@
 </div>
 
 <div class="doc-section" id="shadow-saas-hero">
-    <h2>Hero Shadow SaaS Integration <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Hero Shadow SaaS Integration</h2>
     <p><strong>HERO Security</strong> is an alternative Shadow SaaS provider. Instead of Grip, you can connect a HERO account and the platform pulls the vendors HERO discovers &mdash; with their status, a risk score, the most-active contact, and a user count &mdash; into the same <a href="#tprm-shadow-saas">Shadow SaaS</a> list. Grip and Hero are <strong>mutually exclusive</strong>: enabling Hero automatically disables Grip (and vice-versa), so the list is always fed by exactly one provider.</p>
     <p>It is configured by an administrator at <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> on the <strong>Hero</strong> tab.</p>
 
@@ -1342,7 +1410,7 @@
 </div>
 
 <div class="doc-section" id="zscaler">
-    <h2>Zscaler Blocking Integration <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Zscaler Blocking Integration</h2>
     <p><strong>Zscaler</strong> is a web-security service that can block access to websites. With this integration, when you <strong>Deny</strong> an unsanctioned app on the Shadow SaaS page, the platform can automatically add that app's web domain to a blocking list in your Zscaler account &mdash; so people can no longer reach it. Clicking <strong>Allow</strong> later removes the block.</p>
     <p>It is configured by an administrator at <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>, on the <strong>Zscaler Connection</strong> card.</p>
 
@@ -1365,8 +1433,8 @@
 
 
 <div class="doc-section" id="breach-alerts">
-    <h2>Breach / Cyber Alerts <span class="new-badge">New in 2.6.2</span></h2>
-    <p>The <strong>Breach / Cyber Alerts</strong> page collects breach and threat-intelligence signals for your vendor supply chain in one place. Open it from the sidebar under <span class="menu-label">Breach / Cyber Alerts</span> &rarr; <span class="menu-label">Breach Alerts</span>; a red badge shows the number of new alerts.</p>
+    <h2>Breach / Cyber Alerts</h2>
+    <p>The <strong>Breach / Cyber Alerts</strong> page collects breach and threat-intelligence signals for your vendor supply chain in one place. Open it from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Breach / Cyber Alerts</span> &rarr; <span class="menu-label">Breach Alerts</span>; a red badge shows the number of new alerts. Administrators, Cyber TPRM users and auditors can see it.</p>
 
     <h3>Where alerts come from</h3>
     <p>Alerts include breaches surfaced by the AI Breach &amp; OSINT scanners (see <a href="#admin-ai">AI Integration</a>) and, when enabled, security incidents from <a href="#shadow-saas-grip">Grip</a>. Each alert shows the affected entity, users potentially impacted, technology, and when it was detected. An incident on a SaaS app you have <strong>not</strong> onboarded as a vendor is tagged <strong>&ldquo;Shadow SaaS&rdquo;</strong> with the number of users potentially impacted; if that app is later onboarded, future incidents attach to the vendor instead.</p>
@@ -1385,25 +1453,76 @@
 
 
 <!-- ================================================================
-     ADMIN PORTAL
+     LEGAL: CCPA AND CONTRACTS (CLM)
      ================================================================ -->
+<div class="doc-section" id="legal-overview">
+    <h2>The Legal Section: CCPA and Contracts (CLM)</h2>
+    <p>The <span class="menu-label">Legal</span> section of the sidebar holds two optional modules. Both are off until an administrator turns them on.</p>
+    <ol class="steps">
+        <li>Go to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>.</li>
+        <li>Switch on the <strong>CCPA Module</strong>, <strong>Contract Lifecycle Management (CLM)</strong>, or both, and click <span class="btn-label">Save Features</span>.</li>
+        <li>Give people the right groups under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> with the <span class="btn-label">Groups</span> button, for example <strong>Legal</strong> or <strong>Procurement</strong>.</li>
+    </ol>
+    <p>Switching a module off hides its pages, templates and questions. Its data is kept and comes back when you switch it on again.</p>
+    <h3>Where everything is</h3>
+    <table class="doc-table">
+        <tr><th>Page</th><th>What you do there</th><th>Who sees it</th></tr>
+        <tr><td><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span></td><td>The contract list, new contracts, renewals, approvals waiting for you. It links to the dashboard, the playbook, the import page and the settings</td><td>Legal, Procurement, Cyber TPRM, Administrators *</td></tr>
+        <tr><td><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contract dashboard</span></td><td>Charts and a list of contracts that need attention</td><td>The same people</td></tr>
+        <tr><td><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span></td><td>Vendors in scope for the CCPA, their questionnaire and their gaps</td><td>Legal, Cyber TPRM, Administrators</td></tr>
+        <tr><td><span class="menu-label">Pending Signatures</span> (top of the sidebar)</td><td>Contracts waiting for your signature</td><td>Signing Authorities</td></tr>
+        <tr><td><span class="menu-label">CLM Settings</span> (on the Contracts page, or <span class="menu-label">Admin</span> &rarr; <span class="menu-label">CLM settings</span>)</td><td>Access policy, approval rules, alerts, and the connections to Microsoft 365, DocuSign and Acrobat Sign</td><td>The people who manage contracts; connections are for administrators</td></tr>
+    </table>
+    <p>* This is the default. The <a href="#legal-clm-access">Contract Access Policy</a> can change who reads and who manages contracts.</p>
+    <h3>A contract from start to finish</h3>
+    <ol>
+        <li>Procurement or Legal <a href="#legal-clm-create">creates the contract</a> and uploads the first draft.</li>
+        <li>Legal <a href="#legal-clm-ai">checks it against the playbook</a> and the vendor's risk, and adds missing protections.</li>
+        <li>Legal <a href="#legal-contract-portal">shares it with the other party</a> and works through their changes.</li>
+        <li>Colleagues <a href="#legal-clm-approval-rules">approve</a> the final version after a <a href="#legal-clm-final-review">final review</a>.</li>
+        <li>It is <a href="#legal-contract-signature">signed</a> and becomes Executed.</li>
+        <li><a href="#legal-clm-renewals">Renewal alerts</a> remind you in time to renew, renegotiate or give notice.</li>
+    </ol>
+</div>
+
 <div class="doc-section" id="legal-ccpa">
-    <h2>Legal: CCPA Vendors <span class="new-badge">New in 2.6.2</span></h2>
-    <p>The optional <strong>CCPA module</strong> helps the legal team find and assess vendors that handle personal information of California residents under the California Consumer Privacy Act. An administrator turns it on in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>.</p>
+    <h2>CCPA Vendors</h2>
+    <p>The <strong>CCPA Module</strong> helps you find and assess vendors that handle personal information of California residents under the California Consumer Privacy Act. An administrator turns it on in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>.</p>
+    <h3>1. The onboarding form asks the scoping questions</h3>
+    <p>New vendor requests get a <strong>California Privacy (CCPA)</strong> section with five short questions: whether the vendor will access personal information of California residents, whether it does ad tracking or uses our data for itself, whether the data is sensitive, whether the vendor supplies personal data to us, and whether minors under 16 or automated decisions are involved. The answers decide three things:</p>
     <ul>
-        <li><strong>Scoping on onboarding:</strong> the vendor onboarding request gets a short <span class="field-label">California Privacy (CCPA)</span> section. When the answers show the vendor is in scope, the vendor gets a CCPA badge and everyone in the <strong>Legal</strong> group is emailed.</li>
-        <li><strong>CCPA Vendors list:</strong> <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span> shows vendors in scope, not in scope, or not yet assessed, with their risk tier, likely role (service provider, contractor or third party) and where their questionnaire stands.</li>
-        <li><strong>Questionnaire and gaps:</strong> Legal, Cyber TPRM and administrators send the <span class="field-label">CCPA Vendor Privacy Assessment</span> from the vendor's Assessments tab. Each answer that does not meet the requirement is listed as a gap with its legal citation and severity.</li>
-        <li><strong>Manual override:</strong> administrators and Cyber TPRM users can set or clear the CCPA flag on the vendor record. The change is audited.</li>
+        <li><strong>Status:</strong> <span class="status-label">In CCPA scope</span>, <span class="status-label">Not in CCPA scope</span> or <span class="status-label">Not assessed</span>.</li>
+        <li><strong>Risk:</strong> High risk or Standard risk.</li>
+        <li><strong>Likely role:</strong> service provider or contractor, third party (sale or sharing), or data source or broker. Legal confirms the role.</li>
     </ul>
+    <p>When a vendor turns out to be in scope it gets a CCPA badge and the <strong>Legal</strong> group is emailed. The result is shown on the <strong>California Privacy (CCPA)</strong> card on the vendor's <strong>Vendor</strong> tab.</p>
+    <h3>2. Work the CCPA Vendors list</h3>
+    <p>Open <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span>. The tabs <span class="field-label">In scope</span>, <span class="field-label">Not in scope</span> and <span class="field-label">Not assessed</span> sort the vendors. Each row shows the risk, the likely role, whether the status came from the answers or was set by hand, the state of the questionnaire, and open gaps. On the Vendor Onboarding list, the filter <span class="field-label">CCPA only</span> shows the same vendors.</p>
+    <h3>3. Send the questionnaire</h3>
+    <ol class="steps">
+        <li>Open the vendor and go to its <strong>Assessments</strong> tab.</li>
+        <li>Click <span class="btn-label">+ New Assessment</span> and choose <strong>CCPA Vendor Privacy Assessment</strong>.</li>
+        <li>Check the recipient and create it. The vendor gets a link by email.</li>
+    </ol>
+    <p>The questionnaire has 60 questions in 10 sections; questions that do not apply to the vendor stay hidden. It is never sent automatically. Legal, Cyber TPRM and administrators can send it to any vendor.</p>
+    <h3>4. Close the gaps</h3>
+    <p>Every answer that does not meet the requirement is listed as a <strong>gap</strong> with its legal citation, severity and guidance on what to ask for. The vendor never sees this list. For each gap, record a decision with a note: Open, Remediating, Risk accepted, Resolved or Not applicable. Administrators and Cyber TPRM users can also turn a gap into a follow-up on the vendor's <a href="#tprm-action-plan">Action Plan</a>.</p>
+    <h3>Setting the status by hand</h3>
+    <p>Administrators and Cyber TPRM users can open <span class="field-label">Set CCPA status manually</span> on the CCPA card, choose the status and give a reason. A manual status stays until you choose <span class="field-label">Use onboarding answers</span> again. Every change is logged.</p>
+    <div class="callout callout-info">
+        <strong>CCPA and contracts:</strong> when CLM is also on, the contract of a vendor in scope shows a <strong>CCPA runbook</strong> that puts the required terms into the contract. See <a href="#legal-clm-ai">Playbook, AI Review and Runbooks</a>.
+    </div>
+    <div class="callout callout-warning">
+        <strong>Not legal advice:</strong> the scoping result and the gap list help your counsel work faster. They do not replace a legal decision.
+    </div>
 </div>
 
 <div class="doc-section" id="legal-contracts">
-    <h2>Legal: Contracts (CLM) <span class="new-badge">New in 2.6.2</span></h2>
-    <p><strong>Contract Lifecycle Management</strong> keeps every contract, every version of it, and everything that happened to it in one place. An administrator turns it on in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>; open it from <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span>. Administrators, Cyber TPRM, Legal and Procurement can see contracts.</p>
+    <h2>Contracts (CLM): Statuses, Versions and Comments</h2>
+    <p><strong>Contract Lifecycle Management</strong> keeps every contract, every version of it, and everything that happened to it in one place. An administrator turns it on in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>; open it from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span>. The <a href="#legal-clm-access">Contract Access Policy</a> decides who reads and who manages contracts.</p>
 
     <h3>Statuses and who can edit</h3>
-    <p>A contract moves through <strong>Intake, Drafting, Legal Review, Negotiation, Approval, Ready for Signature, Executed</strong> (or <strong>Expired</strong> / <strong>Terminated</strong>). Procurement opens requests and can edit them in Intake and Drafting, then sends them to Legal Review. From Legal Review until Approval, procurement can only view a contract unless a legal user gives a named person edit rights on it in the <span class="field-label">Procurement edit access</span> card. <strong>Ready for Signature</strong> locks one final version (no tracked changes or comments left in it): nothing new can be uploaded until legal moves the contract back.</p>
+    <p>A contract moves through <strong>Intake, Drafting, Legal Review, Negotiation, Approval, Ready for Signature, Executed</strong> (or <strong>Expired</strong> / <strong>Terminated</strong>). Procurement opens requests and can edit them in Intake and Drafting, then sends them to Legal Review. From Legal Review until Approval, procurement can only view a contract unless a legal user gives a named person edit rights on it in the <span class="field-label">Procurement edit access</span> card. <strong>Ready for Signature</strong> locks one final version (no tracked changes, comments or hidden text left in it): nothing new can be uploaded until legal moves the contract back.</p>
 
     <h3>Versions, comparing and the review of each file</h3>
     <ul>
@@ -1424,19 +1543,79 @@
     <p>Word comments in a version are marked <strong>internal</strong> or <strong>shared</strong>. Only shared comments go into the copy for the other party. You can also add a comment to the document, or an internal note that is never written into any file.</p>
 
     <h3>AI review and questions (optional)</h3>
-    <p>When an administrator turns on <span class="field-label">AI review of contracts</span> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, legal can check a version against the contract <span class="field-label">Playbook</span>, have the changes between versions explained, and ask questions such as &quot;Does this contract allow the vendor to use AI on our data?&quot;. Answers quote the contract, and suggested wording can be applied to the document as tracked changes. Contract text is sent to the AI platform configured in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span>.</p>
+    <p>Legal can check a version against its own playbook, ask questions about it and have edits drafted. See <a href="#legal-clm-ai">Playbook, AI Review and Runbooks</a>.</p>
 
     <h3>Activity log</h3>
     <p>Every upload, download, status change, decision and portal action is recorded in a tamper-evident log: each entry is chained to the one before it, and the page shows whether the chain is intact.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-create">
+    <h2>Creating a Contract and Finding It Again</h2>
+    <h3>New contract</h3>
+    <ol class="steps">
+        <li>Open <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span> and click <strong>New contract</strong>.</li>
+        <li>Enter a <span class="field-label">Title</span> and choose the <span class="field-label">Contract type</span>: Master Services Agreement (MSA), Professional Services Agreement (PSA), Statement of Work (SOW), Order Form, Data Processing Agreement (DPA), Non-Disclosure Agreement (NDA), Business Associate Agreement (BAA), Amendment, Renewal, License Agreement, Side letter or Other.</li>
+        <li>Type in the <span class="field-label">Vendor</span> box to find the vendor by company, domain, or contact name or email, and <strong>choose it from the list</strong>. Text you only type links no vendor. The link is what brings the vendor's risk, insurance and CCPA status into the contract.</li>
+        <li>Add the <span class="field-label">Counterparty (legal entity)</span>, value, currency and dates you know. Legal can set the <span class="field-label">Legal owner</span>; a <span class="field-label">Procurement/Sourcing owner</span> can be set as well.</li>
+        <li>Create it. The contract starts in <span class="status-label">Intake</span>. Upload the first Word or PDF draft on its page.</li>
+    </ol>
+    <h3>The contract list</h3>
+    <ul>
+        <li><strong>Tabs:</strong> <span class="field-label">Open</span>, <span class="field-label">Renewals</span>, <span class="field-label">In legal review</span>, <span class="field-label">Ready for signature</span>, <span class="field-label">Closed</span> and <span class="field-label">All</span>. The search box looks through all of them, and <span class="btn-label">Export CSV</span> downloads the list you see.</li>
+        <li><strong>Waiting for you:</strong> approvals you were asked for, duties left behind by a colleague, and deletion requests are shown above the list.</li>
+    </ul>
+    <h3>Contract dashboard</h3>
+    <p><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contract dashboard</span> shows open contracts, value in force, what awaits signature, what renews or expires in the next 90 days, how long each stage takes, and which playbook terms vendors push back on most. Click a bar to open the contracts behind it. <span class="field-label">Needs attention</span> lists the ones with a deadline and no decision, a missing or late notice, an insurance gap, or no movement for more than 30 days.</p>
+    <h3>Contracts for Procurement</h3>
+    <p><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Contracts</span> is a different page: it lists the contract documents filed with vendors. An executed CLM contract is filed there automatically, and its expiration date follows the contract, so Legal and Procurement always work with one date.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-ai">
+    <h2>Playbook, AI Review, Vendor Risk and Runbooks</h2>
+    <h3>The playbook</h3>
+    <p>The playbook is Legal's list of clauses with its position on each: the preferred wording, an acceptable fallback, and the red line. Open it with <span class="menu-label">Playbook</span> on the Contracts page. A clause can carry standard clause language, apply to some contract types only, and be required when the vendor has a certain risk, for example when it handles personal information. The platform ships with a default playbook that Legal can change.</p>
+    <h3>AI review</h3>
+    <p>An administrator turns on <span class="field-label">AI review of contracts</span> under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, with an AI platform set up under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span>. Contract text is then sent to that platform.</p>
+    <ul>
+        <li><strong>Review a version:</strong> each playbook clause gets a result (Meets our position, Acceptable fallback, Worse than our fallback, or Missing) with the quote it is based on. Changes since the last version are explained in plain words.</li>
+        <li><strong>Ask about this contract:</strong> type a question such as "Can the vendor change its prices without our consent?". The answer comes only from the contract, with quotes.</li>
+        <li><strong>Draft the edits:</strong> the AI turns a suggestion into exact edits. You check them, and the ones you keep become tracked changes in a new version.</li>
+    </ul>
+    <p>Every quote is checked against the document, hidden text is never sent, and text in a contract that tries to instruct the AI is not followed but reported to you. AI review is not legal advice and can miss or misread terms.</p>
+    <h3>Vendor risk and "Add to document"</h3>
+    <p>The <span class="field-label">Vendor risk</span> card shows what your own records say about the vendor (onboarding answers, security rating, breach alerts, privacy review) and which protections that calls for. <span class="btn-label">Add to document</span> puts a missing protection into the newest Word version as a tracked change. The other party never sees this card.</p>
+    <h3>Runbooks</h3>
+    <p>A runbook is a checklist that appears on the contract page when it applies. Each one can add its missing clauses as tracked changes and shows what is left to do before signature.</p>
+    <table class="doc-table">
+        <tr><th>Runbook</th><th>Shown when</th><th>What it checks</th></tr>
+        <tr><td><strong>CCPA</strong></td><td>The vendor is in CCPA scope</td><td>The vendor's role, the terms the CCPA requires for that role, the questionnaire and its open gaps</td></tr>
+        <tr><td><strong>Quantum-safe encryption</strong></td><td>The vendor handles sensitive data</td><td>The post-quantum encryption clause, and whether the vendor's server accepts a quantum-safe key exchange</td></tr>
+        <tr><td><strong>Auto-renewal pricing</strong></td><td>The contract renews automatically</td><td>The price stays the same unless both sides sign an amendment, and a notice period is on record</td></tr>
+    </table>
+</div>
+
+<div class="doc-section" id="legal-clm-word">
+    <h2>Editing Together in Word for the Web (SharePoint)</h2>
+    <p>Colleagues can edit a draft together in Word for the web. The other party never sees SharePoint; they keep using the secure link.</p>
+    <h3>When Microsoft 365 is connected</h3>
+    <ol class="steps">
+        <li>On the contract, open <span class="field-label">Edit in Word for the web (SharePoint)</span>, choose the version and click <span class="btn-label">Edit in Word for the web</span>. A copy with Track Changes switched on is placed in your SharePoint library.</li>
+        <li>Edit and comment on it with your colleagues. <span class="btn-label">Check for changes</span> shows who changed it last.</li>
+        <li>Click <span class="btn-label">Bring back as a new version</span>. It becomes a new internal version with the usual checks. Comments made there stay internal until you share them.</li>
+    </ol>
+    <h3>When it is not connected</h3>
+    <p>Download the copy for SharePoint from the same card, place it in SharePoint yourself, and upload the reviewed copy when you are done.</p>
+    <h3>Connecting Microsoft 365 (administrators)</h3>
+    <p>Open <span class="menu-label">CLM Settings</span> and fill in the <strong>Microsoft 365</strong> card: directory ID, application ID, certificate or client secret, and the SharePoint site and library. The card lists every step for your Microsoft 365 administrator. The app is given access to one site only (Sites.Selected). Click <span class="btn-label">Save and test</span>.</p>
+</div>
+
 <div class="doc-section" id="legal-contract-portal">
-    <h2>Sharing a Contract with the Other Party (Secure Link) <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Sharing a Contract with the Other Party (Secure Link)</h2>
     <p>Instead of emailing files back and forth, legal can send the other party's legal team a <strong>secure link</strong>. Through it they can download the version you chose, upload their reply, send you a message, or confirm that they agree.</p>
     <ol class="steps">
-        <li>On the contract, open <span class="field-label">Share with the other party</span> and <span class="field-label">Send a secure link</span>.</li>
+        <li>On the contract, open the <span class="field-label">Share with the other party</span> card and <span class="field-label">Send a secure link</span>.</li>
         <li>Enter their email (and name), pick the version to share, how many days the link works (1 to 60, default 14), whether they may upload a reply, and an optional message.</li>
-        <li>Click <span class="btn-label">Create link</span>. The link is emailed to them and shown to you <strong>once</strong>, to copy. FairTPRM stores only a fingerprint of it, so it cannot be shown again.</li>
+        <li>Click <span class="btn-label">Create link</span>. The link is emailed to them and shown to you to copy. While it works you can show it again with <span class="btn-label">Show link</span>; that is recorded in the activity log.</li>
     </ol>
     <p><strong>What the other party sees:</strong> each time they open the link in a new browser, we email them a 6-digit code, so a forwarded link is useless to anyone else. After entering the code they can download the shared version (internal comments left out), upload Word or PDF files, send a message, and tick a box to confirm they agree to the version as shared. Their uploads become new versions from the other party, matched to the version you shared, with all the usual checks.</p>
     <p><strong>What you see:</strong> the card lists every link with its state (active, expired, withdrawn, replaced, locked) and how often it was opened, and shows their messages and agreements. The contract's legal owner (or, if there is none, the Legal group) is emailed whenever they upload, write, or agree.</p>
@@ -1445,12 +1624,44 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-clm-final-review">
+    <h2>Final Review Before Signature</h2>
+    <p>The <span class="field-label">Final review</span> card is the last check of the newest version before it goes out for agreement or signature. It needs AI review to be on. It looks for unresolved changes and comments, placeholders and drafting notes left in the text, playbook clauses that are missing or got worse, and amounts, dates, definitions, cross-references and party names that do not match each other.</p>
+    <ol class="steps">
+        <li>Run the final review on the newest version. It can take a few minutes.</li>
+        <li>Work through the send-back list. Each item can be turned into tracked changes with <span class="btn-label">Draft the edits</span>.</li>
+        <li>Upload or create a new version and run it again until the card says the version is ready.</li>
+    </ol>
+    <p>Under <span class="menu-label">CLM Settings</span> Legal can require a passing final review before Ready for Signature. It can still be skipped with a written reason, which goes to the activity log.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-approval-rules">
+    <h2>Approval Rules and Steps <span class="new-badge">New in 3.1.0</span></h2>
+    <p>Approval rules say who must approve a contract before it can be signed. They are kept on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Approval rules</span> by the people who manage contracts. With no rules, Legal chooses the approvers on the <span class="field-label">Approvals</span> card of a contract, and approval is needed only once it has been asked for.</p>
+    <p>A rule reads: contracts of <em>a type</em> (or any type) worth <em>at least an amount</em> (or any amount) need the approval of <em>one named person</em>, or of <em>any one member of a group</em>, at <em>a step</em> from 1 to 5.</p>
+    <ol class="steps">
+        <li>On the Approval rules card, choose the contract type, the amount and its currency, the approver (a person or a group) and the step, and add the rule.</li>
+        <li>When someone asks for approval of a version, the form lists the rules that apply and who can answer for each. An approver must be named for every rule.</li>
+        <li>Steps run in order. Approvers in the same step are asked together. A later step is asked, and can decide, only when the earlier step is done.</li>
+        <li>When every step has approved, the version can be locked for signature.</li>
+    </ol>
+    <h3>What the rules guarantee</h3>
+    <ul>
+        <li><strong>A rule cannot be skipped.</strong> Without an approver for every rule the request is refused, the requester cannot answer for a rule, and withdrawing a package does not lift what a rule requires.</li>
+        <li><strong>Unknown value counts as over the amount.</strong> A contract with no value, or with a value in another currency than the rule's, is treated as needing the approval.</li>
+        <li><strong>Approval is tied to the terms.</strong> It covers the exact version and the contract's type, value and currency. When one of them changes, the package no longer counts and approval is asked for again.</li>
+        <li><strong>Checked twice.</strong> The rules are checked when the version is locked for signature and again when it is sent for signature (built-in e-signature, DocuSign or Acrobat Sign), against the contract and the rules as they are at that moment.</li>
+        <li><strong>Replacements keep their place.</strong> A replacement for an approver who left takes over the same step and rule.</li>
+    </ul>
+    <p>Adding, switching off and deleting a rule is written to the audit log.</p>
+</div>
+
 <div class="doc-section" id="legal-contract-signature">
-    <h2>Electronic Signature <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>Electronic Signature</h2>
     <p>When a contract is <strong>Ready for Signature</strong>, legal can send the locked version to everyone who signs, on our side and the other party's. Signers do not need an account. When the last person signs, FairTPRM adds a certificate of completion, seals the PDF and moves the contract to <strong>Executed</strong>.</p>
     <ol class="steps">
         <li>Move the contract to <span class="field-label">Ready for Signature</span>. This locks the version to be signed (it must have no tracked changes, comments or hidden text).</li>
-        <li>In the <span class="field-label">Signatures</span> card, add each signer: name, email, and optionally title, company and side (ours or the other party). Up to 10 signers.</li>
+        <li>In the <span class="field-label">Signatures</span> card, add each signer: name, email, and optionally title, company and side (ours or the other party). For our side you can pick a <a href="#legal-clm-signing-authorities">signing authority</a> instead. Up to 10 signers.</li>
         <li>Choose whether they sign <strong>one after another</strong> in the order listed, or all at once; how many days the request stays open (1 to 60, default 30); and an optional message.</li>
         <li>Click <span class="btn-label">Send for signature</span>. Each signer whose turn it is gets an email with their own link. The links are also shown to you <strong>once</strong>, to copy if an email does not arrive.</li>
     </ol>
@@ -1463,8 +1674,12 @@
     </ol>
     <p>Everyone signs the same PDF. Its SHA-256 fingerprint is recorded when the request is sent and confirmed by each signer, so no one can sign a different file.</p>
     <h3>The executed copy</h3>
-    <p>After the last signature, FairTPRM appends a <strong>certificate of completion</strong> listing each signer, their email, when they verified, consented, opened and signed, the name they typed, their IP address and browser, and the document fingerprint. The PDF is then sealed with a digital signature: any later change shows as invalid in the signature panel of Adobe Acrobat or another PDF reader. Signers and legal are emailed a link to the executed copy, and legal can download it, and the PDF that was sent, from the Signatures card.</p>
-    <p><strong>Optional trusted timestamp:</strong> an administrator can set a timestamp server (RFC 3161) under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span> &rarr; <span class="field-label">Contract Lifecycle Management (CLM)</span>. Each executed copy then also carries a timestamp from that server, which proves when it was signed independently of this system. If the server cannot be reached, the signatures stand and legal can retry sealing from the Signatures card.</p>
+    <p>After the last signature, FairTPRM writes a <strong>Certificate of Completion</strong> listing each signer, their email, when they verified, consented, opened and signed, the name they typed, their IP address and browser, and the document fingerprint. The certificate is attached to the end of the agreement or kept as a separate document: the default is set under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, and Legal can choose differently on a contract. The PDF is then sealed with a digital signature: any later change shows as invalid in the signature panel of a PDF reader. Signers and legal are emailed a link to the executed copy, and legal can download it, and the PDF that was sent, from the Signatures card.</p>
+    <p><strong>Optional trusted timestamp:</strong> an administrator can set a timestamp server (RFC 3161) under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>. Each executed copy then also carries a timestamp from that server, which proves when it was signed independently of this system. If the server cannot be reached, the signatures stand and legal can retry sealing from the Signatures card.</p>
+    <h3>Where signatures go in the document</h3>
+    <p>Signature tags already in the document are found and used. To place fields yourself, open <span class="field-label">Place signature fields</span> on a contract that is Ready for Signature and drag Signature, Initials, Name, Title, Date signed, Company or Email onto the page for each signer. Signer 1 is row 1 of the signer list. Anyone without a field signs on a signature page added after the document.</p>
+    <h3>Signed somewhere else</h3>
+    <p>For a contract signed on paper or with another service, use <span class="field-label">Record as signed elsewhere</span> on the Signatures card and upload the executed PDF exactly as it was delivered. Its digital signatures are checked, the contract becomes Executed and the copy is filed with the vendor.</p>
     <h3>Tracking and changes</h3>
     <p>The Signatures card shows each signer's step (invited, opened the link, verified, agreed, opened the document, signed, declined, locked). Legal is emailed when someone signs, declines, or locks their link. Legal can send a signer a new link (the old one stops working and a locked link is unlocked) or withdraw the whole request with a reason. Moving the contract out of Ready for Signature withdraws an open request automatically. A declined, withdrawn or expired request can be replaced by a new one.</p>
     <div class="callout callout-info">
@@ -1475,9 +1690,159 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-clm-signing-authorities">
+    <h2>Signing Authorities and Pending Signatures</h2>
+    <p>A <strong>signing authority</strong> signs contracts for your company inside the app, without email links. The group exists only while CLM is on.</p>
+    <h3>Setting it up</h3>
+    <ol class="steps">
+        <li>An administrator adds the person to the <strong>Signing Authorities</strong> group under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> with the <span class="btn-label">Groups</span> button.</li>
+        <li>When Legal sends a contract for signature, they pick the person in the <span class="field-label">Signing authority</span> list of a signer on our side.</li>
+    </ol>
+    <h3>Signing a contract</h3>
+    <ol class="steps">
+        <li>You get an email, and <span class="menu-label">Pending Signatures</span> at the top of your sidebar shows a count. Open it.</li>
+        <li>The first time, click <span class="btn-label">Set up my signature</span>: type it, draw it or upload an image. It is stored encrypted and placed in each contract you sign.</li>
+        <li>Click <span class="btn-label">Review and sign</span>, then open and read the document. You cannot sign before you open it.</li>
+        <li>Enter your password, and your authenticator code if you use one, then click <span class="btn-label">Sign the contract</span>. You can also decline.</li>
+    </ol>
+    <p>You see only the contracts you were assigned. Repeated wrong passwords lock the request; Legal can send it again.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>DocuSign Connector <span class="new-badge">New in 3.1.0</span></h2>
+    <p>The version locked for signature can be sent through your own DocuSign account instead of the built-in e-signature. Sending uses the same checks, the same locked version and exactly the same PDF. Signers get DocuSign's own email and sign there. When the envelope is completed, FairTPRM downloads the combined PDF (documents and certificate of completion), keeps it byte for byte, checks it like any signed copy, files it with the vendor and moves the contract to <strong>Executed</strong>.</p>
+    <h3>Connecting your DocuSign account</h3>
+    <p>An administrator does this once, on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">DocuSign</span>. You need a DocuSign account with API access; a free developer account is enough for a trial.</p>
+    <ol class="steps">
+        <li><strong>Create an app.</strong> In DocuSign, open <span class="menu-label">Apps and Keys</span> and add an app. If DocuSign asks for the kind of integration, choose the one for an integration your own organization uses (shown as <em>Private custom integration</em>), not a partner or reseller type. Copy the app's <strong>integration key</strong>.</li>
+        <li><strong>Add a key pair.</strong> In the app, under Service Integration, generate an RSA key pair and copy the <strong>private key</strong> at once: DocuSign shows it only one time. No secret key is needed.</li>
+        <li><strong>Add a redirect URI.</strong> In the app, add the address of your CLM Settings page (shown on the DocuSign card) as a redirect URI. It is used only for the consent step below.</li>
+        <li><strong>Find the user ID.</strong> On the Apps and Keys page, copy the <strong>User ID</strong> of the DocuSign user the contracts are sent as.</li>
+        <li><strong>Enter the values.</strong> On the DocuSign card, choose the environment (developer or production), enter the integration key, the user ID and the private key, and save. The connection is tested at once.</li>
+        <li><strong>Grant consent once.</strong> The first test answers that consent is required. Click <span class="btn-label">Open the DocuSign consent page</span>, sign in as that DocuSign user (or as a DocuSign administrator) and accept. You come back to CLM Settings, which tests the connection again and shows the result.</li>
+    </ol>
+    <p>The private key, the Connect key and the access token are stored encrypted and are never shown again. The server must be able to reach <code>account.docusign.com</code> (production) or <code>account-d.docusign.com</code> (developer) and <code>*.docusign.net</code> over HTTPS.</p>
+    <h3>Optional: status messages from DocuSign (Connect)</h3>
+    <p>Without this, a scheduled job (<span class="field-label">CLM DocuSign Status</span>, every 15 minutes) reads each open envelope. With it, DocuSign tells FairTPRM about a signature within seconds. Your FairTPRM address must be reachable from the internet over HTTPS.</p>
+    <ol class="steps">
+        <li>In DocuSign, open the admin pages, then <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, and add a secret key. Copy it at once.</li>
+        <li>On the DocuSign card, enter it as the <span class="field-label">Connect HMAC key</span> and tick <span class="field-label">Receive status messages from DocuSign (Connect)</span>.</li>
+    </ol>
+    <p>No Connect configuration is needed in DocuSign: each envelope carries the address to notify. A message is accepted only when its HMAC-SHA256 signature matches the stored key, a repeated message is handled once, and nothing in a message is believed: it only makes FairTPRM read that envelope from DocuSign.</p>
+    <h3>Sending and following an envelope</h3>
+    <ol class="steps">
+        <li>Lock the version for signature and add the signers, as for the built-in e-signature.</li>
+        <li>Under <span class="field-label">Send with</span>, choose <strong>DocuSign</strong>, then click <span class="btn-label">Send for signature</span>. Signature fields come from the signature spots in the document; a signer without one gets a field at the foot of the last page. Signers sign in order or all at once, and the envelope expires after the number of days you chose.</li>
+        <li>The Signatures card shows the envelope's status. Legal can read the status on request or void the envelope with a reason. A status can be read again after one minute.</li>
+    </ol>
+    <ul>
+        <li>No envelope is sent twice: when an answer from DocuSign is lost, the envelope is looked up before anything is sent again.</li>
+        <li>Declined, voided and expired envelopes close with the reason and leave the contract ready to be sent again.</li>
+        <li>While an envelope is out, the contract cannot be unlocked, sent again or recorded as signed elsewhere. Void the envelope first.</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>Limits of this version:</strong> one PDF per envelope, no embedded signing, and no DocuSign templates. Moving from a developer account to production follows DocuSign's own go-live review of the app.
+    </div>
+    <p>DocuSign is a trademark of Docusign, Inc. FairTPRM is not affiliated with or endorsed by Docusign, Inc.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-acrobat-sign">
+    <h2>Adobe Acrobat Sign Connector <span class="new-badge">New in 3.1.0</span></h2>
+    <p>The locked version can also be sent through your own Acrobat Sign account. It works like the DocuSign connector: the same checks, the same PDF, and the signed copy with its audit report comes back into the contract, which becomes <strong>Executed</strong>. Only the sender needs an Acrobat Sign license.</p>
+    <h3>Connecting your account (administrators)</h3>
+    <ol class="steps">
+        <li>In Acrobat Sign, open the API applications of your account and create an application for your own account (domain: Customer).</li>
+        <li>On the <span class="field-label">Adobe Acrobat Sign</span> card in <span class="menu-label">CLM Settings</span>, copy the redirect address and enter it in the application's OAuth settings. Switch on the scopes the card lists, each with the modifier "self".</li>
+        <li>Enter the <span class="field-label">Application ID (client ID)</span> and the <span class="field-label">Client secret</span> on the card, tick <span class="field-label">Use Acrobat Sign for contract signatures</span> and save.</li>
+        <li>Click <span class="btn-label">Connect to Acrobat Sign</span>, sign in as the user the contracts are sent as, and allow the application.</li>
+    </ol>
+    <div class="callout callout-info">
+        <strong>The sign-in page reports an invalid request?</strong> Your account may live on its own address. Copy the address shown in your browser when you are signed in to Acrobat Sign, for example <code>secure.na4.adobesign.com</code>, into <span class="field-label">Account sign-in address (optional)</span>, save, and connect again.
+    </div>
+    <h3>Sending and following an agreement</h3>
+    <ol class="steps">
+        <li>Lock the version for signature, add the signers and choose <strong>Acrobat Sign</strong> under <span class="field-label">Send with</span>.</li>
+        <li>Signers get Acrobat Sign's own email and sign there. The job <span class="field-label">CLM Acrobat Sign Status</span> reads the status every 15 minutes, or within a minute when you switch on status messages (webhook) on the card.</li>
+        <li>A declined, cancelled or expired agreement closes and leaves the contract ready to send again. Legal can cancel an agreement with a reason.</li>
+    </ol>
+    <p>Adobe and Acrobat Sign are trademarks of Adobe. FairTPRM is not affiliated with, endorsed by or sponsored by Adobe.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-execution-evidence">
+    <h2>Execution Evidence and Corrections <span class="new-badge">New in 3.1.0</span></h2>
+    <p>The <span class="field-label">Execution evidence</span> card on a contract shows how the contract was signed and how well that is proven: sealed by the built-in e-signature, a signed copy whose signature was verified, a copy accepted with a written reason, or no copy on record. Legal can put the record right after the fact. The stored file is never changed, and every action is written to the activity log and the audit log with the old and new values.</p>
+    <h3>Record the signed copy later</h3>
+    <p>An executed or expired contract with no signed copy on record (executed before evidence was kept, or marked executed with a reason) can take the PDF once it is found. The file gets the same signature check as any copy signed elsewhere, becomes the evidence in force and is filed with the vendor. The contract's status and dates do not change.</p>
+    <h3>Correct the details</h3>
+    <p>The signing date, the signers and the reference typed in with a copy signed elsewhere can be corrected, with a reason.</p>
+    <h3>Rescind a wrong record</h3>
+    <p>When the record itself is wrong (wrong file, wrong contract, a signature without authority):</p>
+    <ol class="steps">
+        <li>One Legal user asks for the rescission and gives the reason.</li>
+        <li>A <strong>second</strong> Legal user confirms it. The person who asked cannot confirm their own request; the request can also be dropped.</li>
+        <li>An executed contract goes back to <strong>Negotiation</strong>, unlocked. An expired or terminated contract keeps its status.</li>
+    </ol>
+    <p>The file stays on record, marked as no longer the executed copy, and the card keeps showing who rescinded it and why. A correct copy can be recorded afterwards.</p>
+    <div class="callout callout-info">
+        <strong>About signature checks:</strong> a signed PDF is checked for an intact digital signature and for changes made after signing. Validation data that a signing service adds after its signature (certificates and revocation answers, as in a DocuSign PDF) is not a change. A signature that is intact but issued by a certificate authority this server does not know is shown as valid but not trusted.
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-renewals">
+    <h2>Renewals, Notices and Notice Letters</h2>
+    <p>The <span class="field-label">Renewal and notice</span> card on a contract works out the last day to give notice from the expiration date and the notice period.</p>
+    <table class="doc-table">
+        <tr><th>Renewal type</th><th>What happens at the end date</th></tr>
+        <tr><td><strong>Fixed term</strong></td><td>The contract expires</td></tr>
+        <tr><td><strong>Renews automatically</strong></td><td>The contract rolls to its next term, unless a notice ending it was sent in time</td></tr>
+        <tr><td><strong>Evergreen</strong></td><td>There is no end date; it runs until someone gives notice</td></tr>
+    </table>
+    <h3>Deciding in time</h3>
+    <ol class="steps">
+        <li>Open <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span> and choose the <span class="field-label">Renewals</span> tab. It lists signed contracts with a deadline in the next 120 days, soonest first.</li>
+        <li>Open the contract and record the decision: <span class="field-label">Renew</span>, <span class="field-label">Renegotiate</span> or <span class="field-label">Terminate</span>. Only Legal can record Terminate.</li>
+        <li>If the contract must end, send the notice and make sure it is recorded, as described below.</li>
+    </ol>
+    <p>The owners and the requester are emailed 120, 90, 60, 30, 14, 7 and 1 day before a notice deadline or an expiration. The days, and the groups that are told as well, are set under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Renewal alerts</span>. The daily job <strong>CLM Renewals</strong> sends the alerts and rolls contracts to their next term.</p>
+    <div class="callout callout-warning">
+        <strong>Terminate alone does not end an auto-renewing contract.</strong> It ends only when a notice sent by the deadline is on record. Without one, the contract is held as Executed and the owners are told, so that Legal can settle it.
+    </div>
+    <h3>Notice letters</h3>
+    <p>On an executed contract, Legal can click <span class="btn-label">Draft a notice letter</span> for a non-renewal, a termination or a renegotiation, edit the text, and then choose how it goes out:</p>
+    <ul>
+        <li><strong>Email it from the app.</strong> The letter is sent as a PDF and the notice is recorded with the PDF as proof.</li>
+        <li><strong>Send it yourself,</strong> then record who it went to, when and how.</li>
+        <li><strong>Hand it to Procurement.</strong> They send it from their own mailbox and record it.</li>
+    </ul>
+    <h3>Notices sent</h3>
+    <p>The <span class="field-label">Notices sent</span> list keeps every notice with the date, the method, the recipient and proof, and says whether it was on time. A wrong record is voided with a reason, never deleted.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-insurance">
+    <h2>Certificates of Insurance (COI)</h2>
+    <p>The <span class="field-label">Insurance</span> card on a contract compares the cover the contract requires with the vendor's certificate of insurance.</p>
+    <ol class="steps">
+        <li>On the card, open <span class="field-label">Insurance this contract requires</span> and enter the minimum limit for cyber, general, professional (E&amp;O) and umbrella liability. Leave blank what is not required.</li>
+        <li>Click <span class="btn-label">Ask the vendor for a certificate of insurance</span>. The vendor gets a short form, uploads the certificate and enters its limits and dates.</li>
+        <li>The certificate is filed in the vendor's documents. The card shows what is met, missing, too low or expired. When the AI platform is on, it reads the certificate as well; where the two differ, the lower limit counts.</li>
+    </ol>
+    <p>The certificate in force today is the one that counts. One that starts later is shown as also on file. The job <strong>COI Expiry Reminders</strong> asks the vendor for a new certificate 30 days before the old one ends and emails the people set under <span class="menu-label">CLM Settings</span>.</p>
+</div>
+
+<div class="doc-section" id="legal-clm-terms">
+    <h2>Effective Terms and Related Agreements <span class="new-badge">New in 3.1.0</span></h2>
+    <p>A master agreement, an order and an amendment can each say something different about the same thing, for example how fast an incident must be reported. The <span class="field-label">Effective terms</span> card answers which one governs this contract on a day you choose, and quotes the passage.</p>
+    <ol class="steps">
+        <li><strong>Record a term.</strong> Legal chooses the term (incident notice, breach notice, data deletion, notice period, payment terms, liability cap, cyber insurance, availability, audit rights or governing law), enters the value, the section and the quoted passage.</li>
+        <li><strong>Confirm it.</strong> A term counts only after a Legal user confirms it, and only when the agreement is signed.</li>
+        <li><strong>Record how agreements relate.</strong> Say that this agreement amends, supersedes, incorporates, renews or applies to another one. One term replaces another only when such a relation says so; otherwise the card shows a conflict instead of guessing.</li>
+    </ol>
+    <p>The simple parent link (<span class="field-label">Part of (parent agreement)</span>) under Renewal and notice is for navigation, for example from an order to its master agreement.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Contract Access Policy <span class="new-badge">New in 3.1.0</span></h2>
-    <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">Access policy</span>.</p>
+    <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Access policy</span>.</p>
     <table class="doc-table">
         <tr><th>Setting</th><th>Who can do what</th></tr>
         <tr><td><strong>Small team</strong> (default)</td><td>Administrators and Legal manage contracts. Cyber TPRM reads and comments. Procurement works on intake and drafting and reads the rest.</td></tr>
@@ -1490,10 +1855,18 @@
         <li>Approvers, delegates and the person handed a notice letter are added to the access list automatically.</li>
         <li>The last person who manages the contract cannot be removed from the list.</li>
         <li>A person without a contracts role can be added to read one contract only.</li>
+        <li>A person without a contracts role can be added to read one contract only.</li>
+        <li>A signed, restricted contract leaves one line on the vendor's <strong>Documents</strong> tab with its type and its dates: no name and no file. That way colleagues know it exists and can ask to read it.</li>
     </ul>
+    <h3>Temporary read access</h3>
+    <p>There are two ways to let one person read one contract until a date, at most 30 days away:</p>
+    <ul>
+        <li><strong>Asked for:</strong> on the vendor's <strong>Documents</strong> tab, a person clicks the line of a restricted contract and writes why they need it. The legal owner and the access list are emailed, and give or decline access on the contract's <span class="field-label">Access</span> card.</li>
+        <li><strong>Given:</strong> Legal, Procurement or an administrator opens the <span class="field-label">Access</span> card of a contract they can read themselves, picks the person, the end date and a reason, and clicks <span class="btn-label">Give read access</span>.</li>
+    </ul>
+    <p>The person can read and download, and change nothing. The access cannot be passed on. It ends by itself, or earlier with <span class="btn-label">End now</span>.</p>
     <h3>Exceptional access</h3>
     <p>Only a super administrator can open a contract they are not allowed to see, and only by giving a written reason. This does not work while an administrator acts as another user. The access:</p>
-    <p><strong>Restricted contracts.</strong> These contracts are restricted to the people on their access list. You can see that they exist and when they run, not their name or their file. To read one, ask for temporary access.</p>
     <ul>
         <li>ends by itself after a set number of hours (4 by default; 1 to 24, set on the Access policy card);</li>
         <li>is written to the contract's activity log and to the audit log;</li>
@@ -1519,128 +1892,92 @@
     <p>An identity provider often reports the same change more than once: a repeated report creates no second task. Activating the account again restores nothing; duties are assigned again by a person. Every step is written to the contract's activity log and the audit log, and the people who manage contracts get one email per change.</p>
 </div>
 
-<div class="doc-section" id="legal-clm-approval-rules">
-    <h2>Approval Rules and Steps <span class="new-badge">New in 3.1.0</span></h2>
-    <p>Approval rules say who must approve a contract before it can be signed. They are kept under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">Approval rules</span> by the people who manage contracts. With no rules, nothing changes.</p>
-    <p>A rule reads: contracts of <em>a type</em> (or any type) worth <em>at least an amount</em> (or any amount) need the approval of <em>one named person</em>, or of <em>any one member of a group</em>, at <em>a step</em> from 1 to 5.</p>
+<div class="doc-section" id="legal-clm-import">
+    <h2>Importing Executed Contracts <span class="new-badge">New in 3.1.0</span></h2>
+    <p>Bring contracts that were signed elsewhere into CLM in one go. The people who manage contracts can import.</p>
     <ol class="steps">
-        <li>On the Approval rules card, choose the contract type, the amount and its currency, the approver (a person or a group) and the step, and add the rule.</li>
-        <li>When someone asks for approval of a version, the form lists the rules that apply and who can answer for each. An approver must be named for every rule.</li>
-        <li>Steps run in order. Approvers in the same step are asked together. A later step is asked, and can decide, only when the earlier step is done.</li>
-        <li>When every step has approved, the version can be locked for signature.</li>
+        <li>On the Contracts page click <span class="menu-label">Import executed contracts</span>, then <span class="btn-label">Download the template (ZIP)</span>. It holds an example <code>contracts.csv</code>, a README that explains every column, and two sample PDFs.</li>
+        <li>Fill in <code>contracts.csv</code>, add your PDF files, and upload the ZIP. You can also upload only the CSV when its file column holds https links.</li>
+        <li>Click <span class="btn-label">Check the file</span>. The preview shows each row with the vendor it was matched to, the check of its digital signature, and anything to fix. Nothing has been created yet. When the AI platform is on, <span class="btn-label">Auto Attribution</span> can propose vendors for rows without a match.</li>
+        <li>Tick the confirmation and import the ready rows. This runs in the background.</li>
+        <li>Imported contracts arrive <strong>inactive</strong>: only you and administrators see them. Check them, then activate the ones you want to keep. Until then you can delete them at once.</li>
     </ol>
-    <h3>What the rules guarantee</h3>
-    <ul>
-        <li><strong>A rule cannot be skipped.</strong> Without an approver for every rule the request is refused, the requester cannot answer for a rule, and withdrawing a package does not lift what a rule requires.</li>
-        <li><strong>Unknown value counts as over the amount.</strong> A contract with no value, or with a value in another currency than the rule's, is treated as needing the approval.</li>
-        <li><strong>Approval is tied to the terms.</strong> It covers the exact version and the contract's type, value and currency. When one of them changes, the package no longer counts and approval is asked for again.</li>
-        <li><strong>Checked twice.</strong> The rules are checked when the version is locked for signature and again when it is sent for signature (built-in e-signature or DocuSign), against the contract and the rules as they are at that moment.</li>
-        <li><strong>Replacements keep their place.</strong> A replacement for an approver who left takes over the same step and rule.</li>
-    </ul>
-    <p>Adding, switching off and deleting a rule is written to the audit log.</p>
+    <p>Importing the same file again skips every contract that is already there.</p>
 </div>
 
-<div class="doc-section" id="legal-clm-execution-evidence">
-    <h2>Execution Evidence and Corrections <span class="new-badge">New in 3.1.0</span></h2>
-    <p>The <span class="field-label">Execution evidence</span> card on a contract shows how the contract was signed and how well that is proven: sealed by the built-in e-signature, a signed copy whose signature was verified, a copy accepted with a written reason, or no copy on record. Legal can put the record right after the fact. The stored file is never changed, and every action is written to the activity log and the audit log with the old and new values.</p>
-    <h3>Record the signed copy later</h3>
-    <p>An executed or expired contract with no signed copy on record (executed before evidence was kept, or marked executed with a reason) can take the PDF once it is found. The file gets the same signature check as any copy signed elsewhere, becomes the evidence in force and is filed with the vendor. The contract's status and dates do not change.</p>
-    <h3>Correct the details</h3>
-    <p>The signing date, the signers and the reference typed in with a copy signed elsewhere can be corrected, with a reason.</p>
-    <h3>Rescind a wrong record</h3>
-    <p>When the record itself is wrong (wrong file, wrong contract, a signature without authority):</p>
-    <ol class="steps">
-        <li>One Legal user asks for the rescission and gives the reason.</li>
-        <li>A <strong>second</strong> Legal user confirms it. The person who asked cannot confirm their own request; the request can also be dropped.</li>
-        <li>An executed contract goes back to <strong>Negotiation</strong>, unlocked. An expired or terminated contract keeps its status.</li>
-    </ol>
-    <p>The file stays on record, marked as no longer the executed copy, and the card keeps showing who rescinded it and why. A correct copy can be recorded afterwards.</p>
-    <div class="callout callout-info">
-        <strong>About signature checks:</strong> a signed PDF is checked for an intact digital signature and for changes made after signing. Validation data that a signing service adds after its signature (certificates and revocation answers, as in a DocuSign PDF) is not a change. A signature that is intact but issued by a certificate authority this server does not know is shown as valid but not trusted.
-    </div>
+<div class="doc-section" id="legal-clm-delete">
+    <h2>Deleting a Contract <span class="new-badge">New in 3.1.0</span></h2>
+    <p>Deleting removes a contract with its files, versions, comments and history, and cannot be undone. That is why an active contract takes two people:</p>
+    <ul>
+        <li>When Legal asks, an administrator decides.</li>
+        <li>When an administrator asks, the contract's legal owner or someone in Legal decides.</li>
+        <li>A super administrator can delete a contract alone, with a reason.</li>
+    </ul>
+    <p>The request needs a reason and ends after 14 days without a decision. The second person can turn it down with a note, and the person who asked can withdraw it. A contract with other contracts under it cannot be deleted until those are moved or removed. A permanent deletion record is kept, and the signed copy stays in the vendor's documents.</p>
 </div>
 
-<div class="doc-section" id="legal-clm-docusign">
-    <h2>DocuSign Connector <span class="new-badge">New in 3.1.0</span></h2>
-    <p>The version locked for signature can be sent through your own DocuSign account instead of the built-in e-signature. Sending uses the same checks, the same locked version and exactly the same PDF. Signers get DocuSign's own email and sign there. When the envelope is completed, FairTPRM downloads the combined PDF (documents and certificate of completion), keeps it byte for byte, checks it like any signed copy, files it with the vendor and moves the contract to <strong>Executed</strong>.</p>
-    <h3>Connecting your DocuSign account</h3>
-    <p>An administrator does this once, under <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CLM Settings</span> &rarr; <span class="field-label">DocuSign</span>. You need a DocuSign account with API access; a free developer account is enough for a trial.</p>
-    <ol class="steps">
-        <li><strong>Create an app.</strong> In DocuSign, open <span class="menu-label">Apps and Keys</span> and add an app. If DocuSign asks for the kind of integration, choose the one for an integration your own organization uses (shown as <em>Private custom integration</em>), not a partner or reseller type. Copy the app's <strong>integration key</strong>.</li>
-        <li><strong>Add a key pair.</strong> In the app, under Service Integration, generate an RSA key pair and copy the <strong>private key</strong> at once: DocuSign shows it only one time. No secret key is needed.</li>
-        <li><strong>Add a redirect URI.</strong> In the app, add the address of your CLM Settings page (shown on the DocuSign card) as a redirect URI. It is used only for the consent step below.</li>
-        <li><strong>Find the user ID.</strong> On the Apps and Keys page, copy the <strong>User ID</strong> of the DocuSign user the contracts are sent as.</li>
-        <li><strong>Enter the values.</strong> On the DocuSign card, choose the environment (developer or production), enter the integration key, the user ID and the private key, and save. The connection is tested at once.</li>
-        <li><strong>Grant consent once.</strong> The first test answers that consent is required. Click <span class="btn-label">Open the DocuSign consent page</span>, sign in as that DocuSign user (or as a DocuSign administrator) and accept. You come back to CLM Settings, which tests the connection again and shows the result.</li>
-    </ol>
-    <p>The private key, the Connect key and the access token are stored encrypted and are never shown again. The server must be able to reach <code>account.docusign.com</code> (production) or <code>account-d.docusign.com</code> (developer) and <code>*.docusign.net</code> over HTTPS.</p>
-    <h3>Optional: status messages from DocuSign (Connect)</h3>
-    <p>Without this, a scheduled job (<span class="field-label">CLM DocuSign Status</span>, every 15 minutes) reads each open envelope. With it, DocuSign tells FairTPRM about a signature within seconds. Your FairTPRM address must be reachable from the internet over HTTPS.</p>
-    <ol class="steps">
-        <li>In DocuSign, open the admin pages, then <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>, and add a secret key. Copy it at once.</li>
-        <li>On the DocuSign card, enter it as the <span class="field-label">Connect HMAC key</span> and tick <span class="field-label">Receive status messages from DocuSign (Connect)</span>.</li>
-    </ol>
-    <p>No Connect configuration is needed in DocuSign: each envelope carries the address to notify. A message is accepted only when its HMAC-SHA256 signature matches the stored key, a repeated message is handled once, and nothing in a message is believed: it only makes FairTPRM read that envelope from DocuSign.</p>
-    <h3>Sending and following an envelope</h3>
-    <ol class="steps">
-        <li>Lock the version for signature and add the signers, as for the built-in e-signature.</li>
-        <li>Under <span class="field-label">Send with</span>, choose <strong>DocuSign</strong>, then click <span class="btn-label">Send for signature</span>. Signature fields come from the signature spots in the document; a signer without one gets a field at the foot of the last page. Signers sign in order or all at once, and the envelope expires after the number of days you chose.</li>
-        <li>The Signatures card shows the envelope's status. Legal can read the status on request or void the envelope with a reason.</li>
-    </ol>
-    <ul>
-        <li>No envelope is sent twice: when an answer from DocuSign is lost, the envelope is looked up before anything is sent again.</li>
-        <li>Declined, voided and expired envelopes close with the reason and leave the contract ready to be sent again.</li>
-        <li>While an envelope is out, the contract cannot be unlocked, sent again or recorded as signed elsewhere. Void the envelope first.</li>
-    </ul>
-    <div class="callout callout-warning">
-        <strong>Limits of this version:</strong> one PDF per envelope, no embedded signing, and no DocuSign templates. Moving from a developer account to production follows DocuSign's own go-live review of the app.
-    </div>
-    <p>DocuSign is a trademark of Docusign, Inc. FairTPRM is not affiliated with or endorsed by Docusign, Inc.</p>
+<div class="doc-section" id="legal-clm-settings">
+    <h2>CLM Settings at a Glance</h2>
+    <p>Open <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span> &rarr; <span class="menu-label">CLM Settings</span>, or <span class="menu-label">Admin</span> &rarr; <span class="menu-label">CLM settings</span>. The switch for the module itself, AI review, the certificate and the timestamp server are under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>.</p>
+    <table class="doc-table">
+        <tr><th>Card</th><th>What it controls</th></tr>
+        <tr><td><strong>Access policy</strong></td><td>Who reads, reviews and manages contracts. See <a href="#legal-clm-access">Contract Access Policy</a></td></tr>
+        <tr><td><strong>Approval rules</strong></td><td>Who must approve, by contract type and value. See <a href="#legal-clm-approval-rules">Approval Rules and Steps</a></td></tr>
+        <tr><td><strong>Renewal alerts</strong></td><td>When alerts are sent, who else is told, and the default renewal term</td></tr>
+        <tr><td><strong>Certificate of insurance emails</strong></td><td>Who is emailed when a vendor's certificate is about to expire</td></tr>
+        <tr><td><strong>Final review</strong></td><td>Whether a passing final review is needed before Ready for Signature</td></tr>
+        <tr><td><strong>Microsoft 365</strong></td><td>The connection for Word for the web. See <a href="#legal-clm-word">Editing Together in Word for the Web</a></td></tr>
+        <tr><td><strong>DocuSign</strong></td><td>See <a href="#legal-clm-docusign">DocuSign Connector</a></td></tr>
+        <tr><td><strong>Adobe Acrobat Sign</strong></td><td>See <a href="#legal-clm-acrobat-sign">Adobe Acrobat Sign Connector</a></td></tr>
+    </table>
 </div>
 
-<div class="doc-section" id="dashboard-modules">
-    <h2>Dashboard Module Selection <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Each user can choose which tiles appear on their dashboard. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profile</span> &rarr; <span class="menu-label">Dashboard Modules</span> (or your profile page) and select up to 10 modules.</p>
-    <h3>Available modules</h3>
-    <ul>
-        <li><strong>Risk Overview</strong> -- open risks by band and trend.</li>
-        <li><strong>Vendor Summary</strong> -- vendor counts by tier and status.</li>
-        <li><strong>Assessment Status</strong> -- pending, in-progress, and completed assessments.</li>
-        <li><strong>Compliance Score</strong> -- current GRC maturity and compliance percentage.</li>
-        <li><strong>Shadow SaaS Activity</strong> -- recently discovered or changed applications.</li>
-        <li><strong>Posture Management</strong> -- Grip SSPM posture score and failing checks (shown only when Grip is enabled).</li>
-        <li><strong>Upcoming Tasks</strong> -- action plan items due soon.</li>
-        <li><strong>Recent Activity</strong> -- latest audit log events.</li>
-        <li><strong>FAIR Analysis Summary</strong> -- annualized loss exposure across vendors.</li>
-        <li><strong>Breach Alerts</strong> -- recent breach and cyber alert counts.</li>
-    </ul>
-    <p>Drag modules to reorder them. Changes are per-user -- other users' dashboards are not affected. Click <span class="btn-label">Save</span> to apply.</p>
+
+<!-- ================================================================
+     ADMIN PORTAL
+     ================================================================ -->
+<div class="doc-section" id="admin-pages">
+    <h2>Finding Your Way in the Admin Portal</h2>
+    <p>Click <span class="menu-label">Administration</span> in the sidebar, or <span class="btn-label">Admin</span> in the top bar. The page opens on <span class="menu-label">All settings</span>, where every settings page is grouped by area. The line at the top of each page (Settings &rsaquo; Area &rsaquo; Page) shows where you are. In this guide, <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span> means: open Administration, then Email Settings.</p>
+    <table class="doc-table">
+        <tr><th>Area</th><th>Pages</th></tr>
+        <tr><td><strong>Platform</strong></td><td><strong>General</strong> (name, branding, languages, time zone, sign-in limits), <strong>Features</strong> (CCPA and CLM switches), <strong>Email Settings</strong>, <strong>Scheduler</strong> (automated jobs), <strong>Lockdown</strong> (web firewall and rate limits), <strong>Database Backup</strong> *, <strong>SQL Updates</strong>, <strong>Activity Log</strong>, <strong>Version</strong></td></tr>
+        <tr><td><strong>Identity and access</strong></td><td><strong>Users</strong>, <strong>ACL Groups</strong>, <strong>Departed users</strong>, <strong>SAML SSO</strong> *, <strong>RESTful API</strong> (API tokens and documentation), <strong>Embed tokens</strong></td></tr>
+        <tr><td><strong>Vendor risk</strong></td><td><strong>Workflow Rules</strong>, <strong>Template Builder</strong>, <strong>Field Reference</strong>, <strong>Risk scoring</strong>, <strong>FAIR Defaults</strong> (breach costs and loss caps)</td></tr>
+        <tr><td><strong>Monitoring and integrations</strong></td><td><strong>SRS</strong> (rating sources), <strong>Shadow SaaS</strong> (Grip, Hero, Zscaler), <strong>AI Integration</strong>, <strong>open-ctem</strong></td></tr>
+        <tr><td><strong>Legal</strong></td><td><strong>CLM settings</strong></td></tr>
+    </table>
+    <p>* Super administrators only. Cyber TPRM users who are not administrators can open Workflow Rules, Template Builder and Field Reference.</p>
 </div>
 
 <div class="doc-section" id="admin-general">
     <h2>Admin Portal: General Settings</h2>
-    <p>The Admin Portal is accessible via <span class="menu-label">Administration</span> in the sidebar (admin users only) or the <span class="btn-label">Admin</span> link in the top bar.</p>
-    <p>General Settings include: application name, company name, support email, and system-wide configuration options.</p>
+    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">General</span> holds the company name, the platform address, the session timeout, the number of failed sign-ins before an account is locked, how long the activity log is kept, the time zone, the <a href="#language">languages</a> and the <a href="#admin-branding">branding</a>. Click <span class="btn-label">Save Configuration</span> to apply. The session timeout (5 minutes to 24 hours), the failed sign-ins (1 to 50) and the lockout time (1 minute to 24 hours) are enforced as saved.</p>
 </div>
 
 <div class="doc-section" id="admin-branding">
     <h2>Branding &amp; Theme</h2>
-    <p>Customize the platform appearance: upload your company logo, set sidebar colors, header colors, button colors, and navigation width. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Branding</span>.</p>
+    <p>Customize the platform appearance: upload the header and footer logos and the favicon, and set the colors of the header, the footer, the buttons and the navigation, and its width. Scroll down to the branding part of <span class="menu-label">Admin</span> &rarr; <span class="menu-label">General</span>. Each user can still choose light or dark for themselves, see <a href="#dashboard-modules">Your Profile</a>.</p>
 </div>
 
 <div class="doc-section" id="admin-super-admin">
-    <h2>Super-Admin Account Tier <span class="new-badge">New in 2.6.2</span></h2>
-    <p>FairTPRM has two tiers of admin-level accounts: <strong>Super Administrators</strong> and standard <strong>Administrators</strong>. Only a Super Administrator can create, edit, deactivate, or delete other administrator accounts.</p>
-    <h3>Identifying Super Admins</h3>
-    <p>A user is a Super Administrator if either of the following is true:</p>
+    <h2>Super-Admin Account Tier</h2>
+    <p>FairTPRM has two tiers of administrator accounts: <strong>Super Administrators</strong> and <strong>Administrators</strong>.</p>
+    <table class="doc-table">
+        <tr><th>Tier</th><th>How to recognize it</th></tr>
+        <tr><td><strong>Super Administrator</strong></td><td>The account has the <span class="field-label">Super Admin</span> flag, shown in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span></td></tr>
+        <tr><td><strong>Administrator</strong></td><td>The account is an administrator or is in the built-in Administrator group, without the Super Admin flag</td></tr>
+    </table>
+    <h3>What only a super administrator can do</h3>
     <ul>
-        <li>The <span class="field-label">Super Admin</span> flag is set on their account (visible in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> when editing a user).</li>
-        <li>They are a member of the built-in <strong>Administrator</strong> group.</li>
+        <li>Create, edit, deactivate or remove administrator accounts, and add people to the Administrator group</li>
+        <li>Create and change ACL groups</li>
+        <li>Open <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Database Backup</span> and <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML SSO</span></li>
+        <li>Take exceptional access to a restricted contract, or delete a contract alone</li>
     </ul>
-    <h3>Why this matters</h3>
-    <p>Standard administrators have full platform access but cannot manage other admin accounts. This prevents an escalation scenario where a regular admin could create unauthorized administrator accounts. If you need to grant admin access to a user, log in as a Super Admin and either set the flag or add the user to the Administrator group.</p>
+    <p>This keeps an ordinary administrator from creating more administrators or raising their own rights.</p>
     <div class="callout callout-warning">
-        <strong>Recovery:</strong> The first admin account created during installation is a Super Admin. If you lock yourself out of all Super Admin accounts, use the <a href="#admin-saml">break-glass local login</a> to recover access.
+        <strong>Recovery:</strong> the first account created during installation is a super administrator. Keep at least two such accounts. If single sign-on fails, the <a href="#admin-saml">break-glass local login</a> gets you back in.
     </div>
 </div>
 
@@ -1654,23 +1991,31 @@
         <li>Find the user in the list.</li>
         <li>Click the <span class="btn-label">Groups</span> button next to the user's name.</li>
         <li>A modal will appear showing all available groups with checkboxes. Check the groups you want to assign (e.g., <strong>Cyber GRC</strong>, <strong>Administrator</strong>).</li>
-        <li>Click <span class="btn-label">Save Changes</span>.</li>
+        <li>Click <span class="btn-label">Save Assignments</span>.</li>
     </ol>
-    <p>Beyond assigning the shipped groups, super administrators can build their own groups with a custom permission set &mdash; see <a href="#admin-acl-groups">ACL Groups &amp; Custom Access Control</a>.</p>
+    <p>Beyond assigning the shipped groups, super administrators can build their own groups with a custom permission set, see <a href="#admin-acl-groups">ACL Groups &amp; Custom Access Control</a>.</p>
+
+    <h3>When someone leaves: Departed users</h3>
+    <p>Deactivating an account only stops the person from signing in. Removing it (here, or from your identity provider through SCIM) ends all access for good, but the name stays on everything they did. What they were responsible for, such as vendors, tasks and controls, becomes unassigned:</p>
+    <ol class="steps">
+        <li>Go to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Departed users</span> and click <span class="btn-label">Open</span> next to the person.</li>
+        <li>Select some or all of the records, choose a person who may hold them, and click <span class="btn-label">Reassign selected</span>. Records nobody needs can be closed with a note.</li>
+        <li>Contract duties go to Legal instead, see <a href="#legal-clm-account-changes">Contract Duties When an Account Changes</a>.</li>
+    </ol>
 </div>
 
 <div class="doc-section" id="admin-acl-groups">
-    <h2>ACL Groups &amp; Custom Access Control <span class="new-badge">New in 2.6.2</span></h2>
-    <p>The platform ships with seven built-in groups (administrator, cyber_tprm, procurement, stakeholder, auditor, cyber_grc, grc_contributors). In v2.6.2, <strong>super administrators</strong> can also create their own groups and tune exactly what each one can do. Open <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Access Control</span> &rarr; <span class="menu-label">ACL Groups</span>. Any administrator can view this page; only super administrators see the create, edit, and permission controls.</p>
+    <h2>ACL Groups &amp; Custom Access Control</h2>
+    <p>The platform ships with built-in groups: Administrator, Cyber TPRM, Procurement, Stakeholder, Auditor, Cyber GRC, GRC Contributors, Legal, Posture Management (used with Grip) and Signing Authorities (used with CLM). <strong>Super administrators</strong> can also create their own groups and tune exactly what each one can do. Open <span class="menu-label">Admin</span> &rarr; <span class="menu-label">ACL Groups</span>. Any administrator can view this page; only super administrators see the create, edit, and permission controls.</p>
 
     <h3>The shipped groups are protected</h3>
-    <p>The seven built-in groups are marked <strong>System</strong>. They cannot be deleted or renamed, and their permissions are read-only &mdash; you can open <span class="btn-label">View Permissions</span> to see exactly what they grant, but not change them. This keeps the defaults everyone relies on stable.</p>
+    <p>The built-in groups are marked <strong>System</strong>. They cannot be deleted or renamed, and their permissions are read-only: you can open <span class="btn-label">View Permissions</span> to see exactly what they grant, but not change them. This keeps the defaults everyone relies on stable.</p>
 
     <h3>Creating a custom group</h3>
     <ol class="steps">
         <li>Click <span class="btn-label">+ Create Group</span>.</li>
         <li>Enter a <span class="field-label">Group Name (machine)</span> (lowercase letters, numbers, underscores &mdash; this is fixed once created), a friendly <span class="field-label">Display Name</span>, and a <span class="field-label">Description</span>.</li>
-        <li>Optionally use <span class="field-label">Copy permissions from</span> to <strong>clone</strong> an existing group (including a System group) as your starting point &mdash; then refine it. Leave it on <em>&mdash; Start with no permissions &mdash;</em> to build up from nothing.</li>
+        <li>Optionally use <span class="field-label">Copy permissions from</span> to <strong>clone</strong> an existing group (including a System group) as your starting point, then refine it. Leave it on <em>Start with no permissions</em> to build up from nothing.</li>
         <li>Click <span class="btn-label">Create Group</span>.</li>
     </ol>
 
@@ -1685,8 +2030,11 @@
 </div>
 
 <div class="doc-section" id="admin-templates">
-    <h2>Assessment Template Builder <span class="new-badge">New in 2.6.2</span></h2>
-    <p>The <strong>Template Builder</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template Builder</span>) is where administrators and Cyber TPRM users design assessment and onboarding questionnaires. Use <span class="btn-label">+ Add Section</span> and <span class="btn-label">+ Add Question</span> to build a template. A few v2.6.2 additions are worth calling out.</p>
+    <h2>Assessment Template Builder</h2>
+    <p>The <strong>Template Builder</strong> (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template Builder</span>) is where administrators and Cyber TPRM users design assessment and onboarding questionnaires. Use <span class="btn-label">+ Add Section</span> and <span class="btn-label">+ Add Question</span> to build a template.</p>
+
+    <h3>Who can send a template, and gap rules</h3>
+    <p><span class="field-label">Who can send this assessment</span> limits a template to chosen groups; administrators and Cyber TPRM can always send it. The CCPA questionnaire uses this to let Legal send it to any vendor. A question can also carry a gap rule: when the answer is not the compliant one, reviewers see it as a gap with a severity and guidance. Respondents never see gap rules.</p>
 
     <h3>Question types and field mapping</h3>
     <p>A question's <span class="field-label">Question Type</span> now includes <strong>Phone</strong>, <strong>VAT Number</strong>, <strong>Checkboxes</strong>, and <strong>Button Group (Multi)</strong> in addition to the familiar text, dropdown, and radio types (see <a href="#custom-onboarding">Custom Onboarding Fields</a> for what each captures). A question's <span class="field-label">Field Name</span> maps its answer onto a vendor field; pick a built-in field or a custom one you registered under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Field Reference</span>.</p>
@@ -1702,8 +2050,8 @@
 </div>
 
 <div class="doc-section" id="admin-risk-scoring">
-    <h2>Risk Scoring &amp; Maturity Configuration <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Risk Scoring</span> to customize how risks are displayed and scored across the Risk Register, the FairScore heatmap, and all risk forms. Changes take effect immediately -- no restart required.</p>
+    <h2>Risk Scoring &amp; Maturity Configuration</h2>
+    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Risk scoring</span> to customize how risks are displayed and scored across the Risk Register, its heatmap, and all risk forms. Changes take effect immediately; no restart is required.</p>
 
     <h3>Risk bands</h3>
     <p>The platform uses four risk bands: <strong>Critical</strong>, <strong>High</strong>, <strong>Medium</strong>, and <strong>Low</strong>. For each band you can change three things:</p>
@@ -1712,7 +2060,7 @@
         <li><strong>Score threshold</strong> -- The minimum score (1&ndash;25) a risk must reach to fall into this band. The thresholds must stay in order: Critical &gt; High &gt; Medium. The platform enforces this automatically.</li>
         <li><strong>Color</strong> -- Use the color picker or type a hex code directly. A live preview badge updates as you type so you can see the result before saving.</li>
     </ul>
-    <p>Click <span class="btn-label">Save Risk Configuration</span> to apply. Click <span class="btn-label">Reset to Defaults</span> to restore all original values.</p>
+    <p>Click <span class="btn-label">Save Settings</span> to apply. Click <span class="btn-label">Reset to Defaults</span> to restore all original values.</p>
 
     <div class="callout callout-info">
         <strong>Default thresholds:</strong> Critical &ge;20, High &ge;12, Medium &ge;6, Low &lt;6. The underlying score formula (Likelihood &times; Impact, 1&ndash;25) does not change.
@@ -1724,8 +2072,8 @@
     <h3>Risk category names</h3>
     <p>The seven risk category labels (Strategic, Operational, Financial, Compliance, Reputational, Technology, Third Party) can also be renamed to match your internal language.</p>
 
-    <h3>Configurable maturity models (SSE-CMM / CMMI) <span class="new-badge">New in 2.6.2</span></h3>
-    <p>Scroll down on the Risk Scoring page to reach the <strong>Maturity Model Settings</strong> section. By default the platform uses a built-in 4-level maturity scale (Initial / Developing / Defined / Managed). This feature lets you switch to a 5-level scale or rename the levels to match CMMI or SSE-CMM -- without changing anything else.</p>
+    <h3>Configurable maturity models (SSE-CMM / CMMI)</h3>
+    <p>Scroll down on the Risk scoring page to reach the <strong>Maturity Model</strong> section. By default the platform uses a built-in 4-level maturity scale (Initial / Developing / Defined / Managed). This feature lets you switch to a 5-level scale or rename the levels to match CMMI or SSE-CMM, without changing anything else.</p>
 
     <h4>Enabling the custom model</h4>
     <ol class="steps">
@@ -1755,95 +2103,63 @@
 </div>
 
 <div class="doc-section" id="workflow-rules">
-    <h2>Workflow Rules <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Workflow rules let you trigger automatic actions when a vendor moves through the lifecycle. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Workflow Rules</span>.</p>
+    <h2>Workflow Rules</h2>
+    <p>Workflow rules create follow-up assessments for you. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Workflow Rules</span>. Administrators and Cyber TPRM users can manage them.</p>
 
     <h3>How rules work</h3>
     <p>Each rule has three parts:</p>
     <ul>
-        <li><strong>Trigger</strong> -- what event starts the rule. Currently supported: <em>Vendor Approved</em> (fires when a vendor's review status changes to Approved).</li>
-        <li><strong>Condition</strong> -- optional filter on when the rule runs. <em>Always</em> means every approved vendor. You can also filter by vendor tier (e.g., only Tier 1 vendors).</li>
-        <li><strong>Action</strong> -- what to do (e.g., send an assessment, send an annual review notification).</li>
+        <li><strong>Trigger:</strong> a vendor's onboarding is approved, or a chosen assessment template is completed.</li>
+        <li><strong>Condition:</strong> always, or only when a question equals a value. For example: the vendor answered that its product uses AI.</li>
+        <li><strong>Action:</strong> one or more assessments are created and emailed to the <span class="field-label">Vendor Contact</span>, the <span class="field-label">Stakeholder</span> or the <span class="field-label">Assessment Creator</span>.</li>
     </ul>
 
-    <h3>Multiple targets and chaining</h3>
-    <p>A single rule can target <strong>multiple recipients or assessments</strong> at once. You can also create a chain: when the action from rule A fires, it can itself trigger rule B. A loop guard prevents infinite chains.</p>
+    <h3>Chains</h3>
+    <p>When an assessment created by a rule is completed, the rules for that template run in turn, so you can build a chain. A loop guard stops rules that would trigger each other forever.</p>
 
     <h3>Creating a rule</h3>
     <ol class="steps">
-        <li>Click <span class="btn-label">+ New Rule</span>.</li>
-        <li>Choose the <span class="field-label">Trigger</span> (e.g., Vendor Approved).</li>
-        <li>Set the <span class="field-label">Condition</span>. Choose <strong>Always</strong> to run for every vendor, or add a filter.</li>
-        <li>Add one or more <span class="field-label">Actions</span>. Each action specifies what to do and who the target is.</li>
-        <li>Click <span class="btn-label">Save Rule</span>.</li>
+        <li>Click <span class="btn-label">+ Create Rule</span> and enter a <span class="field-label">Rule Name</span>.</li>
+        <li>Choose the trigger.</li>
+        <li>Choose the condition: always, or a question and the value it must equal.</li>
+        <li>Tick the assessments to create, and choose who receives them.</li>
+        <li>Click <span class="btn-label">Create Rule</span>. You can disable, edit or delete a rule later.</li>
     </ol>
 
     <div class="callout callout-info">
-        <strong>Both approval paths fire rules.</strong> A vendor can be approved from the vendor page and from the bulk-approve action on the vendor list. Workflow rules fire from both paths.
+        <strong>Every approval counts.</strong> Rules run whether a vendor is approved on its own page or in bulk on the vendor list.
     </div>
 </div>
 
-<div class="doc-section" id="alternate-stakeholders">
-    <h2>Alternate Stakeholders <span class="new-badge">New in 2.6.2</span></h2>
-    <p>An <strong>alternate stakeholder</strong> is a backup contact assigned to a vendor alongside the primary stakeholder. This is useful when a vendor has two contacts in your organization, or when you want a manager to have visibility alongside the person directly managing the relationship.</p>
-
-    <h3>What an alternate can do</h3>
-    <p>An alternate has nearly the same access as the primary stakeholder on that vendor:</p>
-    <ul>
-        <li>View the vendor's onboarding page, documents, and status</li>
-        <li>Complete tasks assigned to the vendor</li>
-        <li>Receive assessment copies when opted in (see below)</li>
-    </ul>
-    <p>An alternate <strong>cannot</strong>:</p>
-    <ul>
-        <li>Reassign the vendor to a different primary stakeholder</li>
-        <li>Hand off the vendor to another user</li>
-        <li>Manage (add, remove, or change) other alternates</li>
-    </ul>
-
-    <h3>Assigning an alternate</h3>
-    <ol class="steps">
-        <li>Open the vendor's page.</li>
-        <li>In the <strong>Stakeholder</strong> section, click <span class="btn-label">Add Alternate</span>.</li>
-        <li>Search for and select the user you want as the alternate.</li>
-        <li>Click <span class="btn-label">Save</span>.</li>
-    </ol>
-    <p>The alternate appears in the Stakeholder section with an "Alternate" label. A vendor can have more than one alternate.</p>
-
-    <h3>Assessment copies for alternates</h3>
-    <p>When sending a vendor assessment, an administrator can tick <span class="field-label">Also send a copy to alternates</span>. If ticked, each alternate stakeholder on that vendor receives their own copy of the assessment to complete independently.</p>
-</div>
-
 <div class="doc-section" id="admin-ai-costs">
-    <h2>AI Usage &amp; Cost Limits <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">API Integration</span> to manage AI platform settings and monitor spending.</p>
-    <h3>Usage tracking</h3>
-    <p>The <strong>AI Usage, Cost and Monthly Limit</strong> card shows token usage totals for the current month broken down by platform (OpenWebUI, LibreChat, Custom, Anthropic, OpenAI). For each platform you can enter cost rates per 1,000 tokens (input and output separately) so the system can estimate monthly spend in USD.</p>
-    <h3>Monthly budget limit</h3>
-    <p>Set a monthly budget limit in USD. When the estimated spend reaches the limit, AI-powered features (auto-fill, privacy review, AI rule evaluation) are paused for the rest of the month. The limit resets automatically on the first of each month. Set to <strong>0</strong> to disable the limit entirely.</p>
-    <p>Rates and the limit are saved together when you click <span class="btn-label">Save</span>.</p>
+    <h2>AI Usage &amp; Cost Limits</h2>
+    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span> to manage AI platform settings and monitor spending.</p>
+    <h3>Usage and rates</h3>
+    <p>The <strong>AI Usage, Cost and Monthly Limit</strong> card shows this month's AI usage by feature and what it cost, with a projection to the end of the month. For each platform you can enter your provider's rates: US dollars per <strong>1 million</strong> input and output tokens, and per 1,000 web searches. The <span class="field-label">Cost estimator</span> prices this month's usage on every platform, so you can compare before you switch.</p>
+    <h3>Monthly limit</h3>
+    <p>Set the <span class="field-label">Monthly AI limit</span> in US dollars or in tokens, or leave it at no limit. When usage reaches it, every AI feature stops until the first day of the next month. <span class="field-label">Warn at (% of limit)</span> shows a warning earlier, and you can pause background jobs, such as the vendor privacy review, at that point to keep the rest for people. Click <span class="btn-label">Save rates and limit</span>.</p>
     <div class="callout callout-info">
-        <strong>Privacy note:</strong> Assessment content and vendor data sent to the AI provider is governed by your platform's AI privacy settings and your agreement with the AI provider. Review those settings under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">API Integration</span>.
+        <strong>Privacy note:</strong> assessment answers, vendor data and, when AI review of contracts is on, contract text are sent to the AI platform you configure. Check your agreement with that provider.
     </div>
 </div>
 
 <div class="doc-section" id="admin-email">
     <h2>Email Configuration</h2>
-    <p>Configure SMTP settings for sending email notifications. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email</span>. Settings include SMTP host, port, username, password, encryption method (TLS/SSL), and sender address.</p>
+    <p>Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>. Email is sent through <strong>Microsoft 365 (Graph API)</strong> or an <strong>SMTP</strong> server (host, port, user name, password, encryption and sender address). Click <span class="btn-label">Save Email Settings</span>, then send a test email. The other tabs hold the wording of the emails and the settings for procurement updates, breach alerts and Shadow SaaS.</p>
 </div>
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
     <p><strong>Only a super administrator can open this page.</strong></p>
-    <p>Configure Single Sign-On using SAML 2.0. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>. This allows users to log in using your organization's identity provider (Okta, Azure AD, etc.).</p>
+    <p>Configure Single Sign-On using SAML 2.0. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML SSO</span>. This allows users to log in using your organization's identity provider (Okta, Microsoft Entra ID, etc.).</p>
     <ol class="steps">
         <li>Tick <span class="field-label">Enable SAML 2.0</span>.</li>
-        <li>Fill in every required Identity Provider field (<span class="field-label">IdP Entity ID</span>, <span class="field-label">IdP Single Sign-On URL</span>, <span class="field-label">IdP X.509 Certificate</span>) and Service Provider field (<span class="field-label">SP Entity ID</span>, <span class="field-label">SP ACS URL</span>). SSO only activates once <strong>all</strong> of these are filled in &mdash; a partially completed form stays disabled.</li>
-        <li>Click <span class="btn-label">Save</span>.</li>
+        <li>Fill in every required Identity Provider field (<span class="field-label">IdP Entity ID</span>, <span class="field-label">IdP Single Sign-On URL</span>, <span class="field-label">IdP X.509 Certificate</span>) and Service Provider field (<span class="field-label">SP Entity ID</span>, <span class="field-label">SP Assertion Consumer Service URL</span>). SSO only activates once <strong>all</strong> of these are filled in; a partially completed form stays disabled.</li>
+        <li>Click <span class="btn-label">Save SAML Configuration</span>.</li>
     </ol>
 
     <h3>Running local login and SSO together</h3>
-    <p>By default, enabling SSO does <strong>not</strong> turn off the local username/password form &mdash; the login page shows a <strong>Sign in with SSO</strong> button <em>and</em> a local sign-in option, so both work side by side. The behaviour is controlled by a single local-login switch:</p>
+    <p>By default, enabling SSO does <strong>not</strong> turn off the local username/password form &mdash; the login page shows a <strong>Sign in with SSO</strong> button <em>and</em> a local sign-in option, so both work side by side. The behavior is controlled by a single local-login switch:</p>
     <table>
         <tr><th>Mode</th><th>What users see</th></tr>
         <tr><td><strong>Local login enabled</strong> (default)</td><td>SSO button <em>and</em> the username/password form. Use this to run both at once.</td></tr>
@@ -1851,11 +2167,11 @@
     </table>
     <p>If SAML is not actually configured, the switch is ignored and local login always stays available (anti-lockout safety net).</p>
 
-    <h3>Break-glass: allow SAML and local login together (config file) <span class="new-badge">New in 2.6.2</span></h3>
+    <h3>Break-glass: allow SAML and local login together (config file)</h3>
     <p>The local-login switch can be set two ways. The config-file setting, when present, <strong>takes precedence over the database value</strong> &mdash; a break-glass control that needs no database access, so you can always restore local login even if SSO is misbehaving.</p>
     <table>
         <tr><th>Where</th><th>How</th></tr>
-        <tr><td>Admin &rarr; SAML page</td><td>In the <strong>Connection Settings</strong> card, tick or untick <span class="field-label">Allow local username/password login (in addition to SSO)</span> and click <span class="btn-label">Save SAML Configuration</span>. This writes the <code>local_login_enabled</code> setting (enabled by default) &mdash; no SQL needed.</td></tr>
+        <tr><td>Admin &rarr; SAML SSO page</td><td>In the <strong>Connection Settings</strong> card, tick or untick <span class="field-label">Allow local username/password login (in addition to SSO)</span> and click <span class="btn-label">Save SAML Configuration</span>. This writes the <code>local_login_enabled</code> setting (enabled by default); no SQL is needed.</td></tr>
         <tr><td>Config file (wins if set)</td><td>In <code>config/config.php</code>, under the <code>auth</code> block, set <code>'local_login_enabled' =&gt; true</code> to keep local login always available (both local + SSO), or <code>false</code> for SSO-only. This <strong>overrides</strong> the toggle above; while it is set, the checkbox on the SAML page is shown read-only. Remove the line to manage it from the UI again. Restart the container after editing <code>config.php</code>.</td></tr>
     </table>
     <p>To run <strong>both SAML and local login</strong> with no database changes, configure SAML as above and add this to the <code>auth</code> block of <code>config/config.php</code>, then restart the container:</p>
@@ -1869,11 +2185,11 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>AI Integration</h2>
-    <p>Enable AI-powered features including assessment note refinement, control suggestions, vendor commentary, AI-assisted FAIR risk analysis, and report language assistance. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Platform</span> to choose a provider and enter its API key. Only one platform is active at a time.</p>
+    <p>Enable AI-powered features including assessment note refinement, control suggestions, vendor commentary, AI-assisted FAIR risk analysis, contract review, vendor privacy review, and report language assistance. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span> to choose a provider and enter its API key. Only one platform is active at a time.</p>
     <p>Supported AI platforms:</p>
     <ul>
-        <li><strong>Anthropic (Claude)</strong> <span class="new-badge">New in 2.6.2</span> &mdash; connects directly to Claude's native API (e.g. <code>claude-opus-4-8</code>). Paste your Anthropic API key; the endpoint defaults to the standard Messages URL. Supports live <strong>web search</strong>, so Breach Alerts and OSINT scans are grounded on current, cited sources.</li>
-        <li><strong>OpenAI (ChatGPT)</strong> <span class="new-badge">New in 2.6.2</span> &mdash; connects directly to OpenAI (e.g. <code>gpt-4o</code>). Paste your OpenAI API key. For Breach &amp; OSINT scans it uses a web-search-capable model (default <code>gpt-4o-search-preview</code>) so those scans are grounded on live sources.</li>
+        <li><strong>Anthropic (Claude)</strong> &mdash; connects directly to Claude's native API (e.g. <code>claude-opus-4-8</code>). Paste your Anthropic API key; the endpoint defaults to the standard Messages URL. Supports live <strong>web search</strong>, so Breach Alerts and OSINT scans are grounded on current, cited sources.</li>
+        <li><strong>OpenAI (ChatGPT)</strong> &mdash; connects directly to OpenAI (e.g. <code>gpt-4o</code>). Paste your OpenAI API key. For Breach &amp; OSINT scans it uses a web-search-capable model (default <code>gpt-4o-search-preview</code>) so those scans are grounded on live sources.</li>
         <li><strong>OpenWebUI</strong> &mdash; JWT bearer token against an OpenAI-compatible endpoint.</li>
         <li><strong>LibreChat</strong> &mdash; API-key auth, agent-based; the agent manages its own model and sampling.</li>
         <li><strong>Custom</strong> &mdash; paste a curl-style headers + body template for any other OpenAI-compatible (or orchestrator) endpoint.</li>
@@ -1883,18 +2199,30 @@
     <p>The active AI provider also powers <strong>automatic translation of assessment questions</strong> (see <a href="#language">Changing Your Language</a>).</p>
 </div>
 
+<!-- ================================================================
+     LARGE DATABASE BACKUPS
+     ================================================================ -->
+<div class="doc-section" id="admin-backup">
+    <h2>Large Database Backups &amp; Restores</h2>
+    <p><strong>Only a super administrator can open this page.</strong></p>
+    <p>Backup and restore (<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Database Backup</span>) handle <strong>multi-gigabyte databases</strong> and individual records approaching <strong>1&nbsp;GB</strong>. Create a backup and download it before every upgrade, and keep a copy off the server. Restoring replaces all current data; you type <code>RESTORE</code> to confirm.</p>
+    <div class="callout callout-info">
+        <strong>For very large databases:</strong> A backup or restore of a multi-gigabyte file can take a while &mdash; leave the page open until it finishes. Extremely large datasets (tens of gigabytes) are best restored from the server command line.
+    </div>
+</div>
+
 <div class="doc-section" id="admin-updates">
-    <h2>Updating the Platform <span class="new-badge">New in 2.6.2</span></h2>
-    <p>Administrators can check for and apply new versions from inside the platform. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span>.</p>
+    <h2>Updating the Platform</h2>
+    <p>Administrators can check for new versions in the platform. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span>.</p>
     <ol class="steps">
         <li>The <strong>Current Status</strong> card shows your <span class="field-label">Installed Version</span> and whether a newer one is available.</li>
         <li>Confirm the <span class="field-label">Registry Hostname</span> is correct (your image registry), then click <span class="btn-label">Check for Updates</span>.</li>
-        <li>If a newer version is listed, follow the on-screen <strong>Upgrade</strong> action to apply it.</li>
+        <li>Open the recommended upgrade steps on the page and follow them on the host: back up, download the new image, and replace the container.</li>
     </ol>
-    <figure class="doc-figure">
-        <img src="app/docs/admin-version.png?v=20260711" alt="Version Management page showing installed version 2.6.2" loading="lazy">
-        <figcaption><strong>Admin &rarr; Version.</strong> Here the installed version is <strong>v2.6.2</strong> and the platform reports it is up to date. This is also where you confirm which version this guide applies to.</figcaption>
-    </figure>
+    <p><strong>Host upgrade or Upgrade button?</strong> The host upgrade replaces the whole container, including the operating system and its security fixes. The Upgrade button replaces the application files only.</p>
+    <div class="callout callout-danger">
+        <strong>Moving to 3.1.0 from 3.0.1 or older:</strong> use the host upgrade. The first start upgrades the database folder to MariaDB 11.8. This cannot be reversed, and an older image can no longer open that folder. Create a backup under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Database Backup</span> and download it first. Never run <code>docker compose down -v</code>: it deletes your database.
+    </div>
 </div>
 
 
@@ -1903,7 +2231,7 @@
      ================================================================ -->
 <div class="doc-section" id="faq">
     <h2>Frequently Asked Questions</h2>
-    <p>Type a keyword below to instantly filter the questions &mdash; for example <em>language</em>, <em>VID</em>, <em>onboard</em>, <em>Grip</em>, or <em>password</em>.</p>
+    <p>Type a keyword below to instantly filter the questions &mdash; for example <em>contract</em>, <em>CCPA</em>, <em>VID</em>, <em>Grip</em>, or <em>password</em>.</p>
     <div class="faq-search-wrap">
         <input type="text" id="faqSearch" class="faq-search" placeholder="Search the FAQ&hellip;" aria-label="Search frequently asked questions" autocomplete="off">
     </div>
@@ -1911,7 +2239,7 @@
     <div id="faqList">
 
         <details class="faq-item"><summary>Can users sign in with both SSO and a local password at the same time?<span class="faq-tag">SSO</span></summary>
-            <div class="faq-body"><p>Yes. Enabling SAML/SSO does <strong>not</strong> turn off local login by default &mdash; the login page shows a <strong>Sign in with SSO</strong> button and a local username/password option together. You control this with the <strong>Allow local username/password login</strong> checkbox on the <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span> page (leave it ticked to run both; untick it for SSO-only, where the break-glass admin can still log in locally). For a no-database break-glass control, the same setting can be forced in <code>config/config.php</code> via <code>'local_login_enabled' =&gt; true</code>, which overrides the checkbox. See <a href="#admin-saml">SAML / SSO</a>.</p></div></details>
+            <div class="faq-body"><p>Yes. Enabling SAML/SSO does <strong>not</strong> turn off local login by default: the login page shows a <strong>Sign in with SSO</strong> button and a local username/password option together. You control this with the <strong>Allow local username/password login</strong> checkbox on the <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML SSO</span> page (leave it ticked to run both; untick it for SSO-only, where the break-glass admin can still log in locally). For a no-database break-glass control, the same setting can be forced in <code>config/config.php</code> via <code>'local_login_enabled' =&gt; true</code>, which overrides the checkbox. See <a href="#admin-saml">SAML / SSO</a>.</p></div></details>
 
         <details class="faq-item"><summary>SSO is misconfigured and no one can log in. How do I get back in?<span class="faq-tag">SSO</span></summary>
             <div class="faq-body"><p>Use the break-glass control: in <code>config/config.php</code>, under the <code>auth</code> block, set <code>'local_login_enabled' =&gt; true</code> and restart the container. This re-enables the local username/password form regardless of the database setting, so you can sign in and fix the SAML configuration. See <a href="#admin-saml">SAML / SSO</a>.</p></div></details>
@@ -1939,13 +2267,28 @@
             <div class="faq-body"><p>The VID is a 4&ndash;8 digit number assigned to the vendor by your procurement system when the vendor is onboarded. It links the vendor here to your procurement and finance records. If you don't have one, the vendor has not finished procurement onboarding yet.</p></div></details>
 
         <details class="faq-item"><summary>The field on my vendor says "VSU Onboarded", but the guide says "Procurement Onboarding". Which is it?<span class="faq-tag">Onboarding</span></summary>
-            <div class="faq-body"><p>They are the same field. It was renamed to the clearer <strong>"Procurement Onboarding"</strong> in v2.6.2. If your screen still shows <strong>"VSU Onboarded"</strong>, your instance hasn't been upgraded to the latest v2.6.2 image yet &mdash; the behaviour is identical.</p></div></details>
+            <div class="faq-body"><p>They are the same field. It was renamed to the clearer <strong>"Procurement Onboarding"</strong>. A template made in an earlier release can still show the old name; an administrator can change the question text in the Template Builder.</p></div></details>
+
+        <details class="faq-item"><summary>I don't see the Legal section in the sidebar. Why?<span class="faq-tag">Legal</span></summary>
+            <div class="faq-body"><p>It appears only when an administrator has switched on the CCPA or CLM module under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, and only for people whose group may use it. See <a href="#legal-overview">The Legal Section</a>.</p></div></details>
+
+        <details class="faq-item"><summary>Who can see and edit contracts?<span class="faq-tag">Legal</span></summary>
+            <div class="faq-body"><p>By default Legal and administrators manage contracts, Cyber TPRM reads and comments, and Procurement works on intake and drafting and reads the rest. Legal can choose a stricter policy or restrict a single contract. See <a href="#legal-clm-access">Contract Access Policy</a>.</p></div></details>
+
+        <details class="faq-item"><summary>What is the difference between Procurement Contracts and Legal Contracts (CLM)?<span class="faq-tag">Legal</span></summary>
+            <div class="faq-body"><p><span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span> is where a contract is drafted, negotiated, signed and renewed. <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Contracts</span> lists the contract documents filed with vendors. A contract executed in CLM is filed there automatically, with the same expiration date.</p></div></details>
+
+        <details class="faq-item"><summary>How do I know whether a vendor falls under the CCPA?<span class="faq-tag">Legal</span></summary>
+            <div class="faq-body"><p>Look at the <strong>California Privacy (CCPA)</strong> card on the vendor's page, or open <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span>. The status comes from the onboarding answers or was set by hand. See <a href="#legal-ccpa">CCPA Vendors</a>.</p></div></details>
+
+        <details class="faq-item"><summary>Where do I sign a contract?<span class="faq-tag">Legal</span></summary>
+            <div class="faq-body"><p>If you are a signing authority, open <span class="menu-label">Pending Signatures</span> at the top of the sidebar. Everyone else signs through the link in their email. See <a href="#legal-clm-signing-authorities">Signing Authorities</a> and <a href="#legal-contract-signature">Electronic Signature</a>.</p></div></details>
 
         <details class="faq-item"><summary>What does "AI Review" mean for a vendor?<span class="faq-tag">AI Review</span></summary>
             <div class="faq-body"><p>It is a separate review status for vendors whose services use AI, so they can be tracked apart from ordinary reviews. A Cyber TPRM user or admin moves a vendor into it with the <strong>Force AI Review</strong> link. See <a href="#ai-review">AI Review for Vendors</a>.</p></div></details>
 
         <details class="faq-item"><summary>I don't see the "Force AI Review" link. Why?<span class="faq-tag">AI Review</span></summary>
-            <div class="faq-body"><p>It only appears when you are editing the vendor with approval permission, the vendor's <strong>Services Use AI</strong> field is <strong>Yes</strong>, and the vendor is not already in AI Review.</p></div></details>
+            <div class="faq-body"><p>It only appears when you have approval permission, the vendor's <strong>Services Use AI</strong> field is <strong>Yes</strong>, and the vendor is not already in AI Review.</p></div></details>
 
         <details class="faq-item"><summary>What is the Procurement Cyber Status page?<span class="faq-tag">Procurement</span></summary>
             <div class="faq-body"><p>A plain-language page (<strong>TPRM &rarr; Procurement &rarr; Cyber Status</strong>) where procurement can see which vendors the cyber team is reviewing and read dated updates the cyber team posts. See <a href="#procurement-cyber-status">Procurement Cyber Status</a>.</p></div></details>
@@ -1968,6 +2311,9 @@
         <details class="faq-item"><summary>What's the difference between Allow, Deny, and Dismiss on a Shadow SaaS app?<span class="faq-tag">Integrations</span></summary>
             <div class="faq-body"><p><strong>Allow</strong> begins onboarding the app as a vendor; <strong>Deny</strong> marks it unsanctioned (and can block it in Zscaler); <strong>Dismiss</strong> hides it from the list. Dismissed apps stay dismissed even after future syncs.</p></div></details>
 
+        <details class="faq-item"><summary>How do I find a page or setting quickly?<span class="faq-tag">General</span></summary>
+            <div class="faq-body"><p>Press <code>/</code> or <code>Ctrl+K</code>, or click <span class="btn-label">Search</span> at the top of the sidebar, and type a part of its name.</p></div></details>
+
         <details class="faq-item"><summary>Who can see the GRC module?<span class="faq-tag">Access</span></summary>
             <div class="faq-body"><p>Users in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> groups. If you don't see it, ask your administrator to add you to one of these groups. See <a href="#roles">User Roles &amp; Permissions</a>.</p></div></details>
 
@@ -1978,7 +2324,7 @@
             <div class="faq-body"><p>Yes. Click <strong>Download PDF</strong> at the top of this page. It produces a formatted document with a cover page, table of contents, and page numbers.</p></div></details>
 
         <details class="faq-item"><summary>How do I know which version I'm running?<span class="faq-tag">General</span></summary>
-            <div class="faq-body"><p>Administrators can check <strong>Admin &rarr; Version</strong>. This guide describes <strong>v2.6.2</strong>. See <a href="#admin-updates">Updating the Platform</a>.</p></div></details>
+            <div class="faq-body"><p>Administrators can check <strong>Admin &rarr; Version</strong>. This guide describes <strong>v3.1.0</strong>. See <a href="#admin-updates">Updating the Platform</a>.</p></div></details>
 
     </div>
     <p class="faq-no-results" id="faqNoResults">No questions match your search. Try a different keyword.</p>
@@ -2014,8 +2360,14 @@
         <tr><td>My language change didn't stick</td><td>Make sure you clicked <strong>Update Language</strong> (not just changed the drop-down), and that the language is enabled by your administrator.</td></tr>
         <tr><td>Grip "Test Connection" fails</td><td>Check the base URL ends in <code>/public/saas</code> and the API token is valid and current.</td></tr>
         <tr><td>Denying a Shadow SaaS app didn't block it in Zscaler</td><td>Zscaler blocking must be enabled and configured, and the named <strong>URL Category</strong> must already exist in Zscaler.</td></tr>
-        <tr><td>Procurement didn't receive the digest email</td><td>Confirm the digest is enabled with recipients under <strong>Admin &rarr; Email Settings</strong>, and that <strong>Admin &rarr; Email</strong> SMTP settings are correct.</td></tr>
+        <tr><td>Procurement didn't receive the digest email</td><td>Under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>, confirm that the digest is enabled with recipients and that a test email arrives.</td></tr>
         <tr><td>The Upgrade button says "Could not fetch manifest"</td><td>A registry/network issue reaching your image registry. Verify the <strong>Registry Hostname</strong> under <strong>Admin &rarr; Version</strong> and that the host can reach it.</td></tr>
+        <tr><td>The Legal section is missing from the sidebar</td><td>Switch on the CCPA or CLM module under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span> and check that you are in the <strong>Legal</strong> group (or another group that may use it).</td></tr>
+        <tr><td>I can't move a contract to Ready for Signature</td><td>The newest version still has tracked changes, comments or hidden text, an approval is missing, or a final review is required. The contract page names the reason.</td></tr>
+        <tr><td>I can't edit or upload to a contract</td><td>It is locked for signature, out for signature, or in a status where only Legal edits. Legal can give a Procurement user edit access on the contract. That is not possible once the contract is executed, expired or terminated.</td></tr>
+        <tr><td>"Not linked to a vendor" on a contract</td><td>The vendor was typed but not chosen from the list. Edit the contract details, type the name and pick the vendor.</td></tr>
+        <tr><td>AI review is not offered on a contract</td><td>Turn on <span class="field-label">AI review of contracts</span> under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span> and set up a platform under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span>. A reached monthly limit also stops it.</td></tr>
+        <tr><td>Acrobat Sign answers "invalid request" when connecting</td><td>Enter your account's own address in <span class="field-label">Account sign-in address (optional)</span>. See <a href="#legal-clm-acrobat-sign">Adobe Acrobat Sign Connector</a>.</td></tr>
     </table>
     <div class="callout callout-info">
         <strong>Still stuck?</strong> Note the exact on-screen message and which page you were on, then contact your platform administrator. Administrators can review <strong>Admin &rarr; Activity Log</strong> for details.
@@ -2034,8 +2386,12 @@
         <tr><td><strong>Action Plan</strong></td><td>A per-vendor tab for scheduling follow-up actions (contact, send assessment, force annual review) with due dates, owners, and status notes; fired daily by the Vendor Remediation Schedule job</td></tr>
         <tr><td><strong>AI Review</strong></td><td>A vendor onboarding status for vendors whose services use AI, tracked separately during review</td></tr>
         <tr><td><strong>Assessment</strong></td><td>A point-in-time compliance evaluation using the unified questionnaire</td></tr>
+        <tr><td><strong>CCPA</strong></td><td>California Consumer Privacy Act: a law that gives California residents rights over their personal information and sets terms for contracts with vendors (see <a href="#legal-ccpa">CCPA Vendors</a>)</td></tr>
+        <tr><td><strong>Certificate of Completion</strong></td><td>The record of who signed a contract, when and how, added to an executed contract</td></tr>
         <tr><td><strong>CIS Controls</strong></td><td>Center for Internet Security Controls &mdash; a prioritized set of security best practices</td></tr>
+        <tr><td><strong>CLM</strong></td><td>Contract Lifecycle Management: the module for drafting, negotiating, signing and renewing contracts (see <a href="#legal-contracts">Contracts (CLM)</a>)</td></tr>
         <tr><td><strong>CMMC</strong></td><td>Cybersecurity Maturity Model Certification &mdash; required for US Department of Defense contractors</td></tr>
+        <tr><td><strong>COI</strong></td><td>Certificate of insurance: proof of the cover a vendor carries (see <a href="#legal-clm-insurance">Certificates of Insurance</a>)</td></tr>
         <tr><td><strong>Conformity Status</strong></td><td>Whether a requirement is Conforming, Partial, Non-Conforming, Not Applicable, or Not Assessed</td></tr>
         <tr><td><strong>Control</strong></td><td>A specific security measure implemented to meet compliance requirements</td></tr>
         <tr><td><strong>Crosswalk</strong></td><td>A mapping between two frameworks showing which requirements overlap</td></tr>
@@ -2047,22 +2403,28 @@
         <tr><td><strong>FairScore</strong></td><td>The platform's overall maturity score calculated from assessment responses</td></tr>
         <tr><td><strong>Finding</strong></td><td>An issue discovered during an audit (nonconformity, observation, opportunity, or strength)</td></tr>
         <tr><td><strong>Framework</strong></td><td>A compliance standard like SOC 2, ISO 27001, PCI DSS, etc.</td></tr>
+        <tr><td><strong>Gap (CCPA)</strong></td><td>An answer in a vendor questionnaire that does not meet the requirement, listed with its citation and severity</td></tr>
         <tr><td><strong>GRC</strong></td><td>Governance, Risk, and Compliance</td></tr>
         <tr><td><strong>Grip</strong></td><td>Grip Security &mdash; a service that discovers SaaS apps in use; can feed the Shadow SaaS list (see <a href="#shadow-saas-grip">Grip Shadow SaaS Integration</a>)</td></tr>
         <tr><td><strong>Hero</strong></td><td>HERO Security &mdash; an alternative Shadow SaaS discovery service that can feed the Shadow SaaS list (mutually exclusive with Grip; see <a href="#shadow-saas-hero">Hero Shadow SaaS Integration</a>)</td></tr>
         <tr><td><strong>HIPAA</strong></td><td>Health Insurance Portability and Accountability Act &mdash; US healthcare data protection law</td></tr>
         <tr><td><strong>ISO 27001</strong></td><td>International standard for information security management systems</td></tr>
-        <tr><td><strong>Maturity Rating</strong></td><td>A 1-4 score indicating how mature a security practice is (1=Ad Hoc, 4=Optimized)</td></tr>
+        <tr><td><strong>Maturity Rating</strong></td><td>A score indicating how mature a security practice is: 1 (Initial) to 4 (Managed) by default, or up to 5 with a custom maturity model</td></tr>
+        <tr><td><strong>Notice deadline</strong></td><td>The last day to tell the other party that a contract will not be renewed</td></tr>
         <tr><td><strong>NIST 800-171</strong></td><td>NIST guidelines for protecting Controlled Unclassified Information (CUI)</td></tr>
         <tr><td><strong>PCI DSS</strong></td><td>Payment Card Industry Data Security Standard</td></tr>
+        <tr><td><strong>Playbook</strong></td><td>Legal's position on each contract clause: preferred wording, fallback and red line</td></tr>
         <tr><td><strong>PII</strong></td><td>Personally Identifiable Information (names, emails, addresses, etc.)</td></tr>
-        <tr><td><strong>Procurement Onboarding</strong></td><td>Confirmation (Yes/No) that a vendor has been set up through your procurement process; required, along with a valid VID, before a vendor can be submitted for review. (Labelled "VSU Onboarded" on instances upgraded from earlier releases.)</td></tr>
+        <tr><td><strong>Procurement Onboarding</strong></td><td>Confirmation (Yes/No) that a vendor has been set up through your procurement process; required, along with a valid VID, before a vendor can be submitted for review. (Some older templates call it "VSU Onboarded".)</td></tr>
+        <tr><td><strong>Redline</strong></td><td>A copy of a contract that shows every change as a tracked change</td></tr>
         <tr><td><strong>Requirement</strong></td><td>A specific clause or control objective within a compliance framework</td></tr>
+        <tr><td><strong>Runbook</strong></td><td>A checklist on a contract page for a special topic, such as the CCPA</td></tr>
         <tr><td><strong>SaaS</strong></td><td>Software as a Service &mdash; cloud applications accessed over the web</td></tr>
         <tr><td><strong>Shadow SaaS</strong></td><td>SaaS apps used in the organization that were never formally approved or assessed</td></tr>
+        <tr><td><strong>Signing authority</strong></td><td>A person who signs contracts for the company inside the app</td></tr>
         <tr><td><strong>SOC 2</strong></td><td>Service Organization Control Type 2 &mdash; trust services criteria for service organizations</td></tr>
         <tr><td><strong>SPII</strong></td><td>Sensitive PII (SSNs, financial data, health records)</td></tr>
-        <tr><td><strong>SRS</strong></td><td>Security Risk Scorecard &mdash; the platform's external security rating/grade for a vendor</td></tr>
+        <tr><td><strong>SRS</strong></td><td>Security Rating Service &mdash; the platform's external security rating/grade for a vendor</td></tr>
         <tr><td><strong>SSC (SecurityScorecard)</strong></td><td>A third-party security letter-grade (A&ndash;F) shown for Grip-discovered apps and vendors when Grip is connected</td></tr>
         <tr><td><strong>Subprocessor</strong></td><td>A vendor's own downstream vendor; the same subprocessor shared across several of your vendors indicates supply-chain concentration (see <a href="#tprm-fourth-party">4th Party Risk</a>)</td></tr>
         <tr><td><strong>TPRM</strong></td><td>Third Party Risk Management</td></tr>
@@ -2083,8 +2445,9 @@
                     <a href="#navigation">Navigating the Sidebar</a>
                     <a href="#roles">User Roles &amp; Permissions</a>
                     <a href="#first-login">Your First Login</a>
-                    <a href="#whats-new">What's New in 2.6.2</a>
+                    <a href="#whats-new">What's New in 3.1.0</a>
                     <a href="#language">Changing Your Language</a>
+                    <a href="#dashboard-modules">Your Profile &amp; Dashboard</a>
                     <a href="#question-types">Phone &amp; VAT Question Types</a>
 
                     <h4>GRC — Quick Start</h4>
@@ -2120,12 +2483,12 @@
                     <a href="#assessment-forms">Assessment Forms &amp; AI Fill</a>
                     <a href="#tprm-action-plan">Vendor Action Plan</a>
                     <a href="#alternate-stakeholders">Alternate Stakeholders</a>
-                    <a href="#tprm-srs">Security Risk Scorecard</a>
+                    <a href="#tprm-srs">SRS Scoring</a>
                     <a href="#tprm-fair">FAIR Analysis</a>
                     <a href="#tprm-fourth-party">4th Party Risk</a>
+                    <a href="#tprm-shadow-saas">Shadow SaaS</a>
                     <a href="#shadow-saas-requests">Shadow SaaS Requests</a>
                     <a href="#shadow-saas-privacy-alerts">Shadow SaaS Privacy Alerts</a>
-                    <a href="#tprm-shadow-saas">Shadow SaaS</a>
 
                     <h4>Onboarding &amp; Procurement</h4>
                     <a href="#onboarding-workflow">Vendor Onboarding</a>
@@ -2138,8 +2501,32 @@
                     <a href="#zscaler">Zscaler Blocking</a>
                     <a href="#breach-alerts">Breach / Cyber Alerts</a>
 
+                    <h4>Legal: CCPA &amp; Contracts</h4>
+                    <a href="#legal-overview">The Legal Section</a>
+                    <a href="#legal-ccpa">CCPA Vendors</a>
+                    <a href="#legal-contracts">Contracts (CLM)</a>
+                    <a href="#legal-clm-create">Creating &amp; Finding Contracts</a>
+                    <a href="#legal-clm-ai">Playbook, AI &amp; Runbooks</a>
+                    <a href="#legal-clm-word">Word for the Web</a>
+                    <a href="#legal-contract-portal">Secure Link</a>
+                    <a href="#legal-clm-final-review">Final Review</a>
+                    <a href="#legal-clm-approval-rules">Approval Rules</a>
+                    <a href="#legal-contract-signature">Electronic Signature</a>
+                    <a href="#legal-clm-signing-authorities">Signing Authorities</a>
+                    <a href="#legal-clm-docusign">DocuSign Connector</a>
+                    <a href="#legal-clm-acrobat-sign">Acrobat Sign Connector</a>
+                    <a href="#legal-clm-execution-evidence">Execution Evidence</a>
+                    <a href="#legal-clm-renewals">Renewals &amp; Notices</a>
+                    <a href="#legal-clm-insurance">Certificates of Insurance</a>
+                    <a href="#legal-clm-terms">Effective Terms</a>
+                    <a href="#legal-clm-access">Contract Access Policy</a>
+                    <a href="#legal-clm-account-changes">Duties When Accounts Change</a>
+                    <a href="#legal-clm-import">Importing Contracts</a>
+                    <a href="#legal-clm-delete">Deleting a Contract</a>
+                    <a href="#legal-clm-settings">CLM Settings</a>
+
                     <h4>Admin Portal</h4>
-                    <a href="#dashboard-modules">Dashboard Modules</a>
+                    <a href="#admin-pages">Finding Your Way</a>
                     <a href="#admin-general">General Settings</a>
                     <a href="#admin-branding">Branding &amp; Theme</a>
                     <a href="#admin-super-admin">Super-Admin Tier</a>

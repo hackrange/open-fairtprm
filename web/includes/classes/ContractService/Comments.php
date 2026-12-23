@@ -148,7 +148,7 @@ trait ContractServiceComments
         $tmp = tempnam(sys_get_temp_dir(), 'ccm_');
         try {
             file_put_contents($tmp, $bytes);
-            $newVid = $this->addVersion($c, $contractId, $tmp, (string)$v['original_filename'], 'internal', (int)$v['id'],
+            $newVid = $this->addVersion($c, $contractId, $tmp, $this->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
                                         t('contracts.comment_note', (int)$v['version_no']));
         } finally {
             @unlink($tmp);

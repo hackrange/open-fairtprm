@@ -186,9 +186,10 @@ $csrfToken = $security->generateCSRFToken();
             </div>
             <?php endif; ?>
 
-            <?php if (count($trendData) >= 1): ?>
+            <?php $trendScores = count($trendData) + count($shodanTrendData); ?>
+            <?php if ($trendScores >= 1): ?>
             <div class="card">
-                <h3>Score Trend (<?php echo $trendingDays; ?> Days)<?php echo count($trendData) > 1 ? ' - ' . count($trendData) . ' scores' : ''; ?></h3>
+                <h3>Score Trend (<?php echo $trendingDays; ?> Days)<?php echo $trendScores > 1 ? ' - ' . $trendScores . ' scores' : ''; ?></h3>
                 <div class="chart-container">
                     <canvas id="trendChart"></canvas>
                 </div>
@@ -270,8 +271,8 @@ $csrfToken = $security->generateCSRFToken();
 
                 // Build datasets
                 const datasets = [];
-                const ugName = window.upguardName || 'UpGuard';
-                const shName = window.shodanName || 'Shodan';
+                const ugName = window.upguardName || '';
+                const shName = window.shodanName || '';
 
                 if (trendData && trendData.length > 0) {
                     const upguardMap = {};
@@ -422,7 +423,7 @@ $csrfToken = $security->generateCSRFToken();
     </script>
     <?php endif; ?>
 
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <?php if ($canDelete): ?>
     <script nonce="<?php echo cspNonce(); ?>">
         function deleteVendor() {
@@ -435,7 +436,7 @@ $csrfToken = $security->generateCSRFToken();
     <?php endif; ?>
     <script nonce="<?php echo cspNonce(); ?>">
         function clearScoreHistory() {
-            if (!confirm('Are you sure you want to clear ALL score history (UpGuard + Shodan) for this vendor? This cannot be undone.')) return;
+            if (!confirm('Are you sure you want to clear ALL score history (every source) for this vendor? This cannot be undone.')) return;
             document.getElementById('clearScoreHistoryForm').submit();
         }
     </script>
@@ -476,7 +477,7 @@ function scrollToSection(sectionId) {
     setTimeout(function() { el.style.boxShadow = ''; }, 1200);
 }
 </script>
-<script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+<script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
 <script nonce="<?php echo cspNonce(); ?>">
 document.querySelectorAll('.scroll-preserve-form').forEach(function(form) {
     form.addEventListener('submit', function() {

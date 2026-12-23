@@ -98,7 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
             $findingId = (int)($_POST['finding_id'] ?? 0);
             $planTitle = trim($_POST['plan_title'] ?? '');
             if ($findingId > 0 && $planTitle !== '') {
+                $last = $db->fetchOne("SELECT MAX(CAST(SUBSTRING(plan_ref, 4) AS UNSIGNED)) AS n FROM grc_remediation_plans WHERE plan_ref LIKE 'RP-%'");
                 $db->insert('grc_remediation_plans', [
+                    'plan_ref' => 'RP-' . str_pad((string)((int)($last['n'] ?? 0) + 1), 3, '0', STR_PAD_LEFT),
+                    'source_type' => 'audit_finding',
+                    'source_id' => $findingId,
                     'finding_id' => $findingId,
                     'title' => $planTitle,
                     'description' => trim($_POST['plan_description'] ?? '') ?: null,

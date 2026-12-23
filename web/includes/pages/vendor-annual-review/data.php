@@ -51,6 +51,10 @@ $viewerLink = $db->fetchOne(
 $viewerIsAlternate = $viewerLink && ($viewerLink['role'] ?? '') === 'alternate'
     && !($acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm') || Session::getInstance()->get('is_super_admin'));
 
+// api/search-users.php wants 3 characters from a stakeholder, 2 from those who may assign stakeholders.
+$userSearchMin = ($acl->hasPermission('onboarding.assign_stakeholder') || $acl->hasGroup(['administrator', 'procurement', 'legal'])
+    || Auth::getInstance()->isAdmin() || Session::getInstance()->get('is_super_admin')) ? 2 : 3;
+
 // Only approved vendors get annual reviews -- if it's not approved, bail out
 if ($request['status'] !== 'approved') {
     redirect('vendor-annual-reviews-list.php?error=not_approved');

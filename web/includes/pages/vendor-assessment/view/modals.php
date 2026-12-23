@@ -111,15 +111,15 @@
             <?php else: ?>
                 <div>
                     <label for="att_name" style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;"><?php echo e(t('vendor-assessment.full_name')); ?> <span style="color:#ef4444;">*</span></label>
-                    <input type="text" id="att_name" class="form-control" style="width:100%;" autocomplete="name">
+                    <input type="text" id="att_name" class="form-control" style="width:100%;" autocomplete="name" value="<?php echo e($staffRequester['full_name'] ?? ''); ?>">
                 </div>
                 <div>
                     <label for="att_title" style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;"><?php echo e(t('vendor-assessment.title')); ?> <span style="color:#ef4444;">*</span></label>
-                    <input type="text" id="att_title" class="form-control" style="width:100%;" autocomplete="organization-title">
+                    <input type="text" id="att_title" class="form-control" style="width:100%;" autocomplete="organization-title" value="<?php echo e($staffRequester['job_title'] ?? ''); ?>">
                 </div>
                 <div>
                     <label for="att_email" style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;"><?php echo e(t('vendor-assessment.email_address')); ?> <span style="color:#ef4444;">*</span></label>
-                    <input type="email" id="att_email" class="form-control" style="width:100%;" autocomplete="email" value="<?php echo htmlspecialchars(($assessment['vendor_contact_email'] ?? '') ?: ($assessment['vendor_email'] ?? '')); ?>">
+                    <input type="email" id="att_email" class="form-control" style="width:100%;" autocomplete="email" value="<?php echo e(($staffRequester['email'] ?? '') ?: (($assessment['vendor_contact_email'] ?? '') ?: ($assessment['vendor_email'] ?? ''))); ?>">
                 </div>
                 <div>
                     <label for="att_phone" style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;"><?php echo e(t('vendor-assessment.phone_number')); ?> <span style="color:#ef4444;">*</span></label>

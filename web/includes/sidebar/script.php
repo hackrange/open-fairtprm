@@ -27,9 +27,13 @@ document.querySelectorAll('.sidebar .icon img').forEach(function(img) {
     document.querySelectorAll('.sidebar-module').forEach(function(mod) {
         var id = mod.id.replace('module-', '');
         if (state[id] === true) mod.setAttribute('open', '');
-        mod.addEventListener('toggle', function() {
-            state[id] = mod.open;
-            localStorage.setItem(KEY, JSON.stringify(state));
+        // Only a click is remembered: opening the module of the current page is not the user's choice.
+        var head = mod.querySelector('.sidebar-module-header');
+        if (head) head.addEventListener('click', function() {
+            setTimeout(function() {
+                state[id] = mod.open;
+                localStorage.setItem(KEY, JSON.stringify(state));
+            }, 0);
         });
     });
 })();

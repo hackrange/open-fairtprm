@@ -85,16 +85,17 @@ $userGroupAssignments = $acl->getAllUserGroups();
     </div>
     <div style="margin-bottom: 15px;">
         <span style="font-size: 13px; color: #666; margin-right: 10px;"><?php echo e(t('admin_users.filter_label')); ?></span>
-        <span class="group-filter-tag" data-group="__superadmin__" data-action="filterByGroup" data-arg="__superadmin__" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #9333ea; color: white; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e(t('admin_users.super_admin')); ?></span>
+        <span class="group-filter-tag" role="button" aria-pressed="false" data-group="__superadmin__" data-action="filterByGroup" data-arg="__superadmin__" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #9333ea; color: white; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e(t('admin_users.super_admin')); ?></span>
         <?php foreach ($allGroups as $group): ?>
-        <span class="group-filter-tag" data-group="<?php echo e($group['group_name']); ?>" data-action="filterByGroup" data-arg="<?php echo e($group['group_name']); ?>" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #e5e7eb; color: #374151; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e($group['display_name'] ?: $group['group_name']); ?></span>
+        <span class="group-filter-tag" role="button" aria-pressed="false" data-group="<?php echo e($group['group_name']); ?>" data-action="filterByGroup" data-arg="<?php echo e($group['group_name']); ?>" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #e5e7eb; color: #374151; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e($group['display_name'] ?: $group['group_name']); ?></span>
         <?php endforeach; ?>
         <span style="margin-left: 10px; border-left: 1px solid #ddd; padding-left: 10px;"></span>
-        <span class="group-filter-tag" data-group="__active__" data-action="filterByGroup" data-arg="__active__" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #10b981; color: white; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e(t('admin_users.active')); ?></span>
-        <span class="group-filter-tag" data-group="__inactive__" data-action="filterByGroup" data-arg="__inactive__" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #ef4444; color: white; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e(t('admin_users.inactive')); ?></span>
+        <span class="group-filter-tag" role="button" aria-pressed="false" data-group="__active__" data-action="filterByGroup" data-arg="__active__" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #10b981; color: white; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e(t('admin_users.active')); ?></span>
+        <span class="group-filter-tag" role="button" aria-pressed="false" data-group="__inactive__" data-action="filterByGroup" data-arg="__inactive__" style="display: inline-block; padding: 4px 12px; margin: 2px 4px 2px 0; background: #ef4444; color: white; border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s;"><?php echo e(t('admin_users.inactive')); ?></span>
         <style>
             .group-filter-tag:hover { opacity: 0.8; }
-            .group-filter-tag.active { box-shadow: 0 0 0 3px rgba(0,0,0,0.2); }
+            .group-filter-tag.active { outline: 2px solid #2563eb; outline-offset: 2px; font-weight: 600; }
+            .group-filter-tag.active::before { content: "\2713\00a0"; }
         </style>
     </div>
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">

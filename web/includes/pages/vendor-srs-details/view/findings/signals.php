@@ -380,7 +380,7 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = <?php echo json_encode(preg_replace('/[^a-zA-Z0-9_-]/', '_', $vendor['vendor_name']) . '_shodan_signals_' . date('Y-m-d') . '.csv'); ?>;
+                a.download = <?php echo json_encode(preg_replace('/[^a-zA-Z0-9_-]/', '_', $vendor['vendor_name']) . '_security_signals_' . date('Y-m-d') . '.csv'); ?>;
                 a.click();
                 URL.revokeObjectURL(url);
             }

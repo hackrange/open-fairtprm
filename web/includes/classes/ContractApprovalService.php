@@ -356,7 +356,8 @@ class ContractApprovalService
                 'what' => ($from !== '' ? $from : 'Legal') . ' asked you to approve version ' . $versionNo
                           . ' of this contract. Open the contract, read that version, then approve or reject it. Your decision applies to that version only.',
                 'party' => (string)($k['counterparty_name'] ?? ''), 'renewal' => '-', 'notice_deadline' => (string)($k['notice_deadline'] ?: '-'),
-                'expiration' => (string)($k['expiration_date'] ?: '-'), 'decision' => '-', 'value' => '-',
+                'expiration' => (string)($k['expiration_date'] ?: '-'), 'decision' => '-',
+                'value' => ($k['contract_value'] ?? null) !== null ? number_format((float)$k['contract_value'], 2) . ' ' . $k['currency'] : '-',
                 'contract_url' => baseUrl('legal-contract.php?id=' . (int)$k['id'] . '#approvals'),
             ], $email);
         } catch (Throwable $e) {

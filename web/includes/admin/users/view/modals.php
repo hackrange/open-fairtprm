@@ -79,8 +79,7 @@
 <div id="assignGroupsModal" class="modal">
     <div class="modal-content">
         <span class="close" data-action="closeAssignGroupsModal">&times;</span>
-        <h3 style="margin-top: 0; color: var(--theme-header-color);"><?php echo e(t('admin_users.assign_groups_heading')); ?></h3>
-        <p id="assign_groups_username" style="color: #666; margin-bottom: 15px;"></p>
+        <h3 id="assign_groups_username" style="margin-top: 0; color: var(--theme-header-color);"><?php echo e(t('admin_users.assign_groups_heading')); ?></h3>
         <form id="assignGroupsForm">
             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
             <input type="hidden" id="assign_user_id" value="">

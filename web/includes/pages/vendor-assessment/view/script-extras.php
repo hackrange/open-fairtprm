@@ -88,10 +88,11 @@
 
     // Pre-fill the company legal name field with the vendor name if it's empty.
     // Small convenience that saves the vendor a few keystrokes.
-    const vendorName = <?php echo json_encode($assessment['vendor_name']); ?>;
+    // A new request has no vendor name yet, only a stand-in: that is never typed into the box.
+    const vendorName = <?php echo json_encode($assessment['vendor_name'] === '(New Vendor)' ? '' : $assessment['vendor_name']); ?>;
     document.querySelectorAll('input[type="text"].autosave-input').forEach(input => {
         const label = input.closest('.question')?.querySelector('.question-label');
-        if (label && label.textContent.toLowerCase().includes('legal name') && !input.value) {
+        if (label && label.textContent.toLowerCase().includes('legal name') && !input.value && vendorName) {
             input.value = vendorName;
         }
     });

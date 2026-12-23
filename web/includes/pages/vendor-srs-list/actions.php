@@ -45,13 +45,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // REALTIME MODE: Score synchronously
                     $messages = [];
                     $errors = [];
+                    $outsideName = $srsService->getScoringConfig()['display_name'];
+                    $scannerName = $shodanService->getScoringConfig()['display_name'];
 
                     if ($useUpguard) {
                         $result = $srsService->scoreVendor($vendorId, $vendor['vendor_domain'], $vendor['vendor_name']);
                         if ($result) {
-                            $messages[] = "UpGuard: {$result['score']} ({$result['grade']})";
+                            $messages[] = "{$outsideName}: {$result['score']} ({$result['grade']})";
                         } else {
-                            $errors[] = 'UpGuard: ' . ($srsService->getLastError() ?? 'Unknown error');
+                            $errors[] = $outsideName . ': ' . ($srsService->getLastError() ?? 'Unknown error');
                         }
                     }
 
@@ -59,12 +61,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         try {
                             $shodanResult = $shodanService->scoreVendor($vendorId, $vendor['vendor_domain']);
                             if ($shodanResult) {
-                                $messages[] = "Shodan: {$shodanResult['score']} ({$shodanResult['grade']})";
+                                $messages[] = "{$scannerName}: {$shodanResult['score']} ({$shodanResult['grade']})";
                             } else {
-                                $errors[] = 'Shodan: ' . ($shodanService->getLastError() ?? 'Unknown error');
+                                $errors[] = $scannerName . ': ' . ($shodanService->getLastError() ?? 'Unknown error');
                             }
                         } catch (Exception $e) {
-                            $errors[] = 'Shodan: ' . $e->getMessage();
+                            $errors[] = $scannerName . ': ' . $e->getMessage();
                         }
                     }
 

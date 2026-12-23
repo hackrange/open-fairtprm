@@ -13,7 +13,15 @@ trait ContractReviewServiceDrafts
     public static function looksLikeInstruction(string $text): bool
     {
         $t = TextDiff::normalize($text);
-        if (preg_match('/^(?:notwithstanding anything to the contrary in this agreement,\s*)?(?:also\s+)?(?:replace|strike|delete|remove|insert|revise|amend|change|conform|modify|reword|rewrite|move|renumber)\b/i', $t)) return true;
+        if (preg_match('/^(?:notwithstanding anything to the contrary in this agreement,\s*)?(?:also\s+)?(?:replace|strike|delete|remove|insert|revise|amend|change|conform|modify|reword|rewrite|move|renumber)\b(?!\s+(?:of|in)\s+control|\s+(?:orders?|requests?)\b)/i', $t)) return true;
+        // "Add to section 9.2: ...", "Add a new clause ...", "In Section 5, replace ...", "Extend the period in para. 8 ...".
+        $verb = '(?:also\s+)?(?:please\s+)?(?:add(?![-\w])|append|include|extend|expand|supplement|substitute|update)\b';
+        $part = '(?:sections?|clauses?|para(?:graph)?s?|articles?|exhibits?|schedules?|sentences?|definitions?|provisions?|§)';
+        if (preg_match('/^' . $verb . '(?:[^.;:"\x{201C}]|\.(?=\d)){0,160}:/iu', $t)) return true;
+        if (preg_match('/^' . $verb . '\s+(?:(?:a|an|the|new|following|separate|express|further|language|wording|to|in|into|after|before|under|at|end|of)\s+){1,8}' . $part . '(?!\w)/iu', $t)) return true;
+        if (preg_match('/^(?:also\s+)?(?:extend|expand|supplement|update)\s+the\s.{0,80}\b' . $part . '\.?\s*\d/iu', $t)) return true;
+        if (preg_match('/^(?:in|at|after|before|under|to)\s+(?:the\s+(?:end|start|beginning|first|second|third|last|\w+\s+sentence)\s+(?:sentence\s+)?of\s+)?' . $part
+            . '\.?\s*(?:(?!\b(?:shall|may|will|must|agrees?|can|to)\b)[^:"\x{201C}]){0,60}?[,:]?\s+(?:please\s+)?(?:replace|delete|strike|insert|add|revise|amend|remove|append|extend)\b(?!-)/iu', $t)) return true;
         if (preg_match('/\b(?:para(?:graph)?s?\.?|section|clause|§)\s*\d+[a-z]?\b.{0,40}\b(?:with|to read|so (?:that|the)|should|must be (?:struck|deleted|replaced|conformed))\b/i', $t)
             && preg_match('/\b(?:replac|strik|struck|delet|conform|revis|amend|insert)\w*/i', $t)) return true;
         return false;

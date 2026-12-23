@@ -115,12 +115,15 @@ $csrfToken = $security->getCSRFToken();
                     <div class="header-field">
                         <div class="label"><?php echo e(t('grc-framework-report.framework_compliance')); ?></div>
                         <div class="value" style="color: <?php echo $compliancePct >= 80 ? '#059669' : ($compliancePct >= 50 ? '#d97706' : '#dc2626'); ?>; font-size: 20px; font-weight: 700;"><?php echo $compliancePct; ?>%</div>
+                        <div class="coverage-base"><?php echo e(t('grc-framework-report.coverage_base', $conformingReqs, $partialReqs, $applicableReqs, $unmappedReqs)); ?></div>
                     </div>
                     <div class="header-field">
                         <div class="label"><?php echo e(t('grc-framework-report.report_generated')); ?></div>
                         <div class="value"><?php echo date('M j, Y g:i A'); ?></div>
                     </div>
                 </div>
+
+                <p class="coverage-base"><?php echo e(t('grc-framework-report.coverage_note')); ?></p>
 
                 <?php if (!empty($assessment['scope'])): ?>
                 <div class="scope-notes">

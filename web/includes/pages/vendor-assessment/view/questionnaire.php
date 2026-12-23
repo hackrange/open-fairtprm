@@ -8,6 +8,9 @@
         $progressHue = round(($completionStatus['percentage'] / 100) * 120);
         $progressColor = "hsl({$progressHue}, 70%, 45%)";
         ?>
+        <?php if ($staffRequester): ?>
+        <p style="margin: 0 0 12px;"><a href="vendor-onboarding-list.php" id="backToVendors">&larr; <?php echo e(t('vendor-assessment.back_to_vendors')); ?></a></p>
+        <?php endif; ?>
         <!-- Progress bar showing overall completion percentage -->
         <div class="progress-container">
             <div class="progress-header">
@@ -40,8 +43,8 @@
                 <?php
                     // In minimal mode, only surface sections that carry selected questions.
                     if ($isMinimal && !isset($completionStatus['sections'][$section['id']])) continue;
-                    $sectionComplete = isset($completionStatus['sections'][$section['id']]) &&
-                                       $completionStatus['sections'][$section['id']]['complete'];
+                    $secState = $completionStatus['sections'][$section['id']] ?? null;
+                    $sectionComplete = $secState && $secState['complete'] && ($secState['required'] > 0 || !empty($secState['started']));
                 ?>
                 <a href="?token=<?php echo urlencode($uuid); ?>&section=<?php echo $i; ?>"
                    class="section-item <?php echo $currentSectionIndex === $i ? 'active' : ''; ?> <?php echo $sectionComplete ? 'complete' : ''; ?>">
@@ -174,7 +177,7 @@
                     $questionId = 'q_' . $q['id'];
                     // Determine if question is answered (for file uploads, check file_path)
                     $hasFileResponse = !empty($responses[$q['id']]['file_path']);
-                    $isAnswered = !empty($response) || $hasFileResponse;
+                    $isAnswered = VendorAssessmentService::hasAnswer($responses[$q['id']] ?? null);
                     // Conditional logic: check if this question should be visible
                     $isConditional = !empty($q['depends_on_question_id']);
                     $isVisible = !$isConditional || $assessmentService->isQuestionVisible($q, $responses);

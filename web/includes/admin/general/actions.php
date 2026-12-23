@@ -6,14 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_config'])) {
         $error = t('admin.general.error_invalid_request');
     } else {
         try {
-            $authType = $_POST['auth_type'] ?? 'local';
-
             $db->beginTransaction();
-
-            // Validate auth_type against allowed values
-            if (!in_array($authType, ['local', 'saml'], true)) {
-                $authType = 'local';
-            }
 
             // Validate timezone against PHP's known timezone list
             $appTimezone = $_POST['app_timezone'] ?? 'America/New_York';
@@ -50,10 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_config'])) {
             $configs = [
                 'company_name' => trim($_POST['company_name'] ?? ''),
                 'app_url' => $appUrl,
-                'auth_type' => $authType,
-                'session_timeout' => max(300, min(86400, intval($_POST['session_timeout'] ?? 3600))),
-                'max_login_attempts' => max(1, min(50, intval($_POST['max_login_attempts'] ?? 5))),
-                'lockout_duration' => max(60, min(86400, intval($_POST['lockout_duration'] ?? 1800))),
+                'session_timeout' => SignInRules::clean('session_timeout', $_POST['session_timeout'] ?? '') ?? 3600,
+                'max_login_attempts' => SignInRules::clean('max_login_attempts', $_POST['max_login_attempts'] ?? '') ?? 5,
+                'lockout_duration' => SignInRules::clean('lockout_duration', $_POST['lockout_duration'] ?? '') ?? 1800,
                 'app_timezone' => $appTimezone,
                 'log_retention_days' => max(0, min(3650, intval($_POST['log_retention_days'] ?? 90))),
                 'default_language' => $defaultLanguage,

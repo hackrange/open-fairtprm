@@ -17,8 +17,8 @@
                         <label><?php echo e(t('grc-audits.framework')); ?></label>
                         <select name="framework_id" class="auto-submit">
                             <option value=""><?php echo e(t('grc-audits.all_frameworks')); ?></option>
-                            <?php foreach ($frameworks as $fw): ?>
-                            <option value="<?php echo (int)$fw['id']; ?>" <?php echo ((int)($_GET['framework_id'] ?? 0)) === (int)$fw['id'] ? 'selected' : ''; ?>><?php echo e($fw['code']); ?></option>
+                            <?php foreach ($frameworks as $fw): if (!isset($auditedFrameworks[$fw['id']]) && (int)($_GET['framework_id'] ?? 0) !== (int)$fw['id']) continue; ?>
+                            <option value="<?php echo (int)$fw['id']; ?>" <?php echo ((int)($_GET['framework_id'] ?? 0)) === (int)$fw['id'] ? 'selected' : ''; ?>><?php echo e($fw['code'] . ' - ' . $fw['name']); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

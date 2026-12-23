@@ -133,9 +133,9 @@ trait UnifiedAssessmentServiceScoring
 
         $results = [];
         foreach ($frameworks as $fw) {
-            // Get all mapped questions for this framework
+            // Every question mapped to this framework, once, however many requirements it is mapped to
             $mappedResponses = $this->db->fetchAll(
-                "SELECT r.maturity_rating, r.conformity_status, qfm.mapping_strength
+                "SELECT DISTINCT r.question_id, r.maturity_rating, r.conformity_status
                  FROM grc_question_framework_map qfm
                  JOIN grc_assessment_responses r ON r.question_id = qfm.question_id AND r.assessment_id = :aid
                  WHERE qfm.framework_id = :fid",

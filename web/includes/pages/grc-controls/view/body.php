@@ -79,7 +79,7 @@
                     </tbody>
                 </table>
                 <?php else: ?>
-                <p style="color:#6b7280;font-size:13px;margin:0;"><?php echo e(t('grc-controls.no_tests')); ?></p>
+                <p style="color:#6b7280;font-size:13px;margin:0;"><?php echo e(t(!empty($controlDetail['last_tested_at']) ? 'grc-controls.no_tests_dated' : 'grc-controls.no_tests')); ?></p>
                 <?php endif; ?>
             </div>
 
@@ -179,8 +179,8 @@
                     <tr>
                         <td><a href="grc-evidence.php?view=<?php echo (int)$ev['id']; ?>" style="color:#3b82f6;text-decoration:none;font-weight:500;"><?php echo e($ev['evidence_ref']); ?></a></td>
                         <td><?php echo e($ev['title']); ?></td>
-                        <td><?php echo e(ucfirst($ev['evidence_type'] ?? '-')); ?></td>
-                        <td><?php echo e(ucfirst($ev['status'] ?? '-')); ?></td>
+                        <td><?php echo e(GRCService::evidenceTypeLabel($ev['evidence_type'] ?? null)); ?></td>
+                        <td><?php echo e(GRCService::evidenceStatusLabel($ev)); ?></td>
                         <td><?php echo $ev['valid_until'] ? e(date('M j, Y', strtotime($ev['valid_until']))) : '-'; ?></td>
                         <?php if (!$readOnly): ?>
                         <td>
@@ -217,7 +217,7 @@
                         <select name="evidence_id" required style="width:100%;padding:7px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;">
                             <option value=""><?php echo e(t('grc-controls.select_evidence')); ?></option>
                             <?php foreach ($availableEvidence as $ae): ?>
-                            <option value="<?php echo (int)$ae['id']; ?>"><?php echo e($ae['evidence_ref'] . ' - ' . $ae['title'] . ' (' . ucfirst($ae['evidence_type']) . ')'); ?></option>
+                            <option value="<?php echo (int)$ae['id']; ?>"><?php echo e($ae['evidence_ref'] . ' - ' . $ae['title'] . ' (' . GRCService::evidenceTypeLabel($ae['evidence_type']) . ')'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -437,7 +437,7 @@
                         <td style="text-align:center;"><?php echo (int)$c['evidence_count']; ?></td>
                         <td style="font-size:12px;color:#6b7280;"><?php echo e($c['frameworks'] ?? '-'); ?></td>
                         <?php $lt = $lastTests[(int)$c['id']] ?? null; $cDue = $c['next_test_due'] ?? null; $cOverdue = grcControlTestOverdue($cDue); ?>
-                        <td style="white-space:nowrap;" data-last-test="<?php echo $lt ? e($lt['result']) : 'none'; ?>"><?php if ($lt): ?><span class="test-chip test-chip-<?php echo $lt['result'] === 'pass' ? 'pass' : 'fail'; ?>"><?php echo e(t($lt['result'] === 'pass' ? 'grc-controls.test_pass' : 'grc-controls.test_fail')); ?></span> <span style="font-size:12px;color:#6b7280;"><?php echo e(date('M j, Y', strtotime($lt['tested_at']))); ?></span><?php else: ?><span style="font-size:12px;color:#9ca3af;"><?php echo e(t('grc-controls.never_tested')); ?></span><?php endif; ?></td>
+                        <td style="white-space:nowrap;" data-last-test="<?php echo $lt ? e($lt['result']) : (!empty($c['last_tested_at']) ? 'date' : 'none'); ?>"><?php if ($lt): ?><span class="test-chip test-chip-<?php echo $lt['result'] === 'pass' ? 'pass' : 'fail'; ?>"><?php echo e(t($lt['result'] === 'pass' ? 'grc-controls.test_pass' : 'grc-controls.test_fail')); ?></span> <span style="font-size:12px;color:#6b7280;"><?php echo e(date('M j, Y', strtotime($lt['tested_at']))); ?></span><?php elseif (!empty($c['last_tested_at'])): ?><span style="font-size:12px;color:#6b7280;"><?php echo e(date('M j, Y', strtotime($c['last_tested_at']))); ?></span><?php else: ?><span style="font-size:12px;color:#9ca3af;"><?php echo e(t('grc-controls.never_tested')); ?></span><?php endif; ?></td>
                         <td style="white-space:nowrap;font-size:12px;" class="<?php echo $cOverdue ? 'test-due-overdue' : ''; ?>" data-test-due="<?php echo $cOverdue ? 'overdue' : 'ok'; ?>"><?php echo !empty($cDue) ? e(date('M j, Y', strtotime($cDue))) : '-'; ?><?php if ($cOverdue): ?><span class="test-overdue-tag"><?php echo e(t('grc-controls.overdue')); ?></span><?php endif; ?></td>
                     </tr>
                     <?php endforeach; ?>

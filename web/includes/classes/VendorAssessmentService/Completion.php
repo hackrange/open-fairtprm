@@ -4,6 +4,13 @@
 
 trait VendorAssessmentServiceCompletion
 {
+    /** Whether a saved response holds an answer. "0" is one: a count of zero answers a number question. */
+    public static function hasAnswer(?array $response): bool
+    {
+        return $response !== null
+            && (trim((string)($response['response_value'] ?? '')) !== '' || !empty($response['file_path']));
+    }
+
 
     /**
      * Calculates how far along an assessment is as a percentage.
@@ -67,8 +74,10 @@ trait VendorAssessmentServiceCompletion
             $questions = $this->getQuestions($section['id']);
             $sectionRequired = 0;
             $sectionAnswered = 0;
+            $anyAnswer = false;
 
             foreach ($questions as $q) {
+                $anyAnswer = $anyAnswer || self::hasAnswer($responses[$q['id']] ?? null);
                 if ($q['is_required']) {
                     // Skip conditional questions whose dependency is not met
                     if (!$this->isQuestionVisible($q, $responses)) {
@@ -79,7 +88,7 @@ trait VendorAssessmentServiceCompletion
                     $totalRequired++;
 
                     // A question counts as "answered" if we have a non-empty response
-                    if (isset($responses[$q['id']]) && !empty($responses[$q['id']]['response_value'])) {
+                    if (self::hasAnswer($responses[$q['id']] ?? null)) {
                         $sectionAnswered++;
                         $totalAnswered++;
                     }
@@ -90,7 +99,9 @@ trait VendorAssessmentServiceCompletion
                 'name' => $section['name'],
                 'required' => $sectionRequired,
                 'answered' => $sectionAnswered,
-                'complete' => $sectionRequired === $sectionAnswered
+                'complete' => $sectionRequired === $sectionAnswered,
+                // For the check mark: a section without a required question is not done before it is touched.
+                'started' => $anyAnswer
             ];
         }
 
@@ -160,7 +171,7 @@ trait VendorAssessmentServiceCompletion
 
                 $sectionRequired++;
                 $totalRequired++;
-                if (isset($responses[$q['id']]) && !empty($responses[$q['id']]['response_value'])) {
+                if (self::hasAnswer($responses[$q['id']] ?? null)) {
                     $sectionAnswered++;
                     $totalAnswered++;
                 }

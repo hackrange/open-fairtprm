@@ -16,7 +16,7 @@
 
         <div class="main-layout">
             <!-- Left Sidebar Navigation -->
-            <?php $currentPage = 'new_request'; include APP_ROOT . '/includes/sidebar_nav.php'; ?>
+            <?php $currentPage = $editMode ? 'vendor_onboarding' : 'new_request'; include APP_ROOT . '/includes/sidebar_nav.php'; ?>
 
             <!-- Main Content Area -->
             <main class="main-content">

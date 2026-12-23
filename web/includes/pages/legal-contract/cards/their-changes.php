@@ -10,7 +10,7 @@
                         <h3 style="margin:10px 0 6px; font-size:14px;"><?php echo e(t('contracts.resolve_tracked', count($clmRev['groups']))); ?></h3>
                         <?php foreach ($clmRev['groups'] as $gi => $g): ?>
                         <div class="clm-sug clm-rev" data-revision="<?php echo (int)$gi; ?>" data-kind="<?php echo e($g['kind']); ?>">
-                            <div class="clm-small"><strong><?php echo e(t('contracts.rev_' . $g['kind'])); ?></strong> - <?php echo e($g['author'] ?: '?'); ?> <?php echo e($g['date']); ?></div>
+                            <div class="clm-small"><strong><?php echo e(t('contracts.rev_' . $g['kind'])); ?></strong> - <?php echo e($g['author'] ?: '?'); ?> <?php echo e(ContractService::localTime($g['date'])); ?></div>
                             <?php if ($g['paragraph'] !== ''): ?><div class="clm-small" style="color:#6b7280;">&ldquo;<?php echo e(mb_strimwidth($g['paragraph'], 0, 220, '...')); ?>&rdquo;</div><?php endif; ?>
                             <div class="clm-change" style="border-left-color:#cbd5e1; background:#f8fafc;"><?php if ($g['removed'] !== ''): ?><del><?php echo e($g['removed']); ?></del> <?php endif; ?><?php if ($g['added'] !== ''): ?><ins><?php echo e($g['added']); ?></ins><?php endif; ?></div>
                             <label><input type="radio" name="decision[<?php echo (int)$gi; ?>]" value="accept"> <?php echo e(t('contracts.rev_accept')); ?></label>

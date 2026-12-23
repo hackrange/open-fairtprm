@@ -121,6 +121,29 @@ trait SRSServiceHistory
         return $days * 24 * 60 * 60;
     }
 
+    /** SQL: the newest date the vendor was scored on, by the outside provider or by the built-in scanner. */
+    public static function lastScoredSql(string $alias = ''): string
+    {
+        $p = $alias !== '' ? $alias . '.' : '';
+        return "GREATEST(COALESCE({$p}last_srs_score_at, {$p}last_shodan_score_at), "
+             . "COALESCE({$p}last_shodan_score_at, {$p}last_srs_score_at))";
+    }
+
+    /** The same date from a vendor row, null when nothing has scored it. */
+    public static function lastScoredAt(array $vendor): ?string
+    {
+        return max($vendor['last_srs_score_at'] ?? '', $vendor['last_shodan_score_at'] ?? '') ?: null;
+    }
+
+    /**
+     * SQL: the date the rescore schedule counts from. With an outside provider switched on it is that provider's own
+     * date (a scan in between must not postpone its score); without one it is the newest score of any source.
+     */
+    public function rescoreFromSql(string $alias = ''): string
+    {
+        return $this->isAvailable() ? ($alias !== '' ? $alias . '.' : '') . 'last_srs_score_at' : self::lastScoredSql($alias);
+    }
+
     /**
      * Decides if a vendor is due for a rescore based on their tier schedule.
      *
@@ -143,12 +166,13 @@ trait SRSServiceHistory
         }
 
         // Never been scored? That's a yes from me, dawg.
-        if (empty($vendor['last_srs_score_at'])) {
+        $from = $this->isAvailable() ? ($vendor['last_srs_score_at'] ?? null) : self::lastScoredAt($vendor);
+        if (empty($from)) {
             return true;
         }
 
         // Check if enough time has passed since the last score
-        $lastScored = strtotime($vendor['last_srs_score_at']);
+        $lastScored = strtotime($from);
         $interval = $this->getTierIntervalSeconds($vendor['vendor_tier']);
 
         return (time() - $lastScored) >= $interval;
@@ -185,6 +209,7 @@ trait SRSServiceHistory
         // Filtering in SQL means the LIMIT can only ever select vendors that
         // are truly due, so lower tiers can no longer be crowded out.
         // $t1/$t2/$t3 are cast to int above, so they are safe to interpolate.
+        $from = $this->rescoreFromSql();
         $vendors = $this->db->fetchAll(
             "SELECT * FROM vendor_onboarding_requests
              WHERE vendor_tier IS NOT NULL
@@ -192,8 +217,8 @@ trait SRSServiceHistory
                AND vendor_domain != ''
                AND status NOT IN ('inactive', 'rejected')
                AND (
-                   last_srs_score_at IS NULL
-                   OR last_srs_score_at < DATE_SUB(NOW(), INTERVAL
+                   {$from} IS NULL
+                   OR {$from} < DATE_SUB(NOW(), INTERVAL
                        CASE vendor_tier
                            WHEN '1' THEN {$t1}
                            WHEN '2' THEN {$t2}
@@ -201,7 +226,7 @@ trait SRSServiceHistory
                            ELSE {$t2}
                        END DAY)
                )
-             ORDER BY vendor_tier ASC, last_srs_score_at IS NULL DESC, last_srs_score_at ASC
+             ORDER BY vendor_tier ASC, {$from} IS NULL DESC, {$from} ASC
              LIMIT " . intval($limit)
         );
 

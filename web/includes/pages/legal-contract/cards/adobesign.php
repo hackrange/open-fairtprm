@@ -20,7 +20,7 @@ if ($clmAsRows):
                                 <tbody>
                                 <?php foreach ($ae['signers'] as $ag): ?>
                                 <tr><td><?php echo e((string)($ag['name'] ?? '')); ?><div class="clm-small"><?php echo e((string)($ag['email'] ?? '')); ?></div></td>
-                                    <td class="clm-small clm-as-signer"><?php echo e(t('contracts.as_signer_status', (string)($ag['status'] ?? ''))); ?></td></tr>
+                                    <td class="clm-small clm-as-signer"><?php echo e(t('contracts.as_signer_status', $ae['status'] === 'completed' ? t('contracts.as_status_completed') : (string)($ag['status'] ?? ''))); ?></td></tr>
                                 <?php endforeach; ?>
                                 </tbody>
                             </table>

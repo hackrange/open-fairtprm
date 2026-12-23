@@ -144,12 +144,7 @@ if (!isset($_sidebarDataLoaded)) {
         $cyberTodoAssignedCount = 0;
         if ($isCyberTPRM || $isAdmin || $isAuditor) {
             try {
-                $cyberTodoAssignedCount = intval($db->fetchOne(
-                    "SELECT COUNT(DISTINCT CONCAT(a.reference_type, ':', a.reference_id)) as c
-                     FROM cyber_todo_activities a
-                     WHERE a.assigned_to = :uid AND a.status IN ('open','in_progress')",
-                    [':uid' => $user['id']]
-                )['c'] ?? 0);
+                $cyberTodoAssignedCount = count(CyberTodoService::assignedTo($cyberTodoItems, (int)$user['id']));
             } catch (Exception $e) {}
         }
     }

@@ -87,7 +87,8 @@ $csrfToken = $security->generateCSRFToken();
 $scoringConfig = $srsService->getScoringConfig();
 $upguardDisplayMode = $scoringConfig['display_mode'] ?? 'raw';
 $upguardMaxScore = (int)($scoringConfig['max_score'] ?? 950);
-$upguardName = $scoringConfig['display_name'] ?? 'UpGuard';
+$upguardName = $scoringConfig['display_name'];
+$showOutside = $srsService->hasOutsideRatings();
 $shodanName = $shodanService->getScoringConfig()['display_name'] ?? 'Shodan';
 
 function displayUpguardScore(int $rawScore, string $mode, int $maxScore): string
@@ -97,23 +98,6 @@ function displayUpguardScore(int $rawScore, string $mode, int $maxScore): string
         return $pct . '%';
     }
     return (string)$rawScore;
-}
-
-// Calculate a grade for the normalized average score (0-100 percentage scale).
-// Uses Shodan config thresholds since they're already percentage-based,
-// with sensible defaults if Shodan isn't configured.
-function calculateAvgGrade(?int $avgScore, array $shodanConfig): ?string
-{
-    if ($avgScore === null) return null;
-    $aMin = (int)($shodanConfig['grade_a_min'] ?? 90);
-    $bMin = (int)($shodanConfig['grade_b_min'] ?? 75);
-    $cMin = (int)($shodanConfig['grade_c_min'] ?? 60);
-    $dMin = (int)($shodanConfig['grade_d_min'] ?? 40);
-    if ($avgScore >= $aMin) return 'A';
-    if ($avgScore >= $bMin) return 'B';
-    if ($avgScore >= $cMin) return 'C';
-    if ($avgScore >= $dMin) return 'D';
-    return 'F';
 }
 
 // Grab Shodan scoring config for use in average grade calculation
@@ -166,12 +150,12 @@ function getSortIndicator($column, $currentSort, $currentOrder) {
         </footer>
     </div>
 
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>
 <?php require __DIR__ . '/includes/pages/vendor-srs-list/view/scripts.php'; ?>
 <?php require __DIR__ . '/includes/pages/vendor-srs-list/view/scripts-add-case.php'; ?>
 <?php require __DIR__ . '/includes/pages/vendor-srs-list/view/scripts-ai-risk.php'; ?>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
 </body>

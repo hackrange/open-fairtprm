@@ -29,6 +29,7 @@ html[data-theme="dark"] .fw-card-link { color: inherit }
 html[data-theme="dark"] .fw-donut .donut-track { stroke: #e5e7eb }
 html[data-theme="dark"] .fw-donut .donut-pct { color: #bcbcbc }
 html[data-theme="dark"] .fw-card-code { color: #9ca3af }
+html[data-theme="dark"] .fw-card-measure { color: #9a9ea7 }
 html[data-theme="dark"] .fw-card-name { color: #bbc3ce }
 html[data-theme="dark"] .fw-card-scope { color: #ffffff }
 html[data-theme="dark"] .fw-card-maturity { border-top: 1px solid #313233; background: #151a17 }

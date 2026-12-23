@@ -124,7 +124,7 @@ SecRule IP:req_count "@gt {$rl['requests']}" \
 RL;
         }
 
-        return <<<CONF
+        $conf = <<<CONF
 # =============================================================================
 # Open TPRM - Automated Scanner & Attack Detection Rules
 # Managed by Admin > Maintenance > Lockdown > Scanner Blocking
@@ -311,5 +311,7 @@ SecRule REQUEST_METHOD "@streq PATCH" \
     SecRule REQUEST_URI "!@rx ^/scim/v2/(?:Users|Groups)/[A-Za-z0-9._-]+(?:[?].*)?$"
 {$rateLimitBlock}
 CONF;
+        // The error log does not carry the HTTP method; the block list needs it (exceptions are per method).
+        return str_replace(",status:403,log,msg:'", ",status:403,log,logdata:'method=%{REQUEST_METHOD}',msg:'", $conf);
     }
 }

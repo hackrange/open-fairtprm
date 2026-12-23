@@ -377,7 +377,7 @@ $csrfToken = $security->generateCSRFToken();
         <?php endforeach; ?>
     </div>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php if ($showAiAutofill): ?>
 <?php require __DIR__ . '/includes/pages/vendor-assessment-view/view/script-ai.php'; ?>
     <?php endif; ?>

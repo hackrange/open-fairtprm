@@ -120,24 +120,19 @@ trait ContractServiceCopies
      */
     private function asTheyLeftIt(array $base, string $newBytes, array $rejected): array
     {
-        $key = function (array $g): string {
-            $t = strtotime((string)$g['date']);
-            return $g['author'] . "\0" . ($t ? gmdate('Y-m-d H:i', $t) : (string)$g['date']);
-        };
         try {
-            $baseRev = ContractDocx::listRevisions($this->versionBytes($base))['groups'];
-            if (!$baseRev) return [$rejected, []];
-            $ours = []; $pending = [];
-            foreach ($baseRev as $g) {
-                $ours[$key($g)] = true;
+            $baseBytes = $this->versionBytes($base);
+            $ours = ContractDocx::changeKeys($baseBytes);
+            if (!$ours) return [$rejected, []];
+            $pending = [];
+            foreach (ContractDocx::listRevisions($baseBytes)['groups'] as $g) {
                 if ($g['kind'] === 'insert' && trim($g['added']) !== '' && trim($g['added']) === trim($g['paragraph'])) {
                     $pending[trim((string)preg_replace('/\s+/u', ' ', $g['added']))] = true;
                 }
             }
-            $dec = [];
-            foreach (ContractDocx::listRevisions($newBytes)['groups'] as $i => $g) $dec[$i] = isset($ours[$key($g)]) ? 'accept' : 'reject';
-            if (!in_array('accept', $dec, true)) return [$rejected, $pending];
-            [$resolved] = ContractDocx::resolveRevisions($newBytes, $dec);
+            // Nested changes too: their deletion inside our insertion is theirs, the insertion stays ours.
+            [$resolved, $kept] = ContractDocx::rejectOthers($newBytes, $ours);
+            if (!$kept) return [$rejected, $pending];
             $t = tempnam(sys_get_temp_dir(), 'csl_');
             try {
                 file_put_contents($t, $resolved);
@@ -313,8 +308,15 @@ trait ContractServiceCopies
                JOIN contract_versions v ON v.id = m.version_id AND v.contract_id = m.contract_id
               WHERE m.contract_id = :c AND m.kind = 'agreed' ORDER BY m.id DESC LIMIT 1", [':c' => (int)$contract['id']]);
         if (!$a) return null;
-        $a['newer'] = (int)$this->db->fetchOne("SELECT COUNT(*) n FROM contract_versions WHERE contract_id = :c AND version_no > :n",
-                                               [':c' => (int)$contract['id'], ':n' => (int)$a['version_no']])['n'];
+        // The clean copy made of the version they agreed to is not a newer one.
+        $made = [];
+        foreach ($this->db->fetchAll("SELECT detail FROM contract_events WHERE contract_id = :c AND event = 'agreed_prepared'", [':c' => (int)$contract['id']]) as $ev) {
+            $d = json_decode((string)$ev['detail'], true);
+            if (is_array($d) && (int)($d['from'] ?? 0) === (int)$a['version_no']) $made[(int)($d['version'] ?? 0)] = true;
+        }
+        $later = $this->db->fetchAll("SELECT version_no FROM contract_versions WHERE contract_id = :c AND version_no > :n",
+                                     [':c' => (int)$contract['id'], ':n' => (int)$a['version_no']]);
+        $a['newer'] = count(array_filter($later, fn($r) => !isset($made[(int)$r['version_no']])));
         return $a;
     }
 

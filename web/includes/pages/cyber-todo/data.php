@@ -18,22 +18,18 @@ if ($assignedFilter !== '' && !$isAdmin && (int)$assignedFilter !== (int)$user['
 }
 $showSnoozed = ($_GET['snoozed'] ?? '') === '1';
 
-// Now for the main event: CyberTodoService gathers ALL the todo items from
-// 7 different sources (certs, rescores, score drops, annual reviews, unapproved,
-// untiered, and custom user todos), then enriches, filters, and sorts them.
-$todoItems = [];
-
+// CyberTodoService gathers every source (certificates, rescores, score drops, annual reviews, approvals, tiers, custom
+// to-dos, contracts). $openItems is what the cards, the sidebar and the dashboard count; the filters only narrow the list.
+$allTodoItems = [];
+$openItems = [];
 try {
-    // One service call replaces ~500 lines of inline queries.
-    // See CyberTodoService::gatherAllTodoItems() for all 7 sources.
-    $todoItems = $todoService->gatherAllTodoItems();
+    $allTodoItems = $todoService->allItems();
+    $openItems = $todoService->openItems();
 } catch (Exception $e) {
     error_log('Cyber To-Do fetch error: ' . $e->getMessage());
     $error = t('cyber-todo.error_loading_items') . $e->getMessage();
 }
 
-// Import audit log data + activity enrichment + filtering + sorting.
-// All the data assembly that used to take 500 lines now fits in a few calls.
 $importActivities = [];
 try {
     $importActivities = $todoService->getImportActivities();
@@ -41,50 +37,18 @@ try {
     error_log('Import activities fetch error: ' . $e->getMessage());
 }
 
-// Enrich each item with its activity history (notes, status changes, etc.)
-$todoService->enrichWithActivities($todoItems);
+// Snoozed items stay out of the list; the Snoozed card shows only them
+$snoozedLookup = $todoService->snoozed();
+$isSnoozed = fn($item) => isset($snoozedLookup[CyberTodoService::itemKey($item)]);
+$snoozedItemCount = count(array_filter($todoService->filterAndSort($allTodoItems, '', 'open', '', ''), $isSnoozed));
+$todoItems = $todoService->filterAndSort($allTodoItems, $typeFilter, $statusFilter, $priorityFilter, $pastDueFilter, $assignedFilter);
+$todoItems = array_values(array_filter($todoItems, fn($i) => $isSnoozed($i) === $showSnoozed));
 
-// Apply all the user's filters and sort by priority then date
-$todoItems = $todoService->filterAndSort($todoItems, $typeFilter, $statusFilter, $priorityFilter, $pastDueFilter, $assignedFilter);
-
-// Snooze filtering -- separate snoozed items from active ones
-$snoozedItemCount = 0;
-$snoozedLookup = [];
-try {
-    $dbSnooze = Database::getInstance();
-    $snoozedRows = $dbSnooze->fetchAll(
-        "SELECT todo_type, reference_type, reference_id, snoozed_until FROM cyber_todo_snoozes WHERE snoozed_until > NOW()"
-    );
-    foreach ($snoozedRows as $row) {
-        $snoozedLookup[$row['todo_type'] . ':' . $row['reference_type'] . ':' . $row['reference_id']] = $row['snoozed_until'];
-    }
-} catch (Exception $e) {
-    // Table may not exist yet
-}
-if (!empty($snoozedLookup)) {
-    if ($showSnoozed) {
-        // Show ONLY snoozed items
-        $todoItems = array_values(array_filter($todoItems, function($item) use ($snoozedLookup) {
-            $key = ($item['type'] ?? '') . ':' . ($item['reference_type'] ?? '') . ':' . ($item['reference_id'] ?? '');
-            return isset($snoozedLookup[$key]);
-        }));
-        $snoozedItemCount = count($todoItems);
-    } else {
-        // Count snoozed items before filtering them out
-        foreach ($todoItems as $item) {
-            $key = ($item['type'] ?? '') . ':' . ($item['reference_type'] ?? '') . ':' . ($item['reference_id'] ?? '');
-            if (isset($snoozedLookup[$key])) $snoozedItemCount++;
-        }
-        // Hide snoozed items from normal view
-        $todoItems = array_values(array_filter($todoItems, function($item) use ($snoozedLookup) {
-            $key = ($item['type'] ?? '') . ':' . ($item['reference_type'] ?? '') . ':' . ($item['reference_id'] ?? '');
-            return !isset($snoozedLookup[$key]);
-        }));
-    }
-}
-
-// Count items by type for the sidebar filter badges (e.g. "SRS Rescore (12)")
-$typeCounts = $todoService->countByType($todoItems);
+// The cards describe the whole open list, or the open list of one person on "Assigned to Me"
+$cardItems = $assignedFilter === '' ? $openItems : CyberTodoService::assignedTo($openItems, (int)$assignedFilter);
+$typeCounts = $todoService->countByType($cardItems);
+$highCount = count(array_filter($cardItems, fn($i) => $i['priority'] <= 2));
+$pastDueCount = count(array_filter($cardItems, [CyberTodoService::class, 'isPastDue']));
 
 // PHP-level pagination of the combined/filtered results
 require_once __DIR__ . '/../../classes/Pagination.php';
@@ -105,10 +69,6 @@ try {
     // Table may not exist yet
 }
 
-// Final stats for the header badges: how many open vs closed items do we have?
-$openCount = count(array_filter($todoItems, function($i) { return empty($i['activities']) || $i['has_open_activities']; }));
-$closedCount = count(array_filter($todoItems, function($i) { return !empty($i['activities']) && !$i['has_open_activities']; }));
-
 // Active users for assignment dropdowns
 $activeUsers = [];
 try {
@@ -122,22 +82,4 @@ try {
     ");
 } catch (Exception $e) {
     // Users table may not exist yet during initial setup
-}
-
-// Count items assigned to the current user (for sidebar badge)
-$myAssignedCount = 0;
-$currentUserId = (int)$user['id'];
-foreach ($todoItems as $ti) {
-    if (!empty($ti['assigned_to']) && (int)$ti['assigned_to'] === $currentUserId) {
-        $myAssignedCount++;
-        continue;
-    }
-    if (!empty($ti['activities'])) {
-        foreach ($ti['activities'] as $act) {
-            if (!empty($act['assigned_to']) && (int)$act['assigned_to'] === $currentUserId) {
-                $myAssignedCount++;
-                break;
-            }
-        }
-    }
 }

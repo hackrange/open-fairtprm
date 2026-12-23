@@ -59,7 +59,7 @@ $whereClause = 'WHERE ' . implode(' AND ', $whereConditions);
 
 $query = "
     SELECT r.id, r.vendor_name, r.vendor_domain, r.vendor_id, r.vendor_tier, r.vendor_type,
-           r.current_srs_score, r.last_srs_score_at, r.status, r.created_at,
+           r.current_srs_score, r.last_srs_score_at, r.last_shodan_score_at, r.status, r.created_at,
            u.full_name as created_by_name
     FROM vendor_onboarding_requests r
     LEFT JOIN users u ON r.created_by = u.id
@@ -123,7 +123,7 @@ foreach ($vendors as $vendor) {
         $vendor['vendor_tier'] ?? '',
         $score ?? '',
         $grade,
-        $vendor['last_srs_score_at'] ?? '',
+        SRSService::lastScoredAt($vendor) ?? '',
         $needsRescore,
         $vendor['status'] ?? '',
         $vendor['created_by_name'] ?? '',

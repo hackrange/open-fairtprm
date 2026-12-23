@@ -146,7 +146,9 @@ class VendorAssessmentService {
         } else {
             $note = substr($note, 0, self::STAKEHOLDER_NOTE_MAX);
         }
-        return strtr($note, ['{vendor_name}' => $vendorName, '{vendor_contact_email}' => $contactEmail]);
+        // The email templates write {{name}}; a note typed that way works too
+        return strtr($note, ['{{vendor_name}}' => $vendorName, '{{vendor_contact_email}}' => $contactEmail,
+                             '{vendor_name}' => $vendorName, '{vendor_contact_email}' => $contactEmail]);
     }
 
     /**

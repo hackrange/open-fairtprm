@@ -318,8 +318,8 @@ trait CyberTodoServiceScheduledActions
             // Also close any open activities for this item
             $this->db->query(
                 "UPDATE cyber_todo_activities SET status = 'closed', closed_at = UTC_TIMESTAMP(), closed_by = :closed_by
-                 WHERE reference_type = :ref_type AND reference_id = :ref_id AND status != 'closed'",
-                [':closed_by' => $userId, ':ref_type' => $referenceType, ':ref_id' => $referenceId]
+                 WHERE todo_type = :todo_type AND reference_type = :ref_type AND reference_id = :ref_id AND status != 'closed'",
+                [':closed_by' => $userId, ':todo_type' => $todoType, ':ref_type' => $referenceType, ':ref_id' => $referenceId]
             );
         }
     }

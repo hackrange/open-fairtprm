@@ -35,7 +35,7 @@ $srsService = new SRSService();
 // Check if feature is enabled
 if (!$srsService->isVendorDomainsEnabled()) {
     http_response_code(403);
-    die('Vendor Domains feature is not enabled. An administrator can enable it in Admin &gt; SRS &gt; UpGuard settings.');
+    die('Vendor Domains feature is not enabled. An administrator can enable it in the settings of the outside rating provider under Admin &gt; SRS.');
 }
 
 require __DIR__ . '/includes/pages/vendor-domains/data.php';
@@ -238,7 +238,7 @@ require __DIR__ . '/includes/pages/vendor-domains/export.php';
         });
     </script>
     <script src="app/js/mobile-nav.js?v=3"></script>
-    <script src="app/js/event-handlers.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>
 </html>

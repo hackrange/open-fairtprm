@@ -38,9 +38,9 @@
                         </span>
                     <?php endif; ?>
                 </div>
-                <?php if (!empty($vendor['last_srs_score_at'])): ?>
+                <?php if ($lastScoredAt = SRSService::lastScoredAt($vendor)): ?>
                 <div style="color: #666; font-size: 13px; margin-top: 4px;">
-                    <?php echo e(t('vendor-srs-details.last_scored_prefix')); ?> <?php echo date('M j, Y g:i A', strtotime($vendor['last_srs_score_at'])); ?>
+                    <?php echo e(t('vendor-srs-details.last_scored_prefix')); ?> <?php echo date('M j, Y g:i A', strtotime($lastScoredAt)); ?>
                 </div>
                 <?php endif; ?>
             </div>
@@ -115,7 +115,7 @@
 
         <?php if (!$srsService->isAvailable() && !$shodanAvailable): ?>
             <div class="alert alert-warning">
-                No SRS integration is configured. Please configure <a href="admin.php?section=srs">UpGuard</a> or <a href="admin.php?section=shodan">Shodan</a> in Administration > Integrations.
+                <?php echo e(t('vendor-srs-details.err_no_integration')); ?> <a href="admin.php?section=srs">SRS</a>
             </div>
         <?php endif; ?>
 

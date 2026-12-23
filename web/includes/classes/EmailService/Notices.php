@@ -227,6 +227,67 @@ trait EmailServiceNotices
         }
     }
 
+    /** Tell a policy's owner that its review is due or overdue. */
+    public function sendPolicyReviewReminder(array $policy, string $recipientEmail): bool
+    {
+        if (!$this->enabled || $recipientEmail === '') return false;
+        try {
+            $mail = $this->createMailer();
+            $mail->addAddress($recipientEmail, (string)($policy['owner_name'] ?? ''));
+            $overdue = (string)$policy['next_review_date'] < date('Y-m-d');
+            $title = (string)$policy['title'];
+            $due = date('F j, Y', strtotime((string)$policy['next_review_date']));
+            $url = baseUrl('grc-policies.php?view=' . (int)$policy['id']);
+            $line = 'The policy ' . $policy['policy_ref'] . ' "' . $title . '" ' . ($overdue ? 'was due for review on ' : 'is due for review on ') . $due . '.';
+            $hello = 'Hello ' . (($policy['owner_name'] ?? '') ?: 'policy owner') . ',';
+            $ask = 'Open the policy, check that it is still right, and save a new version if something changed.';
+            $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+            $mail->Subject = str_replace(["\r", "\n"], ' ', ($overdue ? 'Overdue policy review: ' : 'Policy review due: ') . $title);
+            $mail->Body = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#374151;"><p>' . $h($hello) . '</p><p>' . $h($line) . '</p><p>' . $h($ask)
+                . '</p><p><a href="' . $h($url) . '">Open the policy</a></p></div>';
+            $mail->AltBody = "$hello\n\n$line\n\n$ask\n\n$url\n";
+            $this->sendEmail($mail);
+            return true;
+        } catch (Exception $e) {
+            error_log('EmailService: policy review reminder failed - ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /** Certificates on file that are about to expire or have expired, in one email to a Cyber TPRM member. */
+    public function sendCertificateReminder(array $person, array $rows): bool
+    {
+        if (!$this->enabled || empty($person['email']) || !$rows) return false;
+        try {
+            $mail = $this->createMailer();
+            $mail->addAddress($person['email'], (string)($person['full_name'] ?? ''));
+            $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+            $n = count($rows);
+            $hello = 'Hello ' . (($person['full_name'] ?? '') ?: 'there') . ',';
+            $line = $n === 1 ? 'A vendor certificate on file has expired or is about to expire:'
+                : $n . ' vendor certificates on file have expired or are about to expire:';
+            $ask = 'Ask the vendor for the current certificate and add it to their Documents tab.';
+            $html = $text = '';
+            foreach ($rows as $r) {
+                $when = date('F j, Y', strtotime((string)$r['certification_expiration_date']));
+                $what = $r['label'] . ((int)$r['days_until_expiry'] < 0 ? ' expired on ' : ' expires on ') . $when;
+                $url = baseUrl('vendor-onboarding.php?id=' . (int)$r['vendor_request_id'] . '&tab=documents');
+                $html .= '<li><a href="' . $h($url) . '">' . $h((string)$r['vendor_name']) . '</a>: ' . $h($what) . '</li>';
+                $text .= '- ' . $r['vendor_name'] . ': ' . $what . "\n  " . $url . "\n";
+            }
+            $mail->Subject = $n === 1 ? str_replace(["\r", "\n"], ' ', 'Vendor certificate expiry: ' . $rows[0]['vendor_name'])
+                : 'Vendor certificate expiry: ' . $n . ' certificates';
+            $mail->Body = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#374151;"><p>' . $h($hello) . '</p><p>' . $h($line)
+                . '</p><ul>' . $html . '</ul><p>' . $h($ask) . '</p></div>';
+            $mail->AltBody = "$hello\n\n$line\n\n$text\n$ask\n";
+            $this->sendEmail($mail);
+            return true;
+        } catch (Exception $e) {
+            error_log('EmailService: certificate reminder failed - ' . $e->getMessage());
+            return false;
+        }
+    }
+
     /**
      * Build the default HTML template for GRC task digest emails.
      */

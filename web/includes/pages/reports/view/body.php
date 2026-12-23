@@ -361,4 +361,4 @@
             </div>
         </footer>
     </div>
-    <script src="app/js/vendor-search.js?v=2.5.5b"></script>
+    <script src="app/js/vendor-search.js?v=3.1.0"></script>

@@ -17,7 +17,7 @@ trait LockdownServiceConfig
     public static function denyRuleText(): string
     {
         return sprintf(
-            'SecRule &TX:lockdown_allowed "@eq 0" "id:%d,phase:2,deny,status:403,log,msg:\'Lockdown: request not in whitelist\'"',
+            'SecRule &TX:lockdown_allowed "@eq 0" "id:%d,phase:2,deny,status:403,log,logdata:\'method=%%{REQUEST_METHOD}\',msg:\'Lockdown: request not in whitelist\'"',
             self::RULE_ID_DENY
         );
     }

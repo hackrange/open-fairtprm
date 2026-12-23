@@ -25,13 +25,14 @@
                     <h3>范围</h3>
                     <p>本文档涵盖以下平台模块和功能：</p>
                     <ul>
-                        <li><strong>GRC 模块</strong> &mdash; 跨多个框架（SOC 2、ISO 27001、PCI DSS、NIST CSF、CMMC、HIPAA、CIS Controls、NIST 800-171）的统一合规评估、内部控制管理、证据收集、策略生命周期管理、审计管理、风险登记册、持续监控及成熟度评分</li>
-                        <li><strong>TPRM 模块</strong> &mdash; 第三方供应商入驻、风险分级、安全评估、定量风险分析（FAIR）、外部安全评分、第四方风险追踪及影子 SaaS 发现</li>
-                        <li><strong>管理门户</strong> &mdash; 系统配置、用户和群组管理、品牌设置、邮件设置、SSO/SAML 集成及 AI 平台配置</li>
+                        <li><strong>TPRM 模块</strong>：第三方供应商引入、风险分层、安全评估、定量风险分析 (FAIR)、外部安全评分、泄露警报、第四方风险和 Shadow SaaS 发现</li>
+                        <li><strong>法务</strong>：供应商的加州隐私 (CCPA) 范围界定，以及从初稿到签署、续约和终止的合同生命周期管理 (CLM)</li>
+                        <li><strong>GRC 模块</strong>：跨多个框架（SOC 2、ISO 27001、PCI DSS、NIST CSF、CMMC、HIPAA、CIS Controls、NIST 800-171）的统一合规评估、内部控制、证据、政策、审计、风险登记册、持续监控和成熟度评分</li>
+                        <li><strong>管理门户</strong>：系统配置、用户和组、品牌设置、电子邮件、单点登录、集成和 AI</li>
                     </ul>
 
                     <h3>如何使用本指南</h3>
-                    <p>本指南分为四个部分。<strong>第 1 部分（入门）</strong>涵盖平台导航、用户角色及首次登录。<strong>第 2 部分（GRC 模块）</strong>提供合规评估流程的详细演练，从创建首个评估开始，逐步介绍证据收集、评分及报告生成。<strong>第 3 部分（TPRM 模块）</strong>涵盖供应商风险管理。<strong>第 4 部分（管理门户）</strong>涵盖系统管理。</p>
+                    <p>本指南按目录顺序编排。<strong>入门</strong>介绍导航、用户角色和首次登录。<strong>GRC</strong> 带您完成一次从创建到出具报告的合规评估。<strong>TPRM 模块</strong>和<strong>引入与采购</strong>介绍供应商风险管理。<strong>法务</strong>介绍 CCPA 和合同 (CLM)。<strong>管理门户</strong>介绍系统管理。</p>
                     <p>如果您是平台新用户，请先阅读<em>入门</em>部分，然后按照五步 GRC 快速入门指南操作。每个步骤均包含精确的逐步点击说明。</p>
 
                     <h3>文档约定</h3>
@@ -68,15 +69,16 @@
      ================================================================ -->
 <div class="doc-section" id="overview">
     <h2>平台概述</h2>
-    <p>本平台提供两个集成模块，用于管理您组织的安全态势：</p>
+    <p>本平台将供应商风险、合同和合规集中在一处：</p>
     <ul>
         <li><strong>TPRM（第三方风险管理）</strong> &mdash; 跟踪、评估和评分您的供应商和供货商，了解每个供应商对您组织带来的安全风险。</li>
         <li><strong>GRC（治理、风险与合规）</strong> &mdash; 管理合规框架（SOC 2、ISO 27001、PCI DSS、NIST CSF、CMMC、HIPAA、CIS Controls 等），通过统一问卷同时覆盖所有框架，跟踪内部控制，上传证据，管理策略，并运行审计。</li>
+        <li><strong>法务（CCPA 和 CLM）</strong>：TPRM 内的两个可选模块。CCPA 模块找出处理加州居民个人信息的供应商，并跟踪其隐私差距。合同生命周期管理 (CLM) 保存合同、版本、审批、签名和续约。管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用它们。请参阅<a href="#legal-overview">法务板块</a>。</li>
     </ul>
     <p>管理员还可访问<strong>管理门户</strong>，用于系统配置、用户管理、集成及维护。</p>
 
     <div class="callout callout-success">
-        <strong>核心概念 &mdash; 一次评估，覆盖多个框架：</strong> GRC 模块使用<em>统一评估问卷</em>，涵盖 14 个安全领域共 146 个问题。您只需回答一次，平台将自动计算您对每个受支持框架（SOC 2、ISO 27001、PCI DSS 等）的合规百分比 &mdash; 无需重复工作。
+        <strong>核心概念 &mdash; 一次评估，覆盖多个框架：</strong> GRC 模块使用<em>统一评估问卷</em>，涵盖 15 个安全领域共 173 个问题。您只需回答一次，平台将自动计算您对每个受支持框架（SOC 2、ISO 27001、PCI DSS 等）的合规百分比 &mdash; 无需重复工作。
     </div>
 </div>
 
@@ -84,21 +86,38 @@
     <h2>侧边栏导航</h2>
     <p>左侧侧边栏是您的主要导航工具，按可折叠的模块和章节组织：</p>
     <ol class="steps">
-        <li>侧边栏顶部显示您的公司徽标和品牌文字。</li>
-        <li>下方有两个可折叠的模块标题：<span class="menu-label">TPRM Module</span> 和 <span class="menu-label">GRC Module</span>。点击任一标题可展开或折叠。浏览器会记住哪些模块处于展开状态。</li>
-        <li>每个模块内部有可折叠的<strong>章节</strong>（例如"Compliance"、"Evidence &amp; Monitoring"、"Assessment &amp; Audit"）。点击章节标题可展开并查看其中的导航链接。</li>
-        <li>侧边栏底部有实用链接：<span class="menu-label">Dashboard</span>、<span class="menu-label">Profile</span>、<span class="menu-label">Documentation</span>（本页）和 <span class="menu-label">Administration</span>（仅管理员）。</li>
+        <li>顶部是您的公司徽标和 <span class="btn-label">搜索</span> 按钮。它会打开<strong>转到</strong>框，可按名称查找任何页面或设置。您也可以在任何位置按 <code>/</code> 或 <code>Ctrl+K</code>。</li>
+        <li>如果您代表公司签署合同，接下来是 <span class="menu-label">待签署</span>，并显示等待您签署的合同数量。</li>
+        <li>其下是两个可折叠的模块标题：<span class="menu-label">TPRM 模块</span> 和 <span class="menu-label">GRC 模块</span>。点击标题可展开或折叠。您的浏览器会记住哪些模块处于展开状态。</li>
+        <li>每个模块内是可折叠的<strong>章节</strong>（例如“利益相关者”“法务”或“合规”）。点击章节标题即可查看其中的链接。管理员会在某些章节标题上看到齿轮图标，它会打开该区域的设置。</li>
+        <li>底部是 <span class="menu-label">仪表板</span>、<span class="menu-label">个人资料</span>、<span class="menu-label">文档</span>（即本页）和 <span class="menu-label">管理</span>（仅限管理员）。</li>
     </ol>
+    <p>您只能看到您所在组允许的页面，因此您的侧边栏可能比下面各表列出的内容少。</p>
+
+    <h3>TPRM 模块侧边栏结构</h3>
+    <table class="doc-table">
+        <tr><th>章节</th><th>包含的页面</th><th>内容说明</th></tr>
+        <tr><td><strong>泄露 / 网络警报</strong></td><td>泄露警报</td><td>有关您的供应商的泄露和威胁信号</td></tr>
+        <tr><td><strong>利益相关者</strong></td><td>供应商引入、新建请求</td><td>供应商列表，以及新供应商的表单</td></tr>
+        <tr><td><strong>年度审查</strong></td><td>供应商审查</td><td>年度审查即将到期、已逾期或已完成的供应商</td></tr>
+        <tr><td><strong>案例管理</strong></td><td>已开启案例、分配给我的、已关闭案例、即将到期的合同、网络安全待办</td><td>针对供应商的后续工作、即将到期的合同，以及网络团队的任务列表</td></tr>
+        <tr><td><strong>采购</strong></td><td>合同、网络安全状态</td><td>随供应商归档的合同文件，以及每项网络审查的进展</td></tr>
+        <tr><td><strong>法务</strong></td><td>合同 (CLM)、合同仪表板、CCPA 供应商</td><td>仅当管理员启用了这些模块时显示。请参阅<a href="#legal-overview">法务板块</a></td></tr>
+        <tr><td><strong>模块</strong></td><td>FAIR 分析、SRS 评分、第四方风险、CVE 搜索、次级处理方、Shadow SaaS</td><td>风险分析、安全评级、供应链风险和发现的 SaaS 应用。连接 Grip 后会出现更多 Shadow SaaS 页面</td></tr>
+        <tr><td><strong>供应商评估</strong></td><td>所有评估、待处理、进行中</td><td>发送给供应商的问卷</td></tr>
+    </table>
+    <p>仅属于利益相关者组的用户看到的菜单较短：仪表板、我的供应商、供应商任务、必需的年度审查和新建请求。</p>
 
     <h3>GRC 模块侧边栏结构</h3>
-    <p>展开 <span class="menu-label">GRC Module</span> 后，您将看到以下章节：</p>
+    <p>展开 <span class="menu-label">GRC 模块</span> 后，您会看到以下章节：</p>
     <table class="doc-table">
-        <tr><th>章节</th><th>内部页面</th><th>内容说明</th></tr>
-        <tr><td><strong>Compliance</strong></td><td>GRC Dashboard、Frameworks、Internal Controls、Framework Crosswalk</td><td>合规态势概览、框架管理、控制库及跨框架映射</td></tr>
-        <tr><td><strong>Evidence &amp; Monitoring</strong></td><td>Evidence Library、Continuous Monitors</td><td>上传和管理合规证据；配置自动化合规检查</td></tr>
-        <tr><td><strong>Policy Management</strong></td><td>Policies</td><td>创建、版本控制、审批并发布组织策略</td></tr>
-        <tr><td><strong>Assessment &amp; Audit</strong></td><td>CSF Maturity Score、Assessment Questionnaire、Task Inbox、Audits、Findings、Risk Register</td><td>统一评估问卷、成熟度仪表盘、审计及风险跟踪</td></tr>
+        <tr><th>章节</th><th>包含的页面</th><th>内容说明</th></tr>
+        <tr><td><strong>合规</strong></td><td>GRC 仪表板、框架、内部控制、框架对照</td><td>您的合规态势概览、框架管理、控制措施库和跨框架映射</td></tr>
+        <tr><td><strong>证据与监控</strong></td><td>证据库、持续监控</td><td>上传和管理合规证据；配置自动化合规检查</td></tr>
+        <tr><td><strong>政策管理</strong></td><td>政策</td><td>创建、版本管理、批准和发布组织政策</td></tr>
+        <tr><td><strong>评估与审计</strong></td><td>CSF 成熟度评分、评估问卷、任务收件箱、审计、风险登记册、差距</td><td>统一评估问卷、成熟度仪表板、审计及其发现项、风险和差距</td></tr>
     </table>
+    <p>有关管理门户的页面，请参阅<a href="#admin-pages">在管理门户中查找内容</a>。</p>
 </div>
 
 <div class="doc-section" id="roles">
@@ -106,14 +125,16 @@
     <p>用户被分配到一个或多个<strong>ACL 群组</strong>，该群组决定了其可查看和执行的操作。管理员通过 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> &rarr; <span class="btn-label">Groups</span> 按钮分配群组。</p>
     <table class="doc-table">
         <tr><th>群组</th><th>可执行操作</th></tr>
-        <tr><td><strong>Administrator</strong></td><td>完全访问权限 &mdash; 所有模块、管理设置、用户管理及系统配置</td></tr>
-        <tr><td><strong>Cyber TPRM</strong></td><td>TPRM 模块完全访问权限 &mdash; 创建/编辑/删除供应商、运行评估、FAIR 分析、评分</td></tr>
+        <tr><td><strong>管理员</strong></td><td>所有模块、管理设置和用户管理。少数页面仅供超级管理员使用，请参阅<a href="#admin-super-admin">超级管理员账户层级</a></td></tr>
+        <tr><td><strong>网络 TPRM</strong></td><td>对供应商风险的完全访问权限：创建和编辑供应商、运行评估、FAIR 分析、评分。可阅读和评论合同。在管理门户中：工作流规则、模板生成器和字段参考</td></tr>
         <tr><td><strong>Cyber GRC</strong></td><td>GRC 模块完全访问权限 &mdash; 管理框架、运行评估、上传证据、管理策略、运行审计、管理风险</td></tr>
         <tr><td><strong>GRC Contributors</strong></td><td>有限 GRC 访问权限 &mdash; 完成分配的任务、提供证据、回答分配的评估问题</td></tr>
         <tr><td><strong>Auditor</strong></td><td>TPRM 和 GRC 模块的<strong>只读访问权限</strong> &mdash; 可查看所有内容、下载证据和生成报告，但无法创建、编辑或删除</td></tr>
-        <tr><td><strong>Procurement</strong></td><td>创建和管理供应商入驻请求，上传供应商文件</td></tr>
+        <tr><td><strong>采购</strong></td><td>创建和管理供应商引入请求、上传供应商文件、跟进网络审查，以及向法务提交合同请求</td></tr>
+        <tr><td><strong>法务</strong></td><td>与采购相同的供应商访问权限，外加 CCPA 供应商、发送法务评估并审查其差距、管理合同 (CLM)，以及为谈判阅读供应商的 FAIR 和 SRS 详情</td></tr>
+        <tr><td><strong>签署授权人</strong></td><td>仅在 CLM 启用时：当法务指派时，在应用内代表公司签署合同。请参阅<a href="#legal-clm-signing-authorities">签署授权人</a></td></tr>
         <tr><td><strong>Stakeholder</strong></td><td>查看自己的供应商请求并响应分配给他们的任务</td></tr>
-        <tr><td><strong>Posture Management</strong> <span class="new-badge">2.6.2 新功能</span></td><td>仅在已连接 Grip 时可用：查看管理员授予的已连接 SaaS 租户的影子 SaaS <strong>态势管理</strong>和 <strong>ITDR</strong>，并为其发现<strong>申请</strong>豁免。请参阅<a href="#posture-management-role">态势管理角色</a>。</td></tr>
+        <tr><td><strong>Posture Management</strong></td><td>仅在已连接 Grip 时可用：查看管理员授予的已连接 SaaS 租户的影子 SaaS <strong>态势管理</strong>和 <strong>ITDR</strong>，并为其发现<strong>申请</strong>豁免。请参阅<a href="#posture-management-role">态势管理角色</a>。</td></tr>
     </table>
 
     <div class="callout callout-info">
@@ -138,22 +159,50 @@
 
 
 <!-- ================================================================
-     WHAT'S NEW IN 2.6.2
+     3.1.0 版新功能
      ================================================================ -->
 <div class="doc-section" id="whats-new">
-    <h2>2.6.2 版本新功能</h2>
-    <p>版本 2.6.2 新增了多项功能，重点关注<strong>供应商入驻、采购协作、多语言支持、影子 SaaS 发现、风险评分配置、成熟度模型自定义和工作流自动化</strong>。如果您使用过早期版本，以下是新增内容。每一项均链接至本指南后续的完整演练说明。</p>
+    <h2>3.1.0 版新功能</h2>
+    <p>3.1.0 版将平台迁移到新的操作系统和数据库服务器，并扩展了<strong>合同管理 (CLM)</strong>。每一项都链接到本指南中的完整操作说明。</p>
     <table class="doc-table">
         <tr><th>新功能</th><th>功能说明</th><th>适用对象</th></tr>
+        <tr><td><strong><a href="#admin-updates">Ubuntu 26.04 LTS 和 MariaDB 11.8</a></strong></td><td>新的操作系统和数据库服务器。请在主机上升级，并先备份：数据库升级无法撤销。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#admin-acl-groups">自定义访问控制群组</a></strong></td><td>创建您自己的 ACL 群组，从现有群组克隆权限，并按模块设置只读或读/写权限。随附的群组受到保护。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#admin-templates">评估模板构建器</a></strong></td><td>新的问题类型（多选、电话、VAT）、模板驱动的证书说明、按角色控制的字段访问，以及默认隐藏的已停用模板。</td><td>管理员、Cyber TPRM</td></tr>
+        <tr><td><strong><a href="#admin-risk-scoring">可自定义的风险评分</a></strong></td><td>重命名风险级别、调整评分阈值、选择自定义颜色，并重新标记所有五个可能性级别、五个影响级别和七个风险类别，以匹配您已批准的风险矩阵。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#admin-risk-scoring">可配置的成熟度模型（SSE-CMM / CMMI）</a></strong></td><td>选择 4 级或 5 级成熟度量表，重命名每个级别，并应用一键 SSE-CMM 预设。当功能关闭时，默认的 4 级量表完全不变。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#workflow-rules">工作流规则</a></strong></td><td>当供应商获得批准时自动触发评估和其他操作。设置条件（始终、按层级），添加多个目标，并构建多步骤链。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-acrobat-sign">Adobe Acrobat Sign 连接器</a></strong></td><td>通过您自己的 Acrobat Sign 账户发送锁定的版本；已签署副本及其审计报告会返回到合同中。</td><td>法务、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-import">导入已签署合同</a></strong></td><td>使用 ZIP 或 CSV 文件将已签署的合同从其他系统迁移过来，检查预览，然后激活它们。</td><td>法务、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-terms">生效条款</a></strong></td><td>查看在所选日期由哪份协议的条款约束某份合同，并附引文段落。</td><td>法务、采购</td></tr>
+        <tr><td><strong><a href="#legal-clm-access">临时读取权限</a></strong></td><td>让某一个人阅读某一份合同直至某个日期，最长不超过 30 天。</td><td>法务、采购、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-delete">删除合同</a></strong></td><td>必须有两人同意，并保留删除记录。</td><td>法务、管理员</td></tr>
+        <tr><td><strong><a href="#admin-users">已离职用户</a></strong></td><td>移除某人时，会列出其负责的所有事项，并可将其移交给他人。</td><td>管理员</td></tr>
+    </table>
+
+    <h3>2.6.2 和 3.0.1 中新增</h3>
+    <table class="doc-table">
+        <tr><th>新功能</th><th>功能说明</th><th>适用对象</th></tr>
+        <tr><td><strong><a href="#legal-ccpa">CCPA 供应商</a></strong></td><td>查找属于《加州消费者隐私法》范围的供应商，发送 CCPA 问卷并跟踪差距。</td><td>法务、网络 TPRM、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-docusign">DocuSign 连接器</a></strong></td><td>通过您自己的 DocuSign 账户发送锁定的版本；完成的 PDF 会被取回、检查并归档，合同变为“已签署”。</td><td>Legal、管理员</td></tr>
+        <tr><td><strong><a href="#admin-super-admin">超级管理员层级</a></strong></td><td>独立的超级管理员层级；只有超级管理员可以创建、编辑或删除其他管理员账户，从而防止权限提升。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#admin-ai-costs">AI 使用与成本</a></strong></td><td>按平台追踪令牌使用量，输入每千令牌费率，设置月度 USD 预算限额——达到限额时自动暂停 AI 功能。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#alternate-stakeholders">备用利益相关者</a></strong></td><td>为供应商分配一个备用利益相关者。备用人员拥有与主要人员相同的查看和任务访问权限，但不能重新分配利益相关者、移交供应商或管理其他备用人员。</td><td>Cyber TPRM、管理员</td></tr>
+        <tr><td><strong><a href="#legal-clm-renewals">续约与通知</a></strong></td><td>通知截止日、续约决定、电子邮件提醒、通知函以及通知已发送的证明。</td><td>法务、采购</td></tr>
+        <tr><td><strong><a href="#legal-clm-ai">手册、AI 审查和运行手册</a></strong></td><td>对照法务自身的立场检查合同、就合同提问，并以修订形式添加缺失的保护条款。</td><td>法务</td></tr>
+        <tr><td><strong><a href="#legal-clm-insurance">保险证明</a></strong></td><td>向供应商索取其保险证明，并与合同要求的保障进行比较。</td><td>法务</td></tr>
+        <tr><td><strong><a href="#tprm-srs">更多安全评级来源</a></strong></td><td>除 UpGuard 外，还支持 Bitsight、SecurityScorecard 和 Black Kite。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#navigation">搜索框和设置主页</a></strong></td><td>按 <code>/</code> 或 <code>Ctrl+K</code> 查找任何页面。管理设置按区域分组。</td><td>所有人</td></tr>
+        <tr><td><strong><a href="#dashboard-modules">深色模式</a></strong></td><td>浅色、深色或跟随您的设备。</td><td>所有人</td></tr>
         <tr><td><strong><a href="#language">语言设置</a></strong></td><td>支持 8 种语言使用平台。每位用户自行选择语言；管理员决定哪些语言可用。</td><td>全体用户</td></tr>
         <tr><td><strong><a href="#onboarding-workflow">采购入驻与供应商 ID</a></strong></td><td>供应商必须通过采购流程完成入驻并获得有效的供应商 ID（VID），才能提交进行网络安全审查。</td><td>Procurement、Stakeholders</td></tr>
         <tr><td><strong><a href="#ai-review">供应商 AI 审查</a></strong></td><td>为使用 AI 服务的供应商提供专属审查状态，以及"强制 AI 审查"操作。</td><td>Cyber TPRM、管理员</td></tr>
         <tr><td><strong><a href="#procurement-cyber-status">采购网络安全状态</a></strong></td><td>实时页面，显示正在审查中的供应商，以及网络安全团队与采购部门共享的持续更新历史记录，并提供每周电子邮件摘要。</td><td>Procurement、Cyber TPRM</td></tr>
         <tr><td><strong><a href="#shadow-saas-grip">Grip 影子 SaaS 集成</a></strong></td><td>自动发现整个组织使用的 SaaS 应用，并将其纳入影子 SaaS 列表。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#posture-management-role">态势管理角色（Grip）</a></strong></td><td>仅为所选的已连接 SaaS 租户向用户开放影子 SaaS 态势管理和 ITDR，豁免请求由管理员批准。</td></tr>
+        <tr><td><strong><a href="#posture-management-role">态势管理角色（Grip）</a></strong></td><td>仅针对所选的已连接 SaaS 租户向用户授予 Shadow SaaS 态势管理和 ITDR，豁免请求由管理员批准。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#shadow-saas-hero">Hero 影子 SaaS 集成</a></strong></td><td>替代影子 SaaS 提供商：从 HERO Security 发现供应商和安全问题，并将其纳入同一影子 SaaS 列表。Grip 和 Hero 互斥 &mdash; 只能使用其中之一。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#zscaler">Zscaler 封锁</a></strong></td><td>一键直接在 Zscaler 中封锁未授权应用的网络域名。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#admin-updates">应用内升级</a></strong></td><td>在管理门户内检查注册表中的新版本并进行升级。</td><td>管理员</td></tr>
+        <tr><td><strong><a href="#admin-updates">应用内更新</a></strong></td><td>在管理门户内检查您的注册表是否有更新版本，并查看升级步骤。</td><td>管理员</td></tr>
         <tr><td><strong><a href="#question-types">电话和 VAT 问题类型</a></strong></td><td>新的评估/入驻字段类型：带国家代码和国旗选择器的电话号码（自动格式化），以及带二次输入确认并可对欧盟官方 VIES 服务进行实时验证的欧盟 VAT 号码。</td><td>全体用户</td></tr>
         <tr><td><strong><a href="#question-types">供应商数据与搜索改进</a></strong></td><td>在每个供应商记录上存储 VAT 号码（在供应商页面显示，并附有"添加 VAT"快捷方式），支持在快速搜索中按 VAT 号码查找供应商，以及更清晰的采购入驻评分横幅。</td><td>Procurement、Cyber TPRM</td></tr>
         <tr><td><strong><a href="#admin-backup">大型数据库备份</a></strong></td><td>备份和恢复功能现在支持数 GB 大小的数据库和超大记录，不会超时。</td><td>管理员</td></tr>
@@ -165,32 +214,22 @@
         <tr><td><strong><a href="#breach-alerts">违规/网络安全警报</a></strong></td><td>供应链违规信息源（包括 Grip 事件），带受影响用户的下钻查看，以及批量确认/误报/删除。</td><td>Cyber TPRM、管理员</td></tr>
         <tr><td><strong><a href="#shadow-saas-requests">Shadow SaaS 请求</a></strong></td><td>在 FairTPRM 内直接提交忽略理由；管理员批准/拒绝/否决，决定自动同步回 Grip。</td><td>管理员、所有用户</td></tr>
         <tr><td><strong><a href="#shadow-saas-privacy-alerts">Shadow SaaS 隐私警报</a></strong></td><td>当应用的 AI 评估隐私风险等级上升时，向指定收件人发送电子邮件通知——可配置为任何上升或仅升至高风险时触发。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#dashboard-modules">仪表板模块</a></strong></td><td>每位用户最多可选择 10 个仪表板模块并自定义排序——风险概览、供应商摘要、评估状态等。更改按用户生效。</td><td>所有用户</td></tr>
+        <tr><td><strong><a href="#workflow-rules">工作流规则</a></strong></td><td>当供应商获批或完成评估时自动创建后续评估，可始终创建，或仅在给出特定答复时创建。</td><td>管理员、网络 TPRM</td></tr>
         <tr><td><strong><a href="#legal-ccpa">CCPA 供应商</a></strong></td><td>找出属于《加州消费者隐私法》(CCPA) 范围的供应商，向法务组发送邮件，发送 CCPA 问卷并跟踪差距。</td><td>Legal、Cyber TPRM、管理员</td></tr>
         <tr><td><strong><a href="#legal-contracts">合同 (CLM)</a></strong></td><td>从“受理”到“已签署”的合同状态，每个版本原样保存，Word 修订对比稿，检测未使用修订模式所做的更改，批准或驳回合同相对方的修改，内部批注，可选的 AI 审查，以及防篡改日志。</td><td>Legal、Procurement</td></tr>
-        <tr><td><strong><a href="#legal-contract-portal">供合同相对方使用的安全链接</a></strong></td><td>通过受邮件验证码保护且会过期的链接共享合同版本；对方可以下载、上传回复、给您发消息或确认同意。</td><td>Legal</td></tr>
+        <tr><td><strong><a href="#shadow-saas-requests">Shadow SaaS 请求</a></strong></td><td>向使用未经批准应用的人员发送电子邮件，让他们说明使用方式，然后批准、入驻或拒绝该应用。</td><td>管理员、网络 TPRM</td></tr>
         <tr><td><strong><a href="#legal-contract-signature">电子签名</a></strong></td><td>将锁定的版本发送签署：邮件验证码、同意、打开 PDF、输入姓名；系统会添加完成证书并为 PDF 加盖印章，还可选择添加可信时间戳。</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-clm-access">合同访问策略</a></strong></td><td>由一项策略决定谁阅读、审查和管理合同：Small team 或 Enterprise，带指名访问列表的受限合同，以及需注明原因并由第二人审查的例外访问。</td><td>Legal、管理员</td></tr>
+        <tr><td><strong><a href="#assessment-stakeholder-copy">向利益相关者发送评估</a></strong></td><td>可选择向利益相关者和备用负责人发送评估邮件的副本。</td><td>网络 TPRM、管理员</td></tr>
         <tr><td><strong><a href="#legal-clm-account-changes">账户变更时的合同职责</a></strong></td><td>当人员被停用、删除或失去角色时，其审批、负责人身份和签名会进入法务的队列；不会自动重新分配任何内容。</td><td>Legal、管理员</td></tr>
         <tr><td><strong><a href="#legal-clm-approval-rules">审批规则和步骤</a></strong></td><td>按合同类型和价值制定的规则指定在版本锁定或发送签署之前必须由谁审批，最多五个有序步骤。</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-clm-execution-evidence">签署证据和更正</a></strong></td><td>记录事后找到的已签署副本，注明原因更正签署详细信息，或经第二人确认撤销错误的记录。</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#legal-clm-docusign">DocuSign 连接器</a></strong></td><td>通过您自己的 DocuSign 账户发送锁定的版本；完成的 PDF 会被取回、检查并归档，合同变为“已签署”。</td><td>Legal、管理员</td></tr>
-        <tr><td><strong><a href="#admin-super-admin">超级管理员层级</a></strong></td><td>独立的超级管理员层级；只有超级管理员可以创建、编辑或删除其他管理员账户，从而防止权限提升。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#admin-ai-costs">AI 使用与成本</a></strong></td><td>按平台追踪令牌使用量，输入每千令牌费率，设置月度 USD 预算限额——达到限额时自动暂停 AI 功能。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#admin-acl-groups">自定义访问控制群组</a></strong></td><td>创建您自己的 ACL 群组，从现有群组克隆权限，并按模块设置只读或读/写权限。随附的群组受到保护。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#admin-templates">评估模板构建器</a></strong></td><td>新的问题类型（多选、电话、VAT）、模板驱动的证书说明、按角色控制的字段访问，以及默认隐藏的已停用模板。</td><td>管理员、Cyber TPRM</td></tr>
-        <tr><td><strong><a href="#admin-risk-scoring">可自定义的风险评分</a></strong></td><td>重命名风险级别、调整评分阈值、选择自定义颜色，并重新标记所有五个可能性级别、五个影响级别和七个风险类别，以匹配您已批准的风险矩阵。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#admin-risk-scoring">可配置的成熟度模型（SSE-CMM / CMMI）</a></strong></td><td>选择 4 级或 5 级成熟度量表，重命名每个级别，并应用一键 SSE-CMM 预设。当功能关闭时，默认的 4 级量表完全不变。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#workflow-rules">工作流规则</a></strong></td><td>当供应商获得批准时自动触发评估和其他操作。设置条件（始终、按层级），添加多个目标，并构建多步骤链。</td><td>管理员</td></tr>
-        <tr><td><strong><a href="#alternate-stakeholders">备用利益相关者</a></strong></td><td>为供应商分配一个备用利益相关者。备用人员拥有与主要人员相同的查看和任务访问权限，但不能重新分配利益相关者、移交供应商或管理其他备用人员。</td><td>Cyber TPRM、管理员</td></tr>
     </table>
     <div class="callout callout-info">
-        <strong>如何确认我当前的版本？</strong>管理员可前往 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span> 查看已安装的版本。本指南描述的是 <strong>v2.6.2</strong>。请参阅 <a href="#admin-updates">平台更新</a>。
+        <strong>如何知道我使用的是哪个版本？</strong>管理员可以转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">版本</span> 查看已安装版本。本指南介绍的是 <strong>v3.1.0</strong>。请参阅<a href="#admin-updates">更新平台</a>。
     </div>
 </div>
 
 <div class="doc-section" id="language">
-    <h2>更改语言 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>更改语言</h2>
     <p>平台界面支持 <strong>8 种语言</strong>显示。每位用户自行选择语言 &mdash; 更改仅影响<em>您自己</em>的界面，不影响其他人。您的选择在每次登录后都会被记住。</p>
 
     <h3>可用语言</h3>
@@ -237,13 +276,29 @@
     </div>
 </div>
 
+<div class="doc-section" id="dashboard-modules">
+    <h2>您的个人资料：仪表板模块和外观</h2>
+    <p>在侧边栏底部或顶部栏中打开 <span class="menu-label">个人资料</span>。您在此处所做的更改只影响您自己的账户。</p>
+    <h3>仪表板模块</h3>
+    <p>在 <span class="field-label">仪表板模块</span> 卡片上，为您的仪表板最多勾选 10 个模块，然后点击 <span class="btn-label">保存模块</span>。仅列出您有权访问的模块：</p>
+    <ul>
+        <li>FAIR 风险分析、SRS 评分</li>
+        <li>供应商引入、供应商评估、年度审查、合同、网络安全待办</li>
+        <li>GRC 合规</li>
+        <li>态势管理（仅当连接了 Grip 时）</li>
+        <li>系统管理（管理员）</li>
+    </ul>
+    <h3>浅色或深色</h3>
+    <p>在 <span class="field-label">外观</span> 卡片上选择 <span class="field-label">跟随系统</span>（默认，跟随您的设备）、<span class="field-label">浅色</span> 或 <span class="field-label">深色</span>，然后点击 <span class="btn-label">保存外观</span>。</p>
+</div>
+
 
 <!-- ================================================================
      PHONE & VAT QUESTION TYPES + VENDOR DATA IMPROVEMENTS
      ================================================================ -->
 <div class="doc-section" id="question-types">
-    <h2>电话和 VAT 问题类型 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p><strong>模板构建器</strong>（<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Assessment Templates</span>）新增两种问题类型，以简洁统一的格式采集联系方式和税务详情。这些类型可用于任何评估或入驻模板，与其他问题一样，可映射到供应商字段，使答案自动同步至供应商记录。</p>
+    <h2>电话和 VAT 问题类型</h2>
+    <p><strong>模板生成器</strong>（<span class="menu-label">管理</span> &rarr; <span class="menu-label">模板生成器</span>）提供两种问题类型，可用整洁一致的格式采集联系信息和税务详情。它们可用于任何评估或引入模板，并且与其他问题一样，可以映射到供应商字段，使答复自动写入供应商记录。</p>
 
     <h3>电话</h3>
     <p><strong>Phone</strong> 类型在号码输入框旁显示带国旗和区号的国家选择器。美国排在首位，其余国家按字母顺序排列。无论输入何种格式——<code>314-444-5544</code>、<code>(314)&nbsp;444-5544</code> 或 <code>3144445544</code>——号码均以统一的国际格式存储（例如，选择美国国旗并输入 <code>3144445544</code> 后存储为 <code>+13144445544</code>）。默认供应商入驻申请表已将主要联系人的电话号码字段更新为此类型，评估<strong>证明</strong>电话字段也同样使用该类型。</p>
@@ -265,23 +320,11 @@
     <h3>按 VAT 编号查找供应商</h3>
     <p>平台右上角的<strong>快速搜索</strong>框现在也支持按 VAT 编号匹配，与供应商名称、域名和利益相关者并列。供应商自身名称、域名或 VAT 编号的直接匹配项始终优先显示。</p>
 
-    <h2>采购入驻评分横幅 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>采购入驻评分横幅</h2>
     <p>当供应商的<strong>采购入驻</strong>状态设置为<strong>否</strong>时，现在将显示横幅，明确说明<em>在供应商完成采购入驻之前，自动供应商评分功能已禁用</em>。该横幅同时显示在供应商入驻页面和相应评估问题下方，并随答案变更即时更新。</p>
 
-    <h2>提交评估：首先检查必填字段 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>提交评估：首先检查必填字段</h2>
     <p>当供应商点击评估的<strong>提交</strong>按钮时，平台现在会在要求填写提交者证明信息<em>之前</em>先检查所有必填问题是否已回答。此前，缺少答案的情况只会在填写证明信息后才被报告，导致需要重新填写。</p>
-</div>
-
-<!-- ================================================================
-     LARGE DATABASE BACKUPS
-     ================================================================ -->
-<div class="doc-section" id="admin-backup">
-    <h2>大型数据库备份与恢复 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p><strong>只有超级管理员可以打开此页面。</strong></p>
-    <p>备份和恢复功能（<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Backup</span>）现在可以处理<strong>数 GB 大小的数据库</strong>和接近 <strong>1&nbsp;GB</strong> 的单条记录，而不会因超时或内存不足而中断操作。后台已相应提高了数据库数据包限制、网络超时、上传大小及请求时间限制，以适应超大数据。</p>
-    <div class="callout callout-info">
-        <strong>对于超大型数据库：</strong>多 GB 文件的备份或恢复可能需要一段时间 &mdash; 请保持页面打开直至操作完成。超大型数据集（数十 GB）最好通过服务器命令行进行恢复。
-    </div>
 </div>
 
 
@@ -305,7 +348,7 @@
     </ul>
 
     <div class="callout callout-warning">
-        <strong>重要概念 &mdash; 统一问题：</strong>平台包含 <strong>146 个统一安全问题</strong>，组织为 <strong>14 个安全领域</strong>（治理、身份与访问管理、数据安全、网络安全等）。每个问题均预先映射到多个合规框架的具体要求。回答一次问题后，答案将自动应用于该问题映射的所有框架，无需分别针对 SOC 2、ISO 27001 和 PCI DSS 重复回答相同问题。
+        <strong>重要概念 &mdash; 统一问题：</strong>平台包含 <strong>173 个统一安全问题</strong>，组织为 <strong>15 个安全领域</strong>（治理、身份与访问管理、数据安全、网络安全等）。每个问题均预先映射到多个合规框架的具体要求。回答一次问题后，答案将自动应用于该问题映射的所有框架，无需分别针对 SOC 2、ISO 27001 和 PCI DSS 重复回答相同问题。
     </div>
 </div>
 
@@ -318,13 +361,13 @@
         <strong>前提条件：</strong><br>
         &bull; 您必须以 <strong>Administrator</strong> 或 <strong>Cyber GRC</strong> 群组的用户身份登录<br>
         &bull; 您必须能在左侧侧边栏看到 <span class="menu-label">GRC Module</span><br>
-        &bull; 如果看不到，请联系管理员将您分配到 Cyber GRC 群组（Admin &rarr; Users &rarr; 点击您姓名旁的 Groups 按钮 &rarr; 勾选"Cyber GRC" &rarr; 保存）
+        &bull; 如果您看不到它，请让管理员将您分配到 Cyber GRC 组（管理 &rarr; 用户 &rarr; 点击您姓名旁的“组”按钮 &rarr; 勾选“Cyber GRC” &rarr; 保存分配）
     </div>
 
     <p>推荐的工作流程为：</p>
     <ol>
         <li><strong>创建评估</strong> &mdash; 定义合规审查的范围和目的</li>
-        <li><strong>回答问题</strong> &mdash; 逐一完成 146 个统一问题，为每个问题评定成熟度等级</li>
+        <li><strong>回答问题</strong> &mdash; 逐一完成 173 个统一问题，为每个问题评定成熟度等级</li>
         <li><strong>上传证据</strong> &mdash; 附上证明您答案的文档、截图和文件</li>
         <li><strong>查看评分</strong> &mdash; 在框架页面检查您的合规百分比</li>
         <li><strong>生成报告</strong> &mdash; 为审计员创建详细的按框架合规报告</li>
@@ -356,9 +399,8 @@
                     </ul>
                 </li>
                 <li><span class="field-label">Scope</span> &mdash; 选择或描述组织范围，定义正在评估的组织部分（例如"所有 IT 系统"或"云基础设施"）。</li>
-                <li><span class="field-label">Lead Auditor</span> &mdash; 选择主导本次评估的负责人。下拉列表仅显示 Administrator 或 Cyber GRC 群组中的用户。</li>
-                <li><span class="field-label">Planned Start Date</span> &mdash; 计划开始评估的日期。</li>
-                <li><span class="field-label">Planned End Date</span> &mdash; 目标完成日期。</li>
+                <li><span class="field-label">首席审计员</span>：选择主持本次评估的人员。下拉列表仅显示管理员组或 Cyber GRC 组中的用户。</li>
+                <li><span class="field-label">计划开始</span> 和 <span class="field-label">计划结束</span>：您计划开始和完成的时间。</li>
             </ul>
         </li>
         <li>点击 <span class="btn-label">Create Assessment</span>。</li>
@@ -393,9 +435,9 @@
 
 <div class="doc-section" id="grc-step2">
     <h2>第 2 步：回答评估问题</h2>
-    <p>创建评估后，您需要回答 146 个统一安全问题，每个问题属于 14 个安全领域之一。</p>
+    <p>创建评估后，您需要回答 173 个统一安全问题，每个问题属于 15 个安全领域之一。</p>
 
-    <h3>14 个安全领域</h3>
+    <h3>15 个安全领域</h3>
     <table class="doc-table">
         <tr><th>代码</th><th>领域名称</th><th>问题数</th><th>涵盖内容</th></tr>
         <tr><td><code>GOV</code></td><td>Governance &amp; Leadership</td><td>12</td><td>安全项目领导力、战略、预算、董事会报告</td></tr>
@@ -412,13 +454,14 @@
         <tr><td><code>BCP</code></td><td>Business Continuity</td><td>10</td><td>备份、灾难恢复、BCP 测试、RTO/RPO</td></tr>
         <tr><td><code>CRY</code></td><td>Cryptography &amp; Key Management</td><td>8</td><td>加密标准、密钥轮换、证书管理</td></tr>
         <tr><td><code>CMP</code></td><td>Compliance &amp; Assurance</td><td>9</td><td>法规合规、内部审计、外部审计准备</td></tr>
+        <tr><td><code>AIG</code></td><td>AI Governance &amp; Trustworthiness</td><td>27</td><td>AI 政策与清单、AI 风险管理、公平性、透明度、第三方 AI</td></tr>
     </table>
 
     <h3>如何回答问题</h3>
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Assessment Questionnaire</span>。</li>
         <li>如果您有多个评估，请从页面顶部的下拉菜单中选择正确的评估。</li>
-        <li>您将看到列出的 14 个安全领域。点击领域名称（例如 <strong>GOV - Governance &amp; Leadership</strong>）可展开并查看其问题。</li>
+        <li>您将看到列出的 15 个安全领域。点击领域名称（例如 <strong>GOV - Governance &amp; Leadership</strong>）可展开并查看其问题。</li>
         <li>对于每个问题，您需要提供两项信息：
             <ul>
                 <li><span class="field-label">Maturity Rating</span>（默认 1-4；配置自定义成熟度模型后为 1-5，请参阅 <a href="#admin-risk-scoring">可配置成熟度模型</a>）&mdash; 您的组织对此控制措施的实施成熟度如何？
@@ -441,7 +484,7 @@
         </li>
         <li>可选：添加<span class="field-label">备注</span>来解释您的答案。强烈建议这样做 &mdash; 审计员会希望看到您的理由说明。</li>
         <li>您的回复会在填写过程中<strong>自动保存</strong>，无需点击保存按钮。</li>
-        <li>继续回答全部 14 个领域的问题。您无需在一次会话中完成所有内容 &mdash; 随时可以回来继续。</li>
+        <li>继续回答全部 15 个领域的问题。您无需在一次会话中完成所有内容 &mdash; 随时可以回来继续。</li>
     </ol>
 
     <div class="callout callout-info">
@@ -494,7 +537,7 @@
                 <li>显示总体合规百分比的<strong>环形图</strong>（例如 75%）</li>
                 <li><strong>框架代码和名称</strong>（例如"SOC2 &mdash; SOC 2 Type II"）</li>
                 <li><strong>平均成熟度</strong>评分（如存在成熟度数据，显示为例如"3.50 / 4.00"）</li>
-                <li>指标计数：<strong>Conforming</strong>、<strong>Partial</strong>、<strong>Non-Conforming</strong> 和 <strong>Total Mapped</strong></li>
+                <li>指标计数：<strong>Conforming</strong>、<strong>Partial</strong>、<strong>Non-Conforming</strong> 和 <strong>已映射问题</strong></li>
             </ul>
         </li>
         <li>点击任意框架卡片可打开该框架的详细<strong>合规报告</strong>。</li>
@@ -521,6 +564,8 @@
         <tr><td>CIS Controls</td><td>v8</td><td>95</td></tr>
         <tr><td>NIST SP 800-171</td><td>Rev 2</td><td>90</td></tr>
         <tr><td>HIPAA Security Rule</td><td>2013</td><td>61</td></tr>
+        <tr><td>NIST AI Risk Management Framework</td><td>1.0</td><td>43</td></tr>
+        <tr><td>Sarbanes-Oxley Act (SOX)</td><td>2002</td><td>19</td></tr>
     </table>
 </div>
 
@@ -570,7 +615,7 @@
 
 <div class="doc-section" id="grc-fairscore">
     <h2>CSF 成熟度评分仪表盘</h2>
-    <p><strong>CSF Maturity Score</strong> 页面提供了一个可视化仪表盘，显示您的组织在所有 14 个安全领域的成熟度，与 NIST Cybersecurity Framework 对齐。</p>
+    <p><strong>CSF Maturity Score</strong> 页面提供了一个可视化仪表盘，显示您的组织在所有 15 个安全领域的成熟度，与 NIST Cybersecurity Framework 对齐。</p>
 
     <h3>如何访问</h3>
     <ol class="steps">
@@ -579,7 +624,7 @@
         <li>页面显示：
             <ul>
                 <li><strong>总体 FAIR 评分</strong> &mdash; 所有领域的加权平均成熟度评分</li>
-                <li><strong>雷达图</strong> &mdash; 以蜘蛛/雷达图形式展示所有 14 个领域的评分</li>
+                <li><strong>雷达图</strong> &mdash; 以蜘蛛/雷达图形式展示所有 15 个领域的评分</li>
                 <li><strong>领域评分卡片</strong> &mdash; 每个领域的独立卡片，显示平均成熟度、已回答问题数及合规状态分布</li>
                 <li><strong>框架合规进度条</strong> &mdash; 水平进度条，显示每个框架的合规百分比</li>
                 <li><strong>差距分析摘要</strong> &mdash; 评分低于目标的领域</li>
@@ -588,7 +633,7 @@
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/grc-fairscore.png" alt="CSF Maturity Score dashboard with radar chart" loading="lazy">
-        <figcaption><strong>GRC Module &rarr; CSF Maturity Score。</strong>四个标题数据块——<em>CSF Maturity Score</em>（量表反映已配置的成熟度模型；默认为 1&ndash;4）、<em>Compliance Rate</em>、<em>Questions Answered</em> 和 <em>Gaps Found</em>——一目了然地总结您的安全态势。<strong>安全领域成熟度雷达图</strong>展示所有 14 个领域，右侧列表给出每个领域的精确平均分。可从顶部下拉菜单选择所需评估。</figcaption>
+        <figcaption><strong>GRC Module &rarr; CSF Maturity Score。</strong>四个标题数据块——<em>CSF Maturity Score</em>（量表反映已配置的成熟度模型；默认为 1&ndash;4）、<em>Compliance Rate</em>、<em>Questions Answered</em> 和 <em>Gaps Found</em>——一目了然地总结您的安全态势。<strong>安全领域成熟度雷达图</strong>展示所有 15 个领域，右侧列表给出每个领域的精确平均分。可从顶部下拉菜单选择所需评估。</figcaption>
     </figure>
 </div>
 
@@ -633,7 +678,7 @@
 
     <figure class="doc-figure">
         <img src="app/docs/grc-frameworks.png" alt="Compliance Frameworks page with per-framework compliance cards" loading="lazy">
-        <figcaption><strong>GRC Module &rarr; Frameworks。</strong>顶部数据块统计您的框架数、平均准备度、总要求数以及<em>需要关注</em>的数量。每张卡片显示框架的合规环形图、平均成熟度，以及 Conforming / Partial / Non-Conforming / Total-Mapped 分布。点击任意卡片可打开该框架的完整合规报告。</figcaption>
+        <figcaption><strong>GRC Module &rarr; Frameworks。</strong>顶部数据块统计您的框架数、平均准备度、总要求数以及<em>需要关注</em>的数量。每张卡片显示框架的合规环形图、平均成熟度，以及 Conforming / Partial / Non-Conforming / 已映射问题 分布。点击任意卡片可打开该框架的完整合规报告。卡片上的百分比是问题就绪度，即已满足的映射问题所占比例。报告按要求计算，因此两个数字不同。</figcaption>
     </figure>
 
     <h3>框架要求树</h3>
@@ -651,19 +696,18 @@
         <li>点击 <span class="btn-label">+ New Control</span>。</li>
         <li>填写以下字段：
             <ul>
-                <li><span class="field-label">Control Title</span> &mdash; 简短名称（例如"MFA for all user accounts"）</li>
-                <li><span class="field-label">Description</span> &mdash; 该控制措施的详细说明</li>
-                <li><span class="field-label">Control Type</span> &mdash; Preventive（预防）、Detective（检测）、Corrective（纠正）或 Directive（指导）</li>
-                <li><span class="field-label">Category</span> &mdash; Technical（技术）、Administrative（管理）或 Physical（物理）</li>
-                <li><span class="field-label">Implementation Status</span> &mdash; Planned（计划中）、In Progress（进行中）、Implemented（已实施）或 Not Applicable（不适用）</li>
-                <li><span class="field-label">Effectiveness</span> &mdash; Not Tested（未测试）、Ineffective（无效）、Partially Effective（部分有效）或 Effective（有效）</li>
-                <li><span class="field-label">Risk Level</span> &mdash; Low（低）、Medium（中）、High（高）或 Critical（关键）</li>
-                <li><span class="field-label">Owner</span> &mdash; 负责人（仅限 Administrator 和 Cyber GRC 群组成员）</li>
-                <li><span class="field-label">Test Frequency</span> &mdash; 该控制措施的测试频率（每日、每周、每月等）</li>
+                <li><span class="field-label">标题</span>：简短名称（例如“所有用户账户启用 MFA”）</li>
+                <li><span class="field-label">描述</span>：该控制措施的作用</li>
+                <li><span class="field-label">类型</span>：预防性、检测性、纠正性或指令性</li>
+                <li><span class="field-label">类别</span>：技术、管理或物理</li>
+                <li><span class="field-label">状态</span>：已计划、进行中、已实施或不适用</li>
+                <li><span class="field-label">负责人</span>：负责的人员（管理员和 Cyber GRC 成员）</li>
+                <li><span class="field-label">频率</span>：该控制措施的运行频率（持续、每天、每周、每月、每季度、每年或临时）</li>
+                <li><span class="field-label">风险等级</span>：低、中、高或关键</li>
             </ul>
         </li>
-        <li>在<strong>框架映射</strong>下，选择此控制措施满足的框架要求。您可以将一个控制措施映射到多个框架的要求。</li>
-        <li>点击 <span class="btn-label">Save</span>。</li>
+        <li>点击 <span class="btn-label">创建控制措施</span>。</li>
+        <li>打开该控制措施，使用 <span class="btn-label">添加映射</span> 将其关联到它所满足的框架要求，覆盖程度可为完全或部分。一项控制措施可以覆盖多个框架中的要求。</li>
     </ol>
 
     <div class="callout callout-success">
@@ -681,7 +725,7 @@
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Compliance</span> &rarr; <span class="menu-label">Framework Crosswalk</span>。</li>
         <li>选择 <span class="field-label">Source Framework</span>（您已完成的框架，例如"SOC 2"）。</li>
         <li>选择 <span class="field-label">Target Framework</span>（您要对比的框架，例如"ISO 27001"）。</li>
-        <li>交叉对照表显示哪些目标要求已被您的源控制措施覆盖，哪些存在差距。</li>
+        <li>点击 <span class="btn-label">生成对照</span>。页面会显示哪些目标要求已由您的源控制措施覆盖，哪些存在差距。</li>
     </ol>
 </div>
 
@@ -694,10 +738,10 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Evidence &amp; Monitoring</span> &rarr; <span class="menu-label">Evidence Library</span>。</li>
         <li>点击 <span class="btn-label">+ Upload Evidence</span>。</li>
-        <li>填写：<span class="field-label">Title</span>、<span class="field-label">Evidence Type</span>（截图、文档、证书、配置、报告等）、<span class="field-label">Description</span>，以及可选的 <span class="field-label">Expiry Date</span>。</li>
-        <li>选择要上传的文件。</li>
-        <li>点击 <span class="btn-label">Upload</span>，文件将加密后安全存储。</li>
-        <li>然后您可以将此证据关联到特定控制措施或评估回复。</li>
+        <li>填写 <span class="field-label">标题</span>、<span class="field-label">证据类型</span>（屏幕截图、文档、证书、配置、报告等）、<span class="field-label">描述</span>，如果证据会过期，还要填写 <span class="field-label">有效期至（可选）</span>。</li>
+        <li>选择要上传的文件，或输入证据存放位置的链接。</li>
+        <li>点击 <span class="btn-label">上传证据</span>。文件会被加密并安全存储。</li>
+        <li>然后您可以将此证据关联到特定的控制措施或评估答复。</li>
     </ol>
 
     <h3>证据状态</h3>
@@ -719,10 +763,10 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Policy Management</span> &rarr; <span class="menu-label">Policies</span>。</li>
         <li>点击 <span class="btn-label">+ New Policy</span>。</li>
-        <li>填写：<span class="field-label">Title</span>、<span class="field-label">Category</span>（Security、Privacy、Compliance、Operational、HR、IT 等）、<span class="field-label">Review Frequency</span>（策略审查频率）。</li>
-        <li>使用富文本编辑器撰写策略内容。</li>
-        <li>点击 <span class="btn-label">Save</span>，策略以 <span class="status-label">Draft</span> 状态创建。</li>
-        <li>准备就绪后，依次提交<strong>审查</strong> &rarr; <strong>审批</strong> &rarr; <strong>发布</strong>。</li>
+        <li>填写标题、类别（安全、隐私、合规、运营、人力资源、IT 等）以及两次审查之间最多可间隔的月数。</li>
+        <li>编写政策内容。支持 Markdown 格式。页面会显示排版后的内容。审查在 30 天内到期或已逾期时，负责人会收到邮件，每周最多一次。</li>
+        <li>点击 <span class="btn-label">创建政策</span>。政策以 <span class="status-label">草稿</span> 状态开始。</li>
+        <li>准备就绪后，依次将其推进到<strong>审查</strong> &rarr; <strong>已批准</strong> &rarr; <strong>已发布</strong>。之后读者即可确认已阅。</li>
     </ol>
 
     <h3>策略生命周期</h3>
@@ -738,17 +782,18 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Audits</span>。</li>
         <li>点击 <span class="btn-label">+ New Audit</span>。</li>
-        <li>填写：<span class="field-label">Title</span>、<span class="field-label">Audit Type</span>（Internal、External、Certification、Surveillance、Readiness）、<span class="field-label">Framework</span>、<span class="field-label">Lead Auditor</span>、<span class="field-label">Planned Start/End Dates</span>。</li>
-        <li>点击 <span class="btn-label">Create</span>。</li>
+        <li>填写标题、类型（内部、外部、认证、监督、就绪评估）、<span class="field-label">框架</span>、<span class="field-label">首席审计员</span>、<span class="field-label">计划开始</span> 和 <span class="field-label">计划结束</span>。</li>
+        <li>点击 <span class="btn-label">创建审计</span>。审计报告打开时为模板文本；配置 AI 平台后，<span class="btn-label">使用 AI 起草</span> 可生成草稿。</li>
     </ol>
 
-    <h3>记录发现</h3>
+    <h3>记录发现项</h3>
+    <p>发现项保存在其所属的审计中；没有单独的发现项页面。</p>
     <ol class="steps">
-        <li>打开审计并点击 <span class="btn-label">+ Add Finding</span>。</li>
-        <li>填写：<span class="field-label">Title</span>、<span class="field-label">Severity</span>（Informational、Low、Medium、High、Critical）、<span class="field-label">Finding Type</span>（Nonconformity、Observation、Opportunity、Strength）和 <span class="field-label">Description</span>。</li>
-        <li>将发现映射到特定的框架要求或控制措施。</li>
-        <li>将整改任务分配给团队成员并设置截止日期。</li>
-        <li>跟踪整改进度直至达到<strong>已验证关闭</strong>状态。</li>
+        <li>打开一项审计，点击 <span class="btn-label">添加发现项</span>。</li>
+        <li>填写 <span class="field-label">发现项标题</span>、<span class="field-label">严重程度</span>（信息、低、中、高、关键）、<span class="field-label">发现项类型</span>（不符合项、观察项、改进机会、优势）和 <span class="field-label">描述</span>。</li>
+        <li>将该发现项关联到相关的要求或控制措施。</li>
+        <li>在<strong>整改计划</strong>下，将修复工作分配给某人并设定目标日期。</li>
+        <li>跟踪该发现项，直到其状态为<strong>已验证关闭</strong>，或将其记录为<strong>已接受风险</strong>。</li>
     </ol>
 
     <h3>审计状态</h3>
@@ -771,11 +816,11 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Risk Register</span>。</li>
         <li>点击 <span class="btn-label">+ New Risk</span>。</li>
-        <li>填写：<span class="field-label">Title</span>、<span class="field-label">Description</span>、<span class="field-label">Category</span>（Strategic、Operational、Financial、Compliance、Reputational、Technology、Third Party）。</li>
-        <li>设置 <span class="field-label">Likelihood</span>（Rare、Unlikely、Possible、Likely、Almost Certain）和 <span class="field-label">Impact</span>（Insignificant、Minor、Moderate、Major、Catastrophic）。</li>
-        <li>系统计算<strong>固有风险评分</strong>（可能性 &times; 影响，1-25 分制）。</li>
-        <li>选择 <span class="field-label">Treatment Strategy</span>（处置策略）：Accept（接受）、Mitigate（缓解）、Transfer（转移）或 Avoid（规避）。</li>
-        <li>关联相关内部控制措施，展示风险如何被缓解。系统将在控制措施生效后计算<strong>剩余风险评分</strong>。</li>
+        <li>填写 <span class="field-label">风险标题</span>、<span class="field-label">描述</span> 和 <span class="field-label">类别</span>（战略、运营、财务、合规、声誉、技术、第三方）。</li>
+        <li>设置 <span class="field-label">可能性</span>（罕见、不太可能、可能、很可能、几乎肯定）和 <span class="field-label">影响</span>（可忽略、轻微、中等、重大、灾难性）。</li>
+        <li>系统计算<strong>固有风险评分</strong>（可能性 &times; 影响，范围为 1-25）。</li>
+        <li>选择 <span class="field-label">处置措施</span>：接受、缓解、转移或规避。</li>
+        <li>关联缓解该风险的内部控制措施，并输入仍然存在的<strong>剩余风险评分</strong>。如果留空，则与固有评分相同。</li>
     </ol>
 </div>
 
@@ -788,9 +833,9 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Evidence &amp; Monitoring</span> &rarr; <span class="menu-label">Continuous Monitors</span>。</li>
         <li>点击 <span class="btn-label">+ New Monitor</span>。</li>
-        <li>填写：<span class="field-label">Title</span>、<span class="field-label">Check Type</span>、<span class="field-label">Frequency</span>（Hourly、Daily、Weekly、Monthly）以及 <span class="field-label">Collector Configuration</span>（检查的 JSON 配置）。</li>
-        <li>将监控关联到内部控制措施。</li>
-        <li>启用监控，它将按配置的计划自动运行。</li>
+        <li>填写监控器名称、采集器（检查内容）、运行频率（每小时、每天、每周、每月），以及 JSON 格式的采集器设置。</li>
+        <li>将监控器关联到某项内部控制措施。</li>
+        <li>保存。已启用的监控器会按计划自动运行；您可以随时停用它。</li>
         <li>在监控详情页面查看结果（Pass、Fail、Error、Warning）和执行历史。</li>
     </ol>
 </div>
@@ -804,8 +849,8 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Task Inbox</span>。</li>
         <li>您将看到分配给您的任务列表。每个任务显示：标题、类型（Evidence Request、Remediation、Review、Documentation、Implementation）、优先级、截止日期和状态。</li>
-        <li>点击任务可查看详情并更新其状态。</li>
-        <li>开始处理时将任务标记为 <span class="status-label">In Progress</span>，完成后标记为 <span class="status-label">Completed</span>。</li>
+        <li>按状态或优先级筛选列表，并通过每个任务上的 <span class="field-label">评估</span> 名称了解其所属位置。</li>
+        <li>开始处理任务时点击 <span class="btn-label">开始处理</span>，完成后点击 <span class="btn-label">标记为完成</span>。</li>
     </ol>
 </div>
 
@@ -816,13 +861,12 @@
 
     <h3>仪表盘显示内容</h3>
     <ul>
-        <li><strong>框架合规热力图</strong> &mdash; 每个框架合规百分比的颜色编码显示</li>
-        <li><strong>控制措施实施进度</strong> &mdash; 已实施与计划实施的控制措施数量对比</li>
-        <li><strong>证据新鲜度</strong> &mdash; 当前有效、即将到期或已到期的证据数量</li>
-        <li><strong>未解决发现</strong> &mdash; 未解决审计发现的数量及严重程度分布</li>
-        <li><strong>策略审查状态</strong> &mdash; 需要审查的策略</li>
-        <li><strong>监控健康状态</strong> &mdash; 持续监控的通过/失败状态</li>
-        <li><strong>风险登记册摘要</strong> &mdash; 按严重程度分类的未关闭风险</li>
+        <li><strong>框架合规概览</strong>和<strong>框架就绪度</strong>：每个框架的合规百分比</li>
+        <li><strong>控制措施实施状态</strong>：已实施和已计划的控制措施数量</li>
+        <li><strong>当前证据</strong>和<strong>即将到期的证据（30天）</strong>：有效的证据，以及需要尽快更新的证据</li>
+        <li><strong>未处理的发现项</strong>和<strong>逾期整改</strong>：仍待修复的审计发现项</li>
+        <li><strong>待审查的策略</strong>：已到审查日期的政策</li>
+        <li><strong>持续监控健康状况</strong>：持续监控器的通过和失败状态</li>
     </ul>
 
     <h3>如何访问</h3>
@@ -843,7 +887,8 @@
         <li>使用外部安全评级服务自动为供应商评分</li>
         <li>执行定量风险分析（FAIR）以估算潜在财务损失</li>
         <li>跟踪第四方风险（您的供应商的供应商）</li>
-        <li>发现未受管理的 SaaS 应用（影子 SaaS）</li>
+        <li>发现未受管理的 SaaS 应用（Shadow SaaS）</li>
+        <li>对照加州隐私法检查供应商，并管理其合同、签名和续约（<a href="#legal-overview">法务板块</a>）</li>
     </ul>
 </div>
 
@@ -851,42 +896,36 @@
     <h2>添加新供应商</h2>
     <ol class="steps">
         <li>在左侧侧边栏中，展开 <span class="menu-label">TPRM Module</span>，然后展开 <span class="menu-label">Stakeholders</span> 部分。</li>
-        <li>点击 <span class="menu-label">New Request</span>，打开供应商入驻表单。</li>
-        <li>填写必填字段：
+        <li>点击 <span class="menu-label">新建请求</span>。这会打开管理员构建的引入表单。如果有多个表单，请选择适用的那个。</li>
+        <li>回答表单上标记为必填的问题。最重要的几项是：
             <ul>
-                <li><span class="field-label">Vendor Name</span> &mdash; 公司法定名称（例如"Acme Cloud Services"）</li>
-                <li><span class="field-label">Vendor Domain</span> &mdash; 不含 https:// 的网站域名（例如"acmecloud.com"），安全评分引擎将用于扫描该供应商。</li>
+                <li>公司的<strong>法定名称</strong></li>
+                <li><strong>主域名</strong>，不含 https://（例如“acmecloud.com”）。安全评级使用它来查找该供应商</li>
+                <li><strong>主要联系人</strong>：姓名、电子邮件和电话</li>
+                <li><strong>供应商将处理的数据</strong>：PII、敏感 PII (SPII) 和 SOX 记录的数量</li>
+                <li><strong>加州隐私 (CCPA)</strong> 问题（当 <a href="#legal-ccpa">CCPA 模块</a>启用时）</li>
             </ul>
         </li>
-        <li>填写推荐的可选字段：
-            <ul>
-                <li><span class="field-label">Vendor Type</span> &mdash; Technology、Professional Services、Financial Services、HR/Benefits 等</li>
-                <li><span class="field-label">Vendor Tier</span> &mdash; 1（关键）、2（重要）或 3（标准）</li>
-                <li><span class="field-label">Primary Contact Name</span>、<span class="field-label">Email</span>、<span class="field-label">Phone</span></li>
-                <li><span class="field-label">PII Record Count</span> &mdash; 该供应商访问的个人记录数量</li>
-                <li><span class="field-label">SPII Record Count</span> &mdash; 敏感个人记录（社会安全号码、健康数据）数量</li>
-            </ul>
-        </li>
-        <li>点击 <span class="btn-label">Save</span>，供应商以<strong>草稿</strong>状态创建。</li>
+        <li>保存表单。供应商以 <span class="status-label">草稿</span> 状态开始。有关提交审查的方法，请参阅<a href="#onboarding-workflow">供应商引入</a>。</li>
     </ol>
 
     <div class="callout callout-info">
         <strong>供应商等级说明：</strong><br>
-        &bull; <strong>Tier 1（关键）</strong> &mdash; 可访问敏感数据或关键系统的供应商，需要完整评估。<br>
-        &bull; <strong>Tier 2（重要）</strong> &mdash; 具有中等访问权限的供应商，需要标准评估。<br>
-        &bull; <strong>Tier 3（标准）</strong> &mdash; 低风险供应商，可能只需要基本审查。
+        &bull; <strong>第 1 层 - 关键</strong>：发生泄露可能造成实际财务损失，或服务中断可能严重扰乱业务。每月重新评分。<br>
+        &bull; <strong>第 2 层 - 标准</strong>：可能造成一定的财务损失或处罚，但程度低得多。每 90 天重新评分。<br>
+        &bull; <strong>第 3 层 - 低优先级</strong>：数据和财务风险很小或没有。每年重新评分一次。
     </div>
 </div>
 
 <div class="doc-section" id="tprm-lifecycle">
     <h2>供应商生命周期</h2>
-    <p>供应商按照定义的生命周期流转：</p>
-    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Pending Review</span> &rarr; <span class="status-label">In Review</span> &rarr; <span class="status-label">Approved</span>（或 <span class="status-label">Rejected</span>）&rarr; <span class="status-label">Active</span> &rarr; <span class="status-label">Annual Review</span> &rarr; <span class="status-label">Offboarded</span></p>
-    <p>每个阶段都会触发相应的工作流、通知和必要操作。</p>
+    <p>供应商从一个请求开始，并依次经历以下状态：</p>
+    <p><span class="status-label">草稿</span> &rarr; <span class="status-label">已提交</span> &rarr; <span class="status-label">审查中</span>、<span class="status-label">AI 审查</span> 或 <span class="status-label">评估</span> &rarr; <span class="status-label">已批准</span> 或 <span class="status-label">已拒绝</span></p>
+    <p>每个状态的说明见<a href="#onboarding-workflow">供应商引入</a>。您停止使用的供应商会标记为 <span class="status-label">未激活</span>。已批准的供应商每 365 天需重新审查一次：打开 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">年度审查</span> &rarr; <span class="menu-label">供应商审查</span>，查看哪些审查已逾期或即将到期，并点击某个供应商上的 <span class="btn-label">完成审查</span> 进行审查。供应商文档选项卡中即将到期的证书会出现在网络安全待办事项中，Cyber TPRM 用户会在到期前 30 天和到期后各收到一封邮件。</p>
 </div>
 
 <div class="doc-section" id="assessment-respondent">
-    <h2>评估受访者 <span class="new-badge">New in 2.6.2</span></h2>
+    <h2>评估受访者</h2>
     <p>每个供应商可以指定一位<strong>问卷受访者</strong>——一位接收安全评估的特定联系人，可代替（或补充）主要供应商联系人。</p>
     <h3>设置受访者</h3>
     <p>打开供应商的 <span class="menu-label">Custom Data</span> 标签页，滚动至 <span class="field-label">Questionnaire Respondent</span> 部分。输入姓名和电子邮件地址，然后勾选 <span class="field-label">Use as the default recipient for this vendor's assessments</span>，并保存。</p>
@@ -897,25 +936,24 @@
 </div>
 
 <div class="doc-section" id="assessment-stakeholder-copy">
-    <h2>将评估发送给利益相关者 <span class="new-badge">New in 2.6.2</span></h2>
-    <p>在创建或发送评估时，创建评估表单和发送评估按钮上会出现一个 <span class="field-label">Also send to stakeholder</span> 选项。勾选后，评估通知电子邮件也会发送给供应商的指定利益相关者及所有备用利益相关者。</p>
-    <p>当评估发送给供应商受访者，但您希望内部团队了解评估已发送情况时，此功能非常有用——无需他们手动登录平台检查。</p>
+    <h2>将评估发送给利益相关者</h2>
+    <p>创建或重新发送评估时，勾选 <span class="field-label">同时发送给相关负责人</span> 即可让该供应商的利益相关者知悉。每位备用相关负责人都列在 <span class="field-label">同时发送给备用相关负责人：</span> 下，各有自己的复选框。默认不勾选任何项。</p>
+    <p>在 <span class="field-label">致相关负责人</span> 下写一条备注，他们会收到邮件的单独副本，您的备注显示为顶部的横幅；供应商永远看不到它。该框预填了一条标准备注；清空后，他们只是被抄送 (CC)。问卷本身仍由供应商填写。</p>
 </div>
 
 <div class="doc-section" id="tprm-assessments">
     <h2>供应商评估</h2>
-    <p>供应商评估是发送给供应商以评估其安全态势的安全问卷。导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Assessments</span> 进行管理。</p>
+    <p>供应商评估是发送给供应商、用于评估其安全态势的安全问卷。<span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">供应商评估</span> &rarr; <span class="menu-label">所有评估</span> 列出全部评估；<span class="menu-label">待处理</span> 和 <span class="menu-label">进行中</span> 显示尚未完结的评估。</p>
     <ol class="steps">
-        <li>打开供应商详情页面。</li>
-        <li>点击 <span class="btn-label">Send Assessment</span>。</li>
-        <li>选择适合该供应商等级的评估模板。</li>
-        <li>供应商将收到一封含有问卷填写链接的电子邮件。</li>
-        <li>提交后，审查供应商的回复并为其评分。</li>
+        <li>打开一个供应商，转到<strong>评估</strong>选项卡，然后点击 <span class="btn-label">+ 新建评估</span>。您也可以从“供应商评估”页面开始。</li>
+        <li>选择 <span class="field-label">评估类型</span> 以及链接的有效期，并核对将接收评估的供应商联系人。</li>
+        <li>点击 <span class="btn-label">创建评估</span>。供应商会收到一封附有问卷链接的电子邮件。</li>
+        <li>提交后，打开它查看答复。对于带有差距规则的评估（例如 CCPA 问卷），不满足要求的答复会列为差距。</li>
     </ol>
 </div>
 
 <div class="doc-section" id="assessment-forms">
-    <h2>评估表单：下载、填写、导入与 AI 自动填充 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>评估表单：下载、填写、导入与 AI 自动填充</h2>
     <p>并非每个供应商都愿意在浏览器中回答问卷。在单个评估的页面上（<span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Assessments</span> &rarr; 打开一个评估），您可以将离线副本交给供应商、取回填写完成的文件，或让 AI 提供商根据供应商自己的证书预填答案。这些按钮位于评估顶部附近的一行中。</p>
 
     <h3>将评估下载为可填写的文件</h3>
@@ -928,15 +966,15 @@
     </div>
 
     <h3>导入填写完成的评估（PDF、Excel 或 CSV）</h3>
-    <p>当供应商将填写完成的文件发回时，点击 <span class="btn-label">Import Completed Assessment</span> 并上传。平台会自动检测格式——填写完成的 <strong>PDF</strong>、<strong>Excel (.xlsx)</strong> 或 <strong>CSV</strong>——并将答案合并到评估现有的回复中。</p>
+    <p>当供应商将填写完成的文件发回时，点击 <span class="btn-label">Import Completed Assessment</span> 并上传。平台会自动检测格式——填写完成的 <strong>PDF</strong>、<strong>Excel (.xlsx)</strong> 或 <strong>CSV</strong>——并将答案合并到评估现有的回复中。评估完成或所有问题都已回答后，该按钮不再显示。</p>
     <div class="callout callout-warning">
         <strong>文件的参考编号必须匹配。</strong>每个下载的文件都带有一个隐藏的<strong>参考编号</strong>（评估的 ID）。如果参考编号缺失或属于其他评估，导入将被拒绝且不会写入任何内容——因此答案永远不会落到错误的评估上。
     </div>
 
-    <h3>只有证书怎么办？ <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>只有证书怎么办？</h3>
     <p>填写评估的供应商可能会获得一个捷径：如果他们持有相关认证，可以上传该认证以代替逐一回答问题。<strong>&ldquo;Do you have a Certificate?&rdquo;</strong> 提示现在会显示模板作者撰写的任何<strong>证书上传说明</strong>，因此不再局限于 ISO 27001——模板可以邀请 SOC 2 Type 2、ISO 27001 或任何其他证书。（模板作者在模板构建器中设置此文本；请参阅 <a href="#admin-templates">评估模板构建器</a>。）</p>
 
-    <h3>根据认证进行 AI 自动填充 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>根据认证进行 AI 自动填充</h3>
     <p>如果您的管理员已配置 <a href="#admin-ai">AI 提供商</a>，授权审查员可以让 AI 读取供应商上传的认证文档并预填问卷。在评估页面上点击 <span class="btn-label">&#9889; Auto-Fill from Certifications</span>。</p>
     <figure class="doc-figure">
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
@@ -955,9 +993,9 @@
 </div>
 
 <div class="doc-section" id="tprm-action-plan">
-    <h2>供应商行动计划 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>供应商行动计划</h2>
     <p>供应商页面上的<strong>行动计划（Action Plan）</strong>标签页让网络安全团队针对该供应商安排后续工作——联系供应商、发送另一份评估、强制年度审查——并附带截止日期、负责人和一组持续的状态备注。每天运行的任务会在每项行动到期时将其触发，并转化为可跟踪的待办事项。</p>
-    <p>从 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Onboarding</span> &rarr; <span class="menu-label">My Vendors</span> 打开供应商，然后点击<strong>行动计划</strong>标签页。此标签页对<strong>管理员</strong>和 <strong>Cyber TPRM</strong> 用户可用。</p>
+    <p>从 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">利益相关者</span> &rarr; <span class="menu-label">供应商引入</span> 打开一个供应商，然后点击<strong>行动计划</strong>选项卡。该选项卡可供<strong>管理员</strong>和<strong>网络 TPRM</strong> 用户使用。</p>
 
     <h3>安排行动</h3>
     <ol class="steps">
@@ -984,10 +1022,34 @@
     </div>
 </div>
 
+<div class="doc-section" id="alternate-stakeholders">
+    <h2>备用利益相关者</h2>
+    <p><strong>备用相关负责人</strong>在供应商的利益相关者无法处理时（例如休假期间）代为负责。</p>
+
+    <h3>备用负责人可以做什么</h3>
+    <p>对于与其关联的供应商，备用负责人可以做利益相关者能做的事：查看和编辑供应商、处理评估、备注和案例，以及完成年度审查。他们会收到相同的提醒。备用负责人<strong>不能</strong>：</p>
+    <ul>
+        <li>将供应商重新分配给另一位利益相关者</li>
+        <li>在年度审查中移交供应商</li>
+        <li>添加或移除备用负责人</li>
+        <li>打开供应商文档选项卡中的文件</li>
+    </ul>
+
+    <h3>指派备用负责人</h3>
+    <ol class="steps">
+        <li>打开供应商页面，点击 <span class="btn-label">备用负责人</span>。</li>
+        <li>在<strong>备用相关负责人</strong>窗口中，按姓名或电子邮件搜索用户。</li>
+        <li>点击 <span class="btn-label">添加备用负责人</span>。一个供应商可以有多位备用负责人，可在同一窗口中移除他们。</li>
+    </ol>
+
+    <h3>发给备用负责人的评估副本</h3>
+    <p>备用负责人可以收到评估邮件的副本，每人一个复选框。请参阅<a href="#assessment-stakeholder-copy">向利益相关者发送评估</a>。</p>
+</div>
+
 <div class="doc-section" id="tprm-srs">
-    <h2>安全风险评分卡（SRS）</h2>
-    <p>SRS 根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商提供自动化的外部安全评分。</p>
-    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Security Risk Scorecard</span>。</p>
+    <h2>SRS 评分（安全评级）</h2>
+    <p>SRS 评分根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商给出自动化的外部安全评分。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">SRS 评分</span> 可查看每个供应商的评分、搜索 CVE 或重新为供应商评分。</p>
+    <p>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SRS</span> 中选择评分来源。同一时间只有一个评级来源处于启用状态：<strong>UpGuard</strong>（默认）、<strong>Bitsight</strong>、<strong>SecurityScorecard</strong> 或 <strong>Black Kite</strong>，每个来源都有自己的选项卡，并使用您在该公司的账户。<strong>Shodan</strong> 可与之并用。供应商按其层级对应的周期重新评分。</p>
 </div>
 
 <div class="doc-section" id="tprm-fair">
@@ -1000,10 +1062,10 @@
     <h2>第四方风险</h2>
     <p>跟踪<em>您的供应商</em>所依赖的供应商。如果您的云服务提供商使用分包商进行数据存储，这就是第四方风险。您可以从侧边栏打开 <span class="menu-label">4th Party Risk</span>（技术集中度）、<span class="menu-label">CVE Search</span> 和 <span class="menu-label">Subprocessors</span>。此功能对管理员和 Cyber TPRM 用户可用；审计员可以查看但无法操作。</p>
 
-    <h3>子处理方集中度 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>子处理方集中度</h3>
     <p>打开 <span class="menu-label">Subprocessors</span> 可查看<strong>子处理方集中度（Subprocessor Concentration）</strong>视图：您的供应商声明的每个子处理方，以及有多少家供应商在使用每个子处理方。被多家供应商共用的子处理方会被突出显示——这种共享依赖就是供应链集中度风险。（子处理方是在供应商的详情页面上添加到该供应商的。）</p>
 
-    <h3>向使用某个子处理方的所有供应商发送评估 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>向使用某个子处理方的所有供应商发送评估</h3>
     <p>当某个子处理方集中了风险时，您可以通过一个操作对依赖它的供应商进行问卷调查：</p>
     <ol class="steps">
         <li>在子处理方列表中，点击该子处理方所在行的 <span class="btn-label">Send Assessment</span>。</li>
@@ -1013,28 +1075,38 @@
     <p>每个选定的供应商都会收到问卷的电子邮件（信息请求），并会跟踪提醒，以便后续跟进自动发出。存档中没有电子邮件的供应商会被跳过，任何发送失败都会由提醒任务重试。相同的 <strong>Assign Assessment</strong> 流程也可从技术集中度和 CVE 视图中使用。</p>
 </div>
 
+<div class="doc-section" id="tprm-shadow-saas">
+    <h2>影子 SaaS 发现</h2>
+    <p>发现组织中正在使用但可能未经正式批准或评估的 SaaS 应用。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">Shadow SaaS</span>。该列表可由 <a href="#shadow-saas-grip">Grip</a> 或 <a href="#shadow-saas-hero">Hero</a> 集成自动填充，未经批准的应用可在 <a href="#zscaler">Zscaler</a> 中阻止。</p>
+    <p>连接 Grip 后，Shadow SaaS 会成为一个包含以下页面的分组：<span class="menu-label">应用</span>、<span class="menu-label">新发现</span>、<span class="menu-label">AI 安全</span>、<span class="menu-label">安全态势</span>、<span class="menu-label">身份威胁检测与响应</span> 和 <span class="menu-label">请求</span>。</p>
+</div>
+
 <div class="doc-section" id="shadow-saas-requests">
-    <h2>Shadow SaaS 请求方式 <span class="new-badge">New in 2.6.2</span></h2>
-    <p>默认情况下，当 Shadow SaaS 应用被忽略时，其理由在 Grip 内处理。启用 FairTPRM 请求方式后，用户可直接在 FairTPRM 内提交忽略理由——无需离开平台。</p>
-    <h3>启用 FairTPRM 请求</h3>
-    <p>导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>，将 <span class="field-label">Request Method</span> 设置为 <strong>FairTPRM</strong>。保存。</p>
-    <h3>工作原理</h3>
+    <h2>Shadow SaaS 请求方式</h2>
+    <p>当您发现无人批准的应用时，可以询问使用它的人员用它来做什么。<span class="field-label">Shadow SaaS 请求方式</span> 决定询问的方式：通过 <strong>Grip</strong>，或使用此处介绍的 <strong>FairTPRM</strong> 自有请求邮件。</p>
+    <h3>设置（管理员）</h3>
+    <ol class="steps">
+        <li>在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">Shadow SaaS</span> 中，将 <span class="field-label">Shadow SaaS 请求方式</span> 设为 <strong>FairTPRM</strong>，然后点击 <span class="btn-label">保存请求方式</span>。</li>
+        <li>在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">电子邮件设置</span> 中，打开 <strong>Shadow SaaS</strong> 选项卡。输入表单返回时要通知的人员、链接的有效天数，以及邮件提供的选项（最多 4 个按钮）。默认选项为“个人使用”和“业务使用”。每个按钮打开一个来自模板生成器的表单。</li>
+    </ol>
+    <h3>发送请求</h3>
+    <ol class="steps">
+        <li>打开 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">请求</span>，然后点击 <span class="btn-label">新建请求</span>。</li>
+        <li>选择应用，输入使用该应用的人员的电子邮件地址，如有需要可添加备注。点击 <span class="btn-label">发送请求</span>。</li>
+        <li>每个人都会收到自己的限时链接，并选择其使用该应用的方式。“用户请求”表单以签署的声明结束；“引入”表单则为该应用启动供应商引入。</li>
+    </ol>
+    <h3>做出决定</h3>
+    <p>按 <span class="field-label">待审核</span>、<span class="field-label">等待用户</span>、<span class="field-label">已批准</span>、<span class="field-label">已拒绝</span> 或 <span class="field-label">已关闭</span> 筛选列表，然后打开请求做出决定：</p>
     <ul>
-        <li>Shadow SaaS 应用行上会出现一个<strong>请求忽略</strong>按钮。</li>
-        <li>用户填写理由和可选的到期日期，然后提交。</li>
-        <li>管理员在 <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">Requests</span> 下审查待处理请求。</li>
-        <li><strong>批准</strong>——在 FairTPRM 中忽略该应用，并将决定同步回 Grip。</li>
-        <li><strong>拒绝</strong>——保持应用可见（不同步至 Grip）。</li>
-        <li><strong>否决</strong>——将应用标记为已否决，并同步回 Grip。</li>
+        <li><span class="btn-label">批准</span> 或 <span class="btn-label">批准并入驻</span>，后者还会根据该应用创建一个草稿供应商。</li>
+        <li><span class="btn-label">拒绝</span>。决定之后可以撤销，但须注明原因。</li>
+        <li><span class="btn-label">取消</span> 无人答复的请求；其链接随即失效。管理员还可以删除请求。</li>
     </ul>
-    <div class="callout callout-info">
-        批准和否决决定会自动同步回 Grip。提醒定时任务使用单独的收件人字段——请勿从请求流程中设置供应商联系邮件。
-    </div>
 </div>
 
 <div class="doc-section" id="shadow-saas-privacy-alerts">
-    <h2>Shadow SaaS 隐私警报 <span class="new-badge">New in 2.6.2</span></h2>
-    <p>导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email</span> &rarr; <span class="menu-label">Shadow SaaS</span> 标签页，配置隐私风险上升警报。</p>
+    <h2>Shadow SaaS 隐私警报</h2>
+    <p>转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">电子邮件设置</span> 并打开 <strong>Shadow SaaS</strong> 选项卡，以配置隐私风险上升提醒。</p>
     <p>启用后，每当应用程序的 AI 评估隐私风险等级上升时，系统会向收件人列表发送电子邮件通知。您可以选择：</p>
     <ul>
         <li><strong>任何上升</strong>——只要等级上升就发出警报（例如，从低到中，或从中到高）。</li>
@@ -1043,17 +1115,13 @@
     <p>收件人以逗号分隔的电子邮件地址列表形式输入。此功能适用于希望在 Shadow SaaS 应用隐私风险恶化时获得主动通知的安全团队。</p>
 </div>
 
-<div class="doc-section" id="tprm-shadow-saas">
-    <h2>影子 SaaS 发现</h2>
-    <p>发现组织内正在使用但可能未经正式批准或评估的 SaaS 应用。导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Shadow SaaS</span>。在 v2.6.2 中，此列表可通过 <a href="#shadow-saas-grip">Grip</a> 或 <a href="#shadow-saas-hero">Hero</a> 影子 SaaS 集成自动填充，未经授权的应用可在 <a href="#zscaler">Zscaler</a> 中进行封锁。</p>
-</div>
 
 
 <!-- ================================================================
-     VENDOR ONBOARDING & PROCUREMENT (NEW IN 2.6.2)
+     VENDOR ONBOARDING & PROCUREMENT
      ================================================================ -->
 <div class="doc-section" id="onboarding-workflow">
-    <h2>供应商入驻与采购入驻 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>供应商入驻与采购入驻</h2>
     <p><strong>供应商入驻申请</strong>是新供应商进入平台的方式，通过一系列<strong>状态</strong>从初始草稿推进至最终决策。在网络安全团队审查供应商之前，该供应商必须首先通过您的<strong>采购流程完成入驻</strong>并获得有效的<strong>供应商 ID（VID）</strong>。本节将解释原因及具体操作方式。</p>
 
     <h3>入驻流程（状态）</h3>
@@ -1084,14 +1152,14 @@
     </ul>
     <figure class="doc-figure">
         <img src="app/docs/vendor-info-card.png" alt="Vendor Information card showing Procurement Onboarding and Vendor ID fields" loading="lazy">
-        <figcaption><strong>供应商信息卡片。</strong>供应商提交之前，<strong>Vendor ID（VID）</strong>和采购入驻字段都需要填写。<em>注意：</em>在从早期版本升级的实例中，该字段可能仍显示为 <strong>"VSU Onboarded"</strong>；在 v2.6.2 中标签为 <strong>"Procurement Onboarding"</strong> &mdash; 是同一个字段。</figcaption>
+        <figcaption><strong>供应商信息卡片。</strong>提交供应商之前，<strong>供应商 ID (VID)</strong> 和采购入职字段都需要填写。<em>注意：</em>早期版本的模板可能仍将此字段称为 <strong>"VSU Onboarded"</strong>；它们是同一个字段。</figcaption>
     </figure>
 
     <h3>提交供应商进行审查</h3>
     <ol class="steps">
         <li>从 <span class="menu-label">Vendor Onboarding</span> 列表中打开供应商（申请必须处于 <strong>Draft</strong> 状态）。</li>
         <li>在<strong>供应商信息</strong>卡片中，将 <span class="field-label">Procurement Onboarding</span> 设置为<strong>是</strong>，并输入有效的 <span class="field-label">Vendor ID（VID）</span>（4&ndash;8 位数字）。保存更改。</li>
-        <li>点击 <span class="btn-label">Submit for Review</span>。系统将要求您确认：<em>"Submit this vendor for review? The vendor must have a valid VID and be onboarded at VSU."</em></li>
+        <li>点击 <span class="btn-label">Submit for Review</span>。系统将要求您确认：<em>"Submit this vendor for review? The vendor must have a valid VID and be onboarded at VSU."</em>这适用于供应商页面上的按钮。通过引入表单提交的请求不需要这两项，因为新供应商通常在采购部门能够创建供应商 ID 之前就先接受审查。</li>
         <li>如果两项检查都通过，状态将变为 <strong>Submitted</strong>，并通知网络安全团队。</li>
     </ol>
     <div class="callout callout-danger">
@@ -1105,11 +1173,11 @@
 </div>
 
 <div class="doc-section" id="custom-onboarding">
-    <h2>自定义入驻字段与自定义数据标签页 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>标准供应商字段（名称、域名、等级、VAT 等）满足大部分需求，但每个组织都会跟踪一些额外内容。在 v2.6.2 中，入驻模板可以定义没有标准供应商列的<strong>自定义字段</strong>。这些字段的值按供应商采集，并显示在供应商的<strong>自定义数据（Custom Data）</strong>标签页上。</p>
+    <h2>自定义入驻字段与自定义数据标签页</h2>
+    <p>标准供应商字段（名称、域名、层级、VAT 等）可满足大多数需求，但每个组织都有一些额外要跟踪的内容。引入模板可以定义没有对应标准供应商列的<strong>自定义字段</strong>。其值按供应商采集，并显示在供应商的<strong>自定义数据</strong>选项卡上。</p>
 
     <h3>自定义值的存放位置：自定义数据标签页</h3>
-    <p>打开一个供应商（<span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Vendor Onboarding</span> &rarr; <span class="menu-label">My Vendors</span> &rarr; 打开供应商）。如果该供应商的入驻模板定义了任何自定义字段，<strong>自定义数据</strong>标签页会与其他供应商标签页并列显示，并注明存档中有多少个自定义值。该标签页在您点击 <span class="btn-label">Edit</span> 之前为只读；进行更改后点击 <span class="btn-label">Save Custom Data</span>。字段按其模板章节分组。允许查看但不允许编辑某字段的用户会看到该字段标记为<em>（仅查看）</em>。</p>
+    <p>从 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">利益相关者</span> &rarr; <span class="menu-label">供应商引入</span> 打开一个供应商。如果该供应商的引入模板定义了任何自定义字段，其他供应商选项卡旁会出现<strong>自定义数据</strong>选项卡，并显示已存档的自定义值数量。在您点击 <span class="btn-label">编辑</span> 之前，该选项卡为只读；进行更改后点击 <span class="btn-label">保存自定义数据</span>。字段按其模板章节分组。有权查看但无权编辑某字段的用户会看到它标有 <em>（仅查看）</em>。即使没有自定义字段，该选项卡也会显示，因为其中还包含问卷答复人，无需点击“编辑”即可更改。</p>
 
     <h3>定义自定义字段（管理员）</h3>
     <p>自定义字段其实就是<strong>入驻（Onboarding）</strong>类别模板上的一个问题，其 <span class="field-label">Field Name</span> <em>不是</em>内置供应商列。共有两个步骤，均在管理门户中完成：</p>
@@ -1118,7 +1186,7 @@
         <li><strong>添加映射到它的问题。</strong>在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template Builder</span> 中，打开您的入驻模板，添加一个问题，并将其 <span class="field-label">Field Name</span> 设置为您刚刚注册的字段。请参阅 <a href="#admin-templates">评估模板构建器</a>。</li>
     </ol>
 
-    <h3>用于更丰富答案的新字段类型 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>用于更丰富答案的新字段类型</h3>
     <p>除了现有的文本、数字、日期、下拉和单选类型外，问题（自定义或标准）现在还可以使用：</p>
     <table class="doc-table">
         <tr><th>类型</th><th>供应商看到的内容</th></tr>
@@ -1129,7 +1197,7 @@
     </table>
     <p>对应的单选类型（<strong>Dropdown</strong>、<strong>Radio Buttons</strong>、<strong>Button Group</strong>）仍然可用。多选类型需要一个 <span class="field-label">Options</span> 列表（每行一个）。</p>
 
-    <h3>控制谁可以查看和编辑字段（基于角色的访问控制） <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>控制谁可以查看和编辑字段（基于角色的访问控制）</h3>
     <p>在入驻模板上，每个<strong>自定义</strong>章节和问题都带有两个角色控制，因此您可以让不该看到敏感字段的人无法看到：</p>
     <ul>
         <li><span class="field-label">Visible to Roles</span> &mdash; 哪些角色可以<em>查看</em>该字段。</li>
@@ -1149,24 +1217,24 @@
 </div>
 
 <div class="doc-section" id="ai-review">
-    <h2>供应商 AI 审查 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>部分供应商提供使用人工智能的服务。这些供应商可能带来不同的风险，因此 v2.6.2 新增了专属的 <strong>AI Review</strong> 状态，在审查过程中对其进行单独跟踪。</p>
+    <h2>供应商 AI 审查</h2>
+    <p>一些供应商提供使用人工智能的服务。这些供应商可能带来不同的风险，因此专门的 <strong>AI 审查</strong>状态会在审查过程中单独跟踪它们。</p>
 
     <h3>供应商如何进入 AI 审查</h3>
-    <p>在<strong>供应商信息</strong>卡片上有一个 <span class="field-label">Services Use AI</span> 字段。当此字段设置为<strong>是</strong>时，授权审查员（<strong>Cyber TPRM</strong> 用户或<strong>管理员</strong>，在编辑供应商时）将在该字段正下方看到 <span class="btn-label">Force AI Review</span> 链接。</p>
+    <p>在<strong>供应商信息</strong>卡片上有一个 <span class="field-label">Services Use AI</span> 字段。当此字段设置为<strong>是</strong>时，授权审查员（<strong>Cyber TPRM</strong> 用户或<strong>管理员</strong>）将在该字段正下方看到 <span class="btn-label">Force AI Review</span> 链接。</p>
     <ol class="steps">
         <li>打开供应商并确认 <span class="field-label">Services Use AI</span> 设置为<strong>是</strong>。</li>
         <li>点击 <span class="btn-label">Force AI Review</span>，确认提示：<em>"Force this vendor into AI Review?"</em></li>
         <li>供应商的状态变为 <strong>AI Review</strong>。</li>
     </ol>
     <div class="callout callout-info">
-        <strong>为何链接可能不显示？</strong><strong>Force AI Review</strong> 链接仅在以下条件全部满足时显示：（1）您有审批权限，（2）您处于编辑模式，（3）<strong>Services Use AI</strong> 为<strong>是</strong>，（4）供应商尚未处于 AI Review 状态。如果 <strong>Services Use AI</strong> 为"否"，您将看到提示 <em>"AI Review can only be forced for vendors whose services use AI."</em></p>
+        <strong>为何链接可能不显示？</strong><strong>Force AI Review</strong> 链接仅在以下条件全部满足时显示：（1）您有审批权限，（2）<strong>Services Use AI</strong> 为<strong>是</strong>，（3）供应商尚未处于 AI Review 状态。如果 <strong>Services Use AI</strong> 为"否"，您将看到提示 <em>"AI Review can only be forced for vendors whose services use AI."</em>
     </div>
     <p>在 <a href="#procurement-cyber-status">采购网络安全状态</a>页面和供应商列表的 <strong>Review</strong> 筛选器中，处于 <strong>In Review</strong> 和 <strong>AI Review</strong> 状态的供应商会一起显示——因此正在进行 AI 审查的供应商不会因此被隐藏。</p>
 </div>
 
 <div class="doc-section" id="procurement-cyber-status">
-    <h2>采购网络安全状态 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>采购网络安全状态</h2>
     <p><strong>网络安全状态</strong>页面为<strong>采购团队</strong>提供一个简洁、实时的视图，显示网络安全团队正在审查哪些供应商以及每个供应商的最新进展——无需访问完整的安全工具。网络安全团队发布简短的带日期更新；采购团队在此处（以及每周电子邮件中）查阅。</p>
     <p>从 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Cyber Status</span> 打开。<strong>Procurement</strong>、<strong>Cyber TPRM</strong> 和<strong>管理员</strong>用户均可访问。</p>
     <figure class="doc-figure">
@@ -1208,11 +1276,11 @@
 </div>
 
 <!-- ================================================================
-     INTEGRATIONS: GRIP + ZSCALER (NEW IN 2.6.2)
+     INTEGRATIONS: GRIP, HERO, ZSCALER
      ================================================================ -->
 <div class="doc-section" id="shadow-saas-grip">
-    <h2>Grip 影子 SaaS 集成 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>"影子 SaaS"是指员工未经正式批准就在使用的云应用。<strong>Grip Security</strong> 是一项用于发现这些应用的服务。在 v2.6.2 中，您可以连接 Grip 账户，让平台自动拉取 Grip 发现的应用——包括每个应用的用户数量、风险评分和安全警报——并在您的 <a href="#tprm-shadow-saas">影子 SaaS</a> 页面上列出它们。</p>
+    <h2>Grip 影子 SaaS 集成</h2>
+    <p>“Shadow SaaS”指员工使用但从未经过正式批准的云应用。<strong>Grip Security</strong> 是一项发现此类应用的服务。连接您的 Grip 账户后，平台会自动拉取 Grip 发现的应用，以及每个应用的使用人数、风险评分和安全警报，并将它们列在您的 <a href="#tprm-shadow-saas">Shadow SaaS</a> 页面上。</p>
     <p>管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> 的 <strong>Grip</strong> 标签页中进行配置。Grip 是两个影子 SaaS 提供商之一（另一个是 <a href="#shadow-saas-hero">Hero</a>），每次只能启用其中一个。</p>
 
     <h3>连接 Grip（分步操作）</h3>
@@ -1238,23 +1306,23 @@
         <figcaption><strong>影子 SaaS 页面。</strong>已发现和导入的应用，包含风险信息和操作按钮。已作为供应商入驻的应用在后续同步中会被跳过，您忽略的内容会保持忽略状态。</figcaption>
     </figure>
 
-    <h3>实时（Live）与本地（Local，缓存）数据源 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>实时（Live）与本地（Local，缓存）数据源</h3>
     <p>在 Grip Security Connection 卡片上，<span class="field-label">Data source</span> 控制 Grip 页面从何处读取数据：</p>
     <ul>
         <li><strong>Live</strong> &mdash; 每个页面都调用 Grip API。始终为最新数据，但对 API 的负载更重。</li>
         <li><strong>Local (Hydrated/cached)</strong> &mdash; 从平台数据库中保存的 Grip 数据副本提供数据。对 API 的负载更轻。在 Local 模式下，每次同步都会<strong>完全刷新</strong>该副本；两次同步之间，页面从快照提供数据，而不调用 Grip。</li>
     </ul>
 
-    <h3>观察和控制同步 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>观察和控制同步</h3>
     <p>同步运行时，<strong>Last Sync</strong> 卡片会显示实时进度读数——<em>&ldquo;Hydrating per-app rosters &mdash; NN% (D / T apps)&rdquo;</em>——在其上方有一个 <span class="btn-label">Stop Sync</span> 按钮，可协作式取消本次运行。要彻底清除本地提供的 Grip 数据，请使用同一卡片上的 <span class="btn-label">Truncate Data</span>：它会清空 Grip 镜像表、影子 SaaS 列表上的 Grip 行，以及标记在供应商记录上的 Grip 遥测数据（SaaS 数据标签页）。您的同步历史会被保留，下次同步会从 Grip 重新加载所有内容。</p>
 
-    <h3>SecurityScorecard (SSC) 评级 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>SecurityScorecard (SSC) 评级</h3>
     <p>连接 Grip 后，<strong>SSC</strong> 列会在影子 SaaS 列表、供应商 SRS 列表以及供应商的 SaaS 数据标签页上显示每个应用或供应商的 <strong>SecurityScorecard</strong> 字母评级（A&ndash;F）。它仅在启用 Grip 时显示。</p>
 
-    <h3>供应商 &ldquo;SaaS 数据&rdquo; 标签页 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>供应商 &ldquo;SaaS 数据&rdquo; 标签页</h3>
     <p>当某个供应商与 Grip 发现的应用相匹配时，该供应商页面上会出现一个只读的 <strong>SaaS Data</strong> 标签页，无需离开供应商即可呈现同步期间收集的 Grip 遥测数据：<strong>First Discovered</strong>（首次发现）、<strong>Active Accounts</strong>（活跃账户，链接到受影响用户列表）、<strong>Last Known Usage</strong>（最近已知使用）、应用分类、<strong>Security Scorecard</strong> 评级、类别、AI 深度、合规信号，以及 SAML/MFA 支持情况。</p>
 
-    <h3>Grip 违规警报 <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>Grip 违规警报</h3>
     <p>Grip 还可以将安全事件输入到平台中。在连接卡片上勾选 <span class="field-label">Flow Grip breach information into Breach / Cyber Alerts</span>，Grip 的 &ldquo;Security Incident Detected&rdquo; 警报就会在每次同步时写入您的 <a href="#breach-alerts">违规/网络安全警报</a>列表。（这还需要在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span> 下启用违规/网络安全警报功能。）</p>
     <div class="callout callout-info">
         <strong>个人数据在静态存储时加密。</strong>缓存的 Grip 数据中的姓名、电子邮件地址和其他个人详细信息在数据库中被加密，仅在应用中显示或由 API 返回时才解密。这是自动进行的，无需任何配置。
@@ -1262,8 +1330,8 @@
 </div>
 
 <div class="doc-section" id="posture-management-role">
-    <h2>态势管理角色（Grip） <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>Grip 会检查您已连接的 SaaS 租户（例如 Okta 租户或 Microsoft 365 租户）的安全设置，结果显示在 <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">态势管理</span> 下。<strong>Posture Management</strong> 群组可让您仅向某人授予<em>所选</em>租户的态势访问权限。例如，Okta 管理员可以查看 Okta 租户的态势，而无法查看平台中的任何其他内容。仅在启用 <a href="#shadow-saas-grip">Grip 集成</a>时才提供此群组。</p>
+    <h2>态势管理角色（Grip）</h2>
+    <p>Grip 检查您已连接的 SaaS 租户（例如 Okta 租户或 Microsoft 365 租户）的安全设置，结果显示在 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">Shadow SaaS</span> &rarr; <span class="menu-label">安全态势</span> &rarr; <span class="menu-label">态势管理</span> 下。借助<strong>态势管理</strong>组，您可以让某人仅访问<em>选定</em>租户的安全态势。例如，Okta 管理员可以查看 Okta 租户的安全态势，而看不到平台中的任何其他内容。仅当 <a href="#shadow-saas-grip">Grip 集成</a>启用时才提供该组。</p>
 
     <h3>态势管理用户可以看到的内容</h3>
     <ul>
@@ -1298,8 +1366,8 @@
     <p>如需停止这些邮件，请在同一标签页取消勾选 <span class="field-label">发送态势豁免邮件</span>。请求和审批仍照常进行，只是不再发送邮件。</p>
     <p>如需将新请求发送到指定地址（例如共享邮箱），请在同一标签页的 <span class="field-label">豁免请求收件人</span> 中填写，用逗号分隔。该栏为空时，向每位可查看所有租户的审批人发送。审批结果邮件始终发送给申请人。</p>
 
-    <h3>ACL 组管理中的权限</h3>
-    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">ACL 组管理</span> 会显示 <strong>态势管理（Grip）</strong> 部分，其中包含三项权限：</p>
+    <h3>ACL 群组页面上的权限</h3>
+    <p><span class="menu-label">管理</span> &rarr; <span class="menu-label">ACL 群组</span> 显示<strong>态势管理（Grip）</strong>部分，其中有三项权限：</p>
     <table class="doc-table">
         <tr><th>权限</th><th>允许的操作</th></tr>
         <tr><td><code>posture.view</code></td><td>查看授予该用户的租户的态势管理和 ITDR</td></tr>
@@ -1313,7 +1381,7 @@
 </div>
 
 <div class="doc-section" id="shadow-saas-hero">
-    <h2>Hero 影子 SaaS 集成 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>Hero 影子 SaaS 集成</h2>
     <p><strong>HERO Security</strong> 是另一种影子 SaaS 提供商。您可以连接 HERO 账户（而非 Grip），平台将把 HERO 发现的供应商——包括状态、风险评分、最活跃联系人和用户数量——拉取到同一个 <a href="#tprm-shadow-saas">影子 SaaS</a> 列表中。Grip 和 Hero <strong>互斥</strong>：启用 Hero 会自动禁用 Grip（反之亦然），因此列表始终只由一个提供商提供数据。</p>
     <p>管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> 的 <strong>Hero</strong> 标签页中进行配置。</p>
 
@@ -1342,7 +1410,7 @@
 </div>
 
 <div class="doc-section" id="zscaler">
-    <h2>Zscaler 封锁集成 <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>Zscaler 封锁集成</h2>
     <p><strong>Zscaler</strong> 是一种可以封锁网站访问的网络安全服务。通过此集成，当您在影子 SaaS 页面<strong>拒绝</strong>一个未经授权的应用时，平台可以自动将该应用的网络域名添加到您的 Zscaler 账户封锁列表中——使人们无法再访问该网站。之后点击<strong>允许</strong>将解除封锁。</p>
     <p>管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> 的 <strong>Zscaler Connection</strong> 卡片中进行配置。</p>
 
@@ -1365,8 +1433,8 @@
 
 
 <div class="doc-section" id="breach-alerts">
-    <h2>违规/网络安全警报 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p><strong>违规/网络安全警报（Breach / Cyber Alerts）</strong>页面将您供应商供应链的违规和威胁情报信号集中于一处。从侧边栏的 <span class="menu-label">Breach / Cyber Alerts</span> &rarr; <span class="menu-label">Breach Alerts</span> 打开它；红色徽标显示新警报的数量。</p>
+    <h2>违规/网络安全警报</h2>
+    <p><strong>泄露 / 网络警报</strong>页面将您供应商供应链的泄露和威胁情报信号集中在一处。从 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">泄露 / 网络警报</span> &rarr; <span class="menu-label">泄露警报</span> 打开；红色徽标显示新警报的数量。管理员、网络 TPRM 用户和审计员可以查看。</p>
 
     <h3>警报的来源</h3>
     <p>警报包括由 AI 违规和 OSINT 扫描器发现的违规（请参阅 <a href="#admin-ai">AI 集成</a>），以及在启用时来自 <a href="#shadow-saas-grip">Grip</a> 的安全事件。每条警报显示受影响的实体、可能受影响的用户、涉及的技术，以及检测到的时间。对于您<strong>尚未</strong>作为供应商入驻的 SaaS 应用上发生的事件，会标记为 <strong>&ldquo;Shadow SaaS&rdquo;</strong> 并注明可能受影响的用户数量；如果该应用之后完成入驻，未来的事件将改为附加到该供应商上。</p>
@@ -1385,25 +1453,76 @@
 
 
 <!-- ================================================================
-     ADMIN PORTAL
+     LEGAL: CCPA AND CONTRACTS (CLM)
      ================================================================ -->
+<div class="doc-section" id="legal-overview">
+    <h2>法务板块：CCPA 和合同 (CLM)</h2>
+    <p>侧边栏的 <span class="menu-label">法务</span> 板块包含两个可选模块。在管理员启用之前，两者均处于关闭状态。</p>
+    <ol class="steps">
+        <li>转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span>。</li>
+        <li>启用 <strong>CCPA 模块</strong>、<strong>合同生命周期管理 (CLM)</strong> 或两者，然后点击 <span class="btn-label">保存功能设置</span>。</li>
+        <li>在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">用户</span> 中使用 <span class="btn-label">组</span> 按钮为人员分配适当的组，例如<strong>法务</strong>或<strong>采购</strong>。</li>
+    </ol>
+    <p>关闭某个模块会隐藏其页面、模板和问题。其数据会保留，重新启用时恢复。</p>
+    <h3>各项功能的位置</h3>
+    <table class="doc-table">
+        <tr><th>页面</th><th>您在此做什么</th><th>谁能看到</th></tr>
+        <tr><td><span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span></td><td>合同列表、新建合同、续约、等待您处理的审批。它链接到仪表板、手册、导入页面和设置</td><td>法务、采购、网络 TPRM、管理员 *</td></tr>
+        <tr><td><span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同仪表板</span></td><td>图表以及需要关注的合同列表</td><td>相同的人员</td></tr>
+        <tr><td><span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">CCPA 供应商</span></td><td>属于 CCPA 范围的供应商、其问卷及差距</td><td>法务、网络 TPRM、管理员</td></tr>
+        <tr><td><span class="menu-label">待签署</span>（侧边栏顶部）</td><td>等待您签名的合同</td><td>签署授权人</td></tr>
+        <tr><td><span class="menu-label">CLM 设置</span>（在“合同”页面上，或 <span class="menu-label">管理</span> &rarr; <span class="menu-label">CLM 设置</span>）</td><td>访问策略、审批规则、提醒，以及与 Microsoft 365、DocuSign 和 Acrobat Sign 的连接</td><td>管理合同的人员；连接设置仅限管理员</td></tr>
+    </table>
+    <p>* 这是默认设置。<a href="#legal-clm-access">合同访问策略</a>可以更改谁阅读和谁管理合同。</p>
+    <h3>合同从始至终的流程</h3>
+    <ol>
+        <li>采购或法务<a href="#legal-clm-create">创建合同</a>并上传初稿。</li>
+        <li>法务<a href="#legal-clm-ai">对照手册检查合同</a>和供应商风险，并添加缺失的保护条款。</li>
+        <li>法务<a href="#legal-contract-portal">与合同相对方共享合同</a>并处理对方的更改。</li>
+        <li>同事们在<a href="#legal-clm-final-review">最终审查</a>之后<a href="#legal-clm-approval-rules">批准</a>最终版本。</li>
+        <li>合同<a href="#legal-contract-signature">签署</a>后变为“已签署”。</li>
+        <li><a href="#legal-clm-renewals">续约提醒</a>及时提醒您续约、重新谈判或发出通知。</li>
+    </ol>
+</div>
+
 <div class="doc-section" id="legal-ccpa">
-    <h2>法务：CCPA 供应商 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>可选的 <strong>CCPA 模块</strong>帮助法务团队找出并评估根据《加州消费者隐私法》(CCPA) 处理加州居民个人信息的供应商。管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> 中启用该模块。</p>
+    <h2>CCPA 供应商</h2>
+    <p><strong>CCPA 模块</strong>帮助您查找并评估根据《加州消费者隐私法》处理加州居民个人信息的供应商。管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用它。</p>
+    <h3>1. 引入表单提出范围界定问题</h3>
+    <p>新的供应商请求会包含<strong>加州隐私 (CCPA)</strong> 部分，其中有五个简短问题：供应商是否会访问加州居民的个人信息，是否进行广告跟踪或将我们的数据用于自身目的，数据是否敏感，供应商是否向我们提供个人数据，以及是否涉及 16 岁以下未成年人或自动化决策。答复决定三件事：</p>
     <ul>
-        <li><strong>入驻时界定范围：</strong>供应商入驻申请中会增加一个简短的 <span class="field-label">加州隐私 (CCPA)</span> 部分。当回答表明供应商属于范围内时，该供应商会获得 CCPA 标记，并向 <strong>Legal</strong> 组的所有成员发送邮件。</li>
-        <li><strong>CCPA 供应商列表：</strong><span class="menu-label">法务</span> &rarr; <span class="menu-label">CCPA 供应商</span> 显示属于范围内、不属于范围内或尚未评估的供应商，以及其风险层级、可能的角色（服务提供商、承包商或第三方）和问卷进度。</li>
-        <li><strong>问卷与差距：</strong>Legal、Cyber TPRM 和管理员从供应商的评估选项卡发送 <span class="field-label">CCPA 供应商隐私评估</span>。每个不符合要求的回答都会作为差距列出，并附带法律条文引用和严重程度。</li>
-        <li><strong>手动覆盖：</strong>管理员和 Cyber TPRM 用户可以在供应商记录上设置或清除 CCPA 标记。该更改会被审计记录。</li>
+        <li><strong>状态：</strong><span class="status-label">属于 CCPA 范围</span>、<span class="status-label">不属于 CCPA 范围</span> 或 <span class="status-label">未评估</span>。</li>
+        <li><strong>风险：</strong>高风险或标准风险。</li>
+        <li><strong>可能的角色：</strong>服务提供商或承包商、第三方（出售或共享），或数据来源或数据经纪商。角色由法务确认。</li>
     </ul>
+    <p>当供应商被确定属于范围时，它会获得 CCPA 徽标，并向<strong>法务</strong>组发送电子邮件。结果显示在供应商<strong>供应商</strong>选项卡的<strong>加州隐私 (CCPA)</strong> 卡片上。</p>
+    <h3>2. 处理 CCPA 供应商列表</h3>
+    <p>打开 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">CCPA 供应商</span>。<span class="field-label">属于范围</span>、<span class="field-label">不属于范围</span> 和 <span class="field-label">未评估</span> 选项卡对供应商进行分类。每行显示风险、可能的角色、状态是来自答复还是手动设置、问卷状态以及未解决的差距。在“供应商引入”列表中，<span class="field-label">仅 CCPA</span> 筛选器显示相同的供应商。</p>
+    <h3>3. 发送问卷</h3>
+    <ol class="steps">
+        <li>打开供应商并转到其<strong>评估</strong>选项卡。</li>
+        <li>点击 <span class="btn-label">+ 新建评估</span>，然后选择 <strong>CCPA Vendor Privacy Assessment</strong>。</li>
+        <li>核对收件人并创建。供应商会通过电子邮件收到链接。</li>
+    </ol>
+    <p>该问卷有 10 个部分共 60 个问题；不适用于该供应商的问题保持隐藏。它从不自动发送。法务、网络 TPRM 和管理员可以将其发送给任何供应商。</p>
+    <h3>4. 弥补差距</h3>
+    <p>每个不满足要求的答复都会列为<strong>差距</strong>，并附其法律引用、严重程度以及应向对方提出什么要求的指导。供应商永远看不到此列表。对每项差距记录一个决定并附备注：未解决、整改中、已接受风险、已解决或不适用。管理员和网络 TPRM 用户还可以将差距转为供应商<a href="#tprm-action-plan">行动计划</a>中的后续事项。</p>
+    <h3>手动设置状态</h3>
+    <p>管理员和网络 TPRM 用户可以在 CCPA 卡片上打开 <span class="field-label">手动设置 CCPA 状态</span>，选择状态并给出原因。手动设置的状态会一直保留，直到您再次选择 <span class="field-label">使用入驻答复</span>。每次更改都会记录。</p>
+    <div class="callout callout-info">
+        <strong>CCPA 与合同：</strong>当 CLM 也启用时，属于范围的供应商的合同会显示 <strong>CCPA 运行手册</strong>，用于将所需条款写入合同。请参阅<a href="#legal-clm-ai">手册、AI 审查和运行手册</a>。
+    </div>
+    <div class="callout callout-warning">
+        <strong>并非法律意见：</strong>范围界定结果和差距列表帮助您的法律顾问更快地开展工作。它们不能替代法律决定。
+    </div>
 </div>
 
 <div class="doc-section" id="legal-contracts">
-    <h2>法务：合同 (CLM) <span class="new-badge">2.6.2 新功能</span></h2>
-    <p><strong>合同生命周期管理</strong>将每份合同、它的每个版本以及发生在它身上的一切集中保存在一处。管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> 中启用该功能；从 <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span> 打开。管理员、Cyber TPRM、Legal 和 Procurement 可以查看合同。</p>
+    <h2>合同 (CLM)：状态、版本和批注</h2>
+    <p><strong>合同生命周期管理</strong>将每份合同、它的每个版本以及发生在它身上的一切集中保存在一处。管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用它；从 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span> 打开。<a href="#legal-clm-access">合同访问策略</a>决定谁阅读和谁管理合同。</p>
 
     <h3>状态以及谁可以编辑</h3>
-    <p>合同依次经历 <strong>受理、起草、法务审查、谈判、审批、待签署、已签署</strong>（或 <strong>已到期</strong> / <strong>已终止</strong>）。采购人员提交申请，并可在“受理”和“起草”阶段编辑，然后将其送交法务审查。从“法务审查”到“审批”期间，采购人员只能查看合同，除非法务用户在 <span class="field-label">采购编辑权限</span> 卡片中为指定人员授予该合同的编辑权限。<strong>待签署</strong> 会锁定一个最终版本（其中不能留有修订或批注）：在法务将合同移回之前，无法上传任何新内容。</p>
+    <p>合同依次经历<strong>受理、起草、法务审查、谈判、审批、待签署、已签署</strong>（或<strong>已到期</strong> / <strong>已终止</strong>）。采购发起请求，可在“受理”和“起草”阶段编辑，然后将其送交法务审查。从“法务审查”到“审批”期间，采购只能查看合同，除非法务用户在 <span class="field-label">采购编辑权限</span> 卡片中为指定人员授予该合同的编辑权限。<strong>待签署</strong>会锁定一个最终版本（其中不留任何修订、批注或隐藏文本）：在法务将合同移回之前，无法上传任何新内容。</p>
 
     <h3>版本、比较以及对每个文件的审查</h3>
     <ul>
@@ -1424,19 +1543,79 @@
     <p>版本中的 Word 批注会被标记为 <strong>内部</strong> 或 <strong>共享</strong>。只有共享批注会进入提供给合同相对方的副本。您还可以向文档添加批注，或添加一条永远不会写入任何文件的内部备注。</p>
 
     <h3>AI 审查与提问（可选）</h3>
-    <p>当管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> 中启用 <span class="field-label">合同 AI 审查</span> 后，法务人员可以对照合同 <span class="field-label">手册</span> 检查某个版本，获取版本之间更改的解释，并提出诸如 &quot;本合同是否允许供应商对我们的数据使用 AI？&quot; 之类的问题。回答会引用合同原文，建议的措辞可以作为修订应用到文档中。合同文本会发送到在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI 集成</span> 中配置的 AI 平台。</p>
+    <p>法务可以对照自己的手册检查某个版本、就其提问并让系统起草修改。请参阅<a href="#legal-clm-ai">手册、AI 审查和运行手册</a>。</p>
 
     <h3>活动日志</h3>
     <p>每次上传、下载、状态更改、决定和门户操作都会记录在防篡改日志中：每条记录都与前一条记录链接成链，页面会显示该链是否完整。</p>
 </div>
 
+<div class="doc-section" id="legal-clm-create">
+    <h2>创建合同并再次找到它</h2>
+    <h3>新建合同</h3>
+    <ol class="steps">
+        <li>打开 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span>，然后点击<strong>新建合同</strong>。</li>
+        <li>输入 <span class="field-label">标题</span> 并选择 <span class="field-label">合同类型</span>：主服务协议 (MSA)、专业服务协议（PSA）、工作说明书 (SOW)、订单、数据处理协议 (DPA)、保密协议 (NDA)、业务伙伴协议 (BAA)、修正案、续约、许可协议、附函或其他。</li>
+        <li>在 <span class="field-label">供应商</span> 框中按公司、域名或联系人姓名或电子邮件查找供应商，并<strong>从列表中选择</strong>。仅手动输入的文字不会关联任何供应商。正是这一关联将供应商的风险、保险和 CCPA 状态带入合同。</li>
+        <li>填写您知道的 <span class="field-label">合同相对方（法律实体）</span>、金额、币种和日期。法务可以设置 <span class="field-label">法务负责人</span>；还可以设置 <span class="field-label">采购/寻源负责人</span>。</li>
+        <li>创建合同。合同从 <span class="status-label">受理</span> 状态开始。在其页面上上传 Word 或 PDF 初稿。</li>
+    </ol>
+    <h3>合同列表</h3>
+    <ul>
+        <li><strong>选项卡：</strong><span class="field-label">进行中</span>、<span class="field-label">续约</span>、<span class="field-label">法务审查中</span>、<span class="field-label">待签署</span>、<span class="field-label">已关闭</span> 和 <span class="field-label">全部</span>。搜索框在所有这些选项卡中查找，<span class="btn-label">导出 CSV</span> 下载您看到的列表。</li>
+        <li><strong>等待您处理：</strong>请您审批的事项、同事遗留的职责以及删除请求显示在列表上方。</li>
+    </ul>
+    <h3>合同仪表板</h3>
+    <p><span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同仪表板</span> 显示进行中的合同、生效中的合同金额、等待签署的事项、未来 90 天内续约或到期的合同、每个阶段耗时多长，以及供应商最常提出异议的手册条款。点击某个条形可打开其背后的合同。<span class="field-label">需要关注</span> 列出有截止日期但尚无决定、通知缺失或迟发、存在保险差距，或超过 30 天没有进展的合同。</p>
+    <h3>供采购使用的合同</h3>
+    <p><span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">采购</span> &rarr; <span class="menu-label">合同</span> 是另一个页面：它列出随供应商归档的合同文件。已签署的 CLM 合同会自动归档到那里，其到期日期随合同而定，因此法务和采购始终使用同一个日期。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-ai">
+    <h2>手册、AI 审查、供应商风险和运行手册</h2>
+    <h3>手册</h3>
+    <p>手册是法务的条款清单，载明对每项条款的立场：首选措辞、可接受的备选措辞和红线。在“合同”页面上通过 <span class="menu-label">手册</span> 打开。条款可以附带标准条款文本、仅适用于某些合同类型，并在供应商具有某种风险时（例如处理个人信息时）成为必需条款。平台附带一份默认手册，法务可以修改。</p>
+    <h3>AI 审查</h3>
+    <p>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用 <span class="field-label">合同 AI 审查</span>，并在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">AI 集成</span> 中设置 AI 平台。之后合同文本会发送到该平台。</p>
+    <ul>
+        <li><strong>审查某个版本：</strong>手册中的每项条款都会得到一个结果（符合我方立场、可接受的备选立场、不如我们的备选立场或缺失），并附其依据的引文。自上一版本以来的更改会用通俗语言解释。</li>
+        <li><strong>就此合同提问：</strong>输入问题，例如“供应商能否未经我们同意更改其价格？”。答案仅来自合同，并附引文。</li>
+        <li><strong>起草修改：</strong>AI 将建议转化为确切的修改内容。您进行检查，保留的修改会成为新版本中的修订。</li>
+    </ul>
+    <p>每条引文都会与文档核对，隐藏文本从不发送，合同中试图向 AI 下达指令的文字不会被执行，而是报告给您。AI 审查不是法律意见，可能遗漏或误读条款。</p>
+    <h3>供应商风险和“添加到文档”</h3>
+    <p><span class="field-label">供应商风险</span> 卡片显示您自己的记录中关于该供应商的信息（入驻答复、安全评级、泄露警报、隐私审查），以及这些信息要求哪些保护条款。<span class="btn-label">添加到文档</span> 将缺失的保护条款以修订形式放入最新的 Word 版本。合同相对方永远看不到此卡片。</p>
+    <h3>运行手册</h3>
+    <p>运行手册是在适用时出现在合同页面上的检查清单。每份运行手册都可以将其缺失的条款作为修订添加，并显示签署前还需完成的事项。</p>
+    <table class="doc-table">
+        <tr><th>运行手册</th><th>显示条件</th><th>检查内容</th></tr>
+        <tr><td><strong>CCPA</strong></td><td>供应商属于 CCPA 范围</td><td>供应商的角色、CCPA 对该角色要求的条款、问卷及其未解决的差距</td></tr>
+        <tr><td><strong>抗量子加密</strong></td><td>供应商处理敏感数据</td><td>后量子加密条款，以及供应商的服务器是否接受抗量子密钥交换</td></tr>
+        <tr><td><strong>自动续约定价</strong></td><td>合同自动续期</td><td>除非双方签署修订协议，否则价格保持不变，并且通知期已记录在案</td></tr>
+    </table>
+</div>
+
+<div class="doc-section" id="legal-clm-word">
+    <h2>在 Word 网页版中协同编辑 (SharePoint)</h2>
+    <p>同事们可以在 Word 网页版中共同编辑草稿。合同相对方永远看不到 SharePoint；他们继续使用安全链接。</p>
+    <h3>当已连接 Microsoft 365 时</h3>
+    <ol class="steps">
+        <li>在合同上打开 <span class="field-label">在 Word 网页版中编辑(SharePoint)</span>，选择版本并点击 <span class="btn-label">在 Word 网页版中编辑</span>。一份开启了修订模式的副本会放入您的 SharePoint 库。</li>
+        <li>与同事一起编辑和批注。<span class="btn-label">检查更改</span> 显示最后修改者。</li>
+        <li>点击 <span class="btn-label">作为新版本带回</span>。它会成为新的内部版本，并接受常规检查。在那里添加的批注在您共享之前一直为内部批注。</li>
+    </ol>
+    <h3>当未连接时</h3>
+    <p>从同一卡片下载供 SharePoint 使用的副本，自行将其放入 SharePoint，完成后上传审阅过的副本。</p>
+    <h3>连接 Microsoft 365（管理员）</h3>
+    <p>打开 <span class="menu-label">CLM 设置</span> 并填写 <strong>Microsoft 365</strong> 卡片：目录 ID、应用程序 ID、证书或客户端密钥，以及 SharePoint 站点和库。该卡片列出了供您的 Microsoft 365 管理员执行的每个步骤。应用仅获得一个站点的访问权限 (Sites.Selected)。点击 <span class="btn-label">保存并测试</span>。</p>
+</div>
+
 <div class="doc-section" id="legal-contract-portal">
-    <h2>与合同相对方共享合同（安全链接） <span class="new-badge">2.6.2 新功能</span></h2>
+    <h2>与合同相对方共享合同（安全链接）</h2>
     <p>法务无需来回发送邮件附件，而是可以向合同相对方的法务团队发送一个<strong>安全链接</strong>。通过该链接，对方可以下载您选择的版本、上传回复、给您发送消息或确认同意。</p>
     <ol class="steps">
-        <li>在合同页面上，打开 <span class="field-label">与合同相对方共享</span> 和 <span class="field-label">发送安全链接</span>。</li>
-        <li>输入对方的邮箱（和姓名），选择要共享的版本、链接有效天数（1 到 60，默认 14）、是否允许对方上传回复，以及可选的留言。</li>
-        <li>点击 <span class="btn-label">创建链接</span>。链接会通过邮件发送给对方，并仅向您显示<strong>一次</strong>以供复制。FairTPRM 只存储链接的指纹，因此无法再次显示。</li>
+        <li>在合同上打开 <span class="field-label">与合同相对方共享</span> 卡片和 <span class="field-label">发送安全链接</span>。</li>
+        <li>输入对方的电子邮件（和姓名），选择要共享的版本、链接有效天数（1 至 60，默认 14）、是否允许对方上传回复，以及一条可选消息。</li>
+        <li>点击 <span class="btn-label">创建链接</span>。链接会通过电子邮件发送给对方，并显示给您以便复制。在链接有效期间，您可以通过 <span class="btn-label">显示链接</span> 再次显示它；此操作会记录在活动日志中。</li>
     </ol>
     <p><strong>合同相对方看到的内容：</strong>每次对方在新的浏览器中打开链接时，我们都会通过邮件向其发送一个 6 位验证码，因此转发出去的链接对其他人毫无用处。输入验证码后，对方可以下载共享的版本（不含内部批注）、上传 Word 或 PDF 文件、发送消息，并勾选复选框以确认同意所共享的版本。对方上传的文件会成为来自合同相对方的新版本，与您共享的版本匹配，并接受所有常规检查。</p>
     <p><strong>您看到的内容：</strong>卡片列出每个链接及其状态（有效、已过期、已撤回、已替换、已锁定）和打开次数，并显示对方的消息和同意记录。每当对方上传、留言或表示同意时，都会向合同的法务负责人（如无负责人，则向 Legal 组）发送邮件。</p>
@@ -1445,83 +1624,20 @@
     </div>
 </div>
 
-<div class="doc-section" id="legal-contract-signature">
-    <h2>电子签名 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>当合同处于<strong>待签署</strong>状态时，法务可以将锁定的版本发送给所有签署人，包括我方和合同相对方的签署人。签署人无需账户。最后一人签署后，FairTPRM 会添加完成证书、为 PDF 加盖印章，并将合同转为<strong>已签署</strong>。</p>
+<div class="doc-section" id="legal-clm-final-review">
+    <h2>签署前的最终审查</h2>
+    <p><span class="field-label">最终审查</span> 卡片是最新版本在送出征得同意或签署之前的最后一次检查。它需要启用 AI 审查。它查找未处理的更改和批注、文本中遗留的占位符和起草备注、缺失或变差的手册条款，以及相互不一致的金额、日期、定义、交叉引用和当事方名称。</p>
     <ol class="steps">
-        <li>将合同移至 <span class="field-label">待签署</span>。这会锁定待签署的版本（该版本不得包含修订、批注或隐藏文本）。</li>
-        <li>在 <span class="field-label">签名</span> 卡片中添加每位签署人：姓名、邮箱，以及可选的职务、公司和所属方（我方或对方）。最多 10 位签署人。</li>
-        <li>选择签署人是按所列顺序<strong>依次</strong>签署还是同时签署；请求有效天数（1 到 60，默认 30）；以及可选的消息。</li>
-        <li>点击 <span class="btn-label">发送签署</span>。轮到签署的每位签署人都会收到一封包含其专属链接的邮件。这些链接也会向您显示<strong>一次</strong>，以便在邮件未送达时复制。</li>
+        <li>对最新版本运行最终审查。可能需要几分钟。</li>
+        <li>逐项处理退回清单。每一项都可以通过 <span class="btn-label">起草修改</span> 转为修订。</li>
+        <li>上传或创建新版本并再次运行，直到卡片显示该版本已就绪。</li>
     </ol>
-    <h3>签署人需要做什么</h3>
-    <ol class="steps">
-        <li><strong>确认身份：</strong>打开链接后需输入 6 位验证码，验证码会通过邮件发送给签署人。如果无法访问其邮箱，转发出去的链接毫无用处。</li>
-        <li><strong>同意以电子方式签署：</strong>签署人阅读一份简短的同意告知（电子记录和电子签名、可应要求提供纸质副本、如何撤回同意），并勾选复选框。</li>
-        <li><strong>打开文档：</strong>待签署的 PDF 会在新标签页中打开。签署人必须先打开文档才能签署。</li>
-        <li><strong>签署：</strong>签署人输入全名（以及可选的职务），并勾选复选框，确认有意签署这份以其指纹标识的文档。签署人也可以<strong>拒绝</strong>签署并说明原因。</li>
-    </ol>
-    <p>所有人签署的是同一份 PDF。发送请求时会记录其 SHA-256 指纹，并由每位签署人确认，因此任何人都无法签署其他文件。</p>
-    <h3>已签署副本</h3>
-    <p>最后一人签署后，FairTPRM 会附加一份<strong>完成证书</strong>，列出每位签署人、其邮箱、完成验证、同意、打开文档和签署的时间、所输入的姓名、IP 地址和浏览器，以及文档指纹。随后会使用数字签名为 PDF 加盖印章：之后的任何更改都会在 Adobe Acrobat 或其他 PDF 阅读器的签名面板中显示为无效。系统会通过邮件向签署人和法务发送已签署副本的链接，法务还可以从签名卡片下载已签署副本以及当初发送的 PDF。</p>
-    <p><strong>可选的可信时间戳：</strong>管理员可以在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">功能</span> &rarr; <span class="field-label">合同生命周期管理 (CLM)</span> 中设置时间戳服务器（RFC 3161）。之后，每份已签署副本还会带有该服务器提供的时间戳，从而独立于本系统证明签署时间。如果无法连接该服务器，签名仍然有效，法务可以从签名卡片重新尝试加盖印章。</p>
-    <h3>跟踪与更改</h3>
-    <p>签名卡片显示每位签署人所处的步骤（已邀请、已打开链接、已验证、已同意、已打开文档、已签署、已拒绝、已锁定）。每当有人签署、拒绝或锁定其链接时，都会通过邮件通知法务。法务可以向签署人发送新链接（旧链接随即失效，已锁定的链接会被解锁），也可以说明原因后撤回整个请求。将合同移出“待签署”状态会自动撤回尚未结束的请求。已拒绝、已撤回或已过期的请求可以用新请求替代。</p>
-    <div class="callout callout-info">
-        <strong>内置保护：</strong>只有法务可以发送、重新发送或撤回请求。链接仅以指纹形式存储。验证码 10 分钟后过期，每小时最多 5 个；输错 20 次验证码会锁定链接。每个步骤（发送、申请验证码、验证、同意、打开文档、签署、拒绝、撤回、完成、下载）都会记录在合同的防篡改活动日志中。
-    </div>
-    <div class="callout callout-warning">
-        <strong>关于法律效力：</strong>这是一种简单电子签名，受美国 ESIGN Act 和 UETA 以及欧盟 eIDAS 认可。某些文档（例如某些房地产、家庭或经公证的文档，或要求使用合格电子签名的合同）不能以这种方式签署。如有疑问，请咨询您的法律顾问。
-    </div>
-</div>
-
-<div class="doc-section" id="legal-clm-access">
-    <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
-    <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">访问策略</span> 中设置。</p>
-    <table class="doc-table">
-        <tr><th>设置</th><th>谁可以做什么</th></tr>
-        <tr><td><strong>Small team</strong>（默认）</td><td>管理员和 Legal 管理合同。Cyber TPRM 可阅读和评论。Procurement 处理受理和起草，其余内容只能阅读。</td></tr>
-        <tr><td><strong>Enterprise</strong></td><td>职责分离。只有 Legal 管理合同。Cyber TPRM 阅读和评论。Procurement 处理受理和起草。审计人员阅读。管理员账户本身没有合同访问权限。只有在审批包获得批准之后，版本才能锁定以待签署。</td></tr>
-    </table>
-    <p>在您更改设置之前，页面会显示这一更改对每个人意味着什么。<strong>收紧</strong>策略立即生效。<strong>放宽</strong>策略只是提议：在 Legal 组的第二个人确认后才生效。每次锁定版本以待签署时，当时有效的策略修订号都会写入活动日志。</p>
-    <h3>受限合同</h3>
-    <p>可以将合同限制为仅其法务负责人和一份指名的访问列表可以访问，并注明原因。对其他所有人，该合同在各处都不显示：列表、计数、续约视图、关联协议、仪表板、名称建议、续约和保险邮件、文件下载以及 API（API 令牌永远无法访问受限合同）。打开其地址只会显示一条不透露任何名称的提示。</p>
-    <ul>
-        <li>审批人、代理人以及被交付通知函的人员会自动添加到访问列表。</li>
-        <li>管理该合同的最后一人不能从列表中移除。</li>
-        <li>可以添加没有合同角色的人员，使其只能阅读一份合同。</li>
-    </ul>
-    <h3>例外访问</h3>
-    <p>只有超级管理员才能打开自己无权查看的合同，并且必须提供书面原因。管理员以其他用户身份操作时，此功能不可用。这种访问：</p>
-    <p><strong>受限合同.</strong> 这些合同仅限访问列表中的人员。您可以看到它们存在及其期限，但看不到名称和文件。如需阅读，请申请临时访问。</p>
-    <ul>
-        <li>在设定的小时数后自动结束（默认 4 小时；1 到 24 小时，在访问策略卡片上设置）；</li>
-        <li>会写入合同的活动日志和审计日志；</li>
-        <li>会通过邮件报告给法务负责人和访问列表中的人员；</li>
-        <li>会保留在审查列表中，直到第二个人完成审查；</li>
-        <li>对于角色不管理合同的人员，只授予阅读权限。</li>
-    </ul>
-    <div class="callout callout-info">
-        <strong>须知：</strong>仪表板为每类受众分别保存缓存的数字，因此计数永远不会暴露受限合同的存在。
-    </div>
-</div>
-
-<div class="doc-section" id="legal-clm-account-changes">
-    <h2>账户变更时的合同职责 <span class="new-badge">3.1.0 新功能</span></h2>
-    <p>当账户被停用或删除（通过 SCIM、由管理员或由计划操作），或者失去某项职责所需的角色时，FairTPRM 会处理该人员的合同职责。每日检查会发现在其他任何地方所做的更改。<strong>不会自动重新分配任何内容：</strong>由法务人员决定谁来接手。</p>
-    <table class="doc-table">
-        <tr><th>该人员原为</th><th>会发生什么</th></tr>
-        <tr><td>有待处理审批的审批人</td><td>该审批被释放。审批包保持打开，在法务指定替代人或撤回审批包之前，合同不能锁定以待签署。已作出的决定保留在记录中，替代人可以看到。</td></tr>
-        <tr><td>未结合同的法务负责人或采购负责人</td><td>合同进入合同列表上的队列。法务在合同页面上指定继任者。</td></tr>
-        <tr><td>仍需完成应用内签名的签署人</td><td>该签名进入同一队列。系统绝不会替换签署人。</td></tr>
-        <tr><td>持有编辑权限、访问列表条目、通知函或已提议的策略更改</td><td>这些都会被收回。</td></tr>
-    </table>
-    <p>身份提供商经常多次报告同一更改：重复的报告不会创建第二个任务。重新激活账户不会恢复任何内容；职责由人员重新分配。每个步骤都会写入合同的活动日志和审计日志，管理合同的人员每次更改会收到一封邮件。</p>
+    <p>法务可以在 <span class="menu-label">CLM 设置</span> 中要求在进入“待签署”之前必须通过最终审查。仍可通过填写书面原因跳过该审查，原因会记入活动日志。</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
     <h2>审批规则和步骤 <span class="new-badge">3.1.0 新功能</span></h2>
-    <p>审批规则规定在合同可以签署之前必须由谁审批。规则由管理合同的人员在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">审批规则</span> 中维护。没有规则时，一切不变。</p>
+    <p>审批规则规定合同在签署之前必须由谁批准。它们由管理合同的人员在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">审批规则</span> 中维护。如果没有规则，法务在合同的 <span class="field-label">审批</span> 卡片上选择审批人，且仅在提出审批请求后才需要审批。</p>
     <p>一条规则的含义是：<em>某一类型</em>（或任何类型）且价值<em>至少达到某一金额</em>（或任何金额）的合同，需要在第 1 到第 5 步中的<em>某一步</em>，由<em>一位指名的人员</em>或<em>某个组的任意一名成员</em>审批。</p>
     <ol class="steps">
         <li>在审批规则卡片上，选择合同类型、金额及其币种、审批人（个人或组）和步骤，然后添加规则。</li>
@@ -1534,10 +1650,122 @@
         <li><strong>规则不能跳过。</strong>如果不是每条规则都有审批人，申请会被拒绝；申请人不能为规则作答；撤回审批包也不会解除规则的要求。</li>
         <li><strong>未知价值视为超过金额。</strong>没有价值的合同，或价值的币种与规则币种不同的合同，视为需要审批。</li>
         <li><strong>审批与条款绑定。</strong>审批涵盖确切的版本以及合同的类型、价值和币种。其中任何一项发生变化时，审批包不再有效，需要重新申请审批。</li>
-        <li><strong>检查两次。</strong>在版本锁定以待签署时检查规则，在发送签署时（内置电子签名或 DocuSign）再次检查，依据的是合同和规则在当时的状态。</li>
+        <li><strong>检查两次。</strong>在版本锁定待签署时检查规则，在发送签署时（内置电子签名、DocuSign 或 Acrobat Sign）再次检查，均以当时的合同和规则为准。</li>
         <li><strong>替代人保留原位置。</strong>接替已离开审批人的替代人接手相同的步骤和规则。</li>
     </ul>
     <p>添加、关闭和删除规则都会写入审计日志。</p>
+</div>
+
+<div class="doc-section" id="legal-contract-signature">
+    <h2>电子签名</h2>
+    <p>当合同处于<strong>待签署</strong>状态时，法务可以将锁定的版本发送给所有签署人，包括我方和合同相对方的签署人。签署人无需账户。最后一人签署后，FairTPRM 会添加完成证书、为 PDF 加盖印章，并将合同转为<strong>已签署</strong>。</p>
+    <ol class="steps">
+        <li>将合同移至 <span class="field-label">待签署</span>。这会锁定待签署的版本（该版本不得包含修订、批注或隐藏文本）。</li>
+        <li>在 <span class="field-label">签名</span> 卡片中添加每位签署人：姓名、电子邮件，以及可选的职务、公司和所属方（我方或合同相对方）。对于我方，您可以改为选择一位<a href="#legal-clm-signing-authorities">签署授权人</a>。最多 10 位签署人。</li>
+        <li>选择签署人是按所列顺序<strong>依次</strong>签署还是同时签署；请求有效天数（1 到 60，默认 30）；以及可选的消息。</li>
+        <li>点击 <span class="btn-label">发送签署</span>。轮到签署的每位签署人都会收到一封包含其专属链接的邮件。这些链接也会向您显示<strong>一次</strong>，以便在邮件未送达时复制。</li>
+    </ol>
+    <h3>签署人需要做什么</h3>
+    <ol class="steps">
+        <li><strong>确认身份：</strong>打开链接后需输入 6 位验证码，验证码会通过邮件发送给签署人。如果无法访问其邮箱，转发出去的链接毫无用处。</li>
+        <li><strong>同意以电子方式签署：</strong>签署人阅读一份简短的同意告知（电子记录和电子签名、可应要求提供纸质副本、如何撤回同意），并勾选复选框。</li>
+        <li><strong>打开文档：</strong>待签署的 PDF 会在新标签页中打开。签署人必须先打开文档才能签署。</li>
+        <li><strong>签署：</strong>签署人输入全名（以及可选的职务），并勾选复选框，确认有意签署这份以其指纹标识的文档。签署人也可以<strong>拒绝</strong>签署并说明原因。</li>
+    </ol>
+    <p>所有人签署的是同一份 PDF。发送请求时会记录其 SHA-256 指纹，并由每位签署人确认，因此任何人都无法签署其他文件。</p>
+    <h3>已签署副本</h3>
+    <p>最后一个签名完成后，FairTPRM 会生成<strong>完成证书</strong>，列出每位签署人、其电子邮件、验证、同意、打开和签署的时间、其输入的姓名、IP 地址和浏览器，以及文档指纹。证书附在协议末尾或作为单独文档保存：默认设置位于 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中，法务可以在某份合同上另行选择。随后 PDF 会以数字签名封存：之后的任何更改都会在 PDF 阅读器的签名面板中显示为无效。签署人和法务会通过电子邮件收到已签署副本的链接，法务还可以从签名卡片下载该副本以及所发送的 PDF。</p>
+    <p><strong>可选的可信时间戳：</strong>管理员可以在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中设置时间戳服务器（RFC 3161）。之后，每份已签署副本还会带有该服务器提供的时间戳，从而独立于本系统证明签署时间。如果无法连接该服务器，签名仍然有效，法务可以从签名卡片重新尝试封存。</p>
+    <h3>签名在文档中的位置</h3>
+    <p>系统会查找并使用文档中已有的签名标签。如需自行放置字段，请在处于“待签署”状态的合同上打开 <span class="field-label">放置签名字段</span>，并为每位签署人将“签名”“姓名缩写”“姓名”“职务”“签署日期”“公司”或“电子邮件”拖到页面上。签署人 1 是签署人列表的第 1 行。任何没有字段的人员将在文档后添加的签名页上签署。</p>
+    <h3>在其他地方签署</h3>
+    <p>对于在纸面上或通过其他服务签署的合同，请使用签名卡片上的 <span class="field-label">记录为在别处签署</span>，并上传与交付时完全一致的已签署 PDF。系统会检查其数字签名，合同变为“已签署”，副本随供应商归档。</p>
+    <h3>跟踪与更改</h3>
+    <p>签名卡片显示每位签署人所处的步骤（已邀请、已打开链接、已验证、已同意、已打开文档、已签署、已拒绝、已锁定）。每当有人签署、拒绝或锁定其链接时，都会通过邮件通知法务。法务可以向签署人发送新链接（旧链接随即失效，已锁定的链接会被解锁），也可以说明原因后撤回整个请求。将合同移出“待签署”状态会自动撤回尚未结束的请求。已拒绝、已撤回或已过期的请求可以用新请求替代。</p>
+    <div class="callout callout-info">
+        <strong>内置保护：</strong>只有法务可以发送、重新发送或撤回请求。链接仅以指纹形式存储。验证码 10 分钟后过期，每小时最多 5 个；输错 20 次验证码会锁定链接。每个步骤（发送、申请验证码、验证、同意、打开文档、签署、拒绝、撤回、完成、下载）都会记录在合同的防篡改活动日志中。
+    </div>
+    <div class="callout callout-warning">
+        <strong>关于法律效力：</strong>这是一种简单电子签名，受美国 ESIGN Act 和 UETA 以及欧盟 eIDAS 认可。某些文档（例如某些房地产、家庭或经公证的文档，或要求使用合格电子签名的合同）不能以这种方式签署。如有疑问，请咨询您的法律顾问。
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-signing-authorities">
+    <h2>签署授权人和待签署</h2>
+    <p><strong>签署授权人</strong>在应用内代表您的公司签署合同，无需电子邮件链接。该组仅在 CLM 启用时存在。</p>
+    <h3>设置</h3>
+    <ol class="steps">
+        <li>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">用户</span> 中使用 <span class="btn-label">组</span> 按钮将该人员添加到<strong>签署授权人</strong>组。</li>
+        <li>法务发送合同签署时，在我方某位签署人的 <span class="field-label">签署授权人</span> 列表中选择该人员。</li>
+    </ol>
+    <h3>签署合同</h3>
+    <ol class="steps">
+        <li>您会收到一封电子邮件，侧边栏顶部的 <span class="menu-label">待签署</span> 会显示数量。打开它。</li>
+        <li>首次使用时点击 <span class="btn-label">设置我的签名</span>：键入、手绘或上传图片。它以加密方式存储，并放入您签署的每份合同。</li>
+        <li>点击 <span class="btn-label">查看并签署</span>，然后打开并阅读文档。打开文档之前无法签署。</li>
+        <li>输入您的密码，如果使用身份验证器，还要输入验证码，然后点击 <span class="btn-label">签署合同</span>。您也可以拒绝签署。</li>
+    </ol>
+    <p>您只能看到分配给您的合同。多次输错密码会锁定请求；法务可以重新发送。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-docusign">
+    <h2>DocuSign 连接器 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>锁定以待签署的版本可以通过您自己的 DocuSign 账户发送，而不使用内置电子签名。发送时使用相同的检查、相同的锁定版本和完全相同的 PDF。签署人会收到 DocuSign 自己的邮件并在那里签署。信封完成后，FairTPRM 会下载合并的 PDF（文档和完成证书），逐字节原样保存，像检查任何已签署副本一样检查它，将其归档到供应商名下，并将合同转为<strong>已签署</strong>。</p>
+    <h3>连接您的 DocuSign 账户</h3>
+    <p>管理员在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">DocuSign</span> 中进行一次性设置。您需要一个具有 API 访问权限的 DocuSign 账户；免费开发者账户足以进行试用。</p>
+    <ol class="steps">
+        <li><strong>创建应用。</strong>在 DocuSign 中打开 <span class="menu-label">Apps and Keys</span> 并添加一个应用。如果 DocuSign 询问集成的类型，请选择供您自己的组织使用的集成类型（显示为 <em>Private custom integration</em>），而不是合作伙伴或经销商类型。复制该应用的<strong>集成密钥</strong>。</li>
+        <li><strong>添加密钥对。</strong>在该应用的 Service Integration 下生成一个 RSA 密钥对，并立即复制<strong>私钥</strong>：DocuSign 只显示一次。不需要密钥（secret key）。</li>
+        <li><strong>添加重定向 URI。</strong>在该应用中，将您的 CLM 设置页面的地址（显示在 DocuSign 卡片上）添加为重定向 URI。它只用于下面的同意步骤。</li>
+        <li><strong>查找用户 ID。</strong>在 Apps and Keys 页面上，复制用来发送合同的 DocuSign 用户的 <strong>User ID</strong>。</li>
+        <li><strong>输入各项值。</strong>在 DocuSign 卡片上选择环境（开发者或生产），输入集成密钥、用户 ID 和私钥，然后保存。系统会立即测试连接。</li>
+        <li><strong>授予一次同意。</strong>第一次测试会回复需要同意。点击 <span class="btn-label">打开 DocuSign 同意页面</span>，以该 DocuSign 用户（或 DocuSign 管理员）身份登录并接受。您会回到 CLM 设置，该页面会再次测试连接并显示结果。</li>
+    </ol>
+    <p>私钥、Connect 密钥和访问令牌以加密方式存储，且不会再次显示。服务器必须能够通过 HTTPS 访问 <code>account.docusign.com</code>（生产）或 <code>account-d.docusign.com</code>（开发者）以及 <code>*.docusign.net</code>。</p>
+    <h3>可选：来自 DocuSign 的状态消息 (Connect)</h3>
+    <p>不启用此项时，由一个计划任务（<span class="field-label">CLM DocuSign Status</span>，每 15 分钟一次）读取每个未结信封。启用后，DocuSign 会在几秒内把签署情况告知 FairTPRM。您的 FairTPRM 地址必须可以从互联网通过 HTTPS 访问。</p>
+    <ol class="steps">
+        <li>在 DocuSign 中打开管理页面，然后依次进入 <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>，添加一个密钥（secret key）。请立即复制。</li>
+        <li>在 DocuSign 卡片上，将其输入为 <span class="field-label">Connect HMAC 密钥</span>，并勾选 <span class="field-label">接收来自 DocuSign 的状态消息 (Connect)</span>。</li>
+    </ol>
+    <p>无需在 DocuSign 中进行任何 Connect 配置：每个信封都带有要通知的地址。只有当消息的 HMAC-SHA256 签名与存储的密钥匹配时才会接受该消息，重复的消息只处理一次，并且消息中的任何内容都不会被采信：它只会让 FairTPRM 从 DocuSign 读取该信封。</p>
+    <h3>发送和跟踪信封</h3>
+    <ol class="steps">
+        <li>锁定版本以待签署并添加签署人，与内置电子签名相同。</li>
+        <li>在 <span class="field-label">发送方式</span> 下选择 <strong>DocuSign</strong>，然后点击 <span class="btn-label">发送签署</span>。签名字段来自文档中的签名位置；没有签名位置的签署人会在最后一页的页脚处获得一个字段。签署人按顺序签署或同时签署，信封在您选择的天数后过期。</li>
+        <li>签名卡片显示信封的状态。法务可以按需读取状态，或注明原因后作废信封。一分钟后可再次读取状态。</li>
+    </ol>
+    <ul>
+        <li>任何信封都不会发送两次：当来自 DocuSign 的应答丢失时，会先查找该信封，然后才会再次发送任何内容。</li>
+        <li>已拒绝、已作废和已过期的信封会连同原因一起关闭，合同可以再次发送。</li>
+        <li>信封尚未结束期间，合同不能解除锁定、再次发送或记录为在别处签署。请先作废信封。</li>
+    </ul>
+    <div class="callout callout-warning">
+        <strong>此版本的限制：</strong>每个信封一个 PDF，不支持嵌入式签署，不支持 DocuSign 模板。从开发者账户转到生产环境需遵循 DocuSign 自己对该应用的上线 (go-live) 审核。
+    </div>
+    <p>DocuSign 是 Docusign, Inc. 的商标。FairTPRM 与 Docusign, Inc. 没有关联，也未获得其认可。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-acrobat-sign">
+    <h2>Adobe Acrobat Sign 连接器 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>锁定的版本也可以通过您自己的 Acrobat Sign 账户发送。其工作方式与 DocuSign 连接器相同：相同的检查、相同的 PDF，已签署副本及其审计报告返回到合同中，合同变为<strong>已签署</strong>。只有发送方需要 Acrobat Sign 许可证。</p>
+    <h3>连接您的账户（管理员）</h3>
+    <ol class="steps">
+        <li>在 Acrobat Sign 中，打开您账户的 API 应用程序，并为您自己的账户创建一个应用程序（域：Customer）。</li>
+        <li>在 <span class="menu-label">CLM 设置</span> 的 <span class="field-label">Adobe Acrobat Sign</span> 卡片上，复制重定向地址并将其输入到应用程序的 OAuth 设置中。启用卡片列出的作用域，每个都使用修饰符 "self"。</li>
+        <li>在卡片上输入 <span class="field-label">应用程序 ID（客户端 ID）</span> 和 <span class="field-label">客户端密钥</span>，勾选 <span class="field-label">使用 Acrobat Sign 进行合同签署</span> 并保存。</li>
+        <li>点击 <span class="btn-label">连接到 Acrobat Sign</span>，以发送合同所用的用户身份登录，并允许该应用程序。</li>
+    </ol>
+    <div class="callout callout-info">
+        <strong>登录页面报告请求无效？</strong>您的账户可能位于自己的地址上。复制您登录 Acrobat Sign 时浏览器中显示的地址，例如 <code>secure.na4.adobesign.com</code>，填入 <span class="field-label">账户登录地址（可选）</span>，保存后重新连接。
+    </div>
+    <h3>发送和跟踪协议</h3>
+    <ol class="steps">
+        <li>将版本锁定待签署，添加签署人，并在 <span class="field-label">发送方式</span> 下选择 <strong>Acrobat Sign</strong>。</li>
+        <li>签署人收到 Acrobat Sign 自己的电子邮件并在那里签署。作业 <span class="field-label">CLM Acrobat Sign Status</span> 每 15 分钟读取一次状态；如果您在卡片上开启状态消息 (webhook)，则在一分钟内读取。</li>
+        <li>被拒绝、已取消或已过期的协议会关闭，合同可再次发送。法务可以注明原因后取消协议。</li>
+    </ol>
+    <p>Adobe 和 Acrobat Sign 是 Adobe 的商标。FairTPRM 与 Adobe 无关联，未获 Adobe 认可或赞助。</p>
 </div>
 
 <div class="doc-section" id="legal-clm-execution-evidence">
@@ -1560,87 +1788,196 @@
     </div>
 </div>
 
-<div class="doc-section" id="legal-clm-docusign">
-    <h2>DocuSign 连接器 <span class="new-badge">3.1.0 新功能</span></h2>
-    <p>锁定以待签署的版本可以通过您自己的 DocuSign 账户发送，而不使用内置电子签名。发送时使用相同的检查、相同的锁定版本和完全相同的 PDF。签署人会收到 DocuSign 自己的邮件并在那里签署。信封完成后，FairTPRM 会下载合并的 PDF（文档和完成证书），逐字节原样保存，像检查任何已签署副本一样检查它，将其归档到供应商名下，并将合同转为<strong>已签署</strong>。</p>
-    <h3>连接您的 DocuSign 账户</h3>
-    <p>管理员只需在 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CLM 设置</span> &rarr; <span class="field-label">DocuSign</span> 中操作一次。您需要一个具有 API 访问权限的 DocuSign 账户；免费的开发者账户足以用于试用。</p>
+<div class="doc-section" id="legal-clm-renewals">
+    <h2>续约、通知和通知函</h2>
+    <p>合同上的 <span class="field-label">续约与通知</span> 卡片根据到期日期和通知期计算出发出通知的最后日期。</p>
+    <table class="doc-table">
+        <tr><th>续约类型</th><th>到达结束日期时会发生什么</th></tr>
+        <tr><td><strong>固定期限</strong></td><td>合同到期</td></tr>
+        <tr><td><strong>自动续约</strong></td><td>合同转入下一期限，除非已及时发出终止通知</td></tr>
+        <tr><td><strong>长期有效</strong></td><td>没有结束日期；持续有效直到某一方发出通知</td></tr>
+    </table>
+    <h3>及时做出决定</h3>
     <ol class="steps">
-        <li><strong>创建应用。</strong>在 DocuSign 中打开 <span class="menu-label">Apps and Keys</span> 并添加一个应用。如果 DocuSign 询问集成的类型，请选择供您自己的组织使用的集成类型（显示为 <em>Private custom integration</em>），而不是合作伙伴或经销商类型。复制该应用的<strong>集成密钥</strong>。</li>
-        <li><strong>添加密钥对。</strong>在该应用的 Service Integration 下生成一个 RSA 密钥对，并立即复制<strong>私钥</strong>：DocuSign 只显示一次。不需要密钥（secret key）。</li>
-        <li><strong>添加重定向 URI。</strong>在该应用中，将您的 CLM 设置页面的地址（显示在 DocuSign 卡片上）添加为重定向 URI。它只用于下面的同意步骤。</li>
-        <li><strong>查找用户 ID。</strong>在 Apps and Keys 页面上，复制用来发送合同的 DocuSign 用户的 <strong>User ID</strong>。</li>
-        <li><strong>输入各项值。</strong>在 DocuSign 卡片上选择环境（开发者或生产），输入集成密钥、用户 ID 和私钥，然后保存。系统会立即测试连接。</li>
-        <li><strong>授予一次同意。</strong>第一次测试会回复需要同意。点击 <span class="btn-label">打开 DocuSign 同意页面</span>，以该 DocuSign 用户（或 DocuSign 管理员）身份登录并接受。您会回到 CLM 设置，该页面会再次测试连接并显示结果。</li>
+        <li>打开 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span>，然后选择 <span class="field-label">续约</span> 选项卡。它列出截止日期在未来 120 天内的已签署合同，最早的排在前面。</li>
+        <li>打开合同并记录决定：<span class="field-label">续约</span>、<span class="field-label">重新谈判</span> 或 <span class="field-label">终止</span>。只有法务可以记录“终止”。</li>
+        <li>如果合同必须结束，请按下文所述发出通知并确保通知已记录。</li>
     </ol>
-    <p>私钥、Connect 密钥和访问令牌以加密方式存储，且不会再次显示。服务器必须能够通过 HTTPS 访问 <code>account.docusign.com</code>（生产）或 <code>account-d.docusign.com</code>（开发者）以及 <code>*.docusign.net</code>。</p>
-    <h3>可选：来自 DocuSign 的状态消息 (Connect)</h3>
-    <p>不启用此项时，由一个计划任务（<span class="field-label">CLM DocuSign Status</span>，每 15 分钟一次）读取每个未结信封。启用后，DocuSign 会在几秒内把签署情况告知 FairTPRM。您的 FairTPRM 地址必须可以从互联网通过 HTTPS 访问。</p>
-    <ol class="steps">
-        <li>在 DocuSign 中打开管理页面，然后依次进入 <span class="menu-label">Integrations</span> &rarr; <span class="menu-label">Connect</span> &rarr; <span class="menu-label">Connect Keys</span>，添加一个密钥（secret key）。请立即复制。</li>
-        <li>在 DocuSign 卡片上，将其输入为 <span class="field-label">Connect HMAC 密钥</span>，并勾选 <span class="field-label">接收来自 DocuSign 的状态消息 (Connect)</span>。</li>
-    </ol>
-    <p>无需在 DocuSign 中进行任何 Connect 配置：每个信封都带有要通知的地址。只有当消息的 HMAC-SHA256 签名与存储的密钥匹配时才会接受该消息，重复的消息只处理一次，并且消息中的任何内容都不会被采信：它只会让 FairTPRM 从 DocuSign 读取该信封。</p>
-    <h3>发送和跟踪信封</h3>
-    <ol class="steps">
-        <li>锁定版本以待签署并添加签署人，与内置电子签名相同。</li>
-        <li>在 <span class="field-label">发送方式</span> 下选择 <strong>DocuSign</strong>，然后点击 <span class="btn-label">发送签署</span>。签名字段来自文档中的签名位置；没有签名位置的签署人会在最后一页的页脚处获得一个字段。签署人按顺序签署或同时签署，信封在您选择的天数后过期。</li>
-        <li>签名卡片显示信封的状态。法务可以按需读取状态，或注明原因后作废信封。</li>
-    </ol>
-    <ul>
-        <li>任何信封都不会发送两次：当来自 DocuSign 的应答丢失时，会先查找该信封，然后才会再次发送任何内容。</li>
-        <li>已拒绝、已作废和已过期的信封会连同原因一起关闭，合同可以再次发送。</li>
-        <li>信封尚未结束期间，合同不能解除锁定、再次发送或记录为在别处签署。请先作废信封。</li>
-    </ul>
+    <p>在通知截止日或到期日之前 120、90、60、30、14、7 和 1 天，会向负责人和请求人发送电子邮件。提醒天数以及同时通知的组在 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">续约提醒</span> 中设置。每日作业 <strong>CLM Renewals</strong> 发送提醒并将合同转入下一期限。</p>
     <div class="callout callout-warning">
-        <strong>此版本的限制：</strong>每个信封一个 PDF，不支持嵌入式签署，不支持 DocuSign 模板。从开发者账户转到生产环境需遵循 DocuSign 自己对该应用的上线 (go-live) 审核。
+        <strong>仅选择“终止”并不会结束自动续约的合同。</strong>只有记录了在截止日前发出的通知，合同才会结束。如果没有，合同将保持“已签署”状态并通知负责人，以便法务处理。
     </div>
-    <p>DocuSign 是 Docusign, Inc. 的商标。FairTPRM 与 Docusign, Inc. 没有关联，也未获得其认可。</p>
+    <h3>通知函</h3>
+    <p>对于已签署的合同，法务可以点击 <span class="btn-label">起草通知函</span>，用于不续约、终止或重新谈判，编辑文本，然后选择发出方式：</p>
+    <ul>
+        <li><strong>从应用内通过电子邮件发送。</strong>函件以 PDF 形式发送，通知会连同作为证明的 PDF 一起记录。</li>
+        <li><strong>自行发送，</strong>然后记录发送给谁、何时以及以何种方式发送。</li>
+        <li><strong>交给采购。</strong>由他们从自己的邮箱发送并记录。</li>
+    </ul>
+    <h3>已发送的通知</h3>
+    <p><span class="field-label">已发送的通知</span> 列表保存每份通知的日期、方式、收件人和证明，并说明是否按时。错误的记录须注明原因后作废，绝不删除。</p>
 </div>
 
-<div class="doc-section" id="dashboard-modules">
-    <h2>仪表板模块选择 <span class="new-badge">New in 2.6.2</span></h2>
-    <p>每位用户可以选择在其仪表板上显示哪些模块。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Profile</span> &rarr; <span class="menu-label">Dashboard Modules</span>（或您的个人主页），最多选择 10 个模块。</p>
-    <h3>可用模块</h3>
+<div class="doc-section" id="legal-clm-insurance">
+    <h2>保险证明 (COI)</h2>
+    <p>合同上的 <span class="field-label">保险</span> 卡片将合同要求的保障与供应商的保险证明进行比较。</p>
+    <ol class="steps">
+        <li>在卡片上打开 <span class="field-label">本合同要求的保险</span>，输入网络、一般、专业 (E&amp;O) 和伞式责任险的最低限额。不要求的项目留空。</li>
+        <li>点击 <span class="btn-label">向供应商索取保险证明</span>。供应商会收到一份简短表单，上传证明并输入其限额和日期。</li>
+        <li>该证明归档到供应商的文档中。卡片显示哪些已满足、缺失、过低或已过期。当 AI 平台启用时，它也会读取该证明；两者不一致时，以较低限额为准。</li>
+    </ol>
+    <p>以今天有效的证明为准。开始日期较晚的证明显示为同时在档。作业 <strong>COI Expiry Reminders</strong> 在旧证明到期前 30 天向供应商索取新证明，并向 <span class="menu-label">CLM 设置</span> 中设定的人员发送电子邮件。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-terms">
+    <h2>生效条款和相关协议 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>主协议、订单和修订协议可能对同一事项各有不同规定，例如事件必须多快上报。<span class="field-label">生效条款</span> 卡片回答在您选择的日期由哪一项约束本合同，并引用相关段落。</p>
+    <ol class="steps">
+        <li><strong>记录条款。</strong>法务选择条款类型（事件通知、泄露通知、数据删除、通知期、付款条款、责任上限、网络保险、可用性、审计权或适用法律），输入取值、章节和引文段落。</li>
+        <li><strong>确认条款。</strong>条款只有经法务用户确认后才生效，且仅当协议已签署时。</li>
+        <li><strong>记录协议之间的关系。</strong>说明本协议修订、取代、纳入、续期或适用于另一份协议。仅当此类关系作出相应说明时，一项条款才取代另一项；否则卡片显示冲突，而不是进行猜测。</li>
+    </ol>
+    <p>“续约与通知”下的简单上级链接（<span class="field-label">隶属于（主协议）</span>）用于导航，例如从订单跳转到其主协议。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-access">
+    <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、电子邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">访问策略</span> 中设置。</p>
+    <table class="doc-table">
+        <tr><th>设置</th><th>谁可以做什么</th></tr>
+        <tr><td><strong>Small team</strong>（默认）</td><td>管理员和 Legal 管理合同。Cyber TPRM 可阅读和评论。Procurement 处理受理和起草，其余内容只能阅读。</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>职责分离。只有 Legal 管理合同。Cyber TPRM 阅读和评论。Procurement 处理受理和起草。审计人员阅读。管理员账户本身没有合同访问权限。只有在审批包获得批准之后，版本才能锁定以待签署。</td></tr>
+    </table>
+    <p>在您更改设置之前，页面会显示这一更改对每个人意味着什么。<strong>收紧</strong>策略立即生效。<strong>放宽</strong>策略只是提议：在 Legal 组的第二个人确认后才生效。每次锁定版本以待签署时，当时有效的策略修订号都会写入活动日志。</p>
+    <h3>受限合同</h3>
+    <p>可以将合同限制为仅其法务负责人和一份指名的访问列表可以访问，并注明原因。对其他所有人，该合同在各处都不显示：列表、计数、续约视图、关联协议、仪表板、名称建议、续约和保险邮件、文件下载以及 API（API 令牌永远无法访问受限合同）。打开其地址只会显示一条不透露任何名称的提示。</p>
     <ul>
-        <li><strong>风险概览</strong>——按区间和趋势显示的开放风险。</li>
-        <li><strong>供应商摘要</strong>——按层级和状态显示的供应商数量。</li>
-        <li><strong>评估状态</strong>——待处理、进行中和已完成的评估。</li>
-        <li><strong>合规评分</strong>——当前 GRC 成熟度和合规百分比。</li>
-        <li><strong>Shadow SaaS 活动</strong>——最近发现或发生变化的应用程序。</li>
-        <li><strong>态势管理</strong>——Grip SSPM 态势评分和失败检查项（仅在启用 Grip 时显示）。</li>
-        <li><strong>即将到来的任务</strong>——即将到期的行动计划项目。</li>
-        <li><strong>近期活动</strong>——最新的审计日志事件。</li>
-        <li><strong>FAIR 分析摘要</strong>——各供应商的年化损失敞口。</li>
-        <li><strong>违规警报</strong>——近期违规和网络安全警报数量。</li>
+        <li>审批人、代理人以及被交付通知函的人员会自动添加到访问列表。</li>
+        <li>管理该合同的最后一人不能从列表中移除。</li>
+        <li>可以添加没有合同角色的人员，使其只能阅读一份合同。</li>
+        <li>可以添加没有合同角色的人员，使其只能阅读一份合同。</li>
+        <li>已签署的受限合同会在供应商的<strong>文档</strong>选项卡上留下一行，显示其类型和日期：没有名称，也没有文件。这样同事知道它存在，并可以申请阅读。</li>
     </ul>
-    <p>拖动模块以重新排序。更改按用户生效——不影响其他用户的仪表板。点击 <span class="btn-label">Save</span> 应用更改。</p>
+    <h3>临时读取权限</h3>
+    <p>有两种方式让某一个人阅读某一份合同直至某个日期，最长不超过 30 天：</p>
+    <ul>
+        <li><strong>申请获得：</strong>在供应商的<strong>文档</strong>选项卡上，用户点击受限合同所在行并写明需要它的原因。法务负责人和访问列表会收到电子邮件，并在合同的 <span class="field-label">访问权限</span> 卡片上授予或拒绝访问。</li>
+        <li><strong>主动授予：</strong>法务、采购或管理员打开自己本身可阅读的合同的 <span class="field-label">访问权限</span> 卡片，选择人员、结束日期和原因，然后点击 <span class="btn-label">授予读取权限</span>。</li>
+    </ul>
+    <p>该人员可以阅读和下载，但不能更改任何内容。此访问权限不能转授。它会自行结束，或通过 <span class="btn-label">立即结束</span> 提前结束。</p>
+    <h3>例外访问</h3>
+    <p>只有超级管理员才能打开自己无权查看的合同，并且必须提供书面原因。管理员以其他用户身份操作时，此功能不可用。这种访问：</p>
+    <ul>
+        <li>在设定的小时数后自行结束（默认 4 小时；1 至 24 小时，在“访问策略”卡片上设置）；</li>
+        <li>会写入合同的活动日志和审计日志；</li>
+        <li>会通过电子邮件报告给法务负责人和访问列表；</li>
+        <li>会一直保留在审查列表上，直到第二人完成审查；</li>
+        <li>对于角色不管理合同的人员，仅授予阅读权限。</li>
+    </ul>
+    <div class="callout callout-info">
+        <strong>须知：</strong>仪表板为每类受众分别保存缓存数字，因此任何计数都不会透露受限合同的存在。
+    </div>
+</div>
+
+<div class="doc-section" id="legal-clm-account-changes">
+    <h2>账户变更时的合同职责 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>当账户被停用或删除（通过 SCIM、由管理员或由计划操作），或者失去某项职责所需的角色时，FairTPRM 会处理该人员的合同职责。每日检查会发现在其他任何地方所做的更改。<strong>不会自动重新分配任何内容：</strong>由法务人员决定谁来接手。</p>
+    <table class="doc-table">
+        <tr><th>该人员原为</th><th>会发生什么</th></tr>
+        <tr><td>有待处理审批的审批人</td><td>该审批被释放。审批包保持打开，在法务指定替代人或撤回审批包之前，合同不能锁定以待签署。已作出的决定保留在记录中，替代人可以看到。</td></tr>
+        <tr><td>未结合同的法务负责人或采购负责人</td><td>合同进入合同列表上的队列。法务在合同页面上指定继任者。</td></tr>
+        <tr><td>仍需完成应用内签名的签署人</td><td>该签名进入同一队列。系统绝不会替换签署人。</td></tr>
+        <tr><td>持有编辑权限、访问列表条目、通知函或已提议的策略更改</td><td>这些都会被收回。</td></tr>
+    </table>
+    <p>身份提供商经常多次报告同一更改：重复的报告不会创建第二个任务。重新激活账户不会恢复任何内容；职责由人员重新分配。每个步骤都会写入合同的活动日志和审计日志，管理合同的人员每次更改会收到一封邮件。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-import">
+    <h2>导入已签署合同 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>一次性将在其他地方签署的合同导入 CLM。管理合同的人员可以执行导入。</p>
+    <ol class="steps">
+        <li>在“合同”页面上点击 <span class="menu-label">导入已签署合同</span>，然后点击 <span class="btn-label">下载模板 (ZIP)</span>。其中包含一个示例 <code>contracts.csv</code>、一个解释每一列的 README，以及两个示例 PDF。</li>
+        <li>填写 <code>contracts.csv</code>，添加您的 PDF 文件，然后上传 ZIP。当 CSV 的文件列包含 https 链接时，也可以只上传 CSV。</li>
+        <li>点击 <span class="btn-label">检查文件</span>。预览会显示每一行及其匹配到的供应商、其数字签名的检查结果，以及任何需要修正的内容。此时尚未创建任何内容。当 AI 平台启用时，<span class="btn-label">Auto Attribution</span> 可以为没有匹配的行建议供应商。</li>
+        <li>勾选确认框并导入就绪的行。导入在后台运行。</li>
+        <li>导入的合同以<strong>未激活</strong>状态进入：只有您和管理员能看到它们。请检查它们，然后激活要保留的合同。在此之前，您可以立即删除它们。</li>
+    </ol>
+    <p>再次导入同一文件时，会跳过所有已存在的合同。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-delete">
+    <h2>删除合同 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>删除会移除合同及其文件、版本、批注和历史记录，且无法撤销。因此删除已激活的合同需要两个人：</p>
+    <ul>
+        <li>当法务提出请求时，由管理员决定。</li>
+        <li>当管理员提出请求时，由合同的法务负责人或法务中的某人决定。</li>
+        <li>超级管理员可以在注明原因后单独删除合同。</li>
+    </ul>
+    <p>请求需要注明原因，若 14 天内未作决定则终止。第二人可以附备注予以驳回，提出请求的人可以撤回请求。其下还有其他合同的合同，须先移走或移除那些合同后才能删除。系统会保留永久删除记录，已签署副本仍保留在供应商的文档中。</p>
+</div>
+
+<div class="doc-section" id="legal-clm-settings">
+    <h2>CLM 设置一览</h2>
+    <p>打开 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span> &rarr; <span class="menu-label">CLM 设置</span>，或 <span class="menu-label">管理</span> &rarr; <span class="menu-label">CLM 设置</span>。模块本身的开关、AI 审查、证书和时间戳服务器位于 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中。</p>
+    <table class="doc-table">
+        <tr><th>卡片</th><th>控制内容</th></tr>
+        <tr><td><strong>访问策略</strong></td><td>谁阅读、审查和管理合同。请参阅<a href="#legal-clm-access">合同访问策略</a></td></tr>
+        <tr><td><strong>审批规则</strong></td><td>按合同类型和金额规定必须由谁批准。请参阅<a href="#legal-clm-approval-rules">审批规则和步骤</a></td></tr>
+        <tr><td><strong>续约提醒</strong></td><td>何时发送提醒、还通知谁，以及默认续约期限</td></tr>
+        <tr><td><strong>保险证明邮件</strong></td><td>供应商的证明即将到期时向谁发送电子邮件</td></tr>
+        <tr><td><strong>最终审查</strong></td><td>进入“待签署”之前是否需要通过最终审查</td></tr>
+        <tr><td><strong>Microsoft 365</strong></td><td>Word 网页版的连接。请参阅<a href="#legal-clm-word">在 Word 网页版中协同编辑</a></td></tr>
+        <tr><td><strong>DocuSign</strong></td><td>请参阅 <a href="#legal-clm-docusign">DocuSign 连接器</a></td></tr>
+        <tr><td><strong>Adobe Acrobat Sign</strong></td><td>请参阅 <a href="#legal-clm-acrobat-sign">Adobe Acrobat Sign 连接器</a></td></tr>
+    </table>
+</div>
+
+
+<!-- ================================================================
+     ADMIN PORTAL
+     ================================================================ -->
+<div class="doc-section" id="admin-pages">
+    <h2>在管理门户中查找内容</h2>
+    <p>点击侧边栏中的 <span class="menu-label">管理</span>，或顶部栏中的 <span class="btn-label">管理</span>。页面打开到 <span class="menu-label">全部设置</span>，其中所有设置页面按区域分组。每个页面顶部的路径行（设置 &rsaquo; 区域 &rsaquo; 页面）显示您所在的位置。在本指南中，<span class="menu-label">管理</span> &rarr; <span class="menu-label">电子邮件设置</span> 表示：打开“管理”，然后打开“电子邮件设置”。</p>
+    <table class="doc-table">
+        <tr><th>区域</th><th>页面</th></tr>
+        <tr><td><strong>平台</strong></td><td><strong>常规</strong>（名称、品牌设置、语言、时区、登录限制）、<strong>功能</strong>（CCPA 和 CLM 开关）、<strong>电子邮件设置</strong>、<strong>调度器</strong>（自动化作业）、<strong>锁定</strong>（Web 防火墙和速率限制）、<strong>数据库备份</strong> *、<strong>SQL 更新</strong>、<strong>活动日志</strong>、<strong>版本</strong></td></tr>
+        <tr><td><strong>身份与访问</strong></td><td><strong>用户</strong>、<strong>ACL 群组</strong>、<strong>已离职用户</strong>、<strong>SAML SSO</strong> *、<strong>RESTful API</strong>（API 令牌和文档）、<strong>嵌入令牌</strong></td></tr>
+        <tr><td><strong>供应商风险</strong></td><td><strong>工作流规则</strong>、<strong>模板生成器</strong>、<strong>字段参考</strong>、<strong>风险评分</strong>、<strong>FAIR 默认值</strong>（泄露成本和损失上限）</td></tr>
+        <tr><td><strong>监控与集成</strong></td><td><strong>SRS</strong>（评级来源）、<strong>Shadow SaaS</strong>（Grip、Hero、Zscaler）、<strong>AI 集成</strong>、<strong>open-ctem</strong></td></tr>
+        <tr><td><strong>法务</strong></td><td><strong>CLM 设置</strong></td></tr>
+    </table>
+    <p>* 仅限超级管理员。不是管理员的网络 TPRM 用户可以打开工作流规则、模板生成器和字段参考。</p>
 </div>
 
 <div class="doc-section" id="admin-general">
     <h2>管理门户：常规设置</h2>
-    <p>管理门户可通过侧边栏的 <span class="menu-label">Administration</span>（仅管理员用户）或顶部栏的 <span class="btn-label">Admin</span> 链接访问。</p>
-    <p>常规设置包括：应用名称、公司名称、支持邮箱及系统级配置选项。</p>
+    <p><span class="menu-label">管理</span> &rarr; <span class="menu-label">常规</span> 包含公司名称、平台地址、会话超时、账户锁定前允许的登录失败次数、活动日志保留时长、时区、<a href="#language">语言</a>和<a href="#admin-branding">品牌设置</a>。点击 <span class="btn-label">保存配置</span> 应用更改。会话超时（5 分钟至 24 小时）、登录失败次数（1 至 50）和锁定时间（1 分钟至 24 小时）按保存的值执行。</p>
 </div>
 
 <div class="doc-section" id="admin-branding">
     <h2>品牌与主题</h2>
-    <p>自定义平台外观：上传公司徽标，设置侧边栏颜色、标题颜色、按钮颜色和导航宽度。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Branding</span>。</p>
+    <p>自定义平台外观：上传页眉和页脚徽标及网站图标，设置页眉、页脚、按钮和导航栏的颜色以及导航栏宽度。向下滚动到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">常规</span> 的品牌设置部分。每个用户仍可为自己选择浅色或深色，请参阅<a href="#dashboard-modules">您的个人资料</a>。</p>
 </div>
 
 <div class="doc-section" id="admin-super-admin">
-    <h2>超级管理员层级 <span class="new-badge">New in 2.6.2</span></h2>
-    <p>FairTPRM 有两个管理员级别账户：<strong>超级管理员</strong>和标准<strong>管理员</strong>。只有超级管理员可以创建、编辑、停用或删除其他管理员账户。</p>
-    <h3>识别超级管理员</h3>
-    <p>满足以下任一条件的用户即为超级管理员：</p>
+    <h2>超级管理员层级</h2>
+    <p>FairTPRM 有两个层级的管理员账户：<strong>超级管理员</strong>和<strong>管理员</strong>。</p>
+    <table class="doc-table">
+        <tr><th>层级</th><th>如何识别</th></tr>
+        <tr><td><strong>超级管理员</strong></td><td>账户带有 <span class="field-label">超级管理员</span> 标记，显示在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">用户</span> 中</td></tr>
+        <tr><td><strong>管理员</strong></td><td>账户是管理员或属于内置的管理员组，但没有超级管理员标记</td></tr>
+    </table>
+    <h3>只有超级管理员可以做的事</h3>
     <ul>
-        <li>其账户上设置了 <span class="field-label">Super Admin</span> 标志（在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> 编辑用户时可见）。</li>
-        <li>其为内置<strong>Administrator</strong>群组的成员。</li>
+        <li>创建、编辑、停用或移除管理员账户，以及将人员添加到管理员组</li>
+        <li>创建和更改 ACL 群组</li>
+        <li>打开 <span class="menu-label">管理</span> &rarr; <span class="menu-label">数据库备份</span> 和 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SAML SSO</span></li>
+        <li>对受限合同进行例外访问，或单独删除合同</li>
     </ul>
-    <h3>重要性</h3>
-    <p>标准管理员拥有完整的平台访问权限，但无法管理其他管理员账户。这可防止普通管理员创建未授权管理员账户的权限提升场景。如需向用户授予管理员访问权限，请以超级管理员身份登录，并设置该标志或将用户添加至 Administrator 群组。</p>
+    <p>这可以防止普通管理员创建更多管理员或提升自身权限。</p>
     <div class="callout callout-warning">
-        <strong>恢复：</strong>安装过程中创建的第一个管理员账户即为超级管理员。如果您的所有超级管理员账户都被锁定，请使用 <a href="#admin-saml">紧急本地登录</a>恢复访问权限。
+        <strong>恢复：</strong>安装时创建的第一个账户是超级管理员。请至少保留两个此类账户。如果单点登录失败，可通过<a href="#admin-saml">应急本地登录</a>重新进入系统。
     </div>
 </div>
 
@@ -1654,23 +1991,31 @@
         <li>在列表中找到该用户。</li>
         <li>点击用户名旁边的 <span class="btn-label">Groups</span> 按钮。</li>
         <li>将出现一个模态框，显示所有可用群组及复选框。勾选您要分配的群组（例如 <strong>Cyber GRC</strong>、<strong>Administrator</strong>）。</li>
-        <li>点击 <span class="btn-label">Save Changes</span>。</li>
+        <li>点击 <span class="btn-label">保存分配</span>。</li>
     </ol>
-    <p>除了分配随附的群组外，超级管理员还可以构建自己的群组并设置自定义权限集——请参阅 <a href="#admin-acl-groups">ACL 群组与自定义访问控制</a>。</p>
+    <p>除了分配随附的组之外，超级管理员还可以构建带自定义权限集的组，请参阅 <a href="#admin-acl-groups">ACL 群组和自定义访问控制</a>。</p>
+
+    <h3>当有人离职时：已离职用户</h3>
+    <p>停用账户只是阻止该人员登录。移除账户（在此处移除，或由您的身份提供商通过 SCIM 移除）会永久终止所有访问权限，但其姓名仍保留在其做过的所有事项上。其原先负责的事项（例如供应商、任务和控制措施）将变为未分配：</p>
+    <ol class="steps">
+        <li>转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">已离职用户</span>，点击该人员旁的 <span class="btn-label">打开</span>。</li>
+        <li>选择部分或全部记录，选择一位可以接手这些记录的人员，然后点击 <span class="btn-label">重新分配所选项</span>。无人需要的记录可以附备注关闭。</li>
+        <li>合同职责则转给法务，请参阅<a href="#legal-clm-account-changes">账户变更时的合同职责</a>。</li>
+    </ol>
 </div>
 
 <div class="doc-section" id="admin-acl-groups">
-    <h2>ACL 群组与自定义访问控制 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>平台随附七个内置群组（administrator、cyber_tprm、procurement、stakeholder、auditor、cyber_grc、grc_contributors）。在 v2.6.2 中，<strong>超级管理员</strong>还可以创建自己的群组，并精确调整每个群组可以执行的操作。打开 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Access Control</span> &rarr; <span class="menu-label">ACL Groups</span>。任何管理员都可以查看此页面；只有超级管理员才能看到创建、编辑和权限控制项。</p>
+    <h2>ACL 群组与自定义访问控制</h2>
+    <p>平台附带内置组：管理员、网络 TPRM、采购、利益相关者、审计员、Cyber GRC、GRC Contributors、法务、态势管理（与 Grip 一起使用）和签署授权人（与 CLM 一起使用）。<strong>超级管理员</strong>还可以创建自己的组，并精确调整每个组能做什么。打开 <span class="menu-label">管理</span> &rarr; <span class="menu-label">ACL 群组</span>。任何管理员都可以查看此页面；只有超级管理员能看到创建、编辑和权限控件。</p>
 
     <h3>随附的群组受到保护</h3>
-    <p>这七个内置群组被标记为 <strong>System</strong>。它们无法被删除或重命名，其权限为只读——您可以打开 <span class="btn-label">View Permissions</span> 查看它们究竟授予了什么，但无法更改。这使所有人依赖的默认设置保持稳定。</p>
+    <p>内置组标记为<strong>系统</strong>。它们不能被删除或重命名，其权限为只读：您可以打开 <span class="btn-label">查看权限</span> 了解它们究竟授予了什么，但不能更改。这样可使大家依赖的默认设置保持稳定。</p>
 
     <h3>创建自定义群组</h3>
     <ol class="steps">
         <li>点击 <span class="btn-label">+ Create Group</span>。</li>
         <li>输入 <span class="field-label">Group Name (machine)</span>（小写字母、数字、下划线——创建后即固定）、一个友好的 <span class="field-label">Display Name</span> 和一个 <span class="field-label">Description</span>。</li>
-        <li>可选地使用 <span class="field-label">Copy permissions from</span> 来<strong>克隆</strong>一个现有群组（包括 System 群组）作为起点——然后进行细化。保留 <em>&mdash; Start with no permissions &mdash;</em> 则从零开始构建。</li>
+        <li>可以选择使用 <span class="field-label">从以下组复制权限</span> 来<strong>克隆</strong>现有组（包括系统组）作为起点，然后进行调整。如果想从零开始构建，请保留 <em>从无权限开始</em>。</li>
         <li>点击 <span class="btn-label">Create Group</span>。</li>
     </ol>
 
@@ -1685,8 +2030,11 @@
 </div>
 
 <div class="doc-section" id="admin-templates">
-    <h2>评估模板构建器 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p><strong>模板构建器（Template Builder）</strong>（<span class="menu-label">Admin</span> &rarr; <span class="menu-label">Template Builder</span>）是管理员和 Cyber TPRM 用户设计评估和入驻问卷的地方。使用 <span class="btn-label">+ Add Section</span> 和 <span class="btn-label">+ Add Question</span> 来构建模板。有几项 v2.6.2 新增内容值得一提。</p>
+    <h2>评估模板构建器</h2>
+    <p><strong>模板生成器</strong>（<span class="menu-label">管理</span> &rarr; <span class="menu-label">模板生成器</span>）是管理员和网络 TPRM 用户设计评估和引入问卷的地方。使用 <span class="btn-label">+ 添加章节</span> 和 <span class="btn-label">+ 添加问题</span> 构建模板。</p>
+
+    <h3>谁可以发送模板，以及差距规则</h3>
+    <p><span class="field-label">谁可以发送此评估</span> 将模板限制给所选的组；管理员和网络 TPRM 始终可以发送。CCPA 问卷利用此功能让法务可以将其发送给任何供应商。问题还可以带有差距规则：当答复不是合规答复时，审查人员会看到它被列为差距，并附严重程度和指导。答复者永远看不到差距规则。</p>
 
     <h3>问题类型与字段映射</h3>
     <p>问题的 <span class="field-label">Question Type</span> 现在除了熟悉的文本、下拉和单选类型外，还包括 <strong>Phone</strong>、<strong>VAT Number</strong>、<strong>Checkboxes</strong> 和 <strong>Button Group (Multi)</strong>（每种类型采集的内容请参阅 <a href="#custom-onboarding">自定义入驻字段</a>）。问题的 <span class="field-label">Field Name</span> 会将其答案映射到某个供应商字段；选择内置字段，或您在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Field Reference</span> 下注册的自定义字段。</p>
@@ -1702,8 +2050,8 @@
 </div>
 
 <div class="doc-section" id="admin-risk-scoring">
-    <h2>风险评分与成熟度配置 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Risk Scoring</span>，自定义风险在风险登记册、FairScore 热图和所有风险表单中的显示与评分方式。更改立即生效，无需重启。</p>
+    <h2>风险评分与成熟度配置</h2>
+    <p>转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">风险评分</span>，自定义风险在风险登记册、其热图以及所有风险表单中的显示和评分方式。更改立即生效；无需重启。</p>
 
     <h3>风险级别</h3>
     <p>平台使用四个风险级别：<strong>Critical</strong>（严重）、<strong>High</strong>（高）、<strong>Medium</strong>（中）和 <strong>Low</strong>（低）。每个级别可更改三项内容：</p>
@@ -1712,7 +2060,7 @@
         <li><strong>评分阈值</strong> -- 风险归入该级别所需的最低评分（1&ndash;25）。阈值必须保持顺序：严重 &gt; 高 &gt; 中。平台会自动强制执行此规则。</li>
         <li><strong>颜色</strong> -- 使用拾色器或直接输入十六进制代码。实时预览徽章会随您的输入更新，让您在保存前看到效果。</li>
     </ul>
-    <p>点击 <span class="btn-label">Save Risk Configuration</span> 应用更改。点击 <span class="btn-label">Reset to Defaults</span> 恢复所有原始值。</p>
+    <p>点击 <span class="btn-label">保存设置</span> 应用更改。点击 <span class="btn-label">重置为默认值</span> 恢复所有原始值。</p>
 
     <div class="callout callout-info">
         <strong>默认阈值：</strong>严重 &ge;20，高 &ge;12，中 &ge;6，低 &lt;6。底层评分公式（可能性 &times; 影响，1&ndash;25）不变。
@@ -1724,8 +2072,8 @@
     <h3>风险类别名称</h3>
     <p>七个风险类别标签（Strategic、Operational、Financial、Compliance、Reputational、Technology、Third Party）也可以重命名，以匹配您的内部语言。</p>
 
-    <h3>可配置的成熟度模型（SSE-CMM / CMMI）<span class="new-badge">2.6.2 新功能</span></h3>
-    <p>在风险评分页面向下滚动，到达<strong>成熟度模型设置</strong>部分。默认情况下，平台使用内置的 4 级成熟度量表（Initial / Developing / Defined / Managed）。此功能允许您切换到 5 级量表，或重命名各级别以匹配 CMMI 或 SSE-CMM，而无需更改其他任何设置。</p>
+    <h3>可配置的成熟度模型（SSE-CMM / CMMI）</h3>
+    <p>在“风险评分”页面向下滚动到<strong>成熟度模型</strong>部分。默认情况下，平台使用内置的 4 级成熟度量表（初始 / 发展中 / 已定义 / 已管理）。此功能让您可以切换为 5 级量表，或重命名各级别以匹配 CMMI 或 SSE-CMM，而无需更改其他任何内容。</p>
 
     <h4>启用自定义模型</h4>
     <ol class="steps">
@@ -1755,91 +2103,59 @@
 </div>
 
 <div class="doc-section" id="workflow-rules">
-    <h2>工作流规则 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>工作流规则允许您在供应商经历生命周期时触发自动操作。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Workflow Rules</span>。</p>
+    <h2>工作流规则</h2>
+    <p>工作流规则为您创建后续评估。转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">工作流规则</span>。管理员和网络 TPRM 用户可以管理这些规则。</p>
 
-    <h3>规则的工作原理</h3>
-    <p>每条规则由三个部分组成：</p>
+    <h3>规则的工作方式</h3>
+    <p>每条规则由三部分组成：</p>
     <ul>
-        <li><strong>触发器</strong> -- 启动规则的事件。目前支持：<em>供应商获批</em>（当供应商的审查状态更改为"已批准"时触发）。</li>
-        <li><strong>条件</strong> -- 可选的规则运行过滤器。<em>始终</em>表示对每个获批供应商都执行。您也可以按供应商层级过滤（例如，仅针对第 1 层供应商）。</li>
-        <li><strong>操作</strong> -- 要执行的内容（例如，发送评估、发送年度审查通知）。</li>
+        <li><strong>触发方式：</strong>供应商的引入获批，或所选评估模板已完成。</li>
+        <li><strong>条件：</strong>始终，或仅当某个问题等于某个值时。例如：供应商回答其产品使用 AI。</li>
+        <li><strong>操作：</strong>创建一个或多个评估，并通过电子邮件发送给 <span class="field-label">供应商联系人</span>、<span class="field-label">利益相关者</span> 或 <span class="field-label">评估创建者</span>。</li>
     </ul>
 
-    <h3>多目标与链式规则</h3>
-    <p>单条规则可以同时针对<strong>多个接收者或评估</strong>。您还可以创建链式规则：当规则 A 的操作触发时，它本身可以触发规则 B。内置循环保护机制可防止无限循环。</p>
+    <h3>规则链</h3>
+    <p>当由规则创建的评估完成时，该模板的规则会接着运行，因此您可以构建规则链。循环保护会阻止会无限相互触发的规则。</p>
 
     <h3>创建规则</h3>
     <ol class="steps">
-        <li>点击 <span class="btn-label">+ New Rule</span>。</li>
-        <li>选择 <span class="field-label">Trigger</span>（例如，供应商获批）。</li>
-        <li>设置 <span class="field-label">Condition</span>。选择<strong>始终</strong>以对所有供应商运行，或添加过滤条件。</li>
-        <li>添加一个或多个 <span class="field-label">Actions</span>。每个操作指定要执行的内容和目标对象。</li>
-        <li>点击 <span class="btn-label">Save Rule</span>。</li>
+        <li>点击 <span class="btn-label">+ 创建规则</span> 并输入 <span class="field-label">规则名称</span>。</li>
+        <li>选择触发方式。</li>
+        <li>选择条件：始终，或某个问题及其必须等于的值。</li>
+        <li>勾选要创建的评估，并选择接收者。</li>
+        <li>点击 <span class="btn-label">创建规则</span>。之后可以停用、编辑或删除规则。</li>
     </ol>
 
     <div class="callout callout-info">
-        <strong>两种审批路径均会触发规则。</strong>供应商可以从供应商页面批准，也可以从供应商列表的批量批准操作中批准。两种路径都会触发工作流规则。
+        <strong>每次批准都计入。</strong>无论供应商是在其自身页面上获批，还是在供应商列表上批量获批，规则都会运行。
     </div>
 </div>
 
-<div class="doc-section" id="alternate-stakeholders">
-    <h2>备用利益相关者 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p><strong>备用利益相关者</strong>是在主要利益相关者之外分配给供应商的备用联系人。当一个供应商在您的组织中有两个联系人，或者您希望经理在直接管理关系的人员之外也能了解情况时，这非常有用。</p>
-
-    <h3>备用人员的权限</h3>
-    <p>备用人员拥有与该供应商主要利益相关者几乎相同的访问权限：</p>
-    <ul>
-        <li>查看供应商的入驻页面、文档和状态</li>
-        <li>完成分配给该供应商的任务</li>
-        <li>在选择加入时接收评估副本（见下文）</li>
-    </ul>
-    <p>备用人员<strong>不能</strong>：</p>
-    <ul>
-        <li>将供应商重新分配给其他主要利益相关者</li>
-        <li>将供应商移交给其他用户</li>
-        <li>管理（添加、删除或更改）其他备用人员</li>
-    </ul>
-
-    <h3>分配备用人员</h3>
-    <ol class="steps">
-        <li>打开供应商页面。</li>
-        <li>在<strong>利益相关者</strong>部分，点击 <span class="btn-label">Add Alternate</span>。</li>
-        <li>搜索并选择您要设为备用人员的用户。</li>
-        <li>点击 <span class="btn-label">Save</span>。</li>
-    </ol>
-    <p>备用人员将以"Alternate"标签显示在利益相关者部分。一个供应商可以有多个备用人员。</p>
-
-    <h3>备用人员的评估副本</h3>
-    <p>发送供应商评估时，管理员可以勾选 <span class="field-label">Also send a copy to alternates</span>。勾选后，该供应商的每位备用利益相关者都会收到评估的独立副本，可单独完成。</p>
-</div>
-
 <div class="doc-section" id="admin-ai-costs">
-    <h2>AI 使用与成本限制 <span class="new-badge">New in 2.6.2</span></h2>
-    <p>导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">API Integration</span>，管理 AI 平台设置并监控支出。</p>
-    <h3>使用情况追踪</h3>
-    <p><strong>AI 使用、成本与月度限额</strong>卡片显示当月按平台（OpenWebUI、LibreChat、Custom、Anthropic、OpenAI）细分的令牌使用总量。对于每个平台，您可以输入每 1,000 个令牌的成本费率（输入和输出分别计算），以便系统估算月度 USD 支出。</p>
-    <h3>月度预算限额</h3>
-    <p>设置以 USD 为单位的月度预算限额。当估算支出达到限额时，AI 功能（自动填充、隐私审查、AI 规则评估）将在本月剩余时间内暂停。限额在每月一日自动重置。设置为 <strong>0</strong> 可完全禁用限额。</p>
-    <p>点击 <span class="btn-label">Save</span> 时，费率和限额会一起保存。</p>
+    <h2>AI 使用与成本限制</h2>
+    <p>转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">AI 集成</span> 管理 AI 平台设置并监控支出。</p>
+    <h3>用量和费率</h3>
+    <p><strong>AI 用量、成本和每月限额</strong>卡片按功能显示本月的 AI 用量及其成本，并给出到月底的预测。对于每个平台，您可以输入提供商的费率：每 <strong>100 万</strong>输入和输出令牌的美元价格，以及每 1,000 次网络搜索的价格。<span class="field-label">成本估算</span> 按每个平台为本月用量计价，便于您在切换前进行比较。</p>
+    <h3>每月限额</h3>
+    <p>以美元或令牌数设置 <span class="field-label">每月 AI 限额</span>，或保持不限。当用量达到限额时，所有 AI 功能停止，直到下个月的第一天。<span class="field-label">警告阈值（限额的 %）</span> 会提前显示警告，您可以在该点暂停后台作业（例如供应商隐私审查），将剩余额度留给人员使用。点击 <span class="btn-label">保存费率和限额</span>。</p>
     <div class="callout callout-info">
-        <strong>隐私说明：</strong>发送给 AI 提供商的评估内容和供应商数据受您平台的 AI 隐私设置及您与 AI 提供商协议的约束。请在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">API Integration</span> 下查看这些设置。
+        <strong>隐私提示：</strong>评估答复、供应商数据，以及在合同 AI 审查启用时的合同文本，会发送到您配置的 AI 平台。请核查您与该提供商的协议。
     </div>
 </div>
 
 <div class="doc-section" id="admin-email">
     <h2>邮件配置</h2>
-    <p>配置发送电子邮件通知的 SMTP 设置。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email</span>。设置包括 SMTP 主机、端口、用户名、密码、加密方式（TLS/SSL）和发件人地址。</p>
+    <p>转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">电子邮件设置</span>。电子邮件通过 <strong>Microsoft 365（Graph API）</strong>或 <strong>SMTP</strong> 服务器发送（主机、端口、用户名、密码、加密方式和发件人地址）。点击 <span class="btn-label">保存邮件设置</span>，然后发送测试邮件。其他选项卡包含邮件措辞以及采购更新、泄露警报和 Shadow SaaS 的设置。</p>
 </div>
 
 <div class="doc-section" id="admin-saml">
     <h2>SAML / SSO</h2>
     <p><strong>只有超级管理员可以打开此页面。</strong></p>
-    <p>使用 SAML 2.0 配置单点登录。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span>，允许用户使用您组织的身份提供商（Okta、Azure AD 等）登录。</p>
+    <p>使用 SAML 2.0 配置单点登录。转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SAML SSO</span>。这使用户可以使用您组织的身份提供商（Okta、Microsoft Entra ID 等）登录。</p>
     <ol class="steps">
         <li>勾选 <span class="field-label">Enable SAML 2.0</span>。</li>
-        <li>填写所有必填的身份提供商字段（<span class="field-label">IdP Entity ID</span>、<span class="field-label">IdP Single Sign-On URL</span>、<span class="field-label">IdP X.509 Certificate</span>）和服务提供商字段（<span class="field-label">SP Entity ID</span>、<span class="field-label">SP ACS URL</span>）。只有当<strong>所有</strong>字段都填写完整后，SSO 才会激活——部分填写的表单保持禁用状态。</li>
-        <li>点击 <span class="btn-label">Save</span>。</li>
+        <li>填写每个必填的身份提供商字段（<span class="field-label">IdP 实体 ID</span>、<span class="field-label">IdP 单点登录 URL</span>、<span class="field-label">IdP X.509 证书</span>）和服务提供商字段（<span class="field-label">SP 实体 ID</span>、<span class="field-label">SP 断言消费者服务 URL</span>）。只有<strong>全部</strong>填写后 SSO 才会激活；部分填写的表单保持停用状态。</li>
+        <li>点击 <span class="btn-label">保存 SAML 配置</span>。</li>
     </ol>
 
     <h3>同时运行本地登录和 SSO</h3>
@@ -1851,11 +2167,11 @@
     </table>
     <p>如果 SAML 实际上未配置，该开关将被忽略，本地登录始终可用（防锁定安全网）。</p>
 
-    <h3>紧急访问：同时允许 SAML 和本地登录（配置文件） <span class="new-badge">2.6.2 新功能</span></h3>
+    <h3>紧急访问：同时允许 SAML 和本地登录（配置文件）</h3>
     <p>本地登录开关有两种设置方式。配置文件设置（如果存在）<strong>优先于数据库值</strong>——这是一种无需数据库访问的紧急访问控制，因此即使 SSO 出现问题，您也可以随时恢复本地登录。</p>
     <table>
         <tr><th>位置</th><th>方法</th></tr>
-        <tr><td>Admin &rarr; SAML 页面</td><td>在<strong>连接设置</strong>卡片中，勾选或取消勾选 <span class="field-label">Allow local username/password login (in addition to SSO)</span>，然后点击 <span class="btn-label">Save SAML Configuration</span>。这将写入 <code>local_login_enabled</code> 设置（默认启用）——无需 SQL 操作。</td></tr>
+        <tr><td>管理 &rarr; SAML SSO 页面</td><td>在<strong>连接设置</strong>卡片中，勾选或取消勾选 <span class="field-label">允许本地用户名/密码登录（除 SSO 外）</span>，然后点击 <span class="btn-label">保存 SAML 配置</span>。这会写入 <code>local_login_enabled</code> 设置（默认启用）；无需 SQL。</td></tr>
         <tr><td>配置文件（优先生效）</td><td>在 <code>config/config.php</code> 的 <code>auth</code> 块中，设置 <code>'local_login_enabled' =&gt; true</code> 可使本地登录始终可用（本地 + SSO 并用），或设置为 <code>false</code> 仅使用 SSO。此设置<strong>覆盖</strong>上方的切换开关；设置期间，SAML 页面上的复选框显示为只读。删除该行后即可再次从界面管理。编辑 <code>config.php</code> 后需重启容器。</td></tr>
     </table>
     <p>要在<strong>同时运行 SAML 和本地登录</strong>且不进行数据库更改的情况下，按上述方式配置 SAML，并将以下内容添加到 <code>config/config.php</code> 的 <code>auth</code> 块中，然后重启容器：</p>
@@ -1869,11 +2185,11 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>AI 集成</h2>
-    <p>启用 AI 驱动的功能，包括评估备注优化、控制措施建议、供应商评注、AI 辅助 FAIR 风险分析和报告语言辅助。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Platform</span> 选择提供商并输入 API 密钥，每次只有一个平台处于活跃状态。</p>
+    <p>启用 AI 驱动的功能，包括评估备注润色、控制措施建议、供应商评述、AI 辅助的 FAIR 风险分析、合同审查、供应商隐私审查和报告语言辅助。转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">AI 集成</span> 选择提供商并输入其 API 密钥。同一时间只有一个平台处于启用状态。</p>
     <p>支持的 AI 平台：</p>
     <ul>
-        <li><strong>Anthropic (Claude)</strong> <span class="new-badge">2.6.2 新功能</span> &mdash; 直接连接到 Claude 的原生 API（例如 <code>claude-opus-4-8</code>）。粘贴您的 Anthropic API 密钥；端点默认为标准 Messages URL。支持实时<strong>网络搜索</strong>，因此违规警报和 OSINT 扫描基于当前的引用来源。</li>
-        <li><strong>OpenAI (ChatGPT)</strong> <span class="new-badge">2.6.2 新功能</span> &mdash; 直接连接到 OpenAI（例如 <code>gpt-4o</code>）。粘贴您的 OpenAI API 密钥。对于违规和 OSINT 扫描，使用具有网络搜索功能的模型（默认 <code>gpt-4o-search-preview</code>），确保扫描基于实时来源。</li>
+        <li><strong>Anthropic (Claude)</strong> &mdash; 直接连接到 Claude 的原生 API（例如 <code>claude-opus-4-8</code>）。粘贴您的 Anthropic API 密钥；端点默认为标准 Messages URL。支持实时<strong>网络搜索</strong>，因此违规警报和 OSINT 扫描基于当前的引用来源。</li>
+        <li><strong>OpenAI (ChatGPT)</strong> &mdash; 直接连接到 OpenAI（例如 <code>gpt-4o</code>）。粘贴您的 OpenAI API 密钥。对于违规和 OSINT 扫描，使用具有网络搜索功能的模型（默认 <code>gpt-4o-search-preview</code>），确保扫描基于实时来源。</li>
         <li><strong>OpenWebUI</strong> &mdash; 针对 OpenAI 兼容端点的 JWT 持有者令牌。</li>
         <li><strong>LibreChat</strong> &mdash; API 密钥身份验证，基于代理；代理自行管理其模型和采样。</li>
         <li><strong>自定义</strong> &mdash; 粘贴 curl 风格的标题和正文模板，适用于任何其他 OpenAI 兼容（或编排器）端点。</li>
@@ -1883,18 +2199,30 @@
     <p>活跃的 AI 提供商还为<strong>评估问题的自动翻译</strong>提供支持（请参阅 <a href="#language">更改语言</a>）。</p>
 </div>
 
+<!-- ================================================================
+     LARGE DATABASE BACKUPS
+     ================================================================ -->
+<div class="doc-section" id="admin-backup">
+    <h2>大型数据库备份与恢复</h2>
+    <p><strong>只有超级管理员可以打开此页面。</strong></p>
+    <p>备份和恢复（<span class="menu-label">管理</span> &rarr; <span class="menu-label">数据库备份</span>）可处理<strong>数 GB 的数据库</strong>以及接近 <strong>1&nbsp;GB</strong> 的单条记录。每次升级前请创建备份并下载，并在服务器之外保留一份副本。恢复会替换所有当前数据；您需键入 <code>RESTORE</code> 进行确认。</p>
+    <div class="callout callout-info">
+        <strong>对于超大型数据库：</strong>多 GB 文件的备份或恢复可能需要一段时间 &mdash; 请保持页面打开直至操作完成。超大型数据集（数十 GB）最好通过服务器命令行进行恢复。
+    </div>
+</div>
+
 <div class="doc-section" id="admin-updates">
-    <h2>平台更新 <span class="new-badge">2.6.2 新功能</span></h2>
-    <p>管理员可以在平台内部检查并应用新版本。导航至 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span>。</p>
+    <h2>平台更新</h2>
+    <p>管理员可以在平台中检查新版本。转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">版本</span>。</p>
     <ol class="steps">
-        <li><strong>当前状态</strong>卡片显示您的 <span class="field-label">已安装版本</span>以及是否有更新版本可用。</li>
-        <li>确认 <span class="field-label">Registry Hostname</span>（您的镜像注册表）正确，然后点击 <span class="btn-label">Check for Updates</span>。</li>
-        <li>如果列出了新版本，请按照屏幕上的<strong>升级</strong>操作进行应用。</li>
+        <li><strong>当前状态</strong>卡片显示您的 <span class="field-label">已安装版本</span> 以及是否有更新版本可用。</li>
+        <li>确认 <span class="field-label">注册表主机名</span> 正确（您的镜像注册表），然后点击 <span class="btn-label">检查更新</span>。</li>
+        <li>打开页面上的建议升级步骤并在主机上执行：备份、下载新镜像，然后替换容器。</li>
     </ol>
-    <figure class="doc-figure">
-        <img src="app/docs/admin-version.png?v=20260711" alt="Version Management page showing installed version 2.6.2" loading="lazy">
-        <figcaption><strong>Admin &rarr; Version。</strong>此处安装的版本为 <strong>v2.6.2</strong>，平台报告已是最新版本。这也是确认本指南适用版本的地方。</figcaption>
-    </figure>
+    <p><strong>主机升级还是“升级”按钮？</strong>主机升级会替换整个容器，包括操作系统及其安全修复。“升级”按钮仅替换应用程序文件。</p>
+    <div class="callout callout-danger">
+        <strong>从 3.0.1 或更早版本迁移到 3.1.0：</strong>请使用主机升级。首次启动会将数据库文件夹升级到 MariaDB 11.8。此操作无法撤销，旧镜像将无法再打开该文件夹。请先在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">数据库备份</span> 中创建备份并下载。切勿运行 <code>docker compose down -v</code>：它会删除您的数据库。
+    </div>
 </div>
 
 
@@ -1911,7 +2239,7 @@
     <div id="faqList">
 
         <details class="faq-item"><summary>用户可以同时使用 SSO 和本地密码登录吗？<span class="faq-tag">SSO</span></summary>
-            <div class="faq-body"><p>可以。默认情况下，启用 SAML/SSO <strong>不会</strong>关闭本地登录——登录页面同时显示 <strong>Sign in with SSO</strong> 按钮和本地用户名/密码选项。您可以通过 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SAML</span> 页面上的 <strong>Allow local username/password login</strong> 复选框控制此行为（勾选则两种方式并用；取消勾选则仅 SSO，但紧急访问管理员仍可本地登录）。要进行无需数据库的紧急访问控制，可通过 <code>config/config.php</code> 中的 <code>'local_login_enabled' =&gt; true</code> 强制该设置，此设置优先于复选框。请参阅 <a href="#admin-saml">SAML / SSO</a>。</p></div></details>
+            <div class="faq-body"><p>可以。启用 SAML/SSO 默认<strong>不会</strong>关闭本地登录：登录页面同时显示<strong>使用 SSO 登录</strong>按钮和本地用户名/密码选项。您可以通过 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SAML SSO</span> 页面上的<strong>允许本地用户名/密码登录</strong>复选框控制此项（保持勾选则两者并行；取消勾选则仅使用 SSO，此时应急管理员仍可本地登录）。如需不依赖数据库的应急控制，可在 <code>config/config.php</code> 中通过 <code>'local_login_enabled' =&gt; true</code> 强制启用同一设置，它会覆盖复选框。请参阅 <a href="#admin-saml">SAML / SSO</a>。</p></div></details>
 
         <details class="faq-item"><summary>SSO 配置错误，无人能够登录。如何恢复访问？<span class="faq-tag">SSO</span></summary>
             <div class="faq-body"><p>使用紧急访问控制：在 <code>config/config.php</code> 的 <code>auth</code> 块中，设置 <code>'local_login_enabled' =&gt; true</code> 并重启容器。这将重新启用本地用户名/密码表单，无论数据库设置如何，您都可以登录并修复 SAML 配置。请参阅 <a href="#admin-saml">SAML / SSO</a>。</p></div></details>
@@ -1938,14 +2266,29 @@
         <details class="faq-item"><summary>什么是供应商 ID（VID），从哪里获取？<span class="faq-tag">入驻</span></summary>
             <div class="faq-body"><p>VID 是供应商入驻时由采购系统分配给供应商的 4&ndash;8 位数字，它将此处的供应商与您的采购和财务记录关联起来。如果没有 VID，说明供应商尚未完成采购入驻。</p></div></details>
 
-        <details class="faq-item"><summary>我的供应商页面显示的是"VSU Onboarded"，但指南上写的是"Procurement Onboarding"。哪个是正确的？<span class="faq-tag">入驻</span></summary>
-            <div class="faq-body"><p>它们是同一个字段。在 v2.6.2 中重命名为更清晰的 <strong>"Procurement Onboarding"</strong>。如果您的界面仍显示 <strong>"VSU Onboarded"</strong>，说明您的实例尚未升级到最新的 v2.6.2 镜像——功能完全相同。</p></div></details>
+        <details class="faq-item"><summary>我的供应商上的字段显示为“VSU Onboarded”，但指南称之为“采购入职”。到底是哪个？<span class="faq-tag">引入</span></summary>
+            <div class="faq-body"><p>它们是同一个字段。它已更名为更清晰的<strong>“采购入职”</strong>。早期版本中制作的模板仍可能显示旧名称；管理员可以在模板生成器中更改问题文本。</p></div></details>
+
+        <details class="faq-item"><summary>我在侧边栏中看不到法务板块。为什么？<span class="faq-tag">法务</span></summary>
+            <div class="faq-body"><p>只有当管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用了 CCPA 或 CLM 模块时它才会出现，且仅对其所在组可使用该模块的人员显示。请参阅<a href="#legal-overview">法务板块</a>。</p></div></details>
+
+        <details class="faq-item"><summary>谁可以查看和编辑合同？<span class="faq-tag">法务</span></summary>
+            <div class="faq-body"><p>默认情况下，法务和管理员管理合同，网络 TPRM 阅读和评论，采购处理受理和起草并阅读其余内容。法务可以选择更严格的策略或限制某一份合同。请参阅<a href="#legal-clm-access">合同访问策略</a>。</p></div></details>
+
+        <details class="faq-item"><summary>采购的“合同”和法务的“合同 (CLM)”有什么区别？<span class="faq-tag">法务</span></summary>
+            <div class="faq-body"><p><span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span> 是起草、谈判、签署和续约合同的地方。<span class="menu-label">采购</span> &rarr; <span class="menu-label">合同</span> 列出随供应商归档的合同文件。在 CLM 中签署的合同会自动归档到那里，到期日期相同。</p></div></details>
+
+        <details class="faq-item"><summary>如何知道某个供应商是否受 CCPA 约束？<span class="faq-tag">法务</span></summary>
+            <div class="faq-body"><p>查看供应商页面上的<strong>加州隐私 (CCPA)</strong> 卡片，或打开 <span class="menu-label">法务</span> &rarr; <span class="menu-label">CCPA 供应商</span>。状态来自入驻答复或手动设置。请参阅 <a href="#legal-ccpa">CCPA 供应商</a>。</p></div></details>
+
+        <details class="faq-item"><summary>我在哪里签署合同？<span class="faq-tag">法务</span></summary>
+            <div class="faq-body"><p>如果您是签署授权人，请打开侧边栏顶部的 <span class="menu-label">待签署</span>。其他人通过其电子邮件中的链接签署。请参阅<a href="#legal-clm-signing-authorities">签署授权人</a>和<a href="#legal-contract-signature">电子签名</a>。</p></div></details>
 
         <details class="faq-item"><summary>供应商的"AI Review"状态是什么意思？<span class="faq-tag">AI 审查</span></summary>
             <div class="faq-body"><p>这是专为服务使用 AI 的供应商设立的独立审查状态，以便与普通审查分开追踪。Cyber TPRM 用户或管理员使用 <strong>Force AI Review</strong> 链接将供应商移入此状态。请参阅 <a href="#ai-review">供应商 AI 审查</a>。</p></div></details>
 
         <details class="faq-item"><summary>我看不到"Force AI Review"链接。这是为什么？<span class="faq-tag">AI 审查</span></summary>
-            <div class="faq-body"><p>该链接仅在您具有审批权限且正在编辑供应商、供应商的 <strong>Services Use AI</strong> 字段为<strong>是</strong>、且供应商尚未处于 AI Review 状态时才会显示。</p></div></details>
+            <div class="faq-body"><p>该链接仅在您具有审批权限、供应商的 <strong>Services Use AI</strong> 字段为<strong>是</strong>、且供应商尚未处于 AI Review 状态时才会显示。</p></div></details>
 
         <details class="faq-item"><summary>采购网络安全状态页面是什么？<span class="faq-tag">采购</span></summary>
             <div class="faq-body"><p>这是一个通俗易懂的页面（<strong>TPRM &rarr; Procurement &rarr; Cyber Status</strong>），采购团队可以查看网络安全团队正在审查哪些供应商，以及阅读网络安全团队发布的带日期更新。请参阅 <a href="#procurement-cyber-status">采购网络安全状态</a>。</p></div></details>
@@ -1966,7 +2309,10 @@
             <div class="faq-body"><p>当您<strong>拒绝</strong>一个未经授权的应用时，平台可以将其网络域名添加到您的 Zscaler 账户中的封锁 URL 类别，使人们无法访问它。之后点击<strong>允许</strong>将解除封锁。请参阅 <a href="#zscaler">Zscaler 封锁集成</a>。</p></div></details>
 
         <details class="faq-item"><summary>影子 SaaS 应用上"允许"、"拒绝"和"忽略"有什么区别？<span class="faq-tag">集成</span></summary>
-            <div class="faq-body"><p><strong>允许（Allow）</strong>开始将该应用作为供应商入驻；<strong>拒绝（Deny）</strong>将其标记为未经授权（并可在 Zscaler 中封锁）；<strong>忽略（Dismiss）</strong>从列表中隐藏它。被忽略的应用在后续同步后仍保持忽略状态。</p></div></details>
+            <div class="faq-body"><p><strong>允许</strong>开始将该应用作为供应商引入；<strong>拒绝</strong>将其标记为未经批准（并可在 Zscaler 中阻止它）；<strong>忽略</strong>将其从列表中隐藏。已忽略的应用即使在以后同步后仍保持忽略状态。</p></div></details>
+
+        <details class="faq-item"><summary>如何快速找到某个页面或设置？<span class="faq-tag">常规</span></summary>
+            <div class="faq-body"><p>按 <code>/</code> 或 <code>Ctrl+K</code>，或点击侧边栏顶部的 <span class="btn-label">搜索</span>，然后输入其名称的一部分。</p></div></details>
 
         <details class="faq-item"><summary>谁可以看到 GRC 模块？<span class="faq-tag">访问权限</span></summary>
             <div class="faq-body"><p>属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组的用户。如果您看不到该模块，请联系管理员将您添加到其中一个群组。请参阅 <a href="#roles">用户角色与权限</a>。</p></div></details>
@@ -1978,7 +2324,7 @@
             <div class="faq-body"><p>可以。点击本页顶部的 <strong>Download PDF</strong>，将生成包含封面、目录和页码的格式化文档。</p></div></details>
 
         <details class="faq-item"><summary>如何确认我当前运行的版本？<span class="faq-tag">常规</span></summary>
-            <div class="faq-body"><p>管理员可以查看 <strong>Admin &rarr; Version</strong>。本指南描述的是 <strong>v2.6.2</strong>。请参阅 <a href="#admin-updates">平台更新</a>。</p></div></details>
+            <div class="faq-body"><p>管理员可以查看<strong>管理 &rarr; 版本</strong>。本指南介绍的是 <strong>v3.1.0</strong>。请参阅<a href="#admin-updates">更新平台</a>。</p></div></details>
 
     </div>
     <p class="faq-no-results" id="faqNoResults">没有与您搜索内容匹配的问题，请尝试其他关键词。</p>
@@ -2014,8 +2360,14 @@
         <tr><td>我的语言更改未被保存</td><td>确认您点击了 <strong>Update Language</strong>（而不仅仅是更改了下拉选择），并且该语言已被管理员启用。</td></tr>
         <tr><td>Grip"测试连接"失败</td><td>检查基础 URL 是否以 <code>/public/saas</code> 结尾，以及 API 令牌是否有效且最新。</td></tr>
         <tr><td>拒绝影子 SaaS 应用未在 Zscaler 中封锁它</td><td>必须启用并配置 Zscaler 封锁，且指定的 <strong>URL Category</strong> 必须已在 Zscaler 中存在。</td></tr>
-        <tr><td>采购团队未收到摘要邮件</td><td>确认在 <strong>Admin &rarr; Email Settings</strong> 下已启用摘要并设置了收件人，以及 <strong>Admin &rarr; Email</strong> 的 SMTP 设置正确。</td></tr>
-        <tr><td>升级按钮显示"Could not fetch manifest"</td><td>访问您的镜像注册表时出现注册表/网络问题。请验证 <strong>Admin &rarr; Version</strong> 下的 <strong>Registry Hostname</strong>，并确认主机可以访问该注册表。</td></tr>
+        <tr><td>采购没有收到摘要邮件</td><td>在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">电子邮件设置</span> 中，确认摘要已启用并设置了收件人，并且测试邮件能够送达。</td></tr>
+        <tr><td>“升级”按钮提示“Could not fetch manifest”</td><td>访问您的镜像注册表时出现注册表/网络问题。请在<strong>管理 &rarr; 版本</strong>中核对<strong>注册表主机名</strong>，并确认主机可以访问它。</td></tr>
+        <tr><td>侧边栏中缺少法务板块</td><td>在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用 CCPA 或 CLM 模块，并检查您是否属于<strong>法务</strong>组（或其他可使用它的组）。</td></tr>
+        <tr><td>无法将合同移至“待签署”</td><td>最新版本仍有修订、批注或隐藏文本，缺少某项审批，或需要最终审查。合同页面会指明原因。</td></tr>
+        <tr><td>无法编辑合同或向其上传文件</td><td>合同已锁定待签署、正在等待签署，或处于仅法务可编辑的状态。法务可以授予采购用户对该合同的编辑权限。合同签署完成、到期或终止后，无法再授予。</td></tr>
+        <tr><td>合同上显示“未关联供应商”</td><td>供应商名称是键入的，但未从列表中选择。编辑合同详情，键入名称并选取供应商。</td></tr>
+        <tr><td>合同上未提供 AI 审查</td><td>在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用 <span class="field-label">合同 AI 审查</span>，并在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">AI 集成</span> 中设置平台。达到每月限额也会使其停止。</td></tr>
+        <tr><td>连接时 Acrobat Sign 返回“invalid request”</td><td>在 <span class="field-label">账户登录地址（可选）</span> 中输入您账户自己的地址。请参阅 <a href="#legal-clm-acrobat-sign">Adobe Acrobat Sign 连接器</a>。</td></tr>
     </table>
     <div class="callout callout-info">
         <strong>仍然遇到问题？</strong>记下屏幕上的确切消息以及您所在的页面，然后联系您的平台管理员。管理员可以查看 <strong>Admin &rarr; Activity Log</strong> 以获取详细信息。
@@ -2033,10 +2385,14 @@
         <tr><td><strong>ACL</strong></td><td>访问控制列表（Access Control List）&mdash; 定义群组中用户可执行的操作</td></tr>
         <tr><td><strong>Action Plan</strong></td><td>供应商专属标签页，用于安排后续行动（联系、发送评估、强制年度审查），并附带截止日期、负责人和状态备注；由 Vendor Remediation Schedule 任务每日触发</td></tr>
         <tr><td><strong>AI Review</strong></td><td>供应商入驻状态，用于服务使用 AI 的供应商，在审查过程中单独跟踪</td></tr>
-        <tr><td><strong>Assessment</strong></td><td>使用统一问卷进行的某一时间点合规评估</td></tr>
-        <tr><td><strong>CIS Controls</strong></td><td>互联网安全中心控制措施（Center for Internet Security Controls）&mdash; 一套优先级安全最佳实践</td></tr>
+        <tr><td><strong>评估</strong></td><td>使用统一问卷进行的某一时间点的合规评价</td></tr>
+        <tr><td><strong>CCPA</strong></td><td>《加州消费者隐私法》：赋予加州居民对其个人信息的权利，并对与供应商的合同设定条款要求的法律（请参阅 <a href="#legal-ccpa">CCPA 供应商</a>）</td></tr>
+        <tr><td><strong>完成证书</strong></td><td>关于谁在何时以何种方式签署合同的记录，添加到已签署合同中</td></tr>
+        <tr><td><strong>CIS Controls</strong></td><td>Center for Internet Security Controls &mdash; 一套按优先级排列的安全最佳实践</td></tr>
+        <tr><td><strong>CLM</strong></td><td>合同生命周期管理：用于起草、谈判、签署和续约合同的模块（请参阅<a href="#legal-contracts">合同 (CLM)</a>）</td></tr>
         <tr><td><strong>CMMC</strong></td><td>网络安全成熟度模型认证（Cybersecurity Maturity Model Certification）&mdash; 美国国防部承包商的必要要求</td></tr>
-        <tr><td><strong>Conformity Status</strong></td><td>要求是否为 Conforming、Partial、Non-Conforming、Not Applicable 或 Not Assessed</td></tr>
+        <tr><td><strong>COI</strong></td><td>保险证明：证明供应商所持保障的文件（请参阅<a href="#legal-clm-insurance">保险证明</a>）</td></tr>
+        <tr><td><strong>符合性状态</strong></td><td>某项要求是符合、部分符合、不符合、不适用还是未评估</td></tr>
         <tr><td><strong>Control</strong></td><td>为满足合规要求而实施的具体安全措施</td></tr>
         <tr><td><strong>Crosswalk</strong></td><td>两个框架之间的映射，显示哪些要求相互重叠</td></tr>
         <tr><td><strong>CSF</strong></td><td>NIST Cybersecurity Framework &mdash; 广泛使用的网络安全风险管理框架</td></tr>
@@ -2047,19 +2403,25 @@
         <tr><td><strong>FairScore</strong></td><td>平台根据评估回复计算的总体成熟度评分</td></tr>
         <tr><td><strong>Finding</strong></td><td>审计过程中发现的问题（不合规、观察、改进机会或优势）</td></tr>
         <tr><td><strong>Framework</strong></td><td>合规标准，例如 SOC 2、ISO 27001、PCI DSS 等</td></tr>
-        <tr><td><strong>GRC</strong></td><td>治理、风险与合规（Governance, Risk, and Compliance）</td></tr>
+        <tr><td><strong>差距 (CCPA)</strong></td><td>供应商问卷中不满足要求的答复，附其引用依据和严重程度列出</td></tr>
+        <tr><td><strong>GRC</strong></td><td>治理、风险与合规</td></tr>
         <tr><td><strong>Grip</strong></td><td>Grip Security &mdash; 一种发现正在使用的 SaaS 应用的服务；可为影子 SaaS 列表提供数据（请参阅 <a href="#shadow-saas-grip">Grip 影子 SaaS 集成</a>）</td></tr>
         <tr><td><strong>Hero</strong></td><td>HERO Security &mdash; 可为影子 SaaS 列表提供数据的替代影子 SaaS 发现服务（与 Grip 互斥；请参阅 <a href="#shadow-saas-hero">Hero 影子 SaaS 集成</a>）</td></tr>
         <tr><td><strong>HIPAA</strong></td><td>健康保险流通与责任法案（Health Insurance Portability and Accountability Act）&mdash; 美国医疗数据保护法律</td></tr>
         <tr><td><strong>ISO 27001</strong></td><td>信息安全管理体系国际标准</td></tr>
-        <tr><td><strong>Maturity Rating</strong></td><td>1-4 分的评分，表示安全实践的成熟度（1=临时性，4=优化）</td></tr>
+        <tr><td><strong>成熟度评级</strong></td><td>表示某项安全实践成熟程度的分数：默认从 1（初始）到 4（已管理），使用自定义成熟度模型时最高可到 5</td></tr>
+        <tr><td><strong>通知截止日</strong></td><td>告知合同相对方合同将不续约的最后日期</td></tr>
         <tr><td><strong>NIST 800-171</strong></td><td>NIST 保护受控未分类信息（CUI）的指南</td></tr>
-        <tr><td><strong>PCI DSS</strong></td><td>支付卡行业数据安全标准（Payment Card Industry Data Security Standard）</td></tr>
+        <tr><td><strong>PCI DSS</strong></td><td>支付卡行业数据安全标准</td></tr>
+        <tr><td><strong>手册</strong></td><td>法务对每项合同条款的立场：首选措辞、备选措辞和红线</td></tr>
         <tr><td><strong>PII</strong></td><td>个人可识别信息（Personally Identifiable Information）（姓名、电子邮件、地址等）</td></tr>
-        <tr><td><strong>Procurement Onboarding</strong></td><td>确认（是/否）供应商已通过采购流程完成设置；与有效的 VID 一起，是供应商提交审查前的必要条件。（在从早期版本升级的实例中标记为"VSU Onboarded"。）</td></tr>
-        <tr><td><strong>Requirement</strong></td><td>合规框架中的特定条款或控制目标</td></tr>
+        <tr><td><strong>采购入职</strong></td><td>确认（是/否）供应商已通过您的采购流程完成设置；提交供应商审查之前，须填写此项以及有效的 VID。（一些较旧的模板称之为“VSU Onboarded”。）</td></tr>
+        <tr><td><strong>修订对比稿</strong></td><td>以修订形式显示每处更改的合同副本</td></tr>
+        <tr><td><strong>要求</strong></td><td>合规框架中的特定条款或控制目标</td></tr>
+        <tr><td><strong>运行手册</strong></td><td>合同页面上针对特定主题（例如 CCPA）的检查清单</td></tr>
         <tr><td><strong>SaaS</strong></td><td>软件即服务（Software as a Service）&mdash; 通过网络访问的云应用</td></tr>
-        <tr><td><strong>Shadow SaaS</strong></td><td>组织内使用的、从未经过正式批准或评估的 SaaS 应用</td></tr>
+        <tr><td><strong>Shadow SaaS</strong></td><td>组织中使用但从未经过正式批准或评估的 SaaS 应用</td></tr>
+        <tr><td><strong>签署授权人</strong></td><td>在应用内代表公司签署合同的人员</td></tr>
         <tr><td><strong>SOC 2</strong></td><td>服务组织控制 2 型（Service Organization Control Type 2）&mdash; 服务机构的信任服务标准</td></tr>
         <tr><td><strong>SPII</strong></td><td>敏感个人可识别信息（社会安全号码、财务数据、健康记录）</td></tr>
         <tr><td><strong>SRS</strong></td><td>安全风险评分卡（Security Risk Scorecard）&mdash; 平台对供应商的外部安全评级/评分</td></tr>
@@ -2083,8 +2445,9 @@
                     <a href="#navigation">侧边栏导航</a>
                     <a href="#roles">用户角色与权限</a>
                     <a href="#first-login">首次登录</a>
-                    <a href="#whats-new">2.6.2 新功能</a>
+                    <a href="#whats-new">3.1.0 新功能</a>
                     <a href="#language">更改语言</a>
+                    <a href="#dashboard-modules">您的个人资料和仪表板</a>
                     <a href="#question-types">电话和 VAT 问题类型</a>
 
                     <h4>GRC — 快速入门</h4>
@@ -2120,12 +2483,12 @@
                     <a href="#assessment-forms">评估表单与 AI 填充</a>
                     <a href="#tprm-action-plan">供应商行动计划</a>
                     <a href="#alternate-stakeholders">备用利益相关者</a>
-                    <a href="#tprm-srs">安全风险评分卡</a>
+                    <a href="#tprm-srs">SRS 评分</a>
                     <a href="#tprm-fair">FAIR 分析</a>
                     <a href="#tprm-fourth-party">第四方风险</a>
+                    <a href="#tprm-shadow-saas">影子 SaaS</a>
                     <a href="#shadow-saas-requests">Shadow SaaS 请求</a>
                     <a href="#shadow-saas-privacy-alerts">Shadow SaaS 隐私警报</a>
-                    <a href="#tprm-shadow-saas">影子 SaaS</a>
 
                     <h4>入驻与采购</h4>
                     <a href="#onboarding-workflow">供应商入驻</a>
@@ -2138,8 +2501,32 @@
                     <a href="#zscaler">Zscaler 封锁</a>
                     <a href="#breach-alerts">违规/网络安全警报</a>
 
+                    <h4>法务：CCPA 与合同</h4>
+                    <a href="#legal-overview">法务板块</a>
+                    <a href="#legal-ccpa">CCPA 供应商</a>
+                    <a href="#legal-contracts">合同 (CLM)</a>
+                    <a href="#legal-clm-create">创建和查找合同</a>
+                    <a href="#legal-clm-ai">手册、AI 与运行手册</a>
+                    <a href="#legal-clm-word">Word 网页版</a>
+                    <a href="#legal-contract-portal">安全链接</a>
+                    <a href="#legal-clm-final-review">最终审查</a>
+                    <a href="#legal-clm-approval-rules">审批规则</a>
+                    <a href="#legal-contract-signature">电子签名</a>
+                    <a href="#legal-clm-signing-authorities">签署授权人</a>
+                    <a href="#legal-clm-docusign">DocuSign 连接器</a>
+                    <a href="#legal-clm-acrobat-sign">Acrobat Sign 连接器</a>
+                    <a href="#legal-clm-execution-evidence">签署证据</a>
+                    <a href="#legal-clm-renewals">续约与通知</a>
+                    <a href="#legal-clm-insurance">保险证明</a>
+                    <a href="#legal-clm-terms">生效条款</a>
+                    <a href="#legal-clm-access">合同访问策略</a>
+                    <a href="#legal-clm-account-changes">账户变更时的职责</a>
+                    <a href="#legal-clm-import">导入合同</a>
+                    <a href="#legal-clm-delete">删除合同</a>
+                    <a href="#legal-clm-settings">CLM 设置</a>
+
                     <h4>管理门户</h4>
-                    <a href="#dashboard-modules">仪表板模块</a>
+                    <a href="#admin-pages">查找内容</a>
                     <a href="#admin-general">常规设置</a>
                     <a href="#admin-branding">品牌与主题</a>
                     <a href="#admin-super-admin">超级管理员层级</a>

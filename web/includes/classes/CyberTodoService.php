@@ -27,6 +27,7 @@ class CyberTodoService
 
     private Database $db;
     private SRSService $srsService;
+    private static ?array $allItems = null;
 
     public function __construct(Database $db, SRSService $srsService)
     {

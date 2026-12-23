@@ -23,6 +23,8 @@ trait LockdownSafePaths
         '/profile.php',
         '/admin.php',
         '/error.php',
+        // Browsers ask for this on their own; it only answers 404
+        '/favicon.ico',
         // Vendor management
         '/vendor-onboarding.php',
         '/vendor-onboarding-list.php',

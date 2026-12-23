@@ -412,7 +412,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <?php if ($clmAccMine): ?>
                 <div class="clm-banner clm-banner-lock" id="clmExceptional"><?php echo e(t('contracts.xa_banner', ContractService::localTime($clmAccMine['expires_at']))); ?></div>
                 <?php endif; ?>
-                <?php if ($clmSigVersion): ?>
+                <?php if ($clmSigVersion && !in_array($clm['status'], ContractService::CLOSED, true)): ?>
                 <div class="clm-banner clm-banner-sign" id="clmSignLock"><?php echo e(t('contracts.banner_signature', (int)$clmSigVersion['version_no'], substr($clmSigVersion['sha256'], 0, 16))); ?></div>
                 <?php elseif (in_array($clm['status'], ContractService::LEGAL_HOLD, true) && !$clmLegalSide): ?>
                 <div class="clm-banner clm-banner-lock" id="clmLegalLock"><?php echo e($clmIsDelegate ? t('contracts.banner_delegate') : t('contracts.banner_view_only')); ?></div>
@@ -541,7 +541,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
         </div>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
-    <script src="app/js/contract-sign-designer.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/contract-sign-designer.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <script src="app/js/vendor-picker.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
 </body>

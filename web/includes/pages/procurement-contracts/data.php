@@ -30,18 +30,10 @@ $allContracts = $db->fetchAll("
 
 // Separate expiring/expired contracts (active, within 90 days or already expired)
 $expiringContracts = [];
-$today = new DateTime();
 foreach ($allContracts as $contract) {
     if ($contract['is_active'] && !empty($contract['contract_expiration_date'])) {
-        $expDate = new DateTime($contract['contract_expiration_date']);
-        $diff = $today->diff($expDate);
-        $daysUntil = (int) $diff->days;
-        if ($expDate < $today) {
-            $daysUntil = -$daysUntil; // negative = expired
-        }
-
-        $ninetyDaysFromNow = (clone $today)->modify('+90 days');
-        if ($expDate <= $ninetyDaysFromNow) {
+        $daysUntil = daysUntilDate($contract['contract_expiration_date']); // negative = expired
+        if ($daysUntil !== null && $daysUntil <= 90) {
             $contract['days_until_expiry'] = $daysUntil;
             $expiringContracts[] = $contract;
         }

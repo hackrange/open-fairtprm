@@ -33,7 +33,7 @@ if (!$isAdmin && !$isCyberGRC && !$isAuditor && !$isContributor) {
 
 require __DIR__ . '/includes/pages/grc-assessment-report/data.php';
 $_page = 'grc_assessment_report';
-$currentPage = 'grc_assessment_report';
+$currentPage = 'grc_fairscore';
 $csrfToken = $security->generateCSRFToken();
 ?>
 <!DOCTYPE html>
@@ -118,7 +118,7 @@ $csrfToken = $security->generateCSRFToken();
                 <div class="stat-card">
                     <div class="stat-label"><?php echo e(t('grc-assessment-report.gaps')); ?></div>
                     <div class="stat-value" style="color:<?php echo $gapCount > 0 ? '#dc3545' : '#059669'; ?>;"><?php echo $gapCount; ?></div>
-                    <div class="stat-label"><?php echo e(t('grc-assessment-report.non_conformities')); ?></div>
+                    <div class="stat-label"><?php echo e(t('grc-assessment-report.partial_or_nonconforming')); ?></div>
                 </div>
             </div>
 
@@ -213,7 +213,7 @@ $csrfToken = $security->generateCSRFToken();
                 <div class="section-body" id="sec-frameworks">
                     <?php if (!empty($frameworkCompliance)): ?>
                     <table class="data-table">
-                        <thead><tr><th><?php echo e(t('grc-assessment-report.col_framework')); ?></th><th><?php echo e(t('grc-assessment-report.col_requirements')); ?></th><th><?php echo e(t('grc-assessment-report.col_conforming')); ?></th><th><?php echo e(t('grc-assessment-report.col_compliance')); ?></th><th style="width:120px;"><?php echo e(t('grc-assessment-report.col_bar')); ?></th></tr></thead>
+                        <thead><tr><th><?php echo e(t('grc-assessment-report.col_framework')); ?></th><th><?php echo e(t('grc-assessment-report.col_mapped_questions')); ?></th><th><?php echo e(t('grc-assessment-report.col_conforming')); ?></th><th><?php echo e(t('grc_frameworks.question_readiness')); ?></th><th style="width:120px;"><?php echo e(t('grc-assessment-report.col_bar')); ?></th></tr></thead>
                         <tbody>
                         <?php foreach ($frameworkCompliance as $fw):
                             $fwPct = (int)($fw['compliance_pct'] ?? 0);
@@ -221,7 +221,7 @@ $csrfToken = $security->generateCSRFToken();
                         ?>
                         <tr>
                             <td><strong><?php echo e($fw['framework_code'] ?? $fw['code'] ?? ''); ?></strong></td>
-                            <td style="text-align:center;"><?php echo (int)($fw['total_requirements'] ?? $fw['total'] ?? 0); ?></td>
+                            <td style="text-align:center;"><?php echo (int)($fw['total_mapped'] ?? 0); ?></td>
                             <td style="text-align:center;"><?php echo (int)($fw['conforming'] ?? 0); ?></td>
                             <td style="text-align:center;"><strong><?php echo $fwPct; ?>%</strong></td>
                             <td><div class="bar-outer"><div class="bar-inner" style="width:<?php echo max(1, $fwPct); ?>%;background:<?php echo $barColor; ?>;"></div></div></td>
@@ -249,8 +249,7 @@ $csrfToken = $security->generateCSRFToken();
                         <?php foreach ($gaps as $g):
                             $gStatus = $g['conformity_status'] ?? 'partial';
                             $gColor = $gStatus === 'non_conforming' ? '#dc3545' : '#f59e0b';
-                            $afw = $g['affected_frameworks'] ?? $g['frameworks'] ?? '';
-                            if (is_array($afw)) $afw = implode(', ', $afw);
+                            $afw = implode(', ', array_unique(array_column($g['framework_impact'] ?? [], 'framework_code')));
                         ?>
                         <tr style="background:<?php echo $gStatus === 'non_conforming' ? '#fef2f2' : '#fffbeb'; ?>;">
                             <td><strong><?php echo e($g['question_ref'] ?? ''); ?></strong></td>

@@ -72,11 +72,11 @@
                 var href = isShadow ? 'shadow-saas.php?search=' + encodeURIComponent(vendor.vendor_name) : linkBase + '?id=' + vendor.id;
 
                 html += '<a href="' + href + '" class="hover-bg-light" style="display: block; padding: 12px 15px; text-decoration: none; border-bottom: 1px solid #f3f4f6; transition: background 0.2s;' + (isInactive ? ' opacity: 0.6;' : '') + (isShadow ? ' background: #fffbeb;' : '') + '">';
-                html += '<div style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">';
+                html += '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">';
 
                 // Left side - Vendor info
                 html += '<div style="flex: 1; min-width: 0;">';
-                html += '<div style="font-weight: 500; color: #333; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">';
+                html += '<div style="font-weight: 500; color: #333; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere;">';
                 if (isShadow) {
                     html += '<img src="app/icons/alert-square.svg" alt="" width="14" height="14" style="vertical-align: middle; margin-right: 5px; opacity: 0.7;">';
                 }
@@ -86,7 +86,7 @@
                 }
                 html += '</div>';
                 if (vendor.vendor_domain) {
-                    html += '<div style="font-size: 12px; color: #6b7280; margin-top: 2px;">' + escapeHtml(vendor.vendor_domain) + '</div>';
+                    html += '<div style="font-size: 12px; color: #6b7280; margin-top: 2px; overflow-wrap: anywhere;">' + escapeHtml(vendor.vendor_domain) + '</div>';
                 }
                 if (vendor.stakeholder_name) {
                     html += '<div style="font-size: 11px; color: #9ca3af; margin-top: 2px;">' + (isShadow ? 'RM: ' : 'Stakeholder: ') + escapeHtml(vendor.stakeholder_name) + '</div>';
@@ -94,7 +94,7 @@
                 html += '</div>';
 
                 // Right side - Score and Tier
-                html += '<div style="display: flex; align-items: center; gap: 10px;">';
+                html += '<div style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">';
 
                 if (hasScore) {
                     html += '<div style="display: flex; align-items: center; gap: 6px;">';

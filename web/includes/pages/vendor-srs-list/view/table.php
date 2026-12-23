@@ -45,11 +45,13 @@
                                 <?php echo e(t('vendor-srs-list.col_tier')); ?><span class="sort-icon"><?php echo getSortIndicator('vendor_tier', $sortColumn, $sortOrder); ?></span>
                             </a>
                         </th>
+                        <?php if ($showOutside): ?>
                         <th class="sortable <?php echo $sortColumn === 'current_srs_score' ? 'active' : ''; ?>">
                             <a href="<?php echo buildSortUrl('current_srs_score', $sortColumn, $sortOrder); ?>">
                                 <?php echo e($upguardName); ?><span class="sort-icon"><?php echo getSortIndicator('current_srs_score', $sortColumn, $sortOrder); ?></span>
                             </a>
                         </th>
+                        <?php endif; ?>
                         <?php if ($shodanColumnsExist): ?>
                         <th class="sortable <?php echo $sortColumn === 'current_shodan_score' ? 'active' : ''; ?>">
                             <a href="<?php echo buildSortUrl('current_shodan_score', $sortColumn, $sortOrder); ?>">
@@ -133,6 +135,7 @@
                             <span class="tier-badge tier-none"><?php echo e(t('vendor-srs-list.no_tier_badge')); ?></span>
                             <?php endif; ?>
                         </td>
+                        <?php if ($showOutside): ?>
                         <td>
                             <?php if ($hasScore): ?>
                             <div class="score-display">
@@ -143,6 +146,7 @@
                             <span class="no-score"><?php echo e(t('vendor-srs-list.not_scored')); ?></span>
                             <?php endif; ?>
                         </td>
+                        <?php endif; ?>
                         <?php if ($shodanColumnsExist): ?>
                         <td>
                             <?php
@@ -170,7 +174,7 @@
                         <td>
                             <?php
                             $avgScore = $vendor['avg_score'];
-                            $avgGrade = calculateAvgGrade($avgScore, $shodanScoringConfig);
+                            $avgGrade = ScoreGrade::forPercent($avgScore);
                             ?>
                             <?php if ($avgScore !== null): ?>
                             <div class="score-display">
@@ -182,8 +186,8 @@
                             <?php endif; ?>
                         </td>
                         <td>
-                            <?php if (!empty($vendor['last_srs_score_at'])): ?>
-                            <?php echo date('M j, Y', strtotime($vendor['last_srs_score_at'])); ?>
+                            <?php if (!empty($vendor['last_scored_at'])): ?>
+                            <?php echo date('M j, Y', strtotime($vendor['last_scored_at'])); ?>
                             <?php else: ?>
                             <span style="color: #9ca3af;"><?php echo e(t('vendor-srs-list.never')); ?></span>
                             <?php endif; ?>
@@ -199,7 +203,7 @@
                                 </span>
                             <?php elseif (empty($vendor['vendor_tier'])): ?>
                                 <span style="color: #9ca3af;"><?php echo e(t('vendor-srs-list.no_tier_set')); ?></span>
-                            <?php elseif (empty($vendor['last_srs_score_at'])): ?>
+                            <?php elseif (empty($vendor['last_scored_at'])): ?>
                                 <span style="color: #9ca3af;"><?php echo e(t('vendor-srs-list.not_yet_scored')); ?></span>
                             <?php else: ?>
                                 <span style="color: #9ca3af;">—</span>
@@ -266,7 +270,7 @@
                     </tr>
                     <?php
                         // Prepare detail row data
-                        $colCount = 9 + ($shodanColumnsExist ? 1 : 0) + ($sscColumn ? 1 : 0);
+                        $colCount = 8 + ($showOutside ? 1 : 0) + ($shodanColumnsExist ? 1 : 0) + ($sscColumn ? 1 : 0);
                         $contactName = $vendor['primary_contact_details'] ?? '';
                         $contactTitle = $vendor['primary_contact_title'] ?? '';
                         $contactPhone = $vendor['primary_contact_phone'] ?? '';

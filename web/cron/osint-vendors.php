@@ -80,6 +80,8 @@ try {
         exit(1);
     }
 
+    if (!empty($result['message'])) CronHelper::info($result['message']);
+
     $alerts    = $result['alerts'];
     $processed = count($alerts);
     $created   = 0;
