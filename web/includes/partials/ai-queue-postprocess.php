@@ -95,6 +95,12 @@ function postProcessFairAnalysis(string $content, array $context): array
     }
 
     $aiEstimates['loss_event_frequency'] = min(1.0, $aiEstimates['threat_event_frequency'] * $aiEstimates['vulnerability_score']);
+    // The organization's tier rule, so that the figures shown are the ones that will be saved
+    unset($aiEstimates['tier_factor']);
+    if (isset($context['tier_factor'])) {
+        $aiEstimates['tier_factor'] = max(0.0, min(1.0, floatval($context['tier_factor'])));
+        $aiEstimates['loss_event_frequency'] *= $aiEstimates['tier_factor'];
+    }
     $lossMagnitude = $aiEstimates['primary_loss_magnitude'] + $aiEstimates['secondary_loss_magnitude'];
     $aiEstimates['annualized_loss_expectancy'] = $aiEstimates['loss_event_frequency'] * $lossMagnitude;
 
@@ -119,27 +125,15 @@ function postProcessFairAnalysis(string $content, array $context): array
 
     // Enforce low-risk cap
     if (!empty($context['is_low_risk_capped'])) {
-        $aiEstimates['primary_loss_magnitude'] = 0;
-        $aiEstimates['secondary_loss_magnitude'] = 0;
         $aiEstimates['annualized_loss_expectancy'] = min($aiEstimates['annualized_loss_expectancy'], 1000);
-        $aiEstimates['risk_level'] = 'Very Low';
-        $aiEstimates['recommended_cyber_insurance'] = min($aiEstimates['recommended_cyber_insurance'], 3000);
         $aiEstimates['low_risk_cap_applied'] = true;
     }
 
-    // Derive insurance and risk level from the FINAL (post-cap) ALE so the headline
-    // number, the recommended cover, and the risk label can never disagree. Thresholds
-    // mirror FairCalculator::determineRiskLevel.
-    $ale = $aiEstimates['annualized_loss_expectancy'];
-    if (empty($aiEstimates['low_risk_cap_applied'])) {
-        $aiEstimates['recommended_cyber_insurance'] = $ale * 3;
-    }
-    if      ($ale < 1000)    { $aiEstimates['risk_level'] = 'Very Low'; }
-    elseif  ($ale < 10000)   { $aiEstimates['risk_level'] = 'Low'; }
-    elseif  ($ale < 50000)   { $aiEstimates['risk_level'] = 'Medium'; }
-    elseif  ($ale < 250000)  { $aiEstimates['risk_level'] = 'High'; }
-    elseif  ($ale < 1000000) { $aiEstimates['risk_level'] = 'Very High'; }
-    else                     { $aiEstimates['risk_level'] = 'Critical'; }
+    // Rating and suggested coverage come from the final yearly loss, by the calculator's own rules
+    require_once __DIR__ . '/../FairCalculator.php';
+    $ale = (float)$aiEstimates['annualized_loss_expectancy'];
+    $aiEstimates['recommended_cyber_insurance'] = FairCalculator::calculateRecommendedLiability($ale);
+    $aiEstimates['risk_level'] = FairCalculator::determineRiskLevel($ale);
 
     return ['success' => true, 'ai_estimates' => $aiEstimates];
 }

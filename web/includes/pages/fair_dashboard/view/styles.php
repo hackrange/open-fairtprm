@@ -52,6 +52,12 @@
         .fd-actions a:hover { text-decoration: underline; }
         .fd-actions form { display: inline; }
         .fd-nomatch { padding: 28px 24px; margin: 0; text-align: center; color: #6b7280; font-size: 14px; }
+        .fd-recheck { padding: 14px 20px; }
+        .fd-recheck summary { color: #92400e; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .fd-recheck ul { list-style: none; margin: 12px 0 0; padding: 0; }
+        .fd-recheck li { border-top: 1px solid #f3f4f6; font-size: 14px; padding: 10px 0; }
+        .fd-recheck li strong { margin-left: 10px; }
+        .fd-recheck li .fd-note { display: block; }
         .fd-empty { padding: 48px 24px; text-align: center; }
         .fd-empty h2 { font-size: 16px; font-weight: 600; color: #1f2937; margin: 0 0 6px; }
         .fd-empty p { color: #6b7280; font-size: 14px; margin: 0 auto 18px; max-width: 460px; }

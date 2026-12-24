@@ -4,9 +4,9 @@
 require_once __DIR__ . '/../../../FairCalculator.php';
 $calc = json_decode((string)($analysis['calc_factors'] ?? ''), true);
 ?>
-                    <?php if (FairCalculator::cappedByOldRule($analysis)): ?>
-                    <p class="result-warning"><?php echo e(t('view-result.old_cap')); ?></p>
-                    <?php endif; ?>
+                    <?php foreach (FairCalculator::recheckReasons($analysis) as $why): ?>
+                    <p class="result-warning"><?php echo e(t($why === 'cap' ? 'view-result.old_cap' : 'fair_dashboard.recheck_' . $why)); ?></p>
+                    <?php endforeach; ?>
                     <?php if (is_array($calc) && empty($calc['ai'])): ?>
                     <h3><?php echo e(t('view-result.factors_title')); ?></h3>
                     <?php if (!empty($calc['low_exposure_cap'])): ?>

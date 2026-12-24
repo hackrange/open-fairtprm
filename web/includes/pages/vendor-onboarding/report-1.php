@@ -361,7 +361,9 @@
                                 <?php
                                 $recIns = (float)($fairAnalysis['recommended_liability'] ?? 0);
                                 $actIns = (float)($fairAnalysis['vendor_cyber_insurance_coverage'] ?? 0);
-                                if ($recIns > 0):
+                                if ($recIns > 0 && $actIns <= 0): ?>
+        <p class="desc" style="margin-top: 10px;"><?php echo e(t('view-result.coverage_unknown')); ?></p>
+        <?php elseif ($recIns > 0):
                                     $gap = $recIns - $actIns;
                                     $gapPct = round(($gap / $recIns) * 100);
                                 ?>

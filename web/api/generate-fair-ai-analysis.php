@@ -233,14 +233,11 @@ $vendorData = implode("\n", $promptParts);
 
 // Pre-compute expected loss values so the prompt can include concrete numbers.
 // Record costs use the calculator's sublinear scaling, so both paths agree.
-$businessImpact = floatval($formData['business_impact']);
+$businessImpact = FairCalculator::parseMonetaryValue((string)$formData['business_impact']);
 $piiCost  = FairCalculator::recordBreachCost((int)$formData['pii_record_count'], (float)$piiRate);
 $spiiCost = FairCalculator::recordBreachCost((int)$formData['spii_record_count'], (float)$spiiRate);
-$expectedPrimary = $businessImpact + $piiCost + $spiiCost;
+['primary' => $expectedPrimary, 'secondary' => $expectedSecondary] = FairCalculator::expectedLosses($formData, $vendorOnboardingId);
 $incidentCap = FairCalculator::incidentLossCap();
-$expectedSecondary = ($formData['sox_record_count'] > 0 ? $soxPenalty : 0)
-    + ($expectedPrimary * 0.10)   // insurance increase ~10% of primary
-    + ($expectedPrimary * 0.05);  // reputational damage ~5% of primary
 
 // The same low exposure cap the calculator uses
 $isLowRiskCapped = FairCalculator::lowExposureCapApplies($formData);
@@ -286,10 +283,10 @@ STEP 1 — Primary Loss Magnitude:
   If PII=0 AND SPII=0 AND outage_cost=0, then primary_loss_magnitude = 0.
 
 STEP 2 — Secondary Loss Magnitude:
-  Formula: SOX_fines + insurance_increase + reputational_damage
+  Formula: SOX_fines + reputational_damage
   - SOX fines = (SOX_records > 0) ? SOX_penalty : 0
-  - Insurance increase ≈ 10% of primary loss
-  - Reputational damage ≈ 5% of primary loss
+  - Reputational damage = 20% of (outage_cost + SOX fines); 30% when an outside rating lists many serious risks
+  - The vendor's insurance coverage is NOT a cost. It never changes a loss.
   Pre-computed expected value: \$SECONDARY_EXPECTED = {$expectedSecondary}
   If primary_loss = 0 AND SOX_records = 0, then secondary_loss_magnitude = 0.
 
@@ -313,7 +310,7 @@ STEP 4 — LEF & ALE:
   annualized_loss_expectancy = LEF × (primary_loss_magnitude + secondary_loss_magnitude)
 
 STEP 5 — Risk Level (based on ALE):
-  ALE < \$1,000 → "Very Low"
+  ALE <= \$1,000 → "Very Low"
   ALE < \$10,000 → "Low"
   ALE < \$50,000 → "Medium"
   ALE < \$250,000 → "High"
@@ -321,7 +318,7 @@ STEP 5 — Risk Level (based on ALE):
   ALE >= \$1,000,000 → "Critical"
 
 STEP 6 — Insurance:
-  recommended_cyber_insurance = ALE × 3 (range 2–4x)
+  recommended_cyber_insurance = ALE × 3 (the organization's rule)
 
 === CRITICAL RULES ===
 - Security scan findings (CVEs, open ports, missing headers) affect TEF and vulnerability ONLY.
@@ -358,6 +355,7 @@ $jobPayload = json_encode([
         'expected_primary' => $expectedPrimary,
         'expected_secondary' => $expectedSecondary,
         'max_loss_magnitude' => $incidentCap,
+        'tier_factor' => FairCalculator::tierFactor($vendorOnboardingId),
         'vendor_name' => $vendorName,
     ],
 ]);

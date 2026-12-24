@@ -111,8 +111,6 @@
                                 $data['medium_of_data'] = $responseValue;
                             }
                         }
-                        // A placeholder limit unless the COI gave the real one (set above).
-                        if (strpos($questionText, 'cyber liability insurance') !== false && $responseValue === 'Yes' && empty($data['vendor_cyber_insurance_coverage'])) $data['vendor_cyber_insurance_coverage'] = '500000';
                         if (strpos($questionText, 'data retention and disposal') !== false && empty($data['compliance_data'])) {
                             $data['compliance_data'] = "Data Retention Policy: {$responseValue}";
                         }

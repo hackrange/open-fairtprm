@@ -33,6 +33,7 @@
                 <?php endif; ?>
                 <?php endforeach; ?>
 
+<?php require __DIR__ . '/recheck.php'; ?>
                 <?php if (!$recentAnalyses): ?>
                 <div class="fd-panel fd-empty">
                     <h2><?php echo e(t('fair_dashboard.empty_title')); ?></h2>

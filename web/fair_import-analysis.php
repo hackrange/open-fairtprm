@@ -101,6 +101,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                             throw new Exception(t('fair_import-analysis.valid_score_required'));
                         }
 
+                        // An amount that cannot be read for certain is asked for, not guessed
+                        foreach (['business_impact', 'vendor_cyber_insurance_coverage'] as $f) {
+                            $text = trim((string)($row[$f] ?? ''));
+                            if ($text !== '' && ($amount = FairCalculator::plainAmount($text)) === null) {
+                                throw new Exception(t('fair_import-analysis.amount_unclear', $f, mb_substr($text, 0, 60)));
+                            }
+                            if ($text !== '') $row[$f] = (string)$amount;
+                        }
+
                         // Time to encrypt all the sensitive fields. There are a LOT of them.
                         // Everything that could contain proprietary vendor info gets locked up.
                         $encryptedData = [];
@@ -140,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         // Run the FAIR calculator on the plaintext data to get risk metrics.
                         // This is where the actual math happens -- loss event frequency,
                         // loss magnitude, annualized loss expectancy, the whole nine yards.
-                        $fairResults = FairCalculator::calculate($row);
+                        $fairResults = FairCalculator::calculate($row, FairCalculator::vendorIdByName($row['vendor_name']));
 
                         // Store the FAIR results (also encrypted, because paranoia is a feature)
                         $encryptedData['loss_event_frequency'] = $encryption->encrypt((string)$fairResults['loss_event_frequency']);

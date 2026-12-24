@@ -87,8 +87,10 @@ trait FairCalculatorControlNotes
     public static function factorsRecord(array $results, bool $aiApplied): string
     {
         return json_encode([
+            'model' => self::MODEL_VERSION,
             'ai' => $aiApplied,
-            'low_exposure_cap' => !$aiApplied && !empty($results['low_exposure_cap_applied']),
+            'tier_factor' => $results['tier_factor'] ?? 1.0,
+            'low_exposure_cap' => !empty($results['low_exposure_cap_applied']),
             'factors' => $aiApplied ? [] : ($results['control_factors'] ?? []),
         ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}';
     }
@@ -100,6 +102,31 @@ trait FairCalculatorControlNotes
     public static function cappedByOldRule(array $analysis): bool
     {
         return (float)($analysis['ale'] ?? 0) === (float)self::LOW_RISK_ALE_CAP && !self::lowExposureCapApplies($analysis);
+    }
+
+    /**
+     * Why a saved figure would come out differently today; empty when it would not. $analysis is a decrypted
+     * tprm_results row. 'insurance': the vendor's own coverage was counted as a loss. 'amount': a text was read as a
+     * far larger amount. 'mismatch': rating or suggested coverage do not belong to the yearly loss. 'cap': the old
+     * $1,000 rule.
+     */
+    public static function recheckReasons(array $analysis): array
+    {
+        if (($analysis['status'] ?? '') !== 'completed') return [];
+        $record = json_decode((string)($analysis['calc_factors'] ?? ''), true);
+        if ((int)($record['model'] ?? 1) >= 2) return [];
+        $num = fn($k) => (float)($analysis[$k] ?? 0);
+        $ale = $num('ale');
+        $reasons = [];
+        $coverage = self::parseMonetaryValue((string)($analysis['vendor_cyber_insurance_coverage'] ?? ''));
+        // An AI estimate never counted it; its secondary loss is far below twice the coverage unless the losses are huge
+        if ($coverage > 0 && empty($record['ai']) && $num('secondary_loss_magnitude') >= 2 * $coverage) $reasons[] = 'insurance';
+        if (abs($num('cost_of_outage') - self::parseMonetaryValue((string)($analysis['business_impact'] ?? ''))) > 1) $reasons[] = 'amount';
+        if ($ale > 0 && $ale !== (float)self::LOW_RISK_ALE_CAP
+            && (abs($num('recommended_liability') - self::calculateRecommendedLiability($ale)) > 0.02 * self::calculateRecommendedLiability($ale) + 1
+                || ($analysis['risk_output'] ?? '') !== self::determineRiskLevel($ale))) $reasons[] = 'mismatch';
+        if (self::cappedByOldRule($analysis)) $reasons[] = 'cap';
+        return $reasons;
     }
 
     /**

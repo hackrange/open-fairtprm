@@ -86,7 +86,7 @@ vendor risk and compliance programs. Think of it as your organization's command
 center for:
 
 - Tracking which vendors you work with and how risky they are
-- Running quantitative FAIR risk analyses (Monte Carlo simulations)
+- Estimating the yearly loss a vendor could cause (FAIR-based point estimates)
 - Managing compliance frameworks (NIST, ISO 27001, SOC 2, PCI DSS, etc.)
 - Monitoring for data breaches and security issues
 - Generating PDF reports for leadership and auditors
@@ -214,7 +214,7 @@ no reverse proxy.**
 
 ## Features
 
-- **FAIR Analysis** — Quantitative risk modeling with Monte Carlo simulation
+- **FAIR Analysis** — Expected yearly loss per vendor from frequency and loss per event, as a point estimate
 - **Vendor Onboarding** — Intake workflows with stakeholder assignments and approvals
 - **Vendor Assessments** — Configurable assessment templates (ISO 27001, Tier 2, custom)
 - **Security Rating Scores (SRS)** — UpGuard and Shodan integration for continuous scoring
@@ -496,6 +496,17 @@ repository** — the `Dockerfile` overlays files from `persistent/php_patches` a
 docker pull dockerregistry.fairtprm.com/fairtprm:v3.1.0   # current release
 docker pull dockerregistry.fairtprm.com/fairtprm:v3.0.1   # previous release (security fixes only)
 ```
+
+**Pin the exact build.** The tag `v3.1.0` moves with every update of the release.
+To run only a build you approved, use its digest instead of the tag:
+
+```bash
+docker images --digests dockerregistry.fairtprm.com/fairtprm     # the digest of the build you have
+docker pull dockerregistry.fairtprm.com/fairtprm@sha256:<digest>
+```
+
+`docs/sbom/history/` keeps one record per assessed build with its digest and date.
+A pinned installation gets security updates only when you change the digest.
 
 **List the versions the registry offers:**
 
@@ -1538,9 +1549,11 @@ the Admin panel:
   `db_backup/`, and dotfiles.
 - **ModSecurity WAF** provides three modes (disabled/learning/enforcing) with
   application-specific whitelist rules, scanner detection, and GRC assessment rules.
-- **ClamAV** scans all file uploads. The app fails open by default (uploads
-  proceed if ClamAV is unavailable) — set `fail_open` to `false` in `config.php`
-  for strict mode.
+- **ClamAV** scans all file uploads. On a new installation an upload is refused
+  while ClamAV is unavailable. An installation created with an earlier version
+  keeps the setting in its own `config.php`, which may still let files through:
+  check that `fail_open` under `antivirus` is `false` there. HTML files are
+  always refused without a scan.
 - **CSRF protection** with per-session tokens on all state-changing forms.
 - **Encryption at rest** using AES-256-CBC for sensitive database fields (API
   keys, breach costs, etc.).

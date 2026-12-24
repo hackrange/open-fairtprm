@@ -294,9 +294,6 @@ if ($editMode = ($analysisId > 0)) {
                                     }
                                 }
 
-                                // Cyber liability insurance: a placeholder limit unless the COI gave the real one.
-                                if (strpos($questionText, 'cyber liability insurance') !== false && $responseValue === 'Yes' && empty($analysis['vendor_cyber_insurance_coverage'])) $analysis['vendor_cyber_insurance_coverage'] = 500000;
-
                                 // Data retention policy
                                 if (strpos($questionText, 'data retention and disposal') !== false) {
                                     $existing = $analysis['compliance'] ?? '';

@@ -121,7 +121,6 @@ class FairCalculator
     // SECONDARY LOSS MULTIPLIERS
     // The aftermath costs that keep CFOs up at night.
     // ---------------------------------------------------------------
-    const INSURANCE_PREMIUM_MULTIPLIER = 2.0;  // Premiums roughly triple after a breach (2x delta)
     const REPUTATIONAL_DAMAGE_PERCENT  = 0.20; // Conservative: 20% of total breach cost
     const LOW_RISK_ALE_CAP             = 1000; // Cap for vendors with no data sharing + low impact
 
@@ -129,7 +128,7 @@ class FairCalculator
     // RISK LEVEL THRESHOLDS
     // Translates dollar amounts into "how worried should I be?" labels.
     // ---------------------------------------------------------------
-    const RISK_VERY_LOW_MAX  = 1000;     // Sleep well
+    const RISK_VERY_LOW_MAX  = 1000;     // Sleep well (1,000 itself included: the low exposure cap)
     const RISK_LOW_MAX       = 10000;    // Keep an eye on it
     const RISK_MEDIUM_MAX    = 50000;    // Budget for it
     const RISK_HIGH_MAX      = 250000;   // Management should know
@@ -139,7 +138,8 @@ class FairCalculator
     // ---------------------------------------------------------------
     // LIABILITY / INSURANCE
     // ---------------------------------------------------------------
-    const LIABILITY_MULTIPLIER = 3.0; // Recommend 3x ALE for worst-case buffer
+    // An organizational rule of thumb. A yearly average cannot say what one severe event would cost.
+    const LIABILITY_MULTIPLIER = 3.0;
 
     // ---------------------------------------------------------------
     // LOSS EVENT FREQUENCY CEILING
@@ -150,6 +150,9 @@ class FairCalculator
     // year -- which is not realistic for one vendor. No input path may exceed this.
     // ---------------------------------------------------------------
     const LEF_CEILING = 1.0;
+
+    /** Counts up when a rule of the calculation changes; stored with each result (see recheckReasons). */
+    const MODEL_VERSION = 2;
 
     // ---------------------------------------------------------------
     // DEFAULT BREACH COSTS (fallbacks if app_config is empty)

@@ -1056,7 +1056,7 @@
 <div class="doc-section" id="tprm-fair">
     <h2>FAIR 分析</h2>
     <p><strong>FAIR</strong>（Factor Analysis of Information Risk，信息风险因素分析）是一种定量风险模型，用于估算供应商安全事件可能造成的财务损失。</p>
-    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> 创建和查看分析。</p><p>仪表板显示所有已完成分析的预期年度损失、供应商在各风险级别中的分布，以及每个供应商的最新分析。只有明确说明控制措施已实施或缺失的备注才会计入；结果页面会列出已计入的备注。业务影响留空时，中断按 $0 计算。不持有记录、不共享数据且影响低于 $10,000 的供应商，年度损失上限为 $1,000。如果供应商持有记录但旧结果被限制为 $1,000，页面会作出提示：请打开并重新提交。</p>
+    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> 创建和查看分析。</p><p>仪表板显示所有已完成分析的预期年度损失、供应商在各风险级别中的分布，以及每个供应商的最新分析。只有明确说明控制措施已实施或缺失的备注才会计入；结果页面会列出已计入的备注。业务影响留空时，中断按 $0 计算。不持有记录、不共享数据且影响低于 $10,000 的供应商，年度损失上限为 $1,000。如果供应商持有记录但旧结果被限制为 $1,000，页面会作出提示：请打开并重新提交。该数值是点估计，不是模拟结果。供应商的保额上限仅供比较，不影响损失；建议保额按年度损失的 3 倍计算。如果仪表板列出需要重新提交的分析，说明其数值按旧规则保存。</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">

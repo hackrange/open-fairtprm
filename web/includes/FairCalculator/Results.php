@@ -43,9 +43,9 @@ trait FairCalculatorResults
     /**
      * Turns an ALE dollar amount into a human-friendly risk level label.
      */
-    private static function determineRiskLevel(float $ale): string
+    public static function determineRiskLevel(float $ale): string
     {
-        if ($ale < self::RISK_VERY_LOW_MAX) {
+        if ($ale <= self::RISK_VERY_LOW_MAX) {
             return 'Very Low';
         } elseif ($ale < self::RISK_LOW_MAX) {
             return 'Low';
@@ -61,30 +61,41 @@ trait FairCalculatorResults
     }
 
     /**
-     * Recommends cyber liability insurance coverage at 3x the ALE.
+     * Suggested cyber liability coverage: the organization's rule of 3 x ALE.
      */
-    private static function calculateRecommendedLiability(float $ale): float
+    public static function calculateRecommendedLiability(float $ale): float
     {
         return $ale * self::LIABILITY_MULTIPLIER;
     }
 
     /**
-     * Parses a monetary value from a human-written string into a float.
-     * Handles: "$1,000", "1000", "$1M", "1.5 million", "$500K", etc.
+     * The amount a text states and nothing else: "$1,000", "1000.50", "$1.5M", "500 thousand USD". Null for anything
+     * that is not plainly one amount ("$50,000 per month", "high"), so that a caller can ask instead of guessing.
      */
-    private static function parseMonetaryValue(string $value): float
+    public static function plainAmount(string $value): ?float
     {
-        $cleaned = preg_replace('/[$,\s]/', '', strtolower($value));
+        $value = trim($value);
+        if (is_numeric($value)) return (float)$value >= 0 ? (float)$value : null;
+        if (!preg_match('/^(?:usd|us)?\s*\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)\s*(k|thousand|mm?|million|bn?|billion)?\s*(?:usd|dollars?)?$/i', $value, $m)) return null;
+        return self::scaledAmount($m[1], $m[2] ?? '');
+    }
 
-        if (stripos($cleaned, 'm') !== false || stripos($cleaned, 'million') !== false) {
-            $number = (float) preg_replace('/[^0-9.]/', '', $cleaned);
-            return $number * 1000000;
-        } elseif (stripos($cleaned, 'k') !== false || stripos($cleaned, 'thousand') !== false) {
-            $number = (float) preg_replace('/[^0-9.]/', '', $cleaned);
-            return $number * 1000;
+    /** The amount in a free text: the first one, or the upper end of a range. A letter counts only as a whole unit. */
+    public static function parseMonetaryValue(string $value): float
+    {
+        if (($plain = self::plainAmount($value)) !== null) return $plain;
+        $amount = '(\d[\d,]*(?:\.\d+)?|\.\d+)\s*(k|thousand|mm?|million|bn?|billion)?(?![a-z])';
+        if (preg_match('/' . $amount . '\s*(?:-|to\b|\x{2013})\s*\$?\s*' . $amount . '/iu', $value, $m)) {
+            return max(self::scaledAmount($m[1], $m[2] ?: ($m[4] ?? '')), self::scaledAmount($m[3], $m[4] ?? ''));
         }
+        return preg_match('/(\d[\d,]*(?:\.\d+)?|\.\d+)(?:\s*(k|thousand|mm?|million|bn?|billion)(?![a-z]))?/i', $value, $m)
+            ? self::scaledAmount($m[1], $m[2] ?? '') : 0.0;
+    }
 
-        return (float) preg_replace('/[^0-9.]/', '', $cleaned);
+    private static function scaledAmount(string $number, string $unit): float
+    {
+        $scale = ['k' => 1e3, 't' => 1e3, 'm' => 1e6, 'b' => 1e9][strtolower($unit[0] ?? '')] ?? 1;
+        return (float)str_replace(',', '', $number) * $scale;
     }
 
     /**

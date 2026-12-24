@@ -11,9 +11,9 @@
                         'loss_event_frequency' => ['Loss Event Frequency (LEF)', 'Expected number of successful attacks per year'],
                         'loss_magnitude' => ['Total Loss Magnitude', 'Expected financial impact per security event'],
                         'primary_loss_magnitude' => ['Primary Loss Magnitude', 'Direct costs (response, recovery, replacement)'],
-                        'secondary_loss_magnitude' => ['Secondary Loss Magnitude', 'Indirect costs (fines, legal, reputation, insurance)'],
+                        'secondary_loss_magnitude' => ['Secondary Loss Magnitude', 'Indirect costs (fines, reputation)'],
                         'ale' => ['Annualized Loss Expectancy (ALE)', 'Expected annual financial loss from cyber risk'],
-                        'recommended_liability' => ['Recommended Cyber Insurance Coverage', 'Suggested minimum liability coverage (3× ALE)'],
+                        'recommended_liability' => ['Recommended Cyber Insurance Coverage', t('download-pdf.recommended_coverage_desc')],
                         'risk_output' => ['Overall Risk Level', 'Risk classification based on ALE']
                     ];
                     $riskColors = ['Very Low' => '#28a745', 'Low' => '#5cb85c', 'Medium' => '#b45309', 'High' => '#ea580c', 'Very High' => '#dc2626', 'Critical' => '#dc2626'];

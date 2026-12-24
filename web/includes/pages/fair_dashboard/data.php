@@ -1,6 +1,7 @@
 <?php
 // fair_dashboard.php: The user's latest analysis of each vendor and the figures above the list. Included in place;
 // runs in the page's scope.
+require_once __DIR__ . '/../../FairCalculator.php';
 $recentAnalyses = [];
 try {
     $recentAnalyses = Database::getInstance()->fetchAll(
@@ -36,3 +37,28 @@ $vendorCount = count($recentAnalyses);
 $draftCount = $vendorCount - $completedCount;
 $rated = array_sum($riskMix);
 $canCreate = hasPermission('analysis.create');
+
+// Analyses whose figure would come out differently today: the latest of each vendor, everyone's for the oversight roles
+$recheck = [];
+try {
+    $all = $isAdmin || hasGroup('cyber_tprm');
+    $rows = Database::getInstance()->fetchAll(
+        "SELECT r.* FROM tprm_results r
+           JOIN (SELECT MAX(id) AS max_id FROM tprm_results WHERE status = 'completed'" . ($all ? '' : ' AND user_id = :user_id') . " GROUP BY vendor_name) latest
+             ON r.id = latest.max_id
+          ORDER BY r.vendor_name",
+        $all ? [] : [':user_id' => $user['id']]
+    );
+    foreach ($rows as $row) {
+        foreach (['ale', 'secondary_loss_magnitude', 'recommended_liability', 'cost_of_outage', 'business_impact',
+                  'vendor_cyber_insurance_coverage', 'data_sharing', 'calc_factors'] as $f) {
+            $row[$f] = !empty($row[$f]) ? (string)$encryption->decrypt($row[$f]) : '';
+        }
+        if ($why = FairCalculator::recheckReasons($row)) {
+            $recheck[] = ['id' => (int)$row['id'], 'vendor' => $row['vendor_name'], 'ale' => (float)$row['ale'], 'why' => $why,
+                'mine' => (int)$row['user_id'] === (int)$user['id']];
+        }
+    }
+} catch (Throwable $e) {
+    error_log('FAIR dashboard, analyses to submit again: ' . $e->getMessage());
+}

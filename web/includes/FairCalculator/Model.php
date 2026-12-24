@@ -13,8 +13,6 @@ trait FairCalculatorModel
 
     public static function calculate(array $data, ?int $vendorOnboardingId = null): array
     {
-        $defaults = self::getCalculationDefaults();
-
         // Step 1: Pull real security intelligence if we have a vendor ID
         $shodanIntel = ['available' => false];
         $upguardIntel = ['available' => false];
@@ -67,26 +65,9 @@ trait FairCalculatorModel
             $results['threat_event_frequency'] * $results['vulnerability_score']
         );
 
-        // Step 4a: Tier-based LEF reduction
-        // Tier 2 vendors have less frequent exposure to high-impact data, so cut LEF by 70%.
-        // Tier 3 vendors have minimal exposure, so cut LEF by 90%. Tier 1 is unchanged.
-        if ($vendorOnboardingId) {
-            try {
-                $db = Database::getInstance();
-                $tierRow = $db->fetchOne(
-                    'SELECT vendor_tier FROM vendor_onboarding_requests WHERE id = :id',
-                    [':id' => $vendorOnboardingId]
-                );
-                $tier = $tierRow['vendor_tier'] ?? null;
-                if ($tier === '2' || $tier === 2) {
-                    $results['loss_event_frequency'] *= 0.30;
-                } elseif ($tier === '3' || $tier === 3) {
-                    $results['loss_event_frequency'] *= 0.10;
-                }
-            } catch (Exception $e) {
-                // If the lookup fails, leave LEF untouched rather than blowing up the calc
-            }
-        }
+        // Step 4a: The organization's tier rule (see tierFactor)
+        $results['tier_factor'] = self::tierFactor($vendorOnboardingId);
+        $results['loss_event_frequency'] *= $results['tier_factor'];
 
         // Step 5: Primary Loss
         $results['primary_loss'] = self::calculatePrimaryLoss($data, $results);
@@ -108,18 +89,72 @@ trait FairCalculatorModel
             $results['incident_cap_applied'] = true;
         }
 
-        // Step 7: ALE = LEF x Loss Magnitude
+        return self::finish($results, $data);
+    }
+
+    /**
+     * The yearly loss and everything that follows from it: caps, rating, suggested coverage. Every way of getting an
+     * estimate (form, AI, import) ends here, so the saved figures always belong together.
+     */
+    private static function finish(array $results, array $data): array
+    {
         $results['annualized_loss_expectancy'] = $results['loss_event_frequency'] * $results['loss_magnitude'];
-
-        // Step 8: Apply risk modifiers + revenue cap
         $results = self::applyRiskModifiers($results, $data);
-        $results = self::applyRevenueCap($results, $defaults);
-
-        // Step 9: Risk level and insurance recommendation
+        $results = self::applyRevenueCap($results, self::getCalculationDefaults());
         $results['risk_level'] = self::determineRiskLevel($results['annualized_loss_expectancy']);
         $results['recommended_liability'] = self::calculateRecommendedLiability($results['annualized_loss_expectancy']);
-
         return $results;
+    }
+
+    /** The calculated results with the AI's frequency and losses in place; all other figures are worked out from them. */
+    public static function withAiEstimates(array $results, array $estimates, array $data): array
+    {
+        $num = fn($k) => max(0.0, (float)($estimates[$k] ?? 0));
+        // The estimates name the tier rule when it is in them already
+        $tier = isset($estimates['tier_factor']) ? 1.0 : ($results['tier_factor'] ?? 1.0);
+        $results['loss_event_frequency'] = min(self::LEF_CEILING, $num('loss_event_frequency')) * $tier;
+        $results['primary_loss'] = $num('primary_loss_magnitude');
+        $results['secondary_loss'] = $num('secondary_loss_magnitude');
+        $results['loss_magnitude'] = $results['primary_loss'] + $results['secondary_loss'];
+        $results['low_exposure_cap_applied'] = $results['revenue_cap_applied'] = false;
+        return self::finish($results, $data);
+    }
+
+    /** Loss per event before any cap: 'primary' and 'secondary'. What the AI's estimates are held to. */
+    public static function expectedLosses(array $data, ?int $vendorOnboardingId = null): array
+    {
+        $parts = [];
+        $primary = self::calculatePrimaryLoss($data, $parts);
+        $upguard = $vendorOnboardingId ? self::getUpGuardIntelligence($vendorOnboardingId) : ['available' => false];
+        return ['primary' => $primary, 'secondary' => self::calculateSecondaryLoss($data, $parts, $upguard)] + $parts;
+    }
+
+    /**
+     * The organization's rule for the vendor's tier: a Tier 2 vendor counts 30% of the frequency, a Tier 3 vendor 10%.
+     * A policy choice, not a measurement. 1.0 for Tier 1 and when the tier is not known.
+     */
+    public static function tierFactor(?int $vendorOnboardingId): float
+    {
+        if (!$vendorOnboardingId) return 1.0;
+        try {
+            $row = Database::getInstance()->fetchOne(
+                'SELECT vendor_tier FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vendorOnboardingId]
+            );
+        } catch (Exception $e) {
+            return 1.0;
+        }
+        return ['2' => 0.30, '3' => 0.10][(string)($row['vendor_tier'] ?? '')] ?? 1.0;
+    }
+
+    /** The onboarding record an analysis belongs to, found by the vendor's name. */
+    public static function vendorIdByName(string $name): ?int
+    {
+        if (trim($name) === '') return null;
+        $row = Database::getInstance()->fetchOne(
+            'SELECT id FROM vendor_onboarding_requests WHERE vendor_name = :name AND status != :status ORDER BY updated_at DESC LIMIT 1',
+            [':name' => $name, ':status' => 'inactive']
+        );
+        return $row ? (int)$row['id'] : null;
     }
 
     /**
@@ -324,9 +359,7 @@ trait FairCalculatorModel
         // Total Cost of Breach summary
         $results['total_cost_of_breach'] = $results['cost_of_outage'] + $results['sec_fines'] + $results['compliance_fines'];
 
-        // Insurance premium increases
-        $currentCoverage = self::parseMonetaryValue($data['vendor_cyber_insurance_coverage'] ?? '0');
-        $secondaryLoss += $currentCoverage * self::INSURANCE_PREMIUM_MULTIPLIER;
+        // The vendor's insurance limit is not a cost: it is shown next to the suggested coverage and changes no loss.
 
         // Reputational damage -- escalated if UpGuard shows many critical/high risks
         $repDamageRate = self::REPUTATIONAL_DAMAGE_PERCENT;

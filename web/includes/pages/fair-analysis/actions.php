@@ -72,16 +72,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     }
 
                     // Look up vendor onboarding ID for Shodan/UpGuard intelligence
-                    $vendorOnboardingId = null;
-                    if (!empty($vendorName)) {
-                        $onboardingLookup = $db->fetchOne(
-                            'SELECT id FROM vendor_onboarding_requests WHERE vendor_name = :name AND status != :status ORDER BY updated_at DESC LIMIT 1',
-                            [':name' => $vendorName, ':status' => 'inactive']
-                        );
-                        if ($onboardingLookup) {
-                            $vendorOnboardingId = intval($onboardingLookup['id']);
-                        }
-                    }
+                    $vendorOnboardingId = FairCalculator::vendorIdByName((string)$vendorName);
 
                     // Calculate FAIR metrics with real security intelligence
                     $fairResults = FairCalculator::calculate($decryptedData, $vendorOnboardingId);
@@ -96,39 +87,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                         ) : null;
                     $aiEst = $aiJob ? (json_decode((string)$aiJob['result_payload'], true)['ai_estimates'] ?? null) : null;
                     if (is_array($aiEst)) {
-                        $aiNum = fn($k) => max(0.0, (float)($aiEst[$k] ?? 0));
-                        $fairResults['annualized_loss_expectancy'] = $aiNum('annualized_loss_expectancy');
-                        $fairResults['loss_event_frequency'] = $aiNum('loss_event_frequency');
-                        $fairResults['primary_loss'] = $aiNum('primary_loss_magnitude');
-                        $fairResults['secondary_loss'] = $aiNum('secondary_loss_magnitude');
-                        $fairResults['loss_magnitude'] = $fairResults['primary_loss'] + $fairResults['secondary_loss'];
-                        $fairResults['recommended_liability'] = $aiNum('recommended_cyber_insurance');
-                        $aiLevel = (string)($aiEst['risk_level'] ?? '');
-                        $fairResults['risk_level'] = in_array($aiLevel, ['Very Low', 'Low', 'Medium', 'High', 'Very High', 'Critical'], true)
-                            ? $aiLevel : $fairResults['risk_level'];
+                        $fairResults = FairCalculator::withAiEstimates($fairResults, $aiEst, $decryptedData);
                         $aiUsed = ['ai_job_id' => (int)$aiJob['id'], 'ale' => $fairResults['annualized_loss_expectancy'],
                             'risk_level' => $fairResults['risk_level']];
-
-                        // Tier-based LEF reduction also applies to AI-generated estimates.
-                        // Tier 2: LEF x 0.30, Tier 3: LEF x 0.10. Recompute ALE from reduced LEF.
-                        if ($vendorOnboardingId) {
-                            $tierRow = $db->fetchOne(
-                                'SELECT vendor_tier FROM vendor_onboarding_requests WHERE id = :id',
-                                [':id' => $vendorOnboardingId]
-                            );
-                            $tier = $tierRow['vendor_tier'] ?? null;
-                            $lefMultiplier = 1.0;
-                            if ($tier === '2' || $tier === 2) {
-                                $lefMultiplier = 0.30;
-                            } elseif ($tier === '3' || $tier === 3) {
-                                $lefMultiplier = 0.10;
-                            }
-                            if ($lefMultiplier < 1.0) {
-                                $fairResults['loss_event_frequency'] *= $lefMultiplier;
-                                $fairResults['annualized_loss_expectancy'] =
-                                    $fairResults['loss_event_frequency'] * $fairResults['loss_magnitude'];
-                            }
-                        }
                     }
 
                     // Store FAIR calculation results (encrypted)

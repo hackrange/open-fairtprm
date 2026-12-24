@@ -46,6 +46,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Older FAIR results held at $1,000.** A result that was capped although the
   vendor holds records says so on its page. Open the analysis and submit it
   again for the current figure.
+- **New FAIR figures of insured vendors are lower.** Saved results stay as they
+  are. The FAIR dashboard lists the ones to submit again, with the reason; if a
+  result was used for a contract or an approval, look at it first.
 
 ### Added
 - **New certification type: CCPA Security Certification.** Choose it when you
@@ -811,6 +814,23 @@ project adheres to [Semantic Versioning](https://semver.org/).
   the Subprocessors export contains the subprocessors.
 - **Shadow SaaS.** File sharing and MFA are stored as Yes or No whatever the
   import file says. A CSV import refuses an unknown value and names the row.
+- **FAIR: a vendor's insurance raised its risk.** The coverage limit was counted
+  as a loss, twice over. It is now shown for comparison only. Answering Yes to
+  the insurance question no longer fills in a limit of $500,000, and an unknown
+  limit is no longer reported as a coverage gap.
+- **FAIR: figures that belong together.** For Tier 2 and 3 vendors an AI-assisted
+  result kept the rating and the suggested coverage from before the tier rule.
+  Form, AI and import now share one calculation, the import counts the vendor's
+  tier and scan results, and a yearly loss of exactly $1,000 is Very Low.
+- **FAIR import: amounts.** "$50,000 per month" was read as 50 billion. A row
+  with an unclear amount is now refused with the reason.
+- **README: uploads without a virus scanner.** It said that files are let through
+  by default. A new installation refuses them; an older one keeps its own
+  `config.php`, so check `fail_open` there. Pinning a build by digest is
+  described as well.
+- **FAIR wording.** The README no longer speaks of Monte Carlo simulation: the
+  figure is a point estimate. The suggested coverage is named as a rule of 3
+  times the yearly loss.
 - **FAIR calculator.** A vendor with many records could be held at a yearly
   loss of $1,000 when the business impact was empty. A note such as "No MFA at
   all" counted as having the control.
