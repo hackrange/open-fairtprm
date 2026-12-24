@@ -5,8 +5,7 @@
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
  *
- * Full-page report editor: calls grc-generate-report.php to produce editable
- * report sections, allows in-place editing, then saves as encrypted PDF via
+ * Full-page report editor: sections from grc-generate-report.php, edited in place, saved as an encrypted PDF by
  * grc-report-save.php. Supports download and deletion of stored reports.
  */
 
@@ -56,8 +55,9 @@ if (!$auditDetail) {
 
 $hasReport = !empty($auditDetail['report_file_name']);
 $csrfToken = $security->generateCSRFToken();
-// AI drafting exists for the SOC 2 report only
-$canDraftAi = AIPlatformService::getInstance()->isEnabled()
+// An auditor reads, prints and downloads only. AI drafting exists for the SOC 2 report only.
+$canEditReport = $isAdmin || $isCyberGRC;
+$canDraftAi = $canEditReport && AIPlatformService::getInstance()->isEnabled()
     && (stripos((string)$auditDetail['framework_code'], 'SOC2') !== false || stripos((string)$auditDetail['framework_name'], 'SOC 2') !== false);
 
 $currentPage = 'grc_audits';
@@ -231,9 +231,13 @@ $currentPage = 'grc_audits';
                 <?php if ($canDraftAi): ?>
                 <button type="button" class="btn btn-sm btn-outline" id="btnDraftAi" data-action="draft-ai" disabled><?php echo e(t('grc-audit-report.draft_with_ai')); ?></button>
                 <?php endif; ?>
+                <?php if ($canEditReport): ?>
                 <button type="button" class="btn btn-sm btn-primary" id="btnSavePdf" data-action="save-pdf" disabled><?php echo e(t('grc-audit-report.save_as_pdf')); ?></button>
+                <?php endif; ?>
                 <button type="button" class="btn btn-sm btn-outline" id="btnDownload" data-action="download-report" style="<?php echo $hasReport ? '' : 'display:none;'; ?>background:#f0fdf4;border-color:#22c55e;color:#15803d;"><?php echo e(t('grc-audit-report.download_latest')); ?></button>
+                <?php if ($canEditReport): ?>
                 <button type="button" class="btn btn-sm btn-danger" id="btnDelete" data-action="delete-report" style="<?php echo $hasReport ? '' : 'display:none;'; ?>"><?php echo e(t('grc-audit-report.delete_report')); ?></button>
+                <?php endif; ?>
                 <button type="button" class="btn btn-sm btn-outline" data-action="print-report"><?php echo e(t('grc-audit-report.print')); ?></button>
                 <button type="button" class="btn btn-sm btn-outline" data-action="expand-all"><?php echo e(t('grc-audit-report.expand_all')); ?></button>
                 <button type="button" class="btn btn-sm btn-outline" data-action="collapse-all"><?php echo e(t('grc-audit-report.collapse_all')); ?></button>
@@ -263,8 +267,7 @@ $currentPage = 'grc_audits';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-audit-report.all_rights_reserved')); ?></span>
                 </p>
             </div>
@@ -404,7 +407,8 @@ $currentPage = 'grc_audits';
         }
 
         // Enable save button
-        document.getElementById('btnSavePdf').disabled = false;
+        var save = document.getElementById('btnSavePdf');
+        if (save) save.disabled = false;
     }
 
     // Collect edited sections

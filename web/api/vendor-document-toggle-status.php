@@ -34,14 +34,14 @@ if (!$isAdmin && !$isProcurement && !$isCyberTPRM) {
 
 if (!$security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Invalid request']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid request']);
     exit;
 }
 
 $documentId = intval($_POST['document_id'] ?? 0);
 
 if (!$documentId) {
-    echo json_encode(['success' => false, 'message' => 'Missing document ID']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Missing document ID']);
     exit;
 }
 
@@ -54,7 +54,7 @@ try {
     );
 
     if (!$doc) {
-        echo json_encode(['success' => false, 'message' => 'Document not found']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Document not found']);
         exit;
     }
 
@@ -75,5 +75,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log('Vendor document toggle status error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Failed to update document status']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Failed to update document status']);
 }

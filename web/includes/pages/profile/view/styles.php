@@ -196,7 +196,16 @@
         .rd-navbar-brand div {
             color: var(--nav-font-color) !important;
         }
-        .footer-modern, .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #fff; }
+        .footer-modern, .bg-gray-13 {
+            background-color: var(--theme-footer-color) !important;
+            padding: 30px 0;
+            color: #fff;
+            width: 100%;
+            overflow: visible;
+        }
+        .footer-modern .footer-modern-body { padding: 20px 30px; width: 100%; }
+        .footer-modern .footer-modern-body .rights, .footer-modern .rights span { color: rgba(255,255,255,0.7); font-size: 13px; margin: 0; white-space: nowrap; }
+        .footer-modern .brand img { max-height: 45px; }
         .appearance-intro { color: #666; margin-bottom: 16px; }
         .appearance-options { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
         .appearance-option { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; padding: 10px; border: 2px solid #dee2e6; border-radius: 10px; min-width: 120px; background: #fff; }

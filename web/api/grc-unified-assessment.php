@@ -41,7 +41,8 @@ if (!$isAdmin && !$isCyberGRC && !$isAuditor && !$isContributor) {
     exit;
 }
 
-$readOnly = !$isAdmin && !$isCyberGRC && $isAuditor && !$isContributor;
+$canManage = $isAdmin || $isCyberGRC;
+$readOnly = !$canManage && $isAuditor && !$isContributor;
 
 $input = json_decode(file_get_contents('php://input'), true);
 if (!$input) {
@@ -61,6 +62,12 @@ $newToken = $security->getCSRFToken();
 $action = $input['action'] ?? '';
 $uas = UnifiedAssessmentService::getInstance();
 
+// Tasks, risks and snapshots belong to the managing roles, the ones that see the buttons
+if (!$canManage && in_array($action, ['create_task', 'create_risk', 'create_snapshot'], true)) {
+    echo json_encode(['success' => false, 'error' => t('grc-assessment.err_manage_only'), 'csrf_token' => $newToken]);
+    exit;
+}
+
 try {
     switch ($action) {
 
@@ -75,7 +82,16 @@ try {
                 echo json_encode(['success' => false, 'error' => 'Assessment and question IDs required.', 'csrf_token' => $newToken]);
                 exit;
             }
+            // A contributor answers the questions they have a task for, nothing else
+            if (!$canManage && !in_array($questionId, $uas->getAnswerableQuestionIds($assessmentId, (int)$user['id']), true)) {
+                echo json_encode(['success' => false, 'error' => t('grc-assessment.err_not_your_question'), 'csrf_token' => $newToken]);
+                exit;
+            }
             $result = $uas->saveResponse($assessmentId, $questionId, $input, (int)$user['id']);
+            if (!$result['success']) {
+                echo json_encode($result + ['csrf_token' => $newToken]);
+                exit;
+            }
             $result['csrf_token'] = $newToken;
             // Return updated progress and recalculated scores
             $result['progress'] = $uas->getAssessmentProgress($assessmentId);
@@ -117,14 +133,14 @@ try {
             break;
 
         case 'create_task':
-            if ($readOnly) {
-                echo json_encode(['success' => false, 'error' => 'Read-only access.', 'csrf_token' => $newToken]);
-                exit;
-            }
             $assessmentId = (int)($input['assessment_id'] ?? 0);
             $title = trim($input['task_title'] ?? '');
             if ($assessmentId <= 0 || $title === '') {
                 echo json_encode(['success' => false, 'error' => 'Assessment ID and task title required.', 'csrf_token' => $newToken]);
+                exit;
+            }
+            if (!empty($input['assigned_to']) && !$uas->isAssignable((int)$input['assigned_to'])) {
+                echo json_encode(['success' => false, 'error' => t('grc-assessment.err_assignee'), 'csrf_token' => $newToken]);
                 exit;
             }
             $input['title'] = $title;
@@ -146,14 +162,20 @@ try {
             // SECURITY (IDOR): the GRC team (admin/cyber_grc) may update any task,
             // but other contributors may only update tasks assigned to them. Without
             // this check any contributor could tamper with the status/notes/priority
-            // of tasks owned by other users (e.g. administrators).
-            if (!$isAdmin && !$isCyberGRC) {
+            // of tasks owned by other users (e.g. administrators). The owner starts and completes the task;
+            // its priority, and canceling or reopening it, are for the GRC team.
+            if (!$canManage) {
                 $taskRow = Database::getInstance()->fetchOne(
-                    'SELECT assigned_to FROM grc_assessment_tasks WHERE id = :id',
+                    'SELECT assigned_to, status FROM grc_assessment_tasks WHERE id = :id',
                     [':id' => $taskId]
                 );
                 if (!$taskRow || (int)$taskRow['assigned_to'] !== (int)$user['id']) {
                     echo json_encode(['success' => false, 'error' => 'You can only update tasks assigned to you.', 'csrf_token' => $newToken]);
+                    exit;
+                }
+                unset($input['priority']);
+                if (isset($input['status']) && !$uas::ownerMaySetTaskStatus($taskRow['status'], (string)$input['status'])) {
+                    echo json_encode(['success' => false, 'error' => t('grc-assessment.err_task_status'), 'csrf_token' => $newToken]);
                     exit;
                 }
             }
@@ -171,6 +193,10 @@ try {
             $newAssignee = (int)($input['assigned_to'] ?? 0);
             if ($taskId <= 0 || $newAssignee <= 0) {
                 echo json_encode(['success' => false, 'error' => 'Task ID and new assignee required.', 'csrf_token' => $newToken]);
+                exit;
+            }
+            if (!$uas->isAssignable($newAssignee)) {
+                echo json_encode(['success' => false, 'error' => t('grc-assessment.err_assignee'), 'csrf_token' => $newToken]);
                 exit;
             }
             $dbInst = Database::getInstance();
@@ -221,10 +247,6 @@ try {
             break;
 
         case 'create_snapshot':
-            if ($readOnly) {
-                echo json_encode(['success' => false, 'error' => 'Read-only access.', 'csrf_token' => $newToken]);
-                exit;
-            }
             $assessmentId = (int)($input['assessment_id'] ?? 0);
             if ($assessmentId <= 0) {
                 echo json_encode(['success' => false, 'error' => 'Assessment ID required.', 'csrf_token' => $newToken]);
@@ -438,15 +460,15 @@ Description: <2-3 sentence factual description>'],
             break;
 
         case 'create_risk':
-            if ($readOnly) {
-                echo json_encode(['success' => false, 'error' => 'Read-only access.', 'csrf_token' => $newToken]);
-                exit;
-            }
             $assessmentId = (int)($input['assessment_id'] ?? 0);
             $riskTitle = trim($input['risk_title'] ?? '');
             $riskDescription = trim($input['risk_description'] ?? '');
             $riskCategory = $input['risk_category'] ?? '';
             $ownerUserId = !empty($input['owner_user_id']) ? (int)$input['owner_user_id'] : null;
+            if ($ownerUserId !== null && !$uas->isAssignable($ownerUserId)) {
+                echo json_encode(['success' => false, 'error' => t('grc-assessment.err_assignee'), 'csrf_token' => $newToken]);
+                exit;
+            }
             $riskStatus = $input['status'] ?? 'identified';
             $likelihood = $input['likelihood'] ?? '';
             $impact = $input['impact'] ?? '';

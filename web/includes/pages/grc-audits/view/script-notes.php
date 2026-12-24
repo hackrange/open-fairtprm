@@ -185,9 +185,28 @@
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.csrf_token) _csrfToken = data.csrf_token;
+            if (reqId !== _notesReqId) return;   // another requirement was opened meanwhile
+            if (!data.success) { showListError('evidenceList', reqId, loadEvidence); return; }
             renderEvidenceList(data.evidence || []);
         })
-        .catch(function() { renderEvidenceList([]); });
+        .catch(function() { showListError('evidenceList', reqId, loadEvidence); });
+    }
+
+    // A list that could not be read says so, with a retry. "Nothing linked" would be wrong.
+    function showListError(listId, reqId, retry) {
+        if (reqId !== _notesReqId) return;
+        var li = document.createElement('li');
+        li.className = 'list-load-error';
+        li.setAttribute('role', 'alert');
+        li.style.cssText = 'color:#991b1b;border:none;background:none;padding:4px 0;';
+        li.textContent = <?php echo json_encode(t('grc-audits.list_load_failed')); ?> + ' ';
+        var again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'btn btn-sm btn-outline';
+        again.textContent = <?php echo json_encode(t('grc-audits.try_again')); ?>;
+        again.addEventListener('click', function() { retry(reqId); });
+        li.appendChild(again);
+        document.getElementById(listId).replaceChildren(li);
     }
 
     function uploadEvidence() {

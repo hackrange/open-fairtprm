@@ -12,8 +12,7 @@ $isProcurement = hasGroup(['procurement', 'legal']);
 $isAuditor = hasGroup('auditor');
 
 if (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isAuditor) {
-    http_response_code(403);
-    die(e(t('vendor-assessment-view.access_denied')));
+    accessDeniedPage(t('vendor-assessment-view.access_denied'));
 }
 
 // Load the assessment service
@@ -36,8 +35,7 @@ if (!$assessment) {
 // A Shadow SaaS "User Request" form is an employee's own statement, managed on
 // Shadow SaaS > Requests; only the Shadow SaaS roles may read it (not procurement).
 if (($assessment['template_category'] ?? '') === 'user_request' && !$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(e(t('vendor-assessment-view.access_denied')));
+    accessDeniedPage(t('vendor-assessment-view.access_denied'));
 }
 
 // Load sections, responses, and completion status for this assessment

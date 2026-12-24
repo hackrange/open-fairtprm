@@ -2,6 +2,9 @@
 html[data-theme="dark"] .clm-back { color: #9a9ea7 }
 html[data-theme="dark"] .clm-card { background: #161616; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) }
 html[data-theme="dark"] .clm-card h2 { color: #bcbcbc }
+html[data-theme="dark"] .clm-card :where(textarea, select, input:not([type=checkbox], [type=radio], [type=file], [type=hidden])) { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .clm-card :where(form > label[for]) { color: #ababab }
+html[data-theme="dark"] .clm-table th { color: #9a9ea7 }
 html[data-theme="dark"] .clm-meta dt { color: #9a9ea7 }
 html[data-theme="dark"] .clm-meta dd { color: #c5cbd8 }
 html[data-theme="dark"] .clm-pill { background: #1a1a1b; color: #aeb6c1 }

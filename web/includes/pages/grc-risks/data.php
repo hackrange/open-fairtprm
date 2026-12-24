@@ -5,12 +5,16 @@ if (!isset($csrfToken)) {
     $csrfToken = $security->generateCSRFToken();
 }
 
-// Load risks
+// Load risks: a contributor reads the ones they own and no others
+$ownWhere = $ownOnly ? ' AND r.owner_user_id = :me' : '';
+$ownParams = $ownOnly ? [':me' => (int)$user['id']] : [];
 $risks = $db->fetchAll(
     'SELECT r.*, u.full_name as owner_name
      FROM grc_risk_register r
      LEFT JOIN users u ON u.id = r.owner_user_id
-     ORDER BY r.inherent_risk_score DESC, r.risk_ref'
+     WHERE 1=1' . $ownWhere . '
+     ORDER BY r.inherent_risk_score DESC, r.risk_ref',
+    $ownParams
 );
 
 // Detail/Edit view
@@ -25,9 +29,15 @@ if ($viewId > 0 || $editId > 0) {
         'SELECT r.*, u.full_name as owner_name
          FROM grc_risk_register r
          LEFT JOIN users u ON u.id = r.owner_user_id
-         WHERE r.id = :id',
-        [':id' => $rid]
+         WHERE r.id = :id' . $ownWhere,
+        [':id' => $rid] + $ownParams
     );
+    if (!$riskDetail) {
+        http_response_code(404);
+        $viewId = $editId = 0;
+        $msg = t('grc-risks.risk_not_found');
+        $msgType = 'danger';
+    }
     if ($riskDetail && !empty($riskDetail['control_ids'])) {
         $cids = array_filter(array_map('intval', explode(',', $riskDetail['control_ids'])));
         if (!empty($cids)) {
@@ -58,6 +68,25 @@ $users_list = $db->fetchAll(
        AND ag.group_name IN ('administrator', 'cyber_grc', 'grc_contributors')
      ORDER BY u.full_name"
 );
+
+// A new risk started from a gap: fill the form from the question and its answer
+if (isset($_GET['new']) && !$readOnly && $editId === 0 && !empty($_GET['question'])) {
+    $gap = UnifiedAssessmentService::getInstance()->getResponse((int)($_GET['assessment'] ?? 0), (int)$_GET['question']);
+    if ($gap) {
+        $severe = $gap['conformity_status'] === 'non_conforming';
+        $riskDetail = [
+            'title' => mb_substr($gap['question_ref'] . ': ' . $gap['question_text'], 0, 500),
+            'description' => trim((string)$gap['notes'] . "\nSource: Assessment question [" . $gap['question_ref'] . ']'),
+            'likelihood' => $severe ? 'likely' : 'possible',
+            'impact' => $severe ? 'major' : 'moderate',
+        ];
+    }
+}
+
+// The present owner stays in the list even when they are not in those groups any more, so saving keeps them
+if (!empty($riskDetail['owner_user_id']) && !in_array($riskDetail['owner_user_id'], array_column($users_list, 'id'))) {
+    $users_list[] = ['id' => $riskDetail['owner_user_id'], 'full_name' => $riskDetail['owner_name'] ?? '#' . $riskDetail['owner_user_id']];
+}
 
 // Build heatmap data (5x5 grid) using likelihood/impact enums
 $heatmapData = [];

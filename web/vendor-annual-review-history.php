@@ -33,8 +33,7 @@ $canReadAll = $acl->hasPermission('annual_review.read');
 $canReadAssigned = $acl->hasPermission('annual_review.read_assigned');
 
 if (!$canReadAll && !$canReadAssigned) {
-    http_response_code(403);
-    die(e(t('vendor-annual-review-history.access_denied')));
+    accessDeniedPage(t('vendor-annual-review-history.access_denied'));
 }
 
 // Grab the vendor request ID from the URL -- no ID means something went wrong

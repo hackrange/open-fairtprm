@@ -441,6 +441,7 @@ function csMsg(string $key, string $detail): string
                 <?php endif; ?>
             </main>
         </div>
+<?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>

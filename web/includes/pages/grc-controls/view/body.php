@@ -370,8 +370,8 @@
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
                 <form method="get" class="filter-bar">
                     <div>
-                        <label><?php echo e(t('grc-controls.status')); ?></label>
-                        <select name="status" class="js-autosubmit">
+                        <label for="ct-status"><?php echo e(t('grc-controls.status')); ?></label>
+                        <select id="ct-status" name="status" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc-controls.all_statuses')); ?></option>
                             <?php foreach (['planned', 'in_progress', 'implemented', 'not_applicable'] as $s): ?>
                             <option value="<?php echo e($s); ?>" <?php echo ($filters['status'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e(ucfirst(str_replace('_', ' ', $s))); ?></option>
@@ -379,8 +379,8 @@
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc-controls.type')); ?></label>
-                        <select name="type" class="js-autosubmit">
+                        <label for="ct-type"><?php echo e(t('grc-controls.type')); ?></label>
+                        <select id="ct-type" name="type" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc-controls.all_types')); ?></option>
                             <?php foreach (['preventive', 'detective', 'corrective', 'directive'] as $t): ?>
                             <option value="<?php echo e($t); ?>" <?php echo ($filters['type'] ?? '') === $t ? 'selected' : ''; ?>><?php echo e(ucfirst($t)); ?></option>
@@ -388,8 +388,8 @@
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc-controls.framework')); ?></label>
-                        <select name="framework_id" class="js-autosubmit">
+                        <label for="ct-framework-id"><?php echo e(t('grc-controls.framework')); ?></label>
+                        <select id="ct-framework-id" name="framework_id" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc-controls.all_frameworks')); ?></option>
                             <?php foreach ($frameworks as $fw): ?>
                             <option value="<?php echo (int)$fw['id']; ?>" <?php echo ((int)($filters['framework_id'] ?? 0)) === (int)$fw['id'] ? 'selected' : ''; ?>><?php echo e($fw['code']); ?></option>
@@ -397,8 +397,8 @@
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc-controls.search')); ?></label>
-                        <input type="text" name="search" value="<?php echo e($filters['search'] ?? ''); ?>" placeholder="<?php echo e(t('grc-controls.ref_or_title_ph')); ?>">
+                        <label for="ct-search"><?php echo e(t('grc-controls.search')); ?></label>
+                        <input id="ct-search" type="text" name="search" value="<?php echo e($filters['search'] ?? ''); ?>" placeholder="<?php echo e(t('grc-controls.ref_or_title_ph')); ?>">
                     </div>
                     <button type="submit" class="btn btn-outline btn-sm" style="margin-bottom:0;"><?php echo e(t('grc-controls.filter')); ?></button>
                 </form>
@@ -407,7 +407,8 @@
                 <?php endif; ?>
             </div>
 
-            <table class="grc-table">
+            <div style="overflow-x:auto;">
+            <table class="grc-table controls-list">
                 <thead>
                     <tr>
                         <th><?php echo e(t('grc-controls.reference')); ?></th>
@@ -444,6 +445,7 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
             <?php endif; ?>
 
         </main>
@@ -462,8 +464,7 @@
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-controls.all_rights_reserved')); ?></span>
                 </p>
             </div>

@@ -117,7 +117,7 @@
         .grc-form label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
         .grc-form input, .grc-form select, .grc-form textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; margin-bottom: 12px; font-family: inherit; }
         .grc-form textarea { min-height: 80px; resize: vertical; }
-        .grc-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grc-form .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; gap: 16px; }
 
         .btn { display: inline-block; padding: 8px 20px; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none; border: none; cursor: pointer; transition: background 0.2s; }
         .btn-primary { background: var(--theme-button-color, #ff6543); color: #fff; }
@@ -146,11 +146,10 @@
         .heatmap { display: grid; grid-template-columns: 30px repeat(5, 1fr); grid-template-rows: repeat(5, 1fr) 30px; gap: 2px; max-width: 350px; }
         .heatmap-cell { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 4px; font-size: 14px; font-weight: 600; color: #fff; }
         .heatmap-label { display: flex; align-items: center; justify-content: center; font-size: 10px; color: #6b7280; font-weight: 600; }
-        .hc-green { background: #28a745; }
-        .hc-yellow { background: #f59e0b; }
-        .hc-orange { background: #f97316; }
-        .hc-red { background: #dc3545; }
-        .hc-darkred { background: #991b1b; }
+        .hc-critical { background: <?php echo e($rc['colors']['critical']); ?>; }
+        .hc-high { background: <?php echo e($rc['colors']['high']); ?>; }
+        .hc-medium { background: <?php echo e($rc['colors']['medium']); ?>; }
+        .hc-low { background: <?php echo e($rc['colors']['low']); ?>; }
 
         @media (max-width: 900px) {
             .framework-grid { grid-template-columns: 1fr; }

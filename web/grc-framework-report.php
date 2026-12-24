@@ -168,19 +168,11 @@ $csrfToken = $security->getCSRFToken();
                 <div style="text-align:center;font-size:11px;color:#6b7280;margin-bottom:4px;"><?php echo e(t('grc-framework-report.impact')); ?> &rarr;</div>
                 <div class="heatmap">
                     <?php
-                    function getHeatColor($l, $i) {
-                        $s = $l * $i;
-                        if ($s >= 20) return 'hc-darkred';
-                        if ($s >= 12) return 'hc-red';
-                        if ($s >= 6) return 'hc-orange';
-                        if ($s >= 3) return 'hc-yellow';
-                        return 'hc-green';
-                    }
                     for ($hl = 5; $hl >= 1; $hl--):
                     ?>
                     <div class="heatmap-label"><?php echo $hl; ?></div>
                     <?php for ($hi = 1; $hi <= 5; $hi++): ?>
-                    <div class="heatmap-cell <?php echo getHeatColor($hl, $hi); ?>"><?php echo $heatmapData[$hl][$hi] > 0 ? $heatmapData[$hl][$hi] : ''; ?></div>
+                    <div class="heatmap-cell <?php echo riskHeatColor($hl, $hi, $rc); ?>"><?php echo $heatmapData[$hl][$hi] > 0 ? $heatmapData[$hl][$hi] : ''; ?></div>
                     <?php endfor; ?>
                     <?php endfor; ?>
                     <div class="heatmap-label"></div>
@@ -327,8 +319,7 @@ $csrfToken = $security->getCSRFToken();
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-framework-report.all_rights_reserved')); ?></span>
                 </p>
             </div>

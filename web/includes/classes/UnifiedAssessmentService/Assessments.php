@@ -87,11 +87,19 @@ trait UnifiedAssessmentServiceAssessments
             'planned_end' => !empty($data['planned_end']) ? $data['planned_end'] : null,
         ];
 
+        if (!in_array($updateData['status'], ['draft', 'in_progress', 'under_review', 'completed', 'archived'], true)) {
+            return ['success' => false, 'error' => 'Invalid status.'];
+        }
+        // Archiving remembers the status, so that restoring brings it back
+        if ($updateData['status'] !== $assessment['status']) {
+            $updateData['status_before_archive'] = $updateData['status'] === 'archived' ? $assessment['status'] : null;
+        }
+
         // Auto-set actual dates
-        if ($data['status'] === 'in_progress' && empty($assessment['actual_start'])) {
+        if ($updateData['status'] === 'in_progress' && empty($assessment['actual_start'])) {
             $updateData['actual_start'] = date('Y-m-d');
         }
-        if ($data['status'] === 'completed' && empty($assessment['actual_end'])) {
+        if ($updateData['status'] === 'completed' && empty($assessment['actual_end'])) {
             $updateData['actual_end'] = date('Y-m-d');
         }
 
@@ -113,7 +121,12 @@ trait UnifiedAssessmentServiceAssessments
         if (!$assessment) return ['success' => false, 'error' => 'Assessment not found.'];
         if ($assessment['status'] === 'archived') return ['success' => false, 'error' => 'Assessment is already archived.'];
 
-        $this->db->update('grc_assessments', ['status' => 'archived'], 'id = :id', [':id' => $id]);
+        $this->db->update(
+            'grc_assessments',
+            ['status' => 'archived', 'status_before_archive' => $assessment['status']],
+            'id = :id',
+            [':id' => $id]
+        );
         return ['success' => true];
     }
 
@@ -122,7 +135,16 @@ trait UnifiedAssessmentServiceAssessments
         if (!$assessment) return ['success' => false, 'error' => 'Assessment not found.'];
         if ($assessment['status'] !== 'archived') return ['success' => false, 'error' => 'Assessment is not archived.'];
 
-        $this->db->update('grc_assessments', ['status' => 'completed'], 'id = :id', [':id' => $id]);
-        return ['success' => true];
+        // Archived before the earlier status was recorded: tell it from the finish date, then from the answers
+        $status = (string)($assessment['status_before_archive'] ?? '');
+        if ($status === '') {
+            $answered = $this->db->fetchOne(
+                "SELECT id FROM grc_assessment_responses WHERE assessment_id = :id AND conformity_status != 'not_assessed' LIMIT 1",
+                [':id' => $id]
+            );
+            $status = !empty($assessment['actual_end']) ? 'completed' : ($answered ? 'in_progress' : 'draft');
+        }
+        $this->db->update('grc_assessments', ['status' => $status, 'status_before_archive' => null], 'id = :id', [':id' => $id]);
+        return ['success' => true, 'status' => $status];
     }
 }

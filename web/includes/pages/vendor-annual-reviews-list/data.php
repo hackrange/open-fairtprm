@@ -30,8 +30,7 @@ $showOnboarding = $canReadAll || $canReadAssigned;
 
 // If you can't read any reviews at all, you're in the wrong place
 if (!$canReadAll && !$canReadAssigned) {
-    http_response_code(403);
-    die(e(t('vendor-annual-reviews-list.access_denied')));
+    accessDeniedPage(t('vendor-annual-reviews-list.access_denied'));
 }
 
 // ============================================================================

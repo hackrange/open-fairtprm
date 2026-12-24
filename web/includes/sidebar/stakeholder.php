@@ -65,7 +65,7 @@
             <li>
                 <a href="vendor-onboarding-list.php?view=assigned_to_me"<?php echo $_isActive('assigned_to_me_cases') ? ' class="active"' : ''; ?> style="padding-left: 32px;">
                     <span class="icon"><img src="app/icons/user-left-01.svg" alt="" width="18" height="18"></span>
-                    <span><?php echo e(t('nav.assigned_to_me')); ?></span>
+                    <span><?php echo e(t('nav.cases_assigned_to_me')); ?></span>
                     <?php if ($assignedToMeCasesCount > 0): ?>
                     <span class="badge"><?php echo $assignedToMeCasesCount; ?></span>
                     <?php endif; ?>
@@ -104,14 +104,14 @@
             <li>
                 <a href="cyber-todo.php?assigned=<?php echo $user['id']; ?>"<?php echo $_isActive('cyber_todo_assigned') ? ' class="active"' : ''; ?> style="padding-left: 32px;">
                     <span class="icon"><img src="app/icons/user-left-01.svg" alt="" width="18" height="18"></span>
-                    <span><?php echo e(t('nav.assigned_to_me')); ?></span>
+                    <span><?php echo e(t('nav.todo_assigned_to_me')); ?></span>
                     <?php if ($cyberTodoAssignedCount > 0): ?>
                     <span class="badge"><?php echo $cyberTodoAssignedCount; ?></span>
                     <?php endif; ?>
                 </a>
             </li>
             <?php endif; ?>
-            <?php if ($grcMyTaskCount > 0): ?>
+            <?php if ($grcMyTaskCount > 0 && !$isGrcContributor): ?>
             <li>
                 <a href="grc-tasks.php"<?php echo $_isActive('grc_tasks') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/calendar-check-01.svg" alt="" width="18" height="18"></span>
@@ -122,6 +122,8 @@
             <?php endif; ?>
         </ul>
     </details>
+
+    <?php if ($isGrcContributor) require __DIR__ . '/grc-contributor.php'; ?>
 
     <?php
         // A stakeholder who is also in Posture Management (posture.view) keeps

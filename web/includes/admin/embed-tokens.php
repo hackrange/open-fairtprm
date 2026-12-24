@@ -195,6 +195,9 @@ $showCreate = isset($_GET['created']) || !empty($_GET['new']);
     .embed-table tr:last-child td { border-bottom:none; }
     .badge-active { background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
     .badge-revoked { background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+    .field-hint { margin:4px 0 0; font-size:12px; color:#6b7280; }
+    .callout { padding:12px 16px; border-radius:8px; font-size:13px; line-height:1.6; border:1px solid #e5e7eb; background:#f9fafb; }
+    .callout-warning { background:#fef3c7; border-color:#fde68a; color:#92400e; }
     .origin-list { font-size:12px; color:#6b7280; }
 </style>
 

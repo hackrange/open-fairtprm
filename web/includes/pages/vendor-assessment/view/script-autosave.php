@@ -88,9 +88,36 @@
         });
     })();
 
+    const EDIT_QS = <?php echo json_encode($editQs); ?>;
     let savePromise = null;            // the running save loop, if any
     const pendingSaves = new Map();    // question id -> newest value still to send
     const saveTimers = new Map();      // question id -> { timer, value }: one typing delay per question
+
+    // What the server holds for each question on this page: the answers it drew, then each one it accepted.
+    const savedAnswers = new Map();
+    const answerKey = (value) => Array.isArray(value) ? (value.length ? JSON.stringify(value) : '') : String(value ?? '');
+    function pageAnswers(drawn) {
+        const out = {};
+        document.querySelectorAll('.autosave-input, .autosave-checkbox').forEach(input => {
+            const qid = input.dataset.qid;
+            if (!qid) return;
+            const on = drawn ? input.defaultChecked : input.checked;
+            if (input.type === 'checkbox') {
+                if (!out[qid]) out[qid] = [];
+                if (on) out[qid].push(input.value);
+            } else if (input.type === 'radio') {
+                if (out[qid] === undefined) out[qid] = '';
+                if (on) out[qid] = input.value;
+            } else if (drawn && input.tagName === 'SELECT') {
+                const opt = Array.from(input.options).find(o => o.defaultSelected) || input.options[0];
+                out[qid] = opt ? opt.value : '';
+            } else {
+                out[qid] = drawn ? input.defaultValue : input.value;
+            }
+        });
+        return out;
+    }
+    Object.entries(pageAnswers(true)).forEach(([qid, value]) => savedAnswers.set(qid, answerKey(value)));
 
     // Update CSRF token when a new one is returned from the server
     function updateCsrfToken(newToken) {
@@ -172,6 +199,7 @@
             const questionEl = document.querySelector(`.question[data-question-id="${questionId}"]`);
             const hasValue = Array.isArray(value) ? value.length > 0 : String(value).trim() !== '';
             if (result.success) {
+                savedAnswers.set(String(questionId), answerKey(value));
                 // A newer answer to the same question decides the check mark, not this one.
                 if (questionEl && !pendingSaves.has(String(questionId))) updateQuestionAnswered(questionEl, hasValue);
                 return 'saved';
@@ -245,6 +273,33 @@
         if (savePromise || pendingSaves.size || saveTimers.size) { e.preventDefault(); e.returnValue = ''; }
     });
 
+    // A chosen answer of a pick-one question is taken back by choosing it again (mouse, touch or the space bar).
+    // The second click of a double click does not count.
+    const chosen = new Map(); // question's field name -> { input, at }
+    const clearChoice = function(input) {
+        input.checked = false;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    document.querySelectorAll('input[type="radio"].autosave-input').forEach(input => {
+        if (input.checked) chosen.set(input.name, { input: input, at: 0 });
+        input.addEventListener('click', function() {
+            const last = chosen.get(this.name);
+            if (!last || last.input !== this || Date.now() - last.at < 500) return;
+            clearChoice(this);
+        });
+        // Browsers send no click for the space bar on a radio button that is already on
+        let spaceOnChosen = false;
+        input.addEventListener('keydown', function(e) {
+            if (e.key === ' ' && !e.repeat) spaceOnChosen = this.checked;
+        });
+        input.addEventListener('keyup', function(e) {
+            if (e.key !== ' ' || !spaceOnChosen) return;
+            spaceOnChosen = false;
+            e.preventDefault();
+            if (this.checked) clearChoice(this);
+        });
+    });
+
     // Wire up autosave on all input fields
     document.querySelectorAll('.autosave-input').forEach(input => {
         if (input.type === 'radio') {
@@ -257,13 +312,14 @@
                 const buttonGroup = this.closest('.button-group-container');
                 if (radioGroup) {
                     radioGroup.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
-                    this.closest('.radio-option')?.classList.add('selected');
+                    this.closest('.radio-option')?.classList.toggle('selected', this.checked);
                 }
                 if (buttonGroup) {
                     buttonGroup.querySelectorAll('.button-group-option').forEach(opt => opt.classList.remove('selected'));
-                    this.closest('.button-group-option')?.classList.add('selected');
+                    this.closest('.button-group-option')?.classList.toggle('selected', this.checked);
                 }
-                autosave(this.dataset.qid, this.value);
+                chosen.set(this.name, this.checked ? { input: this, at: Date.now() } : null);
+                autosave(this.dataset.qid, this.checked ? this.value : '');
             });
         } else if (input.type === 'email') {
             // Email -- validate before saving
@@ -431,7 +487,7 @@
                     showAutosave('saved', 'Certificate uploaded');
                     if (CERT_MINIMAL_MODE) {
                         // Cert stored, but the assessment isn't done -- continue to the questions.
-                        window.location.href = '?token=' + encodeURIComponent(assessmentUUID) + '&section=' + CERT_FIRST_QUESTION_SECTION;
+                        window.location.href = '?token=' + encodeURIComponent(assessmentUUID) + EDIT_QS + '&section=' + CERT_FIRST_QUESTION_SECTION;
                     } else {
                         window.location.reload();
                     }

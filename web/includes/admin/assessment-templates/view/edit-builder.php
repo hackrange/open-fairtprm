@@ -201,7 +201,7 @@ $visibilityRoles = [
             <div class="form-row">
                 <div class="form-group">
                     <label><?php echo e(t('admin_assessment-templates.label_show_when')); ?></label>
-                    <select id="qModalDependsOn" class="form-control" data-action="loadDependsOnValues">
+                    <select id="qModalDependsOn" class="form-control" data-action="loadDependsOnValues" data-need-answer="<?php echo e(t('admin_assessment-templates.condition_needs_answer')); ?>">
                         <option value=""><?php echo e(t('admin_assessment-templates.opt_always_visible')); ?></option>
                         <?php foreach ($allQuestionsFlat as $aq): ?>
                         <option value="<?php echo $aq['id']; ?>" data-type="<?php echo e($aq['type']); ?>" data-options="<?php echo e(json_encode($aq['options'])); ?>">

@@ -49,6 +49,9 @@ if (!isset($csrfToken)) {
 if (isset($_GET['msg']) && $_GET['msg'] === 'created') {
     $msg = t('grc_policies.policy_created');
     $msgType = 'success';
+} elseif (isset($_GET['msg']) && $_GET['msg'] === 'details_saved') {
+    $msg = t('grc_policies.details_saved');
+    $msgType = 'success';
 } elseif (isset($_GET['msg']) && $_GET['msg'] === 'deleted') {
     $msg = t('grc_policies.policy_deleted');
     $msgType = 'success';
@@ -83,6 +86,12 @@ if ($editId > 0 && !$readOnly) {
 
 // Users for owner dropdown
 $users = $db->fetchAll('SELECT id, full_name FROM users WHERE is_active = 1 ORDER BY full_name');
+
+// An owner whose account was turned off stays in the list of their own policy
+if ($editPolicy && $editPolicy['owner_user_id'] && !in_array((int)$editPolicy['owner_user_id'], array_map('intval', array_column($users, 'id')), true)) {
+    $owner = $db->fetchOne('SELECT id, full_name FROM users WHERE id = :id', [':id' => $editPolicy['owner_user_id']]);
+    if ($owner) $users[] = $owner;
+}
 
 $currentPage = 'grc_policies';
 ?>
@@ -129,6 +138,8 @@ $currentPage = 'grc_policies';
             <?php elseif ($editPolicy && !$readOnly): ?>
             <!-- Edit / New Version -->
             <a href="grc-policies.php?view=<?php echo (int)$editPolicy['id']; ?>" class="back-link">&larr; <?php echo e(t('grc_policies.back_to_policy')); ?></a>
+
+<?php require __DIR__ . '/includes/pages/grc-policies/view/details-form.php'; ?>
 
             <div class="grc-form">
                 <h3 style="margin:0 0 16px;font-size:16px;color:#333;"><?php echo e(t('grc_policies.edit_policy_new_version')); ?><span class="autosave-status"></span></h3>
@@ -248,8 +259,7 @@ $currentPage = 'grc_policies';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc_policies.all_rights_reserved')); ?></span>
                 </p>
             </div>

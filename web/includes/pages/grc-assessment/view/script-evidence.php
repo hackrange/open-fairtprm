@@ -7,6 +7,7 @@
     function loadEvidenceList(responseId) {
         var list = document.getElementById('ev-list-' + responseId);
         if (!list) return;
+        var locked = !!list.closest('[data-locked]');
         list.innerHTML = '<li style="color:#9ca3af;font-style:italic;border:none;background:none;padding:2px 0;">' + <?php echo json_encode(t('grc-assessment.loading')); ?> + '</li>';
 
         fetch('api/grc-assessment-evidence-upload.php', {
@@ -27,7 +28,7 @@
                 html += '<li>';
                 html += '<span class="ev-title" title="' + escHtml(ev.file_name || ev.title || '') + '">' + escHtml(ev.evidence_ref || '') + ' &mdash; ' + escHtml(ev.title || ev.file_name || '') + '</span>';
                 html += '<span class="ev-meta">' + escHtml(ev.evidence_type || '') + (sizeKB ? ' · ' + sizeKB : '') + '</span>';
-                html += '<button class="ev-remove" data-action="unlink-evidence" data-response-id="' + responseId + '" data-evidence-id="' + ev.id + '" title="' + <?php echo json_encode(t('grc-assessment.js_remove_link')); ?> + '">&times;</button>';
+                if (!locked) html += '<button class="ev-remove" data-action="unlink-evidence" data-response-id="' + responseId + '" data-evidence-id="' + ev.id + '" title="' + <?php echo json_encode(t('grc-assessment.js_remove_link')); ?> + '">&times;</button>';
                 html += '</li>';
             });
             list.innerHTML = html;
@@ -136,12 +137,6 @@
     }
 
     // ─── Hide/Show Answered Questions ───────────────────────────────────
-    function toggleAnsweredQuestions() {
-        _hideAnswered = !_hideAnswered;
-        try { localStorage.setItem(_hideKey, _hideAnswered ? '1' : '0'); } catch(e) {}
-        applyAnsweredVisibility();
-    }
-
     var _activeFilter = 'all'; // 'all', 'audited', 'unanswered'
 
     function resetAllCards() {
@@ -230,6 +225,11 @@
 
     function updateFilterInfo() {
         var visible = document.querySelectorAll('.question-card:not([style*="display: none"]):not([style*="display:none"])');
+        // A domain with nothing to show keeps no heading, and an empty page says why
+        document.querySelectorAll('.domain-group').forEach(function(g) {
+            g.style.display = g.querySelector('.question-card:not([style*="display: none"])') ? '' : 'none';
+        });
+        document.getElementById('filterEmpty').hidden = !(_activeFilter === 'audited' && visible.length === 0);
         var total = document.querySelectorAll('.question-card').length;
         var info = document.getElementById('hideAnsweredInfo');
         var countEl = document.getElementById('hiddenCount');

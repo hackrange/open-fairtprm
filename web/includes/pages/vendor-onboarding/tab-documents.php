@@ -5,10 +5,12 @@
                     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                             <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #333;"><?php echo e(t('vendor-onboarding.tab_documents')); ?></h3>
+                            <?php if ($canManageDocs): ?>
                             <label for="docFileInput" style="padding: 8px 16px; background: var(--theme-button-color, #35a0a3); color: white; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
                                 <?php echo e(t('vendor-onboarding.btn_upload_document')); ?>
                             </label>
-                            <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.csv,.xls,.xlsx" style="display: none;">
+                            <?php endif; ?>
+                            <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.csv,.xls,.xlsx,.html,.htm" style="display: none;">
                         </div>
 
                         <?php if (!empty($vendorRestricted)): ?>
@@ -278,10 +280,12 @@
                                            style="padding: 6px 12px; background: #f3f4f6; color: #374151; border-radius: 4px; font-size: 12px; text-decoration: none; font-weight: 500;">
                                             <?php echo e(t('vendor-onboarding.btn_download')); ?>
                                         </a>
+                                        <?php if ($canManageDocs): ?>
                                         <button type="button" data-action="toggleDocumentStatus" data-arg="<?php echo $doc['id']; ?>"
                                                 style="padding: 6px 12px; background: <?php echo !empty($doc['is_active']) ? '#fefce8' : '#f0fdf4'; ?>; color: <?php echo !empty($doc['is_active']) ? '#a16207' : '#16a34a'; ?>; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 500;">
                                             <?php echo !empty($doc['is_active']) ? t('vendor-onboarding.btn_deactivate') : t('vendor-onboarding.btn_activate'); ?>
                                         </button>
+                                        <?php endif; ?>
                                         <?php if ($isAdmin || $isCyberTPRM || ($isProcurement && $doc['document_type'] === 'contract')): ?>
                                         <button type="button" data-action="editDocumentMeta" data-arg="<?php echo $doc['id']; ?>"
                                                 data-doc-type="<?php echo e($doc['document_type']); ?>"
@@ -315,7 +319,7 @@
 
                 <!-- Tab: Subprocessors (4th Party Supply Chain) -->
                 <div id="vendorTabContent_subprocessors" style="<?php echo ($showVendorTabs && $activeTab !== 'subprocessors') ? 'display: none;' : ''; ?>">
-                <div class="card">
+                <div class="card" style="padding: 25px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <div>
                             <h3 style="margin: 0 0 4px 0; font-size: 16px; color: #1f2937;"><?php echo e(t('vendor-onboarding.section_subprocessors')); ?></h3>
@@ -409,7 +413,7 @@
                             <div style="margin-bottom: 16px;">
                                 <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.label_subprocessor_name')); ?> *</label>
                                 <div style="position: relative;">
-                                    <input type="text" id="addSpName" placeholder="<?php echo e(t('vendor-onboarding.placeholder_sp_name')); ?>" autocomplete="off"
+                                    <input type="text" id="addSpName" maxlength="255" placeholder="<?php echo e(t('vendor-onboarding.placeholder_sp_name')); ?>" autocomplete="off"
                                            style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                                     <div id="addSpNameDropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #d1d5db; border-top: none; border-radius: 0 0 8px 8px; max-height: 200px; overflow-y: auto; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></div>
                                 </div>
@@ -418,13 +422,13 @@
 
                             <div style="margin-bottom: 16px;">
                                 <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.label_domain_plain')); ?></label>
-                                <input type="text" id="addSpDomain" placeholder="<?php echo e(t('vendor-onboarding.placeholder_eg_domain')); ?>"
+                                <input type="text" id="addSpDomain" maxlength="255" placeholder="<?php echo e(t('vendor-onboarding.placeholder_eg_domain')); ?>"
                                        style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                             </div>
 
                             <div style="margin-bottom: 16px;">
                                 <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.label_country_plain')); ?></label>
-                                <input type="text" id="addSpCountry" placeholder="<?php echo e(t('vendor-onboarding.placeholder_eg_country')); ?>"
+                                <input type="text" id="addSpCountry" maxlength="100" placeholder="<?php echo e(t('vendor-onboarding.placeholder_eg_country')); ?>"
                                        style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                             </div>
 
@@ -475,20 +479,20 @@
 
                             <div style="margin-bottom: 16px;">
                                 <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.label_subprocessor_name')); ?> *</label>
-                                <input type="text" id="editSpName"
+                                <input type="text" id="editSpName" maxlength="255"
                                        style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                                 <p style="margin: 4px 0 0; font-size: 11px; color: #9ca3af;"><?php echo e(t('vendor-onboarding.sp_name_hint')); ?></p>
                             </div>
 
                             <div style="margin-bottom: 16px;">
                                 <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.label_domain_plain')); ?></label>
-                                <input type="text" id="editSpDomain"
+                                <input type="text" id="editSpDomain" maxlength="255"
                                        style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                             </div>
 
                             <div style="margin-bottom: 16px;">
                                 <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;"><?php echo e(t('vendor-onboarding.label_country_plain')); ?></label>
-                                <input type="text" id="editSpCountry"
+                                <input type="text" id="editSpCountry" maxlength="100"
                                        style="width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; box-sizing: border-box;">
                             </div>
 

@@ -49,9 +49,11 @@
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (data.csrf_token) _csrfToken = data.csrf_token;
+            if (reqId !== _notesReqId) return;   // another requirement was opened meanwhile
+            if (!data.success) { showListError('controlList', reqId, loadControls); return; }
             renderControlList(data.linked || [], data.available || []);
         })
-        .catch(function() { renderControlList([], []); });
+        .catch(function() { showListError('controlList', reqId, loadControls); });
     }
 
     function linkExistingControl() {
@@ -215,8 +217,8 @@
             document.getElementById('reqDetailContent').innerHTML = _reqDetailCache[reqId];
             return;
         }
-        if (!_aiEnabled) {
-            // No AI — show requirement description only
+        if (!_aiEnabled || _readOnly) {
+            // No AI, or a read-only auditor: the stored description only
             var noAiHtml = reqDesc ? '<p style="color:#374151;font-size:13px;">' + escapeHtml(reqDesc) + '</p>' : '<p style="color:#6b7280;font-style:italic;">' + <?php echo json_encode(t('grc-audits.no_additional_detail')); ?> + '</p>';
             _reqDetailCache[reqId] = noAiHtml;
             document.getElementById('reqDetailContent').innerHTML = noAiHtml;

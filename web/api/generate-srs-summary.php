@@ -64,12 +64,13 @@ $acl = ACL::getInstance();
 $canView = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm')
         || $acl->hasGroup('auditor') || $acl->hasGroup(['procurement', 'legal'])
         || Session::getInstance()->get('is_super_admin');
+$stakeholderOnlyView = false;
 if (!$canView && $acl->hasGroup('stakeholder')) {
     $st = $db->fetchOne(
         'SELECT id FROM vendor_onboarding_stakeholders WHERE request_id = :rid AND user_id = :uid',
         [':rid' => $vendorId, ':uid' => $user['id']]
     );
-    $canView = !empty($st);
+    $canView = $stakeholderOnlyView = !empty($st);
 }
 if (!$canView) {
     http_response_code(403);
@@ -186,9 +187,9 @@ if ($shodanLatestScore) {
     $promptParts[] = "Positive Security Signals: " . count($posFindings);
 }
 
-// Load FAIR analysis data if available
+// Load FAIR analysis data if available. Not for a stakeholder: FAIR figures are not theirs to read.
 $fairEncryption = new Encryption();
-if (!empty($vendor['vendor_name'])) {
+if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     $fairAnalysis = $db->fetchOne(
         "SELECT status, risk_output, loss_event_frequency, ale,
                 primary_loss_magnitude, secondary_loss_magnitude, recommended_liability,
@@ -210,19 +211,20 @@ if (!empty($vendor['vendor_name'])) {
         $promptParts[] = "\nFAIR (Factor Analysis of Information Risk) Assessment:";
         $promptParts[] = "Risk Level: " . ($fairAnalysis['risk_output'] ?? 'N/A');
         $promptParts[] = "Status: " . ucfirst($fairAnalysis['status'] ?? 'Draft');
-        if (!empty($fairAnalysis['ale'])) {
+        // A calculated $0 is a figure like any other; leaving it out made the summary call it missing
+        if (is_numeric($fairAnalysis['ale'])) {
             $promptParts[] = "Annual Loss Expectancy (ALE): $" . number_format((float)$fairAnalysis['ale'], 0);
         }
-        if (!empty($fairAnalysis['loss_event_frequency'])) {
+        if (is_numeric($fairAnalysis['loss_event_frequency'])) {
             $promptParts[] = "Loss Event Frequency (LEF): " . $fairAnalysis['loss_event_frequency'];
         }
-        if (!empty($fairAnalysis['primary_loss_magnitude'])) {
+        if (is_numeric($fairAnalysis['primary_loss_magnitude'])) {
             $promptParts[] = "Primary Loss Magnitude (PLM): $" . number_format((float)$fairAnalysis['primary_loss_magnitude'], 0);
         }
-        if (!empty($fairAnalysis['secondary_loss_magnitude'])) {
+        if (is_numeric($fairAnalysis['secondary_loss_magnitude'])) {
             $promptParts[] = "Secondary Loss Magnitude (SLM): $" . number_format((float)$fairAnalysis['secondary_loss_magnitude'], 0);
         }
-        if (!empty($fairAnalysis['recommended_liability'])) {
+        if (is_numeric($fairAnalysis['recommended_liability'])) {
             $promptParts[] = "Recommended Cyber Insurance Coverage: $" . number_format((float)$fairAnalysis['recommended_liability'], 0);
         }
         if (!empty($fairAnalysis['vendor_cyber_insurance_coverage'])) {
@@ -239,21 +241,20 @@ $vendorData = implode("\n", $promptParts);
 $prompt = "You are a cybersecurity analyst writing an executive summary for a Third-Party Risk Management (TPRM) vendor security assessment report.
 
 CRITICAL INSTRUCTIONS:
-- Write a professional, comprehensive executive summary suitable for C-level executives and board presentations
+- Write a professional, concise executive summary for executives and the board
 - Use the EXACT data values provided - do not fabricate or estimate any numbers
 - Output clean HTML using <h4> for section headers, <p> for paragraphs, <ul>/<li> for lists, <strong> for emphasis
 - DO NOT include any meta-commentary, character counts, or notes about the response
 - DO NOT include markdown code fences
-- Keep the total response under 3000 characters
+- The report already prints every score, finding and FAIR figure in tables: interpret them, do not list them again
+- Keep the whole response under 1800 characters
 
-Generate the following sections:
+Write these sections, leaving out any that has no data:
 
-1. **Executive Overview** - 3-4 sentences summarizing what the vendor does (from the Product/Service Description), their overall security posture, scores, and risk level
-2. **Security Posture Analysis** - Analysis of the scoring data from both providers (if available), highlighting strengths and weaknesses
-3. **Key Risk Findings** - The most significant risks and vulnerabilities discovered, organized by severity
-4. **Infrastructure Assessment** - Summary of network security, TLS configuration, application hardening, and email security (if Shodan data available)
-5. **Financial Risk Analysis** - If FAIR data is provided, summarize the Annual Loss Expectancy, Loss Event Frequency, loss magnitudes, and cyber insurance coverage adequacy. Compare recommended coverage to actual coverage.
-6. **Recommendations** - 4-6 actionable recommendations prioritized by impact
+1. **Overview** - 2-3 sentences: what the vendor does, its overall security posture and risk level
+2. **Main Risks** - the 3-4 findings that matter most, one line each, worst first, with why they matter
+3. **Financial Exposure** - 1-2 sentences, only if FAIR data is provided: expected yearly loss, and whether the vendor's cyber insurance covers the recommended amount
+4. **Recommendations** - 3-4 actions, one line each, by impact
 
 VENDOR DATA:
 {$vendorData}
@@ -266,12 +267,12 @@ $messages = [
 
 $result = $ai->chatCompletion($messages, [
     'max_tokens' => max($ai->getMaxTokens(), 2000),
+    'effort' => 'low', // someone is watching; every figure is given, nothing to work out
     'audit' => ['table' => 'vendor_onboarding_requests', 'record_id' => $vendorId, 'vendor_name' => $vendor['vendor_name'] ?? null, 'report' => 'SRS summary'],
 ]);
 
 if (!$result['success']) {
-    error_log("AI Platform API error (srs-summary): " . $result['error']);
-    echo json_encode(['error' => 'AI service error: ' . $result['error'], 'csrf_token' => $newCsrfToken]);
+    echo json_encode(['error' => AIPlatformService::publicError($result, 'srs-summary'), 'csrf_token' => $newCsrfToken]);
     exit;
 }
 
@@ -290,7 +291,7 @@ $content = preg_replace('/<title[^>]*>.*?<\/title>/is', '', $content);
 // Sanitize: allow only safe tags
 $allowed = '<h3><h4><h5><p><ul><ol><li><strong><em><b><i><br><table><thead><tbody><tr><th><td>';
 $content = strip_tags(trim($content), $allowed);
-$content = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $content);
+$content = preg_replace('/<(\w+)[^>]*>/', '<$1>', $content);
 
 echo json_encode([
     'success' => true,

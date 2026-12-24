@@ -7,7 +7,7 @@
  *
  * Called via AJAX from fair-analysis.php when the analyst clicks the
  * "AI-Assisted Analysis" button. Collects ALL available vendor data
- * (Shodan signals, UpGuard risks, financials, certifications) and sends
+ * (external scan signals, security rating risks, financials, certifications) and sends
  * a structured FAIR model prompt to the AI Platform LLM. The AI returns
  * a JSON object with estimated TEF, vulnerability, loss magnitudes, ALE,
  * recommended insurance, risk level, confidence, and reasoning.
@@ -168,12 +168,12 @@ $promptParts[] = "SECURITY POSTURE DATA:";
 $promptParts[] = "- Combined Security Grade: {$formData['security_score']}";
 
 if ($upguardIntel['available']) {
-    $promptParts[] = "- UpGuard Score: {$upguardIntel['score']}/950 (Grade: {$upguardIntel['grade']})";
+    $promptParts[] = "- Security rating: {$upguardIntel['score']}/950 (Grade: {$upguardIntel['grade']})";
     $promptParts[] = "  Critical Risks: {$upguardIntel['critical_risks']}, High: {$upguardIntel['high_risks']}, Medium: {$upguardIntel['medium_risks']}, Low: {$upguardIntel['low_risks']}";
 }
 
 if ($shodanIntel['available']) {
-    $promptParts[] = "- Shodan Score: {$shodanIntel['score']}/100 (Grade: {$shodanIntel['grade']})";
+    $promptParts[] = "- External scan score: {$shodanIntel['score']}/100 (Grade: {$shodanIntel['grade']})";
     $promptParts[] = "  Critical CVEs: {$shodanIntel['critical_cves']}, High CVEs: {$shodanIntel['high_cves']}, Medium CVEs: {$shodanIntel['medium_cves']}";
     $promptParts[] = "  Open Ports: {$shodanIntel['open_ports']}";
     $promptParts[] = "  Positive Security Signals: {$shodanIntel['positive_count']}, Negative Signals: {$shodanIntel['negative_count']}";
@@ -242,11 +242,8 @@ $expectedSecondary = ($formData['sox_record_count'] > 0 ? $soxPenalty : 0)
     + ($expectedPrimary * 0.10)   // insurance increase ~10% of primary
     + ($expectedPrimary * 0.05);  // reputational damage ~5% of primary
 
-// Determine low-risk cap applicability (mirrors FairCalculator::applyRiskModifiers)
-$dataSharing = strtolower($formData['data_sharing'] ?? '');
-$noDataExchange = (stripos($dataSharing, 'no') !== false || empty($dataSharing));
-$lowBusinessImpact = ($businessImpact < 10000);  // RISK_LOW_MAX
-$isLowRiskCapped = ($noDataExchange && $lowBusinessImpact);
+// The same low exposure cap the calculator uses
+$isLowRiskCapped = FairCalculator::lowExposureCapApplies($formData);
 
 // Build the revenue cap instruction
 $capInstruction = '';
@@ -262,10 +259,10 @@ if ($isLowRiskCapped) {
     $lowRiskCapInstruction = <<<'LOWCAP'
 
 *** LOW-RISK CAP APPLIES ***
-This vendor has NO data sharing and business impact < $10,000.
+This vendor holds none of our records, shares no data, and its business impact is under $10,000.
 MANDATORY: primary_loss_magnitude = 0, secondary_loss_magnitude = 0,
 annualized_loss_expectancy <= 1000, risk_level = "Very Low".
-Security findings (Shodan/UpGuard) affect ONLY TEF and vulnerability_score,
+Security findings (rating and external scan) affect ONLY TEF and vulnerability_score,
 they do NOT create dollar losses when there is no data exposure.
 LOWCAP;
 }
@@ -297,7 +294,7 @@ STEP 2 — Secondary Loss Magnitude:
   If primary_loss = 0 AND SOX_records = 0, then secondary_loss_magnitude = 0.
 
 STEP 3 — TEF & Vulnerability:
-  Use security posture data (Shodan, UpGuard, grades, CVEs) to estimate:
+  Use security posture data (security rating, external scan, grades, CVEs) to estimate:
   - threat_event_frequency = frequency of MATERIAL threat events/year (serious attempts
     capable of causing a loss, NOT raw scan/probe volume). Typically 0.1–4.0; only a prime,
     exposed target approaches the high end.
@@ -329,8 +326,8 @@ STEP 6 — Insurance:
 === CRITICAL RULES ===
 - Security scan findings (CVEs, open ports, missing headers) affect TEF and vulnerability ONLY.
   They NEVER create dollar losses by themselves. Losses come from data exposure and outage costs.
-- If data_sharing = "No" or empty AND business_impact < \$10,000: this is a low-risk vendor.
-  Cap ALE at \$1,000 and set risk_level = "Very Low".
+- Apply the \$1,000 low-risk cap only when this prompt says "LOW-RISK CAP APPLIES". An unanswered data sharing
+  question or an empty business impact is not a reason to cap: record counts drive the loss.
 - Your primary_loss_magnitude and secondary_loss_magnitude MUST be close to the pre-computed
   expected values above. Do not deviate by more than 20% without clear justification.
 

@@ -62,9 +62,10 @@ class FileUploadService
      * Returns the file array on success or a string error message on failure.
      *
      * @param string $fieldName The $_FILES key (e.g. 'file' or 'certificate')
+     * @param bool $allowHtml Also accept a saved web page. Never shown by the app, and only after a scan that ran.
      * @return array{file: array, error: null}|array{file: null, error: string}
      */
-    public function validate(string $fieldName): array
+    public function validate(string $fieldName, bool $allowHtml = false): array
     {
         // Did they actually send a file, or just an empty form?
         if (!isset($_FILES[$fieldName]) || $_FILES[$fieldName]['error'] !== UPLOAD_ERR_OK) {
@@ -83,14 +84,15 @@ class FileUploadService
         // MIME type check using finfo (not the extension, because we're
         // security professionals, dammit). Trust but verify.
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mimeType = $finfo->file($file['tmp_name']);
+        $mimeType = self::textType($file, (string)$finfo->file($file['tmp_name']));
+        $isHtml = $mimeType === 'text/html';
 
-        if (!in_array($mimeType, self::ALLOWED_MIME_TYPES, true)) {
-            return ['file' => null, 'error' => 'Invalid file type. Allowed: PDF, DOC, DOCX, JPG, PNG, CSV, XLS, XLSX'];
+        if (!in_array($mimeType, self::ALLOWED_MIME_TYPES, true) && !($isHtml && $allowHtml)) {
+            return ['file' => null, 'error' => 'Invalid file type. Allowed: PDF, DOC, DOCX, JPG, PNG, CSV, XLS, XLSX' . ($allowHtml ? ', HTML' : '')];
         }
 
         // Scan for malware before we accept the file
-        $scanError = $this->scanForVirus($file['tmp_name']);
+        $scanError = $this->scanForVirus($file['tmp_name'], $isHtml);
         if ($scanError !== null) {
             return ['file' => null, 'error' => $scanError];
         }
@@ -102,16 +104,37 @@ class FileUploadService
     }
 
     /**
+     * The type of a text file, from its name and content together. Content alone calls many CSV files plain text
+     * (quoted line breaks, rows of different length), and some saved web pages plain text or XML.
+     */
+    private static function textType(array $file, string $detected): string
+    {
+        $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+        if (!str_starts_with($detected, 'text/') && !in_array($detected, ['application/xml', 'application/xhtml+xml'], true)) return $detected;
+        if ($ext === 'csv') {
+            // Named as a CSV, but a web page or a script: not accepted, so the name is no way around the rule for pages
+            $start = ltrim((string)file_get_contents($file['tmp_name'], false, null, 0, 4096), "\xEF\xBB\xBF \t\r\n\0");
+            $isCode = in_array($detected, ['text/html', 'text/xml', 'application/xml', 'application/xhtml+xml', 'text/x-php', 'text/javascript', 'text/x-shellscript'], true);
+            return $isCode || preg_match('/^(<|#!)/', $start) ? 'text/x-code' : 'text/csv';
+        }
+        $isPage = in_array($ext, ['html', 'htm'], true)
+            && preg_match('/<(?:!doctype\s+html|html|head|body)\b/i', (string)file_get_contents($file['tmp_name'], false, null, 0, 65536));
+        if ($isPage) return 'text/html';
+        return $detected === 'text/html' ? 'text/plain' : $detected; // a page under another name is not accepted
+    }
+
+    /**
      * Scan a file for viruses/malware via ClamAV.
      *
      * @param string $tmpPath Path to the uploaded temp file
+     * @param bool $required Refuse the file when no scan can run
      * @return string|null Error message if malware found, null if clean
      */
-    private function scanForVirus(string $tmpPath): ?string
+    private function scanForVirus(string $tmpPath, bool $required = false): ?string
     {
         try {
             $scanner = new VirusScanService();
-            $result = $scanner->scan($tmpPath);
+            $result = $scanner->scan($tmpPath, $required);
 
             if (!$result['clean']) {
                 $threat = $result['threat'] ?? 'unknown threat';
@@ -137,7 +160,7 @@ class FileUploadService
      *
      * @param array  $file         The $_FILES entry (with 'detected_mime' from validate())
      * @param int    $assessmentId The assessment this file belongs to
-     * @param string $fileType     Either 'attachment' or 'certificate'
+     * @param string $fileType     'attachment', 'certificate' or 'autofill_source'
      * @param int|null $questionId The question ID (null for certificates)
      * @return string The "db:{uuid}" reference path
      * @throws \RuntimeException If the file can't be read, encrypted, or stored

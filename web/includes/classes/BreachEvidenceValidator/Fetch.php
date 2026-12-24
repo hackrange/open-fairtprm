@@ -64,6 +64,15 @@ trait BreachEvidenceValidatorFetch
         return trim((string)$text);
     }
 
+    /** Collect the answer in $raw and stop past $max bytes, counted unpacked: a small compressed page can be huge. */
+    private static function capBody(\CurlHandle $ch, int $max, string &$raw): void {
+        curl_setopt($ch, CURLOPT_WRITEFUNCTION, static function ($ch, string $chunk) use (&$raw, $max): int {
+            if (strlen($raw) + strlen($chunk) > $max) return 0;
+            $raw .= $chunk;
+            return strlen($chunk);
+        });
+    }
+
     /**
      * Raw body of a page (HTML as served), or null. Same SSRF guards as
      * fetchPageText(): public addresses only, pinned IP, every redirect hop
@@ -105,11 +114,13 @@ trait BreachEvidenceValidatorFetch
                 CURLOPT_BUFFERSIZE     => 16384,
                 CURLOPT_NOPROGRESS     => false,
                 CURLOPT_PROGRESSFUNCTION => function ($res, $dlTotal, $dlNow) {
-                    return ($dlNow > 1048576) ? 1 : 0; // abort past 1 MB
+                    return ($dlNow > $this->maxBytes) ? 1 : 0; // abort past the limit
                 },
             ]);
 
-            $raw       = curl_exec($ch);
+            $raw       = '';
+            self::capBody($ch, $this->maxBytes, $raw);
+            $done      = curl_exec($ch);
             $code      = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $headerLen = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
             $err       = curl_error($ch);
@@ -117,7 +128,7 @@ trait BreachEvidenceValidatorFetch
             // raises a deprecation notice on the 8.5 runtime this image ships.
             unset($ch);
 
-            if ($raw === false || $err !== '') {
+            if ($done === false || $err !== '') {
                 error_log("BreachEvidenceValidator: fetch failed for {$current}: {$err}");
                 break;
             }

@@ -382,7 +382,7 @@ foreach ($sanitizedSections as $s) {
     } else {
         // Strip ALL HTML attributes from content for clean PDF rendering
         // This removes style, width, height, class, align, cellpadding, etc.
-        $cleanContent = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $s['content']);
+        $cleanContent = preg_replace('/<(\w+)[^>]*>/', '<$1>', $s['content']);
         $pdfHtml .= $cleanContent;
     }
     $pdfHtml .= '</div>';

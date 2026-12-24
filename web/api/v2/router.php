@@ -247,7 +247,7 @@ try {
                 $scores = $db->fetchAll(
                     'SELECT id, vendor_onboarding_id AS vendor_id, vendor_domain, score, score_grade, category_scores,
                             critical_risks, high_risks, medium_risks, low_risks, info_risks, scored_at, created_at
-                       FROM vendor_srs_scores WHERE vendor_onboarding_id = :id ORDER BY scored_at DESC, id DESC LIMIT 10',
+                       FROM vendor_srs_scores WHERE vendor_onboarding_id = :id AND ' . SRSService::liveScoreSql('vendor_onboarding_id') . ' ORDER BY scored_at DESC, id DESC LIMIT 10',
                     [':id' => $resourceId]);
                 foreach ($scores as &$sc) {
                     $sc['category_scores'] = $sc['category_scores'] !== null ? json_decode($sc['category_scores'], true) : null;

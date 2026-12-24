@@ -4,7 +4,10 @@
 require_once __DIR__ . '/../../../FairCalculator.php';
 $grade = (string)($analysis['security_score'] ?? '');
 $gradeRisk = ['D' => FairCalculator::VULN_GRADE_D, 'F' => FairCalculator::VULN_GRADE_F][$grade] ?? null;
-$moneyFields = ['daily_impact', 'cost_of_breach', 'cost_of_outage', 'sec_fines', 'compliance_fines', 'insurance_premiums'];
+$moneyFields = ['daily_impact', 'business_impact', 'vendor_cyber_insurance_coverage', 'cost_of_breach', 'cost_of_outage', 'sec_fines', 'compliance_fines', 'insurance_premiums'];
+// The form numbers these labels; the numbers mean nothing here
+$plainLabel = fn(string $key): string => preg_replace('/^\d+\.\s*/', '', t($key)) ?? t($key);
+$countFields = ['pii_record_count', 'spii_record_count', 'sox_record_count'];
 $inputSections = [
     [t('view-result.vendor_information'), ['vendor_name' => t('view-result.vendor_name'), 'vendor_domain' => t('view-result.vendor_domain')]],
     [t('view-result.cyber_security'), [
@@ -40,7 +43,11 @@ $inputSections = [
         'compliance_questionnaire' => 'Compliance Questionnaire',
         'data_classification' => 'Data Classification',
         'data_sharing' => 'Data Sharing',
+        'pii_record_count' => $plainLabel('fair-analysis.lbl_pii_records'),
+        'spii_record_count' => $plainLabel('fair-analysis.lbl_spii_records'),
+        'sox_record_count' => $plainLabel('fair-analysis.lbl_sox_records'),
         'business_impact' => 'Business Impact',
+        'vendor_cyber_insurance_coverage' => $plainLabel('fair-analysis.lbl_cyber_insurance'),
         'vendor_performance' => 'Vendor Performance',
     ]],
     [t('view-result.third_party_vendors'), [
@@ -75,6 +82,8 @@ foreach ($inputSections as [$sectionTitle, $sectionFields]):
                                 echo $value ? e(t('download-pdf.certified')) . ' <span class="field-note">' . e(t('view-result.certified_note')) . '</span>' : e(t('download-pdf.not_certified'));
                             } elseif (in_array($field, $moneyFields, true) && is_numeric($value)) {
                                 echo e('$' . number_format((float)$value, 2));
+                            } elseif (in_array($field, $countFields, true)) {
+                                echo e(number_format((int)$value));
                             } else {
                                 echo e($value);
                             }

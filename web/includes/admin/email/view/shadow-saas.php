@@ -6,7 +6,6 @@
 <!-- SHADOW SAAS TAB: privacy risk increase alerts -->
 <!-- ================================================================== -->
 <div id="emailSection_shadow_saas" <?php echo $activeTab !== 'shadow_saas' ? 'style="display: none;"' : ''; ?>>
-<?php echo $renderWafNotice('shadow_saas'); ?>
 <?php
 $ssEnabled  = getAppConfig('shadow_saas_alert_enabled', '0');
 $ssRecip    = getAppConfig('shadow_saas_alert_recipients', '');

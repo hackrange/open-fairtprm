@@ -32,11 +32,60 @@ project adheres to [Semantic Versioning](https://semver.org/).
   hour, 5 attempts, 30 minutes). Any other saved value now takes effect and
   overrides `config.php`, so check that page after the upgrade.
 - **New emails.** Owners of GRC policies are reminded of a review that is due
-  within 30 days, at most once a week, and Cyber TPRM users hear of vendor
-  certificates that are about to expire. Both jobs can be switched off under
-  Admin > Scheduler.
+  within 30 days, at most once a week. The job can be switched off under Admin
+  > Scheduler.
+- **Certificate reminders are off until you switch them on.** An earlier 3.1.0
+  build saved the job Certificate Expiry Reminders as on; the update switches
+  it off once. Switch it on and choose who gets the email under Admin >
+  Scheduler.
+- **Scanner blocking follows its setting.** An installation whose setting said
+  off still had it on after every restart. It is now really off there: check
+  Admin > Lockdown if you want it on.
+- **GRC contributors answer only questions assigned to them.** Assign the tasks
+  before you upgrade if contributors answered other questions until now.
+- **Older FAIR results held at $1,000.** A result that was capped although the
+  vendor holds records says so on its page. Open the analysis and submit it
+  again for the current figure.
 
 ### Added
+- **New certification type: CCPA Security Certification.** Choose it when you
+  upload or edit a certification on a vendor's Documents tab. Like the other
+  types it has an expiration date and is part of the certificate reminders.
+- **CCPA questionnaire: Auto-Fill from the published policy.** An optional
+  CCPA policy URL field in the form and beside the Auto-Fill button. The page
+  is read and used to fill in the answers. Internal addresses are refused. When
+  a website refuses the visit of this server and the AI provider is Anthropic,
+  the provider's own page reader is asked, which honors the site's robots.txt.
+- **CCPA questionnaire: attach a policy page.** Cyber TPRM and Legal can attach
+  a web page saved as HTML, a PDF or a CSV file on the assessment page, and run
+  Auto-Fill on it. For Legal, Auto-Fill reads the page and the attached files,
+  not the vendor's certificates. Upload, download and removal are audited.
+- **Questionnaires: take back an answer.** In a pick-one question, choosing the
+  selected option again clears it. The question counts as unanswered again and
+  its follow-up questions close.
+- **HTML files as certifications.** Accepted only after a virus scan that ran,
+  also when scanning is switched off or set to let files through. The app never
+  displays such a file; it can only be downloaded.
+- **Vendor page.** A Reject button, and a confirmation that names the vendor
+  before Approve, In Review, Eval and Reject. Auditors can read Documents,
+  Assessments and Case Management; every download is logged. People who sign
+  contracts get a Pending Signatures card on the home page.
+- **Assessment email.** It names the sender, the number of questions and the
+  time needed (new variables `sender_name`, `question_count` and
+  `time_needed`).
+- **Certificate reminders: choose who gets them.** Every active Cyber TPRM
+  user, a list of up to 20 email addresses, or both, set on the Scheduler page.
+  Certificates of insurance filed by hand are included, and appear in Cyber
+  To-Do.
+- **FAIR results show what your notes changed.** The result page lists each
+  control note that was counted, the words it was read from and its effect.
+- **Locked accounts can be unlocked.** Admin > Users shows until when an
+  account is locked. Unlock opens it at once, and a password reset ends the
+  lock. Only a super administrator can unlock an administrator's account.
+- **GRC tasks can be canceled and reopened,** and policy details, including the
+  review frequency, can be changed without a new version.
+- **Contracts: check the certificates again.** Legal can repeat the certificate
+  check of a recorded signed copy after an update.
 - **The in-app guide (Documentation) describes 3.1.0 and covers the Legal
   modules.** It still described 2.6.2: many menu paths and button names were
   out of date, and the CCPA and contract (CLM) pages were missing from its
@@ -486,6 +535,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- **FAIR dashboard and report page redesigned.** The dashboard shows the
+  expected yearly loss, the vendors by risk level and one list with filters.
+  The report opens inside the application and prints as a clean sheet.
+- **The executive summary opens at once.** The report with its figures shows
+  immediately and the written part fills in. The text is shorter, and if the AI
+  fails the report stays open and says why.
+- **An outside rating is removed when its source is switched off.** The next
+  time a vendor is scored, a score left by a switched-off source such as
+  UpGuard is removed from its pages, average and FAIR figures. Past scores are
+  kept for the compliance report.
+- **GRC contributors** get their own menu and home card. Auditors no longer see
+  actions they cannot use. Monitors need an integration, ask before a run and
+  follow a changed frequency.
 - Audit reports use AI only when asked, with the new **Draft with AI** button.
   Before, opening the report started an AI job each time.
 - Framework cards show **Question Readiness** and framework reports show
@@ -525,6 +587,24 @@ project adheres to [Semantic Versioning](https://semver.org/).
   accepted as a signature. Copies recorded earlier keep their recorded result.
 
 ### Security
+- **Uploads by file name.** The wider CSV check accepts text only. A web page
+  or a script with a .csv name is refused, so the name is no way around the
+  required virus scan for web pages.
+- **Oversized pages and files.** The size limit for a web page the server reads
+  now counts the unpacked size, and a CSV file made of millions of empty rows
+  can no longer use up the memory of a request.
+- **Stakeholders saw too much on two pages.** The Detailed Summary showed them
+  certificates, assessment answers and document text, and the SRS Details page
+  FAIR figures. Both now show only what the vendor page shows them.
+- **FAIR pages follow the menu rule.** Stakeholders, procurement, legal and
+  auditors could open the FAIR pages by typing the address.
+- **Firewall.** Scanner blocking, rate limiting and trusted addresses no longer
+  switch each other on or off, and the page shows the live state. An unreadable
+  address range is refused; it used to stop the web server from starting. Rules
+  added by hand survive a regenerated whitelist. Email templates can be saved
+  with the firewall on.
+- **The guide's pictures need a sign-in,** and error messages of AI providers
+  and integrations are no longer shown to users.
 - **First start: two secrets are no longer written to the container log.** The
   first start of a new installation printed the encryption key and the portal
   administrator's password, and Docker keeps that output. The log now says how
@@ -712,6 +792,53 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Auto-Fill from Certifications left most questions empty.** It read the
+  first 4,000 characters of each document. It now reads up to 150 pages and
+  100,000 characters per document, knows which answer opens a question, and
+  keeps the good part of a flawed AI reply. Answers that a document implies but
+  does not say are listed for the reviewer to check.
+- **CSV files refused as an invalid type.** Files with quoted line breaks or
+  rows of different length were taken for plain text.
+- **Second try after a refused document.** On the Documents tab, a file that was
+  refused made every further try fail with "Invalid request" until the page was
+  reloaded.
+- **Assessments.** Resend sends the email and refuses a completed assessment,
+  the vendor's primary contact is no longer replaced, editing a completed
+  assessment stays in edit mode and saves only changed answers, and "if yes"
+  questions no longer show after a No.
+- **Vendors.** Approving from any screen sets the review date, forcing a review
+  is audited, a phone number without a country code keeps its area code, and
+  the Subprocessors export contains the subprocessors.
+- **Shadow SaaS.** File sharing and MFA are stored as Yes or No whatever the
+  import file says. A CSV import refuses an unknown value and names the row.
+- **FAIR calculator.** A vendor with many records could be held at a yearly
+  loss of $1,000 when the business impact was empty. A note such as "No MFA at
+  all" counted as having the control.
+- **"Invalid CSRF token" with two pages open.** Opening a second page made the
+  token of the first one useless, for example between the vendor score page and
+  its executive summary.
+- **Adding a subprocessor failed at times.** With a second page open, such as
+  the vendor's questionnaire, the form only said "Failed to add subprocessor".
+  Adding now works, a second try after a refusal works too, and the form says
+  when a text is too long or the page has to be reloaded.
+- **Pages waited for the AI.** While an AI answer was being written, every
+  other page of the same user was blocked.
+- **FAIR reports.** The totals no longer change with the status filter, columns
+  sort by value, and filters without a match say so.
+- **Email templates.** The editor keeps placeholders and brand colors, preview
+  lines and the header text color are right, and the task digest lists its
+  variables.
+- **Contracts.** Changes made by your own side are worded as yours, AI
+  instructions can no longer be inserted as contract text, and forms, buttons
+  and footers are consistent.
+- **GRC.** Framework reports count only their own risks, heat maps use the
+  configured thresholds, restored assessments keep their status, a changed
+  answer needs validation again, and owners whose account is off are no longer
+  cleared on save.
+- **Other fixes.** A mistyped address shows "Page Not Found" with a link home,
+  breach alerts list the affected vendors, single sign-on settings refuse
+  anything that is not a web address, long dialogs scroll, and a new
+  installation has the sister domains column from the start.
 - **An open GRC assessment rewrote answers by itself.** Every 60 seconds the
   page saved every answer that had a note, under the name of whoever had it
   open, and could log risks nobody had asked for. Only notes that were changed

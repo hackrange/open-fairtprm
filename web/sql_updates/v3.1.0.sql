@@ -1408,6 +1408,7 @@ CREATE TABLE IF NOT EXISTS `tprm_results` (
   `ale` text DEFAULT NULL COMMENT 'Encrypted: Annualized Loss Expectancy',
   `recommended_liability` text DEFAULT NULL COMMENT 'Encrypted: Recommended Liability',
   `executive_summary` text DEFAULT NULL COMMENT 'AI-generated executive summary for PDF reports',
+  `calc_factors` MEDIUMTEXT NULL COMMENT 'Encrypted: what moved the calculated figure',
   `status` enum('draft','completed','archived') DEFAULT 'draft',
   `completed_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
@@ -1557,7 +1558,7 @@ CREATE TABLE IF NOT EXISTS `vendor_assessments` (
 CREATE TABLE IF NOT EXISTS `vendor_contract_reminders` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_document_id` int(10) unsigned NOT NULL,
-  `recipient_user_id` int(10) unsigned NOT NULL,
+  `recipient_user_id` int(10) unsigned DEFAULT NULL COMMENT 'NULL for an address that is no user of the app',
   `reminder_type` varchar(30) NOT NULL,
   `expiration_date` date NOT NULL,
   `sent_at` datetime DEFAULT NULL,
@@ -4527,7 +4528,7 @@ INSERT IGNORE INTO `email_templates` (`id`, `template_category`, `template_key`,
 (18,'procurement','contract_expiring',NULL,'Contract Expiring Soon','Contract Expiring Soon: {{contract_name}} - {{vendor_name}}','<!DOCTYPE html>\n<html>\n<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;\">\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f4f4; padding: 20px;\">\n        <tr><td align=\"center\">\n            <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);\">\n                <tr><td style=\"background-color: {{header_color}}; padding: 30px; text-align: center;\">{{logo_img}}<h1 style=\"margin: 10px 0 0 0; color: {{header_font_color}}; font-size: 20px;\">{{system_title}}</h1></td></tr>\n                <tr><td style=\"background-color: #FFF3CD; border-left: 4px solid #FFC107; padding: 15px 30px;\"><p style=\"margin: 0; color: #856404; font-size: 16px; font-weight: bold;\">Contract Expiring Soon</p></td></tr>\n                <tr><td style=\"padding: 30px;\">\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">The contract <strong>{{contract_name}}</strong> for vendor <strong>{{vendor_name}}</strong> is expiring in <strong>{{days_until_expiry}} days</strong> on <strong>{{expiration_date}}</strong>.</p>\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">Contract type: <strong>{{contract_type}}</strong></p>\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">Please review this contract and take appropriate action before the expiration date.</p>\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 30px 0;\"><tr><td align=\"center\"><a href=\"{{contract_url}}\" style=\"display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;\">View Contract</a></td></tr></table>\n                </td></tr>\n                <tr><td style=\"background-color: {{footer_color}}; padding: 20px 30px;\"><p style=\"margin: 0; color: #ffffff; font-size: 12px;\">This is an automated notification from {{system_title}}. Please do not reply to this email.</p></td></tr>\n            </table>\n        </td></tr>\n    </table>\n</body>\n</html>','Contract Expiring Soon\n==========================================\n\nThe contract {{contract_name}} for vendor {{vendor_name}} is expiring in {{days_until_expiry}} days on {{expiration_date}}.\n\nContract type: {{contract_type}}\n\nPlease review this contract and take appropriate action before the expiration date.\n\nView contract: {{contract_url}}\n\n==========================================\nThis is an automated notification from {{system_title}}. Please do not reply to this email.','[\"contract_name\",\"vendor_name\",\"expiration_date\",\"days_until_expiry\",\"contract_type\",\"contract_url\",\"header_color\",\"button_color\",\"footer_color\",\"system_title\",\"logo_img\"]',1,'2026-03-05 17:51:05','2026-03-11 21:21:35'),
 (19,'procurement','contract_expired',NULL,'Contract Expired','Contract Expired: {{contract_name}} - {{vendor_name}}','<!DOCTYPE html>\n<html>\n<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;\">\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f4f4; padding: 20px;\">\n        <tr><td align=\"center\">\n            <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);\">\n                <tr><td style=\"background-color: {{header_color}}; padding: 30px; text-align: center;\">{{logo_img}}<h1 style=\"margin: 10px 0 0 0; color: {{header_font_color}}; font-size: 20px;\">{{system_title}}</h1></td></tr>\n                <tr><td style=\"background-color: #F8D7DA; border-left: 4px solid #DC3545; padding: 15px 30px;\"><p style=\"margin: 0; color: #721C24; font-size: 16px; font-weight: bold;\">Contract Expired</p></td></tr>\n                <tr><td style=\"padding: 30px;\">\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">The contract <strong>{{contract_name}}</strong> for vendor <strong>{{vendor_name}}</strong> expired on <strong>{{expiration_date}}</strong> and is now <strong>{{days_overdue}} days overdue</strong>.</p>\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">Contract type: <strong>{{contract_type}}</strong></p>\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">Immediate action is required to renew or address this expired contract.</p>\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 30px 0;\"><tr><td align=\"center\"><a href=\"{{contract_url}}\" style=\"display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;\">View Contract</a></td></tr></table>\n                </td></tr>\n                <tr><td style=\"background-color: {{footer_color}}; padding: 20px 30px;\"><p style=\"margin: 0; color: #ffffff; font-size: 12px;\">This is an automated notification from {{system_title}}. Please do not reply to this email.</p></td></tr>\n            </table>\n        </td></tr>\n    </table>\n</body>\n</html>','Contract Expired\n==========================================\n\nThe contract {{contract_name}} for vendor {{vendor_name}} expired on {{expiration_date}} and is now {{days_overdue}} days overdue.\n\nContract type: {{contract_type}}\n\nImmediate action is required to renew or address this expired contract.\n\nView contract: {{contract_url}}\n\n==========================================\nThis is an automated notification from {{system_title}}. Please do not reply to this email.','[\"contract_name\",\"vendor_name\",\"expiration_date\",\"days_overdue\",\"contract_type\",\"contract_url\",\"header_color\",\"button_color\",\"footer_color\",\"system_title\",\"logo_img\"]',1,'2026-03-05 17:51:05','2026-03-11 21:21:35'),
 (20,'procurement','case_assigned',NULL,'Contract Case Assigned','Contract Case Assigned: {{case_title}}','<!DOCTYPE html>\n<html>\n<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"></head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;\">\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f4f4; padding: 20px;\">\n        <tr><td align=\"center\">\n            <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);\">\n                <tr><td style=\"background-color: {{header_color}}; padding: 30px; text-align: center;\">{{logo_img}}<h1 style=\"margin: 10px 0 0 0; color: {{header_font_color}}; font-size: 20px;\">{{system_title}}</h1></td></tr>\n                <tr><td style=\"background-color: #D1ECF1; border-left: 4px solid #17A2B8; padding: 15px 30px;\"><p style=\"margin: 0; color: #0C5460; font-size: 16px; font-weight: bold;\">Contract Case Assigned to You</p></td></tr>\n                <tr><td style=\"padding: 30px;\">\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">A contract expiration case has been assigned to you by <strong>{{assigned_by}}</strong>.</p>\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">Case: <strong>{{case_title}}</strong></p>\n                    <p style=\"margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;\">Vendor: <strong>{{vendor_name}}</strong></p>\n                    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 30px 0;\"><tr><td align=\"center\"><a href=\"{{case_url}}\" style=\"display: inline-block; padding: 15px 40px; background-color: {{button_color}}; color: #ffffff; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;\">View Case</a></td></tr></table>\n                </td></tr>\n                <tr><td style=\"background-color: {{footer_color}}; padding: 20px 30px;\"><p style=\"margin: 0; color: #ffffff; font-size: 12px;\">This is an automated notification from {{system_title}}. Please do not reply to this email.</p></td></tr>\n            </table>\n        </td></tr>\n    </table>\n</body>\n</html>','Contract Case Assigned to You\n==========================================\n\nA contract expiration case has been assigned to you by {{assigned_by}}.\n\nCase: {{case_title}}\nVendor: {{vendor_name}}\n\nView case: {{case_url}}\n\n==========================================\nThis is an automated notification from {{system_title}}. Please do not reply to this email.','[\"case_title\",\"vendor_name\",\"assigned_by\",\"case_url\",\"header_color\",\"button_color\",\"footer_color\",\"system_title\",\"logo_img\"]',1,'2026-03-05 17:51:05','2026-03-11 21:21:35'),
-(21,'grc','task_digest',NULL,'GRC Task Assignment Digest','GRC Task Summary: {{task_count}} task(s) assigned to you','<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body style=\"margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f4f6;padding:24px 0;\">\n<tr><td align=\"center\">\n<table width=\"640\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);\">\n  <!-- Header -->\n  <tr><td style=\"background:{{header_color}};padding:24px 32px;\">\n    <h1 style=\"margin:0;color:#ffffff;font-size:20px;font-weight:600;\">GRC Task Assignment Summary</h1>\n  </td></tr>\n  <!-- Body -->\n  <tr><td style=\"padding:24px 32px;\">\n    <p style=\"margin:0 0 16px;color:#374151;font-size:14px;\">Hello {{recipient_name}},</p>\n    <p style=\"margin:0 0 16px;color:#374151;font-size:14px;\">You have <strong>{{task_count}} task(s)</strong> assigned to you in the GRC Assessment module.</p>\n    \n    <!-- Task Table -->\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;margin-bottom:20px;\">\n      <tr style=\"background:#f9fafb;\">\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Ref</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Task</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Assessment</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Priority</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Due</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Status</th>\n      </tr>\n      {{task_rows_html}}\n    </table>\n    <p style=\"text-align:center;margin:20px 0;\">\n      <a href=\"{{assessment_url}}\" style=\"display:inline-block;background:{{button_color}};color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:14px;font-weight:600;\">View My Tasks</a>\n    </p>\n  </td></tr>\n  <!-- Footer -->\n  <tr><td style=\"background:{{footer_color}};padding:16px 32px;text-align:center;\">\n    <p style=\"margin:0;color:#ffffff;font-size:12px;opacity:0.8;\">{{system_title}}</p>\n  </td></tr>\n</table>\n</td></tr></table>\n</body></html>','GRC Task Assignment Summary\n\nHello {{recipient_name}},\n\nYou have {{task_count}} task(s) assigned to you in the GRC Assessment module.\n\nYour Tasks:\n{{task_rows_text}}\nView your tasks: {{assessment_url}}','recipient_name, task_count, urgent_count, critical_count, high_count, overdue_count, task_rows_html, task_rows_text, assessment_url, header_color, button_color, footer_color, system_title, logo_img, company_name',1,'2026-03-11 23:51:52','2026-03-12 03:14:15');
+(21,'grc','task_digest',NULL,'GRC Task Assignment Digest','GRC Task Summary: {{task_count}} task(s) assigned to you','<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body style=\"margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;\">\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f3f4f6;padding:24px 0;\">\n<tr><td align=\"center\">\n<table width=\"640\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);\">\n  <!-- Header -->\n  <tr><td style=\"background:{{header_color}};padding:24px 32px;\">\n    <h1 style=\"margin:0;color:#ffffff;font-size:20px;font-weight:600;\">GRC Task Assignment Summary</h1>\n  </td></tr>\n  <!-- Body -->\n  <tr><td style=\"padding:24px 32px;\">\n    <p style=\"margin:0 0 16px;color:#374151;font-size:14px;\">Hello {{recipient_name}},</p>\n    <p style=\"margin:0 0 16px;color:#374151;font-size:14px;\">You have <strong>{{task_count}} task(s)</strong> assigned to you in the GRC Assessment module.</p>\n    \n    <!-- Task Table -->\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;margin-bottom:20px;\">\n      <tr style=\"background:#f9fafb;\">\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Ref</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Task</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Assessment</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Priority</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Due</th>\n        <th style=\"padding:10px 12px;text-align:left;font-size:12px;color:#6b7280;font-weight:600;border-bottom:2px solid #e5e7eb;\">Status</th>\n      </tr>\n      {{task_rows_html}}\n    </table>\n    <p style=\"text-align:center;margin:20px 0;\">\n      <a href=\"{{assessment_url}}\" style=\"display:inline-block;background:{{button_color}};color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:14px;font-weight:600;\">View My Tasks</a>\n    </p>\n  </td></tr>\n  <!-- Footer -->\n  <tr><td style=\"background:{{footer_color}};padding:16px 32px;text-align:center;\">\n    <p style=\"margin:0;color:#ffffff;font-size:12px;opacity:0.8;\">{{system_title}}</p>\n  </td></tr>\n</table>\n</td></tr></table>\n</body></html>','GRC Task Assignment Summary\n\nHello {{recipient_name}},\n\nYou have {{task_count}} task(s) assigned to you in the GRC Assessment module.\n\nYour Tasks:\n{{task_rows_text}}\nView your tasks: {{assessment_url}}','[\"recipient_name\",\"task_count\",\"urgent_count\",\"critical_count\",\"high_count\",\"overdue_count\",\"task_rows_html\",\"task_rows_text\",\"assessment_url\",\"header_color\",\"button_color\",\"footer_color\",\"system_title\",\"logo_img\",\"company_name\"]',1,'2026-03-11 23:51:52','2026-03-12 03:14:15');
 UNLOCK TABLES;
 
 -- Breach/Cyber Alert email template (seed only if missing)
@@ -6502,6 +6503,35 @@ PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 -- (~16s for a ~300k-row / 1 GB roster; instant for small tenants).
 SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='shadow_saas_grip_app_users' AND column_name='raw_payload')>0,
   'ALTER TABLE `shadow_saas_grip_app_users` DROP COLUMN `raw_payload`, FORCE', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Certificate reminders can go to addresses that belong to no user.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+     AND table_name = 'vendor_contract_reminders' AND column_name = 'recipient_user_id' AND is_nullable = 'NO') = 1,
+  'ALTER TABLE `vendor_contract_reminders` MODIFY `recipient_user_id` int(10) unsigned DEFAULT NULL COMMENT ''NULL for an address that is no user of the app''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Certificate reminders are off until an admin switches them on. An earlier 3.1.0 build saved them as on without being
+-- asked: switched off once, before the recipients setting exists. A later choice stays.
+SET @cert_seen = (SELECT COUNT(*) FROM app_config WHERE config_key = 'certificate_reminder_cyber_tprm');
+UPDATE app_config SET config_value = '0' WHERE config_key = 'cron_certificate_reminders_enabled' AND @cert_seen = 0;
+INSERT IGNORE INTO app_config (config_key, config_value, description) VALUES
+  ('cron_certificate_reminders_enabled', '0', 'Certificate Expiry Reminders enabled'),
+  ('certificate_reminder_cyber_tprm', '1', 'Certificate reminders go to Cyber TPRM');
+
+-- A new install created the vendor table without this column until someone opened a vendor page.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+     AND table_name = 'vendor_onboarding_requests' AND column_name = 'vendor_sisterdomains') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `vendor_sisterdomains` TEXT NULL COMMENT ''Related/sister domains for Shodan scanning (one per line)''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- What moved the figure of a FAIR analysis (control notes counted, caps), encrypted JSON for the result page.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+     AND table_name = 'tprm_results' AND column_name = 'calc_factors') = 0,
+  'ALTER TABLE `tprm_results` ADD COLUMN `calc_factors` MEDIUMTEXT NULL COMMENT ''Encrypted: what moved the calculated figure''',
+  'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
 -- tprm_results encrypted content columns: TEXT -> MEDIUMTEXT.
@@ -9384,6 +9414,14 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
   'DO 0');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
+-- Archiving a GRC assessment remembers its status, so that restoring it brings the status back. Rows archived
+-- earlier keep NULL and get a status worked out from their finish date and answers when they are restored.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'grc_assessments' AND column_name = 'status_before_archive') = 0,
+  'ALTER TABLE `grc_assessments` ADD COLUMN `status_before_archive` varchar(20) DEFAULT NULL COMMENT ''Status to restore; NULL unless archived'' AFTER `status`',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- Deleting an active contract takes two people: Legal asks and an administrator deletes, or an administrator asks
 -- and the contract's legal owner or someone in Legal deletes. A request waits 14 days at most.
 CREATE TABLE IF NOT EXISTS `contract_deletion_requests` (
@@ -9560,3 +9598,86 @@ UPDATE `app_config` SET `config_value` = CASE `config_key`
    AND NOT EXISTS (SELECT 1 FROM (SELECT `config_key` FROM `app_config`) AS m WHERE m.`config_key` = 'signin_rules_enforced');
 INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
 VALUES ('signin_rules_enforced', '1', 'Marker: the sign-in limits of Admin > General are enforced');
+
+-- The GRC and API permissions were seeded without a name, so the permission list showed only their code. A name
+-- given since is kept: only empty ones are filled.
+UPDATE `acl_permissions` SET `name` = CASE `permission_code`
+    WHEN 'api.manage' THEN 'Manage API Tokens'
+    WHEN 'api.test' THEN 'Use API Playground'
+    WHEN 'grc.assessments.manage' THEN 'Manage GRC Assessments'
+    WHEN 'grc.assessments.read' THEN 'View GRC Assessments'
+    WHEN 'grc.assessments.validate' THEN 'Validate Assessment Answers'
+    WHEN 'grc.audits.manage' THEN 'Manage Audits'
+    WHEN 'grc.audits.read' THEN 'View Audits'
+    WHEN 'grc.controls.manage' THEN 'Manage Controls'
+    WHEN 'grc.controls.read' THEN 'View Controls'
+    WHEN 'grc.domains.manage' THEN 'Manage Security Domains'
+    WHEN 'grc.domains.read' THEN 'View Security Domains'
+    WHEN 'grc.evidence.manage' THEN 'Manage Evidence'
+    WHEN 'grc.evidence.read' THEN 'View Evidence'
+    WHEN 'grc.frameworks.manage' THEN 'Manage Frameworks'
+    WHEN 'grc.frameworks.read' THEN 'View Frameworks'
+    WHEN 'grc.maturity.manage' THEN 'Manage Maturity Targets'
+    WHEN 'grc.maturity.read' THEN 'View Maturity'
+    WHEN 'grc.monitors.manage' THEN 'Manage Monitors'
+    WHEN 'grc.monitors.read' THEN 'View Monitors'
+    WHEN 'grc.policies.manage' THEN 'Manage Policies'
+    WHEN 'grc.policies.read' THEN 'View Policies'
+    WHEN 'grc.reports.export' THEN 'Export GRC Reports'
+    WHEN 'grc.reports.read' THEN 'View GRC Reports'
+    WHEN 'grc.risks.manage' THEN 'Manage Risk Register'
+    WHEN 'grc.risks.read' THEN 'View Risk Register'
+    WHEN 'grc.tasks.complete' THEN 'Complete Assigned Tasks'
+    WHEN 'grc.tasks.manage' THEN 'Manage Assessment Tasks'
+    WHEN 'grc.tasks.read' THEN 'View Assigned Tasks'
+    ELSE `name` END
+ WHERE `name` = '';
+
+-- AI Usage template: four follow-ups named the question they depend on but not the answer, so they showed (and were
+-- required) after a No as well. A condition without an answer has no meaning, so filling it in changes no real choice.
+UPDATE assessment_questions q
+  JOIN assessment_sections s ON s.id = q.section_id
+  JOIN assessment_templates t ON t.id = s.template_id AND t.slug = 'ai-usage'
+  JOIN assessment_questions p ON p.id = q.depends_on_question_id
+   SET q.depends_on_value = 'Yes'
+ WHERE COALESCE(q.depends_on_value, '') = ''
+   AND p.question_text LIKE 'Do you use Artificial Intelligence%'
+   AND p.options LIKE '%"Yes"%';
+
+-- Three shipped "if yes" follow-ups had no condition at all. Set once: a condition an administrator removes or
+-- changes later stays as they left it.
+UPDATE assessment_questions q
+  JOIN assessment_sections s ON s.id = q.section_id
+  JOIN assessment_templates t ON t.id = s.template_id
+  JOIN assessment_sections ps ON ps.template_id = t.id
+  JOIN assessment_questions p ON p.section_id = ps.id
+   SET q.depends_on_question_id = p.id, q.depends_on_value = 'Yes'
+ WHERE q.depends_on_question_id IS NULL
+   AND ((t.slug = 'ai-usage' AND q.question_text = 'Do subprocessors have the right to use data for model improvement?'
+         AND p.question_text LIKE 'Do you use Artificial Intelligence%')
+     OR (t.slug = 'tier-2-vendor' AND q.question_text = 'If yes, where will the data be stored?'
+         AND p.question_text = 'Will you store or process any of our data?')
+     OR (t.slug = 'iso-27001-2022' AND q.question_text LIKE 'If yes, please describe the incident(s)%'
+         AND p.question_text LIKE 'Have you experienced any security incidents%'))
+   AND NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'assessment_followup_conditions');
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
+VALUES ('assessment_followup_conditions', '1', 'Marker: the shipped "if yes" questions got their condition');
+
+-- Shadow SaaS File Sharing and MFA Support: imports stored yes/no as typed, and the edit window knows only Yes and No.
+UPDATE shadow_saas SET filesharing = CASE WHEN LOWER(TRIM(filesharing)) IN ('yes', 'y', 'true', '1') THEN 'Yes' ELSE 'No' END
+ WHERE LOWER(TRIM(filesharing)) IN ('yes', 'y', 'true', '1', 'no', 'n', 'false', '0') AND BINARY filesharing NOT IN ('Yes', 'No');
+UPDATE shadow_saas SET mfasupport = CASE WHEN LOWER(TRIM(mfasupport)) IN ('yes', 'y', 'true', '1') THEN 'Yes' ELSE 'No' END
+ WHERE LOWER(TRIM(mfasupport)) IN ('yes', 'y', 'true', '1', 'no', 'n', 'false', '0') AND BINARY mfasupport NOT IN ('Yes', 'No');
+
+-- CCPA questionnaire: the address of the vendor's published CCPA policy, first and optional. Auto-Fill reads that page.
+-- Added once: an administrator who removes the question does not get it back.
+SET @ccpa_url_sec = (SELECT s.id FROM assessment_sections s JOIN assessment_templates t ON t.id = s.template_id
+  WHERE t.slug = 'ccpa-vendor-privacy' ORDER BY s.sort_order LIMIT 1);
+SET @ccpa_url_pos = (SELECT LEAST(COALESCE(MIN(sort_order), 1), 1) - 1 FROM assessment_questions WHERE section_id = @ccpa_url_sec);
+INSERT INTO assessment_questions (section_id, question_text, question_type, is_required, help_text, sort_order, field_name)
+SELECT @ccpa_url_sec, 'CCPA policy URL (optional)', 'text', 0, 'The web address of your published CCPA or California privacy policy, if you have one.
+
+Example: https://www.example.com/legal/ccpa-privacy-policy', @ccpa_url_pos, 'ccpa_policy_url'
+FROM DUAL WHERE @ccpa_url_sec IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'ccpa_policy_url_question');
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT 'ccpa_policy_url_question', '1', 'Marker: the CCPA questionnaire got its policy URL question' FROM DUAL WHERE @ccpa_url_sec IS NOT NULL;

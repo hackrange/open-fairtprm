@@ -46,8 +46,7 @@ $canExportImport = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm
 $canApprove = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 
 if (!$canReadAll && !$canReadOwn && !$canReadAssigned) {
-    http_response_code(403);
-    die(e(t('vendor-onboarding-list.access_denied')));
+    accessDeniedPage(t('vendor-onboarding-list.access_denied'));
 }
 
 require __DIR__ . '/includes/pages/vendor-onboarding-list/actions.php';
@@ -149,9 +148,13 @@ require __DIR__ . '/includes/pages/vendor-onboarding-list/data-cases.php';
                     <?php
                     // The "Review" pill combines In Review + AI Review into one tab.
                     $statusCounts['review'] = ($statusCounts['in_review'] ?? 0) + ($statusCounts['ai_review'] ?? 0);
+                    if ($statusFilter === 'pending') {
+                        $statusCounts['pending'] = ($statusCounts['submitted'] ?? 0) + $statusCounts['review'];
+                    }
                     // Only show status tabs that have records (or are currently selected)
                     $statuses = [
                         'draft' => t('vendor-onboarding-list.status_draft'),
+                        'pending' => t('index.pending_review'),
                         'submitted' => t('vendor-onboarding-list.status_submitted'),
                         'review' => t('vendor-onboarding-list.status_review'),
                         'evaluation' => t('vendor-onboarding-list.status_evaluation'),
@@ -282,8 +285,7 @@ require __DIR__ . '/includes/pages/vendor-onboarding-list/data-cases.php';
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('vendor-onboarding-list.all_rights_reserved')); ?></span>
                     </p>
                 </div>

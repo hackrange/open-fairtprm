@@ -144,21 +144,22 @@ $csrfToken = $security->generateCSRFToken();
         <?php endif; ?>
 
         <?php
-        // Check AI availability and cert doc count for auto-fill button
+        // Auto-Fill: AI must be on, and there must be something to read (a current certification, or a questionnaire
+        // that asks for the vendor's policy page). Legal gets it on the latter only.
+        require_once INCLUDES_PATH . '/classes/AssessmentPolicyPage.php';
+        $policyQuestion = AssessmentPolicyPage::question($db, (int)$assessment['template_id']);
+        $autofillAccess = $assessment['vendor_request_id'] ? AssessmentPolicyPage::access($db, $assessment) : null;
         $showAiAutofill = false;
-        if (($isAdmin || $isCyberTPRM) && $assessment['vendor_request_id'] && $assessment['status'] !== 'completed') {
-            if (AIPlatformService::getInstance()->isEnabled()) {
-                $certDocCount = $db->fetchOne(
-                    "SELECT COUNT(*) as cnt FROM vendor_documents
-                     WHERE vendor_request_id = :id AND document_type = 'certification'
-                       AND is_active = 1
-                       AND mime_type IN ('application/pdf', 'text/csv', 'application/vnd.ms-excel',
-                                         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-                       AND (certification_expiration_date IS NULL OR certification_expiration_date >= CURDATE())",
-                    [':id' => $assessment['vendor_request_id']]
-                );
-                $showAiAutofill = ($certDocCount && $certDocCount['cnt'] > 0);
-            }
+        if ($autofillAccess && $assessment['status'] !== 'completed' && AIPlatformService::getInstance()->isEnabled()) {
+            $showAiAutofill = $policyQuestion || (int)($db->fetchOne(
+                "SELECT COUNT(*) as cnt FROM vendor_documents
+                 WHERE vendor_request_id = :id AND document_type = 'certification'
+                   AND is_active = 1
+                   AND mime_type IN ('application/pdf', 'text/csv', 'text/html', 'application/vnd.ms-excel',
+                                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                   AND (certification_expiration_date IS NULL OR certification_expiration_date >= CURDATE())",
+                [':id' => $assessment['vendor_request_id']]
+            )['cnt'] ?? 0) > 0;
         }
         ?>
         <?php
@@ -186,6 +187,12 @@ $csrfToken = $security->generateCSRFToken();
 
         <?php if ($showAiAutofill || $showImportPdf): ?>
         <div style="margin-bottom: 20px; text-align: right; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+            <?php if ($showAiAutofill && $policyQuestion): ?>
+            <label for="aiPolicyUrl" style="align-self: center; font-size: 14px; color: #374151;"><?php echo e(t('vendor-assessment-view.policy_url')); ?></label>
+            <input type="url" id="aiPolicyUrl" maxlength="2000" placeholder="https://" title="<?php echo e(t('vendor-assessment-view.policy_url_hint')); ?>"
+                   value="<?php echo e($responses[$policyQuestion['id']]['response_value'] ?? ''); ?>"
+                   style="flex: 1 1 260px; max-width: 460px; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+            <?php endif; ?>
             <?php if ($showAiAutofill): ?>
             <button type="button" id="aiAutofillBtn" data-action="aiAutofillAssessment"
                     class="btn" style="background: var(--theme-header-color, #2563eb); color: white; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px;">
@@ -201,6 +208,7 @@ $csrfToken = $security->generateCSRFToken();
             </button>
             <?php endif; ?>
         </div>
+        <?php require __DIR__ . '/includes/pages/vendor-assessment-view/view/autofill-files.php'; ?>
         <?php if ($showAiAutofill): ?>
         <div id="aiAutofillStatus" style="display:none; margin-top: 8px; font-size: 13px; text-align:right;"></div>
         <?php endif; ?>

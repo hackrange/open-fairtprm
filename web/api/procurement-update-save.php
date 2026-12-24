@@ -96,20 +96,8 @@ try {
         ]);
 
         if ($newStatus !== '' && $newStatus !== $req['status']) {
-            $db->update('vendor_onboarding_requests', ['status' => $newStatus], 'id = :id', [':id' => $rid]);
-            $auth->audit($user['id'], 'vendor_status_change', 'vendor_onboarding_requests', $rid, [
-                'old' => ['status' => $req['status']],
-                'new' => ['status' => $newStatus, 'vendor_name' => $req['vendor_name'] ?? ''],
-            ]);
-            if ($newStatus === 'approved') {
-                // Workflow rules "When a vendor is approved": create and send their assessments.
-                try {
-                    require_once __DIR__ . '/../includes/classes/VendorAssessmentService.php';
-                    (new VendorAssessmentService())->processVendorApprovedTriggers($rid, (int)$user['id']);
-                } catch (Throwable $e) {
-                    error_log('Vendor-approved workflow rules failed for vendor ' . $rid . ': ' . $e->getMessage());
-                }
-            }
+            // The same dates, vendor number and workflow rules as the status buttons on the vendor pages.
+            VendorStatus::set($db, $auth, (int)$user['id'], $rid, $newStatus, ['in_review', 'ai_review'], 'vendor_status_change');
         }
 
         $updated++;

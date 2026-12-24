@@ -18,6 +18,7 @@ html[data-theme="dark"] .grc-table tr:hover td { background: #181818 }
 html[data-theme="dark"] .alert-success { background: #102119; color: #8bd6b8; border: 1px solid #254134 }
 html[data-theme="dark"] .alert-danger { background: #261c1c; color: #ff9386; border: 1px solid #4e3535 }
 html[data-theme="dark"] .alert-warning { background: #201b09; color: #f89c70; border: 1px solid #3e371f }
+html[data-theme="dark"] .alert-info { background: #181a1e; color: #8dc0ff; border: 1px solid #37485c }
 html[data-theme="dark"] .status-draft { background: #1a1a1b; color: #9a9ea7 }
 html[data-theme="dark"] .status-in_progress { background: #1a2028; color: #8dc0ff }
 html[data-theme="dark"] .status-under_review { background: #201b09; color: #f89c70 }

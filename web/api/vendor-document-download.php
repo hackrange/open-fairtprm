@@ -27,10 +27,11 @@ $session = Session::getInstance();
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isProcurement = hasGroup(['procurement', 'legal']);
 $isCyberTPRM = hasGroup('cyber_tprm');
+$isAuditor = hasGroup('auditor'); // reads the evidence, never changes it
 
-if (!$isAdmin && !$isProcurement && !$isCyberTPRM) {
+if (!$isAdmin && !$isProcurement && !$isCyberTPRM && !$isAuditor) {
     http_response_code(403);
-    die('Access denied. Only administrators, procurement, and Cyber TPRM team members can access vendor documents.');
+    die('Access denied. Only administrators, procurement, auditors, and Cyber TPRM team members can access vendor documents.');
 }
 
 $uuid = $_GET['uuid'] ?? '';
@@ -52,6 +53,18 @@ if (!$doc) {
     http_response_code(404);
     die('Document not found');
 }
+
+// Procurement and legal see the contract documents only, as on the vendor page.
+if ($isProcurement && !$isAdmin && !$isCyberTPRM && !$isAuditor && $doc['document_type'] !== 'contract') {
+    http_response_code(404);
+    die('Document not found');
+}
+
+$auth->audit($auth->getUser()['id'], 'document_download', 'vendor_documents', (int)$doc['id'], [
+    'vendor_request_id' => (int)$doc['vendor_request_id'],
+    'document_type' => $doc['document_type'],
+    'viewed' => ($_GET['view'] ?? '') === '1',
+]);
 
 try {
     $encryption = new Encryption();

@@ -81,6 +81,14 @@ trait ShodanClientResults
             }
         }
 
+        return self::trafficLightFor($positiveCount, $negativeCount);
+    }
+
+    /**
+     * The one rule for the colored dot, from the number of passed and failed checks.
+     */
+    public static function trafficLightFor(int $positiveCount, int $negativeCount): string
+    {
         $total = $positiveCount + $negativeCount;
 
         // No signals at all → default to yellow

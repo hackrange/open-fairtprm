@@ -187,3 +187,17 @@ function getMaturityConfig(): array {
     ];
     return $cache;
 }
+
+/** A yearly event frequency (LEF) with enough digits to check the yearly loss against it: 0.0175, 0.27. */
+function formatFrequency($value): string
+{
+    $s = number_format((float)$value, 4);
+    return preg_replace('/(\.\d\d\d*?)0+$/', '$1', $s) ?? $s;
+}
+
+/** CSS class of a FAIR risk level (colors in includes/partials/fair-page-styles.php). */
+function fairRiskClass(?string $level): string
+{
+    $known = ['Very Low', 'Low', 'Medium', 'High', 'Very High', 'Critical'];
+    return in_array($level, $known, true) ? 'risk-' . strtolower(str_replace(' ', '-', $level)) : 'risk-none';
+}

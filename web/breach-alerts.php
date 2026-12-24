@@ -29,8 +29,7 @@ $isCyberTPRM = hasGroup('cyber_tprm');
 $isAuditor   = hasGroup('auditor');
 
 if (!$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(t('breach-alerts.access_denied'));
+    accessDeniedPage(t('breach-alerts.access_denied'));
 }
 
 $canManage = $isAdmin || $isCyberTPRM;
@@ -240,7 +239,20 @@ $pageKey = 'breach_alerts';
                 <p style="font-size:13px;margin:0;"><?php echo e(t('breach-alerts.no_alerts_hint')); ?></p>
             </div>
             <?php else: ?>
-            <?php foreach ($alerts as $alert):
+            <?php
+            // Names of the affected vendors, read once for every alert on the page.
+            $alertVendorNames = [];
+            $allIds = [];
+            foreach ($alerts as $a) {
+                foreach (json_decode($a['affected_vendor_ids'] ?? '[]', true) ?: [] as $vid) $allIds[(int)$vid] = true;
+            }
+            foreach (array_chunk(array_keys($allIds), 500) as $chunk) {
+                $in = implode(',', array_fill(0, count($chunk), '?'));
+                foreach ($db->fetchAll("SELECT id, vendor_name FROM vendor_onboarding_requests WHERE id IN ($in)", $chunk) as $row) {
+                    $alertVendorNames[(int)$row['id']] = (string)$row['vendor_name'];
+                }
+            }
+            foreach ($alerts as $alert):
                 $sc = $severityColors[$alert['severity']] ?? $severityColors['medium'];
                 $sources = json_decode($alert['source_urls'] ?? '[]', true) ?: [];
                 $vendorIds = json_decode($alert['affected_vendor_ids'] ?? '[]', true) ?: [];
@@ -366,6 +378,17 @@ $pageKey = 'breach_alerts';
                         <?php endif; ?>
                     </div>
 
+                    <!-- Affected vendors -->
+                    <?php $affected = array_intersect_key($alertVendorNames, array_flip(array_map('intval', $vendorIds))); ?>
+                    <?php if ($affected): ?>
+                    <div class="alert-vendors" style="margin-top:16px;">
+                        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#6b7280;font-weight:600;margin-bottom:8px;"><?php echo e(t('breach-alerts.affected_vendors')); ?></div>
+                        <?php foreach ($affected as $vid => $vname): ?>
+                        <a href="vendor-onboarding.php?id=<?php echo (int)$vid; ?>" style="display:inline-block;margin:0 12px 6px 0;font-size:14px;"><?php echo e($vname); ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+
                     <!-- Sources -->
                     <?php if (!empty($sources)): ?>
                     <div style="margin-top:16px;">
@@ -445,8 +468,7 @@ $pageKey = 'breach_alerts';
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig("company_name", ""); if ($cn) echo e($cn) . " "; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date("Y"); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date("Y"); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('breach-alerts.all_rights_reserved')); ?></span>
                     </p>
                 </div>

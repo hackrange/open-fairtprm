@@ -102,7 +102,10 @@ try {
 
 // Grab the 5 most recent vendor assessments (questionnaires, reviews, etc.)
 // to show alongside the security score for a complete picture
-$vendorAssessments = $db->fetchAll(
+// Assigned stakeholders have neither the Assessments nor the FAIR tab on the vendor page, so both stay out here too.
+// FAIR is matched by vendor name, which a stakeholder picks: it must not lead to another vendor's figures.
+$stakeholderOnlyView = $isStakeholderView && !$acl->hasGroup('legal');
+$vendorAssessments = $stakeholderOnlyView ? [] : $db->fetchAll(
     "SELECT va.id, va.uuid, va.status, va.completed_at, va.created_at, t.name as template_name
      FROM vendor_assessments va
      JOIN assessment_templates t ON va.template_id = t.id
@@ -117,7 +120,7 @@ $vendorAssessments = $db->fetchAll(
 // convincing in board meetings than just saying "their security is bad."
 $fairAnalysis = null;
 $encryption = new Encryption();
-if (!empty($vendor['vendor_name'])) {
+if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     $fairAnalysis = $db->fetchOne(
         "SELECT id, vendor_name, status, risk_output, loss_event_frequency, ale,
                 primary_loss_magnitude, secondary_loss_magnitude, recommended_liability,

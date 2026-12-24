@@ -89,11 +89,13 @@ $coiLvl = ['current' => 'later', 'expiring' => 'urgent', 'expired' => 'overdue',
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="coi_req_save">
                             <p class="clm-small" style="margin:4px 0;"><?php echo e(t('contracts.coi_req_help')); ?></p>
+                            <div class="clm-grid">
                             <?php foreach (VendorCoiService::COVERAGES as $c): ?>
-                            <label class="clm-small" for="coi_req_<?php echo e($c); ?>" style="display:block; margin-top:6px;"><?php echo e(t('contracts.coi_cov_' . $c)); ?></label>
+                            <div><label for="coi_req_<?php echo e($c); ?>"><?php echo e(t('contracts.coi_cov_' . $c)); ?></label>
                             <input type="text" inputmode="decimal" maxlength="20" name="req[<?php echo e($c); ?>]" id="coi_req_<?php echo e($c); ?>"
-                                   value="<?php echo isset($coiReqs[$c]) ? e((string)(0 + $coiReqs[$c])) : ''; ?>" placeholder="<?php echo e(t('contracts.coi_req_ph')); ?>">
+                                   value="<?php echo isset($coiReqs[$c]) ? e((string)(0 + $coiReqs[$c])) : ''; ?>" placeholder="<?php echo e(t('contracts.coi_req_ph')); ?>"></div>
                             <?php endforeach; ?>
+                            </div>
                             <button type="submit" class="clm-btn" style="margin-top:10px;"><?php echo e(t('contracts.coi_req_save')); ?></button>
                         </form>
                     </details>

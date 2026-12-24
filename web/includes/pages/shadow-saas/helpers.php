@@ -182,3 +182,10 @@ function setGripSanctionForRow(array $entry, string $state, string $comment, arr
     ]);
     return $res['success'] ? true : $res['error'];
 }
+
+/** File Sharing and MFA Support as stored: 'Yes', 'No', '' for empty, or null for anything else. */
+function shadowSaasYesNo(string $value): ?string
+{
+    return ['' => '', 'yes' => 'Yes', 'y' => 'Yes', 'true' => 'Yes', '1' => 'Yes',
+            'no' => 'No', 'n' => 'No', 'false' => 'No', '0' => 'No'][strtolower(trim($value))] ?? null;
+}

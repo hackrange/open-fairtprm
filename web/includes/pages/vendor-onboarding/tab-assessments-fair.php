@@ -4,7 +4,9 @@
                     <div style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 25px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                             <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #333;"><?php echo e(t('vendor-onboarding.assessments_heading')); ?></h3>
+                            <?php if (!$isAuditor): ?>
                             <a href="vendor-assessments.php?link_vendor=<?php echo $requestId; ?>" class="btn btn-primary" style="padding: 8px 18px; font-size: 13px;"><?php echo e(t('vendor-onboarding.btn_new_assessment')); ?></a>
+                            <?php endif; ?>
                         </div>
 
                         <?php if (!empty($linkedAssessments)): ?>
@@ -202,7 +204,7 @@
                                     <div style="padding: 16px 20px; border-right: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6;">
                                         <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; margin-bottom: 4px;">LEF</div>
                                         <div style="font-size: 16px; font-weight: 600; color: #111;">
-                                            <?php echo !empty($fair['loss_event_frequency']) ? number_format((float)$fair['loss_event_frequency'], 2) : '-'; ?>
+                                            <?php echo !empty($fair['loss_event_frequency']) ? formatFrequency($fair['loss_event_frequency']) : '-'; ?>
                                         </div>
                                     </div>
                                     <div style="padding: 16px 20px; border-right: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6;">

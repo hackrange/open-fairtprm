@@ -181,6 +181,11 @@ CONF;
             // Final deny: block anything no rule allowed. Test the COUNT of
             // the variable: an unset TX variable gives "TX:x !@eq 1" no
             // target, so that older form never matched and blocked nothing.
+            // An address Apache answered with 404 before it had a file for it is judged here once more while its
+            // error page is fetched. Nothing is left to protect (no file), so the page may be shown.
+            $lines[] = '# --- Already answered with 404: let the error page through ---';
+            $lines[] = 'SecRule SCRIPT_FILENAME "!@rx ^/(?:var|usr)/" "id:' . self::RULE_ID_NO_FILE
+                . ',phase:2,pass,nolog,setvar:TX.lockdown_allowed=1"';
             $lines[] = '# --- Final deny rule: block if not whitelisted ---';
             $lines[] = self::denyRuleText();
             $lines[] = '';

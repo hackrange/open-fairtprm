@@ -18,6 +18,9 @@ if (isset($_GET['success'])) {
         case 'approved':
             $success = t('vendor-onboarding-list.success_approved');
             break;
+        case 'rejected':
+            $success = t('vendor-onboarding-list.success_rejected');
+            break;
         case 'deactivated':
             $success = t('vendor-onboarding-list.success_deactivated');
             break;
@@ -108,6 +111,9 @@ if ($canReadAll) {
 if ($statusFilter === 'review') {
     // The "Review" pill is the union of In Review + AI Review.
     $whereConditions[] = "r.status IN ('in_review', 'ai_review')";
+} elseif ($statusFilter === 'pending') {
+    // What the home page card "Pending Review" counts: submitted and not decided yet.
+    $whereConditions[] = "r.status IN ('submitted', 'in_review', 'ai_review')";
 } elseif (!empty($statusFilter) && in_array($statusFilter, ['draft', 'submitted', 'in_review', 'ai_review', 'approved', 'rejected', 'inactive', 'evaluation'])) {
     $whereConditions[] = "r.status = :status";
     $params[':status'] = $statusFilter;

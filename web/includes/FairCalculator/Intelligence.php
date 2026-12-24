@@ -229,7 +229,7 @@ trait FairCalculatorIntelligence
 
             $score = $db->fetchOne(
                 'SELECT * FROM vendor_srs_scores
-                 WHERE vendor_onboarding_id = :vid
+                 WHERE vendor_onboarding_id = :vid AND ' . SRSService::liveScoreSql('vendor_onboarding_id') . '
                  ORDER BY scored_at DESC LIMIT 1',
                 [':vid' => $vendorOnboardingId]
             );

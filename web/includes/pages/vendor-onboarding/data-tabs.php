@@ -141,7 +141,7 @@
             "SELECT vsr.severity, COUNT(*) as count
              FROM vendor_srs_risks vsr
              JOIN vendor_srs_scores vss ON vsr.srs_score_id = vss.id
-             WHERE vss.vendor_onboarding_id = :request_id
+             WHERE vss.vendor_onboarding_id = :request_id AND " . SRSService::liveScoreSql('vss.vendor_onboarding_id') . "
              GROUP BY vsr.severity
              ORDER BY FIELD(vsr.severity, 'critical', 'high', 'medium', 'low', 'info')",
             [':request_id' => $requestId]
@@ -154,23 +154,23 @@
             "SELECT vsr.risk_name, vsr.risk_category, vsr.severity, vsr.description, vsr.first_seen
              FROM vendor_srs_risks vsr
              JOIN vendor_srs_scores vss ON vsr.srs_score_id = vss.id
-             WHERE vss.vendor_onboarding_id = :request_id
+             WHERE vss.vendor_onboarding_id = :request_id AND " . SRSService::liveScoreSql('vss.vendor_onboarding_id') . "
              ORDER BY FIELD(vsr.severity, 'critical', 'high', 'medium', 'low', 'info'), vsr.risk_name",
             [':request_id' => $requestId]
         );
     } catch (Exception $e) {}
 
-    // Shodan Findings (summary counts — exclude NULL severity)
+    // Shodan Findings (summary counts; a line without a severity counts as info, as in the list)
     try {
         $vendorShodanFindings = $db->fetchAll(
-            "SELECT vsf.severity, COUNT(*) as count
+            "SELECT COALESCE(NULLIF(vsf.severity, ''), 'info') AS severity, COUNT(*) as count
              FROM vendor_shodan_findings vsf
              JOIN vendor_shodan_scores vss ON vsf.shodan_score_id = vss.id
-             WHERE vss.vendor_onboarding_id = :request_id AND vsf.severity IS NOT NULL AND vsf.severity != ''
+             WHERE vss.vendor_onboarding_id = :request_id
                AND NOT EXISTS (SELECT 1 FROM vendor_shodan_cve_waivers w WHERE w.vendor_onboarding_id = vss.vendor_onboarding_id
                    AND (w.cve_id = vsf.cve_id OR (vsf.category = 'vuln_exposure' AND w.cve_id = vsf.service_name)))
-             GROUP BY vsf.severity
-             ORDER BY FIELD(vsf.severity, 'critical', 'high', 'medium', 'low', 'info', 'positive', 'negative')",
+             GROUP BY COALESCE(NULLIF(vsf.severity, ''), 'info')
+             ORDER BY FIELD(COALESCE(NULLIF(vsf.severity, ''), 'info'), 'critical', 'high', 'medium', 'low', 'info', 'positive', 'negative')",
             [':request_id' => $requestId]
         );
     } catch (Exception $e) {}
@@ -191,12 +191,10 @@
         );
     } catch (Exception $e) {}
 
-    // Total risks count
-    $srsTotal = 0;
-    foreach ($vendorSrsRisks as $r) { $srsTotal += $r['count']; }
-    $shodanTotal = 0;
-    foreach ($vendorShodanFindings as $r) { $shodanTotal += $r['count']; }
-    $vendorRisksCount = $srsTotal + $shodanTotal;
+    // The number on the Risks tab counts problems only: not the checks that passed, not plain information.
+    foreach (array_merge($vendorSrsRisks, $vendorShodanFindings) as $r) {
+        if (!in_array(strtolower((string)$r['severity']), ['positive', 'info'], true)) $vendorRisksCount += (int)$r['count'];
+    }
 
     // Fetch latest scores for scorecard display in Risks tab
     $latestScore = null;

@@ -58,8 +58,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        // Who hears of an expiring vendor certificate
+        $certGroup = isset($_POST['certificate_reminder_cyber_tprm']);
+        $certEmails = CertificateReminders::parseEmails((string)($_POST['certificate_reminder_emails'] ?? ''));
+        if (!$validationError && $certEmails === null) {
+            $error = t('admin_scheduler.cert_err_emails', CertificateReminders::MAX_EMAILS);
+            $validationError = true;
+        } elseif (!$validationError && isset($_POST['enabled_certificate_reminders']) && !$certGroup && !$certEmails) {
+            $error = t('admin_scheduler.cert_err_nobody');
+            $validationError = true;
+        }
+
         if (!$validationError) {
             try {
+                if (CertificateReminders::saveRecipients($db, $certGroup, $certEmails)) {
+                    $changes[] = 'Certificate reminder recipients: ' . implode(', ', array_merge($certGroup ? ['Cyber TPRM'] : [], $certEmails));
+                }
+
                 // Save timezone
                 $oldTz = getAppConfig('cron_timezone', 'UTC');
                 $db->query(
@@ -78,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $enabled  = isset($_POST["enabled_{$key}"]) ? '1' : '0';
                     $schedule = trim($_POST["schedule_{$key}"] ?? $job['default_schedule']);
 
-                    $oldEnabled  = getAppConfig("cron_{$key}_enabled", '1');
+                    $oldEnabled  = getAppConfig("cron_{$key}_enabled", $job['default_enabled'] ?? '1');
                     $oldSchedule = getAppConfig("cron_{$key}_schedule", $job['default_schedule']);
 
                     // Upsert enabled
@@ -168,11 +183,11 @@ foreach ($cronJobs as $key => $job) {
         try {
             $db->query(
                 "INSERT IGNORE INTO app_config (config_key, config_value, description)
-                 VALUES (:key, '1', :desc)",
-                [':key' => "cron_{$key}_enabled", ':desc' => $job['name'] . ' enabled']
+                 VALUES (:key, :val, :desc)",
+                [':key' => "cron_{$key}_enabled", ':val' => $job['default_enabled'] ?? '1', ':desc' => $job['name'] . ' enabled']
             );
         } catch (Exception $e) { /* already exists */ }
-        $enabled = '1';
+        $enabled = $job['default_enabled'] ?? '1';
     }
     if ($schedule === null) {
         try {
@@ -341,6 +356,24 @@ $timezones = timezone_identifiers_list();
                        value="<?php echo e(getAppConfig('cron_srs_rescore_batch_size', '20')); ?>"
                        min="1" max="100" class="form-control" style="padding: 6px 8px;">
                 <div class="form-help"><?php echo e(t('admin_scheduler.srs_batch_help')); ?></div>
+            </div>
+        </div>
+
+        <?php $certCfg = CertificateReminders::recipients($db); $certPosted = !empty($error) && isset($_POST['save_schedules']); ?>
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 4px;"><?php echo e(t('admin_scheduler.cert_heading')); ?></h4>
+            <p class="form-help" style="margin: 0 0 10px;"><?php echo e(t('admin_scheduler.cert_help')); ?></p>
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 400; font-size: 14px;">
+                <input type="checkbox" name="certificate_reminder_cyber_tprm" value="1" style="width: 18px; height: 18px;"
+                    <?php echo ($certPosted ? isset($_POST['certificate_reminder_cyber_tprm']) : $certCfg['cyber_tprm']) ? 'checked' : ''; ?>>
+                <?php echo e(t('admin_scheduler.cert_group')); ?>
+            </label>
+            <div class="form-group" style="max-width: 520px; margin-bottom: 10px;">
+                <label for="certificate_reminder_emails"><?php echo e(t('admin_scheduler.cert_emails')); ?></label>
+                <textarea id="certificate_reminder_emails" name="certificate_reminder_emails" rows="2" maxlength="5000" class="form-control"
+                          placeholder="risk-team@example.com, manager@example.com"><?php
+                    echo e($certPosted ? (string)($_POST['certificate_reminder_emails'] ?? '') : implode(', ', $certCfg['emails'])); ?></textarea>
+                <div class="form-help"><?php echo e(t('admin_scheduler.cert_emails_help', CertificateReminders::MAX_EMAILS)); ?></div>
             </div>
         </div>
 

@@ -82,6 +82,9 @@ class BreachEvidenceValidator {
      */
     public bool $forceHttp11 = false;
 
+    /** Most bytes read of one page (1 MB); a caller that reads a whole policy page may raise it. */
+    public int $maxBytes = 1048576;
+
     public function __construct(?Database $db = null) {
         $this->db = $db ?: Database::getInstance();
     }

@@ -1,7 +1,13 @@
 <?php // Pending Signatures: styles (inside <head>). ?>
     <style>
         @font-face { font-family: "FairSign"; src: url("app/fonts/dancing-script/DancingScript.ttf") format("truetype"); font-display: swap; }
-        .sa-page { max-width: 1100px; }
+        .sa-page > * { max-width: 1100px; }
+        .clm-btn { background: var(--theme-button-color); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .clm-btn-outline { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+        .clm-btn-sm { padding: 4px 10px; font-size: 12px; }
+        .clm-banner { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; border: 1px solid; }
+        .clm-banner-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        .clm-banner-err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
         .sa-intro, .sa-muted { color: #6b7280; font-size: 13px; }
         .sa-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 18px; margin: 0 0 16px; }
         .sa-card h2 { font-size: 16px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }

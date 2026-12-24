@@ -22,8 +22,7 @@ $theme = getUserTheme();
 $saUid = (int)$user['id'];
 $saSvc = new ContractSigningAuthority($db);
 if (!$saSvc->isAuthority($saUid)) {
-    http_response_code(403);
-    die(e(t('contracts.access_denied')));
+    accessDeniedPage(t('contracts.access_denied'));
 }
 $isAdmin = $auth->isAdmin();
 $sigSvc = new ContractSignatureService($db);
@@ -89,6 +88,7 @@ $saJobTitle = (string)($saMe['job_title'] ?? '');
                 <?php require __DIR__ . '/includes/pages/signatures-pending/cards/my-signature.php'; ?>
             </main>
         </div>
+<?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <script src="app/js/contract-sign.js"></script>
     <script src="app/js/signatures-pending.js"></script>

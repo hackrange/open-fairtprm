@@ -262,23 +262,31 @@ trait EmailServiceTransport
 
     /**
      * Put the first real sentence of a message at the top as hidden preview text: without it an inbox shows the header
-     * title under every subject. A message without a <body> tag starts with its own text and is left as it is.
+     * title under every subject. A plain message with neither a <body> tag nor a header table is left as it is.
      */
     public static function withPreheader(string $html): string
     {
-        if (!preg_match('/<body\b[^>]*>/i', $html, $body, PREG_OFFSET_CAPTURE) || strpos($html, 'data-preheader') !== false) return $html;
-        $at = $body[0][1] + strlen($body[0][0]);
+        if (strpos($html, 'data-preheader') !== false) return $html;
+        if (preg_match('/<body\b[^>]*>/i', $html, $body, PREG_OFFSET_CAPTURE)) $at = $body[0][1] + strlen($body[0][0]);
+        elseif (preg_match('/^\s*<table\b/i', $html)) $at = 0;
+        else return $html;
+
         preg_match_all('/<p\b[^>]*>(.*?)<\/p>/is', substr($html, $at), $paragraphs);
+        $line = null;
         foreach ($paragraphs[1] as $p) {
             $text = trim((string)preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($p), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
             // Not a greeting, not a label, and never a sign-in code on a locked screen
             if (mb_strlen($text) < 25 || preg_match('/^(hello|hi|dear)\b[^.]{0,80}$/iu', $text) || preg_match('/\b\d{6}\b/', $text)) continue;
-            $text = mb_strlen($text) > 140 ? rtrim(mb_substr($text, 0, 137)) . '...' : $text;
-            $hidden = '<div data-preheader style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ffffff;">'
-                . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . str_repeat('&#847;&zwnj;&nbsp;', 60) . '</div>';
-            return substr($html, 0, $at) . $hidden . substr($html, $at);
+            if (preg_match('/\b(do not reply|automated (message|email|notification))\b/i', $text)) continue;
+            $line ??= $text;
+            // A headline is the same in every message of its kind: a sentence further down says more
+            if (mb_strlen($text) >= 60 || preg_match('/[.!?]$/u', $text)) { $line = $text; break; }
         }
-        return $html;
+        if ($line === null) return $html;
+        $line = mb_strlen($line) > 140 ? rtrim(mb_substr($line, 0, 137)) . '...' : $line;
+        $hidden = '<div data-preheader style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ffffff;">'
+            . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . str_repeat('&#847;&zwnj;&nbsp;', 60) . '</div>';
+        return substr($html, 0, $at) . $hidden . substr($html, $at);
     }
 
     /**

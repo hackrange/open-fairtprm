@@ -278,14 +278,17 @@ function phone_flag_entities($iso) {
 /**
  * Canonicalise a phone value to E.164 ("+<digits>"). Accepts anything the hidden
  * field might carry; keeps a single leading '+' and digits only. Returns '' for
- * an empty/zero-length result.
+ * an empty/zero-length result. A number typed without "+" names no country: up to ten
+ * digits it is a national number of the default country, never "+55" read out of "(555)".
  */
 function phone_normalize_e164($raw) {
     $raw = trim((string)$raw);
     if ($raw === '') return '';
     $digits = preg_replace('/\D+/', '', $raw);
     if ($digits === '' || $digits === null) return '';
-    return '+' . $digits;
+    if ($raw[0] === '+' || strpos($raw, '(+') === 0) return '+' . $digits;
+    if (strncmp($digits, '00', 2) === 0) return '+' . substr($digits, 2);
+    return '+' . (strlen($digits) <= 10 ? '1' : '') . $digits;
 }
 
 /**
@@ -431,9 +434,11 @@ function phone_render_widget($name, $value, $opts = []) {
 
 /**
  * Format a stored E.164 value for display ("+1 3144445544"). Falls back to the
- * raw value when it cannot be split.
+ * raw value when it cannot be split, or was stored without a country code.
  */
 function phone_display($value) {
+    $raw = trim((string)$value);
+    if ($raw !== '' && !preg_match('/^(\+|\(\+|00)/', $raw)) return $raw;
     $value = phone_normalize_e164($value);
     if ($value === '') return '';
     list($iso, $national) = phone_split_e164($value);

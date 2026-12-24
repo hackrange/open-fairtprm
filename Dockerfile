@@ -152,6 +152,16 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     cp -a $b/var/www/html /var/www/html; \
     install -o root -g root -m 0755 $b/usr/local/bin/composer /usr/local/bin/composer; \
     install -o root -g root -m 0644 $b/etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default.conf; \
+    # A page that does not exist answers 404, with the branded error page. This
+    # runs before the WAF, whose lockdown would answer with a misleading 403.
+    printf '%s\n' '' '	# An address without a page behind it is a plain 404' \
+        '	RewriteEngine On' \
+        '	RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f' \
+        '	RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-d' \
+        '	RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}.php !-f' \
+        '	RewriteRule "^/(api/)?[A-Za-z0-9_-]+(\.php)?$" - [R=404,L]' > /tmp/build/not-found.conf; \
+    sed -i '/^\tDirectoryIndex /r /tmp/build/not-found.conf' /etc/apache2/sites-available/000-default.conf; \
+    grep -q '\[R=404,L\]' /etc/apache2/sites-available/000-default.conf; \
     install -o root -g root -m 0644 $b/etc/apache2/conf-available/security-hardening.conf /etc/apache2/conf-available/security-hardening.conf; \
     install -o root -g root -m 0644 $b/etc/php/8.5/apache2/conf.d/99-hardening.ini /etc/php/8.5/apache2/conf.d/99-hardening.ini; \
     install -o root -g root -m 0644 $b/etc/clamav/clamd.conf /etc/clamav/clamd.conf; \
@@ -202,8 +212,12 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     cp -rp $pp/app/grip-reference/. /var/www/html/app/grip-reference/; \
     mkdir -p /var/www/html/app/hero-reference; \
     cp -rp $pp/app/hero-reference/. /var/www/html/app/hero-reference/; \
+    # The guide's pictures and their access rule come from the overlay alone.
+    rm -rf /var/www/html/app/docs; \
     mkdir -p /var/www/html/app/docs; \
     cp -rp $pp/app/docs/. /var/www/html/app/docs/; \
+    cp -p  $pp/errors/403.html $pp/errors/404.html /var/www/html/errors/; \
+    rm -f  /var/www/html/includes/admin/ai-platform.php; \
     mkdir -p /var/www/html/app/js; \
     cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/vendor-picker.js $pp/app/js/vendor-search.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/event-handlers.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     # The email template editor: Jodit (MIT), served from the webroot. It replaces
@@ -437,7 +451,6 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/admin/shadow-saas-grip.php \
         /var/www/html/includes/admin/version.php \
         /var/www/html/includes/admin/general.php \
-        /var/www/html/includes/admin/ai-platform.php \
         /var/www/html/includes/admin/api-tokens.php \
         /var/www/html/includes/admin/backup.php \
         /var/www/html/includes/admin/lockdown.php \
@@ -590,7 +603,11 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/app/grip-reference/grip-openapi.yaml \
         /var/www/html/app/grip-reference/grip-postman-collection.json \
         /var/www/html/app/hero-reference/hero-openapi.yaml \
+        /var/www/html/app/docs/.htaccess \
         /var/www/html/app/docs/dashboard.png \
+        /var/www/html/api/doc-picture.php \
+        /var/www/html/errors/403.html \
+        /var/www/html/errors/404.html \
         /var/www/html/app/docs/profile-language-card.png \
         /var/www/html/app/docs/procurement-cyber-status.png \
         /var/www/html/app/docs/grip-card.png \

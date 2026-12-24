@@ -5,7 +5,6 @@
 <!-- GRC TAB -->
 <!-- ================================================================== -->
 <div id="emailSection_grc" <?php echo $activeTab !== 'grc' ? 'style="display: none;"' : ''; ?>>
-<?php echo $renderWafNotice('grc'); ?>
 
 <!-- Email Templates Card -->
 <div class="card">

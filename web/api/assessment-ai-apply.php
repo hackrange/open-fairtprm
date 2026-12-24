@@ -36,15 +36,6 @@ if (!$input || empty($input['csrf_token']) || !$security->validateCSRFToken($inp
 
 $newCsrfToken = $security->getCSRFToken();
 
-// Permission check: admin or cyber_tprm only
-$isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
-$isCyberTPRM = hasGroup('cyber_tprm');
-if (!$isAdmin && !$isCyberTPRM) {
-    http_response_code(403);
-    echo json_encode(['error' => 'Access denied', 'csrf_token' => $newCsrfToken]);
-    exit;
-}
-
 // Validate job_id
 $jobId = intval($input['job_id'] ?? 0);
 if (!$jobId) {
@@ -95,30 +86,51 @@ $assessmentService = new VendorAssessmentService();
 // Prevents off-template / cross-template writes (and field-mapped mutations such
 // as vendor_name) if a malformed/poisoned answer id reaches the apply step.
 $applyAssessment = $assessmentService->getAssessmentById($assessmentId);
-if (!$applyAssessment) {
-    echo json_encode(['error' => 'Assessment not found', 'csrf_token' => $newCsrfToken]);
+require_once __DIR__ . '/../includes/classes/AssessmentPolicyPage.php';
+if (!$applyAssessment || AssessmentPolicyPage::access($db, $applyAssessment) === null) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Access denied', 'csrf_token' => $newCsrfToken]);
+    exit;
+}
+if ($applyAssessment['status'] === 'completed') {
+    echo json_encode(['error' => 'Cannot auto-fill a completed assessment', 'csrf_token' => $newCsrfToken]);
     exit;
 }
 $applyTemplateId = $applyAssessment['template_id'];
 
-$filled = 0;
-foreach ($result['answers'] as $answer) {
-    if (!$assessmentService->questionBelongsToTemplate($answer['id'] ?? 0, $applyTemplateId)) {
-        continue;
+// In the order of the questionnaire, so that the answer that opens a question is saved before the question itself.
+$given = array_column($result['answers'], 'value', 'id');
+$inferred = array_filter(array_column($result['answers'], 'inferred', 'id'));
+$toCheck = [];
+$filled = $applies = $waiting = 0;
+$saved = $assessmentService->getResponses($assessmentId);
+foreach ($assessmentService->getSections($applyTemplateId) as $section) {
+    foreach ($assessmentService->getQuestions($section['id']) as $q) {
+        $qid = (int)$q['id'];
+        if ($q['question_type'] === 'file' || (string)($saved[$qid]['response_value'] ?? '') !== '') continue;
+        $visible = $assessmentService->isQuestionVisible($q, $saved);
+        if ($visible) $applies++;
+        if (!array_key_exists($qid, $given) || !$assessmentService->questionBelongsToTemplate($qid, $applyTemplateId)) continue;
+        // Its opening question has an answer that rules it out. Without an answer yet, ours waits for the reviewer.
+        if (!$visible && (string)($saved[(int)$q['depends_on_question_id']]['response_value'] ?? '') !== '') continue;
+        $assessmentService->saveResponse($assessmentId, $qid, $given[$qid]);
+        $saved[$qid] = ['response_value' => $given[$qid]];
+        $visible ? $filled++ : $waiting++;
+        if (isset($inferred[$qid])) $toCheck[] = $q['question_text'];
     }
-    $assessmentService->saveResponse($assessmentId, $answer['id'], $answer['value']);
-    $filled++;
 }
 
 // Update assessment status from pending to in_progress if we filled anything
-if ($filled > 0 && $assessmentStatus === 'pending') {
+if ($filled + $waiting > 0 && $assessmentStatus === 'pending') {
     $assessmentService->updateStatus($assessmentId, 'in_progress');
 }
 
 echo json_encode([
     'success' => true,
     'filled' => $filled,
-    'skipped' => ($result['total'] ?? 0) - $filled,
-    'total' => $result['total'] ?? 0,
+    'waiting' => $waiting,
+    'skipped' => $applies - $filled,
+    'total' => $applies,
+    'to_check' => $toCheck, // answers drawn from the documents' context, not stated in them
     'csrf_token' => $newCsrfToken,
 ]);

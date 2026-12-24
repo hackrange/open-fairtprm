@@ -50,6 +50,8 @@ trait FairCalculatorModel
             'revenue_cap_applied' => false,
             'revenue_cap_max' => 0,
             'incident_cap_applied' => false,
+            'low_exposure_cap_applied' => false,
+            'control_factors' => self::controlFactors($data),
         ];
 
         // Step 2: Threat Event Frequency
@@ -138,22 +140,18 @@ trait FairCalculatorModel
             $tef *= self::TEF_CRITICAL_DATA;
         } elseif (stripos($dataClassification, 'sensitive') !== false) {
             $tef *= self::TEF_SENSITIVE_DATA;
-        } elseif (stripos($dataClassification, 'public') !== false || stripos($dataClassification, 'none') !== false) {
+        } elseif (preg_match('/(?<!non-)(?<!non )(?<!not )\bpublic\b|\bnone\b/', $dataClassification)) {
             $tef *= self::TEF_PUBLIC_DATA;
         }
 
         // Factor 2: Data sharing
-        $dataSharing = strtolower($data['data_sharing'] ?? '');
-        if (stripos($dataSharing, 'yes') !== false || stripos($dataSharing, 'shared') !== false) {
+        if (self::saysShared((string)($data['data_sharing'] ?? ''))) {
             $tef *= self::TEF_DATA_SHARING_BOOST;
         }
 
-        // Factor 3: Threat intelligence
-        $threatIntel = strtolower($data['threat_intelligence'] ?? '');
-        if (stripos($threatIntel, 'high') !== false || stripos($threatIntel, 'active') !== false) {
-            $tef *= self::TEF_THREAT_INTEL_HIGH;
-        } elseif (stripos($threatIntel, 'medium') !== false || stripos($threatIntel, 'moderate') !== false) {
-            $tef *= self::TEF_THREAT_INTEL_MEDIUM;
+        // Factor 3: Threat intelligence notes
+        foreach (self::controlFactors($data) as $f) {
+            if ($f['on'] === 'frequency') $tef *= $f['factor'];
         }
 
         // Factor 4: Shodan-driven TEF boosts (additive)
@@ -212,29 +210,9 @@ trait FairCalculatorModel
             $vulnerability *= self::VULN_ISO_27001_DISCOUNT;
         }
 
-        // Factor 3: Vulnerability Management
-        $vulnMgmt = strtolower($data['vulnerability_management'] ?? '');
-        if (stripos($vulnMgmt, 'none') !== false || stripos($vulnMgmt, 'poor') !== false) {
-            $vulnerability *= self::VULN_NO_VULN_MGMT;
-        } elseif (stripos($vulnMgmt, 'excellent') !== false || stripos($vulnMgmt, 'automated') !== false) {
-            $vulnerability *= self::VULN_EXCELLENT_VULN_MGMT;
-        }
-
-        // Factor 4: Patch Management
-        $patchMgmt = strtolower($data['patch_management'] ?? '');
-        if (stripos($patchMgmt, 'none') !== false || stripos($patchMgmt, 'poor') !== false) {
-            $vulnerability *= self::VULN_NO_PATCHING;
-        } elseif (stripos($patchMgmt, 'automated') !== false || stripos($patchMgmt, '24') !== false) {
-            $vulnerability *= self::VULN_AUTO_PATCHING;
-        }
-
-        // Factor 5: Access Controls
-        $accessControls = strtolower($data['access_controls'] ?? '');
-        if (stripos($accessControls, 'mfa') !== false || stripos($accessControls, 'multi-factor') !== false) {
-            $vulnerability *= self::VULN_MFA_DISCOUNT;
-        }
-        if (stripos($accessControls, 'least privilege') !== false) {
-            $vulnerability *= self::VULN_LEAST_PRIVILEGE;
+        // Factors 3 to 5: what the vulnerability, patching and access notes plainly say
+        foreach (self::controlFactors($data) as $f) {
+            if ($f['on'] === 'vulnerability') $vulnerability *= $f['factor'];
         }
 
         // ---------------------------------------------------------------
@@ -365,36 +343,16 @@ trait FairCalculatorModel
     }
 
     /**
-     * Applies special-case risk modifiers that can override the raw calculations.
-     * The big one: if a vendor has NO data sharing AND low business impact,
-     * the risk is capped at $1,000. Context matters.
+     * Caps the yearly loss of a vendor with next to nothing at stake (see lowExposureCapApplies).
      */
     private static function applyRiskModifiers(array $results, array $data): array
     {
-        $originalALE = $results['annualized_loss_expectancy'];
+        if (!self::lowExposureCapApplies($data)) return $results;
 
-        $dataSharing = strtolower($data['data_sharing'] ?? '');
-        $businessImpact = self::parseMonetaryValue($data['business_impact'] ?? '0');
-        $soxRecords = intval($data['sox_record_count'] ?? 0);
-        $piiRecords = intval($data['pii_record_count'] ?? 0);
-        $spiiRecords = intval($data['spii_record_count'] ?? 0);
-
-        $noDataExchange = (stripos($dataSharing, 'no') !== false || empty($dataSharing));
-        $noSensitiveRecords = ($soxRecords == 0 && $piiRecords == 0 && $spiiRecords == 0);
-        $lowBusinessImpact = ($businessImpact < self::RISK_LOW_MAX);
-
-        if ($noDataExchange && $lowBusinessImpact) {
-            $results['annualized_loss_expectancy'] = min($originalALE, self::LOW_RISK_ALE_CAP);
-            $results['risk_level'] = 'Very Low';
-
-            if ($noSensitiveRecords) {
-                $results['secondary_loss'] = $businessImpact * self::REPUTATIONAL_DAMAGE_PERCENT;
-                $results['compliance_fines'] = 0;
-                $results['sec_fines'] = 0;
-                $results['total_cost_of_breach'] = $results['cost_of_outage'];
-                $results['loss_magnitude'] = $results['primary_loss'] + $results['secondary_loss'];
-            }
-        }
+        $results['annualized_loss_expectancy'] = min($results['annualized_loss_expectancy'], self::LOW_RISK_ALE_CAP);
+        $results['secondary_loss'] = $results['cost_of_outage'] * self::REPUTATIONAL_DAMAGE_PERCENT;
+        $results['loss_magnitude'] = $results['primary_loss'] + $results['secondary_loss'];
+        $results['low_exposure_cap_applied'] = true;
 
         return $results;
     }

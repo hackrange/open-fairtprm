@@ -4,6 +4,17 @@
 
 trait AIPlatformServiceUsage
 {
+    /**
+     * What a user may read about a failed call: the monthly limit in full, anything else as a reference to the log,
+     * since a provider's message can name hosts, models and keys.
+     */
+    public static function publicError(array $result, string $where): string {
+        if (!empty($result['budget_blocked'])) return (string)$result['error'];
+        $id = bin2hex(random_bytes(4));
+        error_log("AI Platform API error ({$where}) [{$id}]: " . ($result['error'] ?? 'unknown'));
+        return t('common.ai_failed_ref', $id);
+    }
+
     /** This calendar month so far: ['usd' => float, 'tokens' => int], from ai_usage_log. */
     public function monthUsage(bool $fresh = false): array {
         if ($this->monthUsageCache !== null && !$fresh) return $this->monthUsageCache;

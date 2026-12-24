@@ -44,6 +44,28 @@ function requireAuth() {
 }
 
 /**
+ * Stops with a styled 403 page: the message and a way back, instead of a line of bare text.
+ * $message is plain text; the page escapes it.
+ */
+function accessDeniedPage(string $message = '', string $back = 'index.php'): never {
+    http_response_code(403);
+    if (!headers_sent()) header('Content-Type: text/html; charset=utf-8');
+    try { $color = safeColor(getUserTheme()['header_color'] ?? '', '#35a0a3'); } catch (Throwable $e) { $color = '#35a0a3'; }
+    $message = $message !== '' ? $message : t('chrome.access_denied_text');
+    $backText = $back === 'index.php' ? t('chrome.access_denied_home') : t('chrome.access_denied_back');
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">'
+        . '<title>' . e(t('chrome.access_denied_title')) . '</title><link rel="icon" href="app/images/favicon.ico" type="image/x-icon">'
+        . '<link rel="stylesheet" href="app/fonts/roboto/roboto.css"><style>'
+        . 'body{margin:0;background:#f9fafb;font-family:Roboto,Arial,sans-serif;color:#333}'
+        . '.denied{max-width:520px;margin:12vh auto 0;background:#fff;border:1px solid #e5e7eb;border-top:4px solid ' . e($color) . ';border-radius:8px;padding:32px}'
+        . '.denied h1{font-size:20px;font-weight:600;margin:0 0 10px}.denied p{font-size:14px;line-height:1.5;color:#666;margin:0 0 22px}'
+        . '.denied a{display:inline-block;padding:9px 18px;border-radius:6px;background:' . e($color) . ';color:#fff;text-decoration:none;font-size:14px;margin-right:8px}'
+        . '</style></head><body><div class="denied"><h1>' . e(t('chrome.access_denied_title')) . '</h1><p>' . e($message) . '</p>'
+        . '<a href="' . e($back) . '">' . e($backText) . '</a></div></body></html>';
+    exit;
+}
+
+/**
  * Checks if the current user has admin privileges. Dies with 403 if not.
  *
  * Admin access is granted through three paths (because backwards compatibility
@@ -163,6 +185,24 @@ function hasPermission($permissionCode) {
     return $acl->hasPermission($permissionCode);
 }
 
+/** May the signed-in user use the FAIR module? The one rule for the menu, the dashboard cards and the pages. */
+function canUseFair(): bool
+{
+    if (!Auth::getInstance()->isAuthenticated()) return false;
+    if (Session::getInstance()->get('is_super_admin') || Auth::getInstance()->isAdmin() || hasGroup(['administrator', 'cyber_tprm'])) return true;
+    // Auditors, procurement and legal have no FAIR module; legal reads one vendor's analysis through the vendor page
+    if (hasGroup(['auditor', 'procurement', 'legal'])) return false;
+    if (hasGroup('stakeholder') && !hasGroup('cyber_grc')) return false;
+    return hasPermission('analysis.create') || hasPermission('analysis.read');
+}
+
+/** Sends anyone without the FAIR module to the home page. */
+function requireFairAccess(): void
+{
+    requireAuth();
+    if (!canUseFair()) redirect('index.php');
+}
+
 /** Most dashboard modules a user can keep selected (Profile > Dashboard Modules). */
 const DASHBOARD_MODULE_MAX = 10;
 
@@ -182,7 +222,7 @@ function dashboardAccessibleModules(): array
     $isCyberGRC = hasGroup('cyber_grc');
     $isStakeholderOnly = hasGroup('stakeholder') && !$isAdmin && !$isProcurement && !$isCyberTPRM && !$isAuditor && !$isCyberGRC;
     $isProcurementOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
-    $showFair = (hasPermission('analysis.create') || hasPermission('analysis.read') || $isCyberTPRM || $isAdmin) && !$isStakeholderOnly && !$isProcurementOnly && !$isAuditor;
+    $showFair = canUseFair();
     $showOnboard = hasPermission('onboarding.create') || hasPermission('onboarding.read') || hasPermission('onboarding.read_own') || hasPermission('onboarding.read_assigned') || hasGroup('stakeholder') || $isProcurement;
     $showSRS = ($isCyberTPRM || $isAdmin || $isAuditor) && !$isStakeholderOnly;
 

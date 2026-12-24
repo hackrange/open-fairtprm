@@ -23,6 +23,8 @@
  * rendered or saved by the central Scheduler page — it is managed elsewhere (the
  * Shadow SaaS slug). regenerateCrontab() ignores 'hidden' entirely; it only ever
  * looks at the per-job app_config (cron_<key>_enabled / cron_<key>_schedule).
+ *
+ * A job runs until it is switched off, unless it says 'default_enabled' => '0': then it waits to be switched on.
  */
 
 if (!function_exists('cronJobDefinitions')) {
@@ -50,7 +52,7 @@ function cronJobDefinitions(): array
         ],
         'breach_scan_queue' => [
             'name'            => 'Breach Scan Queue',
-            'description'     => 'Processes on-demand breach scan requests from the "Run Scan Now" button',
+            'description'     => 'Processes on-demand breach scan requests from "Scan Company" and "Scan All Vendors"',
             'script'          => 'breach-scan-queue.php',
             'log'             => '/var/log/php/cron-breach-scan-queue.log',
             'default_schedule' => '* * * * *',
@@ -123,11 +125,12 @@ function cronJobDefinitions(): array
         ],
         'certificate_reminders' => [
             'name'            => 'Certificate Expiry Reminders',
-            'description'     => "Emails Cyber TPRM 30 days before a certificate on a vendor's Documents tab expires, and again once it has expired",
+            'description'     => "Emails the people chosen below 30 days before a certificate on a vendor's Documents tab expires, and again once it has expired",
             'script'          => 'certificate-reminders.php',
             'log'             => '/var/log/php/cron-certificate-reminders.log',
             'default_schedule' => '45 6 * * *',
             'history_key'     => 'certificate-reminders',
+            'default_enabled' => '0',
         ],
         'assessment_reminders' => [
             'name'            => 'Assessment Reminders',
@@ -287,7 +290,7 @@ function regenerateCrontab(Database $db, array $cronJobs): bool
     $lines[] = '';
 
     foreach ($cronJobs as $key => $job) {
-        $enabled  = ($cfg["cron_{$key}_enabled"] ?? '1') === '1';
+        $enabled  = ($cfg["cron_{$key}_enabled"] ?? $job['default_enabled'] ?? '1') === '1';
         $schedule = $cfg["cron_{$key}_schedule"] ?? $job['default_schedule'];
 
         if (!$enabled) {

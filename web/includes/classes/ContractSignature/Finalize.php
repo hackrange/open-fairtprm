@@ -272,6 +272,39 @@ trait ContractSignFinalize
         return $rid;
     }
 
+    /**
+     * Check the certificates of a recorded copy again. The file never changes, but the authorities this server knows
+     * do: a copy recorded as "issuer not in the list" can be traced after an update. Only that result is replaced, and
+     * only by a full pass; the old and new results go to the event log. Returns whether the copy now passes.
+     */
+    public function recheckExternal(array $c, int $contractId, int $requestId): bool
+    {
+        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
+        if (!self::canManage($c)) throw new RuntimeException('contracts.err_denied');
+        $this->db->beginTransaction();
+        try {
+            $r = $this->db->fetchOne("SELECT id, method, external_verdict, executed_pdf, executed_sha256 FROM contract_signature_requests
+                                      WHERE id = :id AND contract_id = :c FOR UPDATE", [':id' => $requestId, ':c' => $contractId]);
+            if (!$r || $r['method'] !== 'external' || $r['executed_pdf'] === null) throw new InvalidArgumentException('contracts.err_not_found');
+            if ($r['external_verdict'] !== 'valid_untrusted') { $this->db->commit(); return $r['external_verdict'] === 'valid'; }
+            $pdf = $this->enc()->decryptRaw($r['executed_pdf']);
+            if (!hash_equals((string)$r['executed_sha256'], hash('sha256', $pdf))) throw new RuntimeException('contracts.err_integrity');
+            require_once dirname(__DIR__) . '/ContractPdfSig.php';
+            $chk = ContractPdfSig::inspect($pdf);
+            $ok = $chk['verdict'] === 'valid';
+            if ($ok) {
+                $this->db->update('contract_signature_requests', ['external_verdict' => 'valid', 'external_check' => json_encode(
+                    ['signatures' => $chk['signatures'], 'envelope_id' => $chk['envelope_id']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)], 'id = :id', [':id' => $requestId]);
+                $this->svc->logEvent($contractId, $c, 'sign_rechecked', ['request' => $requestId, 'old' => 'valid_untrusted', 'new' => 'valid', 'executed_sha256' => (string)$r['executed_sha256']]);
+            }
+            $this->db->commit();
+            return $ok;
+        } catch (Throwable $e) {
+            $this->db->rollback();
+            throw $e;
+        }
+    }
+
     /** The vendor document type an executed contract is filed as (the Documents tab's list). */
     const VENDOR_DOC_TYPES = ['msa' => 'Master Service Agreement', 'psa' => 'Professional Services Agreement', 'sow' => 'Statement of Work',
         'order_form' => 'Order Form', 'dpa' => 'DPA', 'nda' => 'NDA', 'baa' => 'Business Associate Agreement', 'amendment' => 'Amendment',

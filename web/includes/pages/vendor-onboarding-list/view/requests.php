@@ -160,6 +160,7 @@
                                     <td class="action-links">
                                         <?php
                                         $isOwner = ($req['created_by'] == $user['id']);
+                                        $reqLabel = trim((string)$req['vendor_name']) ?: '-';
                                         $isStakeholderOnReq = in_array($req['id'], $userStakeholderRequestIds);
                                         $reqCanEdit = $acl->hasPermission('onboarding.update') ||
                                                      ($acl->hasPermission('onboarding.update_own') && $isOwner) ||
@@ -179,7 +180,7 @@
                                         <?php endif; ?>
                                         <?php // Admins/cyber_tprm can approve directly from draft ?>
                                         <?php if ($canApprove && $req['status'] === 'draft'): ?>
-                                        <form method="POST" style="display: inline;">
+                                        <form method="POST" style="display: inline;" data-confirm="<?php echo e(t('vendor-onboarding-list.confirm_approve', $reqLabel)); ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="request_id" value="<?php echo $req['id']; ?>">
                                             <input type="hidden" name="action" value="set_approved">
@@ -188,13 +189,13 @@
                                         <?php endif; ?>
                                         <?php // Inline status change buttons for admins -- submitted can go to in_review or approved ?>
                                         <?php if ($canApprove && $req['status'] === 'submitted'): ?>
-                                        <form method="POST" style="display: inline;">
+                                        <form method="POST" style="display: inline;" data-confirm="<?php echo e(t('vendor-onboarding-list.confirm_in_review', $reqLabel)); ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="request_id" value="<?php echo $req['id']; ?>">
                                             <input type="hidden" name="action" value="set_in_review">
                                             <button type="submit" style="background: none; border: none; color: #6f42c1; font-weight: 500; cursor: pointer; padding: 0; font-size: 13px;"><?php echo e(t('vendor-onboarding-list.action_in_review')); ?></button>
                                         </form>
-                                        <form method="POST" style="display: inline;">
+                                        <form method="POST" style="display: inline;" data-confirm="<?php echo e(t('vendor-onboarding-list.confirm_approve', $reqLabel)); ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="request_id" value="<?php echo $req['id']; ?>">
                                             <input type="hidden" name="action" value="set_approved">
@@ -203,7 +204,7 @@
                                         <?php endif; ?>
                                         <?php // In-review can only go to approved ?>
                                         <?php if ($canApprove && $req['status'] === 'in_review'): ?>
-                                        <form method="POST" style="display: inline;">
+                                        <form method="POST" style="display: inline;" data-confirm="<?php echo e(t('vendor-onboarding-list.confirm_approve', $reqLabel)); ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="request_id" value="<?php echo $req['id']; ?>">
                                             <input type="hidden" name="action" value="set_approved">
@@ -212,7 +213,7 @@
                                         <?php endif; ?>
                                         <?php // Eval link -- sets status to evaluation and vendor_id to 99999 ?>
                                         <?php if ($canApprove && !in_array($req['status'], ['evaluation', 'approved', 'inactive'])): ?>
-                                        <form method="POST" style="display: inline;">
+                                        <form method="POST" style="display: inline;" data-confirm="<?php echo e(t('vendor-onboarding-list.confirm_eval', $reqLabel)); ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="request_id" value="<?php echo $req['id']; ?>">
                                             <input type="hidden" name="action" value="set_evaluation">

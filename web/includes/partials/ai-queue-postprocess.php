@@ -224,12 +224,12 @@ function postProcessAssessmentAutofill(string $content, array $context): array
 
     $firstBrace = strpos($content, '{');
     $lastBrace = strrpos($content, '}');
-    if ($firstBrace === false || $lastBrace === false) {
-        throw new Exception('AI returned an invalid response format. Please try again.');
+    $parsed = $firstBrace === false || $lastBrace === false ? null
+        : json_decode(substr($content, $firstBrace, $lastBrace - $firstBrace + 1), true);
+    if (!isset($parsed['answers']) && preg_match_all('/\{\s*"id"\s*:\s*\d+\s*,\s*"value"\s*:\s*(?:"(?:[^"\\\\]|\\\\.)*"|\[[^\[\]]*\]|[\d.]+)\s*(?:,\s*"inferred"\s*:\s*(?:true|false)\s*)?\}/s', $content, $m)) {
+        // The answer was cut off at the output limit: the complete entries before the cut are good
+        $parsed = ['answers' => array_values(array_filter(array_map(fn($j) => json_decode($j, true), $m[0])))];
     }
-
-    $jsonStr = substr($content, $firstBrace, $lastBrace - $firstBrace + 1);
-    $parsed = json_decode($jsonStr, true);
 
     if (!$parsed || !isset($parsed['answers']) || !is_array($parsed['answers'])) {
         throw new Exception('AI returned an invalid response format. Please try again.');
@@ -252,12 +252,25 @@ function postProcessAssessmentAutofill(string $content, array $context): array
         $q = $unansweredQuestions[$questionId];
         $qType = $q['question_type'];
 
-        // Skip empty values and non-answers
+        $validOptions = [];
+        if (!empty($q['options']) && is_array($q['options'])) {
+            $validOptions = array_map(function($opt) {
+                return is_array($opt) ? ($opt['value'] ?? $opt['label'] ?? '') : $opt;
+            }, $q['options']);
+        }
+        // The option as it is spelled in the template: a model may change case, spaces or the kind of quote
+        $plain = fn($v) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', strtr((string)$v, ["\u{2019}" => "'", "\u{2018}" => "'", "\u{201C}" => '"', "\u{201D}" => '"', "\u{2013}" => '-']))));
+        $asOption = function ($v) use ($validOptions, $plain) {
+            foreach ($validOptions as $o) if (is_scalar($v) && $plain($o) === $plain($v)) return $o;
+            return null;
+        };
+
+        // Skip empty values and non-answers ("Not applicable" is an answer where the question offers it)
         if ($value === null || $value === '') {
             $skipped++;
             continue;
         }
-        if (is_string($value)) {
+        if (is_string($value) && $asOption($value) === null) {
             $lowerVal = strtolower(trim($value));
             if (in_array($lowerVal, [
                 'n/a', 'na', 'not specified', 'not specified in document',
@@ -272,40 +285,32 @@ function postProcessAssessmentAutofill(string $content, array $context): array
         }
 
         // Validate based on question type
-        $validOptions = [];
-        if (!empty($q['options']) && is_array($q['options'])) {
-            $validOptions = array_map(function($opt) {
-                return is_array($opt) ? ($opt['value'] ?? $opt['label'] ?? '') : $opt;
-            }, $q['options']);
-        }
-
-        if (in_array($qType, ['select', 'radio', 'button_group'])) {
-            if (!empty($validOptions) && !in_array($value, $validOptions, true)) {
+        if (in_array($qType, ['select', 'radio', 'button_group'], true)) {
+            if ($validOptions && ($value = $asOption($value)) === null) {
                 $skipped++;
                 continue;
             }
-        } elseif (in_array($qType, ['checkbox', 'button_group_multi'])) {
-            if (!is_array($value)) {
+        } elseif (in_array($qType, ['checkbox', 'button_group_multi'], true)) {
+            // One value that is no option does not cost the others
+            $value = array_values(array_filter((array)$value, 'is_scalar'));
+            if ($validOptions) $value = array_values(array_unique(array_filter(array_map($asOption, $value), fn($v) => $v !== null)));
+            if (!$value) {
                 $skipped++;
                 continue;
-            }
-            if (!empty($validOptions)) {
-                $allValid = true;
-                foreach ($value as $v) {
-                    if (!in_array($v, $validOptions, true)) {
-                        $allValid = false;
-                        break;
-                    }
-                }
-                if (!$allValid) {
-                    $skipped++;
-                    continue;
-                }
             }
             $value = json_encode($value);
+        } elseif (is_array($value)) {
+            $value = implode("\n", array_filter($value, 'is_scalar'));
+            if ($value === '') continue;
+        } elseif ($qType === 'number') {
+            if (!is_numeric($value)) {
+                $skipped++;
+                continue;
+            }
+            $value = (string)$value;
         }
 
-        $validatedAnswers[] = ['id' => $questionId, 'value' => $value];
+        $validatedAnswers[] = ['id' => $questionId, 'value' => $value] + (!empty($answer['inferred']) ? ['inferred' => true] : []);
     }
 
     return [
@@ -410,7 +415,7 @@ function postProcessGrcSuggestControl(string $content, array $context): array
 function aiHtmlAllowList(string $html, string $allowed): string
 {
     $html = strip_tags(trim($html), $allowed);
-    return (string)preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $html);
+    return (string)preg_replace('/<(\w+)[^>]*>/', '<$1>', $html);
 }
 
 /**

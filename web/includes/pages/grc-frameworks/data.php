@@ -87,6 +87,7 @@ foreach ($fwRisks as $hr) {
     $hiNum = $impactNumeric[$hr['impact'] ?? 'moderate'] ?? 3;
     $heatmapData[$hlNum][$hiNum]++;
 }
+$rc = getRiskConfig();
 $heatmapTotal = count($fwRisks);
 
 $currentPage = 'grc_frameworks';

@@ -26,7 +26,10 @@
                 $editDomain = strtolower(trim($editDomain));
             }
             try {
-                $prevFs = $db->fetchOne("SELECT filesharing FROM shadow_saas WHERE id = ?", [$editId]);
+                $prevFs = $db->fetchOne("SELECT filesharing, mfasupport FROM shadow_saas WHERE id = ?", [$editId]);
+                // Yes, No or empty; an older value that is neither stays unless the person picks something else.
+                $editFs = shadowSaasYesNo($editFs) ?? (string)($prevFs['filesharing'] ?? '');
+                $editMfa = shadowSaasYesNo($editMfa) ?? (string)($prevFs['mfasupport'] ?? '');
                 $db->query(
                     "UPDATE shadow_saas SET vendor_name = ?, vendor_domain = ?, description = ?, risk_score = ?, risk_type = ?, relationship_manager = ?, number_of_users = ?, application_category = ?, breaches_in_three_years = ?, downloadbytes = ?, uploadbytes = ?, filesharing = ?, mfasupport = ? WHERE id = ?",
                     [

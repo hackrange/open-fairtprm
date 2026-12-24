@@ -90,7 +90,7 @@
         <li>If you sign contracts for your company, <span class="menu-label">Pending Signatures</span> comes next, with a count of the contracts waiting for you.</li>
         <li>Below that are two collapsible module headers: <span class="menu-label">TPRM Module</span> and <span class="menu-label">GRC Module</span>. Click a header to expand or collapse it. Your browser remembers which modules are open.</li>
         <li>Inside each module are collapsible <strong>sections</strong> (for example "Stakeholders", "Legal" or "Compliance"). Click a section title to see the links inside. Administrators see a gear on some section titles; it opens the settings of that area.</li>
-        <li>At the bottom are <span class="menu-label">Dashboard</span>, <span class="menu-label">Profile</span>, <span class="menu-label">Documentation</span> (this page) and <span class="menu-label">Administration</span> (administrators only).</li>
+        <li>At the bottom are <span class="menu-label">Dashboard</span>, <span class="menu-label">Profile</span>, <span class="menu-label">Documentation</span> (this page, administrators only) and <span class="menu-label">Administration</span> (administrators only).</li>
     </ol>
     <p>You see only the pages your groups allow, so your sidebar can be shorter than the tables below.</p>
 
@@ -128,8 +128,8 @@
         <tr><td><strong>Administrator</strong></td><td>All modules, admin settings and user management. A few pages are kept for super administrators, see <a href="#admin-super-admin">Super-Admin Account Tier</a></td></tr>
         <tr><td><strong>Cyber TPRM</strong></td><td>Full access to vendor risk: create and edit vendors, run assessments, FAIR analysis, scoring. Reads and comments on contracts. In the Admin Portal: Workflow Rules, Template Builder and Field Reference</td></tr>
         <tr><td><strong>Cyber GRC</strong></td><td>Full access to the GRC module &mdash; manage frameworks, run assessments, upload evidence, manage policies, run audits, manage risks</td></tr>
-        <tr><td><strong>GRC Contributors</strong></td><td>Limited GRC access &mdash; complete assigned tasks, provide evidence, answer assigned assessment questions</td></tr>
-        <tr><td><strong>Auditor</strong></td><td><strong>Read-only access</strong> to both TPRM and GRC modules &mdash; can view everything, download evidence, and generate reports, but cannot create, edit, or delete</td></tr>
+        <tr><td><strong>GRC Contributors</strong></td><td>Limited GRC access &mdash; complete assigned tasks, provide evidence, answer assigned assessment questions, and view the remediation plans and risks assigned to you</td></tr>
+        <tr><td><strong>Auditor</strong></td><td><strong>Read-only access</strong> to both TPRM and GRC modules &mdash; can view everything, download evidence, and generate reports, but cannot create, edit, or delete. On a vendor page this includes Documents, Assessments and Case Management; every download is logged.</td></tr>
         <tr><td><strong>Procurement</strong></td><td>Create and manage vendor onboarding requests, upload vendor documents, follow the cyber review, and file contract requests for Legal</td></tr>
         <tr><td><strong>Legal</strong></td><td>Procurement's access to vendors, plus CCPA vendors, sending legal assessments and reviewing their gaps, managing contracts (CLM), and reading a vendor's FAIR and SRS details for negotiations</td></tr>
         <tr><td><strong>Signing Authorities</strong></td><td>Only while CLM is on: sign contracts for the company in the app when Legal assigns them. See <a href="#legal-clm-signing-authorities">Signing Authorities</a></td></tr>
@@ -138,7 +138,7 @@
     </table>
 
     <div class="callout callout-info">
-        <strong>To see the GRC module in the sidebar:</strong> You must be in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group. If you do not see the GRC Module in the sidebar, ask your administrator to add you to one of these groups.
+        <strong>To see the GRC module in the sidebar:</strong> You must be in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group. If you do not see the GRC Module in the sidebar, ask your administrator to add you to one of these groups. GRC Contributors see a shorter GRC menu: Task Inbox, Assessment Questionnaire and Risk Register.
     </div>
 </div>
 
@@ -399,7 +399,7 @@
                     </ul>
                 </li>
                 <li><span class="field-label">Scope</span> &mdash; Select or describe the organizational scope. This defines what part of your organization is being assessed (e.g., "All IT systems" or "Cloud Infrastructure").</li>
-                <li><span class="field-label">Lead Auditor</span>: select the person leading this assessment. The dropdown only shows users in the Administrator or Cyber GRC groups.</li>
+                <li><span class="field-label">Lead Auditor</span>: select the person leading this assessment. The dropdown only shows users in the Administrator or Cyber GRC groups. A lead auditor whose account was turned off stays selected until you choose another.</li>
                 <li><span class="field-label">Planned Start</span> and <span class="field-label">Planned End</span>: when you plan to begin and to finish.</li>
             </ul>
         </li>
@@ -750,7 +750,7 @@
         <tr><td><strong>Current</strong></td><td>Active, valid evidence</td></tr>
         <tr><td><strong>Expired</strong></td><td>Past its expiry date &mdash; needs to be refreshed</td></tr>
         <tr><td><strong>Superseded</strong></td><td>Replaced by newer evidence</td></tr>
-        <tr><td><strong>Draft</strong></td><td>Uploaded but not yet reviewed or finalized</td></tr>
+        <tr><td><strong>Expiring Soon</strong></td><td>Valid, but expires within 30 days</td></tr>
     </table>
 </div>
 
@@ -770,7 +770,7 @@
     </ol>
 
     <h3>Policy Lifecycle</h3>
-    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Review</span> &rarr; <span class="status-label">Approved</span> &rarr; <span class="status-label">Published</span> &rarr; (Periodic Review or <span class="status-label">Retired</span>)</p>
+    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Review</span> &rarr; <span class="status-label">Approved</span> &rarr; <span class="status-label">Published</span> &rarr; (Periodic Review or <span class="status-label">Retired</span>)</p><p>Policy details (title, category, owner, review frequency) can be changed without a new version. A new frequency moves the next review date.</p>
 </div>
 
 
@@ -833,7 +833,7 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Evidence &amp; Monitoring</span> &rarr; <span class="menu-label">Continuous Monitors</span>.</li>
         <li>Click <span class="btn-label">+ New Monitor</span>.</li>
-        <li>Fill in the monitor name, the collector (what is checked), how often it runs (Hourly, Daily, Weekly, Monthly), and the collector settings in JSON.</li>
+        <li>Fill in the monitor name, the collector (what is checked), how often it runs (Hourly, Daily, Weekly, Monthly), and the collector settings in JSON. Choose the integration it reads from as well: a monitor cannot be saved without one.</li>
         <li>Link the monitor to an internal control.</li>
         <li>Save it. An enabled monitor runs automatically on its schedule; you can disable it at any time.</li>
         <li>View results (Pass, Fail, Error, Warning) and execution history on the monitor detail page.</li>
@@ -843,7 +843,7 @@
 
 <div class="doc-section" id="grc-tasks">
     <h2>Task Inbox</h2>
-    <p>The <strong>Task Inbox</strong> shows all GRC tasks assigned to you across all assessments. Tasks are created during assessments to delegate work like evidence collection, remediation, reviews, or documentation.</p>
+    <p>The <strong>Task Inbox</strong> shows all GRC tasks assigned to you across all assessments. Tasks are created during assessments to delegate work like evidence collection, remediation, reviews, or documentation. Administrators and the GRC team can cancel a task and reopen it later.</p>
 
     <h3>How to Use</h3>
     <ol class="steps">
@@ -926,7 +926,7 @@
 
 <div class="doc-section" id="assessment-respondent">
     <h2>Assessment Respondent</h2>
-    <p>Each vendor can have a designated <strong>Questionnaire Respondent</strong> -- a specific contact who receives security assessments instead of (or in addition to) the main vendor contact.</p>
+    <p>Each vendor can have a designated <strong>Questionnaire Respondent</strong> -- a specific contact who receives security assessments instead of the main vendor contact.</p>
     <h3>Setting the respondent</h3>
     <p>Open a vendor's <span class="menu-label">Custom Data</span> tab and scroll to the <span class="field-label">Questionnaire Respondent</span> section. Enter a name and email address, then tick <span class="field-label">Use as the default recipient for this vendor's assessments</span> and save.</p>
     <p>When the checkbox is ticked, all future assessments sent to this vendor go to the respondent email. The respondent can be changed at any time; existing in-progress assessments are not affected.</p>
@@ -937,7 +937,7 @@
 
 <div class="doc-section" id="assessment-stakeholder-copy">
     <h2>Send Assessment to Stakeholder</h2>
-    <p>When you create or resend an assessment, tick <span class="field-label">Also send to the stakeholder</span> to let the vendor's stakeholder know. Each alternate stakeholder is listed under <span class="field-label">Also send to alternate stakeholders:</span> with a checkbox of their own. Nothing is ticked by default.</p>
+    <p>When you create or resend an assessment, tick <span class="field-label">Also send to the stakeholder</span> to let the vendor's stakeholder know. Each alternate stakeholder is listed under <span class="field-label">Also send to alternate stakeholders:</span> with a checkbox of their own. Nothing is ticked by default. Resend emails the link again and extends it by 30 days. A completed assessment cannot be resent.</p>
     <p>Write a note under <span class="field-label">For the Stakeholder</span> and they get their own copy of the email with your note as a banner at the top; the vendor never sees it. The box starts with a standard note; clear it and they are simply copied (CC). The questionnaire itself is still the vendor's to complete.</p>
 </div>
 
@@ -958,8 +958,8 @@
 
     <h3>Download the assessment as a fillable file</h3>
     <ul>
-        <li><span class="btn-label">Download PDF</span> &mdash; a fillable PDF form. Every question becomes a real form field, so the vendor can type and tick boxes directly in the file.</li>
-        <li><span class="btn-label">Download Excel</span> &mdash; a real <code>.xlsx</code> workbook that can be completed in Excel, Google Sheets, or LibreOffice. Single-choice questions get in-cell dropdowns, and conditional questions gray out automatically when they do not apply.</li>
+        <li><span class="btn-label">Download fill-in form (PDF)</span> &mdash; a fillable PDF form. Every question becomes a real form field, so the vendor can type and tick boxes directly in the file.</li>
+        <li><span class="btn-label">Download fill-in form (Excel)</span> &mdash; a real <code>.xlsx</code> workbook that can be completed in Excel, Google Sheets, or LibreOffice. Single-choice questions get in-cell dropdowns, and conditional questions gray out automatically when they do not apply.</li>
     </ul>
     <div class="callout callout-info">
         <strong>The fillable PDF now works in any browser, not just Adobe.</strong> Check boxes carry baked-in appearances so they show and toggle in Chrome, Edge, and other built-in PDF viewers (previously they only worked in Adobe Acrobat/Reader). A typed-name field labelled <strong>&ldquo;SIGNATURE (TYPE FULL NAME)&rdquo;</strong> lets anyone sign in any viewer; the Adobe-only digital-signature and date-signed fields stay hidden except in Acrobat/Reader, which can actually use them.
@@ -978,11 +978,12 @@
     <p>If your administrator has configured an <a href="#admin-ai">AI provider</a>, an authorized reviewer can let the AI read the vendor's uploaded certification documents and pre-fill the questionnaire. Click <span class="btn-label">&#9889; Auto-Fill from Certifications</span> on the assessment page.</p>
     <figure class="doc-figure">
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
-        <figcaption><strong>Auto-Fill from Certifications.</strong> With an AI provider configured, the button appears alongside <strong>Download PDF</strong>, <strong>Download Excel</strong>, and <strong>Import Completed Assessment</strong>. It reads the vendor's current certification documents and fills in the questions those documents answer.</figcaption>
+        <figcaption><strong>Auto-Fill from Certifications.</strong> With an AI provider configured, the button appears alongside <strong>Download fill-in form (PDF)</strong>, <strong>Download fill-in form (Excel)</strong>, and <strong>Import Completed Assessment</strong>. It reads the vendor's current certification documents and fills in the questions those documents answer.</figcaption>
     </figure>
     <p>When you click it you are reminded: <em>&ldquo;This will analyze the vendor's certification documents and pre-fill unanswered questions. Existing answers will not be changed.&rdquo;</em> The AI then works through the vendor's certificates and reports, for example, <em>&ldquo;Filled 12 of 30 unanswered questions.&rdquo;</em> A few things to know:</p>
     <ul>
-        <li><strong>Only current certificates are used.</strong> It reads the vendor's uploaded documents whose type is <em>Certification</em> and that are <strong>active and not expired</strong> (PDF, CSV, and Excel documents; the most recent few). An expired or superseded certificate is ignored.</li>
+        <li><strong>Only current certificates are used.</strong> It reads the vendor's uploaded documents whose type is <em>Certification</em> and that are <strong>active and not expired</strong> (PDF, CSV, Excel and HTML documents; the most recent few). An expired or superseded certificate is ignored.</li>
+        <li><strong>A CCPA questionnaire can also read the published policy.</strong> Enter the <em>CCPA policy URL</em> next to the button, or attach a page saved from your browser as HTML, a PDF or a CSV file. Every file is checked for viruses first. Cyber TPRM and Legal can both do this; when Legal runs Auto-Fill, only the page and the attached files are read, not the vendor's certificates. If the website refuses the visit of this server and your AI provider is Anthropic, the provider's own page reader is asked. Answers that the policy only implies are listed for you to check.</li>
         <li><strong>It only fills blanks.</strong> Questions you have already answered are left untouched, and it never overwrites an existing answer.</li>
         <li><strong>It answers only from what the documents actually say.</strong> The AI is instructed not to guess; anything it cannot confidently support from the documents is left unanswered for a person to complete.</li>
         <li><strong>You stay in control.</strong> The filled answers are saved and the page reloads showing them, so you can review and change any answer before the assessment is submitted.</li>
@@ -1048,14 +1049,14 @@
 
 <div class="doc-section" id="tprm-srs">
     <h2>SRS Scoring (Security Ratings)</h2>
-    <p>SRS Scoring gives each vendor an automated, external security score based on DNS configuration, SSL/TLS, email security (SPF, DKIM, DMARC), open ports, and other technical indicators. Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">SRS Scoring</span> to see every vendor's score, search for a CVE, or score a vendor again.</p>
+    <p>SRS Scoring gives each vendor an automated, external security score based on DNS configuration, SSL/TLS, email security (SPF, DKIM, DMARC), open ports, and other technical indicators. Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">SRS Scoring</span> to see every vendor's score, search for a CVE, or score a vendor again.</p><p>When a rating source such as UpGuard is switched off, the score it left behind is removed from a vendor the next time that vendor is scored. The past scores are kept for the compliance report.</p>
     <p>An administrator chooses where scores come from under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">SRS</span>. One rating source is active at a time: <strong>UpGuard</strong> (the default), <strong>Bitsight</strong>, <strong>SecurityScorecard</strong> or <strong>Black Kite</strong>, each with its own tab and your own account at that company. <strong>Shodan</strong> can be used beside it. Vendors are rescored on a schedule that depends on their tier.</p>
 </div>
 
 <div class="doc-section" id="tprm-fair">
     <h2>FAIR Analysis</h2>
     <p><strong>FAIR</strong> (Factor Analysis of Information Risk) is a quantitative risk model that estimates the probable financial loss from a security event involving a vendor.</p>
-    <p>Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> to create and view analyses.</p>
+    <p>Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> to create and view analyses.</p><p>The dashboard shows the expected yearly loss of all your completed analyses, how your vendors spread over the risk levels, and the latest analysis of each vendor. A control note counts only when it plainly says that a control is in place or missing; the result page lists the notes that were counted. If <span class="field-label">Business Impact</span> is left empty, an outage counts as $0. A vendor that holds no records, shares no data and has an impact under $10,000 is held at $1,000 a year. An older result that was held at $1,000 although the vendor holds records says so: open it and submit it again.</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">
@@ -1231,7 +1232,7 @@
         <li>The vendor's status changes to <strong>AI Review</strong>.</li>
     </ol>
     <div class="callout callout-info">
-        <strong>Why might the link not appear?</strong> The <strong>Force AI Review</strong> link only shows when (1) you have permission to approve, (2) <strong>Services Use AI</strong> is <strong>Yes</strong>, and (3) the vendor is not already in AI Review. If <strong>Services Use AI</strong> is "No", you will see the message <em>"AI Review can only be forced for vendors whose services use AI."</em>
+        <strong>Why might the link not appear?</strong> The <strong>Force AI Review</strong> link only shows when (1) you have permission to approve, (2) <strong>Services Use AI</strong> is <strong>Yes</strong>, and (3) the vendor is not already in AI Review. When it is not Yes, set it on the vendor first.
     </div>
     <p>On the <a href="#procurement-cyber-status">Procurement Cyber Status</a> page and on the vendor list's <strong>Review</strong> filter, vendors in <strong>In Review</strong> and <strong>AI Review</strong> are shown together &mdash; so nothing in review is ever hidden just because it is being reviewed with AI.</p>
 </div>
@@ -1440,7 +1441,7 @@
     <p>The <strong>Breach / Cyber Alerts</strong> page collects breach and threat-intelligence signals for your vendor supply chain in one place. Open it from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Breach / Cyber Alerts</span> &rarr; <span class="menu-label">Breach Alerts</span>; a red badge shows the number of new alerts. Administrators, Cyber TPRM users and auditors can see it.</p>
 
     <h3>Where alerts come from</h3>
-    <p>Alerts include breaches surfaced by the AI Breach &amp; OSINT scanners (see <a href="#admin-ai">AI Integration</a>) and, when enabled, security incidents from <a href="#shadow-saas-grip">Grip</a>. Each alert shows the affected entity, users potentially impacted, technology, and when it was detected. An incident on a SaaS app you have <strong>not</strong> onboarded as a vendor is tagged <strong>&ldquo;Shadow SaaS&rdquo;</strong> with the number of users potentially impacted; if that app is later onboarded, future incidents attach to the vendor instead.</p>
+    <p>Alerts include breaches surfaced by the AI Breach &amp; OSINT scanners (see <a href="#admin-ai">AI Integration</a>) and, when enabled, security incidents from <a href="#shadow-saas-grip">Grip</a>. Each alert shows the affected entity, users potentially impacted, technology, and when it was detected. An incident on a SaaS app you have <strong>not</strong> onboarded as a vendor is tagged <strong>&ldquo;Shadow SaaS&rdquo;</strong> with the number of users potentially impacted; if that app is later onboarded, future incidents attach to the vendor instead. Open an alert to see the affected vendors, each with a link.</p>
 
     <h3>Who was affected</h3>
     <p>For a Grip-sourced incident, the impacted-user count links to an <strong>affected-users</strong> list for that app. The list is paged and filterable (for example by authentication method), and has a <strong>Search by name or email</strong> box to find a specific person. Because the roster is stored encrypted, the search runs over the decrypted data in the application, so it works the same as sorting and paging.</p>
@@ -1537,7 +1538,7 @@
 
     <h3>Working with the other party's changes</h3>
     <ol class="steps">
-        <li>In the <span class="field-label">Comments</span> card, use <span class="btn-label">Download vN for the other party</span>, or send the secure link described below. Internal comments are left out, and the file carries a hidden reference to the version you sent.</li>
+        <li>In the <span class="field-label">Comments</span> card, use <span class="btn-label">Download vN for the other party</span>, or send the secure link described below. Internal comments are left out, and the file carries a hidden reference to the version you sent. N stands for the version number, for example Download v7 for the other party; you get a Word copy that is safe to send to the vendor.</li>
         <li>When their copy comes back, upload it and leave <span class="field-label">Based on</span> on automatic. It is matched to the version you sent, even if you have made newer versions since.</li>
         <li>In the <span class="field-label">Approve or push back</span> card, accept or reject each tracked change, tick <span class="field-label">Put our wording back</span> for changes they made without track changes, or accept or reject all the rest. Your decisions are saved as a new version; their file is kept as received.</li>
     </ol>
@@ -1584,7 +1585,7 @@
         <li><strong>Ask about this contract:</strong> type a question such as "Can the vendor change its prices without our consent?". The answer comes only from the contract, with quotes.</li>
         <li><strong>Draft the edits:</strong> the AI turns a suggestion into exact edits. You check them, and the ones you keep become tracked changes in a new version.</li>
     </ul>
-    <p>Every quote is checked against the document, hidden text is never sent, and text in a contract that tries to instruct the AI is not followed but reported to you. AI review is not legal advice and can miss or misread terms.</p>
+    <p>Every quote is checked against the document, hidden text is never sent, and text in a contract that tries to instruct the AI is not followed but reported to you. AI review is not legal advice and can miss or misread terms.</p><p>Tracked changes made by your own side are marked as our change. You can keep, withdraw or reword them.</p>
     <h3>Vendor risk and "Add to document"</h3>
     <p>The <span class="field-label">Vendor risk</span> card shows what your own records say about the vendor (onboarding answers, security rating, breach alerts, privacy review) and which protections that calls for. <span class="btn-label">Add to document</span> puts a missing protection into the newest Word version as a tracked change. The other party never sees this card.</p>
     <h3>Runbooks</h3>
@@ -1677,7 +1678,7 @@
     </ol>
     <p>Everyone signs the same PDF. Its SHA-256 fingerprint is recorded when the request is sent and confirmed by each signer, so no one can sign a different file.</p>
     <h3>The executed copy</h3>
-    <p>After the last signature, FairTPRM writes a <strong>Certificate of Completion</strong> listing each signer, their email, when they verified, consented, opened and signed, the name they typed, their IP address and browser, and the document fingerprint. The certificate is attached to the end of the agreement or kept as a separate document: the default is set under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, and Legal can choose differently on a contract. The PDF is then sealed with a digital signature: any later change shows as invalid in the signature panel of a PDF reader. Signers and legal are emailed a link to the executed copy, and legal can download it, and the PDF that was sent, from the Signatures card.</p>
+    <p>After the last signature, FairTPRM writes a <strong>Certificate of Completion</strong> listing each signer, their email, when they verified, consented, opened and signed, the name they typed, their IP address and browser, and the document fingerprint. The certificate is attached to the end of the agreement or kept as a separate document: the default is set under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, and Legal can choose differently on a contract. The PDF is then sealed with a digital signature: any later change shows as invalid in the signature panel of a PDF reader. Signers and legal are emailed a link to the executed copy, and legal can download it, and the PDF that was sent, from the Signatures card.</p><p>If a recorded signed copy says that a certificate issuer is not in the list, Legal can check the certificates again after an update.</p>
     <p><strong>Optional trusted timestamp:</strong> an administrator can set a timestamp server (RFC 3161) under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>. Each executed copy then also carries a timestamp from that server, which proves when it was signed independently of this system. If the server cannot be reached, the signatures stand and legal can retry sealing from the Signatures card.</p>
     <h3>Where signatures go in the document</h3>
     <p>Signature tags already in the document are found and used. To place fields yourself, open <span class="field-label">Place signature fields</span> on a contract that is Ready for Signature and drag Signature, Initials, Name, Title, Date signed, Company or Email onto the page for each signer. Signer 1 is row 1 of the signer list. Anyone without a field signs on a signature page added after the document.</p>
@@ -1823,7 +1824,7 @@
 
 <div class="doc-section" id="legal-clm-insurance">
     <h2>Certificates of Insurance (COI)</h2>
-    <p>The <span class="field-label">Insurance</span> card on a contract compares the cover the contract requires with the vendor's certificate of insurance.</p>
+    <p>The <span class="field-label">Insurance</span> card on a contract compares the cover the contract requires with the vendor's certificate of insurance. A certificate of insurance filed by hand on the vendor's Documents tab appears in Cyber To-Do and in the certificate reminders; its limits are not compared with the contract.</p>
     <ol class="steps">
         <li>On the card, open <span class="field-label">Insurance this contract requires</span> and enter the minimum limit for cyber, general, professional (E&amp;O) and umbrella liability. Leave blank what is not required.</li>
         <li>Click <span class="btn-label">Ask the vendor for a certificate of insurance</span>. The vendor gets a short form, uploads the certificate and enters its limits and dates.</li>
@@ -1955,7 +1956,7 @@
 
 <div class="doc-section" id="admin-general">
     <h2>Admin Portal: General Settings</h2>
-    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">General</span> holds the company name, the platform address, the session timeout, the number of failed sign-ins before an account is locked, how long the activity log is kept, the time zone, the <a href="#language">languages</a> and the <a href="#admin-branding">branding</a>. Click <span class="btn-label">Save Configuration</span> to apply. The session timeout (5 minutes to 24 hours), the failed sign-ins (1 to 50) and the lockout time (1 minute to 24 hours) are enforced as saved.</p>
+    <p><span class="menu-label">Admin</span> &rarr; <span class="menu-label">General</span> holds the company name, the platform address, the session timeout, the number of failed sign-ins before an account is locked, how long the activity log is kept, the time zone, the <a href="#language">languages</a> and the <a href="#admin-branding">branding</a>. Click <span class="btn-label">Save Configuration</span> to apply. The session timeout (5 minutes to 24 hours), the failed sign-ins (1 to 50) and the lockout time (1 minute to 24 hours) are enforced as saved.</p><p>An account locked by failed sign-ins shows until when it is locked under <span class="menu-label">Users</span>. Click <span class="btn-label">Unlock</span> to open it at once; setting a new password also ends the lock. Only a super administrator can unlock an administrator's account.</p><p>Under <span class="menu-label">Lockdown</span>, scanner blocking, rate limiting and trusted addresses are separate settings, and the page shows what the live firewall rules enforce. Email templates can be saved with the firewall on.</p><p>Under <span class="menu-label">Scheduler</span>, the job <strong>Certificate Expiry Reminders</strong> is off until you switch it on. Below the job list you choose who gets the email: every active Cyber TPRM user, a list of email addresses, or both.</p>
 </div>
 
 <div class="doc-section" id="admin-branding">
@@ -2188,7 +2189,7 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>AI Integration</h2>
-    <p>Enable AI-powered features including assessment note refinement, control suggestions, vendor commentary, AI-assisted FAIR risk analysis, contract review, vendor privacy review, and report language assistance. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span> to choose a provider and enter its API key. Only one platform is active at a time.</p>
+    <p>Enable AI-powered features including assessment note refinement, control suggestions, vendor commentary, AI-assisted FAIR risk analysis, contract review, vendor privacy review, and report language assistance. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span> to choose a provider and enter its API key. Only one platform is active at a time. The FAIR / Structured Output Model applies to OpenWebUI only.</p>
     <p>Supported AI platforms:</p>
     <ul>
         <li><strong>Anthropic (Claude)</strong> &mdash; connects directly to Claude's native API (e.g. <code>claude-opus-4-8</code>). Paste your Anthropic API key; the endpoint defaults to the standard Messages URL. Supports live <strong>web search</strong>, so Breach Alerts and OSINT scans are grounded on current, cited sources.</li>
@@ -2318,13 +2319,13 @@
             <div class="faq-body"><p>Press <code>/</code> or <code>Ctrl+K</code>, or click <span class="btn-label">Search</span> at the top of the sidebar, and type a part of its name.</p></div></details>
 
         <details class="faq-item"><summary>Who can see the GRC module?<span class="faq-tag">Access</span></summary>
-            <div class="faq-body"><p>Users in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> groups. If you don't see it, ask your administrator to add you to one of these groups. See <a href="#roles">User Roles &amp; Permissions</a>.</p></div></details>
+            <div class="faq-body"><p>Users in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> groups. If you don't see it, ask your administrator to add you to one of these groups. See <a href="#roles">User Roles &amp; Permissions</a>. GRC Contributors see a shorter GRC menu: Task Inbox, Assessment Questionnaire and Risk Register.</p></div></details>
 
         <details class="faq-item"><summary>How do I turn on two-factor authentication (2FA)?<span class="faq-tag">Account</span></summary>
             <div class="faq-body"><p>Open <strong>Profile</strong> and use the <strong>Two-Factor Authentication (TOTP)</strong> card to enable it with an authenticator app such as Google Authenticator or Microsoft Authenticator.</p></div></details>
 
         <details class="faq-item"><summary>Can I save or print this documentation?<span class="faq-tag">General</span></summary>
-            <div class="faq-body"><p>Yes. Click <strong>Download PDF</strong> at the top of this page. It produces a formatted document with a cover page, table of contents, and page numbers.</p></div></details>
+            <div class="faq-body"><p>Yes. Click <strong>Download PDF</strong> at the top of this page. It produces a formatted document with a cover page, table of contents, and page numbers. The guide and this button are for administrators.</p></div></details>
 
         <details class="faq-item"><summary>How do I know which version I'm running?<span class="faq-tag">General</span></summary>
             <div class="faq-body"><p>Administrators can check <strong>Admin &rarr; Version</strong>. This guide describes <strong>v3.1.0</strong>. See <a href="#admin-updates">Updating the Platform</a>.</p></div></details>
@@ -2358,8 +2359,8 @@
         <tr><td>"Cannot submit: A valid Vendor ID (VID) is required (4-8 digits)&hellip;"</td><td>The <strong>Vendor ID</strong> is missing or not 4&ndash;8 digits. Enter a valid VID from procurement.</td></tr>
         <tr><td>"Only draft requests can be submitted for review."</td><td>The vendor is already past Draft. You can only submit a request that is still in <strong>Draft</strong> status.</td></tr>
         <tr><td>The <strong>Submit for Review</strong> button isn't visible</td><td>It only appears for vendors in <strong>Draft</strong> when you have edit permission.</td></tr>
-        <tr><td>"AI Review can only be forced for vendors whose services use AI."</td><td>Set <strong>Services Use AI</strong> to <strong>Yes</strong> on the vendor before forcing AI Review.</td></tr>
-        <tr><td>I can't see the GRC module in the sidebar</td><td>You need to be in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group. Ask an administrator.</td></tr>
+        <tr><td>The <strong>Force AI Review</strong> link is not there</td><td>Set <strong>Services Use AI</strong> to <strong>Yes</strong> on the vendor before forcing AI Review.</td></tr>
+        <tr><td>I can't see the GRC module in the sidebar</td><td>You need to be in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group. Ask an administrator. GRC Contributors see a shorter GRC menu: Task Inbox, Assessment Questionnaire and Risk Register.</td></tr>
         <tr><td>My language change didn't stick</td><td>Make sure you clicked <strong>Update Language</strong> (not just changed the drop-down), and that the language is enabled by your administrator.</td></tr>
         <tr><td>Grip "Test Connection" fails</td><td>Check the base URL ends in <code>/public/saas</code> and the API token is valid and current.</td></tr>
         <tr><td>Denying a Shadow SaaS app didn't block it in Zscaler</td><td>Zscaler blocking must be enabled and configured, and the named <strong>URL Category</strong> must already exist in Zscaler.</td></tr>

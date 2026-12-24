@@ -179,7 +179,7 @@ class ZscalerService
         } catch (Throwable $e) {
             try { $this->logout(); } catch (Throwable $e2) {}
             error_log("Zscaler mutateCategory ({$action}) error: " . $e->getMessage());
-            return ['success' => false, 'message' => 'Error: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'The request to Zscaler did not go through. The server log has the details.'];
         }
     }
 

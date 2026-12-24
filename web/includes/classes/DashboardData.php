@@ -189,23 +189,17 @@ class DashboardData
         ];
 
         try {
-            $result = $this->db->fetchOne(
-                "SELECT COUNT(*) as count FROM vendor_onboarding_requests WHERE created_by = :user_id AND status IN ('submitted', 'in_review')",
-                [':user_id' => $userId]
-            );
-            $counts['pending'] = $result['count'] ?? 0;
-
-            $result = $this->db->fetchOne(
-                "SELECT COUNT(*) as count FROM vendor_onboarding_requests WHERE created_by = :user_id AND status = 'draft'",
-                [':user_id' => $userId]
-            );
-            $counts['drafts'] = $result['count'] ?? 0;
-
-            $result = $this->db->fetchOne(
-                "SELECT COUNT(*) as count FROM vendor_onboarding_requests WHERE created_by = :user_id AND status = 'approved'",
-                [':user_id' => $userId]
-            );
-            $counts['approved'] = $result['count'] ?? 0;
+            // Own requests plus vendors the user is assigned to: the same rows the request list shows them.
+            $row = $this->db->fetchOne(
+                "SELECT COALESCE(SUM(r.status IN ('submitted', 'in_review', 'ai_review')), 0) AS pending,
+                        COALESCE(SUM(r.status = 'draft'), 0) AS drafts,
+                        COALESCE(SUM(r.status = 'approved'), 0) AS approved
+                 FROM vendor_onboarding_requests r
+                 WHERE r.created_by = :user_id OR EXISTS (
+                     SELECT 1 FROM vendor_onboarding_stakeholders s WHERE s.request_id = r.id AND s.user_id = :user_id2)",
+                [':user_id' => $userId, ':user_id2' => $userId]
+            ) ?: [];
+            foreach (['pending', 'drafts', 'approved'] as $k) $counts[$k] = (int)($row[$k] ?? 0);
         } catch (\Exception $e) {
             // Tables may not exist yet
         }

@@ -32,9 +32,9 @@
                 <h3><?php echo e($riskDetail['risk_ref']); ?> - <?php echo e($riskDetail['title']); ?></h3>
                 <div class="detail-grid">
                     <div class="detail-item"><div class="label"><?php echo e(t('grc-risks.category')); ?></div><div class="value"><?php echo e($rc['category_labels'][$riskDetail['risk_category'] ?? ''] ?? ucfirst(str_replace('_', ' ', $riskDetail['risk_category'] ?? '-'))); ?></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc-risks.status')); ?></div><div class="value"><?php echo e(ucfirst(str_replace('_', ' ', $riskDetail['status'] ?? '-'))); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc-risks.status')); ?></div><div class="value"><?php echo e(GRCService::riskStatusLabel($riskDetail['status'])); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc-risks.owner')); ?></div><div class="value"><?php echo e($riskDetail['owner_name'] ?? '-'); ?></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc-risks.treatment')); ?></div><div class="value"><?php echo e(ucfirst($riskDetail['risk_treatment'] ?? '-')); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc-risks.treatment')); ?></div><div class="value"><?php echo e(GRCService::riskTreatmentLabel($riskDetail['risk_treatment'])); ?></div></div>
                     <div class="detail-item">
                         <div class="label"><?php echo e(t('grc-risks.likelihood')); ?></div>
                         <div class="value"><?php echo e($rc['likelihood_labels'][$riskDetail['likelihood'] ?? ''] ?? ucfirst(str_replace('_', ' ', $riskDetail['likelihood'] ?? '-'))); ?></div>
@@ -92,7 +92,7 @@
                     <tbody>
                     <?php foreach ($riskControls as $rc): ?>
                     <tr>
-                        <td><a href="grc-controls.php?view=<?php echo (int)$rc['id']; ?>" style="color:#3b82f6;text-decoration:none;"><?php echo e($rc['control_ref']); ?></a></td>
+                        <td><?php if ($ownOnly): ?><?php echo e($rc['control_ref']); ?><?php else: ?><a href="grc-controls.php?view=<?php echo (int)$rc['id']; ?>" style="color:#3b82f6;text-decoration:none;"><?php echo e($rc['control_ref']); ?></a><?php endif; ?></td>
                         <td><?php echo e($rc['title']); ?></td>
                         <td><?php echo e(ucfirst(str_replace('_', ' ', $rc['implementation_status']))); ?></td>
                     </tr>
@@ -145,7 +145,7 @@
                             <label for="status"><?php echo e(t('grc-risks.status')); ?></label>
                             <select id="status" name="status">
                                 <?php foreach ($statusOptions as $s): ?>
-                                <option value="<?php echo e($s); ?>" <?php echo ($riskDetail['status'] ?? 'identified') === $s ? 'selected' : ''; ?>><?php echo e(ucfirst(str_replace('_', ' ', $s))); ?></option>
+                                <option value="<?php echo e($s); ?>" <?php echo ($riskDetail['status'] ?? 'identified') === $s ? 'selected' : ''; ?>><?php echo e(GRCService::riskStatusLabel($s)); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -198,7 +198,7 @@
                             <label for="risk_treatment"><?php echo e(t('grc-risks.treatment_strategy')); ?></label>
                             <select id="risk_treatment" name="risk_treatment">
                                 <?php foreach ($treatmentOptions as $ts): ?>
-                                <option value="<?php echo e($ts); ?>" <?php echo ($riskDetail['risk_treatment'] ?? 'mitigate') === $ts ? 'selected' : ''; ?>><?php echo e(ucfirst($ts)); ?></option>
+                                <option value="<?php echo e($ts); ?>" <?php echo ($riskDetail['risk_treatment'] ?? 'mitigate') === $ts ? 'selected' : ''; ?>><?php echo e(GRCService::riskTreatmentLabel($ts)); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -208,8 +208,8 @@
                         </div>
                     </div>
 
-                    <label><?php echo e(t('grc-risks.mitigating_controls')); ?></label>
-                    <select name="control_ids[]" multiple style="min-height:100px;">
+                    <label for="rk-control-ids"><?php echo e(t('grc-risks.mitigating_controls')); ?></label>
+                    <select id="rk-control-ids" name="control_ids[]" multiple style="min-height:100px;">
                         <?php foreach ($allControls as $ac): ?>
                         <option value="<?php echo (int)$ac['id']; ?>" <?php echo in_array((int)$ac['id'], $selectedControlIds) ? 'selected' : ''; ?>><?php echo e($ac['control_ref']); ?> - <?php echo e($ac['title']); ?></option>
                         <?php endforeach; ?>
@@ -281,7 +281,7 @@
                 <select id="filterTreatment">
                     <option value=""><?php echo e(t('grc-risks.all_treatments')); ?></option>
                     <?php foreach ($treatmentOptions as $ts): ?>
-                    <option value="<?php echo e($ts); ?>"><?php echo e(ucfirst($ts)); ?></option>
+                    <option value="<?php echo e($ts); ?>"><?php echo e(GRCService::riskTreatmentLabel($ts)); ?></option>
                     <?php endforeach; ?>
                 </select>
                 <span class="heatmap-active-label" id="heatmapFilterLabel"></span>
@@ -335,8 +335,8 @@
                         <td><?php echo e($rc['impact_labels'][$r['impact'] ?? ''] ?? ucfirst(str_replace('_', ' ', $r['impact'] ?? '-'))); ?></td>
                         <td><span class="risk-score <?php echo $iClass; ?>" title="<?php echo e($rc['labels'][$iClass]); ?>"><?php echo number_format($iScore, 0); ?></span></td>
                         <td><span class="risk-score <?php echo $rClass; ?>" title="<?php echo e($rc['labels'][$rClass]); ?>"><?php echo number_format($rScore, 0); ?></span></td>
-                        <td><?php echo e(ucfirst($r['risk_treatment'] ?? '-')); ?></td>
-                        <td><?php echo e(ucfirst(str_replace('_', ' ', $r['status'] ?? '-'))); ?></td>
+                        <td><?php echo e(GRCService::riskTreatmentLabel($r['risk_treatment'])); ?></td>
+                        <td><?php echo e(GRCService::riskStatusLabel($r['status'])); ?></td>
                         <?php if (!$readOnly): ?>
                         <td style="white-space:nowrap;">
                             <a href="grc-risks.php?edit=<?php echo (int)$r['id']; ?>" class="btn btn-sm btn-outline" style="margin-right:4px;"><?php echo e(t('grc-risks.edit')); ?></a>
@@ -389,8 +389,7 @@
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-risks.all_rights_reserved')); ?></span>
                 </p>
             </div>

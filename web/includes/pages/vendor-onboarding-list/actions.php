@@ -20,7 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Force annual review: set last_annual_review_due to today
         if ($action === 'force_review' && $requestId > 0 && $canApprove) {
             try {
+                $before = $db->fetchOne('SELECT vendor_name, last_annual_review_due FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
+                if (!$before) redirect('vendor-onboarding-list.php?error=not_found');
                 $db->update('vendor_onboarding_requests', ['last_annual_review_due' => date('Y-m-d')], 'id = :id', [':id' => $requestId]);
+                $auth->audit($user['id'], 'vendor_force_review', 'vendor_onboarding_requests', $requestId, [
+                    'old' => ['review_due' => $before['last_annual_review_due']],
+                    'new' => ['review_due' => date('Y-m-d'), 'vendor_name' => $before['vendor_name'] ?? '']
+                ]);
                 redirect('vendor-onboarding-list.php?success=force_review');
             } catch (Exception $e) {
                 error_log('Force review error: ' . $e->getMessage());
@@ -34,47 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'set_evaluation' => 'evaluation',
             ];
             $newStatus = $statusMap[$action];
-            // The same rules, audit entries and follow-up as the buttons on the vendor page.
-            $from = [
-                'in_review' => ['submitted', 'approved', 'inactive'],
-                'approved' => ['draft', 'submitted', 'in_review', 'inactive'],
-                'evaluation' => ['draft', 'submitted', 'in_review', 'ai_review', 'rejected'],
-            ][$newStatus];
-            $auditAs = ['in_review' => 'vendor_set_in_review', 'approved' => 'vendor_approve', 'evaluation' => 'vendor_evaluation'][$newStatus];
-            $before = $db->fetchOne('SELECT vendor_name, status FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
-            if (!$before) redirect('vendor-onboarding-list.php?error=not_found');
-            if (!in_array($before['status'], $from, true)) redirect('vendor-onboarding-list.php?error=status_changed');
             try {
-                $updateData = ['status' => $newStatus];
-                if ($newStatus === 'approved') {
-                    $updateData['submitted_at'] = date('Y-m-d H:i:s');
-                    $updateData['last_annual_review_due'] = date('Y-m-d', strtotime('+365 days'));
-                }
-                // If approving/evaluating and vendor_id is null, assign placeholder vendor_id
-                if (in_array($newStatus, ['approved', 'evaluation'])) {
-                    $row = $db->fetchOne('SELECT vendor_id FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]);
-                    if ($row && (empty($row['vendor_id']) || $row['vendor_id'] === null)) {
-                        $updateData['vendor_id'] = 99999;
-                    }
-                }
-                $db->update('vendor_onboarding_requests', $updateData, 'id = :id', [':id' => $requestId]);
-                $auditNew = ['status' => $newStatus, 'vendor_name' => $before['vendor_name'] ?? ''];
-                if ($newStatus === 'approved') $auditNew['review_due'] = $updateData['last_annual_review_due'];
-                $auth->audit($user['id'], $auditAs, 'vendor_onboarding_requests', $requestId, [
-                    'old' => ['status' => $before['status']],
-                    'new' => $auditNew
-                ]);
-                if ($newStatus === 'approved') {
-                    // Workflow rules "When a vendor is approved": create and send their assessments.
-                    try {
-                        require_once APP_ROOT . '/includes/classes/VendorAssessmentService.php';
-                        (new VendorAssessmentService())->processVendorApprovedTriggers($requestId, (int)$user['id']);
-                    } catch (Throwable $e) {
-                        error_log('Vendor-approved workflow rules failed for vendor ' . $requestId . ': ' . $e->getMessage());
-                    }
-                }
-
-                redirect('vendor-onboarding-list.php?success=' . $newStatus);
+                $result = VendorStatus::set($db, $auth, (int)$user['id'], $requestId, $newStatus);
+                redirect('vendor-onboarding-list.php?' . ($result === 'ok' ? 'success=' . $newStatus : 'error=' . $result));
             } catch (Exception $e) {
                 error_log('Status change error: ' . $e->getMessage());
             }

@@ -92,8 +92,8 @@
         </div>
         <div style="display: flex; gap: 16px;">
             <div class="form-group" style="flex: 1;">
-                <label for="librechat_temperature"><?php echo e(t('admin_api-integration.temperature')); ?></label>
-                <input type="number" id="librechat_temperature" name="librechat_temperature" class="form-control" step="0.1" min="0" max="2" value="<?php echo e($lcTemperature); ?>">
+                <label><?php echo e(t('admin_api-integration.temperature')); ?></label>
+                <div class="form-help" id="librechat-temperature-note"><?php echo e(t('admin_api-integration.librechat_temperature_note')); ?></div>
             </div>
             <div class="form-group" style="flex: 1;">
                 <label for="librechat_max_tokens"><?php echo e(t('admin_api-integration.max_tokens')); ?></label>
@@ -204,8 +204,8 @@
         </div>
     </div>
 
-    <!-- Shared Settings (only relevant for OpenWebUI / LibreChat — Custom/Anthropic/OpenAI use their own model field) -->
-    <div class="card" id="panel-shared" style="margin-bottom: 20px;<?php echo in_array($activePlatform, ['disabled', 'custom', 'anthropic', 'openai']) ? ' display:none;' : ''; ?>">
+    <!-- Shared Settings (OpenWebUI only: the other platforms, LibreChat agents included, bring their own model) -->
+    <div class="card" id="panel-shared" style="margin-bottom: 20px;<?php echo in_array($activePlatform, ['disabled', 'librechat', 'custom', 'anthropic', 'openai']) ? ' display:none;' : ''; ?>">
         <h3 style="margin: 0 0 16px; font-size: 15px; font-weight: 600;"><?php echo e(t('admin_api-integration.shared_model_settings')); ?></h3>
         <div class="form-group">
             <label for="fair_ai_model"><?php echo e(t('admin_api-integration.fair_structured_model')); ?></label>

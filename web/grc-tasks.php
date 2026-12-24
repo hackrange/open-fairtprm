@@ -21,7 +21,7 @@ $acl = ACL::getInstance();
 $security = Security::getInstance();
 $db = Database::getInstance();
 
-// Access check — any authenticated user can see their own tasks
+// Access check: any authenticated user can see their own tasks
 $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('administrator');
 $isCyberGRC = hasGroup('cyber_grc');
 $isAuditor = hasGroup('auditor');
@@ -31,6 +31,7 @@ $canManage = $isAdmin || $isCyberGRC;
 
 // Who can see ALL tasks (not just their own)?
 $canViewAll = $isAdmin || $isCyberGRC;
+$uas = UnifiedAssessmentService::getInstance();
 
 $msg = '';
 $msgType = '';
@@ -45,25 +46,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $taskId = (int)($_POST['task_id'] ?? 0);
 
         if ($action === 'update_status' && $taskId > 0) {
-            $newStatus = $_POST['status'] ?? '';
-            $validStatuses = ['open', 'in_progress', 'completed', 'cancelled'];
-            if (in_array($newStatus, $validStatuses)) {
-                // Any user can update status of tasks assigned to them
-                $task = $db->fetchOne('SELECT id, assigned_to FROM grc_assessment_tasks WHERE id = :id', [':id' => $taskId]);
-                if ($task && ((int)$task['assigned_to'] === (int)$user['id'] || $canManage)) {
-                    $update = ['status' => $newStatus];
-                    if ($newStatus === 'completed') {
-                        $update['completed_at'] = date('Y-m-d H:i:s');
-                        $update['completed_by'] = (int)$user['id'];
-                    }
-                    $db->update('grc_assessment_tasks', $update, 'id = :id', [':id' => $taskId]);
-                    $msg = t('grc-tasks.status_updated');
-                    $msgType = 'success';
-                }
+            $newStatus = (string)($_POST['status'] ?? '');
+            // The owner starts and completes the task; canceling and reopening are for the GRC team
+            $task = $db->fetchOne('SELECT id, assigned_to, status FROM grc_assessment_tasks WHERE id = :id', [':id' => $taskId]);
+            $isMine = $task && (int)$task['assigned_to'] === (int)$user['id'];
+            if ($task && ($canManage || ($isMine && $uas::ownerMaySetTaskStatus($task['status'], $newStatus)))
+                && $uas->updateTask($taskId, ['status' => $newStatus], (int)$user['id'])['success']) {
+                $msg = t('grc-tasks.status_updated');
+                $msgType = 'success';
+            } else {
+                $msg = t('grc-assessment.err_task_status');
+                $msgType = 'danger';
             }
         } elseif ($action === 'reassign' && $taskId > 0 && $canManage) {
             $newAssignee = (int)($_POST['assigned_to'] ?? 0);
-            if ($newAssignee > 0) {
+            if ($newAssignee > 0 && !$uas->isAssignable($newAssignee)) {
+                $msg = t('grc-assessment.err_assignee');
+                $msgType = 'danger';
+            } elseif ($newAssignee > 0) {
                 $db->update('grc_assessment_tasks', ['assigned_to' => $newAssignee], 'id = :id', [':id' => $taskId]);
                 $msg = t('grc-tasks.task_reassigned');
                 $msgType = 'success';
@@ -136,16 +136,8 @@ foreach ($tasks as $t) {
     }
 }
 
-// Users for reassignment dropdown (only administrator, cyber_grc, grc_contributors)
-$users = $db->fetchAll(
-    "SELECT DISTINCT u.id, u.full_name
-     FROM users u
-     JOIN user_acl_groups uag ON uag.user_id = u.id
-     JOIN acl_groups ag ON ag.id = uag.group_id
-     WHERE u.is_active = 1
-       AND ag.group_name IN ('administrator', 'cyber_grc', 'grc_contributors')
-     ORDER BY u.full_name"
-);
+// Users for the reassignment dropdown
+$users = $uas->getAssignableUsers();
 
 $currentPage = 'grc_tasks';
 ?>
@@ -316,8 +308,8 @@ $currentPage = 'grc_tasks';
             <form method="get" class="filter-bar">
                 <input type="hidden" name="view" value="<?php echo e($filterView); ?>">
                 <div>
-                    <label><?php echo e(t('grc-tasks.status')); ?></label>
-                    <select name="status" class="js-autosubmit">
+                    <label for="tk-status"><?php echo e(t('grc-tasks.status')); ?></label>
+                    <select id="tk-status" name="status" class="js-autosubmit">
                         <option value=""><?php echo e(t('grc-tasks.open_in_progress')); ?></option>
                         <option value="open" <?php echo $filterStatus === 'open' ? 'selected' : ''; ?>><?php echo e(t('grc-tasks.open')); ?></option>
                         <option value="in_progress" <?php echo $filterStatus === 'in_progress' ? 'selected' : ''; ?>><?php echo e(t('grc-tasks.in_progress')); ?></option>
@@ -326,11 +318,11 @@ $currentPage = 'grc_tasks';
                     </select>
                 </div>
                 <div>
-                    <label><?php echo e(t('grc-tasks.priority')); ?></label>
-                    <select name="priority" class="js-autosubmit">
+                    <label for="tk-priority"><?php echo e(t('grc-tasks.priority')); ?></label>
+                    <select id="tk-priority" name="priority" class="js-autosubmit">
                         <option value=""><?php echo e(t('grc-tasks.all_priorities')); ?></option>
                         <?php foreach (['critical', 'high', 'medium', 'low'] as $p): ?>
-                        <option value="<?php echo $p; ?>" <?php echo $filterPriority === $p ? 'selected' : ''; ?>><?php echo ucfirst($p); ?></option>
+                        <option value="<?php echo $p; ?>" <?php echo $filterPriority === $p ? 'selected' : ''; ?>><?php echo e(GRCService::priorityLabel($p)); ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -348,16 +340,20 @@ $currentPage = 'grc_tasks';
             <?php foreach ($tasks as $task):
                 $isLate = !empty($task['due_date']) && $task['due_date'] < $today && in_array($task['status'], ['open', 'in_progress']);
                 $isOwner = (int)$task['assigned_to'] === (int)$user['id'];
+                $isOpen = in_array($task['status'], ['open', 'in_progress'], true);
+                // "My tasks" in the questionnaire lists open tasks of the reader; every other task opens at its question
+                $taskLink = 'grc-assessment.php?view=' . (int)$task['assessment_id'] . ($isOwner && $isOpen ? '&my_tasks=1' : '')
+                    . ($task['question_id'] ? '#q-' . (int)$task['question_id'] : '');
             ?>
             <div class="task-card<?php echo $isLate ? ' late' : ''; ?>">
                 <div class="task-header">
                     <span class="task-ref"><?php echo e($task['task_ref']); ?></span>
-                    <span class="priority-badge priority-<?php echo e($task['priority']); ?>"><?php echo ucfirst($task['priority']); ?></span>
-                    <span class="status-badge status-<?php echo e($task['status']); ?>"><?php echo ucfirst(str_replace('_', ' ', $task['status'])); ?></span>
+                    <span class="priority-badge priority-<?php echo e($task['priority']); ?>"><?php echo e(GRCService::priorityLabel($task['priority'])); ?></span>
+                    <span class="status-badge status-<?php echo e($task['status']); ?>"><?php echo e(GRCService::taskStatusLabel($task['status'])); ?></span>
                     <?php if ($isLate): ?>
                     <span class="late-badge"><?php echo e(t('grc-tasks.past_due')); ?></span>
                     <?php endif; ?>
-                    <span style="font-size:11px;color:#6b7280;padding:2px 8px;background:#f3f4f6;border-radius:10px;"><?php echo e(ucfirst(str_replace('_', ' ', $task['task_type'] ?? 'evidence_request'))); ?></span>
+                    <span style="font-size:11px;color:#6b7280;padding:2px 8px;background:#f3f4f6;border-radius:10px;"><?php echo e(GRCService::taskTypeLabel($task['task_type'])); ?></span>
                 </div>
 
                 <div class="task-title"><?php echo e($task['title']); ?></div>
@@ -367,7 +363,7 @@ $currentPage = 'grc_tasks';
                 <?php endif; ?>
 
                 <div class="task-meta">
-                    <span><?php echo e(t('grc-tasks.assessment_label')); ?> <a href="grc-assessment.php?view=<?php echo (int)$task['assessment_id']; ?>&my_tasks=1" style="color:#3b82f6;"><?php echo e($task['assessment_title']); ?></a></span>
+                    <span><?php echo e(t('grc-tasks.assessment_label')); ?> <a href="<?php echo e($taskLink); ?>" style="color:#3b82f6;"><?php echo e($task['assessment_title']); ?></a></span>
                     <?php if (!empty($task['question_ref'])): ?>
                     <span><?php echo e(t('grc-tasks.question_label')); ?> <?php echo e($task['question_ref']); ?></span>
                     <?php endif; ?>
@@ -395,6 +391,16 @@ $currentPage = 'grc_tasks';
                         <button type="submit" name="status" value="in_progress" class="btn btn-sm btn-warning"><?php echo e(t('grc-tasks.start_working')); ?></button>
                         <?php endif; ?>
                         <button type="submit" name="status" value="completed" class="btn btn-sm btn-success"><?php echo e(t('grc-tasks.mark_complete')); ?></button>
+                        <?php if ($canManage): ?>
+                        <button type="submit" name="status" value="cancelled" class="btn btn-sm btn-outline" data-confirm="<?php echo e(t('grc-tasks.confirm_cancel')); ?>"><?php echo e(t('grc-tasks.cancel_task')); ?></button>
+                        <?php endif; ?>
+                    </form>
+                    <?php elseif ($canManage): ?>
+                    <form method="post" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="action" value="update_status">
+                        <input type="hidden" name="task_id" value="<?php echo (int)$task['id']; ?>">
+                        <button type="submit" name="status" value="open" class="btn btn-sm btn-outline"><?php echo e(t('grc-tasks.reopen')); ?></button>
                     </form>
                     <?php endif; ?>
 
@@ -404,7 +410,7 @@ $currentPage = 'grc_tasks';
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="action" value="reassign">
                         <input type="hidden" name="task_id" value="<?php echo (int)$task['id']; ?>">
-                        <select name="assigned_to" class="js-autosubmit" style="padding:3px 8px;border:1px solid #d1d5db;border-radius:4px;font-size:12px;">
+                        <select name="assigned_to" class="js-autosubmit" aria-label="<?php echo e(t('grc-tasks.reassign_placeholder') . ' ' . $task['task_ref']); ?>" style="padding:3px 8px;border:1px solid #d1d5db;border-radius:4px;font-size:12px;">
                             <option value=""><?php echo e(t('grc-tasks.reassign_placeholder')); ?></option>
                             <?php foreach ($users as $u): ?>
                             <?php if ((int)$u['id'] !== (int)$task['assigned_to']): ?>
@@ -428,6 +434,7 @@ $currentPage = 'grc_tasks';
             <?php endforeach; ?>
             <?php endif; ?>
 
+<?php require __DIR__ . '/includes/pages/grc-tasks/assigned.php'; ?>
         </main>
     </div>
 
@@ -445,8 +452,7 @@ $currentPage = 'grc_tasks';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-tasks.all_rights_reserved')); ?></span>
                 </p>
             </div>

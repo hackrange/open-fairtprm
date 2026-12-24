@@ -47,22 +47,23 @@
 
         // SET IN REVIEW: Moves the status to "in_review" -- the cyber team is now looking at it.
         if ($action === 'set_in_review' && $canApprove && $editMode && $requestId > 0) {
-            if (!in_array($request['status'], ['submitted', 'approved', 'inactive'])) {
+            try {
+                if (VendorStatus::set($db, $auth, (int)$user['id'], $requestId, 'in_review') === 'ok') redirect('vendor-onboarding-list.php?success=in_review');
                 $error = t('vendor-onboarding.err_mark_in_review_status');
-            } else {
-                try {
-                    $db->update('vendor_onboarding_requests', [
-                        'status' => 'in_review'
-                    ], 'id = :id', [':id' => $requestId]);
-                    $auth->audit($user['id'], 'vendor_set_in_review', 'vendor_onboarding_requests', $requestId, [
-                        'old' => ['status' => $request['status']],
-                        'new' => ['status' => 'in_review', 'vendor_name' => $request['vendor_name'] ?? '']
-                    ]);
-                    redirect('vendor-onboarding-list.php?success=in_review');
-                } catch (Exception $e) {
-                    error_log('In Review error: ' . $e->getMessage());
-                    $error = t('vendor-onboarding.err_mark_in_review_failed');
-                }
+            } catch (Exception $e) {
+                error_log('In Review error: ' . $e->getMessage());
+                $error = t('vendor-onboarding.err_mark_in_review_failed');
+            }
+        }
+
+        // REJECT: The request is turned down. It can still be put back in review.
+        if ($action === 'set_rejected' && $canApprove && $editMode && $requestId > 0) {
+            try {
+                if (VendorStatus::set($db, $auth, (int)$user['id'], $requestId, 'rejected') === 'ok') redirect('vendor-onboarding-list.php?success=rejected');
+                $error = t('vendor-onboarding.err_reject_status');
+            } catch (Exception $e) {
+                error_log('Reject error: ' . $e->getMessage());
+                $error = t('vendor-onboarding.err_reject_failed');
             }
         }
 
@@ -113,39 +114,12 @@
 
         // APPROVE: Sets status to 'approved' and calculates annual review due date.
         if (($action === 'approve' || $action === 'set_approved') && $canApprove && $editMode && $requestId > 0) {
-            if (!in_array($request['status'], ['draft', 'submitted', 'in_review', 'inactive'])) {
+            try {
+                if (VendorStatus::set($db, $auth, (int)$user['id'], $requestId, 'approved') === 'ok') redirect('vendor-onboarding-list.php?success=approved');
                 $error = t('vendor-onboarding.err_approve_status');
-            } else {
-                try {
-                    $approvalDate = date('Y-m-d H:i:s');
-                    $reviewDueDate = date('Y-m-d', strtotime('+365 days'));
-
-                    $updateData = [
-                        'status' => 'approved',
-                        'submitted_at' => $approvalDate,
-                        'last_annual_review_due' => $reviewDueDate
-                    ];
-                    // If vendor_id is null, assign placeholder vendor_id
-                    if (empty($request['vendor_id']) || $request['vendor_id'] === null) {
-                        $updateData['vendor_id'] = 99999;
-                    }
-                    $db->update('vendor_onboarding_requests', $updateData, 'id = :id', [':id' => $requestId]);
-                    $auth->audit($user['id'], 'vendor_approve', 'vendor_onboarding_requests', $requestId, [
-                        'old' => ['status' => $request['status']],
-                        'new' => ['status' => 'approved', 'vendor_name' => $request['vendor_name'] ?? '', 'review_due' => $reviewDueDate]
-                    ]);
-                    // Workflow rules "When a vendor is approved": create and send their assessments.
-                    try {
-                        require_once APP_ROOT . '/includes/classes/VendorAssessmentService.php';
-                        (new VendorAssessmentService())->processVendorApprovedTriggers($requestId, (int)$user['id']);
-                    } catch (Throwable $e) {
-                        error_log('Vendor-approved workflow rules failed for vendor ' . $requestId . ': ' . $e->getMessage());
-                    }
-                    redirect('vendor-onboarding-list.php?success=approved');
-                } catch (Exception $e) {
-                    error_log('Approve error: ' . $e->getMessage());
-                    $error = t('vendor-onboarding.err_approve_failed');
-                }
+            } catch (Exception $e) {
+                error_log('Approve error: ' . $e->getMessage());
+                $error = t('vendor-onboarding.err_approve_failed');
             }
         }
 

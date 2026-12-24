@@ -101,6 +101,7 @@ if (($assessment['template_category'] ?? '') === 'onboarding' && Session::getIns
 }
 
 $forceEdit = isset($_GET['edit']) && $_GET['edit'] === '1';
+$editQs = $forceEdit ? '&edit=1' : ''; // every link inside the form keeps the edit mode
 if ($assessment['status'] === 'completed' && !$forceEdit) {
     $completedView = true;
 } else {

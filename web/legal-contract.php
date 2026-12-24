@@ -308,10 +308,11 @@ foreach ($clmVersions as $v) {
 }
 // The latest version's tracked changes and silent changes, to approve or push back on.
 $clmLatest = $clmVersions[0] ?? null;
-$clmRev = ['groups' => [], 'other' => 0]; $clmRevSilent = [];
+$clmRev = ['groups' => [], 'other' => 0]; $clmRevSilent = []; $clmRevOurs = [];
 $clmCanResolve = $clmLatest && $clmLatest['mime_type'] !== ContractService::PDF && $clmSvc->canResolve($clmCtx, $clm);
 if ($clmCanResolve) {
     try { $clmRev = $clmSvc->revisions($clmId, (int)$clmLatest['id']); } catch (Throwable $e) { $clmCanResolve = false; }
+    $clmRevOurs = $clmSvc->ownRevisions($clmId, $clmLatest, $clmRev['groups']);
     $clmRevSilent = $clmAnalysis[(int)$clmLatest['id']]['silent']['changes'] ?? [];
 }
 
@@ -539,6 +540,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/activity.php'; ?>
             </main>
         </div>
+<?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
     <script src="app/js/contract-sign-designer.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>

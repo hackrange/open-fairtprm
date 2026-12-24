@@ -127,6 +127,10 @@ $questionDataList = array_values($questionData);
 
 // Get users for owner dropdown
 $users = $db->fetchAll('SELECT DISTINCT u.id, u.full_name FROM users u INNER JOIN user_acl_groups uag ON uag.user_id = u.id INNER JOIN acl_groups ag ON ag.id = uag.group_id WHERE u.is_active = 1 AND ag.group_name IN (\'administrator\', \'cyber_grc\') ORDER BY u.full_name');
+// The present owner stays in the list even when they are not in those groups any more, so saving keeps them
+if (!empty($controlDetail['owner_user_id']) && !in_array($controlDetail['owner_user_id'], array_column($users, 'id'))) {
+    $users[] = ['id' => $controlDetail['owner_user_id'], 'full_name' => $controlDetail['owner_name'] ?? '#' . $controlDetail['owner_user_id']];
+}
 
 $currentPage = 'grc_controls';
 $showForm = isset($_GET['new']) || $editId > 0;

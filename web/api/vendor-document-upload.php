@@ -39,7 +39,7 @@ if (!$isAdmin && !$isProcurement && !$isCyberTPRM) {
 // CSRF check
 if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Invalid request']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid request']);
     exit;
 }
 
@@ -48,19 +48,19 @@ $vendorRequestId = intval($_POST['vendor_request_id'] ?? 0);
 $documentType = $_POST['document_type'] ?? '';
 
 if (!$vendorRequestId) {
-    echo json_encode(['success' => false, 'message' => 'Missing vendor request ID']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Missing vendor request ID']);
     exit;
 }
 
 if (!in_array($documentType, ['contract', 'certification', 'other'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid document type']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid document type']);
     exit;
 }
 
 // Procurement and legal users work with contracts only: the same rule as the edit endpoint and the upload form.
 if ($isProcurement && !$isAdmin && !$isCyberTPRM && $documentType !== 'contract') {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied. Procurement can only upload contract documents.']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Access denied. Procurement can only upload contract documents.']);
     exit;
 }
 
@@ -73,7 +73,7 @@ $vendorRequest = $db->fetchOne(
 );
 
 if (!$vendorRequest) {
-    echo json_encode(['success' => false, 'message' => 'Vendor request not found']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Vendor request not found']);
     exit;
 }
 
@@ -91,13 +91,7 @@ $allowedContractTypes = ['NDA', 'DPA', 'Master Service Agreement', 'Privacy', 'O
                          // also the types an executed CLM contract is filed as
                          'Professional Services Agreement', 'Statement of Work', 'Business Associate Agreement', 'Amendment', 'Renewal', 'License Agreement', 'Other',
                          'Certificate of Insurance'];
-$allowedCertTypes = [
-    'SOC 2 Type II', 'ISO/IEC 27001', 'PCI DSS', 'HITRUST CSF',
-    'NIST SP 800-171', 'NIST SP 800-53', 'NIST CSF', 'CMMC', 'FedRAMP',
-    'SOC 2 Type I', 'SOC 1 Type II', 'ISO/IEC 27701', 'ISO/IEC 27017',
-    'ISO/IEC 27018', 'HIPAA Attestation', 'CSA STAR', 'CAIQ', 'ISO 22301',
-    'StateRAMP', 'Cyber Essentials', 'TISAX', 'Privacy Certification', 'Other'
-];
+$allowedCertTypes = [...require __DIR__ . '/../includes/partials/certification-types.php', 'Other'];
 
 if ($documentType === 'contract') {
     $contractName = trim($_POST['contract_name'] ?? '');
@@ -106,25 +100,25 @@ if ($documentType === 'contract') {
     $contractExpirationDate = trim($_POST['contract_expiration_date'] ?? '');
 
     if (empty($contractName)) {
-        echo json_encode(['success' => false, 'message' => 'Contract name is required']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Contract name is required']);
         exit;
     }
     if (!in_array($contractType, $allowedContractTypes, true)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid contract type']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid contract type']);
         exit;
     }
     if (empty($contractCreationDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $contractCreationDate)) {
-        echo json_encode(['success' => false, 'message' => 'Valid creation date is required']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Valid creation date is required']);
         exit;
     }
     // Expiration date required only for Master Service Agreement and PO
     if (in_array($contractType, ['Master Service Agreement', 'PO'], true)) {
         if (empty($contractExpirationDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $contractExpirationDate)) {
-            echo json_encode(['success' => false, 'message' => 'Valid expiration date is required for this contract type']);
+            echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Valid expiration date is required for this contract type']);
             exit;
         }
     } elseif (!empty($contractExpirationDate) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $contractExpirationDate)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid expiration date format']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid expiration date format']);
         exit;
     }
 
@@ -173,12 +167,12 @@ if ($documentType === 'contract') {
 } elseif ($documentType === 'certification') {
     $certificationType = trim($_POST['certification_type'] ?? '');
     if (!in_array($certificationType, $allowedCertTypes, true)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid certification type']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid certification type']);
         exit;
     }
     $certificationExpirationDate = trim($_POST['certification_expiration_date'] ?? '');
     if (empty($certificationExpirationDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $certificationExpirationDate)) {
-        echo json_encode(['success' => false, 'message' => 'Valid certification expiration date is required']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Valid certification expiration date is required']);
         exit;
     }
 } elseif ($documentType === 'other') {
@@ -190,10 +184,10 @@ if ($documentType === 'contract') {
 
 // Validate the uploaded file
 $uploadService = new FileUploadService();
-$result = $uploadService->validate('file');
+$result = $uploadService->validate('file', $documentType === 'certification');
 
 if ($result['error']) {
-    echo json_encode(['success' => false, 'message' => $result['error']]);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => $result['error']]);
     exit;
 }
 
@@ -203,7 +197,7 @@ try {
     // Read and encrypt file contents
     $fileContents = file_get_contents($file['tmp_name']);
     if ($fileContents === false) {
-        echo json_encode(['success' => false, 'message' => 'Failed to read uploaded file']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Failed to read uploaded file']);
         exit;
     }
 
@@ -233,7 +227,7 @@ try {
         'is_active' => 1,
         'description' => $description,
         'original_filename' => $safeFilename,
-        'mime_type' => $file['type'],
+        'mime_type' => $file['detected_mime'],
         'file_size' => $file['size'],
         'encrypted_data' => $encryptedData,
         'uploaded_by' => $user['id'],
@@ -250,5 +244,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log('Vendor document upload error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Failed to save document']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Failed to save document']);
 }

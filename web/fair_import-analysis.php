@@ -15,7 +15,7 @@
 // Standard app bootstrap -- auth, DB, encryption, the whole gang
 require_once 'includes/init.php';
 require_once 'includes/FairCalculator.php';
-requireAuth(); // You shall not pass without credentials
+requireFairAccess();
 requirePermission("analysis.create");
 
 $auth = Auth::getInstance();
@@ -150,6 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $encryptedData['ale'] = $encryption->encrypt((string)$fairResults['annualized_loss_expectancy']);
                         $encryptedData['recommended_liability'] = $encryption->encrypt((string)$fairResults['recommended_liability']);
                         $encryptedData['risk_output'] = $fairResults['risk_level'];
+                        $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults, false));
                         $encryptedData['completed_at'] = date('Y-m-d H:i:s');
 
                         // Shove it into the database

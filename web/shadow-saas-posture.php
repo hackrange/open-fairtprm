@@ -53,8 +53,7 @@ $gripEnabled = $grip->isEnabled();
 // null = every tenant; array = Posture Management member's granted tenant keys.
 $postureScope = $grip->postureScopeForCurrentUser();
 if ($postureScope === false) {
-    http_response_code(403);
-    die(e(t('shadow-saas.access_denied')));
+    accessDeniedPage(t('shadow-saas.access_denied'));
 }
 $postureScoped = is_array($postureScope);
 // Auditors read; only admin / cyber_tprm may refresh from Grip or waive

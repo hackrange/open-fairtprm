@@ -21,7 +21,7 @@
                         $value = $analysis[$field] ?? '';
                         if (empty($value)) continue;
                         if (is_numeric($value)) {
-                            $value = $field === 'loss_event_frequency' ? number_format((float)$value, 2) . ' events/year' : '$' . number_format((float)$value, 2);
+                            $value = $field === 'loss_event_frequency' ? formatFrequency($value) . ' events/year' : '$' . number_format((float)$value, 2);
                         }
                     ?>
                         <div class="result-figure">
@@ -31,6 +31,7 @@
                         </div>
                     <?php endforeach; ?>
                     </div>
+<?php require __DIR__ . '/factors.php'; ?>
                     <h3><?php echo e(t('view-result.fair_methodology')); ?></h3>
                     <p class="field-note">
                         <strong>Risk = Loss Event Frequency (LEF) × Loss Magnitude (LM)</strong><br>

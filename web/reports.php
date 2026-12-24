@@ -23,7 +23,7 @@
  */
 
 require_once 'includes/init.php';
-requireAuth();
+requireFairAccess();
 
 require __DIR__ . '/includes/pages/reports/data.php';
 ?>

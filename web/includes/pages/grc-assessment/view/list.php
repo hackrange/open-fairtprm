@@ -20,7 +20,7 @@
             <a href="grc-assessment.php" class="domain-tab <?php echo !$statusFilter ? 'active' : ''; ?>"><?php echo e(t('grc-assessment.all')); ?></a>
             <?php foreach (['draft','in_progress','under_review','completed'] as $sf): ?>
             <a href="grc-assessment.php?status=<?php echo $sf; ?>" class="domain-tab <?php echo $statusFilter === $sf ? 'active' : ''; ?>">
-                <?php echo ucfirst(str_replace('_', ' ', $sf)); ?>
+                <?php echo e(GRCService::assessmentStatusLabel($sf)); ?>
             </a>
             <?php endforeach; ?>
             <a href="grc-assessment.php?status=archived" class="domain-tab <?php echo $statusFilter === 'archived' ? 'active' : ''; ?>" style="margin-left:8px;"><?php echo e(t('grc-assessment.archived')); ?></a>
@@ -45,8 +45,8 @@
             <tr>
                 <td><strong><?php echo e($a['assessment_ref']); ?></strong></td>
                 <td><?php echo e($a['title']); ?></td>
-                <td><?php echo ucfirst(str_replace('_', ' ', e($a['assessment_type']))); ?></td>
-                <td><span class="status-badge status-<?php echo e($a['status']); ?>"><?php echo ucfirst(str_replace('_', ' ', e($a['status']))); ?></span></td>
+                <td><?php echo e(GRCService::assessmentTypeLabel($a['assessment_type'])); ?></td>
+                <td><span class="status-badge status-<?php echo e($a['status']); ?>"><?php echo e(GRCService::assessmentStatusLabel($a['status'])); ?></span></td>
                 <td><?php echo e($a['lead_auditor_name'] ?? '—'); ?></td>
                 <td><?php echo $a['overall_fairscore'] ?? '—'; ?></td>
                 <td><?php echo $a['overall_compliance_pct'] ? $a['overall_compliance_pct'] . '%' : '—'; ?></td>
@@ -85,17 +85,17 @@
             </div>
                 <div class="grc-modal-body">
                     <div class="grc-form" style="border:none;padding:0;margin:0;">
-                        <label><?php echo e(t('grc-assessment.title')); ?> <span style="color:#dc3545;">*</span></label>
-                        <input type="text" name="title" required placeholder="<?php echo e(t('grc-assessment.title_placeholder')); ?>">
-                        <label><?php echo e(t('grc-assessment.description')); ?></label>
+                        <label for="an-title"><?php echo e(t('grc-assessment.title')); ?> <span style="color:#dc3545;">*</span></label>
+                        <input id="an-title" type="text" name="title" required placeholder="<?php echo e(t('grc-assessment.title_placeholder')); ?>">
+                        <label for="createDescription"><?php echo e(t('grc-assessment.description')); ?></label>
                         <div style="display:flex;gap:6px;align-items:flex-start;">
                             <textarea name="description" id="createDescription" rows="2" placeholder="<?php echo e(t('grc-assessment.description_placeholder')); ?>" style="flex:1;"></textarea>
                             <button type="button" class="btn-rewrite" data-action="modal-assist" data-target="createDescription" data-field="description" title="<?php echo e(t('grc-assessment.assistant_rewrite')); ?>"><?php echo e(t('grc-assessment.rewrite')); ?></button>
                         </div>
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-assessment.type')); ?></label>
-                                <select name="assessment_type">
+                                <label for="an-assessment-type"><?php echo e(t('grc-assessment.type')); ?></label>
+                                <select id="an-assessment-type" name="assessment_type">
                                     <option value="initial"><?php echo e(t('grc-assessment.type_initial')); ?></option>
                                     <option value="periodic"><?php echo e(t('grc-assessment.type_periodic')); ?></option>
                                     <option value="targeted"><?php echo e(t('grc-assessment.type_targeted')); ?></option>
@@ -104,8 +104,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-assessment.lead_auditor')); ?></label>
-                                <select name="lead_auditor_id">
+                                <label for="an-lead-auditor-id"><?php echo e(t('grc-assessment.lead_auditor')); ?></label>
+                                <select id="an-lead-auditor-id" name="lead_auditor_id">
                                     <option value=""><?php echo e(t('grc-assessment.select')); ?></option>
                                     <?php foreach ($users_list as $u): ?>
                                     <option value="<?php echo $u['id']; ?>"><?php echo e($u['full_name']); ?></option>
@@ -113,7 +113,7 @@
                                 </select>
                             </div>
                         </div>
-                        <label><?php echo e(t('grc-assessment.scope')); ?></label>
+                        <label for="createScopeSelect"><?php echo e(t('grc-assessment.scope')); ?></label>
                         <select name="scope_id" id="createScopeSelect">
                             <option value=""><?php echo e(t('grc-assessment.select_scope')); ?></option>
                             <?php foreach ($scopes as $s): ?>
@@ -122,19 +122,19 @@
                             <option value="__new__"><?php echo e(t('grc-assessment.add_new_scope')); ?></option>
                         </select>
                         <div id="createNewScopeFields" style="display:none;margin-top:8px;padding:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
-                            <label style="font-size:12px;"><?php echo e(t('grc-assessment.new_scope_name')); ?></label>
-                            <input type="text" name="new_scope_name" placeholder="<?php echo e(t('grc-assessment.scope_name_placeholder')); ?>">
+                            <label for="an-new-scope" style="font-size:12px;"><?php echo e(t('grc-assessment.new_scope_name')); ?></label>
+                            <input id="an-new-scope" type="text" name="new_scope_name" placeholder="<?php echo e(t('grc-assessment.scope_name_placeholder')); ?>">
                             <label style="font-size:12px;margin-top:4px;"><?php echo e(t('grc-assessment.description_optional')); ?></label>
                             <input type="text" name="new_scope_description" placeholder="<?php echo e(t('grc-assessment.scope_description_placeholder')); ?>">
                         </div>
-                        <label style="margin-top:8px;"><?php echo e(t('grc-assessment.scope_notes')); ?></label>
+                        <label for="createScope" style="margin-top:8px;"><?php echo e(t('grc-assessment.scope_notes')); ?></label>
                         <div style="display:flex;gap:6px;align-items:flex-start;">
                             <textarea name="scope" id="createScope" rows="2" placeholder="<?php echo e(t('grc-assessment.scope_details_placeholder')); ?>" style="flex:1;"></textarea>
                             <button type="button" class="btn-rewrite" data-action="modal-assist" data-target="createScope" data-field="scope" title="<?php echo e(t('grc-assessment.assistant_rewrite')); ?>"><?php echo e(t('grc-assessment.rewrite')); ?></button>
                         </div>
                         <div class="form-row">
-                            <div><label><?php echo e(t('grc-assessment.planned_start')); ?></label><input type="date" name="planned_start"></div>
-                            <div><label><?php echo e(t('grc-assessment.planned_end')); ?></label><input type="date" name="planned_end"></div>
+                            <div><label for="an-planned-start"><?php echo e(t('grc-assessment.planned_start')); ?></label><input id="an-planned-start" type="date" name="planned_start"></div>
+                            <div><label for="an-planned-end"><?php echo e(t('grc-assessment.planned_end')); ?></label><input id="an-planned-end" type="date" name="planned_end"></div>
                         </div>
                     </div>
                 </div>

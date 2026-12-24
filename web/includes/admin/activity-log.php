@@ -295,7 +295,8 @@ $users = $db->fetchAll(
                         if ($hasOld || $hasNew):
                         ?>
                         <button type="button" class="audit-toggle-btn" style="padding: 3px 10px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; font-size: 11px; cursor: pointer;">
-                            Show
+                            <?php echo e(t('admin_activity-log.show')); ?>
+
                         </button>
                         <div class="audit-details" style="display: none; margin-top: 8px; font-size: 11px;">
                             <?php if ($hasOld): ?>
@@ -338,7 +339,7 @@ $users = $db->fetchAll(
            style="padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 4px; text-decoration: none; color: #333; font-size: 13px;"><?php echo e(t('admin_activity-log.previous')); ?></a>
         <?php endif; ?>
 
-        <span style="font-size: 13px; color: #666;">Page <?php echo $page; ?> of <?php echo $totalPages; ?></span>
+        <span style="font-size: 13px; color: #666;"><?php echo e(sprintf(t('admin_activity-log.page_of'), $page, $totalPages)); ?></span>
 
         <?php if ($page < $totalPages): ?>
         <a href="admin.php?<?php echo http_build_query(array_merge($queryParams, ['page' => $page + 1])); ?>"
@@ -356,10 +357,10 @@ document.addEventListener('click', function(e) {
     var details = btn.nextElementSibling;
     if (details.style.display === 'none') {
         details.style.display = 'block';
-        btn.textContent = 'Hide';
+        btn.textContent = <?php echo json_encode(t('admin_activity-log.hide'), JSON_HEX_TAG); ?>;
     } else {
         details.style.display = 'none';
-        btn.textContent = 'Show';
+        btn.textContent = <?php echo json_encode(t('admin_activity-log.show'), JSON_HEX_TAG); ?>;
     }
 });
 </script>

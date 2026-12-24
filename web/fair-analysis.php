@@ -30,7 +30,7 @@
 require_once 'includes/init.php';
 require_once 'includes/FairCalculator.php';
 require_once 'includes/classes/SRSService.php';
-requireAuth();
+requireFairAccess();
 
 // All the usual suspects -- singletons, helpers, and encrypted stuff
 $auth = Auth::getInstance();
@@ -151,8 +151,7 @@ $isProcurement = hasGroup(['procurement', 'legal']);
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span>All Rights Reserved</span>
                     </p>
                 </div>

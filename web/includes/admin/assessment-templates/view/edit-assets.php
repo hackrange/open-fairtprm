@@ -55,7 +55,7 @@
 .q-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 
-<script src="app/js/template-builder.js" nonce="<?php echo cspNonce(); ?>"></script>
+<script src="app/js/template-builder.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
 <script nonce="<?php echo cspNonce(); ?>">
 // Pass data to JS
 const templateId = <?php echo (int)$editTemplate['id']; ?>;

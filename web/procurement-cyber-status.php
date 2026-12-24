@@ -29,8 +29,7 @@ $isStakeholderGroup = hasGroup('stakeholder');
 $isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM && !$isAuditor;
 
 if (!$isAdmin && !$isProcurement && !$isCyberTPRM) {
-    http_response_code(403);
-    die(e(t('procurement-cyber-status.access_denied')));
+    accessDeniedPage(t('procurement-cyber-status.access_denied'));
 }
 
 require __DIR__ . '/includes/pages/procurement-cyber-status/data.php';
@@ -239,8 +238,7 @@ require __DIR__ . '/includes/pages/procurement-cyber-status/data.php';
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('procurement-cyber-status.all_rights_reserved')); ?></span>
                     </p>
                 </div>

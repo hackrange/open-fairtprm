@@ -41,6 +41,13 @@
                             <?php foreach (($extChk['signatures'] ?? []) as $g): ?><div class="clm-small clm-ext-sig"><?php echo e(clmSigLine($g)); ?></div><?php endforeach; ?>
                             <?php if (!empty($extChk['envelope_id'])): ?><div class="clm-small"><?php echo e(t('contracts.ext_envelope', (string)$extChk['envelope_id'])); ?></div><?php endif; ?>
                             <?php if ($sr['external_override'] !== ''): ?><div class="clm-small clm-ext-override"><?php echo e(t('contracts.ext_override_shown', (string)$sr['external_override'])); ?></div><?php endif; ?>
+                            <?php if ($sr['external_verdict'] === 'valid_untrusted' && $clmLegalSide): ?>
+                            <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-ext-recheck" style="margin-top:6px;">
+                                <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>"><input type="hidden" name="op" value="sign_recheck">
+                                <input type="hidden" name="request_id" value="<?php echo (int)$sr['id']; ?>">
+                                <button type="submit" class="clm-btn clm-btn-outline clm-btn-sm"><?php echo e(t('contracts.ext_recheck_btn')); ?></button>
+                            </form>
+                            <?php endif; ?>
                         </div>
                         <?php else: ?>
                         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
@@ -267,26 +274,26 @@
                         <form method="post" enctype="multipart/form-data" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="extForm" data-disable-on-submit>
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="sign_external">
-                            <div class="clm-row">
+                            <div class="clm-grid">
                                 <div><label for="ext_service"><?php echo e(t('contracts.ext_service')); ?></label>
                                     <select id="ext_service" name="ext_service" required>
                                         <?php foreach (ContractSignatureService::EXTERNAL_SERVICES as $k => $nm): ?>
                                         <option value="<?php echo e($k); ?>"<?php echo ($clmExtForm['service'] ?? '') === $k ? ' selected' : ''; ?>><?php echo e(in_array($nm, ['wet_ink', 'other'], true) ? t('contracts.ext_service_' . $nm) : $nm); ?></option>
                                         <?php endforeach; ?>
                                     </select></div>
-                                <div><label for="ext_reference"><?php echo e(t('contracts.ext_reference')); ?></label><input id="ext_reference" name="ext_reference" maxlength="200" value="<?php echo e((string)($clmExtForm['reference'] ?? '')); ?>" placeholder="<?php echo e(t('contracts.ext_reference_ph')); ?>"></div>
+                                <div><label for="ext_reference"><?php echo e(t('contracts.ext_reference')); ?></label><input id="ext_reference" name="ext_reference" maxlength="200" value="<?php echo e((string)($clmExtForm['reference'] ?? '')); ?>"><div class="clm-small"><?php echo e(t('contracts.ext_reference_ph')); ?></div></div>
                                 <div><label for="ext_signed_on"><?php echo e(t('contracts.ext_signed_on')); ?></label><input type="date" id="ext_signed_on" name="ext_signed_on" required max="<?php echo e(date('Y-m-d')); ?>" value="<?php echo e((string)($clmExtForm['signed_on'] ?? date('Y-m-d'))); ?>"></div>
-                            </div>
-                            <label for="ext_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
-                            <input id="ext_signers" name="ext_signers" maxlength="1000" required style="width:100%;" placeholder="<?php echo e(t('contracts.ext_signers_ph')); ?>" value="<?php echo e((string)($clmExtForm['signers'] ?? '')); ?>">
-                            <label for="ext_file"><?php echo e(t('contracts.ext_file')); ?></label>
-                            <input type="file" id="ext_file" name="executed_file" accept="application/pdf,.pdf" required>
-                            <label for="ext_note"><?php echo e(t('contracts.note')); ?></label>
-                            <input id="ext_note" name="ext_note" maxlength="2000" style="width:100%;" value="<?php echo e((string)($clmExtForm['note'] ?? '')); ?>">
+                                <div class="wide"><label for="ext_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
+                                    <input id="ext_signers" name="ext_signers" maxlength="1000" required placeholder="<?php echo e(t('contracts.ext_signers_ph')); ?>" value="<?php echo e((string)($clmExtForm['signers'] ?? '')); ?>"></div>
+                                <div class="wide"><label for="ext_file"><?php echo e(t('contracts.ext_file')); ?></label>
+                                    <input type="file" id="ext_file" name="executed_file" accept="application/pdf,.pdf" required></div>
+                                <div class="wide"><label for="ext_note"><?php echo e(t('contracts.note')); ?></label>
+                                    <input id="ext_note" name="ext_note" maxlength="2000" value="<?php echo e((string)($clmExtForm['note'] ?? '')); ?>"></div>
                             <?php if ($clmExtCheck): ?>
-                            <label for="ext_override"><?php echo e(t('contracts.ext_override')); ?></label>
-                            <textarea id="ext_override" name="ext_override" maxlength="1000" rows="2" style="width:100%;"></textarea>
+                                <div class="wide"><label for="ext_override"><?php echo e(t('contracts.ext_override')); ?></label>
+                                    <textarea id="ext_override" name="ext_override" maxlength="1000" rows="2"></textarea></div>
                             <?php endif; ?>
+                            </div>
                             <button type="submit" class="clm-btn" id="extSubmit" style="margin-top:8px;"><?php echo e(t('contracts.ext_submit')); ?></button>
                         </form>
                     </details>

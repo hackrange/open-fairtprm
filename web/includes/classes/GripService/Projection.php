@@ -67,7 +67,7 @@ trait GripServiceProjection
                 'risk_type'            => $riskTypeParts ? implode('; ', $riskTypeParts) : null,
                 'number_of_users'      => isset($g['numberOfUsers']) ? (int)$g['numberOfUsers'] : null,
                 'application_category' => $g['category'] ?? null,
-                'mfasupport'           => !empty($g['mfaSupported']) ? 'yes' : null,
+                'mfasupport'           => !empty($g['mfaSupported']) ? 'Yes' : null,
                 // SecurityScorecard letter rating (A/B/C/D/F) - Grip exposes no
                 // numeric SSC score, only this grade.
                 'security_scorecard_rating' => (isset($g['securityScorecardRating']) && is_string($g['securityScorecardRating']) && $g['securityScorecardRating'] !== '')

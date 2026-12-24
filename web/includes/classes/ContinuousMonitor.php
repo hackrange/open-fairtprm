@@ -97,8 +97,9 @@ class ContinuousMonitor {
              FROM grc_continuous_monitors m
              JOIN grc_integrations i ON i.id = m.integration_id
              WHERE m.is_enabled = 1
-               AND (m.next_run_at IS NULL OR m.next_run_at <= NOW())
-             ORDER BY m.next_run_at ASC'
+               AND (m.next_run_at IS NULL OR m.next_run_at <= :now)
+             ORDER BY m.next_run_at ASC',
+            [':now' => date('Y-m-d H:i:s')]   // next_run_at is app time; NOW() is the time zone of the database
         );
     }
 
@@ -109,13 +110,16 @@ class ContinuousMonitor {
         $monitor = $this->db->fetchOne(
             'SELECT m.*, i.credentials_encrypted, i.integration_type, i.endpoint_url, i.region
              FROM grc_continuous_monitors m
-             JOIN grc_integrations i ON i.id = m.integration_id
+             LEFT JOIN grc_integrations i ON i.id = m.integration_id
              WHERE m.id = :id',
             [':id' => $monitorId]
         );
 
         if (!$monitor) {
             return ['result' => 'error', 'summary' => 'Monitor not found'];
+        }
+        if (empty($monitor['integration_type'])) {
+            return ['result' => 'error', 'summary' => t('grc_monitors.integration_required')];
         }
 
         // Decrypt integration credentials
@@ -281,7 +285,8 @@ class ContinuousMonitor {
         }
     }
 
-    private function calculateNextRun(string $frequency): string {
+    /** When a monitor runs next: one interval after $from (its last run), or after now. */
+    public function calculateNextRun(string $frequency, ?string $from = null): string {
         $interval = match ($frequency) {
             'hourly' => '+1 hour',
             'daily' => '+1 day',
@@ -289,7 +294,7 @@ class ContinuousMonitor {
             'monthly' => '+1 month',
             default => '+1 day',
         };
-        return date('Y-m-d H:i:s', strtotime($interval));
+        return date('Y-m-d H:i:s', strtotime($interval, $from !== null ? strtotime($from) : time()));
     }
 
     /**

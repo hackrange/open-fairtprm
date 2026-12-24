@@ -48,9 +48,11 @@ $monitorFieldsFromPost = function () use ($db): array {
     if ($name === '') return [null, t('grc_monitors.monitor_name_required')];
     $collector = trim($_POST['collector_class'] ?? '');
     if (!in_array($collector, ContinuousMonitor::ALLOWED_COLLECTORS, true)) return [null, t('grc_monitors.invalid_collector')];
-    $integrationId = !empty($_POST['integration_id']) ? (int)$_POST['integration_id'] : null;
-    $integration = $integrationId ? $db->fetchOne('SELECT id, integration_type FROM grc_integrations WHERE id = :id', [':id' => $integrationId]) : null;
-    if ($integrationId && !$integration) return [null, t('grc_monitors.invalid_integration')];
+    // Every collector reads through an integration: a monitor without one can never run
+    $integrationId = (int)($_POST['integration_id'] ?? 0);
+    if ($integrationId <= 0) return [null, t('grc_monitors.integration_required')];
+    $integration = $db->fetchOne('SELECT id, integration_type FROM grc_integrations WHERE id = :id', [':id' => $integrationId]);
+    if (!$integration) return [null, t('grc_monitors.invalid_integration')];
     $checkType = trim($_POST['check_type'] ?? '');
     if (!preg_match('/^[a-z0-9_]{1,100}$/', $checkType)) return [null, t('grc_monitors.invalid_check_type')];
     if ($collector === 'OpenCtemEvidenceCollector') {
@@ -80,6 +82,10 @@ $monitorFieldsFromPost = function () use ($db): array {
         'attach_report' => ($collector === 'OpenCtemEvidenceCollector' && isset($_POST['attach_report'])) ? 1 : 0,
     ], null];
 };
+
+// The words for a stored result and frequency
+$monitorResultLabel = fn(?string $r): string => t('grc_monitors.result_' . (in_array($r, ['pass', 'fail', 'warning', 'error'], true) ? $r : 'not_run'));
+$monitorFrequencyLabel = fn(?string $f): string => in_array($f, ['hourly', 'daily', 'weekly', 'monthly'], true) ? t('grc_monitors.freq_' . $f) : '-';
 
 // POST handlers
 require __DIR__ . '/includes/pages/grc-monitors/actions.php';
@@ -114,6 +120,15 @@ $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
 $editMonitor = null;
 if ($editId > 0 && !$readOnly) {
     $editMonitor = $db->fetchOne('SELECT * FROM grc_continuous_monitors WHERE id = :id', [':id' => $editId]);
+}
+// A form that was refused comes back with what was typed, not with the stored values
+$postedForm = $msgType === 'danger' && in_array($_POST['action'] ?? '', ['create_monitor', 'update_monitor'], true);
+if ($postedForm) {
+    $typed = array_map(fn($v) => is_string($v) ? $v : '', array_intersect_key($_POST, array_flip(
+        ['name', 'description', 'integration_id', 'check_type', 'collector_class', 'collector_config', 'frequency'])));
+    $editMonitor = $typed + ['id' => $editMonitor['id'] ?? null, 'is_enabled' => isset($_POST['is_enabled']) ? 1 : 0,
+        'attach_report' => isset($_POST['attach_report']) ? 1 : 0,
+        'control_ids' => json_encode(array_map('intval', (array)($_POST['control_ids'] ?? [])))];
 }
 
 // Get integrations and controls for forms
@@ -184,9 +199,9 @@ $currentPage = 'grc_monitors';
                 </div>
                 <div class="detail-grid">
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_status')); ?></div><div class="value"><span class="enabled-badge <?php echo $monitorDetail['is_enabled'] ? 'on' : 'off'; ?>"><?php echo e($monitorDetail['is_enabled'] ? t('grc_monitors.enabled') : t('grc_monitors.disabled')); ?></span></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_last_result')); ?></div><div class="value"><?php echo e(ucfirst($monitorDetail['last_result'] ?? 'Not run')); ?></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_frequency')); ?></div><div class="value"><?php echo e(ucfirst($monitorDetail['frequency'] ?? '-')); ?></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_integration')); ?></div><div class="value"><?php echo e($monitorDetail['integration_name'] ?? '-'); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_last_result')); ?></div><div class="value"><?php echo e($monitorResultLabel($monitorDetail['last_result'])); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_frequency')); ?></div><div class="value"><?php echo e($monitorFrequencyLabel($monitorDetail['frequency'])); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_integration')); ?></div><div class="value"><?php echo e($monitorDetail['integration_name'] ?? t('grc_monitors.no_integration')); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_check_type')); ?></div><div class="value"><?php echo e($monitorDetail['check_type'] ?? '-'); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_last_run')); ?></div><div class="value"><?php echo $monitorDetail['last_run_at'] ? e(date('M j, Y g:i A', strtotime($monitorDetail['last_run_at']))) : e(t('grc_monitors.never')); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_monitors.label_next_run')); ?></div><div class="value"><?php echo $monitorDetail['next_run_at'] ? e(date('M j, Y g:i A', strtotime($monitorDetail['next_run_at']))) : '-'; ?></div></div>
@@ -208,7 +223,7 @@ $currentPage = 'grc_monitors';
                     <?php foreach ($monitorHistory as $h): ?>
                     <tr>
                         <td><?php echo e(date('M j, Y g:i A', strtotime($h['run_at']))); ?></td>
-                        <td><span class="history-result <?php echo e($h['result']); ?>"><?php echo e(ucfirst($h['result'])); ?></span></td>
+                        <td><span class="history-result <?php echo e($h['result']); ?>"><?php echo e($monitorResultLabel($h['result'])); ?></span></td>
                         <td><?php echo $h['duration_ms'] ? e($h['duration_ms'] . 'ms') : '-'; ?></td>
                         <td style="font-size:12px;color:#6b7280;"><?php echo e($h['error_message'] ?? '-'); ?></td>
                     </tr>
@@ -220,16 +235,16 @@ $currentPage = 'grc_monitors';
                 <?php endif; ?>
             </div>
 
-            <?php elseif (($editMonitor || isset($_GET['new'])) && !$readOnly): ?>
+            <?php elseif (($editMonitor || isset($_GET['new'])) && !$readOnly): $isEdit = !empty($editMonitor['id']); ?>
             <!-- Create/Edit Monitor -->
             <a href="grc-monitors.php" class="back-link">&larr; <?php echo e(t('grc_monitors.back_to_monitors')); ?></a>
 
             <div class="grc-form">
-                <h3 style="margin:0 0 16px;font-size:16px;color:#333;"><?php echo e($editMonitor ? t('grc_monitors.configure_monitor') : t('grc_monitors.create_monitor')); ?></h3>
+                <h3 style="margin:0 0 16px;font-size:16px;color:#333;"><?php echo e($isEdit ? t('grc_monitors.configure_monitor') : t('grc_monitors.create_monitor')); ?></h3>
                 <form method="post">
                     <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                    <input type="hidden" name="action" value="<?php echo $editMonitor ? 'update_monitor' : 'create_monitor'; ?>">
-                    <?php if ($editMonitor): ?>
+                    <input type="hidden" name="action" value="<?php echo $isEdit ? 'update_monitor' : 'create_monitor'; ?>">
+                    <?php if ($isEdit): ?>
                     <input type="hidden" name="monitor_id" value="<?php echo (int)$editMonitor['id']; ?>">
                     <?php endif; ?>
 
@@ -242,8 +257,8 @@ $currentPage = 'grc_monitors';
                     <div class="form-row-3">
                         <div>
                             <label for="integration_id"><?php echo e(t('grc_monitors.integration')); ?></label>
-                            <select id="integration_id" name="integration_id">
-                                <option value="">-- <?php echo e(t('grc_monitors.none')); ?> --</option>
+                            <select id="integration_id" name="integration_id" required>
+                                <option value="">-- <?php echo e(t('grc_monitors.select_integration')); ?> --</option>
                                 <?php foreach ($integrations as $intg): ?>
                                 <option value="<?php echo (int)$intg['id']; ?>" <?php echo ((int)($editMonitor['integration_id'] ?? 0)) === (int)$intg['id'] ? 'selected' : ''; ?>><?php echo e($intg['name']); ?> (<?php echo e($intg['integration_type']); ?>)</option>
                                 <?php endforeach; ?>
@@ -260,7 +275,7 @@ $currentPage = 'grc_monitors';
                             <label for="frequency"><?php echo e(t('grc_monitors.frequency')); ?></label>
                             <select id="frequency" name="frequency">
                                 <?php foreach (['hourly', 'daily', 'weekly', 'monthly'] as $f): ?>
-                                <option value="<?php echo e($f); ?>" <?php echo ($editMonitor['frequency'] ?? 'daily') === $f ? 'selected' : ''; ?>><?php echo e(ucfirst($f)); ?></option>
+                                <option value="<?php echo e($f); ?>" <?php echo ($editMonitor['frequency'] ?? 'daily') === $f ? 'selected' : ''; ?>><?php echo e($monitorFrequencyLabel($f)); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -281,14 +296,14 @@ $currentPage = 'grc_monitors';
                         </div>
                     </div>
 
-                    <label><?php echo e(t('grc_monitors.linked_controls')); ?></label>
+                    <label for="mn-control-ids"><?php echo e(t('grc_monitors.linked_controls')); ?></label>
                     <?php
                     $selectedControlIds = [];
                     if ($editMonitor && !empty($editMonitor['control_ids'])) {
                         $selectedControlIds = json_decode($editMonitor['control_ids'], true) ?: [];
                     }
                     ?>
-                    <select name="control_ids[]" multiple style="min-height:100px;">
+                    <select id="mn-control-ids" name="control_ids[]" multiple style="min-height:100px;">
                         <?php foreach ($allControls as $ac): ?>
                         <option value="<?php echo (int)$ac['id']; ?>" <?php echo in_array((int)$ac['id'], $selectedControlIds) ? 'selected' : ''; ?>><?php echo e($ac['control_ref']); ?> - <?php echo e($ac['title']); ?></option>
                         <?php endforeach; ?>
@@ -319,7 +334,7 @@ $currentPage = 'grc_monitors';
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary"><?php echo e($editMonitor ? t('grc_monitors.update_monitor') : t('grc_monitors.create_monitor')); ?></button>
+                    <button type="submit" class="btn btn-primary"><?php echo e($isEdit ? t('grc_monitors.update_monitor') : t('grc_monitors.create_monitor')); ?></button>
                     <a href="grc-monitors.php" class="btn btn-outline"><?php echo e(t('grc_monitors.cancel')); ?></a>
                 </form>
             </div>
@@ -354,11 +369,11 @@ $currentPage = 'grc_monitors';
                     <tr>
                         <td><span class="monitor-dot <?php echo e($mon['last_result'] ?? 'not_run'); ?>"></span></td>
                         <td><a href="grc-monitors.php?view=<?php echo (int)$mon['id']; ?>" style="color:#3b82f6;text-decoration:none;font-weight:500;"><?php echo e($mon['name']); ?></a></td>
-                        <td><?php echo e($mon['integration_name'] ?? '-'); ?></td>
+                        <td><?php if ($mon['integration_name']): ?><?php echo e($mon['integration_name']); ?><?php else: ?><span style="color:#92400e;"><?php echo e(t('grc_monitors.no_integration')); ?></span><?php endif; ?></td>
                         <td><?php echo e($mon['check_type'] ?? '-'); ?></td>
-                        <td><?php echo e(ucfirst($mon['frequency'] ?? '-')); ?></td>
+                        <td><?php echo e($monitorFrequencyLabel($mon['frequency'])); ?></td>
                         <td><?php echo $mon['last_run_at'] ? e(date('M j, g:i A', strtotime($mon['last_run_at']))) : 'Never'; ?></td>
-                        <td><span class="history-result <?php echo e($mon['last_result'] ?? 'not_run'); ?>"><?php echo e(ucfirst($mon['last_result'] ?? 'Not run')); ?></span></td>
+                        <td><span class="history-result <?php echo e($mon['last_result'] ?? 'not_run'); ?>"><?php echo e($monitorResultLabel($mon['last_result'])); ?></span></td>
                         <td><span class="enabled-badge <?php echo $mon['is_enabled'] ? 'on' : 'off'; ?>"><?php echo e($mon['is_enabled'] ? t('grc_monitors.on') : t('grc_monitors.off')); ?></span></td>
                         <?php if (!$readOnly): ?>
                         <td style="white-space:nowrap;">
@@ -366,7 +381,7 @@ $currentPage = 'grc_monitors';
                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                 <input type="hidden" name="action" value="run_monitor">
                                 <input type="hidden" name="monitor_id" value="<?php echo (int)$mon['id']; ?>">
-                                <button type="submit" class="btn btn-sm btn-success" title="<?php echo e(t('grc_monitors.run_now_title')); ?>"><?php echo e(t('grc_monitors.run')); ?></button>
+                                <button type="submit" class="btn btn-sm btn-success" title="<?php echo e(t('grc_monitors.run_now_title')); ?>" data-confirm="<?php echo e(t('grc_monitors.confirm_run')); ?>"><?php echo e(t('grc_monitors.run')); ?></button>
                             </form>
                             <form method="post" style="display:inline;">
                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
@@ -400,8 +415,7 @@ $currentPage = 'grc_monitors';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc_monitors.all_rights_reserved')); ?></span>
                 </p>
             </div>

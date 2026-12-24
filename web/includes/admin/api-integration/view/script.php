@@ -22,7 +22,7 @@
         panels.custom.style.display    = val === 'custom'    ? '' : 'none';
         panels.anthropic.style.display = val === 'anthropic' ? '' : 'none';
         panels.openai.style.display    = val === 'openai'    ? '' : 'none';
-        panels.shared.style.display    = (val === 'disabled' || val === 'custom' || val === 'anthropic' || val === 'openai') ? 'none' : '';
+        panels.shared.style.display    = val === 'openwebui' ? '' : 'none';
 
         // Highlight active choice card
         document.querySelectorAll('.api-choice').forEach(function(card) {

@@ -2,7 +2,7 @@
 /**
  * DocumentTextExtractor — Extract readable text from encrypted vendor documents.
  *
- * Supports PDF (via pdftotext), CSV (direct read), XLSX (ZipArchive + SimpleXML),
+ * Supports PDF (via pdftotext), CSV (direct read), saved web pages (HTML), XLSX (ZipArchive + SimpleXML),
  * and XLS (binary string scan with CSV fallback).
  *
  * Author: Tim Rice
@@ -18,6 +18,7 @@ class DocumentTextExtractor
     public const SUPPORTED_MIME_TYPES = [
         'application/pdf',
         'text/csv',
+        'text/html',
         'application/vnd.ms-excel',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ];
@@ -28,9 +29,10 @@ class DocumentTextExtractor
      * @param string $decryptedData  Raw binary file content
      * @param string $mimeType       MIME type of the document
      * @param int    $maxChars       Maximum characters to return
+     * @param int    $maxPages       Pages of a PDF to read
      * @return string|null           Extracted text, or null on failure
      */
-    public static function extract(string $decryptedData, string $mimeType, int $maxChars = 8000): ?string
+    public static function extract(string $decryptedData, string $mimeType, int $maxChars = 8000, int $maxPages = 10): ?string
     {
         if (empty($decryptedData)) {
             return null;
@@ -40,7 +42,11 @@ class DocumentTextExtractor
 
         switch ($mimeType) {
             case 'application/pdf':
-                $text = self::extractPdf($decryptedData, $maxChars);
+                $text = self::extractPdf($decryptedData, $maxPages);
+                break;
+
+            case 'text/html':
+                $text = self::htmlText($decryptedData);
                 break;
 
             case 'text/csv':
@@ -73,10 +79,64 @@ class DocumentTextExtractor
         return $text;
     }
 
+    /** A text file as UTF-8 without a byte order mark, whatever program saved it. */
+    private static function utf8(string $data): string
+    {
+        foreach (["\xEF\xBB\xBF" => 'UTF-8', "\xFF\xFE" => 'UTF-16LE', "\xFE\xFF" => 'UTF-16BE'] as $mark => $set) {
+            if (str_starts_with($data, $mark)) return mb_scrub((string)mb_convert_encoding(substr($data, strlen($mark)), 'UTF-8', $set), 'UTF-8');
+        }
+        return mb_check_encoding($data, 'UTF-8') ? $data : (string)mb_convert_encoding($data, 'UTF-8', 'Windows-1252');
+    }
+
+    /**
+     * Visible text of a web page with its lines and table rows kept, so a table of categories stays readable.
+     * One pass over the page: a page made to be slow to read costs no more than any other.
+     */
+    public static function htmlText(string $html): string
+    {
+        $html = self::utf8($html);
+        $low = strtolower($html);
+        $out = '';
+        $pos = 0;
+        $unclosed = [];
+        while (($lt = strpos($html, '<', $pos)) !== false) {
+            $out .= preg_replace('/\s+/', ' ', substr($html, $pos, $lt - $pos));
+            if (!preg_match('~\G<(?:!--|[!?]|/?([a-z][a-z0-9]*))~', $low, $m, 0, $lt)) {
+                $out .= '<';
+                $pos = $lt + 1;
+                continue;
+            }
+            $isComment = $m[0] === '<!--';
+            $end = strpos($html, $isComment ? '-->' : '>', $lt);
+            if ($end === false) return self::tidyText($out);
+            $pos = $end + ($isComment ? 3 : 1);
+            $tag = $m[1] ?? '';
+            if (in_array($tag, ['script', 'style', 'noscript', 'svg', 'template'], true) && $m[0][1] !== '/') {
+                $pos = strpos($low, "</{$tag}", $pos);
+                if ($pos === false) return self::tidyText($out);
+            } elseif (($tag === 'nav' || $tag === 'footer') && $m[0][1] !== '/') {
+                // Menus are not part of the document; one that never closes is read, so that nothing is lost
+                $close = $unclosed[$tag] ?? false ? false : strpos($low, "</{$tag}", $pos);
+                $close === false ? $unclosed[$tag] = true : $pos = $close;
+            } elseif (($tag === 'td' || $tag === 'th') && $m[0][1] === '/') {
+                $out .= ' | ';
+            } elseif (in_array($tag, ['br', 'p', 'div', 'li', 'tr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section', 'dt', 'dd'], true)) {
+                $out .= "\n";
+            }
+        }
+        return self::tidyText($out . preg_replace('/\s+/', ' ', substr($html, $pos)));
+    }
+
+    private static function tidyText(string $text): string
+    {
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim((string)preg_replace(['/[ \t\x{A0}]+/u', '/ ?\n[ \n]*/'], [' ', "\n"], $text));
+    }
+
     /**
      * Extract text from PDF using pdftotext CLI.
      */
-    private static function extractPdf(string $data, int $maxChars): ?string
+    private static function extractPdf(string $data, int $maxPages): ?string
     {
         $tmpFile = null;
         $tmpOut = null;
@@ -87,7 +147,7 @@ class DocumentTextExtractor
             $tmpOut = $tmpFile . '.txt';
             // Use proc_open (exec is disabled in php-hardening.ini).
             // Use pipes instead of /dev/null — open_basedir blocks /dev/null access.
-            $cmd = ['/usr/bin/pdftotext', '-l', '10', '-enc', 'UTF-8', $tmpFile, $tmpOut];
+            $cmd = ['/usr/bin/timeout', '-k', '5', '60', '/usr/bin/pdftotext', '-l', (string)max(1, $maxPages), '-enc', 'UTF-8', $tmpFile, $tmpOut];
             $desc = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
             $proc = proc_open($cmd, $desc, $pipes);
             if (!is_resource($proc)) {
@@ -123,14 +183,11 @@ class DocumentTextExtractor
      */
     private static function extractCsv(string $data, int $maxChars): ?string
     {
-        // Handle BOM
-        if (substr($data, 0, 3) === "\xEF\xBB\xBF") {
-            $data = substr($data, 3);
-        }
+        $data = self::utf8($data);
 
         // Parse CSV rows into readable tab-separated lines
         $lines = [];
-        $rows = str_getcsv_rows($data);
+        $rows = str_getcsv_rows($data, $maxChars);
         if (empty($rows)) {
             // Fallback: return raw text
             return mb_substr($data, 0, $maxChars);
@@ -359,16 +416,21 @@ class DocumentTextExtractor
 
 /**
  * Parse a CSV string into an array of rows.
- * Each row is an array of field values.
+ * Each row is an array of field values. Empty rows are left out, and reading stops once $maxChars are certain, so a
+ * file of millions of empty rows or cells cannot use up the memory.
  */
-function str_getcsv_rows(string $csvString): array
+function str_getcsv_rows(string $csvString, int $maxChars = PHP_INT_MAX): array
 {
     $rows = [];
+    $size = 0;
     $stream = fopen('php://temp', 'r+');
-    fwrite($stream, $csvString);
+    fwrite($stream, $maxChars < 1000000 ? mb_strcut($csvString, 0, $maxChars * 8, 'UTF-8') : $csvString);
     rewind($stream);
-    while (($row = fgetcsv($stream)) !== false) {
+    while (($row = fgetcsv($stream, null, ',', '"', '\\')) !== false) {
+        if ($row === [null]) continue;
         $rows[] = $row;
+        $size += 1 + array_sum(array_map('strlen', $row));
+        if ($size > $maxChars * 4.0) break;
     }
     fclose($stream);
     return $rows;

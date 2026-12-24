@@ -9,8 +9,8 @@
         $addBreaches = trim($_POST['add_breaches_in_three_years'] ?? '');
         $addDl = trim($_POST['add_downloadbytes'] ?? '');
         $addUl = trim($_POST['add_uploadbytes'] ?? '');
-        $addFs = trim($_POST['add_filesharing'] ?? '');
-        $addMfa = trim($_POST['add_mfasupport'] ?? '');
+        $addFs = (string)shadowSaasYesNo((string)($_POST['add_filesharing'] ?? ''));
+        $addMfa = (string)shadowSaasYesNo((string)($_POST['add_mfasupport'] ?? ''));
         $addDesc = trim($_POST['add_description'] ?? '');
         $addRisk = trim($_POST['add_risk_score'] ?? '');
         $addRiskType = trim($_POST['add_risk_type'] ?? '');

@@ -233,6 +233,7 @@ function pbForm(array $p, string $csrfToken): void
                 <?php endforeach; ?>
             </main>
         </div>
+<?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>

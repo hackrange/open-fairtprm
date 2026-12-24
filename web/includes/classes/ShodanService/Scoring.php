@@ -196,10 +196,8 @@ trait ShodanServiceScoring
                 }
             }
 
-            // Determine traffic light from averaged score
-            $trafficLight = 'red';
-            if ($avgScore >= 75) $trafficLight = 'green';
-            elseif ($avgScore >= 50) $trafficLight = 'yellow';
+            // The same rule as a single scan: the share of passed checks
+            $trafficLight = ShodanClient::trafficLightFor((int)$totalPositive, (int)$totalNegative);
 
             // Build the aggregated scoreData
             $scoreData = [
@@ -234,6 +232,10 @@ trait ShodanServiceScoring
 
         // Update the vendor's current score with the aggregated result
         $this->updateCurrentScore($vendorOnboardingId, $scoreData['score'], $sourceTable);
+
+        // An outside rating whose source was switched off would stay in the average for good
+        require_once __DIR__ . '/../SRSService.php';
+        SRSService::removeSwitchedOffScore($this->db, $vendorOnboardingId, $sourceTable);
 
         return $scoreData;
     }

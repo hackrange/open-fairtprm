@@ -89,7 +89,7 @@
                     html += '<div style="font-size: 12px; color: #6b7280; margin-top: 2px; overflow-wrap: anywhere;">' + escapeHtml(vendor.vendor_domain) + '</div>';
                 }
                 if (vendor.stakeholder_name) {
-                    html += '<div style="font-size: 11px; color: #9ca3af; margin-top: 2px;">' + (isShadow ? 'RM: ' : 'Stakeholder: ') + escapeHtml(vendor.stakeholder_name) + '</div>';
+                    html += '<div class="vs-stakeholder" title="' + escapeHtml(vendor.stakeholder_name).replace(/"/g, '&quot;') + '" style="font-size: 11px; color: #9ca3af; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + (isShadow ? 'RM: ' : 'Stakeholder: ') + escapeHtml(vendor.stakeholder_name) + '</div>';
                 }
                 html += '</div>';
 

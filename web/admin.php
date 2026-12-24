@@ -34,6 +34,12 @@ if (isset($_GET['stop_impersonation']) && $auth->isImpersonating()) {
     exit;
 }
 
+// The old AI page is gone; its address leads to AI Integration, which knows every platform.
+if (($_GET['section'] ?? '') === 'ai-platform') {
+    header('Location: admin.php?section=ai-integration');
+    exit;
+}
+
 // Now that impersonation is handled, enforce the admin requirement.
 // Exception: cyber_tprm group members can access assessment-templates, field-reference, and workflows sections.
 $requestedSection = is_string($_GET['section'] ?? null) ? $_GET['section'] : 'home';
@@ -83,7 +89,6 @@ $sectionFiles = [
     'ai-integration' => 'api-integration.php',
     'openwebui' => 'api-integration.php',
     'api'       => 'api-integration.php',
-    'ai-platform' => 'ai-platform.php',
     'api-management' => 'api-tokens.php',
     'api-tokens' => 'api-tokens.php',
     'srs'       => 'srs.php',
@@ -332,8 +337,7 @@ if ($originalMethod !== 'POST' || !empty($success)) {
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('admin.all_rights_reserved')); ?></span>
                     </p>
                 </div>

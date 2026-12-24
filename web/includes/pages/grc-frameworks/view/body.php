@@ -279,7 +279,7 @@
             <?php if (!empty($allAssessments)): ?>
             <div style="margin-bottom:24px;padding:14px 20px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;">
                 <div style="display:flex;align-items:center;gap:12px;">
-                    <label style="font-size:13px;font-weight:600;color:#374151;white-space:nowrap;"><?php echo e(t('grc_frameworks.assessment_label')); ?></label>
+                    <label for="assessmentSelector" style="font-size:13px;font-weight:600;color:#374151;white-space:nowrap;"><?php echo e(t('grc_frameworks.assessment_label')); ?></label>
                     <select id="assessmentSelector" style="flex:1;max-width:500px;padding:7px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;">
                         <option value="">-- <?php echo e(t('grc_frameworks.select_assessment')); ?> --</option>
                         <?php foreach ($allAssessments as $aItem): ?>
@@ -427,19 +427,11 @@
                 <div style="text-align:center;font-size:11px;color:#6b7280;margin-bottom:4px;"><?php echo e(t('grc_frameworks.impact')); ?> &rarr;</div>
                 <div class="heatmap">
                     <?php
-                    function getHeatColor($l, $i) {
-                        $s = $l * $i;
-                        if ($s >= 20) return 'hc-darkred';
-                        if ($s >= 12) return 'hc-red';
-                        if ($s >= 6) return 'hc-orange';
-                        if ($s >= 3) return 'hc-yellow';
-                        return 'hc-green';
-                    }
                     for ($hl = 5; $hl >= 1; $hl--):
                     ?>
                     <div class="heatmap-label"><?php echo $hl; ?></div>
                     <?php for ($hi = 1; $hi <= 5; $hi++): ?>
-                    <div class="heatmap-cell <?php echo getHeatColor($hl, $hi); ?>"><?php echo $heatmapData[$hl][$hi] > 0 ? $heatmapData[$hl][$hi] : ''; ?></div>
+                    <div class="heatmap-cell <?php echo riskHeatColor($hl, $hi, $rc); ?>"><?php echo $heatmapData[$hl][$hi] > 0 ? $heatmapData[$hl][$hi] : ''; ?></div>
                     <?php endfor; ?>
                     <?php endfor; ?>
                     <div class="heatmap-label"></div>
@@ -469,8 +461,7 @@
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc_frameworks.all_rights_reserved')); ?></span>
                 </p>
             </div>

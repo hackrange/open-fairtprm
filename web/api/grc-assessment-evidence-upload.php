@@ -135,12 +135,21 @@ if ($responseId <= 0) {
 
 // Verify the assessment response exists in the database
 $response = $db->fetchOne(
-    'SELECT id, assessment_id FROM grc_assessment_responses WHERE id = :id',
+    'SELECT id, assessment_id, question_id FROM grc_assessment_responses WHERE id = :id',
     [':id' => $responseId]
 );
 if (!$response) {
     echo json_encode(['success' => false, 'error' => 'Assessment response not found.', 'csrf_token' => $newToken]);
     exit;
+}
+
+// A contributor changes the evidence of the questions they have a task for, nothing else
+if (!$isAdmin && !$isCyberGRC && $isContributor && $action !== 'list') {
+    $mine = UnifiedAssessmentService::getInstance()->getAnswerableQuestionIds((int)$response['assessment_id'], (int)$user['id']);
+    if (!in_array((int)$response['question_id'], $mine, true)) {
+        echo json_encode(['success' => false, 'error' => t('grc-assessment.err_not_your_question'), 'csrf_token' => $newToken]);
+        exit;
+    }
 }
 
 // ============================================================================
@@ -303,18 +312,11 @@ if ($action === 'upload') {
     $fileData = null;
 
     // ---- Generate evidence_ref (EV-001, EV-002, ...) ------------------------
-    // Uses a SELECT ... FOR UPDATE pattern within a transaction to prevent
-    // duplicate refs under concurrent uploads.
+    // The column is unique, so two uploads at the same moment cannot share a number: the second one fails.
     try {
         $db->query('START TRANSACTION');
 
-        $lastRef = $db->fetchOne("SELECT evidence_ref FROM grc_evidence ORDER BY id DESC LIMIT 1 FOR UPDATE");
-        if ($lastRef && preg_match('/^EV-(\d+)$/', $lastRef['evidence_ref'], $m)) {
-            $num = (int)$m[1] + 1;
-        } else {
-            $num = 1;
-        }
-        $ref = 'EV-' . str_pad($num, 3, '0', STR_PAD_LEFT);
+        $ref = GRCService::getInstance()->nextEvidenceRef();
 
         // ---- Insert evidence record -----------------------------------------
         $db->insert('grc_evidence', [

@@ -6,8 +6,8 @@
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
  *
- * Emails every active Cyber TPRM member about certificates on vendors' Documents tabs: 30 days before one expires,
- * and again once it has expired. Each person hears of each step once.
+ * Emails the recipients chosen under Admin > Scheduler about certificates on vendors' Documents tabs: 30 days before
+ * one expires, and again once it has expired. Each person hears of each step once. Off until it is switched on.
  *
  * Usage: php certificate-reminders.php [--dry-run] [--verbose] [--date=YYYY-MM-DD]
  */
@@ -49,6 +49,11 @@ if (!$cron->acquireLock()) {
 }
 $db = Database::getInstance();
 try {
+    if (!$dryRun && getAppConfig('cron_certificate_reminders_enabled', '0') !== '1') {
+        CronHelper::info('Switched off under Admin > Scheduler. Nothing to do.');
+        $cron->releaseLock();
+        exit(0);
+    }
     if (!$dryRun && !(new EmailService($db, new Encryption()))->isEnabled()) {
         CronHelper::info('Email is off. Nothing to do.');
         $cron->releaseLock();

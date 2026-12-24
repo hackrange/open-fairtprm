@@ -5,6 +5,7 @@ require_once __DIR__ . '/AIPlatformService/Usage.php';
 require_once __DIR__ . '/AIPlatformService/Dispatch.php';
 require_once __DIR__ . '/AIPlatformService/Search.php';
 require_once __DIR__ . '/AIPlatformService/Providers.php';
+require_once __DIR__ . '/AIPlatformService/PageReader.php';
 
 /**
  * AI Platform Service - Unified OpenWebUI & LibreChat Integration
@@ -31,7 +32,8 @@ class AIPlatformService {
         AIPlatformServiceUsage,
         AIPlatformServiceDispatch,
         AIPlatformServiceSearch,
-        AIPlatformServiceProviders;
+        AIPlatformServiceProviders,
+        AIPlatformPageReader;
 
     private static $instance = null;
     private $db;

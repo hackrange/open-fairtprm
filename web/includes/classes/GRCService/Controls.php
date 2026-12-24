@@ -161,6 +161,14 @@ trait GRCServiceControls
     // CROSSWALK - The "Apptega" Feature
     // =========================================================================
 
+    /** The next free EV-NNN number. Monitors and integrations use refs of their own (EV-AUTO-, ...), which do not count. */
+    public function nextEvidenceRef(): string {
+        $row = $this->db->fetchOne(
+            "SELECT MAX(CAST(SUBSTRING(evidence_ref, 4) AS UNSIGNED)) AS n FROM grc_evidence WHERE evidence_ref REGEXP '^EV-[0-9]+$'"
+        );
+        return 'EV-' . str_pad((string)((int)($row['n'] ?? 0) + 1), 3, '0', STR_PAD_LEFT);
+    }
+
     /**
      * Find all requirements in a target framework that share controls with
      * a given source framework. This is the magic of crosswalking:

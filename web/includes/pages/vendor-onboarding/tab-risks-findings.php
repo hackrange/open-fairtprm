@@ -8,6 +8,11 @@
                         $sevColors = ['critical' => '#991b1b', 'high' => '#dc2626', 'medium' => '#ea580c', 'low' => '#ca8a04', 'info' => '#6b7280', 'positive' => '#166534', 'negative' => '#991b1b'];
                         $sevBgs = ['critical' => '#fef2f2', 'high' => '#fef2f2', 'medium' => '#fff7ed', 'low' => '#fefce8', 'info' => '#f9fafb', 'positive' => '#dcfce7', 'negative' => '#fef2f2'];
                         $sevBorders = ['critical' => '#fecaca', 'high' => '#fed7aa', 'medium' => '#fde68a', 'low' => '#fef08a', 'info' => '#e5e7eb', 'positive' => '#bbf7d0', 'negative' => '#fecaca'];
+                        // The names used under "Category Scores"
+                        $scanCategoryNames = [];
+                        foreach (['tls_crypto', 'network_security', 'app_hardening', 'vuln_exposure', 'email_security'] as $c) {
+                            $scanCategoryNames[$c] = t('vendor-onboarding.cat_' . $c);
+                        }
                         $srsDetailUrl = 'vendor-srs-details.php?id=' . $requestId;
                         ?>
 
@@ -163,7 +168,7 @@
                                                     <div style="font-size: 11px; color: #999; margin-top: 2px;"><?php echo e(t('vendor-onboarding.service_prefix')); ?> <?php echo e($fd['service_name']); ?></div>
                                                 <?php endif; ?>
                                             </td>
-                                            <td style="padding: 8px 12px; color: #666;"><?php echo e(ucwords(str_replace('_', ' ', $fd['category'] ?: $fd['finding_type']))); ?></td>
+                                            <td style="padding: 8px 12px; color: #666;"><?php $fdCat = (string)($fd['category'] ?: $fd['finding_type']); echo e($scanCategoryNames[$fdCat] ?? ucwords(str_replace('_', ' ', $fdCat))); ?></td>
                                             <td style="padding: 8px 12px; color: #999; font-size: 12px;"><?php echo e($fdTarget ?: '-'); ?></td>
                                         </tr>
                                         <?php endforeach; ?>

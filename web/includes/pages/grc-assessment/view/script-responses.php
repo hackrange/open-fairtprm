@@ -49,6 +49,7 @@
                 noteSaved(data);
                 updateScoreDisplays(resp);
             }
+            if (resp.success && data.question_id) showSavedAnswer(data.question_id, resp);
             if (!resp.success) {
                 alert(<?php echo json_encode(t('grc-assessment.js_error_prefix')); ?> + (resp.error || <?php echo json_encode(t('grc-assessment.js_unknown_error')); ?>));
             }
@@ -66,6 +67,27 @@
             }
         })
         .catch(function(err) { console.error('Save error:', err); });
+    }
+
+    // Reload the page, but not over a note that is still waiting to be saved
+    function reloadWhenSaved(tries) {
+        var open = Array.prototype.some.call(document.querySelectorAll('.notes-textarea'), noteChanged);
+        if (open && (tries || 0) < 10) setTimeout(function() { reloadWhenSaved((tries || 0) + 1); }, 500);
+        else location.reload();
+    }
+
+    // The server works out the conformity from the rating, and a changed answer loses its validation: show both
+    function showSavedAnswer(qid, resp) {
+        var card = document.getElementById('q-' + qid);
+        if (!card) return;
+        var sel = card.querySelector('.conformity-select');
+        if (sel && resp.conformity_status) sel.value = resp.conformity_status;
+        var gap = card.querySelector('.gap-badge');
+        if (gap) gap.hidden = ['non_conforming', 'partial'].indexOf(resp.conformity_status) === -1;
+        if (resp.validation_status === 'pending') {
+            card.setAttribute('data-validated', '0');
+            card.querySelectorAll('.validated-badge, .rejected-badge').forEach(function(b) { b.remove(); });
+        }
     }
 
     function recalculateScores() {
@@ -136,6 +158,7 @@
             if (resp.success) {
                 closeModal('taskOverlay');
                 alert(<?php echo json_encode(t('grc-assessment.js_task_prefix')); ?> + resp.ref + <?php echo json_encode(t('grc-assessment.js_task_created_suffix')); ?>);
+                reloadWhenSaved();   // the task list and the Assigned badge come from the server
             } else {
                 alert(<?php echo json_encode(t('grc-assessment.js_error_prefix')); ?> + (resp.error || <?php echo json_encode(t('grc-assessment.js_unknown_error')); ?>));
             }

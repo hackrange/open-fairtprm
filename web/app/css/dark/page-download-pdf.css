@@ -1,33 +1,25 @@
 /* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
-html[data-theme="dark"] body { color: #bcbcbc; background: #161616 }
-html[data-theme="dark"] .report-header { border-bottom: 3px solid #ff6543 }
-html[data-theme="dark"] .report-header .report-info h1 { color: #e8e8e8 }
-html[data-theme="dark"] .report-header .report-info .subtitle { color: #a3a3a3 }
-html[data-theme="dark"] .report-header .report-info p { color: #999999 }
-html[data-theme="dark"] .vendor-title { background: #000000; color: #ffffff }
-html[data-theme="dark"] .fair-results { background: #181919; border: 3px solid #ff6543 }
-html[data-theme="dark"] .fair-results h3 { color: #ff6543; border-bottom: 2px solid #4b4028 }
-html[data-theme="dark"] .fair-metric { background: #161616; border-left: 4px solid #4b4028 }
-html[data-theme="dark"] .fair-metric .label { color: #a3a3a3 }
-html[data-theme="dark"] .fair-metric .value { color: #bcbcbc }
-html[data-theme="dark"] .fair-metric .description { color: #999999 }
-html[data-theme="dark"] .risk-level-box { background: #161616 }
-html[data-theme="dark"] .risk-level-box .label { color: #a3a3a3 }
-html[data-theme="dark"] .executive-summary { background: #161616; border: 1px solid #3b3b3b }
-html[data-theme="dark"] .executive-summary h3 { color: #ff6543; border-bottom: 2px solid #333333 }
-html[data-theme="dark"] .executive-summary h4 { color: #bcbcbc }
-html[data-theme="dark"] .section-header { background: #000000; color: #ffffff }
-html[data-theme="dark"] .field { background: #181919; border-left: 3px solid #4b4028 }
-html[data-theme="dark"] .field-label { color: #ababab }
-html[data-theme="dark"] .field-value { color: #bcbcbc }
-html[data-theme="dark"] .print-button { background: #372a0a; color: #ffffff; box-shadow: 0 4px 12px rgba(63, 39, 0, 0.3) }
-html[data-theme="dark"] .print-button:hover { background: #e6ae0f }
-html[data-theme="dark"] .generate-button { background: #28a745; color: #ffffff; box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) }
-html[data-theme="dark"] .generate-button:hover { background: #218838 }
-html[data-theme="dark"] .alert-message { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) }
-html[data-theme="dark"] .alert-success { background: #1a241c; color: #9ee0a5; border: 1px solid #2f4034 }
-html[data-theme="dark"] .alert-error { background: #2c1f20; color: #ffb1b0; border: 1px solid #4e383a }
-html[data-theme="dark"] .summary-placeholder { background: #1f1b0b; border: 2px dashed #4c4029; color: #c5a253 }
-html[data-theme="dark"] .summary-placeholder h4 { color: #c5a253 }
-html[data-theme="dark"] .report-footer { border-top: 2px solid #3a3a3a; color: #999999 }
-html[data-theme="dark"] .confidential-notice { background: #1f1b0b; border: 1px solid #4c4029; color: #c5a253 }
+html[data-theme="dark"] .rp-back { color: #a5acb6 }
+html[data-theme="dark"] .rp-back:hover { color: #bbc3ce }
+html[data-theme="dark"] .rp-ok { background: #141b18; color: #8bd6b8; border: 1px solid #254134 }
+html[data-theme="dark"] .rp-bad { background: #1d1919; color: #ff9386; border: 1px solid #4e3535 }
+html[data-theme="dark"] .rp-sheet { background: #161616; border: 1px solid #363739; color: #aeb6c1 }
+html[data-theme="dark"] .rp-head { border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .rp-stamp { color: #9a9ea7 }
+html[data-theme="dark"] .rp-sheet h1 { color: #bbc3ce }
+html[data-theme="dark"] .rp-sheet h2 { color: #bbc3ce }
+html[data-theme="dark"] .rp-sub { color: #9a9ea7 }
+html[data-theme="dark"] .rp-label { color: #9a9ea7 }
+html[data-theme="dark"] .rp-note { color: #9a9ea7 }
+html[data-theme="dark"] .rp-lead { background: #181818 }
+html[data-theme="dark"] .rp-big { color: #bbc3ce }
+html[data-theme="dark"] .rp-table th, html[data-theme="dark"] .rp-table td { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .rp-table th { color: #aeb6c1 }
+html[data-theme="dark"] .rp-table th span { color: #9a9ea7 }
+html[data-theme="dark"] .rp-table td { color: #bbc3ce }
+html[data-theme="dark"] .rp-summary h3, html[data-theme="dark"] .rp-summary h4, html[data-theme="dark"] .rp-summary h5 { color: #bbc3ce }
+html[data-theme="dark"] .rp-hint { color: #9a9ea7 }
+html[data-theme="dark"] .rp-foot { border-top: 1px solid #363739; color: #9a9ea7 }
+@media print {
+  html[data-theme="dark"] body, html[data-theme="dark"] .main-content { background: #161616 !important }
+}

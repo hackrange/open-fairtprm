@@ -35,11 +35,6 @@ html[data-theme="dark"] .heatmap-wrapper { background: #161616; border: 1px soli
 html[data-theme="dark"] .heatmap-wrapper h3 { color: #bcbcbc }
 html[data-theme="dark"] .heatmap-cell { color: #ffffff }
 html[data-theme="dark"] .heatmap-label { color: #9a9ea7 }
-html[data-theme="dark"] .hc-green { background: #28a745 }
-html[data-theme="dark"] .hc-yellow { background: #f59e0b }
-html[data-theme="dark"] .hc-orange { background: #f97316 }
-html[data-theme="dark"] .hc-red { background: #dc3545 }
-html[data-theme="dark"] .hc-darkred { background: #991b1b }
 html[data-theme="dark"] .req-card { background: #161616; border: 1px solid #363739 }
 html[data-theme="dark"] .req-header { border-bottom: 1px solid #313233 }
 html[data-theme="dark"] .req-ref { color: var(--theme-button-color) }
@@ -69,11 +64,6 @@ html[data-theme="dark"] .btn-outline:hover { background: #1a1a1b }
   html[data-theme="dark"] .req-card { border: 1px solid #424242 }
   html[data-theme="dark"] .stat-card.active-filter { border-color: #424242 !important }
   html[data-theme="dark"] .stat-card { border: 1px solid #424242 }
-  html[data-theme="dark"] .hc-green { background: #28a745 !important }
-  html[data-theme="dark"] .hc-yellow { background: #f59e0b !important }
-  html[data-theme="dark"] .hc-orange { background: #f97316 !important }
-  html[data-theme="dark"] .hc-red { background: #dc3545 !important }
-  html[data-theme="dark"] .hc-darkred { background: #991b1b !important }
   html[data-theme="dark"] a { color: #bcbcbc !important }
 }
 html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }

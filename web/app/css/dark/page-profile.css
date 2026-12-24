@@ -25,6 +25,7 @@ html[data-theme="dark"] .user-menu a { color: var(--nav-font-color); background:
 html[data-theme="dark"] .user-menu a:hover { background: rgba(255, 255, 255, 0.1) }
 html[data-theme="dark"] .rd-navbar-brand a, html[data-theme="dark"] .rd-navbar-brand div { color: var(--nav-font-color) !important }
 html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
+html[data-theme="dark"] .footer-modern .footer-modern-body .rights, html[data-theme="dark"] .footer-modern .rights span { color: rgba(255, 255, 255, 0.7) }
 html[data-theme="dark"] .appearance-intro { color: #a3a3a3 }
 html[data-theme="dark"] .appearance-option { border: 2px solid #37393b; background: #161616 }
 html[data-theme="dark"] .appearance-option:hover { border-color: #484c50 }

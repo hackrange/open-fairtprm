@@ -51,6 +51,6 @@
             }
         } catch (Exception $e) {
             error_log('Shadow SaaS allow_zscaler error: ' . $e->getMessage());
-            $error = 'Failed to allow entry: ' . $e->getMessage();
+            $error = t('shadow-saas.allow_failed');
         }
 

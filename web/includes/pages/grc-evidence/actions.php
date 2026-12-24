@@ -28,13 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
 
             if ($title !== '') {
                 // Generate reference
-                $last = $db->fetchOne("SELECT evidence_ref FROM grc_evidence WHERE evidence_ref LIKE 'EV-%' ORDER BY id DESC LIMIT 1");
-                if ($last) {
-                    $num = (int)substr($last['evidence_ref'], 3);
-                    $ref = 'EV-' . str_pad($num + 1, 3, '0', STR_PAD_LEFT);
-                } else {
-                    $ref = 'EV-001';
-                }
+                $ref = $grc->nextEvidenceRef();
 
                 $insertData = [
                     'evidence_ref' => $ref,

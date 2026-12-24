@@ -130,7 +130,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
         .clm-tab .count { font-weight:600; margin-left:4px; }
         .clm-listbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
         .clm-search { margin-left:auto; display:flex; gap:6px; }
-        .clm-search input { padding:6px 10px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; }
+        .clm-search input { width:320px; max-width:100%; padding:6px 10px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; }
         .clm-note { font-size:13px; color:#6b7280; margin: -6px 0 16px; }
         .clm-pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; white-space:nowrap; background:#f3f4f6; color:#374151; }
         .clm-st-intake, .clm-st-drafting { background:#e0f2fe; color:#075985; }
@@ -394,6 +394,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                 <?php endif; ?>
             </main>
         </div>
+<?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
     <script src="app/js/vendor-picker.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>

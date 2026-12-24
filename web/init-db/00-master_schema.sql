@@ -309,6 +309,7 @@ CREATE TABLE IF NOT EXISTS tprm_results (
 
     -- Executive Summary (AI-generated, stored once)
     executive_summary TEXT DEFAULT NULL COMMENT 'AI-generated executive summary for PDF reports',
+    calc_factors MEDIUMTEXT NULL COMMENT 'Encrypted: what moved the calculated figure',
 
     -- Metadata
     status ENUM('draft', 'completed', 'archived') DEFAULT 'draft',
@@ -926,7 +927,7 @@ CREATE TABLE IF NOT EXISTS vendor_documents (
 CREATE TABLE IF NOT EXISTS vendor_contract_reminders (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     vendor_document_id INT UNSIGNED NOT NULL,
-    recipient_user_id INT UNSIGNED NOT NULL,
+    recipient_user_id INT UNSIGNED DEFAULT NULL,
     reminder_type VARCHAR(30) NOT NULL,
     expiration_date DATE NOT NULL,
     sent_at DATETIME DEFAULT NULL,

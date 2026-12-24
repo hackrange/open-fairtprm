@@ -51,6 +51,12 @@ if (!$sectionId || empty($questionText)) {
     exit;
 }
 
+// A condition without an answer would show the question whatever was answered.
+if ($dependsOnQuestionId && !VendorAssessmentService::dependsValues($dependsOnValue)) {
+    echo json_encode(['success' => false, 'message' => t('admin_assessment-templates.condition_needs_answer'), 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
+
 // Validate question type
 $validTypes = ['text', 'textarea', 'select', 'radio', 'checkbox', 'file', 'number', 'date', 'button_group', 'button_group_multi', 'email', 'phone', 'vat'];
 if (!in_array($questionType, $validTypes)) {

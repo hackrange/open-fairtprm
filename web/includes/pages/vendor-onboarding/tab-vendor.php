@@ -89,7 +89,7 @@
                         <?php endif; ?>
                     </button>
                     <?php endif; ?>
-                    <?php if ($hasScoreData): ?>
+                    <?php if ($hasScoreData && $canOpenScore): ?>
                     <a href="vendor-srs-details.php?id=<?php echo $requestId; ?>" style="margin-left: auto; padding: 8px 16px; border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--theme-header-color); margin-bottom: -2px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                         <img src="app/icons/graduation-hat-02.svg" alt="" width="16" height="16" style="opacity: 0.7;"> <?php echo t('vendor-onboarding.security_score_details_link'); ?>
                     </a>

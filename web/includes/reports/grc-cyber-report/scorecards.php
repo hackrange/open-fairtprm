@@ -76,7 +76,7 @@ if (!empty($scorecardDomains)) {
                     $notes = substr($notes, 0, 147) . '...';
                 }
                 // Strip HTML attributes from any user content in notes
-                $notes = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $notes);
+                $notes = preg_replace('/<(\w+)[^>]*>/', '<$1>', $notes);
 
                 $pdfHtml .= '<tr>';
                 $pdfHtml .= '<td><strong>' . $h($r['question_ref'] ?? '') . '</strong></td>';

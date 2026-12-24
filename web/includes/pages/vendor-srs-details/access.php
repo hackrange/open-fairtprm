@@ -27,8 +27,7 @@ if (!$canView && $acl->hasGroup('legal') && $acl->hasPermission('srs.view') && $
 }
 
 if (!$canView) {
-    http_response_code(403);
-    die(e(t('vendor-srs-details.access_denied')));
+    accessDeniedPage(t('vendor-srs-details.access_denied'));
 }
 
 $canDelete = !$isStakeholderView && ($acl->hasPermission('onboarding.delete') || $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm'));

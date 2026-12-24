@@ -31,10 +31,6 @@ if (!$isAdmin && !$isCyberGRC && !$isAuditor) {
 }
 
 $readOnly = $isAuditor && !$isAdmin && !$isCyberGRC;
-if ($readOnly) {
-    echo json_encode(['success' => false, 'error' => 'Read-only access.']);
-    exit;
-}
 
 // Determine request type: multipart (upload) or JSON (list/unlink)
 $isMultipart = !empty($_FILES['evidence_file']);
@@ -60,12 +56,19 @@ if ($isMultipart) {
     $requirementId = (int)($input['requirement_id'] ?? 0);
 }
 
-if (!$security->validateCSRFToken($csrfToken)) {
-    echo json_encode(['success' => false, 'error' => 'Invalid CSRF token.']);
+// The notes window reads the controls and the evidence at the same time, so a list request keeps the token it came with
+if (!$security->validateCSRFToken($csrfToken, $action !== 'list')) {
+    echo json_encode(['success' => false, 'error' => 'Invalid CSRF token.', 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
 $newToken = $security->getCSRFToken();
+
+// Auditors read the evidence and change nothing
+if ($readOnly && $action !== 'list') {
+    echo json_encode(['success' => false, 'error' => 'Read-only access.', 'csrf_token' => $newToken]);
+    exit;
+}
 
 if ($auditId <= 0 || $requirementId <= 0) {
     echo json_encode(['success' => false, 'error' => 'Audit and requirement IDs are required.', 'csrf_token' => $newToken]);
@@ -84,7 +87,9 @@ $assessment = $db->fetchOne(
     'SELECT id FROM grc_audit_requirement_assessments WHERE audit_id = :aid AND requirement_id = :rid',
     [':aid' => $auditId, ':rid' => $requirementId]
 );
-if (!$assessment) {
+if (!$assessment && $action === 'list') {
+    $assessmentId = 0;   // nothing saved yet: reading the list does not create a row
+} elseif (!$assessment) {
     $db->insert('grc_audit_requirement_assessments', [
         'audit_id' => $auditId,
         'requirement_id' => $requirementId,
@@ -135,13 +140,7 @@ if ($action === 'upload') {
     }
 
     // Generate evidence ref
-    $lastRef = $db->fetchOne("SELECT evidence_ref FROM grc_evidence ORDER BY id DESC LIMIT 1");
-    if ($lastRef) {
-        $num = (int)substr($lastRef['evidence_ref'], 3) + 1;
-        $ref = 'EV-' . str_pad($num, 3, '0', STR_PAD_LEFT);
-    } else {
-        $ref = 'EV-001';
-    }
+    $ref = GRCService::getInstance()->nextEvidenceRef();
 
     // Encrypt and store
     $encryption = new Encryption();
@@ -234,13 +233,7 @@ if ($action === 'upload') {
     }
 
     // Generate evidence ref
-    $lastRef = $db->fetchOne("SELECT evidence_ref FROM grc_evidence ORDER BY id DESC LIMIT 1");
-    if ($lastRef) {
-        $num = (int)substr($lastRef['evidence_ref'], 3) + 1;
-        $ref = 'EV-' . str_pad($num, 3, '0', STR_PAD_LEFT);
-    } else {
-        $ref = 'EV-001';
-    }
+    $ref = GRCService::getInstance()->nextEvidenceRef();
 
     $db->insert('grc_evidence', [
         'evidence_ref' => $ref,

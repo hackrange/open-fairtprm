@@ -30,7 +30,7 @@
             <h3><?php echo e(t('vendor-assessment.sections')); ?></h3>
             <div class="section-list">
                 <?php if ($assessment['allow_certificate_upload']): ?>
-                <a href="?token=<?php echo urlencode($uuid); ?>&section=-1"
+                <a href="?token=<?php echo urlencode($uuid); ?><?php echo $editQs; ?>&section=-1"
                    class="section-item <?php echo $currentSectionIndex === -1 ? 'active' : ''; ?> <?php echo $assessment['certificate_uploaded'] ? 'complete' : ''; ?>">
                     <?php if ($assessment['certificate_uploaded']): ?>
                     <span class="check">&#10003;</span>
@@ -46,7 +46,7 @@
                     $secState = $completionStatus['sections'][$section['id']] ?? null;
                     $sectionComplete = $secState && $secState['complete'] && ($secState['required'] > 0 || !empty($secState['started']));
                 ?>
-                <a href="?token=<?php echo urlencode($uuid); ?>&section=<?php echo $i; ?>"
+                <a href="?token=<?php echo urlencode($uuid); ?><?php echo $editQs; ?>&section=<?php echo $i; ?>"
                    class="section-item <?php echo $currentSectionIndex === $i ? 'active' : ''; ?> <?php echo $sectionComplete ? 'complete' : ''; ?>">
                     <?php if ($sectionComplete): ?>
                     <span class="check">&#10003;</span>
@@ -133,7 +133,7 @@
                 <div class="or-divider">
                     <span><?php echo e(t('vendor-assessment.or')); ?></span>
                 </div>
-                <a href="?token=<?php echo urlencode($uuid); ?>&section=<?php echo $navIndexes[0]; ?>" class="btn btn-secondary">
+                <a href="?token=<?php echo urlencode($uuid); ?><?php echo $editQs; ?>&section=<?php echo $navIndexes[0]; ?>" class="btn btn-secondary">
                     <?php echo e(t('vendor-assessment.continue_to_questions')); ?> &rarr;
                 </a>
                 <?php endif; ?>
@@ -142,7 +142,7 @@
                     <span><?php echo e(t('vendor-assessment.or')); ?></span>
                 </div>
 
-                <a href="?token=<?php echo urlencode($uuid); ?>&section=0" class="btn btn-secondary">
+                <a href="?token=<?php echo urlencode($uuid); ?><?php echo $editQs; ?>&section=0" class="btn btn-secondary">
                     <?php echo e(t('vendor-assessment.complete_full_assessment')); ?>
                 </a>
                 <?php endif; ?>
@@ -283,7 +283,7 @@
                     <div class="input-wrapper">
                         <div class="radio-group">
                             <?php foreach ($q['options'] as $opt): ?>
-                            <label class="radio-option <?php echo $response === $opt ? 'selected' : ''; ?>">
+                            <label class="radio-option <?php echo $response === $opt ? 'selected' : ''; ?>" title="<?php echo e(t('vendor-assessment.choose_again')); ?>">
                                 <input type="radio" name="responses[<?php echo $q['id']; ?>]"
                                        value="<?php echo htmlspecialchars($opt); ?>"
                                        <?php echo $response === $opt ? 'checked' : ''; ?>
@@ -299,7 +299,7 @@
                     <div class="input-wrapper">
                         <div class="button-group-container">
                             <?php foreach ($q['options'] as $opt): ?>
-                            <label class="button-group-option <?php echo $response === $opt ? 'selected' : ''; ?>">
+                            <label class="button-group-option <?php echo $response === $opt ? 'selected' : ''; ?>" title="<?php echo e(t('vendor-assessment.choose_again')); ?>">
                                 <input type="radio" name="responses[<?php echo $q['id']; ?>]"
                                        value="<?php echo htmlspecialchars($opt); ?>"
                                        <?php echo $response === $opt ? 'checked' : ''; ?>
@@ -397,7 +397,7 @@
                 ?>
                 <div class="nav-buttons">
                     <?php if ($prevTarget !== null): ?>
-                    <a href="?token=<?php echo urlencode($uuid); ?>&section=<?php echo $prevTarget; ?>"
+                    <a href="?token=<?php echo urlencode($uuid); ?><?php echo $editQs; ?>&section=<?php echo $prevTarget; ?>"
                        class="btn btn-secondary">
                         &larr; <?php echo e(t('vendor-assessment.previous')); ?>
                     </a>
@@ -406,7 +406,7 @@
                     <?php endif; ?>
 
                     <?php if ($nextTarget !== null): ?>
-                    <a href="?token=<?php echo urlencode($uuid); ?>&section=<?php echo $nextTarget; ?>"
+                    <a href="?token=<?php echo urlencode($uuid); ?><?php echo $editQs; ?>&section=<?php echo $nextTarget; ?>"
                        class="btn btn-primary">
                         <?php echo e(t('vendor-assessment.next')); ?> &rarr;
                     </a>

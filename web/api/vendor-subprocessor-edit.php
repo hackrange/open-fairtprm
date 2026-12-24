@@ -41,7 +41,17 @@ if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_t
 $mappingId = intval($_POST['mapping_id'] ?? 0);
 
 if (!$mappingId) {
-    echo json_encode(['success' => false, 'message' => 'Missing mapping ID']);
+    echo json_encode(['success' => false, 'message' => 'Missing mapping ID', 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
+
+// The columns' sizes (text columns hold 65,535 bytes)
+$tooLong = mb_strlen(trim($_POST['subprocessor_name'] ?? '')) > 255 ? 'Name: 255 characters at most'
+    : (mb_strlen(trim($_POST['subprocessor_domain'] ?? '')) > 255 ? 'Domain: 255 characters at most'
+    : (mb_strlen(trim($_POST['country'] ?? '')) > 100 ? 'Country: 100 characters at most'
+    : (max(strlen($_POST['service_description'] ?? ''), strlen($_POST['data_shared'] ?? '')) > 65535 ? 'Description: too long' : '')));
+if ($tooLong !== '') {
+    echo json_encode(['success' => false, 'message' => $tooLong, 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
@@ -57,7 +67,7 @@ try {
     );
 
     if (!$mapping) {
-        echo json_encode(['success' => false, 'message' => 'Mapping not found']);
+        echo json_encode(['success' => false, 'message' => 'Mapping not found', 'csrf_token' => $security->getCSRFToken()]);
         exit;
     }
 
@@ -67,7 +77,7 @@ try {
     // Update global subprocessor fields
     $subName = trim($_POST['subprocessor_name'] ?? '');
     if ($subName === '') {
-        echo json_encode(['success' => false, 'message' => 'Subprocessor name is required']);
+        echo json_encode(['success' => false, 'message' => 'Subprocessor name is required', 'csrf_token' => $security->getCSRFToken()]);
         exit;
     }
 
@@ -77,7 +87,7 @@ try {
         [$subName, $subprocessorId]
     );
     if ($duplicate) {
-        echo json_encode(['success' => false, 'message' => 'A subprocessor with that name already exists']);
+        echo json_encode(['success' => false, 'message' => 'A subprocessor with that name already exists', 'csrf_token' => $security->getCSRFToken()]);
         exit;
     }
 
@@ -109,5 +119,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log('Vendor subprocessor edit error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Failed to update subprocessor']);
+    echo json_encode(['success' => false, 'message' => 'Failed to update subprocessor', 'csrf_token' => $security->getCSRFToken()]);
 }

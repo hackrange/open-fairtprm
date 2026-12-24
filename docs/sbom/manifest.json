@@ -2,46 +2,47 @@
  "schema_version": 1,
  "product": "fairtprm",
  "version": "v3.1.0",
- "snapshot_id": "03b23a67f1767a813da8",
- "scan_id": "20261223T212310Z-330a05da1e55",
+ "snapshot_id": "09cc1a21179535ec5b80",
+ "scan_id": "20261224T105436Z-e2dd1ada03d9",
  "image": {
-  "id": "sha256:330a05da1e551631d5772bc989dc5f5c7d0bd308b958881350fc57a7e156e399",
+  "id": "sha256:e2dd1ada03d9c1226d105cada9645b339e23c8c961e74c48f30236e64527adf1",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:330a05da1e551631d5772bc989dc5f5c7d0bd308b958881350fc57a7e156e399"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:e2dd1ada03d9c1226d105cada9645b339e23c8c961e74c48f30236e64527adf1",
+   "fairtprm-next@sha256:e2dd1ada03d9c1226d105cada9645b339e23c8c961e74c48f30236e64527adf1"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "built": "2026-12-23T21:18:48Z"
+  "built": "2026-12-24T10:50:11Z"
  },
- "assessed": "2026-12-23T21:23:10Z",
+ "assessed": "2026-12-24T10:54:36Z",
  "policy_revision": "2026-12-21.1",
  "decision": "PASS",
  "result": "pass",
  "tools": {
   "inventory": "syft 1.58.0",
   "scanner": "grype 0.124.0",
-  "advisory_database_built": "2026-12-23T06:20:21Z"
+  "advisory_database_built": "2026-12-24T06:22:58Z"
  },
  "feeds": [
   {
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-23T21:23:10Z",
-   "published": "2026-12-23T06:20:21Z",
+   "retrieved": "2026-12-24T10:54:36Z",
+   "published": "2026-12-24T06:22:58Z",
    "records": null,
    "sha256": null,
-   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:35Z_1798006821.tar.zst"
+   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:54Z_1798093378.tar.zst"
   },
   {
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-23T16:47:38Z",
-   "published": "2026-12-22T17:44:22Z",
-   "version": "2026.12.22",
-   "records": 1863,
-   "sha256": "2c17d8620652379dd0c5bbf42700ec7ab6176e190d50008ec1ad0a8393dc9e5c",
+   "retrieved": "2026-12-24T08:23:51Z",
+   "published": "2026-12-23T17:48:01Z",
+   "version": "2026.12.23",
+   "records": 1867,
+   "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
    "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
    "error": null
   },
@@ -49,11 +50,11 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-23T16:47:38Z",
+   "retrieved": "2026-12-24T08:24:09Z",
    "published": "2026-12-23",
    "version": null,
    "records": 213,
-   "sha256": "60bb48c0ccfc922165eaa7707303d348905fb4a865e10b60fa2c17a073b2f72d",
+   "sha256": "8d64fcd23f9e40afbb584b5fc426455ffc7519aaa4574656318fac0b1bc16e18",
    "url": "https://api.first.org/data/v1/epss",
    "error": null
   },
@@ -73,15 +74,15 @@
  "signing": "not done: no signature or build attestation is published",
  "files": {
   "ADVISORIES.md": {
-   "sha256": "8c32475e905d3e35be4988a5c4007d00d11f1be2a3764e3973c524579da52cfa",
-   "bytes": 31590
+   "sha256": "de899c6ca723bd9348cc0effc8ef8af7ebd4cb3615a6e00f27a490b056e2b422",
+   "bytes": 31686
   },
   "HISTORY.md": {
-   "sha256": "700998282f70dc206a172891d5c76d3ea33375d8889da22f654835fbc8bd95bb",
-   "bytes": 10715
+   "sha256": "2c575a3f637f3d0e814e3c273f43372b1e63b5a0179226e89e0f437ce308d16e",
+   "bytes": 11902
   },
   "README.md": {
-   "sha256": "0bf723cdfaf796bad563460583c127ab86fb4270e4deeec54d384bb841b57226",
+   "sha256": "c534e03bfa23ddbed0d17db0b57257ec8ec02b38c822e16f07862c6618185176",
    "bytes": 10154
   },
   "SECURITY-POLICY.md": {
@@ -89,20 +90,20 @@
    "bytes": 7421
   },
   "advisories.json": {
-   "sha256": "c03cf54f39cc96ea098270a1fc929b26028a2ef63aba88e52dd46a866ff245e8",
-   "bytes": 1118552
+   "sha256": "74b125cf192d629b026b563ed566721a2946c90d688b5999e0911e908cd2facd",
+   "bytes": 1116094
   },
   "components.json": {
    "sha256": "4f3c3157c7427c4ee62cd5a9d7323c9d323a5731d7397eee35e707a313ced901",
    "bytes": 8829
   },
   "fairtprm-v3.1.0.cdx.json": {
-   "sha256": "68f9d837a9bf84dc93d7f79110c8e90699ff04bb7a6f37e62f63b22ad5032d6a",
-   "bytes": 984646
+   "sha256": "0ad3fa35f1742ad01c01dc0ea3a2cc6a3eb64a0f0804e58222c6e8d038fe3b2f",
+   "bytes": 984665
   },
   "fairtprm-v3.1.0.spdx.json": {
-   "sha256": "d6803f3ee4a304969d5fb761eb4f7ddd15bd807bd2063a3eda49c8e00f6166a5",
-   "bytes": 1104432
+   "sha256": "eaa52c8cdc4d662d0de081d3b516abbfc000a5098230d02e0b59eb30e06e0ecb",
+   "bytes": 1104451
   },
   "history/20261220T235711Z-429d87686753.json": {
    "sha256": "c6e232a1fb658267746665854f7ff631842572b79d882e31efb364f127d00e25",
@@ -276,13 +277,33 @@
    "sha256": "593763aad20ba31ce2db933d4008a13a82e85fd0c3d8d0fc53ec521eaa1b7d76",
    "bytes": 28633
   },
+  "history/20261224T091416Z-ffe6ba2fc6a2.json": {
+   "sha256": "adfcd1e4196b280bd62f2497334ca31e5d47e0487ac45b915d5fa02711e6d53e",
+   "bytes": 28614
+  },
+  "history/20261224T094805Z-6b8e0e132aab.json": {
+   "sha256": "0903a8f933423879dc3606362699e7d26db4c209e01e9a72db2b4dec33018453",
+   "bytes": 28614
+  },
+  "history/20261224T095304Z-1e416000d90f.json": {
+   "sha256": "b7e72a4f4dcb84e8e23d63d3078a5a77600ac70f9fc2a26914e6ca2f6795a4a4",
+   "bytes": 28614
+  },
+  "history/20261224T101637Z-2df82bf7b2aa.json": {
+   "sha256": "57eb713de8be0eebd98694c0486dc2a86e8834187f2a8592aaf9c86bb32bbb97",
+   "bytes": 28614
+  },
+  "history/20261224T105436Z-e2dd1ada03d9.json": {
+   "sha256": "edabc9e19730349bfa0d400c593f418c3adbdceff0a7daa5595fc370cae2cd07",
+   "bytes": 28614
+  },
   "reachability.json": {
-   "sha256": "e14e1b833ce4f7efd365f09488a89473c600dce0ed7ba4dbcfe9d87a670a0242",
-   "bytes": 85916
+   "sha256": "9d200981fec0f7c36bfd2dbaf811a7be97ad7d32d1ccdcb5c3500fabdb58c819",
+   "bytes": 85935
   },
   "vex.json": {
-   "sha256": "be36ad1ba85f957e82e116169f25c3a073c4b85ffdb3293677af9ab05689a064",
-   "bytes": 44939
+   "sha256": "7821be251de410b020ae2108f97c441a4102c35f41eb918509efc86905a3e2ad",
+   "bytes": 44063
   }
  }
 }

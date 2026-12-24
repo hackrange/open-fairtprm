@@ -72,6 +72,8 @@ trait ContractServiceLifecycle
                 else {
                     $an['returned'] = ['status' => 'matched', 'version_id' => (int)$sent['id'], 'version_no' => (int)$sent['version_no'],
                                        'override' => $basedOn && $basedOn !== (int)$sent['id']];
+                    // A version of ours made from a returned file keeps that file's stamp: nobody sent this one back.
+                    if ($source === 'internal' && !empty($an['returned']['override'])) unset($an['returned']);
                     if (!$basedOn) $basedOn = (int)$sent['id'];
                 }
             }

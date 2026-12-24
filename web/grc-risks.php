@@ -26,12 +26,15 @@ $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('admi
 $isCyberGRC = hasGroup('cyber_grc');
 $isAuditor = hasGroup('auditor');
 
-if (!$isAdmin && !$isCyberGRC && !$isAuditor) {
+// A GRC contributor may read the risks they own, nothing else
+$ownOnly = !$isAdmin && !$isCyberGRC && !$isAuditor && hasGroup('grc_contributors');
+
+if (!$isAdmin && !$isCyberGRC && !$isAuditor && !$ownOnly) {
     http_response_code(403);
     die(e(t('grc-risks.access_denied')));
 }
 
-$readOnly = $isAuditor && !$isAdmin && !$isCyberGRC;
+$readOnly = ($isAuditor || $ownOnly) && !$isAdmin && !$isCyberGRC;
 
 $grc = GRCService::getInstance();
 $msg = '';

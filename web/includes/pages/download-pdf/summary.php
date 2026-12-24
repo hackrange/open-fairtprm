@@ -134,7 +134,7 @@ function sanitizeExecutiveSummaryHtml($html) {
     // Allow only safe structural/formatting HTML tags
     $allowed = '<h3><h4><h5><p><ul><ol><li><strong><em><b><i><br>';
     $html = strip_tags($html, $allowed);
-    $html = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $html);
+    $html = preg_replace('/<(\w+)[^>]*>/', '<$1>', $html);
     return $html;
 }
 

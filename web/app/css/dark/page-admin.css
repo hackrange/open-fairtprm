@@ -23,6 +23,7 @@ html[data-theme="dark"] .form-control:focus, html[data-theme="dark"] .form-selec
 html[data-theme="dark"] .form-help { color: #a3a3a3 }
 html[data-theme="dark"] .btn-primary { background: var(--theme-header-color); color: #ffffff }
 html[data-theme="dark"] .btn-secondary { background: #6c757d; color: #ffffff }
+html[data-theme="dark"] .alert-warning { background: #201b09; color: #f89c70; border: 1px solid #3e371f }
 html[data-theme="dark"] .alert-danger { background: #1d1919; color: #ff9386; border: 1px solid #4e3535 }
 html[data-theme="dark"] .alert-success { background: #151a17; color: #88d39b; border: 1px solid #263e2f }
 html[data-theme="dark"] th { background: #181919; border-bottom: 2px solid #37393b }
@@ -95,6 +96,9 @@ html[data-theme="dark"] .embed-table th { background: #181818; border-bottom: 2p
 html[data-theme="dark"] .embed-table td { border-bottom: 1px solid #313233 }
 html[data-theme="dark"] .badge-active { background: #102119; color: #8bd6b8 }
 html[data-theme="dark"] .badge-revoked { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .field-hint { color: #9a9ea7 }
+html[data-theme="dark"] .callout { border: 1px solid #363739; background: #181818 }
+html[data-theme="dark"] .callout-warning { background: #201b09; border-color: #3e371f; color: #f89c70 }
 html[data-theme="dark"] .origin-list { color: #9a9ea7 }
 html[data-theme="dark"] .api-choice { border: 2px solid #363739 }
 html[data-theme="dark"] .api-choice:hover { border-color: #50545a }

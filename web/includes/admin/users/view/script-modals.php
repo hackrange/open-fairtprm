@@ -169,7 +169,7 @@ function confirmDeleteUser(userId, fullName, username) {
         });
 
     // Open modal
-    document.getElementById('deleteUserModal').style.display = 'flex';
+    document.getElementById('deleteUserModal').style.display = 'block';
 }
 
 function closeDeleteUserModal() {

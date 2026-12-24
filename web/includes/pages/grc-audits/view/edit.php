@@ -28,7 +28,7 @@
                             <label for="audit_type"><?php echo e(t('grc-audits.type')); ?></label>
                             <select id="audit_type" name="audit_type">
                                 <?php foreach (['internal', 'external', 'certification', 'surveillance', 'readiness'] as $at): ?>
-                                <option value="<?php echo e($at); ?>" <?php echo ($editAudit['audit_type'] ?? '') === $at ? 'selected' : ''; ?>><?php echo e(ucfirst($at)); ?></option>
+                                <option value="<?php echo e($at); ?>" <?php echo ($editAudit['audit_type'] ?? '') === $at ? 'selected' : ''; ?>><?php echo e(GRCService::auditTypeLabel($at)); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -56,7 +56,7 @@
                             <label for="lead_auditor_id"><?php echo e(t('grc-audits.lead_auditor')); ?></label>
                             <select id="lead_auditor_id" name="lead_auditor_id">
                                 <option value=""><?php echo e(t('grc-audits.select')); ?></option>
-                                <?php foreach ($users_list as $u): ?>
+                                <?php foreach ($leadChoices as $u): ?>
                                 <option value="<?php echo (int)$u['id']; ?>" <?php echo ((int)($editAudit['lead_auditor_user_id'] ?? 0)) === (int)$u['id'] ? 'selected' : ''; ?>><?php echo e($u['full_name']); ?></option>
                                 <?php endforeach; ?>
                             </select>
@@ -68,7 +68,7 @@
                         <label for="status"><?php echo e(t('grc-audits.status')); ?></label>
                         <select id="status" name="status">
                             <?php foreach (['planning', 'fieldwork', 'reporting', 'remediation', 'closed'] as $as): ?>
-                            <option value="<?php echo e($as); ?>" <?php echo ($editAudit['status'] ?? '') === $as ? 'selected' : ''; ?>><?php echo e(ucfirst(str_replace('_', ' ', $as))); ?></option>
+                            <option value="<?php echo e($as); ?>" <?php echo ($editAudit['status'] ?? '') === $as ? 'selected' : ''; ?>><?php echo e(GRCService::auditStatusLabel($as)); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

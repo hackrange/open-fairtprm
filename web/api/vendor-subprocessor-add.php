@@ -48,12 +48,22 @@ $serviceDescription = trim($_POST['service_description'] ?? '');
 $dataShared = trim($_POST['data_shared'] ?? '');
 
 if (!$vendorId) {
-    echo json_encode(['success' => false, 'message' => 'Missing vendor ID']);
+    echo json_encode(['success' => false, 'message' => 'Missing vendor ID', 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
 if (!$subprocessorId && $subprocessorName === '') {
-    echo json_encode(['success' => false, 'message' => 'Provide a subprocessor name or select an existing one']);
+    echo json_encode(['success' => false, 'message' => 'Provide a subprocessor name or select an existing one', 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
+
+// The columns' sizes (text columns hold 65,535 bytes)
+$tooLong = mb_strlen(trim($_POST['subprocessor_name'] ?? '')) > 255 ? 'Name: 255 characters at most'
+    : (mb_strlen(trim($_POST['subprocessor_domain'] ?? '')) > 255 ? 'Domain: 255 characters at most'
+    : (mb_strlen(trim($_POST['country'] ?? '')) > 100 ? 'Country: 100 characters at most'
+    : (max(strlen($_POST['service_description'] ?? ''), strlen($_POST['data_shared'] ?? '')) > 65535 ? 'Description: too long' : '')));
+if ($tooLong !== '') {
+    echo json_encode(['success' => false, 'message' => $tooLong, 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
@@ -61,12 +71,17 @@ $db = Database::getInstance();
 $user = $auth->getUser();
 
 try {
+    // A linked vendor that was deleted meanwhile is left out
+    if ($linkedVendorId && !$db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = ?", [$linkedVendorId])) {
+        $linkedVendorId = 0;
+    }
+
     // Find or create the subprocessor entity
     if ($subprocessorId) {
         // Verify it exists
         $existing = $db->fetchOne("SELECT id FROM vendor_subprocessors WHERE id = ?", [$subprocessorId]);
         if (!$existing) {
-            echo json_encode(['success' => false, 'message' => 'Subprocessor not found']);
+            echo json_encode(['success' => false, 'message' => 'Subprocessor not found', 'csrf_token' => $security->getCSRFToken()]);
             exit;
         }
     } else {
@@ -96,7 +111,7 @@ try {
         [$vendorId, $subprocessorId]
     );
     if ($existingMapping) {
-        echo json_encode(['success' => false, 'message' => 'This subprocessor is already linked to this vendor']);
+        echo json_encode(['success' => false, 'message' => 'This subprocessor is already linked to this vendor', 'csrf_token' => $security->getCSRFToken()]);
         exit;
     }
 
@@ -120,5 +135,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log('Vendor subprocessor add error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Failed to add subprocessor']);
+    echo json_encode(['success' => false, 'message' => 'Failed to add subprocessor', 'csrf_token' => $security->getCSRFToken()]);
 }

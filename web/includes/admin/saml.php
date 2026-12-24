@@ -41,6 +41,11 @@ if (!$samlConfig) {
     ];
 }
 
+// After a refused save the form keeps what was typed (see saml/actions.php).
+if (!empty($samlTyped)) {
+    $samlConfig = array_merge($samlConfig, $samlTyped);
+}
+
 // Local-login toggle: current database value (default enabled), and the effective
 // state shown in the UI (the config.php override wins when present).
 $localLoginDbEnabled = true;

@@ -49,8 +49,7 @@ $gripEnabled = $grip->isEnabled();
 // null = every threat; array = Posture Management member's granted tenant keys.
 $postureScope = $grip->postureScopeForCurrentUser();
 if ($postureScope === false) {
-    http_response_code(403);
-    die(e(t('shadow-saas.access_denied')));
+    accessDeniedPage(t('shadow-saas.access_denied'));
 }
 $postureScoped = is_array($postureScope);
 $error   = '';
@@ -390,8 +389,7 @@ function tdQuery(array $over = []): string
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('vendor-domains.all_rights_reserved')); ?></span>
                     </p>
                 </div>

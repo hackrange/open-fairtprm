@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:38564eac-c143-5b1e-a58f-fe0006cd5dea",
+ "serialNumber": "urn:uuid:600d672a-31d2-5de0-9a4b-bd6164d3a58d",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-23T21:18:48Z",
+  "timestamp": "2026-12-24T10:50:11Z",
   "tools": {
    "components": [
     {
@@ -25,16 +25,16 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3A330a05da1e551631d5772bc989dc5f5c7d0bd308b958881350fc57a7e156e399?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3Ae2dd1ada03d9c1226d105cada9645b339e23c8c961e74c48f30236e64527adf1?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:330a05da1e551631d5772bc989dc5f5c7d0bd308b958881350fc57a7e156e399"
+    "value": "sha256:e2dd1ada03d9c1226d105cada9645b339e23c8c961e74c48f30236e64527adf1"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "62f79fe2143a1c414e651d8d754819d8eab141143f7a80eb7cdb4c6f1266c963"
+    "value": "7ba65907089120379319ada97e5601870559038338d0f8b80d34636acb77413c"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
@@ -3553,7 +3553,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "script.js starts it for markup found in grc-policies.php, includes/admin/ai-platform.php, includes/admin/api-integration/view/costs.php"
+     "value": "script.js starts it for markup found in grc-policies.php, includes/admin/api-integration/view/costs.php, includes/admin/api-integration/view/platforms.php"
     },
     {
      "name": "fairtprm:reachability:evidence",
@@ -7650,11 +7650,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=314ab475c27310f4&upstream=glibc",
+   "bom-ref": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9d585b86777c95ad&upstream=glibc",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libc-bin",
-   "version": "2.43-2ubuntu2.8",
+   "version": "2.43-2ubuntu2.9",
    "licenses": [
     {
      "license": {
@@ -7822,11 +7822,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libc-bin:libc-bin:2.43-2ubuntu2.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
+   "cpe": "cpe:2.3:a:libc-bin:libc-bin:2.43-2ubuntu2.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -7841,23 +7841,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc-bin:libc_bin:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc-bin:libc_bin:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc:libc-bin:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc:libc-bin:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc:libc_bin:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc:libc_bin:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_bin:libc-bin:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_bin:libc-bin:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_bin:libc_bin:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_bin:libc_bin:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -7874,11 +7874,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=03927d1fdfd3c742&upstream=glibc",
+   "bom-ref": "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=208b18d5b9d9a87a&upstream=glibc",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libc-gconv-modules-extra",
-   "version": "2.43-2ubuntu2.8",
+   "version": "2.43-2ubuntu2.9",
    "licenses": [
     {
      "license": {
@@ -8046,11 +8046,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libc-gconv-modules-extra:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
+   "cpe": "cpe:2.3:a:libc-gconv-modules-extra:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -8065,55 +8065,55 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc-gconv-modules-extra:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc-gconv-modules-extra:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc-gconv-modules:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc-gconv-modules:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc-gconv-modules:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc-gconv-modules:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc-gconv:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc-gconv:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc-gconv:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc-gconv:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_gconv:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_gconv:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_gconv:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_gconv:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_gconv_modules:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_gconv_modules:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_gconv_modules:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_gconv_modules:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_gconv_modules_extra:libc-gconv-modules-extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_gconv_modules_extra:libc-gconv-modules-extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libc_gconv_modules_extra:libc_gconv_modules_extra:2.43-2ubuntu2.8:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libc_gconv_modules_extra:libc_gconv_modules_extra:2.43-2ubuntu2.9:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -8130,11 +8130,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+   "bom-ref": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libc6",
-   "version": "2.43-2ubuntu2.8",
+   "version": "2.43-2ubuntu2.9",
    "licenses": [
     {
      "license": {
@@ -8302,11 +8302,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libc6:libc6:2.43-2ubuntu2.8:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
+   "cpe": "cpe:2.3:a:libc6:libc6:2.43-2ubuntu2.9:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&upstream=glibc",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.8?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/glibc@2.43-2ubuntu2.9?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -31603,9 +31603,9 @@
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
     "pkg:deb/ubuntu/libbsd0@0.12.2-2build2?arch=amd64&distro=ubuntu-26.04&package-id=b85b5b88ab7aa455&upstream=libbsd",
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=314ab475c27310f4&upstream=glibc",
-    "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=03927d1fdfd3c742&upstream=glibc",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9d585b86777c95ad&upstream=glibc",
+    "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=208b18d5b9d9a87a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcairo2@1.18.4-3?arch=amd64&distro=ubuntu-26.04&package-id=2e2b3ad82df9ae7a&upstream=cairo",
     "pkg:deb/ubuntu/libcap-ng0@0.8.5-4build5?arch=amd64&distro=ubuntu-26.04&package-id=a97251746e5e9b02&upstream=libcap-ng",
     "pkg:deb/ubuntu/libcap2-bin@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=68a3d1180c5c2e28&upstream=libcap2",
@@ -31882,7 +31882,7 @@
     "pkg:deb/ubuntu/libaprutil1-ldap@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=dec512fb2d0fea62&upstream=apr-util",
     "pkg:deb/ubuntu/libaprutil1t64@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=992cc1c9aaf7e18c&upstream=apr-util",
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/libjansson4@2.14-2build4?arch=amd64&distro=ubuntu-26.04&package-id=92d7c331f523b78d&upstream=jansson",
@@ -31901,7 +31901,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libapr1t64@1.7.6-3?arch=amd64&distro=ubuntu-26.04&package-id=bdc30a06dc82a50e&upstream=apr",
     "pkg:deb/ubuntu/libaprutil1t64@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=992cc1c9aaf7e18c&upstream=apr-util",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
@@ -31923,7 +31923,7 @@
     "pkg:deb/ubuntu/base-passwd@3.6.8?arch=amd64&distro=ubuntu-26.04&package-id=d6971926f3c04508",
     "pkg:deb/ubuntu/gpgv@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=2b05145fec3f6af6&upstream=gnupg2",
     "pkg:deb/ubuntu/libapt-pkg7.0@3.2.2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=33acd34eb87ebe13&upstream=apt",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libseccomp2@2.6.0-2ubuntu5?arch=amd64&distro=ubuntu-26.04&package-id=3911bf94bb126d5f&upstream=libseccomp",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
@@ -31936,7 +31936,7 @@
    "ref": "pkg:deb/ubuntu/base-files@14ubuntu6.3?arch=amd64&distro=ubuntu-26.04&package-id=d20e05413a01ef3e",
    "dependsOn": [
     "pkg:deb/ubuntu/gawk@1%3A5.3.2-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=026a1f9e3c004b7a",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/mawk@1.3.4.20260129-1?arch=amd64&distro=ubuntu-26.04&package-id=4c667cf0f2bb58fe"
    ]
@@ -31944,7 +31944,7 @@
   {
    "ref": "pkg:deb/ubuntu/base-passwd@3.6.8?arch=amd64&distro=ubuntu-26.04&package-id=d6971926f3c04508",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdebconfclient0@0.280ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=a8a0058285e8e220&upstream=cdebconf",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
@@ -31954,14 +31954,14 @@
    "dependsOn": [
     "pkg:deb/ubuntu/base-files@14ubuntu6.3?arch=amd64&distro=ubuntu-26.04&package-id=d20e05413a01ef3e",
     "pkg:deb/ubuntu/debianutils@5.23.2build1?arch=amd64&distro=ubuntu-26.04&package-id=3c71470ac411c165",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/bsdutils@1%3A2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=b302493372f58fdd&upstream=util-linux%402.41.3-3ubuntu2.4",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd"
    ]
   },
@@ -31989,7 +31989,7 @@
     "pkg:deb/ubuntu/clamav-freshclam@1.5.5%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=d7b5919ff9f231de&upstream=clamav",
     "pkg:deb/ubuntu/debconf@1.5.92?arch=all&distro=ubuntu-26.04&package-id=2aa54b713a44a5a8",
     "pkg:deb/ubuntu/dpkg@1.23.7ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=2daf4d40d298351f",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libclamav12@1.5.5%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=5b74756b6e478545&upstream=clamav",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/libncurses6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=79730a0b19d2dbf7&upstream=ncurses",
@@ -32006,7 +32006,7 @@
     "pkg:deb/ubuntu/clamav-base@1.5.5%2Bdfsg-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04&package-id=0ecd76fd7a2c374c&upstream=clamav",
     "pkg:deb/ubuntu/debconf@1.5.92?arch=all&distro=ubuntu-26.04&package-id=2aa54b713a44a5a8",
     "pkg:deb/ubuntu/dpkg@1.23.7ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=2daf4d40d298351f",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libclamav12@1.5.5%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=5b74756b6e478545&upstream=clamav",
     "pkg:deb/ubuntu/logrotate@3.22.0-1build1?arch=amd64&distro=ubuntu-26.04&package-id=3d3083ea3b4a8ee4",
     "pkg:deb/ubuntu/procps@2%3A4.0.4-9ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=65bd6a20e1af9f10",
@@ -32038,7 +32038,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/cron-daemon-common@3.0pl1-200ubuntu1?arch=all&distro=ubuntu-26.04&package-id=2e968dbda365753f&upstream=cron",
     "pkg:deb/ubuntu/init-system-helpers@1.69?arch=all&distro=ubuntu-26.04&package-id=43b953c35c0452b4",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpam-runtime@1.7.0-5ubuntu3.2?arch=all&distro=ubuntu-26.04&package-id=19ed2c1b3a67ae08&upstream=pam",
     "pkg:deb/ubuntu/libpam0g@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=40a9d6059a894795&upstream=pam",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
@@ -32048,7 +32048,7 @@
   {
    "ref": "pkg:deb/ubuntu/curl@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=e3dd1adb62a5b2ab",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
@@ -32057,19 +32057,19 @@
    "ref": "pkg:deb/ubuntu/dash@0.5.12-12ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=277f395452b739ec",
    "dependsOn": [
     "pkg:deb/ubuntu/debianutils@5.23.2build1?arch=amd64&distro=ubuntu-26.04&package-id=3c71470ac411c165",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/debianutils@5.23.2build1?arch=amd64&distro=ubuntu-26.04&package-id=3c71470ac411c165",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/diffutils@1%3A3.12-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=d7a08632fb162ea6",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
@@ -32078,7 +32078,7 @@
     "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0",
     "pkg:deb/ubuntu/gpgconf@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=b5a2761fc31efb29&upstream=gnupg2",
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
@@ -32091,7 +32091,7 @@
    "ref": "pkg:deb/ubuntu/dpkg@1.23.7ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=2daf4d40d298351f",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/liblzma5@5.8.3-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=18d3e0fb9cdb7abc&upstream=xz-utils",
     "pkg:deb/ubuntu/libmd0@1.1.0-2build4?arch=amd64&distro=ubuntu-26.04&package-id=d68070289fb918f4&upstream=libmd",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
@@ -32104,7 +32104,7 @@
    "ref": "pkg:deb/ubuntu/e2fsprogs@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=4b98b7f78acb2214",
    "dependsOn": [
     "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=35a619b3d00dc5f8&upstream=util-linux",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs",
     "pkg:deb/ubuntu/libext2fs2t64@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=cb895093a9b03d0e&upstream=e2fsprogs",
     "pkg:deb/ubuntu/libss2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=3e9b8673526e6d78&upstream=e2fsprogs",
@@ -32115,7 +32115,7 @@
   {
    "ref": "pkg:deb/ubuntu/findutils@4.10.0-3build2?arch=amd64&distro=ubuntu-26.04&package-id=c2313b8fc82f0d9b",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
   },
@@ -32129,7 +32129,7 @@
    "ref": "pkg:deb/ubuntu/fontconfig@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=fec76bfa0bbf6ca3",
    "dependsOn": [
     "pkg:deb/ubuntu/fontconfig-config@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=9e093eeb6ccad5c1&upstream=fontconfig",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libfontconfig1@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=4c8fd0e82f4b780d&upstream=fontconfig",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype"
    ]
@@ -32138,7 +32138,7 @@
    "ref": "pkg:deb/ubuntu/galera-4@26.4.25-2?arch=amd64&distro=ubuntu-26.04&package-id=7b75276468b262b5",
    "dependsOn": [
     "pkg:deb/ubuntu/adduser@3.153ubuntu1?arch=all&distro=ubuntu-26.04&package-id=d0b555d78d9d2bf0",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -32147,7 +32147,7 @@
   {
    "ref": "pkg:deb/ubuntu/gawk@1%3A5.3.2-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=026a1f9e3c004b7a",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
     "pkg:deb/ubuntu/libmpfr6@4.2.2-3?arch=amd64&distro=ubuntu-26.04&package-id=d71571d144f2da74&upstream=mpfr4",
     "pkg:deb/ubuntu/libreadline8t64@8.3-4?arch=amd64&distro=ubuntu-26.04&package-id=78a425aad92b4f2d&upstream=readline"
@@ -32158,7 +32158,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
     "pkg:deb/ubuntu/libattr1@1%3A2.5.2-4ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=0b175850f6bfb43b&upstream=attr",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
@@ -32179,7 +32179,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/gpgconf@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=b5a2761fc31efb29&upstream=gnupg2",
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
     "pkg:deb/ubuntu/libnpth0t64@1.8-3build1?arch=amd64&distro=ubuntu-26.04&package-id=7e0afa60aebc20eb&upstream=npth",
@@ -32192,7 +32192,7 @@
     "pkg:deb/ubuntu/gpgconf@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=b5a2761fc31efb29&upstream=gnupg2",
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
     "pkg:deb/ubuntu/libksba8@1.6.7-2build1?arch=amd64&distro=ubuntu-26.04&package-id=6032924ee5e3f698&upstream=libksba",
@@ -32206,7 +32206,7 @@
    "ref": "pkg:deb/ubuntu/gpgconf@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=b5a2761fc31efb29&upstream=gnupg2",
    "dependsOn": [
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
     "pkg:deb/ubuntu/libreadline8t64@8.3-4?arch=amd64&distro=ubuntu-26.04&package-id=78a425aad92b4f2d&upstream=readline"
@@ -32217,7 +32217,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/gpgconf@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=b5a2761fc31efb29&upstream=gnupg2",
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
     "pkg:deb/ubuntu/libksba8@1.6.7-2build1?arch=amd64&distro=ubuntu-26.04&package-id=6032924ee5e3f698&upstream=libksba",
@@ -32229,7 +32229,7 @@
    "ref": "pkg:deb/ubuntu/gpgv@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=2b05145fec3f6af6&upstream=gnupg2",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -32238,20 +32238,20 @@
   {
    "ref": "pkg:deb/ubuntu/grep@3.12-1?arch=amd64&distro=ubuntu-26.04&package-id=2cb74e039f0789ce",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/gzip@1.14-1~exp2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=77412d6a419f07bf",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/hostname@3.25build1?arch=amd64&distro=ubuntu-26.04&package-id=6e23ba31a38ff745",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
@@ -32259,7 +32259,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/debconf@1.5.92?arch=all&distro=ubuntu-26.04&package-id=2aa54b713a44a5a8",
     "pkg:deb/ubuntu/libbpf1@1%3A1.6.3-1ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=0a8d3b0ade8f2e44&upstream=libbpf%401.6.3-1ubuntu1",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcap2-bin@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=68a3d1180c5c2e28&upstream=libcap2",
     "pkg:deb/ubuntu/libcap2@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=9c8e207c3a0a796d",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
@@ -32273,7 +32273,7 @@
   {
    "ref": "pkg:deb/ubuntu/libabsl20260107@20260107.0-4?arch=amd64&distro=ubuntu-26.04&package-id=e92d7fca5ff8de41&upstream=abseil",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
@@ -32281,7 +32281,7 @@
   {
    "ref": "pkg:deb/ubuntu/libabw-0.1-1@0.1.3-1build6?arch=amd64&distro=ubuntu-26.04&package-id=4ca4d98d5ee9cf74&upstream=libabw",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -32292,19 +32292,19 @@
   {
    "ref": "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libaio1t64@0.3.113-8build1?arch=amd64&distro=ubuntu-26.04&package-id=1b22dbb557fd2283&upstream=libaio",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libaom3@3.13.1-2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=cbe719f2c781364f&upstream=aom",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
@@ -32312,7 +32312,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/apache2-bin@2.4.66-2ubuntu2.10?arch=amd64&distro=ubuntu-26.04&package-id=d56dc2f5f6a2a8f8&upstream=apache2",
     "pkg:deb/ubuntu/libargon2-1@0~20190702%2Bdfsg-5?arch=amd64&distro=ubuntu-26.04&package-id=8fffdbcc13fe7fb1&upstream=argon2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2",
     "pkg:deb/ubuntu/libsodium23@1.0.18-2?arch=amd64&distro=ubuntu-26.04&package-id=c11cb3eb051849ef&upstream=libsodium",
@@ -32329,13 +32329,13 @@
   {
    "ref": "pkg:deb/ubuntu/libapparmor1@5.0.2-0ubuntu1~26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=aca053b31a76d10f&upstream=apparmor",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libapr1t64@1.7.6-3?arch=amd64&distro=ubuntu-26.04&package-id=bdc30a06dc82a50e&upstream=apr",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libuuid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=2453c3103b110a34&upstream=util-linux"
    ]
   },
@@ -32343,7 +32343,7 @@
    "ref": "pkg:deb/ubuntu/libaprutil1-dbd-sqlite3@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=db88cea40b77ace7&upstream=apr-util",
    "dependsOn": [
     "pkg:deb/ubuntu/libaprutil1t64@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=992cc1c9aaf7e18c&upstream=apr-util",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3"
    ]
   },
@@ -32351,7 +32351,7 @@
    "ref": "pkg:deb/ubuntu/libaprutil1-ldap@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=dec512fb2d0fea62&upstream=apr-util",
    "dependsOn": [
     "pkg:deb/ubuntu/libaprutil1t64@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=992cc1c9aaf7e18c&upstream=apr-util",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libldap2@2.6.13%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=664321494226fc74&upstream=openldap"
    ]
   },
@@ -32359,7 +32359,7 @@
    "ref": "pkg:deb/ubuntu/libaprutil1t64@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=992cc1c9aaf7e18c&upstream=apr-util",
    "dependsOn": [
     "pkg:deb/ubuntu/libapr1t64@1.7.6-3?arch=amd64&distro=ubuntu-26.04&package-id=bdc30a06dc82a50e&upstream=apr",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
     "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
@@ -32371,7 +32371,7 @@
    "ref": "pkg:deb/ubuntu/libapt-pkg7.0@3.2.2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=33acd34eb87ebe13&upstream=apt",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/liblz4-1@1.10.0-8?arch=amd64&distro=ubuntu-26.04&package-id=3baf66301401dce5&upstream=lz4",
     "pkg:deb/ubuntu/liblzma5@5.8.3-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=18d3e0fb9cdb7abc&upstream=xz-utils",
@@ -32387,13 +32387,13 @@
   {
    "ref": "pkg:deb/ubuntu/libargon2-1@0~20190702%2Bdfsg-5?arch=amd64&distro=ubuntu-26.04&package-id=8fffdbcc13fe7fb1&upstream=argon2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error"
    ]
   },
@@ -32401,20 +32401,20 @@
    "ref": "pkg:deb/ubuntu/libatomic1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=75854fafdeaceb9f&upstream=gcc-16",
    "dependsOn": [
     "pkg:deb/ubuntu/gcc-16-base@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=e637479ac2694694&upstream=gcc-16",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libattr1@1%3A2.5.2-4ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=0b175850f6bfb43b&upstream=attr",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
    "dependsOn": [
     "pkg:deb/ubuntu/libaudit-common@1%3A4.1.2-1ubuntu0.1?arch=all&distro=ubuntu-26.04&package-id=0735777f6c4b783c&upstream=audit",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcap-ng0@0.8.5-4build5?arch=amd64&distro=ubuntu-26.04&package-id=a97251746e5e9b02&upstream=libcap-ng"
    ]
   },
@@ -32422,7 +32422,7 @@
    "ref": "pkg:deb/ubuntu/libavahi-client3@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=fc988492d0be5e58&upstream=avahi",
    "dependsOn": [
     "pkg:deb/ubuntu/libavahi-common3@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=bd73dc6530f7f01d&upstream=avahi",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdbus-1-3@1.16.2-2ubuntu4.1?arch=amd64&distro=ubuntu-26.04&package-id=64a42110403f8b04&upstream=dbus"
    ]
   },
@@ -32430,20 +32430,20 @@
    "ref": "pkg:deb/ubuntu/libavahi-common3@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=bd73dc6530f7f01d&upstream=avahi",
    "dependsOn": [
     "pkg:deb/ubuntu/libavahi-common-data@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=e673d1dd2652b6ff&upstream=avahi",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=35a619b3d00dc5f8&upstream=util-linux",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libboost-iostreams1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=9f6f53e098216ed8&upstream=boost1.90",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/liblzma5@5.8.3-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=18d3e0fb9cdb7abc&upstream=xz-utils",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -32455,7 +32455,7 @@
    "ref": "pkg:deb/ubuntu/libboost-locale1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=0e1da48310d28407&upstream=boost1.90",
    "dependsOn": [
     "pkg:deb/ubuntu/libboost-thread1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=820c7fe49b1f148a&upstream=boost1.90",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -32464,7 +32464,7 @@
   {
    "ref": "pkg:deb/ubuntu/libboost-thread1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=820c7fe49b1f148a&upstream=boost1.90",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
@@ -32472,7 +32472,7 @@
   {
    "ref": "pkg:deb/ubuntu/libbpf1@1%3A1.6.3-1ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=0a8d3b0ade8f2e44&upstream=libbpf%401.6.3-1ubuntu1",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libelf1t64@0.194-4?arch=amd64&distro=ubuntu-26.04&package-id=73ed94197798fce7&upstream=elfutils",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
@@ -32480,39 +32480,39 @@
   {
    "ref": "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libbsd0@0.12.2-2build2?arch=amd64&distro=ubuntu-26.04&package-id=b85b5b88ab7aa455&upstream=libbsd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libmd0@1.1.0-2build4?arch=amd64&distro=ubuntu-26.04&package-id=d68070289fb918f4&upstream=libmd"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=314ab475c27310f4&upstream=glibc",
+   "ref": "pkg:deb/ubuntu/libc-bin@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9d585b86777c95ad&upstream=glibc",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+   "ref": "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=03927d1fdfd3c742&upstream=glibc",
+    "pkg:deb/ubuntu/libc-gconv-modules-extra@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=208b18d5b9d9a87a&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libcairo2@1.18.4-3?arch=amd64&distro=ubuntu-26.04&package-id=2e2b3ad82df9ae7a&upstream=cairo",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libfontconfig1@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=4c8fd0e82f4b780d&upstream=fontconfig",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype",
     "pkg:deb/ubuntu/libpixman-1-0@0.46.4-1?arch=amd64&distro=ubuntu-26.04&package-id=4bd1690d797b19ac&upstream=pixman",
@@ -32529,27 +32529,27 @@
   {
    "ref": "pkg:deb/ubuntu/libcap-ng0@0.8.5-4build5?arch=amd64&distro=ubuntu-26.04&package-id=a97251746e5e9b02&upstream=libcap-ng",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libcap2-bin@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=68a3d1180c5c2e28&upstream=libcap2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcap2@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=9c8e207c3a0a796d"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libcap2@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=9c8e207c3a0a796d",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libclamav12@1.5.5%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=5b74756b6e478545&upstream=clamav",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libjson-c5@0.18%2Bds-3?arch=amd64&distro=ubuntu-26.04&package-id=d375879e2236757d&upstream=json-c",
@@ -32563,7 +32563,7 @@
   {
    "ref": "pkg:deb/ubuntu/libclucene-contribs1t64@2.3.3.4%2Bdfsg-1.3?arch=amd64&distro=ubuntu-26.04&package-id=f0c3c8028c252558&upstream=clucene-core",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libclucene-core1t64@2.3.3.4%2Bdfsg-1.3?arch=amd64&distro=ubuntu-26.04&package-id=ccbef323c35c3efc&upstream=clucene-core",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -32573,7 +32573,7 @@
   {
    "ref": "pkg:deb/ubuntu/libclucene-core1t64@2.3.3.4%2Bdfsg-1.3?arch=amd64&distro=ubuntu-26.04&package-id=ccbef323c35c3efc&upstream=clucene-core",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -32582,13 +32582,13 @@
   {
    "ref": "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
@@ -32596,7 +32596,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libavahi-client3@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=fc988492d0be5e58&upstream=avahi",
     "pkg:deb/ubuntu/libavahi-common3@0.8-18ubuntu1.1.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=bd73dc6530f7f01d&upstream=avahi",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
     "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -32606,7 +32606,7 @@
    "ref": "pkg:deb/ubuntu/libcurl3t64-gnutls@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=85b18cc1ea8f2411&upstream=curl",
    "dependsOn": [
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
     "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
@@ -32624,7 +32624,7 @@
    "ref": "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
    "dependsOn": [
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
     "pkg:deb/ubuntu/libldap2@2.6.13%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=664321494226fc74&upstream=openldap",
@@ -32640,13 +32640,13 @@
   {
    "ref": "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libdbi-perl@1.647-1ubuntu0.26.04.6?arch=amd64&distro=ubuntu-26.04&package-id=09b458f609009ef1",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/perl-base@5.40.1-7ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=1b7a1ab9ffc04f5c&upstream=perl",
     "pkg:deb/ubuntu/perl@5.40.1-7ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=e4a2a7c481de4d1a"
    ]
@@ -32654,40 +32654,40 @@
   {
    "ref": "pkg:deb/ubuntu/libdbus-1-3@1.16.2-2ubuntu4.1?arch=amd64&distro=ubuntu-26.04&package-id=64a42110403f8b04&upstream=dbus",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libdconf1@0.49.0-4?arch=amd64&distro=ubuntu-26.04&package-id=460393517add3b02&upstream=dconf",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libglib2.0-0t64@2.88.0-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=460400784916b735&upstream=glib2.0"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libdebconfclient0@0.280ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=a8a0058285e8e220&upstream=cdebconf",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libdeflate0@1.23-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=999a04c31ef441c7&upstream=libdeflate",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libdrm2@2.4.134-3~ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=4be530f4aa041c71&upstream=libdrm",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdrm-common@2.4.134-3~ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04&package-id=1f70451d31a0964c&upstream=libdrm"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libe-book-0.1-1@0.1.3-2build9?arch=amd64&distro=ubuntu-26.04&package-id=ad73ade4b1d34417&upstream=libe-book",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
     "pkg:deb/ubuntu/liblangtag1@0.6.8-2?arch=amd64&distro=ubuntu-26.04&package-id=6eaf0af5bcebe78c&upstream=liblangtag",
@@ -32701,14 +32701,14 @@
    "ref": "pkg:deb/ubuntu/libedit2@3.1-20251016-1?arch=amd64&distro=ubuntu-26.04&package-id=0acc57e7b74b439d&upstream=libedit",
    "dependsOn": [
     "pkg:deb/ubuntu/libbsd0@0.12.2-2build2?arch=amd64&distro=ubuntu-26.04&package-id=b85b5b88ab7aa455&upstream=libbsd",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libelf1t64@0.194-4?arch=amd64&distro=ubuntu-26.04&package-id=73ed94197798fce7&upstream=elfutils",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libzstd1@1.5.7%2Bdfsg-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=98aabe57dc2b5b9a&upstream=libzstd",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
@@ -32716,19 +32716,19 @@
   {
    "ref": "pkg:deb/ubuntu/libeot0@0.01-5%2Bdeb13u1build0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=12e381d74aeb9d69&upstream=libeot",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libepoxy0@1.5.10-2build1?arch=amd64&distro=ubuntu-26.04&package-id=acdb7d00ea8ef715&upstream=libepoxy",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libepubgen-0.1-1@0.1.1-1ubuntu8?arch=amd64&distro=ubuntu-26.04&package-id=2c940d18b82c1db7&upstream=libepubgen",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -32737,7 +32737,7 @@
   {
    "ref": "pkg:deb/ubuntu/libetonyek-0.1-1@0.1.13-2?arch=amd64&distro=ubuntu-26.04&package-id=d0f59d298192519e&upstream=libetonyek",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/liblangtag1@0.6.8-2?arch=amd64&distro=ubuntu-26.04&package-id=6eaf0af5bcebe78c&upstream=liblangtag",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
@@ -32749,33 +32749,33 @@
   {
    "ref": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libext2fs2t64@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=cb895093a9b03d0e&upstream=e2fsprogs",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libexttextcat-2.0-0@3.4.7-2?arch=amd64&distro=ubuntu-26.04&package-id=02f97869ae0134e2&upstream=libexttextcat",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libexttextcat-data@3.4.7-2?arch=all&distro=ubuntu-26.04&package-id=1311368ab6ac713a&upstream=libexttextcat"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libffi8@3.5.2-4?arch=amd64&distro=ubuntu-26.04&package-id=8544d682c257a426&upstream=libffi",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libfontconfig1@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=4c8fd0e82f4b780d&upstream=fontconfig",
    "dependsOn": [
     "pkg:deb/ubuntu/fontconfig-config@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=9e093eeb6ccad5c1&upstream=fontconfig",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype"
    ]
@@ -32785,7 +32785,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpng16-16t64@1.6.57-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=30da7c32738fdde4&upstream=libpng1.6",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
@@ -32794,20 +32794,20 @@
    "ref": "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
    "dependsOn": [
     "pkg:deb/ubuntu/gcc-16-base@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=e637479ac2694694&upstream=gcc-16",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libgd3@2.3.3-13ubuntu2.1?arch=amd64&distro=ubuntu-26.04&package-id=7c93e02188616d5c&upstream=libgd2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libfontconfig1@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=4c8fd0e82f4b780d&upstream=fontconfig",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype",
     "pkg:deb/ubuntu/libheif1@1.21.2-3ubuntu0.8?arch=amd64&distro=ubuntu-26.04&package-id=668a95c449d91e38&upstream=libheif",
@@ -32822,21 +32822,21 @@
   {
    "ref": "pkg:deb/ubuntu/libgdbm-compat4t64@1.26-1build1?arch=amd64&distro=ubuntu-26.04&package-id=8ea9697ae0f24f9b&upstream=gdbm",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgdbm6t64@1.26-1build1?arch=amd64&distro=ubuntu-26.04&package-id=d09fe51c0fe3b22a&upstream=gdbm"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libgdbm6t64@1.26-1build1?arch=amd64&distro=ubuntu-26.04&package-id=d09fe51c0fe3b22a&upstream=gdbm",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libglib2.0-0t64@2.88.0-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=460400784916b735&upstream=glib2.0",
    "dependsOn": [
     "pkg:deb/ubuntu/libatomic1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=75854fafdeaceb9f&upstream=gcc-16",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libffi8@3.5.2-4?arch=amd64&distro=ubuntu-26.04&package-id=8544d682c257a426&upstream=libffi",
     "pkg:deb/ubuntu/libmount1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=ddbbc7e248f531e8&upstream=util-linux",
     "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2",
@@ -32847,13 +32847,13 @@
   {
    "ref": "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
     "pkg:deb/ubuntu/libhogweed6t64@3.10.2-1?arch=amd64&distro=ubuntu-26.04&package-id=c501b80c969c7971&upstream=nettle",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
@@ -32866,7 +32866,7 @@
   {
    "ref": "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
@@ -32875,14 +32875,14 @@
     "pkg:deb/ubuntu/gnupg@2.4.8-4ubuntu3.2?arch=all&distro=ubuntu-26.04&package-id=2586be234f9591ff&upstream=gnupg2",
     "pkg:deb/ubuntu/gpg@2.4.8-4ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=a9b51f2172715d30&upstream=gnupg2",
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libgpgmepp7@2.0.0-2?arch=amd64&distro=ubuntu-26.04&package-id=f724441c8b8bb8c8&upstream=gpgmepp",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libgpgme45@2.0.1-2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=e5f19ced50ccf0f9&upstream=gpgme1.0",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -32891,13 +32891,13 @@
   {
    "ref": "pkg:deb/ubuntu/libgraphite2-3@1.3.14-11ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=86e351bfeea38fe0&upstream=graphite2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs",
     "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
     "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=f49fc9d6deec3bb6&upstream=krb5",
@@ -32908,7 +32908,7 @@
    "ref": "pkg:deb/ubuntu/libgstreamer-plugins-base1.0-0@1.28.2-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=332b53a3546140bf&upstream=gst-plugins-base1.0",
    "dependsOn": [
     "pkg:deb/ubuntu/iso-codes@4.20.1-1?arch=all&distro=ubuntu-26.04&package-id=f2d21a9ca566ad5b",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdrm2@2.4.134-3~ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=4be530f4aa041c71&upstream=libdrm",
     "pkg:deb/ubuntu/libglib2.0-0t64@2.88.0-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=460400784916b735&upstream=glib2.0",
     "pkg:deb/ubuntu/libgstreamer1.0-0@1.28.2-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=27d3bfa9cb8ef174&upstream=gstreamer1.0",
@@ -32919,7 +32919,7 @@
   {
    "ref": "pkg:deb/ubuntu/libgstreamer1.0-0@1.28.2-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=27d3bfa9cb8ef174&upstream=gstreamer1.0",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcap2-bin@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=68a3d1180c5c2e28&upstream=libcap2",
     "pkg:deb/ubuntu/libcap2@1%3A2.75-10ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=9c8e207c3a0a796d",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
@@ -32929,7 +32929,7 @@
   {
    "ref": "pkg:deb/ubuntu/libharfbuzz-icu0@12.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=37714c40060adce2&upstream=harfbuzz",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libharfbuzz0b@12.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=6de5fdb9ff939e6e&upstream=harfbuzz",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu"
    ]
@@ -32937,7 +32937,7 @@
   {
    "ref": "pkg:deb/ubuntu/libharfbuzz0b@12.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=6de5fdb9ff939e6e&upstream=harfbuzz",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype",
     "pkg:deb/ubuntu/libglib2.0-0t64@2.88.0-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=460400784916b735&upstream=glib2.0",
     "pkg:deb/ubuntu/libgraphite2-3@1.3.14-11ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=86e351bfeea38fe0&upstream=graphite2"
@@ -32947,7 +32947,7 @@
    "ref": "pkg:deb/ubuntu/libheif-plugin-aomdec@1.21.2-3ubuntu0.8?arch=amd64&distro=ubuntu-26.04&package-id=addce0cebf921252&upstream=libheif",
    "dependsOn": [
     "pkg:deb/ubuntu/libaom3@3.13.1-2ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=cbe719f2c781364f&upstream=aom",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libheif1@1.21.2-3ubuntu0.8?arch=amd64&distro=ubuntu-26.04&package-id=668a95c449d91e38&upstream=libheif",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -32957,7 +32957,7 @@
    "ref": "pkg:deb/ubuntu/libheif1@1.21.2-3ubuntu0.8?arch=amd64&distro=ubuntu-26.04&package-id=668a95c449d91e38&upstream=libheif",
    "dependsOn": [
     "pkg:deb/ubuntu/libbrotli1@1.2.0-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=c17a3a613c5e24d9&upstream=brotli",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libheif-plugin-aomdec@1.21.2-3ubuntu0.8?arch=amd64&distro=ubuntu-26.04&package-id=addce0cebf921252&upstream=libheif",
     "pkg:deb/ubuntu/libsharpyuv0@1.5.0-0.1build1?arch=amd64&distro=ubuntu-26.04&package-id=3aafb566ff475f9d&upstream=libwebp",
@@ -32968,7 +32968,7 @@
   {
    "ref": "pkg:deb/ubuntu/libhogweed6t64@3.10.2-1?arch=amd64&distro=ubuntu-26.04&package-id=c501b80c969c7971&upstream=nettle",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
     "pkg:deb/ubuntu/libnettle8t64@3.10.2-1?arch=amd64&distro=ubuntu-26.04&package-id=b325a0f904e92f67&upstream=nettle"
    ]
@@ -32976,7 +32976,7 @@
   {
    "ref": "pkg:deb/ubuntu/libhunspell-1.7-0@1.7.2%2Breally1.7.2-11?arch=amd64&distro=ubuntu-26.04&package-id=0de0ee628ea9a4ff&upstream=hunspell",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
@@ -32984,20 +32984,20 @@
   {
    "ref": "pkg:deb/ubuntu/libhyphen0@2.8.8-7build4?arch=amd64&distro=ubuntu-26.04&package-id=7ef5dd782bb54c8e&upstream=hyphen",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libice6@2%3A1.1.1-1build1?arch=amd64&distro=ubuntu-26.04&package-id=acbdaac559adfc3b&upstream=libice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/x11-common@1%3A7.7%2B26ubuntu1?arch=all&distro=ubuntu-26.04&package-id=477902af673c710d&upstream=xorg"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
@@ -33005,33 +33005,33 @@
   {
    "ref": "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libunistring5@1.3-2build1?arch=amd64&distro=ubuntu-26.04&package-id=4a53c6e2d27f2527&upstream=libunistring"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libimagequant0@4.4.1-1?arch=amd64&distro=ubuntu-26.04&package-id=f4f02c8f96352d5c&upstream=libimagequant",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libjansson4@2.14-2build4?arch=amd64&distro=ubuntu-26.04&package-id=92d7c331f523b78d&upstream=jansson",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libjbig0@2.1-6.1ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=7b325f98d5dfaa49&upstream=jbigkit",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libjpeg-turbo8@2.1.5-4ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=d91603f9b213058a&upstream=libjpeg-turbo",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
@@ -33043,26 +33043,26 @@
   {
    "ref": "pkg:deb/ubuntu/libjson-c5@0.18%2Bds-3?arch=amd64&distro=ubuntu-26.04&package-id=d375879e2236757d&upstream=json-c",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libkeyutils1@1.6.3-6ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=5e1d4232d21275e6&upstream=keyutils",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libkrb5-3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=f49fc9d6deec3bb6&upstream=krb5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs",
     "pkg:deb/ubuntu/libk5crypto3@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=b23843403814475a&upstream=krb5",
     "pkg:deb/ubuntu/libkeyutils1@1.6.3-6ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=5e1d4232d21275e6&upstream=keyutils",
@@ -33073,20 +33073,20 @@
   {
    "ref": "pkg:deb/ubuntu/libkrb5support0@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=7a28e75e6cd67d4d&upstream=krb5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libksba8@1.6.7-2build1?arch=amd64&distro=ubuntu-26.04&package-id=6032924ee5e3f698&upstream=libksba",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/liblangtag1@0.6.8-2?arch=amd64&distro=ubuntu-26.04&package-id=6eaf0af5bcebe78c&upstream=liblangtag",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/liblangtag-common@0.6.8-2?arch=all&distro=ubuntu-26.04&package-id=3adcb549b26d0b86&upstream=liblangtag",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2"
    ]
@@ -33094,13 +33094,13 @@
   {
    "ref": "pkg:deb/ubuntu/liblcms2-2@2.17-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=a732ef3c6023a3d0&upstream=lcms2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libldap2@2.6.13%2Bdfsg-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=664321494226fc74&upstream=openldap",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libldap-common@2.6.13%2Bdfsg-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04&package-id=55d7199a8e12d8d3&upstream=openldap",
     "pkg:deb/ubuntu/libsasl2-2@2.1.28%2Bdfsg1-9ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=7636ec1a319652f3&upstream=cyrus-sasl2",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
@@ -33109,7 +33109,7 @@
   {
    "ref": "pkg:deb/ubuntu/liblerc4@4.0.0%2Bds-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=3681b865579cf74a&upstream=lerc",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
@@ -33117,40 +33117,40 @@
   {
    "ref": "pkg:deb/ubuntu/liblsof0@4.99.4%2Bdfsg-2build2?arch=amd64&distro=ubuntu-26.04&package-id=449a4fae35bda8de&upstream=lsof",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libltdl7@2.5.4-9?arch=amd64&distro=ubuntu-26.04&package-id=e01b81a7520d871f&upstream=libtool",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/liblua5.4-0@5.4.8-1build1?arch=amd64&distro=ubuntu-26.04&package-id=4ed826b59a5fd054&upstream=lua5.4",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/liblz4-1@1.10.0-8?arch=amd64&distro=ubuntu-26.04&package-id=3baf66301401dce5&upstream=lz4",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libxxhash0@0.8.3-2build1?arch=amd64&distro=ubuntu-26.04&package-id=9b2087e3869c33b3&upstream=xxhash"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/liblzma5@5.8.3-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=18d3e0fb9cdb7abc&upstream=xz-utils",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmariadb3@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=a40d22f8c86b9ce4&upstream=mariadb",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/mariadb-common@1%3A11.8.6-5ubuntu0.1?arch=all&distro=ubuntu-26.04&package-id=31c4ac994efe5618&upstream=mariadb",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -33159,46 +33159,46 @@
   {
    "ref": "pkg:deb/ubuntu/libmd0@1.1.0-2build4?arch=amd64&distro=ubuntu-26.04&package-id=d68070289fb918f4&upstream=libmd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmhash2@0.9.9.9-11?arch=amd64&distro=ubuntu-26.04&package-id=fc7a1d7d31600e2c&upstream=mhash",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmnl0@1.0.5-3build1?arch=amd64&distro=ubuntu-26.04&package-id=c48d2c76cf0070fd&upstream=libmnl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmount1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=ddbbc7e248f531e8&upstream=util-linux",
    "dependsOn": [
     "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=35a619b3d00dc5f8&upstream=util-linux",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmpfr6@4.2.2-3?arch=amd64&distro=ubuntu-26.04&package-id=d71571d144f2da74&upstream=mpfr4",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmspack0t64@0.11-1.1ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=308fd1aa3f7ee8e3&upstream=libmspack",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libmwaw-0.3-3@0.3.22-2?arch=amd64&distro=ubuntu-26.04&package-id=6f03246c71d28926&upstream=libmwaw",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -33208,7 +33208,7 @@
   {
    "ref": "pkg:deb/ubuntu/libmythes-1.2-0@2%3A1.2.5-2build1?arch=amd64&distro=ubuntu-26.04&package-id=1621b001fe991f81&upstream=mythes",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
    ]
@@ -33216,45 +33216,45 @@
   {
    "ref": "pkg:deb/ubuntu/libncurses6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=79730a0b19d2dbf7&upstream=ncurses",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libncursesw6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=404bc95618485439&upstream=ncurses",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libnettle8t64@3.10.2-1?arch=amd64&distro=ubuntu-26.04&package-id=b325a0f904e92f67&upstream=nettle",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libnghttp2-14@1.68.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=71b7a9a95bc231b3&upstream=nghttp2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libnpth0t64@1.8-3build1?arch=amd64&distro=ubuntu-26.04&package-id=7e0afa60aebc20eb&upstream=npth",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libnspr4@2%3A4.38.2-1ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=dfe7f1844f06282e&upstream=nspr",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libnss3@2%3A3.120-1ubuntu2.2?arch=amd64&distro=ubuntu-26.04&package-id=c1f74678cea08873&upstream=nss",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libnspr4@2%3A4.38.2-1ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=dfe7f1844f06282e&upstream=nspr",
     "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3"
    ]
@@ -33262,13 +33262,13 @@
   {
    "ref": "pkg:deb/ubuntu/libnuma1@2.0.19-1build1?arch=amd64&distro=ubuntu-26.04&package-id=6827c3d94ce58312&upstream=numactl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libodfgen-0.1-1@0.1.8-3build1?arch=amd64&distro=ubuntu-26.04&package-id=c9a6c92e45671b93&upstream=libodfgen",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -33278,26 +33278,26 @@
   {
    "ref": "pkg:deb/ubuntu/libonig5@6.9.10-1build1?arch=amd64&distro=ubuntu-26.04&package-id=fe9b4e74e9c5e76a&upstream=libonig",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libopenjp2-7@2.5.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=121cc0228d4ea52f&upstream=openjpeg2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/liborc-0.4-0t64@1%3A0.4.42-2?arch=amd64&distro=ubuntu-26.04&package-id=c663fa17d0caf440&upstream=orc",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/liborcus-0.21-0@0.21.0-4?arch=amd64&distro=ubuntu-26.04&package-id=5990611c474c8fed&upstream=liborcus",
    "dependsOn": [
     "pkg:deb/ubuntu/libboost-iostreams1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=9f6f53e098216ed8&upstream=boost1.90",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/liborcus-parser-0.21-0@0.21.0-4?arch=amd64&distro=ubuntu-26.04&package-id=86248b8b2587f198&upstream=liborcus",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -33306,7 +33306,7 @@
   {
    "ref": "pkg:deb/ubuntu/liborcus-parser-0.21-0@0.21.0-4?arch=amd64&distro=ubuntu-26.04&package-id=86248b8b2587f198&upstream=liborcus",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -33315,7 +33315,7 @@
   {
    "ref": "pkg:deb/ubuntu/libp11-kit0@0.26.2-2?arch=amd64&distro=ubuntu-26.04&package-id=2c91f8c1bbb27799&upstream=p11-kit",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libffi8@3.5.2-4?arch=amd64&distro=ubuntu-26.04&package-id=8544d682c257a426&upstream=libffi"
    ]
   },
@@ -33323,7 +33323,7 @@
    "ref": "pkg:deb/ubuntu/libpam-modules-bin@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=7300bb54b6934fcf&upstream=pam",
    "dependsOn": [
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libpam0g@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=40a9d6059a894795&upstream=pam",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
@@ -33335,7 +33335,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/debconf@1.5.92?arch=all&distro=ubuntu-26.04&package-id=2aa54b713a44a5a8",
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
     "pkg:deb/ubuntu/libpam-modules-bin@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=7300bb54b6934fcf&upstream=pam",
@@ -33356,19 +33356,19 @@
    "dependsOn": [
     "pkg:deb/ubuntu/debconf@1.5.92?arch=all&distro=ubuntu-26.04&package-id=2aa54b713a44a5a8",
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libpcre2-posix3@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=19b7a77de6d9d557&upstream=pcre2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2"
    ]
   },
@@ -33376,7 +33376,7 @@
    "ref": "pkg:deb/ubuntu/libperl5.40@5.40.1-7ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=342a709f2935e1f1&upstream=perl",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
     "pkg:deb/ubuntu/libgdbm-compat4t64@1.26-1build1?arch=amd64&distro=ubuntu-26.04&package-id=8ea9697ae0f24f9b&upstream=gdbm",
@@ -33388,20 +33388,20 @@
   {
    "ref": "pkg:deb/ubuntu/libpixman-1-0@0.46.4-1?arch=amd64&distro=ubuntu-26.04&package-id=4bd1690d797b19ac&upstream=pixman",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libpng16-16t64@1.6.57-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=30da7c32738fdde4&upstream=libpng1.6",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=a433cbb8c39c5aa9&upstream=poppler",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcurl3t64-gnutls@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=85b18cc1ea8f2411&upstream=curl",
     "pkg:deb/ubuntu/libfontconfig1@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=4c8fd0e82f4b780d&upstream=fontconfig",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype",
@@ -33420,20 +33420,20 @@
   {
    "ref": "pkg:deb/ubuntu/libpopt0@1.19%2Bdfsg-2ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=768740d08a52feda&upstream=popt",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libproc2-0@2%3A4.0.4-9ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=336916f1e08e4036&upstream=procps",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libpsl5t64@0.21.2-1.1build2?arch=amd64&distro=ubuntu-26.04&package-id=8326ddd4074eb795&upstream=libpsl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
     "pkg:deb/ubuntu/libunistring5@1.3-2build1?arch=amd64&distro=ubuntu-26.04&package-id=4a53c6e2d27f2527&upstream=libunistring"
    ]
@@ -33447,7 +33447,7 @@
   {
    "ref": "pkg:deb/ubuntu/libpython3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=d52116fcb0484365&upstream=python3.14",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
   },
@@ -33455,7 +33455,7 @@
    "ref": "pkg:deb/ubuntu/libpython3.14-stdlib@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=77ffe3ed9759aaf3&upstream=python3.14",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
     "pkg:deb/ubuntu/libffi8@3.5.2-4?arch=amd64&distro=ubuntu-26.04&package-id=8544d682c257a426&upstream=libffi",
     "pkg:deb/ubuntu/liblzma5@5.8.3-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=18d3e0fb9cdb7abc&upstream=xz-utils",
@@ -33474,7 +33474,7 @@
   {
    "ref": "pkg:deb/ubuntu/libpython3.14@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=53a6762050f3b002&upstream=python3.14",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
     "pkg:deb/ubuntu/libpython3.14-stdlib@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=77ffe3ed9759aaf3&upstream=python3.14",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -33483,7 +33483,7 @@
   {
    "ref": "pkg:deb/ubuntu/libraptor2-0@2.0.16-6build1?arch=amd64&distro=ubuntu-26.04&package-id=180e9e255786d795&upstream=raptor2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
@@ -33494,7 +33494,7 @@
   {
    "ref": "pkg:deb/ubuntu/librasqal3t64@0.9.33-3?arch=amd64&distro=ubuntu-26.04&package-id=490eeccc58dceb87&upstream=rasqal",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
     "pkg:deb/ubuntu/libmhash2@0.9.9.9-11?arch=amd64&distro=ubuntu-26.04&package-id=fc7a1d7d31600e2c&upstream=mhash",
     "pkg:deb/ubuntu/libraptor2-0@2.0.16-6build1?arch=amd64&distro=ubuntu-26.04&package-id=180e9e255786d795&upstream=raptor2"
@@ -33503,7 +33503,7 @@
   {
    "ref": "pkg:deb/ubuntu/librdf0t64@1.0.17-8?arch=amd64&distro=ubuntu-26.04&package-id=48bc562a52f95c01&upstream=redland",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libltdl7@2.5.4-9?arch=amd64&distro=ubuntu-26.04&package-id=e01b81a7520d871f&upstream=libtool",
     "pkg:deb/ubuntu/libraptor2-0@2.0.16-6build1?arch=amd64&distro=ubuntu-26.04&package-id=180e9e255786d795&upstream=raptor2",
     "pkg:deb/ubuntu/librasqal3t64@0.9.33-3?arch=amd64&distro=ubuntu-26.04&package-id=490eeccc58dceb87&upstream=rasqal"
@@ -33512,7 +33512,7 @@
   {
    "ref": "pkg:deb/ubuntu/libreadline8t64@8.3-4?arch=amd64&distro=ubuntu-26.04&package-id=78a425aad92b4f2d&upstream=readline",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses",
     "pkg:deb/ubuntu/readline-common@8.3-4?arch=all&distro=ubuntu-26.04&package-id=b803d3f63c96a807&upstream=readline"
    ]
@@ -33520,7 +33520,7 @@
   {
    "ref": "pkg:deb/ubuntu/libreoffice-base-core@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=c37fcbfa2d1a0383&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libreoffice-core@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=aad5a2cc569e4ca5&upstream=libreoffice",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -33548,7 +33548,7 @@
     "pkg:deb/ubuntu/libabsl20260107@20260107.0-4?arch=amd64&distro=ubuntu-26.04&package-id=e92d7fca5ff8de41&upstream=abseil",
     "pkg:deb/ubuntu/libargon2-1@0~20190702%2Bdfsg-5?arch=amd64&distro=ubuntu-26.04&package-id=8fffdbcc13fe7fb1&upstream=argon2",
     "pkg:deb/ubuntu/libboost-locale1.90.0@1.90.0-6ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=0e1da48310d28407&upstream=boost1.90",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcairo2@1.18.4-3?arch=amd64&distro=ubuntu-26.04&package-id=2e2b3ad82df9ae7a&upstream=cairo",
     "pkg:deb/ubuntu/libclucene-contribs1t64@2.3.3.4%2Bdfsg-1.3?arch=amd64&distro=ubuntu-26.04&package-id=f0c3c8028c252558&upstream=clucene-core",
     "pkg:deb/ubuntu/libclucene-core1t64@2.3.3.4%2Bdfsg-1.3?arch=amd64&distro=ubuntu-26.04&package-id=ccbef323c35c3efc&upstream=clucene-core",
@@ -33617,7 +33617,7 @@
    "ref": "pkg:deb/ubuntu/libreoffice-writer@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=9034476a7fe8a323&upstream=libreoffice",
    "dependsOn": [
     "pkg:deb/ubuntu/libabw-0.1-1@0.1.3-1build6?arch=amd64&distro=ubuntu-26.04&package-id=4ca4d98d5ee9cf74&upstream=libabw",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libe-book-0.1-1@0.1.3-2build9?arch=amd64&distro=ubuntu-26.04&package-id=ad73ade4b1d34417&upstream=libe-book",
     "pkg:deb/ubuntu/libepubgen-0.1-1@0.1.1-1ubuntu8?arch=amd64&distro=ubuntu-26.04&package-id=2c940d18b82c1db7&upstream=libepubgen",
     "pkg:deb/ubuntu/libetonyek-0.1-1@0.1.13-2?arch=amd64&distro=ubuntu-26.04&package-id=d0f59d298192519e&upstream=libetonyek",
@@ -33647,7 +33647,7 @@
   {
    "ref": "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -33656,7 +33656,7 @@
   {
    "ref": "pkg:deb/ubuntu/librtmp1@2.4%2B20151223.gitfa8646d.1-3?arch=amd64&distro=ubuntu-26.04&package-id=937f2176c6552561&upstream=rtmpdump",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgmp10@2%3A6.3.0%2Bdfsg-5ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=a302a4d66c16ff10&upstream=gmp",
     "pkg:deb/ubuntu/libgnutls30t64@3.8.12-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=5303ae4179d6710d&upstream=gnutls28",
     "pkg:deb/ubuntu/libhogweed6t64@3.10.2-1?arch=amd64&distro=ubuntu-26.04&package-id=c501b80c969c7971&upstream=nettle",
@@ -33667,7 +33667,7 @@
   {
    "ref": "pkg:deb/ubuntu/libsasl2-2@2.1.28%2Bdfsg1-9ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=7636ec1a319652f3&upstream=cyrus-sasl2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsasl2-modules-db@2.1.28%2Bdfsg1-9ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=fecf6b6a8e633dd2&upstream=cyrus-sasl2",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
@@ -33675,20 +33675,20 @@
   {
    "ref": "pkg:deb/ubuntu/libsasl2-modules-db@2.1.28%2Bdfsg1-9ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=fecf6b6a8e633dd2&upstream=cyrus-sasl2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libseccomp2@2.6.0-2ubuntu5?arch=amd64&distro=ubuntu-26.04&package-id=3911bf94bb126d5f&upstream=libseccomp",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2"
    ]
   },
@@ -33697,7 +33697,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
     "pkg:deb/ubuntu/libsemanage-common@3.9-1build1?arch=all&distro=ubuntu-26.04&package-id=06d6850b7d325ac8&upstream=libsemanage",
     "pkg:deb/ubuntu/libsepol2@3.9-2?arch=amd64&distro=ubuntu-26.04&package-id=2feeaf584e8c6416&upstream=libsepol"
@@ -33706,19 +33706,19 @@
   {
    "ref": "pkg:deb/ubuntu/libsepol2@3.9-2?arch=amd64&distro=ubuntu-26.04&package-id=2feeaf584e8c6416&upstream=libsepol",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libsharpyuv0@1.5.0-0.1build1?arch=amd64&distro=ubuntu-26.04&package-id=3aafb566ff475f9d&upstream=libwebp",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libsm6@2%3A1.2.6-1build1?arch=amd64&distro=ubuntu-26.04&package-id=34b5212d123b26db&upstream=libsm",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libice6@2%3A1.1.1-1build1?arch=amd64&distro=ubuntu-26.04&package-id=acbdaac559adfc3b&upstream=libice",
     "pkg:deb/ubuntu/libuuid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=2453c3103b110a34&upstream=util-linux"
    ]
@@ -33726,32 +33726,32 @@
   {
    "ref": "pkg:deb/ubuntu/libsmartcols1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=7fd8d22959e4c74e&upstream=util-linux",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libsodium23@1.0.18-2?arch=amd64&distro=ubuntu-26.04&package-id=c11cb3eb051849ef&upstream=libsodium",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libss2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=3e9b8673526e6d78&upstream=e2fsprogs",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcom-err2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=8d0f810b299b9e23&upstream=e2fsprogs"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libssh2-1t64@1.11.1-1ubuntu0.26.04.4?arch=amd64&distro=ubuntu-26.04&package-id=70b0c8994dab28d7&upstream=libssh2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
@@ -33759,7 +33759,7 @@
   {
    "ref": "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libzstd1@1.5.7%2Bdfsg-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=98aabe57dc2b5b9a&upstream=libzstd",
     "pkg:deb/ubuntu/openssl-provider-legacy@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=fe1fe5aa0d312f02&upstream=openssl",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -33769,14 +33769,14 @@
    "ref": "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
    "dependsOn": [
     "pkg:deb/ubuntu/gcc-16-base@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=e637479ac2694694&upstream=gcc-16",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libsystemd-shared@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4720752b05c73bbc&upstream=systemd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
@@ -33784,19 +33784,19 @@
   {
    "ref": "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libtasn1-6@4.21.0-2?arch=amd64&distro=ubuntu-26.04&package-id=2db95bbe8b0cd3de",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libtext-charwidth-perl@0.04-11build4?arch=amd64&distro=ubuntu-26.04&package-id=43bc8eaa8144ecde",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/perl-base@5.40.1-7ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=1b7a1ab9ffc04f5c&upstream=perl"
    ]
   },
@@ -33809,7 +33809,7 @@
   {
    "ref": "pkg:deb/ubuntu/libtiff6@4.7.0-3ubuntu5.2?arch=amd64&distro=ubuntu-26.04&package-id=32aa28392b84ca0b&upstream=tiff",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdeflate0@1.23-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=999a04c31ef441c7&upstream=libdeflate",
     "pkg:deb/ubuntu/libjbig0@2.1-6.1ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=7b325f98d5dfaa49&upstream=jbigkit",
     "pkg:deb/ubuntu/libjpeg8@8c-2ubuntu12?arch=amd64&distro=ubuntu-26.04&package-id=2ad2d8386ddd7974&upstream=libjpeg8-empty",
@@ -33823,13 +33823,13 @@
   {
    "ref": "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libtirpc3t64@1.3.7-0.1?arch=amd64&distro=ubuntu-26.04&package-id=5280e800b6813f21&upstream=libtirpc",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgssapi-krb5-2@1.22.1-2ubuntu4.4?arch=amd64&distro=ubuntu-26.04&package-id=2d86be0215e483a9&upstream=krb5",
     "pkg:deb/ubuntu/libtirpc-common@1.3.7-0.1?arch=all&distro=ubuntu-26.04&package-id=a4c08556febfed08&upstream=libtirpc"
    ]
@@ -33837,19 +33837,19 @@
   {
    "ref": "pkg:deb/ubuntu/libudev1@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8280a7b72b0443be&upstream=systemd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libunistring5@1.3-2build1?arch=amd64&distro=ubuntu-26.04&package-id=4a53c6e2d27f2527&upstream=libunistring",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libuno-cppu3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=2474fc08c8da0c58&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/libuno-sal3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=7218d7e8a603a3f9&upstream=libreoffice",
@@ -33859,7 +33859,7 @@
   {
    "ref": "pkg:deb/ubuntu/libuno-cppuhelpergcc3-3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=3b7c241fce45fdff&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/libuno-cppu3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=2474fc08c8da0c58&upstream=libreoffice",
@@ -33871,7 +33871,7 @@
   {
    "ref": "pkg:deb/ubuntu/libuno-purpenvhelpergcc3-3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=625c7fdb1408398f&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/libuno-cppu3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=2474fc08c8da0c58&upstream=libreoffice",
@@ -33881,7 +33881,7 @@
   {
    "ref": "pkg:deb/ubuntu/libuno-sal3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=7218d7e8a603a3f9&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -33890,7 +33890,7 @@
   {
    "ref": "pkg:deb/ubuntu/libuno-salhelpergcc3-3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=31cc2055905181e0&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/libuno-sal3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=7218d7e8a603a3f9&upstream=libreoffice"
@@ -33899,26 +33899,26 @@
   {
    "ref": "pkg:deb/ubuntu/liburing2@2.14-1?arch=amd64&distro=ubuntu-26.04&package-id=f76fdad0c0dd4078&upstream=liburing",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libuuid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=2453c3103b110a34&upstream=util-linux",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libwebp7@1.5.0-0.1build1?arch=amd64&distro=ubuntu-26.04&package-id=20632a71bfe6e933&upstream=libwebp",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsharpyuv0@1.5.0-0.1build1?arch=amd64&distro=ubuntu-26.04&package-id=3aafb566ff475f9d&upstream=libwebp"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libwpd-0.10-10@0.10.3-2build3?arch=amd64&distro=ubuntu-26.04&package-id=1ca5b3266cbd76e8&upstream=libwpd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -33927,7 +33927,7 @@
   {
    "ref": "pkg:deb/ubuntu/libwpg-0.3-3@0.3.4-3build2?arch=amd64&distro=ubuntu-26.04&package-id=c7de60472aa2d5bb&upstream=libwpg",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -33937,7 +33937,7 @@
   {
    "ref": "pkg:deb/ubuntu/libwps-0.4-4@0.4.14-2build2?arch=amd64&distro=ubuntu-26.04&package-id=3f456cda93634f58&upstream=libwps",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/librevenge-0.0-0@0.0.5-3build2?arch=amd64&distro=ubuntu-26.04&package-id=061010349c8f454f&upstream=librevenge",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16"
@@ -33946,13 +33946,13 @@
   {
    "ref": "pkg:deb/ubuntu/libwrap0@7.6.q-36build2?arch=amd64&distro=ubuntu-26.04&package-id=471ed9926bebd524&upstream=tcp-wrappers",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libx11-6@2%3A1.8.13-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=810e51e10c196aca&upstream=libx11",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libx11-data@2%3A1.8.13-1ubuntu0.1?arch=all&distro=ubuntu-26.04&package-id=fd7f8123a633d56c&upstream=libx11",
     "pkg:deb/ubuntu/libxcb1@1.17.0-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=d298c64e1aa3e623&upstream=libxcb"
    ]
@@ -33966,27 +33966,27 @@
   {
    "ref": "pkg:deb/ubuntu/libxau6@1%3A1.0.11-1build2?arch=amd64&distro=ubuntu-26.04&package-id=9c3b838a8ac2fbcd&upstream=libxau",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxcb-render0@1.17.0-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=f1139d14d81483a7&upstream=libxcb",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libxcb1@1.17.0-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=d298c64e1aa3e623&upstream=libxcb"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxcb-shm0@1.17.0-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=914663b17816d194&upstream=libxcb",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libxcb1@1.17.0-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=d298c64e1aa3e623&upstream=libxcb"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxcb1@1.17.0-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=d298c64e1aa3e623&upstream=libxcb",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libxau6@1%3A1.0.11-1build2?arch=amd64&distro=ubuntu-26.04&package-id=9c3b838a8ac2fbcd&upstream=libxau",
     "pkg:deb/ubuntu/libxdmcp6@1%3A1.1.5-2?arch=amd64&distro=ubuntu-26.04&package-id=2c86b19e20b94e38&upstream=libxdmcp"
    ]
@@ -33994,20 +33994,20 @@
   {
    "ref": "pkg:deb/ubuntu/libxdmcp6@1%3A1.1.5-2?arch=amd64&distro=ubuntu-26.04&package-id=2c86b19e20b94e38&upstream=libxdmcp",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxext6@2%3A1.3.4-1build3?arch=amd64&distro=ubuntu-26.04&package-id=9c652e13cd59de6d&upstream=libxext",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libx11-6@2%3A1.8.13-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=810e51e10c196aca&upstream=libx11"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxinerama1@2%3A1.1.4-3build2?arch=amd64&distro=ubuntu-26.04&package-id=2f851ebdcd4c2150&upstream=libxinerama",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libx11-6@2%3A1.8.13-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=810e51e10c196aca&upstream=libx11",
     "pkg:deb/ubuntu/libxext6@2%3A1.3.4-1build3?arch=amd64&distro=ubuntu-26.04&package-id=9c652e13cd59de6d&upstream=libxext"
    ]
@@ -34015,14 +34015,14 @@
   {
    "ref": "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxmlsec1-1@1.3.9-1?arch=amd64&distro=ubuntu-26.04&package-id=ae83972eafee11ac&upstream=xmlsec1",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
     "pkg:deb/ubuntu/libxslt1.1@1.1.45-0.1?arch=amd64&distro=ubuntu-26.04&package-id=c4a3bdcc47725f63&upstream=libxslt"
    ]
@@ -34030,7 +34030,7 @@
   {
    "ref": "pkg:deb/ubuntu/libxmlsec1-nss1@1.3.9-1?arch=amd64&distro=ubuntu-26.04&package-id=c2b6b56fdd81193c&upstream=xmlsec1",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libnspr4@2%3A4.38.2-1ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=dfe7f1844f06282e&upstream=nspr",
     "pkg:deb/ubuntu/libnss3@2%3A3.120-1ubuntu2.2?arch=amd64&distro=ubuntu-26.04&package-id=c1f74678cea08873&upstream=nss",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
@@ -34040,14 +34040,14 @@
   {
    "ref": "pkg:deb/ubuntu/libxpm4@1%3A3.5.17-1ubuntu0.26.04.2?arch=amd64&distro=ubuntu-26.04&package-id=71da7bf93f2b8e4d&upstream=libxpm",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libx11-6@2%3A1.8.13-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=810e51e10c196aca&upstream=libx11"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxrandr2@2%3A1.5.4-1build1?arch=amd64&distro=ubuntu-26.04&package-id=52ab61bfd612781a&upstream=libxrandr",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libx11-6@2%3A1.8.13-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=810e51e10c196aca&upstream=libx11",
     "pkg:deb/ubuntu/libxext6@2%3A1.3.4-1build3?arch=amd64&distro=ubuntu-26.04&package-id=9c652e13cd59de6d&upstream=libxext",
     "pkg:deb/ubuntu/libxrender1@1%3A0.9.12-1ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=5a051d5083f649d9&upstream=libxrender"
@@ -34056,14 +34056,14 @@
   {
    "ref": "pkg:deb/ubuntu/libxrender1@1%3A0.9.12-1ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=5a051d5083f649d9&upstream=libxrender",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libx11-6@2%3A1.8.13-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=810e51e10c196aca&upstream=libx11"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxslt1.1@1.1.45-0.1?arch=amd64&distro=ubuntu-26.04&package-id=c4a3bdcc47725f63&upstream=libxslt",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcrypt20@1.12.0-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=18e0ae7db3dd3dd0",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2"
    ]
@@ -34071,26 +34071,26 @@
   {
    "ref": "pkg:deb/ubuntu/libxtables12@1.8.11-2ubuntu3?arch=amd64&distro=ubuntu-26.04&package-id=2ff6b917d8fc5ab4&upstream=iptables",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libxxhash0@0.8.3-2build1?arch=amd64&distro=ubuntu-26.04&package-id=9b2087e3869c33b3&upstream=xxhash",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libyajl2@2.1.0-5.1?arch=amd64&distro=ubuntu-26.04&package-id=3740de21cad55892&upstream=yajl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/libzip5@1.11.4-2?arch=amd64&distro=ubuntu-26.04&package-id=43ff48a51c966bf6&upstream=libzip",
    "dependsOn": [
     "pkg:deb/ubuntu/libbz2-1.0@1.0.8-6ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4db33284840114b2&upstream=bzip2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/liblzma5@5.8.3-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=18d3e0fb9cdb7abc&upstream=xz-utils",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/libzstd1@1.5.7%2Bdfsg-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=98aabe57dc2b5b9a&upstream=libzstd",
@@ -34100,14 +34100,14 @@
   {
    "ref": "pkg:deb/ubuntu/libzstd1@1.5.7%2Bdfsg-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=98aabe57dc2b5b9a&upstream=libzstd",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/login@1%3A4.16.0-2%2Breally2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=23df538734ee670c&upstream=util-linux%402.41.3-3ubuntu2.4",
    "dependsOn": [
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpam-modules@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=be400f76a016cc3f&upstream=pam",
     "pkg:deb/ubuntu/libpam-runtime@1.7.0-5ubuntu3.2?arch=all&distro=ubuntu-26.04&package-id=19ed2c1b3a67ae08&upstream=pam",
     "pkg:deb/ubuntu/libpam0g@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=40a9d6059a894795&upstream=pam",
@@ -34119,7 +34119,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/cron@3.0pl1-200ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=9eb50cadf1c4a8d8",
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpopt0@1.19%2Bdfsg-2ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=768740d08a52feda&upstream=popt",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
@@ -34127,13 +34127,13 @@
   {
    "ref": "pkg:deb/ubuntu/logsave@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=7d2be7f5a2aafc6b&upstream=e2fsprogs",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/lsof@4.99.4%2Bdfsg-2build2?arch=amd64&distro=ubuntu-26.04&package-id=647b25b32bd26503",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/liblsof0@4.99.4%2Bdfsg-2build2?arch=amd64&distro=ubuntu-26.04&package-id=449a4fae35bda8de&upstream=lsof",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
     "pkg:deb/ubuntu/libtirpc3t64@1.3.7-0.1?arch=amd64&distro=ubuntu-26.04&package-id=5280e800b6813f21&upstream=libtirpc"
@@ -34142,7 +34142,7 @@
   {
    "ref": "pkg:deb/ubuntu/mariadb-client-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=95c5a5081c13881c&upstream=mariadb",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libedit2@3.1-20251016-1?arch=amd64&distro=ubuntu-26.04&package-id=0acc57e7b74b439d&upstream=libedit",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libmariadb3@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=a40d22f8c86b9ce4&upstream=mariadb",
@@ -34157,7 +34157,7 @@
    "ref": "pkg:deb/ubuntu/mariadb-client@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=1f8a956105c7fa6f&upstream=mariadb",
    "dependsOn": [
     "pkg:deb/ubuntu/debianutils@5.23.2build1?arch=amd64&distro=ubuntu-26.04&package-id=3c71470ac411c165",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libpcre2-posix3@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=19b7a77de6d9d557&upstream=pcre2",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
@@ -34176,7 +34176,7 @@
    "ref": "pkg:deb/ubuntu/mariadb-server-core@1%3A11.8.6-5ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=381db217a9b8ae77&upstream=mariadb",
    "dependsOn": [
     "pkg:deb/ubuntu/libaio1t64@0.3.113-8build1?arch=amd64&distro=ubuntu-26.04&package-id=1b22dbb557fd2283&upstream=libaio",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libnuma1@2.0.19-1build1?arch=amd64&distro=ubuntu-26.04&package-id=6827c3d94ce58312&upstream=numactl",
@@ -34196,7 +34196,7 @@
     "pkg:deb/ubuntu/galera-4@26.4.25-2?arch=amd64&distro=ubuntu-26.04&package-id=7b75276468b262b5",
     "pkg:deb/ubuntu/gawk@1%3A5.3.2-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=026a1f9e3c004b7a",
     "pkg:deb/ubuntu/iproute2@6.19.0-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=1b6d4997deea7770",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libdbi-perl@1.647-1ubuntu0.26.04.6?arch=amd64&distro=ubuntu-26.04&package-id=09b458f609009ef1",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libpam0g@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=40a9d6059a894795&upstream=pam",
@@ -34219,14 +34219,14 @@
   {
    "ref": "pkg:deb/ubuntu/mawk@1.3.4.20260129-1?arch=amd64&distro=ubuntu-26.04&package-id=4c667cf0f2bb58fe",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/mount@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=6b7aa94dd853ffe1&upstream=util-linux",
    "dependsOn": [
     "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=35a619b3d00dc5f8&upstream=util-linux",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libmount1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=ddbbc7e248f531e8&upstream=util-linux",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
     "pkg:deb/ubuntu/libsmartcols1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=7fd8d22959e4c74e&upstream=util-linux"
@@ -34235,21 +34235,21 @@
   {
    "ref": "pkg:deb/ubuntu/ncurses-bin@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=ed7f6037e6c011ad&upstream=ncurses",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/openssl-provider-legacy@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=fe1fe5aa0d312f02&upstream=openssl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/openssl@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=748da6aa639502ae",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
   },
@@ -34260,7 +34260,7 @@
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
     "pkg:deb/ubuntu/libbsd0@0.12.2-2build2?arch=amd64&distro=ubuntu-26.04&package-id=b85b5b88ab7aa455&upstream=libbsd",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libpam-modules@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=be400f76a016cc3f&upstream=pam",
     "pkg:deb/ubuntu/libpam0g@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=40a9d6059a894795&upstream=pam",
@@ -34272,7 +34272,7 @@
   {
    "ref": "pkg:deb/ubuntu/perl-base@5.40.1-7ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=1b7a1ab9ffc04f5c&upstream=perl",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt"
    ]
   },
@@ -34300,7 +34300,7 @@
    "ref": "pkg:deb/ubuntu/php8.5-cli@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b15c115af8731a91&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libargon2-1@0~20190702%2Bdfsg-5?arch=amd64&distro=ubuntu-26.04&package-id=8fffdbcc13fe7fb1&upstream=argon2",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libedit2@3.1-20251016-1?arch=amd64&distro=ubuntu-26.04&package-id=0acc57e7b74b439d&upstream=libedit",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libpcre2-8-0@10.46-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=200533292adfce2f&upstream=pcre2",
@@ -34318,7 +34318,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libffi8@3.5.2-4?arch=amd64&distro=ubuntu-26.04&package-id=8544d682c257a426&upstream=libffi",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
@@ -34328,7 +34328,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-curl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b6d831f0d2831d43&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcurl4t64@8.18.0-1ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=9cbb9b7e53b38eb9&upstream=curl",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34338,7 +34338,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-gd@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=25b1073553ec089d&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgd3@2.3.3-13ubuntu2.1?arch=amd64&distro=ubuntu-26.04&package-id=7c93e02188616d5c&upstream=libgd2",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34348,7 +34348,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-intl@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=d5440e7eee0de769&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
@@ -34360,7 +34360,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-mbstring@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=2a163bc53fd6c434&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libonig5@6.9.10-1build1?arch=amd64&distro=ubuntu-26.04&package-id=fe9b4e74e9c5e76a&upstream=libonig",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34370,7 +34370,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-mysql@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=94079c90c57bd9a5&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34381,7 +34381,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-readline@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=33e9f7fa28feb2a7&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libedit2@3.1-20251016-1?arch=amd64&distro=ubuntu-26.04&package-id=0acc57e7b74b439d&upstream=libedit",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34391,7 +34391,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=51c8d84d3ecbb5ca&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34401,7 +34401,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-xml@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=e6dee4f6fb41281d&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libxml2-16@2.15.2%2Bdfsg-0.1ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=ba6324a62b761e9f&upstream=libxml2",
     "pkg:deb/ubuntu/libxslt1.1@1.1.45-0.1?arch=amd64&distro=ubuntu-26.04&package-id=c4a3bdcc47725f63&upstream=libxslt",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
@@ -34419,7 +34419,7 @@
   {
    "ref": "pkg:deb/ubuntu/php8.5-zip@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=700f14f00645f450&upstream=php8.5",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libzip5@1.11.4-2?arch=amd64&distro=ubuntu-26.04&package-id=43ff48a51c966bf6&upstream=libzip",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
@@ -34430,7 +34430,7 @@
    "ref": "pkg:deb/ubuntu/pinentry-curses@1.3.2-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=177be8e1027c5c09&upstream=pinentry",
    "dependsOn": [
     "pkg:deb/ubuntu/libassuan9@3.0.2-2build1?arch=amd64&distro=ubuntu-26.04&package-id=18ac14f0f72ff605&upstream=libassuan",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgpg-error0@1.58-2?arch=amd64&distro=ubuntu-26.04&package-id=f1f2938c6836bfe0&upstream=libgpg-error",
     "pkg:deb/ubuntu/libncursesw6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=404bc95618485439&upstream=ncurses",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
@@ -34439,7 +34439,7 @@
   {
    "ref": "pkg:deb/ubuntu/poppler-utils@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&package-id=0bf40d3ff6e79dab&upstream=poppler",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcairo2@1.18.4-3?arch=amd64&distro=ubuntu-26.04&package-id=2e2b3ad82df9ae7a&upstream=cairo",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype",
     "pkg:deb/ubuntu/liblcms2-2@2.17-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=a732ef3c6023a3d0&upstream=lcms2",
@@ -34451,7 +34451,7 @@
    "ref": "pkg:deb/ubuntu/procps@2%3A4.0.4-9ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=65bd6a20e1af9f10",
    "dependsOn": [
     "pkg:deb/ubuntu/init-system-helpers@1.69?arch=all&distro=ubuntu-26.04&package-id=43b953c35c0452b4",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libncursesw6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=404bc95618485439&upstream=ncurses",
     "pkg:deb/ubuntu/libproc2-0@2%3A4.0.4-9ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=336916f1e08e4036&upstream=procps",
     "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd",
@@ -34461,7 +34461,7 @@
   {
    "ref": "pkg:deb/ubuntu/psmisc@23.7-2ubuntu2?arch=amd64&distro=ubuntu-26.04&package-id=2d51327713b395c7",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses"
    ]
   },
@@ -34475,7 +34475,7 @@
    "ref": "pkg:deb/ubuntu/python3-uno@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=8c1901712cfbd091&upstream=libreoffice",
    "dependsOn": [
     "pkg:deb/ubuntu/gawk@1%3A5.3.2-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=026a1f9e3c004b7a",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libpython3.14@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=53a6762050f3b002&upstream=python3.14",
     "pkg:deb/ubuntu/libreoffice-common@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04&package-id=83a760866e6281c8&upstream=libreoffice",
@@ -34495,7 +34495,7 @@
   {
    "ref": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=7649a463206ce6e8&upstream=python3.14",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
     "pkg:deb/ubuntu/libpython3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=d52116fcb0484365&upstream=python3.14",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
@@ -34522,7 +34522,7 @@
    "ref": "pkg:deb/ubuntu/rsync@3.5.2%2Bds1-2ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=9aea1270be33b507",
    "dependsOn": [
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libidn2-0@2.3.8-4build1?arch=amd64&distro=ubuntu-26.04&package-id=787f0b04d780950c&upstream=libidn2",
     "pkg:deb/ubuntu/liblz4-1@1.10.0-8?arch=amd64&distro=ubuntu-26.04&package-id=3baf66301401dce5&upstream=lz4",
     "pkg:deb/ubuntu/libpopt0@1.19%2Bdfsg-2ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=768740d08a52feda&upstream=popt",
@@ -34535,7 +34535,7 @@
   {
    "ref": "pkg:deb/ubuntu/rust-coreutils@0.10.0-1ubuntu2~26.04.2?arch=amd64&distro=ubuntu-26.04&package-id=f1e9fc8f79246561",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
     "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd"
@@ -34545,14 +34545,14 @@
    "ref": "pkg:deb/ubuntu/sed@4.9-2ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=21e1d6c400fc0e22",
    "dependsOn": [
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/socat@1.8.1.1-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=e278c4c20e368e81",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/libwrap0@7.6.q-36build2?arch=amd64&distro=ubuntu-26.04&package-id=471ed9926bebd524&upstream=tcp-wrappers"
    ]
@@ -34562,7 +34562,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libapparmor1@5.0.2-0ubuntu1~26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=aca053b31a76d10f&upstream=apparmor",
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libpam-modules@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=be400f76a016cc3f&upstream=pam",
     "pkg:deb/ubuntu/libpam0g@1.7.0-5ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=40a9d6059a894795&upstream=pam",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux",
@@ -34574,7 +34574,7 @@
   {
    "ref": "pkg:deb/ubuntu/systemd@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=37b40456fe0dd781",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
     "pkg:deb/ubuntu/libsystemd-shared@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=4720752b05c73bbc&upstream=systemd",
     "pkg:deb/ubuntu/libsystemd0@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=92e0574b7e3708ac&upstream=systemd",
@@ -34584,14 +34584,14 @@
   {
    "ref": "pkg:deb/ubuntu/sysvinit-utils@3.15-5ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=2efa561f590b237d&upstream=sysvinit",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   },
   {
    "ref": "pkg:deb/ubuntu/tar@1.35%2Bdfsg-4ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=56718c8614b6bb4b",
    "dependsOn": [
     "pkg:deb/ubuntu/libacl1@2.3.2-2?arch=amd64&distro=ubuntu-26.04&package-id=5aa7ffd2288489ce&upstream=acl",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libselinux1@3.9-4build1?arch=amd64&distro=ubuntu-26.04&package-id=781fdf6486d6e219&upstream=libselinux"
    ]
   },
@@ -34613,7 +34613,7 @@
   {
    "ref": "pkg:deb/ubuntu/uno-libs-private@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=3cf39bcb2ff015c7&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=644cd9736cdae11c&upstream=gcc-16",
     "pkg:deb/ubuntu/libuno-cppu3t64@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=2474fc08c8da0c58&upstream=libreoffice",
@@ -34624,7 +34624,7 @@
   {
    "ref": "pkg:deb/ubuntu/ure@4%3A26.2.7.3-0ubuntu0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=4b78d316cc4dea7b&upstream=libreoffice",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=373987fada4f5286&upstream=gcc-16",
     "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04&package-id=d4e1bbedec3865ca&upstream=icu",
     "pkg:deb/ubuntu/liblangtag1@0.6.8-2?arch=amd64&distro=ubuntu-26.04&package-id=6eaf0af5bcebe78c&upstream=liblangtag",
@@ -34642,7 +34642,7 @@
    "ref": "pkg:deb/ubuntu/util-linux@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=88b9ae371037a45b",
    "dependsOn": [
     "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=35a619b3d00dc5f8&upstream=util-linux",
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc",
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcap-ng0@0.8.5-4build5?arch=amd64&distro=ubuntu-26.04&package-id=a97251746e5e9b02&upstream=libcap-ng",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libmount1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=ddbbc7e248f531e8&upstream=util-linux",
@@ -34666,7 +34666,7 @@
   {
    "ref": "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib",
    "dependsOn": [
-    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04&package-id=a370d30f834d277a&upstream=glibc"
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
   }
  ]

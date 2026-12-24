@@ -1,4 +1,8 @@
 /* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .clm-btn { background: var(--theme-button-color); color: #ffffff }
+html[data-theme="dark"] .clm-btn-outline { background: #161616; color: #aeb6c1; border: 1px solid #3c3e41 }
+html[data-theme="dark"] .clm-banner-ok { background: #141b18; border-color: #254134; color: #8bd6b8 }
+html[data-theme="dark"] .clm-banner-err { background: #1d1919; border-color: #4e3535; color: #ff9386 }
 html[data-theme="dark"] .sa-intro, html[data-theme="dark"] .sa-muted { color: #9a9ea7 }
 html[data-theme="dark"] .sa-card { background: #161616; border: 1px solid #363739 }
 html[data-theme="dark"] .sa-count { background: #1d1f29; color: #b3c0ff }

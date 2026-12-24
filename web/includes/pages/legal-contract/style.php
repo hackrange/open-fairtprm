@@ -6,6 +6,11 @@
         .clm-rev:has(input[value="propose"]:checked) .clm-propose { display:block; }
         .clm-card { background:#fff; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.1); padding:16px 20px; margin-bottom:20px; }
         .clm-card h2 { font-size:16px; font-weight:600; color:#333; margin:0 0 12px; }
+        .clm-card :where(textarea, select, input:not([type=checkbox], [type=radio], [type=file], [type=hidden])) { padding:7px 9px; border:1px solid #d1d5db; border-radius:6px; font:inherit; font-size:13px; }
+        .clm-card :where(form > label[for]) { display:block; font-size:12px; font-weight:600; color:#555; margin:8px 0 4px; }
+        .clm-table { font-size:13px; border-collapse:collapse; }
+        .clm-table th { font-size:12px; font-weight:600; color:#6b7280; text-align:left; vertical-align:top; padding:5px 24px 5px 0; white-space:nowrap; }
+        .clm-table td { padding:5px 0; vertical-align:top; overflow-wrap:anywhere; }
         .clm-meta { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px 20px; font-size:13px; }
         .clm-meta dt { color:#6b7280; font-weight:500; font-size:12px; }
         .clm-meta dd { margin:2px 0 0; color:#111827; }
@@ -28,6 +33,7 @@
         .clm-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px 18px; margin-top:10px; }
         .clm-grid label { display:block; font-size:12px; font-weight:600; color:#555; margin-bottom:4px; }
         .clm-grid input, .clm-grid select, .clm-grid textarea { width:100%; padding:7px 9px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; }
+        .clm-grid input[type=file] { border:0; padding:4px 0; }
         .clm-grid .wide { grid-column: 1 / -1; }
         .clm-grid input[type=checkbox] { width:auto; }
         .clm-btn { background: var(--theme-button-color); color:#fff; border:0; border-radius:6px; padding:8px 14px; font-size:13px; cursor:pointer; text-decoration:none; display:inline-block; }
@@ -137,6 +143,8 @@
         .clm-vr-add-form { margin-top:8px; padding:10px; border:1px solid #e5e7eb; border-radius:8px; background:#fafafa; }
         .clm-vr-add-form textarea, .clm-vr-add-form select { width:100%; box-sizing:border-box; margin:4px 0 8px; font-size:13px; }
         .clm-vr-add-form label { display:block; font-size:13px; }
+        .clm-vr-add-form:not(:has([data-instruction]:checked)) [data-vr-instruction] { display:none; }
+        .clm-vr-add-form:has([data-instruction]:checked) [data-vr-insert] { display:none; }
         .clm-vr-factors { list-style:none; padding:0; margin:8px 0 4px; display:flex; flex-wrap:wrap; gap:8px; }
         .clm-vr-factors li { border:1px solid #fde68a; background:#fffbeb; border-radius:8px; padding:6px 10px; font-size:13px; max-width:100%; }
         .clm-vr-factors li .clm-small { display:block; }

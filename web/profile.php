@@ -139,26 +139,21 @@ require __DIR__ . '/includes/pages/profile/actions.php';
         </div>
 
         <footer class="section footer-modern bg-gray-13">
-            <div class="footer-modern-body section-lg">
-                <div class="container wow fadeInUp">
-                    <div class="row row-30 row-md-50 justify-content-md-between">
-                        <div class="col-md-6 col-lg-4">
-                            <div class="footer-modern-brand" style="display: flex; align-items: center; gap: 12px;">
-                                <?php if (!empty($theme['footer_logo_url'])): ?>
-                                    <a class="brand" href="index.php">
-                                        <img src="<?php echo e($theme['footer_logo_url']); ?>" alt="Footer Logo" style="max-height: 60px;">
-                                    </a>
-                                <?php endif; ?>
-                                <span style="color: rgba(255,255,255,0.7); font-size: 13px;"><?php echo e(getAppVersion()); ?></span>
-                            </div>
-                            <p class="rights">
-                                <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                                <span class="copyright-year"><?php echo date('Y'); ?></span>
-                                <span>.&nbsp;</span>
-                                <span><?php echo e(t('profile.all_rights_reserved')); ?></span>
-                            </p>
-                        </div>
+            <div class="footer-modern-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div class="footer-modern-brand" style="display: flex; align-items: center; gap: 12px;">
+                        <?php if (!empty($theme['footer_logo_url'])): ?>
+                            <a class="brand" href="index.php">
+                                <img src="<?php echo e($theme['footer_logo_url']); ?>" alt="Footer Logo" style="max-height: 45px;">
+                            </a>
+                        <?php endif; ?>
+                        <span style="color: rgba(255,255,255,0.7); font-size: 13px;"><?php echo e(getAppVersion()); ?></span>
                     </div>
+                    <p class="rights" style="margin: 0;">
+                        <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
+                        <span><?php echo e(t('profile.all_rights_reserved')); ?></span>
+                    </p>
                 </div>
             </div>
         </footer>

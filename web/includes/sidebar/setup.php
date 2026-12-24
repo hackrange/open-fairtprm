@@ -28,6 +28,8 @@ if (!isset($isProcurementOnly)) {
 if (!isset($showGRCModule)) {
     $showGRCModule = $isCyberGRC || $isAdmin || $isAuditor;
 }
+// GRC contributors get a short GRC module of their own
+$isGrcContributor = !$showGRCModule && hasGroup('grc_contributors');
 
 // Module visibility
 if (!isset($showOnboarding)) {
@@ -38,14 +40,16 @@ if (!isset($showOnboarding)) {
                       hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
 }
 if (!isset($showFairModule)) {
-    $showFairModule = (hasPermission('analysis.create') ||
-                      hasPermission('analysis.read') ||
-                      $isCyberTPRM ||
-                      $isAdmin) && !$isStakeholderOnly && !$isProcurementOnly && !$isAuditor;
+    $showFairModule = canUseFair();
 }
 if (!isset($showSRSModule)) {
     $showSRSModule = ($isCyberTPRM || $isAdmin || $isAuditor) && !$isStakeholderOnly;
 }
+
+// Case lists live on vendor-onboarding-list.php: link them only for people that page lets in.
+$_canOpenCases = hasPermission('onboarding.read') || hasPermission('onboarding.read_own')
+    || hasPermission('onboarding.read_assigned')
+    || hasGroup(['administrator', 'cyber_tprm', 'procurement', 'legal', 'stakeholder']);
 
 // SRS / Vendor Domains config
 if (!isset($showVendorDomains)) {
@@ -276,7 +280,7 @@ if (!isset($_sidebarDataLoaded)) {
         $grcGapCount = 0;
         if ($showGRCModule) {
             try {
-                $latestAssessment = $db->fetchOne("SELECT id FROM grc_assessments WHERE status = 'active' ORDER BY created_at DESC LIMIT 1");
+                $latestAssessment = $db->fetchOne("SELECT id FROM grc_assessments WHERE status != 'archived' ORDER BY created_at DESC LIMIT 1");
                 if ($latestAssessment) {
                     $r = $db->fetchOne(
                         "SELECT COUNT(*) as c FROM grc_assessment_responses WHERE assessment_id = :aid AND conformity_status IN ('non_conforming', 'partial')",

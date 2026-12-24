@@ -85,6 +85,19 @@
         .btn-secondary:hover { background: #f3f4f6; color: #374151; }
         .btn-danger { background: #fff; color: #dc2626; border-color: #fecaca; }
         .btn-danger:hover { background: #fef2f2; color: #dc2626; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .link-danger { background: none; border: 0; padding: 0; font: inherit; color: #b91c1c; cursor: pointer; }
+        .link-danger:hover { text-decoration: underline; }
+        /* Risk levels: a small colored mark beside plain text */
+        .risk-mark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .risk-mark::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--risk); flex: none; }
+        .risk-none { --risk: #9ca3af; }
+        .risk-very-low { --risk: #2f855a; }
+        .risk-low { --risk: #7cb342; }
+        .risk-medium { --risk: #e0a100; }
+        .risk-high { --risk: #e8710a; }
+        .risk-very-high { --risk: #d93025; }
+        .risk-critical { --risk: #8b1a1a; }
         .status-badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
         .status-draft { background: #fef3c7; color: #92400e; }
         .status-completed { background: #dcfce7; color: #166534; }

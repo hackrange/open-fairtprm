@@ -40,14 +40,14 @@
                         <thead>
                             <tr>
                                 <th class="sortable <?php echo $spSortCol === 'subprocessor_name' ? ($spSortDir === 'ASC' ? 'sort-asc' : 'sort-desc') : ''; ?>">
-                                    <a href="<?php echo Pagination::buildSortUrl('subprocessor_name', $spSortCol, $spSortDir, 'sp_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_subprocessor')); ?><?php echo Pagination::getSortIndicator('subprocessor_name', $spSortCol, $spSortDir); ?></a>
+                                    <a href="<?php echo Pagination::buildSortUrl('subprocessor_name', $spSortCol, $spSortDir, 'sp_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_subprocessor')); ?></a>
                                 </th>
                                 <th><?php echo e(t('fourth-party-risk.col_domain')); ?></th>
                                 <th class="sortable <?php echo $spSortCol === 'country' ? ($spSortDir === 'ASC' ? 'sort-asc' : 'sort-desc') : ''; ?>">
-                                    <a href="<?php echo Pagination::buildSortUrl('country', $spSortCol, $spSortDir, 'sp_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_country')); ?><?php echo Pagination::getSortIndicator('country', $spSortCol, $spSortDir); ?></a>
+                                    <a href="<?php echo Pagination::buildSortUrl('country', $spSortCol, $spSortDir, 'sp_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_country')); ?></a>
                                 </th>
                                 <th class="sortable <?php echo $spSortCol === 'vendor_count' ? ($spSortDir === 'ASC' ? 'sort-asc' : 'sort-desc') : ''; ?>" style="text-align: right;">
-                                    <a href="<?php echo Pagination::buildSortUrl('vendor_count', $spSortCol, $spSortDir, 'sp_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_vendor_count')); ?><?php echo Pagination::getSortIndicator('vendor_count', $spSortCol, $spSortDir); ?></a>
+                                    <a href="<?php echo Pagination::buildSortUrl('vendor_count', $spSortCol, $spSortDir, 'sp_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_vendor_count')); ?></a>
                                 </th>
                                 <th><?php echo e(t('fourth-party-risk.col_vendors')); ?></th>
                                 <?php if (!$isAuditor): ?>

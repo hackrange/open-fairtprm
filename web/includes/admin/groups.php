@@ -358,7 +358,7 @@ $moduleLabels = [
                                data-cap="<?php echo e($cap); ?>"
                                style="margin-top:3px;">
                         <span>
-                            <strong><?php echo e($p['name']); ?></strong>
+                            <strong><?php echo e(($p['name'] ?? '') !== '' ? $p['name'] : ($p['description'] ?? '')); ?></strong>
                             <?php if ($cap === 'read'): ?>
                                 <span class="badge badge-blue" style="font-size:10px;"><?php echo e(t('admin_groups.cap_read')); ?></span>
                             <?php else: ?>

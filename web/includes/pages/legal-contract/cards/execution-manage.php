@@ -35,7 +35,7 @@ if ($clmLegalSide):
         <form method="post" enctype="multipart/form-data" action="<?php echo e($ceAct); ?>" id="execLateForm" data-disable-on-submit>
             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
             <input type="hidden" name="op" value="exec_late">
-            <div class="clm-row">
+            <div class="clm-grid">
                 <div><label for="el_service"><?php echo e(t('contracts.ext_service')); ?></label>
                     <select id="el_service" name="ext_service" required>
                         <?php foreach (ContractSignatureService::EXTERNAL_SERVICES as $k => $nm): ?>
@@ -44,13 +44,13 @@ if ($clmLegalSide):
                     </select></div>
                 <div><label for="el_reference"><?php echo e(t('contracts.ext_reference')); ?></label><input id="el_reference" name="ext_reference" maxlength="200"></div>
                 <div><label for="el_signed_on"><?php echo e(t('contracts.ext_signed_on')); ?></label><input type="date" id="el_signed_on" name="ext_signed_on" required max="<?php echo e(date('Y-m-d')); ?>"></div>
+                <div class="wide"><label for="el_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
+                    <input id="el_signers" name="ext_signers" maxlength="1000" required placeholder="<?php echo e(t('contracts.ext_signers_ph')); ?>"></div>
+                <div class="wide"><label for="el_file"><?php echo e(t('contracts.ext_file')); ?></label>
+                    <input type="file" id="el_file" name="executed_file" accept="application/pdf,.pdf" required></div>
+                <div class="wide"><label for="el_override"><?php echo e(t('contracts.exec_late_override')); ?></label>
+                    <textarea id="el_override" name="ext_override" maxlength="1000" rows="2"></textarea></div>
             </div>
-            <label for="el_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
-            <input id="el_signers" name="ext_signers" maxlength="1000" required style="width:100%;" placeholder="<?php echo e(t('contracts.ext_signers_ph')); ?>">
-            <label for="el_file"><?php echo e(t('contracts.ext_file')); ?></label>
-            <input type="file" id="el_file" name="executed_file" accept="application/pdf,.pdf" required>
-            <label for="el_override"><?php echo e(t('contracts.exec_late_override')); ?></label>
-            <textarea id="el_override" name="ext_override" maxlength="1000" rows="2" style="width:100%;"></textarea>
             <button type="submit" class="clm-btn" id="execLateBtn" style="margin-top:8px;"><?php echo e(t('contracts.exec_late_btn')); ?></button>
         </form>
     </details>
@@ -63,14 +63,14 @@ if ($clmLegalSide):
             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
             <input type="hidden" name="op" value="exec_correct">
             <input type="hidden" name="evidence_id" value="<?php echo (int)$clmExec['id']; ?>">
-            <div class="clm-row">
+            <div class="clm-grid">
                 <div><label for="ec_signed_on"><?php echo e(t('contracts.ext_signed_on')); ?></label><input type="date" id="ec_signed_on" name="signed_on" required max="<?php echo e(date('Y-m-d')); ?>" value="<?php echo e((string)$clmExec['external_signed_on']); ?>"></div>
                 <div><label for="ec_reference"><?php echo e(t('contracts.ext_reference')); ?></label><input id="ec_reference" name="reference" maxlength="200" value="<?php echo e((string)$clmExec['external_ref']); ?>"></div>
+                <div class="wide"><label for="ec_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
+                    <input id="ec_signers" name="signers" maxlength="1000" required value="<?php echo e((string)$clmExec['external_signers']); ?>"></div>
+                <div class="wide"><label for="ec_reason"><?php echo e(t('contracts.exec_correct_reason')); ?></label>
+                    <textarea id="ec_reason" name="reason" minlength="20" maxlength="1000" rows="2" required></textarea></div>
             </div>
-            <label for="ec_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
-            <input id="ec_signers" name="signers" maxlength="1000" required style="width:100%;" value="<?php echo e((string)$clmExec['external_signers']); ?>">
-            <label for="ec_reason"><?php echo e(t('contracts.exec_correct_reason')); ?></label>
-            <textarea id="ec_reason" name="reason" minlength="20" maxlength="1000" rows="2" required style="width:100%;"></textarea>
             <button type="submit" class="clm-btn" id="execCorrectBtn" style="margin-top:8px;"><?php echo e(t('contracts.exec_correct_btn')); ?></button>
         </form>
     </details>

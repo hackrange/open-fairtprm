@@ -289,7 +289,7 @@ function confirmRestore(filename) {
     document.getElementById('restore_filename_display').textContent = filename;
     document.getElementById('restore_confirm_input').value = '';
     document.getElementById('confirmRestoreBtn').disabled = true;
-    document.getElementById('restoreBackupModal').style.display = 'flex';
+    document.getElementById('restoreBackupModal').style.display = 'block';
 }
 
 function closeRestoreModal() {
@@ -322,7 +322,7 @@ function confirmUploadRestore() {
         hiddenInput.id = 'uploadRestoreHidden';
         document.getElementById('uploadRestoreForm').appendChild(hiddenInput);
     }
-    document.getElementById('uploadRestoreModal').style.display = 'flex';
+    document.getElementById('uploadRestoreModal').style.display = 'block';
 }
 
 function closeUploadRestoreModal() {

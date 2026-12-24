@@ -3,8 +3,8 @@
 /**
  * Breach Scan Queue Processor
  *
- * Processes on-demand breach scan requests queued via the "Run Scan Now"
- * button on breach-alerts.php. Also performs self-healing: clears stale
+ * Processes the breach scans queued with "Scan Company" and "Scan All Vendors"
+ * on breach-alerts.php. Also performs self-healing: clears stale
  * scans, removes dead lock files, and fixes stuck execution history.
  *
  * Schedule: * * * * * (every minute)

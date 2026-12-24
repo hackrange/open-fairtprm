@@ -37,8 +37,7 @@ $isAdmin     = $session->get('is_super_admin') || $auth->isAdmin() || hasGroup('
 $isCyberTPRM = hasGroup('cyber_tprm');
 $isAuditor   = hasGroup('auditor');
 if (!$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(t('breach-alerts.access_denied'));
+    accessDeniedPage(t('breach-alerts.access_denied'));
 }
 
 // The Grip SaaS application id. Named "id" so Pagination::buildPageUrl (which
@@ -408,8 +407,7 @@ require __DIR__ . '/includes/pages/grip-saas-users/helpers.php';
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('vendor-domains.all_rights_reserved')); ?></span>
                     </p>
                 </div>

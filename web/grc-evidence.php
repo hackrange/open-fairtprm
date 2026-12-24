@@ -61,9 +61,11 @@ if (!empty($_GET['type'])) {
     $params[':type'] = $_GET['type'];
 }
 if (!empty($_GET['status'])) {
-    // The same rule as the status shown: a passed valid-until date turns "current" into "expired".
-    $where[] = "(CASE WHEN e.status = 'current' AND e.valid_until IS NOT NULL AND e.valid_until < NOW() THEN 'expired' ELSE e.status END) = :status";
-    $params[':status'] = $_GET['status'];
+    // The same rule as the badge (GRCService::evidenceStatus): the valid-until date turns "current" into
+    // "expiring soon" 30 days ahead and into "expired" when it has passed.
+    $where[] = "(CASE WHEN e.status = 'current' AND e.valid_until < :now THEN 'expired'
+                      WHEN e.status = 'current' AND e.valid_until < :soon THEN 'expiring' ELSE e.status END) = :status";
+    $params += [':now' => date('Y-m-d H:i:s'), ':soon' => date('Y-m-d H:i:s', strtotime('+30 days')), ':status' => (string)$_GET['status']];
 }
 if (!empty($_GET['expiry'])) {
     if ($_GET['expiry'] === 'expired') {
@@ -119,7 +121,7 @@ $currentPage = 'grc_evidence';
 <!DOCTYPE html>
 <html class="wide wow-animation" lang="en">
 <head>
-    <title>Evidence Library - GRC Compliance Engine</title>
+    <title><?php echo e(t('grc-evidence.title')); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -388,8 +390,8 @@ $currentPage = 'grc_evidence';
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
                 <form method="get" class="filter-bar">
                     <div>
-                        <label><?php echo e(t('grc-evidence.type')); ?></label>
-                        <select name="type" class="auto-submit">
+                        <label for="ev-type"><?php echo e(t('grc-evidence.type')); ?></label>
+                        <select id="ev-type" name="type" class="auto-submit">
                             <option value=""><?php echo e(t('grc-evidence.all_types')); ?></option>
                             <?php foreach (GRCService::evidenceTypes() as $t): ?>
                             <option value="<?php echo e($t); ?>" <?php echo ($_GET['type'] ?? '') === $t ? 'selected' : ''; ?>><?php echo e(GRCService::evidenceTypeLabel($t)); ?></option>
@@ -397,18 +399,18 @@ $currentPage = 'grc_evidence';
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc-evidence.status')); ?></label>
-                        <select name="status" class="auto-submit">
+                        <label for="ev-status"><?php echo e(t('grc-evidence.status')); ?></label>
+                        <select id="ev-status" name="status" class="auto-submit">
                             <option value=""><?php echo e(t('grc-evidence.all_statuses')); ?></option>
                             <option value="current" <?php echo ($_GET['status'] ?? '') === 'current' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.status_current')); ?></option>
+                            <option value="expiring" <?php echo ($_GET['status'] ?? '') === 'expiring' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.status_expiring')); ?></option>
                             <option value="expired" <?php echo ($_GET['status'] ?? '') === 'expired' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.status_expired')); ?></option>
                             <option value="superseded" <?php echo ($_GET['status'] ?? '') === 'superseded' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.status_superseded')); ?></option>
-                            <option value="draft" <?php echo ($_GET['status'] ?? '') === 'draft' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.status_draft')); ?></option>
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc-evidence.expiry')); ?></label>
-                        <select name="expiry" class="auto-submit">
+                        <label for="ev-expiry"><?php echo e(t('grc-evidence.expiry')); ?></label>
+                        <select id="ev-expiry" name="expiry" class="auto-submit">
                             <option value=""><?php echo e(t('grc-evidence.all')); ?></option>
                             <option value="expired" <?php echo ($_GET['expiry'] ?? '') === 'expired' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.status_expired')); ?></option>
                             <option value="expiring_30d" <?php echo ($_GET['expiry'] ?? '') === 'expiring_30d' ? 'selected' : ''; ?>><?php echo e(t('grc-evidence.expiring_30')); ?></option>
@@ -490,8 +492,7 @@ $currentPage = 'grc_evidence';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-evidence.all_rights_reserved')); ?></span>
                 </p>
             </div>

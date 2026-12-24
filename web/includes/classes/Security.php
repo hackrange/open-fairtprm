@@ -64,11 +64,45 @@ class Security {
         $token = bin2hex(random_bytes(32));
         $timestamp = time();
 
+        // Another open page may still hold the token this one replaces: keep it good until it is used or expires
+        $this->keepCSRFToken($tokenName);
+
         // Store both the token and when it was created
         $_SESSION[$tokenName] = $token;
         $_SESSION[$tokenName . '_time'] = $timestamp;
 
         return $token;
+    }
+
+    /** Replaced tokens kept for other open pages, newest last. */
+    private const CSRF_KEPT_MAX = 30;
+
+    /** Moves the current token to the kept ones; expired ones and all but the newest are forgotten. */
+    private function keepCSRFToken(string $tokenName): void {
+        $kept = $this->keptCSRFTokens($tokenName);
+        if (!empty($_SESSION[$tokenName]) && !empty($_SESSION[$tokenName . '_time'])) {
+            $kept[$_SESSION[$tokenName]] = (int)$_SESSION[$tokenName . '_time'];
+        }
+        $_SESSION[$tokenName . '_kept'] = array_slice($kept, -self::CSRF_KEPT_MAX, null, true);
+    }
+
+    /** The kept tokens that have not expired: token => created at. */
+    private function keptCSRFTokens(string $tokenName): array {
+        $oldest = time() - (int)$this->config->get('security.csrf_token_lifetime', 7200);
+        return array_filter((array)($_SESSION[$tokenName . '_kept'] ?? []), fn($created) => (int)$created >= $oldest);
+    }
+
+    /** True when $token is a kept one; it is used up unless $consume is false. */
+    private function useKeptCSRFToken(string $tokenName, string $token, bool $consume): bool {
+        $kept = $this->keptCSRFTokens($tokenName);
+        $match = null;
+        foreach (array_keys($kept) as $candidate) {
+            if (hash_equals((string)$candidate, $token)) $match = $candidate;
+        }
+        if ($match === null) return false;
+        if ($consume) unset($kept[$match]);
+        $_SESSION[$tokenName . '_kept'] = $kept;
+        return true;
     }
 
     /**
@@ -93,22 +127,27 @@ class Security {
         $tokenName = $this->config->get('security.csrf_token_name', 'csrf_token');
         $lifetime = $this->config->get('security.csrf_token_lifetime', 7200);
 
+        // The token of another page of this session that is still open
+        if (is_string($token) && $token !== '' && $this->useKeptCSRFToken($tokenName, $token, (bool)$consume)) {
+            return true;
+        }
+
         // No token in session? Something's off.
         if (!isset($_SESSION[$tokenName]) || !isset($_SESSION[$tokenName . '_time'])) {
             http_response_code(403);
             return false;
         }
 
-        // Token expired? Clean it up and reject.
+        // Token expired? Reject, and leave a fresh one for the page to try again with.
         if (time() - $_SESSION[$tokenName . '_time'] > $lifetime) {
-            unset($_SESSION[$tokenName]);
-            unset($_SESSION[$tokenName . '_time']);
+            $_SESSION[$tokenName] = bin2hex(random_bytes(32));
+            $_SESSION[$tokenName . '_time'] = time();
             http_response_code(403);
             return false;
         }
 
         // Constant-time comparison to prevent timing attacks on the token
-        $isValid = hash_equals($_SESSION[$tokenName], $token);
+        $isValid = is_string($token) && hash_equals($_SESSION[$tokenName], $token);
 
         // Consume the token after successful validation to prevent replay.
         // A fresh token is generated immediately so subsequent forms/AJAX

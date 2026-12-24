@@ -2,7 +2,7 @@
    vendor-detailed-summary.php: Vendor provided assessment overview. Included in place; runs in the page's scope.
 */ ?>
     <!-- Vendor Provided Assessment Overview -->
-    <?php if (!empty($certifications) || !empty($assessmentMeta) || !empty($shCategoryScores)): ?>
+    <?php if ($showVendorEvidence && (!empty($certifications) || !empty($assessmentMeta) || !empty($shCategoryScores))): ?>
     <div class="avoid-break">
         <h3 class="section-title" style="page-break-before: always;"><?php echo e(t('vendor-detailed-summary.vendor_provided_overview')); ?></h3>
 

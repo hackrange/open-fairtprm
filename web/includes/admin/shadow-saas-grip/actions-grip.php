@@ -161,8 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_grip'])) {
             }
         } catch (Throwable $e) {
             try { $db->rollback(); } catch (Throwable $e2) {}
-            error_log('Error updating Grip config: ' . $e->getMessage());
-            $error = t('admin_shadow-saas-grip.grip_config_update_failed_prefix') . $e->getMessage();
+            $error = t('admin_shadow-saas-grip.grip_config_update_failed_prefix') . $sgErrorRef('save Grip settings', $e);
         }
     }
 }
@@ -229,8 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_zscaler'])) {
             $success = t('admin_shadow-saas-grip.zscaler_config_updated');
         } catch (Throwable $e) {
             try { $db->rollback(); } catch (Throwable $e2) {}
-            error_log('Error updating Zscaler config: ' . $e->getMessage());
-            $error = t('admin_shadow-saas-grip.zscaler_config_update_failed_prefix') . $e->getMessage();
+            $error = t('admin_shadow-saas-grip.zscaler_config_update_failed_prefix') . $sgErrorRef('save Zscaler settings', $e);
         }
     }
 }

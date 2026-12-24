@@ -237,7 +237,25 @@ trait LockdownServiceLearning
 
         $rules = [];
         $seenPaths = []; // Track URI patterns to prevent duplicates
-        $ruleId = self::RULE_ID_START;
+
+        // Rules added by hand stay: their ids are not reused and their pages need no second rule.
+        $taken = [];
+        try {
+            foreach ($this->db->fetchAll('SELECT rule_id, uri_pattern, method_pattern, is_active FROM waf_whitelist_rules') as $r) {
+                $taken[(int)$r['rule_id']] = true;
+                if ((int)$r['is_active'] === 1) {
+                    $seenPaths[$r['uri_pattern'] . '|' . $r['method_pattern']] = true;
+                }
+            }
+        } catch (\Exception $e) {
+            error_log('LockdownService: could not read the manual rules, nothing generated: ' . $e->getMessage());
+            return 0;
+        }
+        $next = static function (int $id) use ($taken): int {
+            do { $id = self::nextRuleId($id); } while (isset($taken[$id]));
+            return $id;
+        };
+        $ruleId = $next(self::RULE_ID_START - 1);
 
         // 1. Hardcoded safe exact paths (deduplicated)
         foreach (array_unique(self::SAFE_PATHS) as $path) {
@@ -258,7 +276,7 @@ trait LockdownServiceLearning
                 'description' => "Safe path: {$path}",
                 'is_auto'     => 1,
             ];
-            $ruleId = self::nextRuleId($ruleId);
+            $ruleId = $next($ruleId);
         }
 
         // 2. Hardcoded safe path prefixes (deduplicated)
@@ -281,7 +299,7 @@ trait LockdownServiceLearning
                 'description' => "Safe prefix: {$prefix}",
                 'is_auto'     => 1,
             ];
-            $ruleId = self::nextRuleId($ruleId);
+            $ruleId = $next($ruleId);
         }
 
         // 3. Learned patterns from traffic observation
@@ -333,10 +351,10 @@ trait LockdownServiceLearning
                 'description' => "Learned: {$method} {$uri} (freq: {$pattern['frequency']})",
                 'is_auto'     => 1,
             ];
-            $ruleId = self::nextRuleId($ruleId);
+            $ruleId = $next($ruleId);
 
             // Stay within the rule ID range
-            if ($ruleId >= self::RULE_ID_BUILTIN) {
+            if ($ruleId >= self::RULE_ID_MANUAL) {
                 break;
             }
         }

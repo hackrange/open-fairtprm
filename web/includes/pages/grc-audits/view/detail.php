@@ -35,8 +35,8 @@
                     </div>
                 </div>
                 <div class="detail-grid">
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.status')); ?></div><div class="value"><span class="status-badge status-<?php echo e($auditDetail['status']); ?>"><?php echo e(ucfirst(str_replace('_', ' ', $auditDetail['status']))); ?></span></div></div>
-                    <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.type')); ?></div><div class="value"><?php echo e(ucfirst($auditDetail['audit_type'] ?? '-')); ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.status')); ?></div><div class="value"><span class="status-badge status-<?php echo e($auditDetail['status']); ?>"><?php echo e(GRCService::auditStatusLabel($auditDetail['status'])); ?></span></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.type')); ?></div><div class="value"><?php echo e(GRCService::auditTypeLabel($auditDetail['audit_type'])); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.framework')); ?></div><div class="value"><?php echo e($auditDetail['framework_name'] ?? ($auditDetail['framework_code'] ?? 'N/A')); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.scope')); ?></div><div class="value"><?php echo e($auditDetail['scope_name'] ?? '-'); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc-audits.lead_auditor')); ?></div><div class="value"><?php echo e($auditDetail['lead_auditor_name'] ?? '-'); ?></div></div>
@@ -98,7 +98,7 @@
                             <td title="<?php echo e($fr['description'] ?? ''); ?>"><?php echo e($fr['title']); ?></td>
                             <td>
                                 <?php if (!$readOnly): ?>
-                                <select name="assessments[<?php echo (int)$fr['id']; ?>]" style="padding:3px 8px;border:1px solid #d1d5db;border-radius:4px;font-size:11px;width:auto;">
+                                <select name="assessments[<?php echo (int)$fr['id']; ?>]" aria-label="<?php echo e(t('grc-audits.status') . ' ' . $fr['requirement_ref']); ?>" style="padding:3px 8px;border:1px solid #d1d5db;border-radius:4px;font-size:11px;width:auto;">
                                     <?php foreach (['not_assessed' => t('grc-audits.not_assessed'), 'conforming' => t('grc-audits.conforming'), 'non_conforming' => t('grc-audits.non_conforming'), 'partially_conforming' => t('grc-audits.partial'), 'not_applicable' => t('grc-audits.na')] as $sv => $sl): ?>
                                     <option value="<?php echo e($sv); ?>" <?php echo $currentStatus === $sv ? 'selected' : ''; ?>><?php echo e($sl); ?></option>
                                     <?php endforeach; ?>
@@ -181,12 +181,12 @@
                         <input type="hidden" name="audit_id" value="<?php echo (int)$auditDetail['id']; ?>">
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-audits.finding_title')); ?></label>
-                                <input type="text" name="finding_title" required placeholder="<?php echo e(t('grc-audits.finding_title_ph')); ?>">
+                                <label for="au-finding-title"><?php echo e(t('grc-audits.finding_title')); ?></label>
+                                <input id="au-finding-title" type="text" name="finding_title" required placeholder="<?php echo e(t('grc-audits.finding_title_ph')); ?>">
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-audits.severity')); ?></label>
-                                <select name="severity">
+                                <label for="au-severity"><?php echo e(t('grc-audits.severity')); ?></label>
+                                <select id="au-severity" name="severity">
                                     <option value="critical"><?php echo e(t('grc-audits.critical')); ?></option>
                                     <option value="high"><?php echo e(t('grc-audits.high')); ?></option>
                                     <option value="medium" selected><?php echo e(t('grc-audits.medium')); ?></option>
@@ -195,12 +195,12 @@
                                 </select>
                             </div>
                         </div>
-                        <label><?php echo e(t('grc-audits.description')); ?></label>
-                        <textarea name="finding_description" placeholder="<?php echo e(t('grc-audits.finding_desc_ph')); ?>" style="min-height:200px;resize:vertical;"></textarea>
+                        <label for="au-finding-description"><?php echo e(t('grc-audits.description')); ?></label>
+                        <textarea id="au-finding-description" name="finding_description" placeholder="<?php echo e(t('grc-audits.finding_desc_ph')); ?>" style="min-height:200px;resize:vertical;"></textarea>
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-audits.related_control')); ?></label>
-                                <select name="control_id">
+                                <label for="au-control-id"><?php echo e(t('grc-audits.related_control')); ?></label>
+                                <select id="au-control-id" name="control_id">
                                     <option value=""><?php echo e(t('grc-audits.none')); ?></option>
                                     <?php foreach ($allControls as $ac): ?>
                                     <option value="<?php echo (int)$ac['id']; ?>"><?php echo e($ac['control_ref']); ?> - <?php echo e($ac['title']); ?></option>
@@ -208,8 +208,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-audits.related_requirement')); ?></label>
-                                <select name="requirement_id">
+                                <label for="au-requirement-id"><?php echo e(t('grc-audits.related_requirement')); ?></label>
+                                <select id="au-requirement-id" name="requirement_id">
                                     <option value=""><?php echo e(t('grc-audits.none')); ?></option>
                                     <?php foreach ($findingRequirements as $afr): ?>
                                     <option value="<?php echo (int)$afr['id']; ?>"><?php echo e($afr['requirement_ref']); ?> - <?php echo e($afr['title']); ?></option>
@@ -217,8 +217,8 @@
                                 </select>
                             </div>
                         </div>
-                        <label><?php echo e(t('grc-audits.recommendation')); ?></label>
-                        <textarea name="recommendation" placeholder="<?php echo e(t('grc-audits.recommendation_ph')); ?>" style="min-height:200px;resize:vertical;"></textarea>
+                        <label for="au-recommendation"><?php echo e(t('grc-audits.recommendation')); ?></label>
+                        <textarea id="au-recommendation" name="recommendation" placeholder="<?php echo e(t('grc-audits.recommendation_ph')); ?>" style="min-height:200px;resize:vertical;"></textarea>
                         <button type="submit" class="btn btn-primary"><?php echo e(t('grc-audits.add_finding')); ?></button>
                     </form>
                 </details>
@@ -259,24 +259,24 @@
                         <input type="hidden" name="action" value="add_remediation">
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-audits.finding')); ?></label>
-                                <select name="finding_id" required>
+                                <label for="au-finding-id"><?php echo e(t('grc-audits.finding')); ?></label>
+                                <select id="au-finding-id" name="finding_id" required>
                                     <?php foreach ($openFindings as $of): ?>
                                     <option value="<?php echo (int)$of['id']; ?>"><?php echo e($of['finding_ref']); ?> - <?php echo e($of['title']); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-audits.plan_title')); ?></label>
-                                <input type="text" name="plan_title" required placeholder="<?php echo e(t('grc-audits.plan_title_ph')); ?>">
+                                <label for="au-plan-title"><?php echo e(t('grc-audits.plan_title')); ?></label>
+                                <input id="au-plan-title" type="text" name="plan_title" required placeholder="<?php echo e(t('grc-audits.plan_title_ph')); ?>">
                             </div>
                         </div>
-                        <label><?php echo e(t('grc-audits.description')); ?></label>
-                        <textarea name="plan_description" placeholder="<?php echo e(t('grc-audits.plan_desc_ph')); ?>"></textarea>
+                        <label for="au-plan-description"><?php echo e(t('grc-audits.description')); ?></label>
+                        <textarea id="au-plan-description" name="plan_description" placeholder="<?php echo e(t('grc-audits.plan_desc_ph')); ?>"></textarea>
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-audits.assigned_to')); ?></label>
-                                <select name="assigned_to">
+                                <label for="au-assigned-to"><?php echo e(t('grc-audits.assigned_to')); ?></label>
+                                <select id="au-assigned-to" name="assigned_to">
                                     <option value=""><?php echo e(t('grc-audits.select')); ?></option>
                                     <?php foreach ($users_list as $u): ?>
                                     <option value="<?php echo (int)$u['id']; ?>"><?php echo e($u['full_name']); ?></option>
@@ -284,8 +284,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-audits.target_completion')); ?></label>
-                                <input type="date" name="planned_completion">
+                                <label for="au-planned-completion"><?php echo e(t('grc-audits.target_completion')); ?></label>
+                                <input id="au-planned-completion" type="date" name="planned_completion">
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary"><?php echo e(t('grc-audits.add_remediation_plan')); ?></button>
@@ -367,12 +367,12 @@
                         <input type="hidden" name="audit_id" value="<?php echo (int)$auditDetail['id']; ?>">
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-audits.description')); ?> <span style="color:#dc3545;">*</span></label>
-                                <textarea name="request_description" required placeholder="<?php echo e(t('grc-audits.what_evidence_ph')); ?>"></textarea>
+                                <label for="au-request-description"><?php echo e(t('grc-audits.description')); ?> <span style="color:#dc3545;">*</span></label>
+                                <textarea id="au-request-description" name="request_description" required placeholder="<?php echo e(t('grc-audits.what_evidence_ph')); ?>"></textarea>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-audits.related_control')); ?></label>
-                                <select name="control_id">
+                                <label for="au-control-id-2"><?php echo e(t('grc-audits.related_control')); ?></label>
+                                <select id="au-control-id-2" name="control_id">
                                     <option value=""><?php echo e(t('grc-audits.select_control')); ?></option>
                                     <?php foreach ($allControls as $ctrl): ?>
                                     <option value="<?php echo (int)$ctrl['id']; ?>"><?php echo e($ctrl['control_ref'] . ' - ' . $ctrl['title']); ?></option>
@@ -382,8 +382,8 @@
                         </div>
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-audits.assign_to')); ?></label>
-                                <select name="request_assigned_to">
+                                <label for="au-request-assigned-to"><?php echo e(t('grc-audits.assign_to')); ?></label>
+                                <select id="au-request-assigned-to" name="request_assigned_to">
                                     <option value=""><?php echo e(t('grc-audits.select')); ?></option>
                                     <?php foreach ($users_list as $u): ?>
                                     <option value="<?php echo (int)$u['id']; ?>"><?php echo e($u['full_name']); ?></option>
@@ -391,8 +391,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-audits.due_date')); ?></label>
-                                <input type="date" name="request_due_date">
+                                <label for="au-request-due-date"><?php echo e(t('grc-audits.due_date')); ?></label>
+                                <input id="au-request-due-date" type="date" name="request_due_date">
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary"><?php echo e(t('grc-audits.submit_request')); ?></button>

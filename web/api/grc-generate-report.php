@@ -164,7 +164,8 @@ $complianceRate = $assessedReqs > 0 ? round(($compliantReqs / $assessedReqs) * 1
 require_once __DIR__ . '/../includes/classes/AIPlatformService.php';
 $ai = AIPlatformService::getInstance();
 // Only when asked: the editor loads this on every page view, and each AI draft costs money.
-$useAI = $ai->isEnabled() && ($input['use_ai'] ?? false) === true;
+// A read-only auditor gets the template text.
+$useAI = ($isAdmin || $isCyberGRC) && $ai->isEnabled() && ($input['use_ai'] ?? false) === true;
 
 if ($isSOC2) {
     $report = generateSOC2Report($audit, $requirements, $controls, $findings, $categorySummary, $orgName, $auditPeriod, $frameworkName, $complianceRate, $assessedReqs, $totalReqs, $compliantReqs, $nonCompliantReqs, $ai, $useAI);

@@ -154,9 +154,13 @@ try {
     $assessmentCount = (int)($assessmentRow['cnt'] ?? 0);
 } catch (Exception $e) {}
 
+// Documents and assessment answers follow the vendor page tabs: a stakeholder has neither tab, so the report holds
+// no document name, no text taken from a file and no answer for that reader.
+$showVendorEvidence = !$isStakeholderAccess;
+
 // --- Certifications ---
 $certifications = [];
-try {
+if ($showVendorEvidence) try {
     $certifications = $db->fetchAll(
         "SELECT certification_type, certification_expiration_date, original_filename
          FROM vendor_documents
@@ -180,7 +184,7 @@ $domainKeywords = [
     'vuln_exposure'     => ['vulnerab', 'scan', 'patch', 'remediat', 'penetration', 'pentest', 'cve'],
     'certifications'    => ['certif', 'soc', 'iso', 'compliance', 'audit', 'attestation'],
 ];
-try {
+if ($showVendorEvidence) try {
     $completedAssessments = $db->fetchAll(
         "SELECT a.id, a.completed_at, t.name as template_name, t.id as template_id
          FROM vendor_assessments a
@@ -247,7 +251,7 @@ try {
 
 // --- VSM: Extract text from vendor-supplied PDF documents ---
 $vsmExcerpts = []; // ['doc_name' => ..., 'doc_type' => ..., 'text' => ...]
-try {
+if ($showVendorEvidence) try {
     $vsmDocs = $db->fetchAll(
         "SELECT id, document_type, certification_type, contract_name, description,
                 original_filename, mime_type, encrypted_data

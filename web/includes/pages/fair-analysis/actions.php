@@ -139,6 +139,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     $encryptedData['ale'] = $encryption->encrypt((string)$fairResults['annualized_loss_expectancy']);
                     $encryptedData['recommended_liability'] = $encryption->encrypt((string)$fairResults['recommended_liability']);
                     $encryptedData['risk_output'] = $fairResults['risk_level'];
+                    $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults, !empty($aiUsed)));
 
                     // Store auto-calculated financial fields (encrypted)
                     $encryptedData['cost_of_outage'] = $encryption->encrypt((string)$fairResults['cost_of_outage']);

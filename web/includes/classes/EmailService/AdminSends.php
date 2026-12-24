@@ -19,7 +19,7 @@ trait EmailServiceAdminSends
         try {
             // Define the templates to seed: [category, key, display_name, available_variables]
             $templates = [
-                ['vendor', 'assessment_request', 'Assessment Request (Default)', '["vendor_name","assessment_name","assessment_url","greeting","contact_name","full_name","from_name","company_name","expires_at","header_color","button_color","footer_color","system_title","logo_img"]'],
+                ['vendor', 'assessment_request', 'Assessment Request (Default)', '["vendor_name","assessment_name","sender_name","question_count","time_needed","assessment_url","greeting","contact_name","full_name","from_name","company_name","expires_at","header_color","button_color","footer_color","system_title","logo_img"]'],
                 ['vendor', 'assessment_7_days_before', 'Assessment Reminder - 7 Days', '["vendor_name","assessment_name","assessment_url","greeting","contact_name","expires_at","days_left","from_name","header_color","button_color","footer_color","system_title","logo_img"]'],
                 ['vendor', 'assessment_3_days_before', 'Assessment Reminder - 3 Days', '["vendor_name","assessment_name","assessment_url","greeting","contact_name","expires_at","days_left","from_name","header_color","button_color","footer_color","system_title","logo_img"]'],
                 ['vendor', 'assessment_expiry_day', 'Assessment Reminder - Expiry Day', '["vendor_name","assessment_name","assessment_url","greeting","contact_name","expires_at","days_left","from_name","header_color","button_color","footer_color","system_title","logo_img"]'],

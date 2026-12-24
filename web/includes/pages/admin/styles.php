@@ -106,6 +106,7 @@
             font-size: 16px; font-weight: 600;
             padding-bottom: 12px; border-bottom: 2px solid #f0f0f0;
         }
+        .card h4 { font-size: 14px; font-weight: 600; } /* below the card's own title */
         .form-group { margin-bottom: 18px; }
         .form-group label {
             display: block; margin-bottom: 6px;
@@ -140,6 +141,7 @@
         .alert {
             padding: 12px 16px; margin-bottom: 20px; border-radius: 6px; font-size: 14px;
         }
+        .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
         .alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
         .alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
 
@@ -158,12 +160,14 @@
             display: none; position: fixed; z-index: 1000;
             left: 0; top: 0; width: 100%; height: 100%;
             background-color: rgba(0,0,0,0.5);
+            overflow-y: auto; /* a long dialog scrolls, so its buttons can be reached */
         }
         .modal-content {
-            background-color: #fff; margin: 5% auto; padding: 25px;
+            display: block; background-color: #fff; margin: 5% auto; padding: 25px;
             border: 1px solid #888; border-radius: 8px;
             width: 90%; max-width: 500px;
         }
+        .modal-content > h3 { font-size: 18px; font-weight: 600; }
         .close { color: #aaa; float: right; font-size: 24px; cursor: pointer; }
         .close:hover { color: #000; }
 

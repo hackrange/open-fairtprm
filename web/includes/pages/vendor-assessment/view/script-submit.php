@@ -3,58 +3,16 @@
    place; runs in the page's scope.
 */ ?>
     // ========================================================================
-    // SAVE ALL RESPONSES
-    // Called before navigating away or submitting -- makes sure everything
-    // on the current page is saved. Belt AND suspenders.
+    // SAVE WHAT CHANGED
+    // Called before leaving the section or submitting. Sends only answers that
+    // differ from what the server has: saving an untouched answer again would
+    // write an old value over one the staff corrected on the vendor's record.
     // ========================================================================
-    async function saveAllResponses() {
+    async function saveChangedAnswers() {
         await settleSaves();
-
-        const inputs = document.querySelectorAll('.autosave-input, .autosave-checkbox');
-
-        // Collect all unique question IDs and their current values
-        const responses = {};
-        inputs.forEach(input => {
-            const qid = input.dataset.qid;
-            if (!qid) return;
-
-            if (input.type === 'checkbox') {
-                if (!responses[qid]) responses[qid] = [];
-                if (input.checked) responses[qid].push(input.value);
-            } else if (input.type === 'radio') {
-                if (input.checked) responses[qid] = input.value;
-            } else {
-                responses[qid] = input.value;
-            }
-        });
-
-        // Save sequentially so each request uses the freshly rotated CSRF token
-        for (const [qid, value] of Object.entries(responses)) {
-            if (value === undefined || value === null) continue;
-            if (Array.isArray(value) && value.length === 0) continue;
-
-            const formData = new FormData();
-            formData.append('csrf_token', csrfToken);
-            formData.append('assessment_uuid', assessmentUUID);
-            formData.append('question_id', qid);
-            formData.append('value', Array.isArray(value) ? JSON.stringify(value) : value);
-
-            // A newer answer given while this runs is in the queue already.
-            if (pendingSaves.has(qid)) continue;
-            try {
-                const response = await fetch('/api/assessment-autosave.php', {
-                    method: 'POST',
-                    body: formData
-                });
-                const result = await response.json();
-                if (result.csrf_token) {
-                    updateCsrfToken(result.csrf_token);
-                }
-            } catch (err) {
-                console.error('Save error for question ' + qid, err);
-            }
+        for (const [qid, value] of Object.entries(pageAnswers(false))) {
+            if (answerKey(value) !== savedAnswers.get(qid)) pendingSaves.set(qid, value);
         }
-
         await settleSaves();
     }
 
@@ -63,7 +21,7 @@
         link.addEventListener('click', async function(e) {
             e.preventDefault();
             showAutosave('saving', 'Saving...');
-            await saveAllResponses();
+            await saveChangedAnswers();
             showAutosave('saved', 'Saved');
             window.location.href = this.href;
         });
@@ -147,7 +105,7 @@
         showAutosave('saving', 'Saving responses...');
 
         // Save all responses first, then submit
-        await saveAllResponses();
+        await saveChangedAnswers();
 
         showAutosave('saving', 'Submitting...');
 
@@ -249,7 +207,7 @@
         // whether anything required is still missing -- without touching attestation.
         showAutosave('saving', 'Checking answers...');
         try {
-            await saveAllResponses();
+            await saveChangedAnswers();
             const fd = new FormData();
             fd.append('csrf_token', csrfToken);
             fd.append('assessment_uuid', assessmentUUID);
@@ -309,7 +267,7 @@
             sessionStorage.setItem('fairtprm_missing', JSON.stringify({ id: String(q.id),
                 parentText: q.parent ? q.parent.text : '', answer: q.parent ? q.parent.answer : '' }));
         } catch (e) {}
-        window.location.href = "?token=" + encodeURIComponent(assessmentUUID) + "&section=" + encodeURIComponent(q.section_index) + "&highlight=" + encodeURIComponent(q.id);
+        window.location.href = "?token=" + encodeURIComponent(assessmentUUID) + EDIT_QS + "&section=" + encodeURIComponent(q.section_index) + "&highlight=" + encodeURIComponent(q.id);
     }
     function showIncompleteModal(result) {
         var overlay = document.getElementById("incompleteModalOverlay");

@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['abort_shadow_sync']))
                 ? ucfirst($provider) . t('admin_shadow-saas-grip.sync_abort_requested_suffix')
                 : t('admin_shadow-saas-grip.no_running_prefix') . $provider . t('admin_shadow-saas-grip.no_running_suffix');
         } catch (Throwable $e) {
-            $error = t('admin_shadow-saas-grip.abort_failed_prefix') . $e->getMessage();
+            $error = t('admin_shadow-saas-grip.abort_failed_prefix') . $sgErrorRef('abort sync', $e);
         }
     }
 }
@@ -182,8 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_hero'])) {
             $success = t('admin_shadow-saas-grip.hero_config_updated') . ($heroEnabled === '1' ? t('admin_shadow-saas-grip.hero_disabled_grip') : '');
         } catch (Throwable $e) {
             try { $db->rollback(); } catch (Throwable $e2) {}
-            error_log('Error updating HERO config: ' . $e->getMessage());
-            $error = t('admin_shadow-saas-grip.hero_config_update_failed_prefix') . $e->getMessage();
+            $error = t('admin_shadow-saas-grip.hero_config_update_failed_prefix') . $sgErrorRef('save HERO settings', $e);
         }
     }
 }
@@ -201,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['test_hero_connection'
             if (!empty($res['success'])) { $success = $res['message']; }
             else { $error = t('admin_shadow-saas-grip.hero_test_failed_prefix') . ($res['message'] ?? t('admin_shadow-saas-grip.unknown_error')); }
         } catch (Throwable $e) {
-            $error = t('admin_shadow-saas-grip.hero_test_failed_prefix') . $e->getMessage();
+            $error = t('admin_shadow-saas-grip.hero_test_failed_prefix') . $sgErrorRef('test HERO connection', $e);
         }
     }
 }

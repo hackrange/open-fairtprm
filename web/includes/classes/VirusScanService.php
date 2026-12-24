@@ -37,11 +37,17 @@ class VirusScanService
      * clamd responds with either "path: OK" or "path: ThreatName FOUND".
      *
      * @param string $filePath Absolute path to the file to scan (usually the tmp_name)
+     * @param bool   $required Refuse (throw) when no scan can run, also when scanning is off or set to fail open
      * @return array{clean: bool, threat: string|null}
      * @throws \RuntimeException If clamd is unavailable and fail_open is false
      */
-    public function scan(string $filePath): array
+    public function scan(string $filePath, bool $required = false): array
     {
+        if ($required) {
+            // Some file types are only accepted after a scan that really ran, whatever the settings say.
+            if (!$this->enabled) throw new \RuntimeException('Virus scan required, but scanning is switched off');
+            $this->failOpen = false;
+        }
         if (!$this->enabled) {
             return ['clean' => true, 'threat' => null];
         }

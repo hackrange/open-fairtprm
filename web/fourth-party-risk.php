@@ -32,8 +32,7 @@ $isSuperAdmin = Session::getInstance()->get('is_super_admin');
 $isAuditor = $acl->hasGroup('auditor');
 
 if (!$isAdmin && !$isCyberTPRM && !$isSuperAdmin && !$isAuditor) {
-    http_response_code(403);
-    die(t('fourth-party-risk.access_denied'));
+    accessDeniedPage(t('fourth-party-risk.access_denied'));
 }
 
 require_once __DIR__ . '/includes/classes/ShodanService.php';
@@ -99,7 +98,7 @@ function renderCveBadges($cvesRaw): string {
                 <?php if ($isAdmin): ?>
                 <a href="admin.php" class="btn-configure"><?php echo e(t('fourth-party-risk.admin')); ?></a>
                 <?php endif; ?>
-                <a href="?export=csv<?php echo !empty($searchQuery) ? '&mode=' . urlencode($searchMode) . '&q=' . urlencode($searchQuery) : ''; ?>"><?php echo e(t('fourth-party-risk.export_csv')); ?></a>
+                <a href="?export=csv<?php echo $searchMode === 'subprocessors' ? e('&mode=subprocessors&sp_q=' . urlencode($spSearchFilter)) : (!empty($searchQuery) ? '&mode=' . urlencode($searchMode) . '&q=' . urlencode($searchQuery) : ''); ?>"><?php echo e(t('fourth-party-risk.export_csv')); ?></a>
                 <a href="profile.php"><?php echo e(t('chrome.profile')); ?></a>
                 <a href="logout.php"><?php echo e(t('chrome.logout')); ?></a>
             </div>
@@ -251,8 +250,7 @@ function renderCveBadges($cvesRaw): string {
                 </div>
                 <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.7);">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('fourth-party-risk.all_rights_reserved')); ?></span>
                 </p>
             </div>

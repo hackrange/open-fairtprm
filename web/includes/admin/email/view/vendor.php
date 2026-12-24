@@ -5,7 +5,6 @@
 <!-- VENDOR TAB -->
 <!-- ================================================================== -->
 <div id="emailSection_vendor" <?php echo $activeTab !== 'vendor' ? 'style="display: none;"' : ''; ?>>
-<?php echo $renderWafNotice('vendor'); ?>
 <div class="card">
     <h3 style="color: var(--theme-header-color); margin: 0 0 10px; font-size: 16px;"><?php echo e(t('admin_email.vendor_templates_heading')); ?></h3>
     <p style="color: #666; font-size: 13px; margin: 0 0 20px;">

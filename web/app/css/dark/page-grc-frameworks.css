@@ -71,10 +71,5 @@ html[data-theme="dark"] .heatmap-wrapper { background: #161616; border: 1px soli
 html[data-theme="dark"] .heatmap-wrapper h3 { color: #bcbcbc }
 html[data-theme="dark"] .heatmap-cell { color: #ffffff }
 html[data-theme="dark"] .heatmap-label { color: #9a9ea7 }
-html[data-theme="dark"] .hc-green { background: #28a745 }
-html[data-theme="dark"] .hc-yellow { background: #f59e0b }
-html[data-theme="dark"] .hc-orange { background: #f97316 }
-html[data-theme="dark"] .hc-red { background: #dc3545 }
-html[data-theme="dark"] .hc-darkred { background: #991b1b }
 html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
 html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }

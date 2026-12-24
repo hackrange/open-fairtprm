@@ -132,6 +132,32 @@ trait PolicyServicePolicies
         return $policy;
     }
 
+    /**
+     * Changes what the policy record says about itself (title, category, owner, review frequency). The text is
+     * untouched, so no new version is needed. Returns '' or the reason of a refusal.
+     */
+    public function updateDetails(int $id, array $data): string {
+        $policy = $this->db->fetchOne('SELECT * FROM grc_policies WHERE id = :id', [':id' => $id]);
+        if (!$policy) return 'not_found';
+        $months = (int)$data['review_frequency_months'];
+        if ($data['title'] === '' || mb_strlen($data['title']) > 500) return 'title';
+        if ($months < 1 || $months > 60) return 'frequency';
+        if ($data['category'] !== $policy['category'] && !in_array($data['category'], GRCService::policyCategories(), true)) return 'category';
+        // An owner whose account was turned off may stay; a new owner must be active
+        $owner = (int)$data['owner_user_id'];
+        if ($owner !== (int)$policy['owner_user_id']
+            && !$this->db->fetchOne('SELECT id FROM users WHERE id = :id AND is_active = 1', [':id' => $owner])) return 'owner';
+
+        $fields = ['title' => $data['title'], 'description' => $data['description'], 'category' => $data['category'],
+            'owner_user_id' => $owner ?: null, 'review_frequency_months' => $months];
+        // The next review counts from the last one, so a new frequency moves it at once
+        if ($months !== (int)$policy['review_frequency_months'] && !empty($policy['last_reviewed_at'])) {
+            $fields['next_review_date'] = date('Y-m-d', strtotime("+{$months} months", strtotime($policy['last_reviewed_at'])));
+        }
+        $this->db->update('grc_policies', $fields, 'id = :id', [':id' => $id]);
+        return '';
+    }
+
     public function createPolicy(array $data, int $userId): int {
         $ref = $this->generateNextRef();
 

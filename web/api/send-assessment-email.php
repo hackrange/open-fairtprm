@@ -85,12 +85,8 @@ if (!filter_var($vendorEmail, FILTER_VALIDATE_EMAIL)) {
 $db = Database::getInstance();
 $assessment = $db->fetchOne(
     "SELECT va.id as assessment_id, va.uuid, va.vendor_name, va.vendor_contact_name, va.template_id, va.vendor_request_id,
-            va.created_by, va.status, va.expires_at,
-            vor.primary_contact_details as full_name,
-            at.name as assessment_name
+            va.created_by, va.status
      FROM vendor_assessments va
-     LEFT JOIN vendor_onboarding_requests vor ON va.vendor_request_id = vor.id
-     LEFT JOIN assessment_templates at ON va.template_id = at.id
      WHERE va.uuid = ?",
     [$uuid]
 );
@@ -106,14 +102,6 @@ if (($assessment['status'] ?? '') === 'completed') {
     exit;
 }
 
-$assessmentUrl = baseUrl('vendor-assessment.php?token=' . rawurlencode((string)$assessment['uuid']));
-$vendorName = (string)$assessment['vendor_name'];
-$contactName = !empty($assessment['vendor_contact_name']) ? $assessment['vendor_contact_name'] : null;
-$templateId = !empty($assessment['template_id']) ? (int)$assessment['template_id'] : null;
-$fullName = !empty($assessment['full_name']) ? $assessment['full_name'] : null;
-$expiresAt = !empty($assessment['expires_at']) ? $assessment['expires_at'] : null;
-$assessmentName = !empty($assessment['assessment_name']) ? $assessment['assessment_name'] : null;
-
 try {
     require_once __DIR__ . '/../includes/classes/EmailService.php';
     $encryption = new Encryption();
@@ -124,20 +112,7 @@ try {
         exit;
     }
 
-    $result = $emailService->sendAssessmentEmail($vendorEmail, $vendorName, $assessmentUrl, $contactName, $templateId, $fullName, $expiresAt, $assessmentName);
-    $result = ['success' => !empty($result['success']), 'message' => (string)($result['message'] ?? '')];
-
-    $assessmentId = (int)$assessment['assessment_id'];
-    VendorAssessmentService::auditEvent($db, !empty($result['success']) ? 'assessment_sent' : 'assessment_send_failed', $assessmentId, [
-        'recipient_email' => $vendorEmail,
-        'recipient_name'  => $contactName,
-        'trigger'         => 'manual',
-        'error'           => !empty($result['success']) ? null : ($result['message'] ?? null),
-    ], (int)$user['id']);
-    if (!empty($result['success'])) {
-        // Record in tracking table so cron won't re-send
-        VendorAssessmentService::recordInitialSend($db, $assessmentId, $vendorEmail, $expiresAt);
-    }
+    $result = VendorAssessmentService::emailLink($db, $emailService, (int)$assessment['assessment_id'], $vendorEmail, (int)$user['id'], 'manual');
 
     // Include refreshed CSRF token so the caller can update its state
     $result['csrf_token'] = $security->getCSRFToken();

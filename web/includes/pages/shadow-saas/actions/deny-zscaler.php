@@ -55,6 +55,6 @@
             }
         } catch (Exception $e) {
             error_log('Shadow SaaS deny_zscaler error: ' . $e->getMessage());
-            $error = 'Failed to deny entry: ' . $e->getMessage();
+            $error = t('shadow-saas.deny_failed');
         }
 

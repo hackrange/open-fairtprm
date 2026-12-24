@@ -47,8 +47,7 @@ if (!$canView) {
 }
 
 if (!$canView) {
-    http_response_code(403);
-    die('Access denied.');
+    accessDeniedPage();
 }
 
 $vendor = $db->fetchOne('SELECT * FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vendorId]);

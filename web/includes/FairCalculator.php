@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/FairCalculator/ControlNotes.php';
 require_once __DIR__ . '/FairCalculator/Intelligence.php';
 require_once __DIR__ . '/FairCalculator/Model.php';
 require_once __DIR__ . '/FairCalculator/Results.php';
@@ -27,7 +28,8 @@ require_once __DIR__ . '/FairCalculator/Results.php';
 
 class FairCalculator
 {
-    use FairCalculatorIntelligence,
+    use FairCalculatorControlNotes,
+        FairCalculatorIntelligence,
         FairCalculatorModel,
         FairCalculatorResults;
 

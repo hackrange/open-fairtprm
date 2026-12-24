@@ -13,10 +13,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
             if ($monitorId > 0) {
                 try {
                     $result = $cm->runMonitor($monitorId);
-                    $msg = 'Monitor executed. Result: ' . ucfirst($result['result']);
+                    $msg = t('grc_monitors.run_done', $monitorResultLabel($result['result']));
+                    if ($result['result'] === 'error' && !empty($result['summary'])) $msg .= ' ' . $result['summary'];
                     $msgType = $result['result'] === 'pass' ? 'success' : 'danger';
                 } catch (Exception $ex) {
-                    $msg = 'Monitor execution failed: ' . $ex->getMessage();
+                    error_log('Monitor ' . $monitorId . ': ' . $ex->getMessage());
+                    $msg = t('grc_monitors.run_failed');
                     $msgType = 'danger';
                 }
             }
@@ -36,9 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
             }
         } elseif ($action === 'update_monitor') {
             $monitorId = (int)($_POST['monitor_id'] ?? 0);
-            if ($monitorId > 0 && $db->fetchOne('SELECT id FROM grc_continuous_monitors WHERE id = :id', [':id' => $monitorId])) {
+            $stored = $monitorId > 0 ? $db->fetchOne('SELECT frequency, last_run_at FROM grc_continuous_monitors WHERE id = :id', [':id' => $monitorId]) : null;
+            if ($stored) {
                 [$fields, $err] = $monitorFieldsFromPost();
                 if ($err === null) {
+                    // A new frequency moves the next run: one interval after the last one
+                    if ($fields['frequency'] !== $stored['frequency'] && $stored['last_run_at']) {
+                        $fields['next_run_at'] = $cm->calculateNextRun($fields['frequency'], $stored['last_run_at']);
+                    }
                     $db->update('grc_continuous_monitors', $fields, 'id = :id', [':id' => $monitorId]);
                     $msg = t('grc_monitors.monitor_updated');
                     $msgType = 'success';
@@ -53,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
             // Like update: a monitor id that does not exist changes nothing and reports nothing
             if ($monitorId > 0 && $db->fetchOne('SELECT id FROM grc_continuous_monitors WHERE id = :id', [':id' => $monitorId])) {
                 $db->update('grc_continuous_monitors', ['is_enabled' => $enabled ? 0 : 1], 'id = :id', [':id' => $monitorId]);
-                $msg = 'Monitor ' . ($enabled ? 'disabled' : 'enabled') . '.';
+                $msg = t($enabled ? 'grc_monitors.monitor_disabled' : 'grc_monitors.monitor_enabled');
                 $msgType = 'success';
             }
         }

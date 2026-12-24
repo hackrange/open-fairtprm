@@ -21,7 +21,7 @@
                     } else {
                         alert(resp.message || <?php echo json_encode(t('vendor-onboarding.js_remove_failed')); ?>);
                     }
-                } catch (e) { alert(<?php echo json_encode(t('vendor-onboarding.js_remove_failed')); ?>); }
+                } catch (e) { alert(xhr.status === 403 ? <?php echo json_encode(t('vendor-onboarding.js_page_expired')); ?> : <?php echo json_encode(t('vendor-onboarding.js_remove_failed')); ?>); }
             });
             xhr.addEventListener('error', function() { alert(<?php echo json_encode(t('vendor-onboarding.js_network_error')); ?>); });
             xhr.open('POST', 'api/vendor-subprocessor-remove.php');
@@ -337,7 +337,7 @@
                             }
                         } catch(e) {
                             var err = document.getElementById('addSpError');
-                            err.textContent = <?php echo json_encode(t('vendor-onboarding.js_add_sp_failed')); ?>;
+                            err.textContent = xhr.status === 403 ? <?php echo json_encode(t('vendor-onboarding.js_page_expired')); ?> : <?php echo json_encode(t('vendor-onboarding.js_add_sp_failed')); ?>;
                             err.style.display = '';
                         }
                     });
@@ -388,7 +388,7 @@
                             }
                         } catch(e) {
                             var err = document.getElementById('editSpError');
-                            err.textContent = <?php echo json_encode(t('vendor-onboarding.js_update_sp_failed')); ?>;
+                            err.textContent = xhr.status === 403 ? <?php echo json_encode(t('vendor-onboarding.js_page_expired')); ?> : <?php echo json_encode(t('vendor-onboarding.js_update_sp_failed')); ?>;
                             err.style.display = '';
                         }
                     });

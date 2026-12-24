@@ -63,13 +63,17 @@ $isAdmin = $session->get('is_super_admin') || $auth->isAdmin() || $acl->hasGroup
 $isProcurement = $acl->hasGroup(['procurement', 'legal']);
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isStakeholderGroup = $acl->hasGroup('stakeholder');
-$isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM;
+$isAuditor = $acl->hasGroup('auditor');
+$isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM && !$isAuditor;
+// An auditor reads the vendor record with its tabs and changes nothing.
+$isAuditorOnly = $isAuditor && !$isAdmin && !$isProcurement && !$isCyberTPRM;
 $isProcurementOnly = $isProcurement && !$isAdmin && !$isCyberTPRM;
 // Legal (and any group granted assessment.send_assigned) sends the templates
 // assigned to it, so it keeps the Assessments tab that procurement-only lacks.
 $canSeeAssessmentsTab = !$isProcurementOnly || $acl->hasPermission('assessment.send_assigned');
 // Legal reads the vendor's FAIR assessments (read-only); procurement-only and stakeholder-only users do not.
-$canSeeFairTab = !$isStakeholderOnly && (!$isProcurementOnly || ($acl->hasGroup('legal') && $acl->hasPermission('analysis.read')));
+// Auditors neither: a FAIR result opens for its owner, administrators, Cyber TPRM and legal only.
+$canSeeFairTab = !$isStakeholderOnly && !$isAuditorOnly && (!$isProcurementOnly || ($acl->hasGroup('legal') && $acl->hasPermission('analysis.read')));
 
 // Sidebar navigation permission flags (same as index.php)
 $showOnboarding = $acl->hasPermission('onboarding.create') ||
@@ -186,8 +190,7 @@ if ($requestId > 0) {
                $isProcurement;
 
     if (!$canRead) {
-        http_response_code(403);
-        die('Access denied. You do not have permission to view this request.');
+        accessDeniedPage(t('vendor-onboarding.denied_view'), 'vendor-onboarding-list.php');
     }
 
     // Inactive requests are read-only for non-admins. You broke it, only an admin can fix it.
@@ -197,8 +200,7 @@ if ($requestId > 0) {
 } else {
     // NEW REQUEST MODE -- make sure they have create permission
     if (!$canCreate) {
-        http_response_code(403);
-        die('Access denied. You do not have permission to create onboarding requests.');
+        accessDeniedPage(t('vendor-onboarding.denied_create'));
     }
     $canEdit = true;
     $creatorInfo = null;          // Will use current user for new requests
@@ -489,7 +491,9 @@ $shodanUseCron = ($_cronRow && $_cronRow['config_value'] === '1');
 
 
 // Tab data for admin/procurement/cyber_tprm/stakeholder users
-$showVendorTabs = $editMode && $requestId && ($isAdmin || $isProcurement || $isCyberTPRM || $isStakeholder);
+$showVendorTabs = $editMode && $requestId && ($isAdmin || $isProcurement || $isCyberTPRM || $isStakeholder || $isAuditor);
+// Vendor documents: these roles upload and change them; an auditor only opens them.
+$canManageDocs = $isAdmin || $isProcurement || $isCyberTPRM;
 $canAddNotes = $editMode && $requestId > 0 && ($isAdmin || $isProcurement || $isCyberTPRM || $isStakeholder) && !$isProcurementOnly;
 
 // Action Plan (Vendor Remediation Schedule) is restricted to admin / cyber_tprm.

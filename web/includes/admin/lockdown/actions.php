@@ -98,8 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo $json;
         exit;
     } elseif ($wafAction === 'toggle_scanner_blocking') {
-        $scannerEnabled = $lockdown->isScannerBlockingEnabled();
-        $newState = !$scannerEnabled;
+        // The button says which state it asks for, so a second click or a stale page never flips it back.
+        $newState = ($_POST['scanner_state'] ?? '') === 'on';
         if ($lockdown->setScannerBlocking($newState)) {
             $success = $newState
                 ? t('admin_lockdown.msg_scanner_enabled')

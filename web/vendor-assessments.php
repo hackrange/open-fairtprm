@@ -41,8 +41,7 @@ $isAuditor = hasGroup('auditor');
 // If you're none of the above, sorry buddy -- you're not on the guest list
 if (!$isAdmin && !$isCyberTPRM && !$isProcurement && !$isStakeholder && !$isAuditor
     && !hasPermission('assessment.send_assigned')) {
-    http_response_code(403);
-    die('Access denied. You do not have permission to manage vendor assessments.');
+    accessDeniedPage('Access denied. You do not have permission to manage vendor assessments.');
 }
 
 // Fire up the assessment service -- this bad boy handles all the heavy lifting
@@ -134,8 +133,7 @@ require __DIR__ . '/includes/pages/vendor-assessments/data.php';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('vendor-assessments.all_rights_reserved')); ?></span>
                 </p>
             </div>

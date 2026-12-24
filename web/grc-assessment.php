@@ -47,6 +47,11 @@ require __DIR__ . '/includes/pages/grc-assessment/actions.php';
 if (isset($_GET['created'])) { $msg = t('grc-assessment.assessment_created'); $msgType = 'success'; }
 if (isset($_GET['duplicated_full'])) { $msg = t('grc-assessment.duplicated_full'); $msgType = 'success'; }
 if (isset($_GET['duplicated_template'])) { $msg = t('grc-assessment.duplicated_template'); $msgType = 'success'; }
+if (isset($_GET['archived'])) { $msg = t('grc-assessment.assessment_archived'); $msgType = 'success'; }
+if (isset($_GET['unarchived'])) {
+    $msg = t('grc-assessment.assessment_restored', GRCService::assessmentStatusLabel((string)$_GET['unarchived']));
+    $msgType = 'success';
+}
 if (isset($_GET['deleted'])) { $msg = t('grc-assessment.assessment_deleted'); $msgType = 'success'; }
 
 if (!isset($csrfToken)) {
@@ -54,7 +59,7 @@ if (!isset($csrfToken)) {
 }
 
 // Load data
-$users_list = $db->fetchAll('SELECT DISTINCT u.id, u.full_name FROM users u INNER JOIN user_acl_groups uag ON u.id = uag.user_id INNER JOIN acl_groups ag ON uag.group_id = ag.id WHERE u.is_active = 1 AND ag.group_name IN ("cyber_grc", "grc_contributors") ORDER BY u.full_name');
+$users_list = $uas->getAssignableUsers();
 $grc = GRCService::getInstance();
 $scopes = $grc->getScopes();
 $questionCount = $uas->getQuestionCount();
@@ -63,6 +68,7 @@ $questionCount = $uas->getQuestionCount();
 $viewId = isset($_GET['view']) ? (int)$_GET['view'] : 0;
 $assessmentDetail = null;
 $responses = [];
+$answerable = null;   // for a contributor: the questions they may answer; null means no such limit
 $domains = $uas->getDomains();
 $progress = null;
 $domainScores = [];
@@ -77,6 +83,9 @@ if ($viewId > 0) {
         $responses = $uas->getResponses($viewId, $activeDomain ?: null);
         $progress = $uas->getAssessmentProgress($viewId);
         $domainScores = $uas->getDomainScores($viewId);
+        if (!$canManage && $isContributor) {
+            $answerable = array_flip($uas->getAnswerableQuestionIds($viewId, (int)$user['id']));
+        }
         // Load tasks for this assessment, build lookup by question_id
         $assessmentTasks = $uas->getTasks($viewId);
         $tasksByQuestion = [];
@@ -163,8 +172,7 @@ $_page = 'grc_assessment';
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-assessment.all_rights_reserved')); ?></span>
                 </p>
             </div>

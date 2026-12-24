@@ -18,6 +18,14 @@ trait LockdownServiceWhitelist
         }
     }
 
+    /** One address or a CIDR range Apache can read; anything else in the rule file would keep it from starting. */
+    private static function isIpOrRange(string $ip): bool
+    {
+        [$addr, $mask] = explode('/', $ip, 2) + [1 => null];
+        if (!filter_var($addr, FILTER_VALIDATE_IP)) return false;
+        return $mask === null || (ctype_digit($mask) && (int)$mask <= (str_contains($addr, ':') ? 128 : 32));
+    }
+
     /**
      * Add an IP (or CIDR) to the whitelist. Regenerates scanner-detection.conf.
      */
@@ -26,14 +34,7 @@ trait LockdownServiceWhitelist
         $ip = trim($ip);
         if ($ip === '') return false;
 
-        // Validate IP or CIDR
-        if (strpos($ip, '/') !== false) {
-            [$addr, $mask] = explode('/', $ip, 2);
-            if (!filter_var($addr, FILTER_VALIDATE_IP)) return false;
-            if (!ctype_digit($mask) || (int)$mask < 0 || (int)$mask > 128) return false;
-        } else {
-            if (!filter_var($ip, FILTER_VALIDATE_IP)) return false;
-        }
+        if (!self::isIpOrRange($ip)) return false;
 
         try {
             // Skip if already present
@@ -51,7 +52,10 @@ trait LockdownServiceWhitelist
             return false;
         }
 
-        return $this->rebuildAndReload();
+        if ($this->applyProtectionSettings()) return true;
+        // Not applied: take the address back out, so the next start does not write a file Apache refuses.
+        $this->db->query("DELETE FROM waf_ip_whitelist WHERE ip_address = :ip", [':ip' => $ip]);
+        return false;
     }
 
     /**
@@ -64,7 +68,7 @@ trait LockdownServiceWhitelist
         } catch (\Exception $e) {
             return false;
         }
-        return $this->rebuildAndReload();
+        return $this->applyProtectionSettings();
     }
 
     /**
@@ -89,35 +93,40 @@ trait LockdownServiceWhitelist
         $period = max(10, min(3600, $period));
         $blockDuration = max(60, min(86400, $blockDuration));
 
-        $this->setConfigValue('waf_rate_limit_enabled', $enabled ? '1' : '0');
-        $this->setConfigValue('waf_rate_limit_requests', (string)$requests);
-        $this->setConfigValue('waf_rate_limit_period', (string)$period);
-        $this->setConfigValue('waf_rate_limit_block', (string)$blockDuration);
-
-        return $this->rebuildAndReload();
+        return $this->applyProtectionSettings([
+            'waf_rate_limit_enabled'  => $enabled ? '1' : '0',
+            'waf_rate_limit_requests' => (string)$requests,
+            'waf_rate_limit_period'   => (string)$period,
+            'waf_rate_limit_block'    => (string)$blockDuration,
+        ]);
     }
 
     /**
-     * Rebuild scanner-detection.conf (and whitelist conf) and reload Apache.
+     * The one way scanner-detection.conf changes: save the given settings, build the file from all of them, check it
+     * with Apache, keep it and reload. When Apache refuses it, file and settings go back to what they were.
      */
-    private function rebuildAndReload(): bool
+    private function applyProtectionSettings(array $changes = []): bool
     {
-        $content = $this->buildScannerDetectionConf();
-        $ok1 = $this->writeFileViaSudo(self::SCANNER_CONF, $content);
-        $ok2 = $this->writeFileViaSudo(self::PERSISTENT_SCANNER, $content);
-
-        // Update GRC assessment rules IP whitelist
-        $this->updateGrcAssessmentWhitelist();
-
-        // Reload Apache
-        $desc = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-        $proc = proc_open('sudo /usr/sbin/apachectl graceful', $desc, $pipes);
-        if (is_resource($proc)) {
-            fclose($pipes[0]); stream_get_contents($pipes[1]); fclose($pipes[1]);
-            stream_get_contents($pipes[2]); fclose($pipes[2]); proc_close($proc);
+        $defaults = ['waf_rate_limit_requests' => '100', 'waf_rate_limit_period' => '60', 'waf_rate_limit_block' => '300'];
+        $before = [];
+        foreach ($changes as $key => $value) {
+            $before[$key] = $this->getConfigValue($key, $defaults[$key] ?? '0');
+            $this->setConfigValue($key, $value);
         }
+        $previous = (string)@file_get_contents(self::SCANNER_CONF);
+        $content = $this->buildScannerDetectionConf();
 
-        return $ok1 && $ok2;
+        if (!$this->writeFileViaSudo(self::SCANNER_CONF, $content) || !$this->apacheConfigTest()) {
+            $this->writeFileViaSudo(self::SCANNER_CONF, $previous);
+            foreach ($before as $key => $value) {
+                $this->setConfigValue($key, $value);
+            }
+            error_log('LockdownService: firewall rules not applied, previous rules and settings kept');
+            return false;
+        }
+        $saved = $this->writeFileViaSudo(self::PERSISTENT_SCANNER, $content);
+        $this->updateGrcAssessmentWhitelist();
+        return $this->reloadApache() && $saved;
     }
 
     /**

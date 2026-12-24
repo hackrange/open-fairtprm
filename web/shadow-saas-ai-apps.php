@@ -33,8 +33,7 @@ $isAdmin     = $acl->hasGroup('administrator');
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isAuditor   = $acl->hasGroup('auditor');
 if (!$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(e(t('shadow-saas.access_denied')));
+    accessDeniedPage(t('shadow-saas.access_denied'));
 }
 $canManage = $isAdmin || $isCyberTPRM;
 
@@ -421,8 +420,7 @@ const AI_SUMMARY_QUESTIONS = ['Data retained' => 'col_retention', 'Sharing with 
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('vendor-domains.all_rights_reserved')); ?></span>
                     </p>
                 </div>

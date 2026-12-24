@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
             $assessmentId = (int)($_POST['assessment_id'] ?? 0);
             $result = $uas->unarchiveAssessment($assessmentId);
             if ($result['success']) {
-                header('Location: grc-assessment.php?unarchived=1');
+                header('Location: grc-assessment.php?unarchived=' . urlencode($result['status']));
                 exit;
             } else {
                 $msg = $result['error'];

@@ -55,7 +55,9 @@ class LockdownService
     private const RULE_ID_START   = 500000;
     private const RULE_ID_GRC_LO  = 501000;
     private const RULE_ID_GRC_HI  = 501999;
+    private const RULE_ID_MANUAL  = 590000;   // rules added by hand: 590000-597999
     private const RULE_ID_BUILTIN = 598000;
+    private const RULE_ID_NO_FILE = 599998;
     private const RULE_ID_DENY    = 599999;
 
     use LockdownSafePaths;

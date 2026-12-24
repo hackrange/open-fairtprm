@@ -16,4 +16,8 @@ $tabAllowed = [
 $activeTab = is_string($_GET['tab'] ?? null) ? $_GET['tab'] : 'vendor';
 if (empty($tabAllowed[$activeTab])) $activeTab = 'vendor';
 
+// Who may open the security score details page: the rule of vendor-srs-details/access.php.
+$canOpenScore = $isAdmin || $isCyberTPRM || $isAuditor || ($acl->hasGroup('stakeholder') && $isStakeholder)
+    || ($acl->hasGroup('legal') && $acl->hasPermission('srs.view') && $acl->hasPermission('onboarding.read'));
+
 $docAiEnabled = false; // set by the Documents tab when AI extraction is available

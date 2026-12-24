@@ -32,7 +32,8 @@ require __DIR__ . '/lockdown/actions.php';
 // Data Loading
 // ============================================================================
 $status = $lockdown->getStatus();
-$scannerBlocking = $lockdown->isScannerBlockingEnabled();
+$active = $lockdown->getActiveProtection();
+$scannerBlocking = $active['scanner']; // what the live rules do, not what was asked for
 
 // Count total intercepts since last Apache restart (from error log)
 // error.log is chown root:www-data in entrypoint — www-data is NOT in the adm group

@@ -176,10 +176,24 @@ $assessmentStatusLabels = [
     'archived' => [t('grc-framework-report.astatus_archived'), '#9ca3af'],
 ];
 
-// Risk Heatmap data (5x5 grid from grc_risk_register)
+// Risk heat map: the open risks of this framework only. A risk belongs to it through a linked control that is mapped
+// to one of its requirements, or through a question of it named in the title or description ("[AC-01]", "AC-01: ...").
+$rc = getRiskConfig();
+$fwControls = array_flip(array_map('intval', array_column($db->fetchAll(
+    'SELECT DISTINCT crm.control_id FROM grc_control_requirement_map crm
+     JOIN grc_framework_requirements fr ON fr.id = crm.requirement_id WHERE fr.framework_id = :fid', [':fid' => $frameworkId]), 'control_id')));
+$fwQuestions = array_flip(array_filter(array_column($rows, 'question_ref')));
+$riskOfFramework = function (array $risk) use ($fwControls, $fwQuestions): bool {
+    preg_match_all('/\d+/', (string)$risk['control_ids'], $ids);
+    if (array_intersect_key(array_flip(array_map('intval', $ids[0])), $fwControls)) return true;
+    preg_match_all('/\[([A-Z]+-\d+)\]/', $risk['title'] . ' ' . $risk['description'], $refs);
+    if (preg_match('/^([A-Z]+-\d+):/', $risk['title'], $lead)) $refs[1][] = $lead[1];
+    return (bool)array_intersect_key(array_flip($refs[1]), $fwQuestions);
+};
 $likelihoodNumeric = ['rare' => 1, 'unlikely' => 2, 'possible' => 3, 'likely' => 4, 'almost_certain' => 5];
 $impactNumeric = ['insignificant' => 1, 'minor' => 2, 'moderate' => 3, 'major' => 4, 'catastrophic' => 5];
-$fwRisks = $db->fetchAll('SELECT likelihood, impact FROM grc_risk_register WHERE status != :s', [':s' => 'closed']);
+$fwRisks = array_filter($db->fetchAll(
+    'SELECT likelihood, impact, title, description, control_ids FROM grc_risk_register WHERE status != :s', [':s' => 'closed']), $riskOfFramework);
 $heatmapData = [];
 for ($hl = 1; $hl <= 5; $hl++) {
     for ($hi = 1; $hi <= 5; $hi++) {

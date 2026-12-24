@@ -105,7 +105,7 @@ require __DIR__ . '/includes/pages/download-pdf/actions.php';
 
 // Use existing executive summary from database (or empty if not generated yet)
 $executiveSummary = $result['executive_summary'] ?? '';
-$csrfToken = $security->generateCSRFToken();
+$csrfToken = $security->getCSRFToken() ?? $security->generateCSRFToken();
 
 // Check if AI/OpenWebUI is actually configured -- no point showing summary buttons
 // if there's no LLM to talk to. We check the same config the generator function uses.
@@ -130,206 +130,47 @@ try {
 $theme = getUserTheme();
 $logoUrl = $theme['logo_url'];
 
-$reportDate = date('F j, Y');
-$reportTime = date('g:i A');
-
-// Risk level color coding
-$riskColors = [
-    'Very Low' => '#28a745',
-    'Low' => '#5cb85c',
-    'Medium' => '#ffc107',
-    'High' => '#ff9800',
-    'Very High' => '#ff5722',
-    'Critical' => '#dc3545'
-];
-$riskColor = $riskColors[$decryptedResult['risk_output']] ?? '#666';
+$reportStamp = date('F j, Y') . ' ' . t('download-pdf.at_time') . ' ' . date('g:i A');
+$isAdmin = $auth->isAdmin();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e(t('download-pdf.page_title')); ?> - <?php echo e($decryptedResult['vendor_name']); ?></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="app/images/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" href="app/fonts/roboto/roboto.css">
+    <link rel="stylesheet" href="app/css/bootstrap.css">
+    <link rel="stylesheet" href="app/css/fonts.css">
+    <link rel="stylesheet" href="app/css/mobile-responsive.css">
+    <link rel="stylesheet" href="app/css/interactive.css?v=3">
+<?php require __DIR__ . '/includes/partials/fair-page-styles.php'; ?>
 <?php require __DIR__ . '/includes/pages/download-pdf/view/styles.php'; ?>
 </head>
 <body>
-    <button class="print-button no-print" data-print><?php echo e(t('download-pdf.print_save')); ?></button>
-
-    <a href="fair-analysis.php?id=<?php echo $id; ?>" class="no-print" style="position: fixed; top: 80px; right: 20px; padding: 12px 24px; background: #6c757d; color: white; border: none; border-radius: 6px; font-size: 12pt; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3); z-index: 1000; text-decoration: none; display: inline-block;">
-        <?php echo e(t('download-pdf.edit_fair_form')); ?>
-    </a>
-
-    <?php if ($aiConfigured): ?>
-    <form method="POST" style="display: inline;">
-        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-        <button type="submit" name="generate_summary" class="generate-button no-print" style="top: 140px;">
-            <?php echo e(empty($executiveSummary) ? t('download-pdf.generate_summary') : t('download-pdf.regenerate_summary')); ?>
-        </button>
-    </form>
-    <?php endif; ?>
-
-    <?php if (isset($success)): ?>
-    <div class="alert-message alert-success no-print">
-        ✓ <?php echo e($success); ?>
-    </div>
-    <?php endif; ?>
-
-    <?php if (isset($error)): ?>
-    <div class="alert-message alert-error no-print">
-        ✗ <?php echo e($error); ?>
-    </div>
-    <?php endif; ?>
-
-    <div class="container">
-        <!-- Report Header -->
-        <div class="report-header">
-            <div>
-                <img src="<?php echo e($logoUrl); ?>" alt="Logo" class="logo" data-hide-on-error>
-            </div>
-            <div class="report-info">
-                <h1><?php echo e(t('download-pdf.report_title')); ?></h1>
-                <div class="subtitle"><?php echo e(t('download-pdf.executive_summary')); ?></div>
-                <p><?php echo e($reportDate); ?> <?php echo e(t('download-pdf.at_time')); ?> <?php echo e($reportTime); ?></p>
+    <?php renderImpersonationBanner(); ?>
+    <div class="page">
+        <div class="top-bar no-print">
+            <span style="color: #666; margin-right: 15px;"><?php echo e(t('chrome.welcome')); ?> <?php echo e($user['full_name']); ?></span>
+            <div class="user-menu">
+                <?php if ($isAdmin): ?>
+                    <a href="admin.php"><?php echo e(t('chrome.admin')); ?></a>
+                <?php endif; ?>
+                <a href="profile.php"><?php echo e(t('chrome.profile')); ?></a>
+                <a href="logout.php"><?php echo e(t('chrome.logout')); ?></a>
             </div>
         </div>
 
-        <!-- Vendor Title -->
-        <div class="vendor-title">
-            <h2><?php echo e($decryptedResult['vendor_name']); ?></h2>
-            <div class="subtitle">
-                <?php echo e(t('download-pdf.tprm_assessment')); ?>
-                <?php if ($decryptedResult['vendor_domain']): ?>
-                    | <?php echo e($decryptedResult['vendor_domain']); ?>
-                <?php endif; ?>
-            </div>
-        </div>
+        <div class="main-layout">
+            <?php $currentPage = 'fair'; include __DIR__ . '/includes/sidebar_nav.php'; ?>
 
-        <!-- FAIR Risk Analysis Results (TOP SECTION) -->
-        <div class="fair-results">
-            <div class="fair-grid">
-                <?php if (!empty($decryptedResult['ale'])): ?>
-                <div class="fair-metric">
-                    <div class="label"><?php echo e(t('download-pdf.ale_label')); ?></div>
-                    <div class="value">$<?php echo number_format((float)$decryptedResult['ale'], 2); ?></div>
-                    <div class="description"><?php echo e(t('download-pdf.ale_desc')); ?></div>
-                </div>
-                <?php endif; ?>
-
-                <?php if (!empty($decryptedResult['loss_event_frequency'])): ?>
-                <div class="fair-metric">
-                    <div class="label"><?php echo e(t('download-pdf.lef_label')); ?></div>
-                    <div class="value"><?php echo number_format((float)$decryptedResult['loss_event_frequency'], 2); ?></div>
-                    <div class="description"><?php echo e(t('download-pdf.lef_desc')); ?></div>
-                </div>
-                <?php endif; ?>
-
-                <?php if (!empty($decryptedResult['primary_loss_magnitude'])): ?>
-                <div class="fair-metric">
-                    <div class="label"><?php echo e(t('download-pdf.primary_loss_label')); ?></div>
-                    <div class="value">$<?php echo number_format((float)$decryptedResult['primary_loss_magnitude'], 2); ?></div>
-                    <div class="description"><?php echo e(t('download-pdf.primary_loss_desc')); ?></div>
-                </div>
-                <?php endif; ?>
-
-                <?php if (!empty($decryptedResult['secondary_loss_magnitude'])): ?>
-                <div class="fair-metric">
-                    <div class="label"><?php echo e(t('download-pdf.secondary_loss_label')); ?></div>
-                    <div class="value">$<?php echo number_format((float)$decryptedResult['secondary_loss_magnitude'], 2); ?></div>
-                    <div class="description"><?php echo e(t('download-pdf.secondary_loss_desc')); ?></div>
-                </div>
-                <?php endif; ?>
-
-                <?php if (!empty($decryptedResult['recommended_liability'])): ?>
-                <div class="fair-metric" style="border-left-color: #28a745;">
-                    <div class="label"><?php echo e(t('download-pdf.recommended_coverage_label')); ?></div>
-                    <div class="value" style="color: #28a745;">$<?php echo number_format((float)$decryptedResult['recommended_liability'], 2); ?></div>
-                    <div class="description"><?php echo e(t('download-pdf.recommended_coverage_desc')); ?></div>
-                </div>
-                <?php endif; ?>
-
-                <!-- Risk Level Assessment - right side -->
-                <div class="risk-level-box">
-                    <div class="label"><?php echo e(t('download-pdf.overall_risk')); ?></div>
-                    <div class="value"><?php echo e($decryptedResult['risk_output'] ?: t('download-pdf.not_available')); ?></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Vendor Security Profile (Compact) -->
-        <div class="section">
-            <div class="section-header"><?php echo e(t('download-pdf.vendor_profile')); ?></div>
-            <div class="vendor-profile-compact">
-                <?php if (!empty($decryptedResult['security_score'])): ?>
-                <div class="field">
-                    <div class="field-label"><?php echo e(t('download-pdf.security_score')); ?></div>
-                    <div class="field-value">
-                        <?php
-                        $scoreColors = ['A' => '#28a745', 'B' => '#5cb85c', 'C' => '#ffc107', 'D' => '#ff9800', 'F' => '#dc3545'];
-                        $color = $scoreColors[$decryptedResult['security_score']] ?? '#666';
-                        ?>
-                        <strong style="color: <?php echo $color; ?>; font-size: 11pt;"><?php echo e(t('download-pdf.grade')); ?> <?php echo e($decryptedResult['security_score']); ?></strong>
-                    </div>
-                </div>
-                <?php endif; ?>
-
-                <div class="field">
-                    <div class="field-label"><?php echo e(t('download-pdf.iso_certification')); ?></div>
-                    <div class="field-value">
-                        <?php if ($decryptedResult['iso_27001_certified']): ?>
-                            <strong style="color: #28a745; font-size: 10pt;">✓ <?php echo e(t('download-pdf.certified')); ?></strong>
-                            <span style="color: #666; font-size: 7pt;"><?php echo e(t('download-pdf.lower_breach_risk')); ?></span>
-                        <?php else: ?>
-                            <span style="color: #999;"><?php echo e(t('download-pdf.not_certified')); ?></span>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <?php if (!empty($decryptedResult['scope_of_work'])): ?>
-                <div class="field">
-                    <div class="field-label"><?php echo e(t('download-pdf.scope_of_work')); ?></div>
-                    <div class="field-value" style="font-size: 8pt; line-height: 1.3;"><?php echo e(substr($decryptedResult['scope_of_work'], 0, 150)); ?><?php echo strlen($decryptedResult['scope_of_work']) > 150 ? '...' : ''; ?></div>
-                </div>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <?php if ($aiConfigured || !empty($executiveSummary)): ?>
-        <!-- AI-Generated Executive Summary -->
-        <div class="page-break"></div>
-        <div class="executive-summary">
-            <h3><?php echo e(t('download-pdf.executive_summary')); ?></h3>
-            <?php if (!empty($executiveSummary)): ?>
-                <?php echo sanitizeExecutiveSummaryHtml($executiveSummary); ?>
-            <?php else: ?>
-                <div class="summary-placeholder no-print">
-                    <h4>📝 <?php echo e(t('download-pdf.summary_not_generated')); ?></h4>
-                    <p><?php echo e(t('download-pdf.summary_not_generated_hint')); ?></p>
-                </div>
-                <div style="display: none;" class="print-only">
-                    <p><em><?php echo e(t('download-pdf.summary_not_generated_print')); ?></em></p>
-                </div>
-            <?php endif; ?>
-        </div>
-        <?php endif; ?>
-
-        <!-- Report Footer -->
-        <div class="report-footer">
-            <p><?php echo e(t('download-pdf.generated_on')); ?> <?php echo e($reportDate); ?> <?php echo e(t('download-pdf.at_time')); ?> <?php echo e($reportTime); ?> | <?php echo e(t('download-pdf.confidential_notice')); ?></p>
-            <p style="margin-top: 10px; font-size: 8pt;">
-                <em><?php echo e(t('download-pdf.methodology_note')); ?></em>
-            </p>
+            <main class="main-content">
+<?php require __DIR__ . '/includes/pages/download-pdf/view/report.php'; ?>
+            </main>
         </div>
     </div>
-
+    <script src="app/js/mobile-nav.js?v=3"></script>
     <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
-    <script nonce="<?php echo cspNonce(); ?>">
-        // Add keyboard shortcut for printing
-        document.addEventListener('keydown', function(e) {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
-                e.preventDefault();
-                window.print();
-            }
-        });
-    </script>
 </body>
 </html>

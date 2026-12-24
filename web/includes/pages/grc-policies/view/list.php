@@ -5,8 +5,8 @@
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
                 <form method="get" class="filter-bar">
                     <div>
-                        <label><?php echo e(t('grc_policies.filter_status')); ?></label>
-                        <select name="status" class="js-autosubmit">
+                        <label for="pl-status"><?php echo e(t('grc_policies.filter_status')); ?></label>
+                        <select id="pl-status" name="status" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc_policies.all_statuses')); ?></option>
                             <?php foreach (['draft', 'review', 'approved', 'published', 'retired'] as $s): ?>
                             <option value="<?php echo e($s); ?>" <?php echo ($filters['status'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e(GRCService::policyStatusLabel($s)); ?></option>
@@ -14,8 +14,8 @@
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc_policies.filter_category')); ?></label>
-                        <select name="category" class="js-autosubmit">
+                        <label for="pl-category"><?php echo e(t('grc_policies.filter_category')); ?></label>
+                        <select id="pl-category" name="category" class="js-autosubmit">
                             <option value=""><?php echo e(t('grc_policies.all_categories')); ?></option>
                             <?php foreach (GRCService::policyCategories() as $cat): ?>
                             <option value="<?php echo e($cat); ?>" <?php echo ($filters['category'] ?? '') === $cat ? 'selected' : ''; ?>><?php echo e(GRCService::policyCategoryLabel($cat)); ?></option>
@@ -23,8 +23,8 @@
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc_policies.filter_search')); ?></label>
-                        <input type="text" name="search" value="<?php echo e($filters['search'] ?? ''); ?>" placeholder="<?php echo e(t('grc_policies.search_placeholder')); ?>">
+                        <label for="pl-search"><?php echo e(t('grc_policies.filter_search')); ?></label>
+                        <input id="pl-search" type="text" name="search" value="<?php echo e($filters['search'] ?? ''); ?>" placeholder="<?php echo e(t('grc_policies.search_placeholder')); ?>">
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;">
                         <input type="checkbox" id="show_retired" name="show_retired" value="1" class="js-autosubmit" <?php echo !empty($filters['show_retired']) ? 'checked' : ''; ?>>

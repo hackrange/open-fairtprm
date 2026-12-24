@@ -28,6 +28,12 @@ if (!in_array($shadowTab, ['grip', 'hero'], true)) {
     $shadowTab = 'grip';
 }
 
+// The full error goes to the server log; the page shows only a reference to find it there.
+$sgErrorRef = function (string $what, Throwable $e): string {
+    $ref = bin2hex(random_bytes(4));
+    error_log("Shadow SaaS settings [$ref] $what: " . $e->getMessage());
+    return sprintf(t('admin_shadow-saas-grip.see_log_ref'), $ref);
+};
 require __DIR__ . '/shadow-saas-grip/actions-grip.php';
 require __DIR__ . '/shadow-saas-grip/actions-maintenance.php';
 require __DIR__ . '/shadow-saas-grip/data.php';

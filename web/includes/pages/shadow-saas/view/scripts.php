@@ -182,6 +182,13 @@
 
         // Edit modal
         var editModal = document.getElementById('editModal');
+        // Pick a stored value whatever its case; one that is not in the list is shown as it is, never as empty.
+        function pickStored(sel, value) {
+            Array.from(sel.options).forEach(function(o) { if (o.dataset.stored) o.remove(); });
+            var hit = Array.from(sel.options).find(function(o) { return o.value.toLowerCase() === (value || '').trim().toLowerCase(); });
+            if (!hit) { hit = new Option(value, value); hit.dataset.stored = '1'; sel.add(hit); }
+            sel.value = hit.value;
+        }
         document.querySelectorAll('.edit-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 document.getElementById('editId').value = this.dataset.id;
@@ -196,8 +203,8 @@
                 document.getElementById('editBreaches').value = this.dataset.breaches;
                 document.getElementById('editDl').value = this.dataset.dl;
                 document.getElementById('editUl').value = this.dataset.ul;
-                document.getElementById('editFs').value = this.dataset.fs;
-                document.getElementById('editMfa').value = this.dataset.mfa;
+                pickStored(document.getElementById('editFs'), this.dataset.fs);
+                pickStored(document.getElementById('editMfa'), this.dataset.mfa);
                 editModal.style.display = 'block';
             });
         });

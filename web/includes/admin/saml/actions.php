@@ -5,77 +5,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_saml'])) {
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('admin_saml.invalid_request');
     } else {
-        try {
-            $db->beginTransaction();
-
-            // Validate URL fields accept only http/https schemes
-            $validateUrl = function($url) {
-                $url = trim($url);
-                return (!empty($url) && filter_var($url, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $url)) ? $url : '';
-            };
-
-            $samlConfig = [
+        // The four addresses must be full web addresses. A wrong one stops the save; nothing is blanked silently.
+        $samlUrl = [];
+        $samlBadUrl = [];
+        foreach (['idp_sso_url', 'idp_slo_url', 'sp_acs_url', 'sp_slo_url'] as $field) {
+            $samlUrl[$field] = trim((string)($_POST[$field] ?? ''));
+            if ($samlUrl[$field] !== ''
+                && (!filter_var($samlUrl[$field], FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $samlUrl[$field]))) {
+                $samlBadUrl[] = t('admin_saml.' . $field . '_label');
+            }
+        }
+        if ($samlBadUrl) {
+            $error = t('admin_saml.err_invalid_url', implode(', ', $samlBadUrl));
+            // The page shows what was typed, not the stored values, so nothing has to be entered again.
+            $samlTyped = $samlUrl + [
                 'is_enabled' => isset($_POST['saml_enabled']) ? 1 : 0,
-                'idp_entity_id' => trim($_POST['idp_entity_id'] ?? ''),
-                'idp_sso_url' => $validateUrl($_POST['idp_sso_url'] ?? ''),
-                'idp_slo_url' => $validateUrl($_POST['idp_slo_url'] ?? ''),
-                'idp_certificate' => $this_idp_cert = (function($raw) {
-                    $raw = trim($raw);
-                    if (empty($raw)) return '';
-                    // Strip PEM headers/footers and any stray dashes, then re-wrap cleanly
-                    $base64 = preg_replace('/-----[A-Z ]+-----/', '', $raw);
-                    $base64 = preg_replace('/[^A-Za-z0-9+\/=]/', '', $base64);
-                    if (empty($base64)) return '';
-                    return "-----BEGIN CERTIFICATE-----\n"
-                         . chunk_split($base64, 64, "\n")
-                         . "-----END CERTIFICATE-----";
-                })($_POST['idp_certificate'] ?? ''),
-                'sp_entity_id' => trim($_POST['sp_entity_id'] ?? ''),
-                'sp_acs_url' => $validateUrl($_POST['sp_acs_url'] ?? ''),
-                'sp_slo_url' => $validateUrl($_POST['sp_slo_url'] ?? ''),
-                'group_attribute' => trim($_POST['group_attribute'] ?? 'groups'),
-                'auto_activate' => isset($_POST['auto_activate']) ? 1 : 0
+                'idp_entity_id' => trim((string)($_POST['idp_entity_id'] ?? '')),
+                'idp_certificate' => trim((string)($_POST['idp_certificate'] ?? '')),
+                'sp_entity_id' => trim((string)($_POST['sp_entity_id'] ?? '')),
+                'group_attribute' => trim((string)($_POST['group_attribute'] ?? 'groups')),
+                'auto_activate' => isset($_POST['auto_activate']) ? 1 : 0,
             ];
+        } else {
+            try {
+                $db->beginTransaction();
 
-            // Sanitize group_attribute: only allow safe characters
-            if (!preg_match('/^[a-zA-Z0-9_:.\-\/]{1,255}$/', $samlConfig['group_attribute'])) {
-                $samlConfig['group_attribute'] = 'groups';
-            }
+                $samlConfig = [
+                    'is_enabled' => isset($_POST['saml_enabled']) ? 1 : 0,
+                    'idp_entity_id' => trim($_POST['idp_entity_id'] ?? ''),
+                    'idp_sso_url' => $samlUrl['idp_sso_url'],
+                    'idp_slo_url' => $samlUrl['idp_slo_url'],
+                    'idp_certificate' => $this_idp_cert = (function($raw) {
+                        $raw = trim($raw);
+                        if (empty($raw)) return '';
+                        // Strip PEM headers/footers and any stray dashes, then re-wrap cleanly
+                        $base64 = preg_replace('/-----[A-Z ]+-----/', '', $raw);
+                        $base64 = preg_replace('/[^A-Za-z0-9+\/=]/', '', $base64);
+                        if (empty($base64)) return '';
+                        return "-----BEGIN CERTIFICATE-----\n"
+                             . chunk_split($base64, 64, "\n")
+                             . "-----END CERTIFICATE-----";
+                    })($_POST['idp_certificate'] ?? ''),
+                    'sp_entity_id' => trim($_POST['sp_entity_id'] ?? ''),
+                    'sp_acs_url' => $samlUrl['sp_acs_url'],
+                    'sp_slo_url' => $samlUrl['sp_slo_url'],
+                    'group_attribute' => trim($_POST['group_attribute'] ?? 'groups'),
+                    'auto_activate' => isset($_POST['auto_activate']) ? 1 : 0
+                ];
 
-            $existing = $db->fetchOne('SELECT id FROM saml_config LIMIT 1');
-
-            if ($existing) {
-                $db->update('saml_config', $samlConfig, 'id = :id', [':id' => $existing['id']]);
-            } else {
-                $db->insert('saml_config', $samlConfig);
-            }
-
-            // Persist the local-login toggle to app_config — but only when config.php
-            // is NOT overriding it. A disabled checkbox submits no value, so writing it
-            // while overridden would clobber the stored DB value with '0' on every save.
-            $localLoginSaved = null;
-            if (!$localLoginOverridden) {
-                $localLoginSaved = isset($_POST['local_login_enabled']) ? '1' : '0';
-                $existingLL = $db->fetchOne("SELECT id FROM app_config WHERE config_key = 'local_login_enabled'");
-                if ($existingLL) {
-                    $db->update('app_config', ['config_value' => $localLoginSaved], 'config_key = :key', [':key' => 'local_login_enabled']);
-                } else {
-                    $db->insert('app_config', ['config_key' => 'local_login_enabled', 'config_value' => $localLoginSaved]);
+                // Sanitize group_attribute: only allow safe characters
+                if (!preg_match('/^[a-zA-Z0-9_:.\-\/]{1,255}$/', $samlConfig['group_attribute'])) {
+                    $samlConfig['group_attribute'] = 'groups';
                 }
-            }
 
-            $db->commit();
-            $auth->audit($user['id'], 'config_update_saml', 'saml_config', null, [
-                'new' => array_merge(
-                    ['is_enabled' => $samlConfig['is_enabled'], 'idp_entity_id' => $samlConfig['idp_entity_id'], 'sp_entity_id' => $samlConfig['sp_entity_id']],
-                    $localLoginSaved !== null ? ['local_login_enabled' => $localLoginSaved] : []
-                )
-            ]);
-            $success = t('admin_saml.config_updated');
-        } catch (Exception $e) {
-            $db->rollback();
-            error_log('Error updating SAML config: ' . $e->getMessage());
-            $error = t('admin_saml.config_update_failed');
+                $existing = $db->fetchOne('SELECT id FROM saml_config LIMIT 1');
+
+                if ($existing) {
+                    $db->update('saml_config', $samlConfig, 'id = :id', [':id' => $existing['id']]);
+                } else {
+                    $db->insert('saml_config', $samlConfig);
+                }
+
+                // Persist the local-login toggle to app_config — but only when config.php
+                // is NOT overriding it. A disabled checkbox submits no value, so writing it
+                // while overridden would clobber the stored DB value with '0' on every save.
+                $localLoginSaved = null;
+                if (!$localLoginOverridden) {
+                    $localLoginSaved = isset($_POST['local_login_enabled']) ? '1' : '0';
+                    $existingLL = $db->fetchOne("SELECT id FROM app_config WHERE config_key = 'local_login_enabled'");
+                    if ($existingLL) {
+                        $db->update('app_config', ['config_value' => $localLoginSaved], 'config_key = :key', [':key' => 'local_login_enabled']);
+                    } else {
+                        $db->insert('app_config', ['config_key' => 'local_login_enabled', 'config_value' => $localLoginSaved]);
+                    }
+                }
+
+                $db->commit();
+                $auth->audit($user['id'], 'config_update_saml', 'saml_config', null, [
+                    'new' => array_merge(
+                        ['is_enabled' => $samlConfig['is_enabled'], 'idp_entity_id' => $samlConfig['idp_entity_id'], 'sp_entity_id' => $samlConfig['sp_entity_id']],
+                        $localLoginSaved !== null ? ['local_login_enabled' => $localLoginSaved] : []
+                    )
+                ]);
+                $success = t('admin_saml.config_updated');
+            } catch (Exception $e) {
+                $db->rollback();
+                error_log('Error updating SAML config: ' . $e->getMessage());
+                $error = t('admin_saml.config_update_failed');
+            }
         }
     }
 }

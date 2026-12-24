@@ -181,11 +181,11 @@ trait LockdownServiceBlocks
             }
         } catch (\Exception $e) {}
 
-        // Find the next available rule ID for manual rules (start after auto-generated)
-        $nextId = self::RULE_ID_START;
+        // Rules added by hand have their own id range, which generating the whitelist never touches
+        $nextId = self::RULE_ID_MANUAL;
         try {
             $row = $this->db->fetchOne("SELECT MAX(rule_id) AS max_id FROM waf_whitelist_rules WHERE rule_id < :b", [':b' => self::RULE_ID_BUILTIN]);
-            $nextId = self::nextRuleId(max(self::RULE_ID_START - 1, (int)($row['max_id'] ?? 0)));
+            $nextId = self::nextRuleId(max(self::RULE_ID_MANUAL - 1, (int)($row['max_id'] ?? 0)));
         } catch (\Exception $e) {}
 
         if ($nextId >= self::RULE_ID_BUILTIN) {

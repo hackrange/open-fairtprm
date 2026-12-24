@@ -316,6 +316,7 @@ $dbLevel = fn(array $a) => str_starts_with($a['reason'], 'stalled_') ? 'soon' : 
                 </div>
             </main>
         </div>
+<?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <script type="application/json" id="clmDashData"><?php echo $dbJson; ?></script>
     <script src="app/js/chart.min.js"></script>

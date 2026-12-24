@@ -50,6 +50,8 @@
                     <?php foreach ($clmVersions as $v): $an = $clmAnalysis[(int)$v['id']] ?? []; $sil = $an['silent'] ?? null;
                         $clmHid = ContractDocx::realHidden($an['hidden'] ?? []);
                         $clmPlace = array_values(array_filter($an['hidden'] ?? [], fn($h) => ContractDocx::isSignaturePlaceholder((string)($h['text'] ?? ''))));
+                        // Our own versions made from a returned file carry its stamp: they were not sent back.
+                        if ($v['source'] === 'internal' && !empty($an['returned']['override'])) unset($an['returned']);
                         $hasReview = $sil || !empty($an['returned']) || !empty($an['hidden']) || !empty($an['risks']) || !empty($an['comments']) || !empty($an['authors']) || !empty($an['meta']);
                         if (!$hasReview) continue; ?>
                     <details class="clm-review" id="review-v<?php echo (int)$v['version_no']; ?>"<?php echo ((int)$v['silent_count'] > 0 || $clmHid || !empty($an['returned'])) && $v === $clmVersions[0] ? ' open' : ''; ?>>

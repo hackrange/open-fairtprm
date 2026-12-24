@@ -307,13 +307,11 @@
         .btn-primary:hover {
             filter: brightness(1.1);
         }
-        .btn-success {
-            background: #10b981;
-            color: white;
-        }
-        .btn-success:hover {
-            background: #059669;
-        }
+        .btn-secondary { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+        .btn-secondary:hover { background: #f3f4f6; color: #374151; }
+        .no-match { text-align: center; padding: 48px 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+        .no-match h3 { font-size: 16px; font-weight: 600; color: #374151; margin: 0 0 16px; }
+
         .btn-delete {
             color: #dc3545;
             background: none;

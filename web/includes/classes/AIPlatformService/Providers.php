@@ -56,6 +56,11 @@ trait AIPlatformServiceProviders
             $payload['system'] = implode("\n\n", $systemParts);
         }
 
+        // How much the model thinks before it answers; older models reject the field
+        if (in_array($options['effort'] ?? '', ['low', 'medium', 'high'], true) && self::hasEffortSetting($model)) {
+            $payload['output_config'] = ['effort' => $options['effort']];
+        }
+
         // Grounded research: enable Claude's server-side web search so it can
         // cite live sources. Triggered by the same search_queries signal the
         // Custom platform uses, so Breach/OSINT scans light it up automatically.
@@ -155,6 +160,11 @@ trait AIPlatformServiceProviders
         }
 
         return ['success' => false, 'content' => null, 'error' => 'Anthropic: exceeded web-search continuation rounds'];
+    }
+
+    /** Does this Claude model accept output_config.effort: Opus from 4.5, Sonnet from 4.6, Haiku from 5.5, Fable. */
+    private static function hasEffortSetting(string $model): bool {
+        return (bool)preg_match('/claude-(fable-|mythos-|opus-(4-[5-8]|[5-9])|sonnet-(4-6|[5-9])|haiku-(5-[5-9]|[6-9]))/', $model);
     }
 
     /** Add one Anthropic usage block into a running total (numeric fields, incl. server_tool_use counts). */

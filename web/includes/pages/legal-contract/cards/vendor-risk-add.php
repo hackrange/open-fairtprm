@@ -1,7 +1,7 @@
 <?php
 // Vendor risk card: "Add to document" form for one protection ($pr). Page scope variables.
 ?>
-                                <?php $std = ContractVendorRisk::clauseText($pr, $clmRiskSt['terms']); $sug = trim($pr['suggestion']); $fid = 'vradd_' . preg_replace('/[^a-z0-9_]/', '', $pr['key']); ?>
+                                <?php $std = ContractVendorRisk::clauseText($pr, $clmRiskSt['terms']); $sug = trim($pr['suggestion']); $sugIns = $sug !== '' && ContractReviewService::looksLikeInstruction($sug); $fid = 'vradd_' . preg_replace('/[^a-z0-9_]/', '', $pr['key']); ?>
                                 <details class="clm-vr-add" id="<?php echo e($fid); ?>"><summary class="clm-btn clm-btn-outline"><?php echo e(t(!empty($pr['draft']) ? 'contracts.vr_add_again' : 'contracts.vr_add_btn')); ?></summary>
                                     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-vr-add-form" data-disable-on-submit>
                                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
@@ -13,7 +13,7 @@
                                         <label><input type="radio" name="wording" value="standard"<?php echo ($std !== '' || $sug === '') ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_standard')); ?></label>
                                         <textarea name="text_standard" rows="5" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_standard')); ?>"><?php echo e($std); ?></textarea>
                                         <?php if ($sug !== ''): ?>
-                                        <label><input type="radio" name="wording" value="ai"<?php echo $std === '' ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_ai')); ?></label>
+                                        <label><input type="radio" name="wording" value="ai"<?php echo $sugIns ? ' data-instruction="1"' : ''; ?><?php echo $std === '' ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_ai')); ?></label>
                                         <textarea name="text_ai" rows="4" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_ai')); ?>"><?php echo e($sug); ?></textarea>
                                         <?php endif; ?>
                                         <?php $inPlace = $pr['verified'] && $pr['quote'] !== ''; ?>
@@ -32,10 +32,8 @@
                                         <select name="comment_vis" aria-label="<?php echo e(t('contracts.vr_comment')); ?>"><option value="shared"><?php echo e(t('contracts.vr_comment_shared')); ?></option><option value="internal"><?php echo e(t('contracts.vr_comment_internal')); ?></option></select>
                                         <div style="margin-top:8px;"><button type="submit" class="clm-btn" name="draft" value="1" data-vr-draft><?php echo e(t('contracts.draft_btn')); ?></button>
                                             <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
-                                        <?php if ($std === '' && $sug !== '' && ContractReviewService::looksLikeInstruction($sug)): ?>
-                                        <p class="clm-small" data-vr-instruction><?php echo e(t('contracts.err_text_instruction')); ?></p>
-                                        <?php else: ?>
+                                        <?php // The suggestion is directions to an editor: it can be drafted, not inserted (style.php swaps the two). ?>
+                                        <?php if ($sugIns): ?><p class="clm-small" data-vr-instruction><?php echo e(t('contracts.err_text_instruction')); ?></p><?php endif; ?>
                                         <div style="margin-top:6px;"><button type="submit" class="clm-btn clm-btn-outline clm-btn-sm" data-vr-insert><?php echo e(t('contracts.vr_add_submit')); ?></button></div>
-                                        <?php endif; ?>
                                     </form>
                                 </details>

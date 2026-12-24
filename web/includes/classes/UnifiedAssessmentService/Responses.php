@@ -52,7 +52,8 @@ trait UnifiedAssessmentServiceResponses
         $rated = array_key_exists('maturity_rating', $data) || array_key_exists('conformity_status', $data);
         $plain = fn($v) => trim(str_replace("\r\n", "\n", (string)$v));
         if ($existing && !$rated && $plain($data['notes'] ?? $existing['notes']) === $plain($existing['notes'])) {
-            return ['success' => true, 'conformity_status' => $existing['conformity_status'], 'maturity_rating' => $existing['maturity_rating']];
+            return ['success' => true, 'conformity_status' => $existing['conformity_status'], 'maturity_rating' => $existing['maturity_rating'],
+                    'validation_status' => $existing['validation_status']];
         }
 
         // Only update fields that were explicitly sent — preserve existing values
@@ -64,6 +65,9 @@ trait UnifiedAssessmentServiceResponses
         }
         if (array_key_exists('conformity_status', $data)) {
             $conformity = $data['conformity_status'];
+            if (!in_array($conformity, ['conforming', 'partial', 'non_conforming', 'not_applicable', 'not_assessed'], true)) {
+                return ['success' => false, 'error' => 'Invalid conformity status.'];
+            }
         }
 
         // Auto-derive conformity from maturity if conformity wasn't explicitly sent
@@ -85,6 +89,17 @@ trait UnifiedAssessmentServiceResponses
             $updateData['notes'] = trim($data['notes'] ?? '') ?: null;
         }
 
+        // A validation confirms the answer that was there. When the answer changes, it has to be validated again.
+        $validation = $existing['validation_status'] ?? 'pending';
+        if ($existing && $validation !== 'pending') {
+            $changed = (string)$existing['maturity_rating'] !== (string)$maturityRating || $existing['conformity_status'] !== $conformity
+                || (array_key_exists('notes', $updateData) && $plain($updateData['notes']) !== $plain($existing['notes']));
+            if ($changed) {
+                $validation = 'pending';
+                $updateData += ['validation_status' => 'pending', 'validated_by' => null, 'validated_at' => null, 'validation_notes' => null];
+            }
+        }
+
         if ($existing) {
             $this->db->update('grc_assessment_responses', $updateData, 'id = :id', [':id' => $existing['id']]);
         } else {
@@ -102,7 +117,7 @@ trait UnifiedAssessmentServiceResponses
             $this->autoLogGap($assessmentId, $questionId, $conformity, $userId);
         }
 
-        return ['success' => true, 'conformity_status' => $conformity, 'maturity_rating' => $maturityRating];
+        return ['success' => true, 'conformity_status' => $conformity, 'maturity_rating' => $maturityRating, 'validation_status' => $validation];
     }
 
     public function validateResponse(int $responseId, string $status, ?string $notes, int $userId): array {

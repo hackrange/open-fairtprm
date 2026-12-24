@@ -61,6 +61,13 @@ if (!$requirement) {
     exit;
 }
 
+// Every AI answer costs money: a read-only auditor sees the stored description on the page instead
+if (!hasGroup(['administrator', 'cyber_grc']) && !$auth->isAdmin() && !Session::getInstance()->get('is_super_admin')) {
+    http_response_code(403);
+    echo json_encode(['error' => t('grc-audits.ai_detail_not_allowed'), 'csrf_token' => $newCsrfToken]);
+    exit;
+}
+
 // AI Platform Service
 require_once __DIR__ . '/../includes/classes/AIPlatformService.php';
 $ai = AIPlatformService::getInstance();
@@ -112,8 +119,10 @@ $result = $ai->chatCompletion($messages, [
 ]);
 
 if (!$result['success']) {
-    error_log("AI Platform API error (grc-requirement-detail): " . $result['error']);
-    echo json_encode(['error' => 'AI service error: ' . $result['error'], 'csrf_token' => $newCsrfToken]);
+    // The provider's message can name hosts, models and keys: it stays in the log
+    $errorId = bin2hex(random_bytes(4));
+    error_log("AI Platform API error (grc-requirement-detail) [{$errorId}]: " . $result['error']);
+    echo json_encode(['error' => t('grc-audits.ai_detail_failed', $errorId), 'csrf_token' => $newCsrfToken]);
     exit;
 }
 
@@ -132,7 +141,7 @@ $content = preg_replace('/<title[^>]*>.*?<\/title>/is', '', $content);
 // Sanitize: allow only safe tags
 $allowed = '<h4><h5><p><ul><ol><li><strong><em><b><i><br><table><thead><tbody><tr><th><td>';
 $content = strip_tags(trim($content), $allowed);
-$content = preg_replace('/<(\w+)\s+[^>]*>/', '<$1>', $content);
+$content = preg_replace('/<(\w+)[^>]*>/', '<$1>', $content);
 
 echo json_encode([
     'success' => true,

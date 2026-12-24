@@ -115,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tableExists && !$canManage) {
                 }
             } catch (Exception $e) {
                 error_log('Shadow SaaS one-off Zscaler error: ' . $e->getMessage());
-                $error = 'Failed to update Zscaler: ' . $e->getMessage();
+                $error = t('shadow-saas.zscaler_failed');
             }
         }
 

@@ -27,8 +27,7 @@ $isAdmin = $acl->hasGroup('administrator');
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isAuditor = $acl->hasGroup('auditor');
 if (!$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(e(t('vendor-srs-compliance-report.access_denied')));
+    accessDeniedPage(t('vendor-srs-compliance-report.access_denied'));
 }
 
 require_once __DIR__ . '/includes/classes/SRSService.php';

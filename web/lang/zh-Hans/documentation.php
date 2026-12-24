@@ -90,7 +90,7 @@
         <li>如果您代表公司签署合同，接下来是 <span class="menu-label">待签署</span>，并显示等待您签署的合同数量。</li>
         <li>其下是两个可折叠的模块标题：<span class="menu-label">TPRM 模块</span> 和 <span class="menu-label">GRC 模块</span>。点击标题可展开或折叠。您的浏览器会记住哪些模块处于展开状态。</li>
         <li>每个模块内是可折叠的<strong>章节</strong>（例如“利益相关者”“法务”或“合规”）。点击章节标题即可查看其中的链接。管理员会在某些章节标题上看到齿轮图标，它会打开该区域的设置。</li>
-        <li>底部是 <span class="menu-label">仪表板</span>、<span class="menu-label">个人资料</span>、<span class="menu-label">文档</span>（即本页）和 <span class="menu-label">管理</span>（仅限管理员）。</li>
+        <li>底部是 <span class="menu-label">仪表板</span>、<span class="menu-label">个人资料</span>、<span class="menu-label">文档</span>（即本页，仅限管理员）和 <span class="menu-label">管理</span>（仅限管理员）。</li>
     </ol>
     <p>您只能看到您所在组允许的页面，因此您的侧边栏可能比下面各表列出的内容少。</p>
 
@@ -128,8 +128,8 @@
         <tr><td><strong>管理员</strong></td><td>所有模块、管理设置和用户管理。少数页面仅供超级管理员使用，请参阅<a href="#admin-super-admin">超级管理员账户层级</a></td></tr>
         <tr><td><strong>网络 TPRM</strong></td><td>对供应商风险的完全访问权限：创建和编辑供应商、运行评估、FAIR 分析、评分。可阅读和评论合同。在管理门户中：工作流规则、模板生成器和字段参考</td></tr>
         <tr><td><strong>Cyber GRC</strong></td><td>GRC 模块完全访问权限 &mdash; 管理框架、运行评估、上传证据、管理策略、运行审计、管理风险</td></tr>
-        <tr><td><strong>GRC Contributors</strong></td><td>有限 GRC 访问权限 &mdash; 完成分配的任务、提供证据、回答分配的评估问题</td></tr>
-        <tr><td><strong>Auditor</strong></td><td>TPRM 和 GRC 模块的<strong>只读访问权限</strong> &mdash; 可查看所有内容、下载证据和生成报告，但无法创建、编辑或删除</td></tr>
+        <tr><td><strong>GRC Contributors</strong></td><td>有限 GRC 访问权限 &mdash; 完成分配的任务、提供证据、回答分配的评估问题，以及查看分配给您的整改计划和风险</td></tr>
+        <tr><td><strong>Auditor</strong></td><td>TPRM 和 GRC 模块的<strong>只读访问权限</strong> &mdash; 可查看所有内容、下载证据和生成报告，但无法创建、编辑或删除。在供应商页面上，这包括文档、评估和案例管理；每次下载都会记录。</td></tr>
         <tr><td><strong>采购</strong></td><td>创建和管理供应商引入请求、上传供应商文件、跟进网络审查，以及向法务提交合同请求</td></tr>
         <tr><td><strong>法务</strong></td><td>与采购相同的供应商访问权限，外加 CCPA 供应商、发送法务评估并审查其差距、管理合同 (CLM)，以及为谈判阅读供应商的 FAIR 和 SRS 详情</td></tr>
         <tr><td><strong>签署授权人</strong></td><td>仅在 CLM 启用时：当法务指派时，在应用内代表公司签署合同。请参阅<a href="#legal-clm-signing-authorities">签署授权人</a></td></tr>
@@ -138,7 +138,7 @@
     </table>
 
     <div class="callout callout-info">
-        <strong>要在侧边栏中看到 GRC 模块：</strong>您必须属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组。如果您在侧边栏中看不到 GRC 模块，请联系管理员将您添加到上述群组之一。
+        <strong>要在侧边栏中看到 GRC 模块：</strong>您必须属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组。如果您在侧边栏中看不到 GRC 模块，请联系管理员将您添加到上述群组之一。GRC Contributors 看到的 GRC 菜单较短：任务收件箱、评估问卷和风险登记册。
     </div>
 </div>
 
@@ -399,7 +399,7 @@
                     </ul>
                 </li>
                 <li><span class="field-label">Scope</span> &mdash; 选择或描述组织范围，定义正在评估的组织部分（例如"所有 IT 系统"或"云基础设施"）。</li>
-                <li><span class="field-label">首席审计员</span>：选择主持本次评估的人员。下拉列表仅显示管理员组或 Cyber GRC 组中的用户。</li>
+                <li><span class="field-label">首席审计员</span>：选择主持本次评估的人员。下拉列表仅显示管理员组或 Cyber GRC 组中的用户。账户已停用的主审计员会保持选中状态，直到您选择其他人。</li>
                 <li><span class="field-label">计划开始</span> 和 <span class="field-label">计划结束</span>：您计划开始和完成的时间。</li>
             </ul>
         </li>
@@ -750,7 +750,7 @@
         <tr><td><strong>Current</strong></td><td>有效的当前证据</td></tr>
         <tr><td><strong>Expired</strong></td><td>已超过有效期 &mdash; 需要更新</td></tr>
         <tr><td><strong>Superseded</strong></td><td>已被更新证据替代</td></tr>
-        <tr><td><strong>Draft</strong></td><td>已上传但尚未审查或最终确认</td></tr>
+        <tr><td><strong>即将到期</strong></td><td>有效，但将在 30 天内到期</td></tr>
     </table>
 </div>
 
@@ -770,7 +770,7 @@
     </ol>
 
     <h3>策略生命周期</h3>
-    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Review</span> &rarr; <span class="status-label">Approved</span> &rarr; <span class="status-label">Published</span> &rarr;（定期审查或 <span class="status-label">Retired</span>）</p>
+    <p><span class="status-label">Draft</span> &rarr; <span class="status-label">Review</span> &rarr; <span class="status-label">Approved</span> &rarr; <span class="status-label">Published</span> &rarr;（定期审查或 <span class="status-label">Retired</span>）</p><p>策略的详细信息（标题、类别、负责人、审查频率）可以在不创建新版本的情况下更改。更改频率会调整下次审查日期。</p>
 </div>
 
 
@@ -833,7 +833,7 @@
     <ol class="steps">
         <li>导航至 <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Evidence &amp; Monitoring</span> &rarr; <span class="menu-label">Continuous Monitors</span>。</li>
         <li>点击 <span class="btn-label">+ New Monitor</span>。</li>
-        <li>填写监控器名称、采集器（检查内容）、运行频率（每小时、每天、每周、每月），以及 JSON 格式的采集器设置。</li>
+        <li>填写监控器名称、采集器（检查内容）、运行频率（每小时、每天、每周、每月），以及 JSON 格式的采集器设置。还要选择其读取数据的集成：没有集成的监控器无法保存。</li>
         <li>将监控器关联到某项内部控制措施。</li>
         <li>保存。已启用的监控器会按计划自动运行；您可以随时停用它。</li>
         <li>在监控详情页面查看结果（Pass、Fail、Error、Warning）和执行历史。</li>
@@ -843,7 +843,7 @@
 
 <div class="doc-section" id="grc-tasks">
     <h2>任务收件箱</h2>
-    <p><strong>任务收件箱</strong>显示所有评估中分配给您的全部 GRC 任务。任务在评估过程中创建，用于委派证据收集、整改、审查或文档编制等工作。</p>
+    <p><strong>任务收件箱</strong>显示所有评估中分配给您的全部 GRC 任务。任务在评估过程中创建，用于委派证据收集、整改、审查或文档编制等工作。管理员和 GRC 团队可以取消任务，之后再重新打开。</p>
 
     <h3>如何使用</h3>
     <ol class="steps">
@@ -926,7 +926,7 @@
 
 <div class="doc-section" id="assessment-respondent">
     <h2>评估受访者</h2>
-    <p>每个供应商可以指定一位<strong>问卷受访者</strong>——一位接收安全评估的特定联系人，可代替（或补充）主要供应商联系人。</p>
+    <p>每个供应商可以指定一位<strong>问卷受访者</strong>——一位接收安全评估的特定联系人，代替主要供应商联系人。</p>
     <h3>设置受访者</h3>
     <p>打开供应商的 <span class="menu-label">Custom Data</span> 标签页，滚动至 <span class="field-label">Questionnaire Respondent</span> 部分。输入姓名和电子邮件地址，然后勾选 <span class="field-label">Use as the default recipient for this vendor's assessments</span>，并保存。</p>
     <p>勾选该复选框后，所有未来发送给该供应商的评估都会发送至受访者的电子邮件。受访者可随时更改；正在进行中的现有评估不受影响。</p>
@@ -937,7 +937,7 @@
 
 <div class="doc-section" id="assessment-stakeholder-copy">
     <h2>将评估发送给利益相关者</h2>
-    <p>创建或重新发送评估时，勾选 <span class="field-label">同时发送给相关负责人</span> 即可让该供应商的利益相关者知悉。每位备用相关负责人都列在 <span class="field-label">同时发送给备用相关负责人：</span> 下，各有自己的复选框。默认不勾选任何项。</p>
+    <p>创建或重新发送评估时，勾选 <span class="field-label">同时发送给相关负责人</span> 即可让该供应商的利益相关者知悉。每位备用相关负责人都列在 <span class="field-label">同时发送给备用相关负责人：</span> 下，各有自己的复选框。默认不勾选任何项。重新发送会再次通过电子邮件发送链接，并将其延长 30 天。已完成的评估无法重新发送。</p>
     <p>在 <span class="field-label">致相关负责人</span> 下写一条备注，他们会收到邮件的单独副本，您的备注显示为顶部的横幅；供应商永远看不到它。该框预填了一条标准备注；清空后，他们只是被抄送 (CC)。问卷本身仍由供应商填写。</p>
 </div>
 
@@ -958,8 +958,8 @@
 
     <h3>将评估下载为可填写的文件</h3>
     <ul>
-        <li><span class="btn-label">Download PDF</span> &mdash; 可填写的 PDF 表单。每个问题都成为真正的表单字段，因此供应商可以直接在文件中输入内容和勾选复选框。</li>
-        <li><span class="btn-label">Download Excel</span> &mdash; 真正的 <code>.xlsx</code> 工作簿，可在 Excel、Google Sheets 或 LibreOffice 中填写。单选问题带有单元格内下拉列表，条件问题在不适用时会自动变灰。</li>
+        <li><span class="btn-label">下载可填写表单 (PDF)</span> &mdash; 可填写的 PDF 表单。每个问题都成为真正的表单字段，因此供应商可以直接在文件中输入内容和勾选复选框。</li>
+        <li><span class="btn-label">下载可填写表单 (Excel)</span> &mdash; 真正的 <code>.xlsx</code> 工作簿，可在 Excel、Google Sheets 或 LibreOffice 中填写。单选问题带有单元格内下拉列表，条件问题在不适用时会自动变灰。</li>
     </ul>
     <div class="callout callout-info">
         <strong>可填写的 PDF 现在可在任何浏览器中使用，而不仅限于 Adobe。</strong>复选框带有内置外观，因此可在 Chrome、Edge 及其他内置 PDF 查看器中显示和切换（此前它们只能在 Adobe Acrobat/Reader 中使用）。名为 <strong>&ldquo;SIGNATURE (TYPE FULL NAME)&rdquo;</strong> 的输入姓名字段让任何人都能在任何查看器中签名；仅 Adobe 支持的数字签名和签署日期字段保持隐藏，除非在能够实际使用它们的 Acrobat/Reader 中打开。
@@ -978,11 +978,12 @@
     <p>如果您的管理员已配置 <a href="#admin-ai">AI 提供商</a>，授权审查员可以让 AI 读取供应商上传的认证文档并预填问卷。在评估页面上点击 <span class="btn-label">&#9889; Auto-Fill from Certifications</span>。</p>
     <figure class="doc-figure">
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
-        <figcaption><strong>根据认证自动填充。</strong>在配置了 AI 提供商的情况下，该按钮会与 <strong>Download PDF</strong>、<strong>Download Excel</strong> 和 <strong>Import Completed Assessment</strong> 并排显示。它会读取供应商当前的认证文档，并填写这些文档所能回答的问题。</figcaption>
+        <figcaption><strong>根据认证自动填充。</strong>在配置了 AI 提供商的情况下，该按钮会与 <strong>下载可填写表单 (PDF)</strong>、<strong>下载可填写表单 (Excel)</strong> 和 <strong>Import Completed Assessment</strong> 并排显示。它会读取供应商当前的认证文档，并填写这些文档所能回答的问题。</figcaption>
     </figure>
     <p>点击该按钮时，系统会提醒您：<em>&ldquo;This will analyze the vendor's certification documents and pre-fill unanswered questions. Existing answers will not be changed.&rdquo;</em> 随后 AI 会处理供应商的证书，并报告例如 <em>&ldquo;Filled 12 of 30 unanswered questions.&rdquo;</em> 需要了解以下几点：</p>
     <ul>
-        <li><strong>仅使用当前有效的证书。</strong>它会读取供应商上传的、类型为<em>认证（Certification）</em>且<strong>处于活跃状态且未过期</strong>的文档（PDF、CSV 和 Excel 文档；最近的几份）。已过期或被替代的证书将被忽略。</li>
+        <li><strong>仅使用当前有效的证书。</strong>它会读取供应商上传的、类型为<em>认证（Certification）</em>且<strong>处于活跃状态且未过期</strong>的文档（PDF、CSV、Excel 和 HTML 文档；最近的几份）。已过期或被替代的证书将被忽略。</li>
+        <li><strong>CCPA 问卷还可以读取已发布的政策。</strong>在按钮旁输入 <em>CCPA 政策 URL</em>，或附加从浏览器保存为 HTML 的页面、PDF 或 CSV 文件。每个文件都会先进行病毒检查。Cyber TPRM 和法务都可以执行此操作；由法务运行自动填写时，只读取该页面和附加的文件，不读取供应商的证书。如果网站拒绝此服务器的访问，且您的 AI 提供商是 Anthropic，则会改用该提供商自己的网页读取工具。政策仅有所暗示的答案会列出来供您核对。</li>
         <li><strong>它只填写空白项。</strong>您已回答的问题不会被触碰，它绝不会覆盖已有答案。</li>
         <li><strong>它只根据文档实际内容作答。</strong>AI 被要求不得猜测；任何无法从文档中有把握地得出支持的内容都会留空，由人员来完成。</li>
         <li><strong>您始终掌握主动权。</strong>填写的答案会被保存，页面重新加载后显示这些答案，因此您可以在评估提交前审查并更改任何答案。</li>
@@ -1048,14 +1049,14 @@
 
 <div class="doc-section" id="tprm-srs">
     <h2>SRS 评分（安全评级）</h2>
-    <p>SRS 评分根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商给出自动化的外部安全评分。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">SRS 评分</span> 可查看每个供应商的评分、搜索 CVE 或重新为供应商评分。</p>
+    <p>SRS 评分根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商给出自动化的外部安全评分。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">SRS 评分</span> 可查看每个供应商的评分、搜索 CVE 或重新为供应商评分。</p><p>关闭 UpGuard 等评级来源后，供应商下次评分时会移除该来源留下的分数。历史分数会保留，供合规报告使用。</p>
     <p>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SRS</span> 中选择评分来源。同一时间只有一个评级来源处于启用状态：<strong>UpGuard</strong>（默认）、<strong>Bitsight</strong>、<strong>SecurityScorecard</strong> 或 <strong>Black Kite</strong>，每个来源都有自己的选项卡，并使用您在该公司的账户。<strong>Shodan</strong> 可与之并用。供应商按其层级对应的周期重新评分。</p>
 </div>
 
 <div class="doc-section" id="tprm-fair">
     <h2>FAIR 分析</h2>
     <p><strong>FAIR</strong>（Factor Analysis of Information Risk，信息风险因素分析）是一种定量风险模型，用于估算供应商安全事件可能造成的财务损失。</p>
-    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> 创建和查看分析。</p>
+    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> 创建和查看分析。</p><p>仪表板显示所有已完成分析的预期年度损失、供应商在各风险级别中的分布，以及每个供应商的最新分析。只有明确说明控制措施已实施或缺失的备注才会计入；结果页面会列出已计入的备注。业务影响留空时，中断按 $0 计算。不持有记录、不共享数据且影响低于 $10,000 的供应商，年度损失上限为 $1,000。如果供应商持有记录但旧结果被限制为 $1,000，页面会作出提示：请打开并重新提交。</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">
@@ -1231,7 +1232,7 @@
         <li>供应商的状态变为 <strong>AI Review</strong>。</li>
     </ol>
     <div class="callout callout-info">
-        <strong>为何链接可能不显示？</strong><strong>Force AI Review</strong> 链接仅在以下条件全部满足时显示：（1）您有审批权限，（2）<strong>Services Use AI</strong> 为<strong>是</strong>，（3）供应商尚未处于 AI Review 状态。如果 <strong>Services Use AI</strong> 为"否"，您将看到提示 <em>"AI Review can only be forced for vendors whose services use AI."</em>
+        <strong>为何链接可能不显示？</strong><strong>Force AI Review</strong> 链接仅在以下条件全部满足时显示：（1）您有审批权限，（2）<strong>Services Use AI</strong> 为<strong>是</strong>，（3）供应商尚未处于 AI Review 状态。如果不是“是”，请先在供应商上进行设置。
     </div>
     <p>在 <a href="#procurement-cyber-status">采购网络安全状态</a>页面和供应商列表的 <strong>Review</strong> 筛选器中，处于 <strong>In Review</strong> 和 <strong>AI Review</strong> 状态的供应商会一起显示——因此正在进行 AI 审查的供应商不会因此被隐藏。</p>
 </div>
@@ -1440,7 +1441,7 @@
     <p><strong>泄露 / 网络警报</strong>页面将您供应商供应链的泄露和威胁情报信号集中在一处。从 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">泄露 / 网络警报</span> &rarr; <span class="menu-label">泄露警报</span> 打开；红色徽标显示新警报的数量。管理员、网络 TPRM 用户和审计员可以查看。</p>
 
     <h3>警报的来源</h3>
-    <p>警报包括由 AI 违规和 OSINT 扫描器发现的违规（请参阅 <a href="#admin-ai">AI 集成</a>），以及在启用时来自 <a href="#shadow-saas-grip">Grip</a> 的安全事件。每条警报显示受影响的实体、可能受影响的用户、涉及的技术，以及检测到的时间。对于您<strong>尚未</strong>作为供应商入驻的 SaaS 应用上发生的事件，会标记为 <strong>&ldquo;Shadow SaaS&rdquo;</strong> 并注明可能受影响的用户数量；如果该应用之后完成入驻，未来的事件将改为附加到该供应商上。</p>
+    <p>警报包括由 AI 违规和 OSINT 扫描器发现的违规（请参阅 <a href="#admin-ai">AI 集成</a>），以及在启用时来自 <a href="#shadow-saas-grip">Grip</a> 的安全事件。每条警报显示受影响的实体、可能受影响的用户、涉及的技术，以及检测到的时间。对于您<strong>尚未</strong>作为供应商入驻的 SaaS 应用上发生的事件，会标记为 <strong>&ldquo;Shadow SaaS&rdquo;</strong> 并注明可能受影响的用户数量；如果该应用之后完成入驻，未来的事件将改为附加到该供应商上。打开警报可查看受影响的供应商，每个都带有链接。</p>
 
     <h3>谁受到了影响</h3>
     <p>对于来自 Grip 的事件，受影响用户数会链接到该应用的<strong>受影响用户</strong>列表。该列表支持分页和筛选（例如按身份验证方法），并有一个<strong>按姓名或电子邮件搜索</strong>框来查找特定人员。由于该名册以加密方式存储，搜索是在应用中对解密后的数据进行的，因此其工作方式与排序和分页相同。</p>
@@ -1537,7 +1538,7 @@
 
     <h3>处理合同相对方的更改</h3>
     <ol class="steps">
-        <li>在 <span class="field-label">批注</span> 卡片中，使用 <span class="btn-label">下载 vN 供合同相对方使用</span>，或发送下文所述的安全链接。内部批注不会包含在内，文件中带有指向您所发送版本的隐藏引用。</li>
+        <li>在 <span class="field-label">批注</span> 卡片中，使用 <span class="btn-label">下载 vN 供合同相对方使用</span>，或发送下文所述的安全链接。内部批注不会包含在内，文件中带有指向您所发送版本的隐藏引用。N 是版本号（例如 v7）；您会得到一份可安全发送给供应商的 Word 副本。</li>
         <li>当对方的副本返回时，上传该文件并将 <span class="field-label">基于</span> 保持为自动。它会与您发送的版本匹配，即使您此后又创建了更新的版本。</li>
         <li>在 <span class="field-label">批准或驳回</span> 卡片中，接受或拒绝每一处修订，对于对方未使用修订模式所做的更改勾选 <span class="field-label">恢复我方措辞</span>，或一次性接受或拒绝其余全部更改。您的决定会保存为新版本；对方的文件按收到时的原样保留。</li>
     </ol>
@@ -1584,7 +1585,7 @@
         <li><strong>就此合同提问：</strong>输入问题，例如“供应商能否未经我们同意更改其价格？”。答案仅来自合同，并附引文。</li>
         <li><strong>起草修改：</strong>AI 将建议转化为确切的修改内容。您进行检查，保留的修改会成为新版本中的修订。</li>
     </ul>
-    <p>每条引文都会与文档核对，隐藏文本从不发送，合同中试图向 AI 下达指令的文字不会被执行，而是报告给您。AI 审查不是法律意见，可能遗漏或误读条款。</p>
+    <p>每条引文都会与文档核对，隐藏文本从不发送，合同中试图向 AI 下达指令的文字不会被执行，而是报告给您。AI 审查不是法律意见，可能遗漏或误读条款。</p><p>您方所做的修订会标记为我方更改。您可以保留、撤回或改写这些更改。</p>
     <h3>供应商风险和“添加到文档”</h3>
     <p><span class="field-label">供应商风险</span> 卡片显示您自己的记录中关于该供应商的信息（入驻答复、安全评级、泄露警报、隐私审查），以及这些信息要求哪些保护条款。<span class="btn-label">添加到文档</span> 将缺失的保护条款以修订形式放入最新的 Word 版本。合同相对方永远看不到此卡片。</p>
     <h3>运行手册</h3>
@@ -1677,7 +1678,7 @@
     </ol>
     <p>所有人签署的是同一份 PDF。发送请求时会记录其 SHA-256 指纹，并由每位签署人确认，因此任何人都无法签署其他文件。</p>
     <h3>已签署副本</h3>
-    <p>最后一个签名完成后，FairTPRM 会生成<strong>完成证书</strong>，列出每位签署人、其电子邮件、验证、同意、打开和签署的时间、其输入的姓名、IP 地址和浏览器，以及文档指纹。证书附在协议末尾或作为单独文档保存：默认设置位于 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中，法务可以在某份合同上另行选择。随后 PDF 会以数字签名封存：之后的任何更改都会在 PDF 阅读器的签名面板中显示为无效。签署人和法务会通过电子邮件收到已签署副本的链接，法务还可以从签名卡片下载该副本以及所发送的 PDF。</p>
+    <p>最后一个签名完成后，FairTPRM 会生成<strong>完成证书</strong>，列出每位签署人、其电子邮件、验证、同意、打开和签署的时间、其输入的姓名、IP 地址和浏览器，以及文档指纹。证书附在协议末尾或作为单独文档保存：默认设置位于 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中，法务可以在某份合同上另行选择。随后 PDF 会以数字签名封存：之后的任何更改都会在 PDF 阅读器的签名面板中显示为无效。签署人和法务会通过电子邮件收到已签署副本的链接，法务还可以从签名卡片下载该副本以及所发送的 PDF。</p><p>如果已登记的签署副本显示证书颁发者不在列表中，法务可在更新后重新检查证书。</p>
     <p><strong>可选的可信时间戳：</strong>管理员可以在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中设置时间戳服务器（RFC 3161）。之后，每份已签署副本还会带有该服务器提供的时间戳，从而独立于本系统证明签署时间。如果无法连接该服务器，签名仍然有效，法务可以从签名卡片重新尝试封存。</p>
     <h3>签名在文档中的位置</h3>
     <p>系统会查找并使用文档中已有的签名标签。如需自行放置字段，请在处于“待签署”状态的合同上打开 <span class="field-label">放置签名字段</span>，并为每位签署人将“签名”“姓名缩写”“姓名”“职务”“签署日期”“公司”或“电子邮件”拖到页面上。签署人 1 是签署人列表的第 1 行。任何没有字段的人员将在文档后添加的签名页上签署。</p>
@@ -1823,7 +1824,7 @@
 
 <div class="doc-section" id="legal-clm-insurance">
     <h2>保险证明 (COI)</h2>
-    <p>合同上的 <span class="field-label">保险</span> 卡片将合同要求的保障与供应商的保险证明进行比较。</p>
+    <p>合同上的 <span class="field-label">保险</span> 卡片将合同要求的保障与供应商的保险证明进行比较。在供应商文档选项卡中手动归档的保险证书会显示在 Cyber To-Do 和证书提醒中；其保额不会与合同进行比较。</p>
     <ol class="steps">
         <li>在卡片上打开 <span class="field-label">本合同要求的保险</span>，输入网络、一般、专业 (E&amp;O) 和伞式责任险的最低限额。不要求的项目留空。</li>
         <li>点击 <span class="btn-label">向供应商索取保险证明</span>。供应商会收到一份简短表单，上传证明并输入其限额和日期。</li>
@@ -1955,7 +1956,7 @@
 
 <div class="doc-section" id="admin-general">
     <h2>管理门户：常规设置</h2>
-    <p><span class="menu-label">管理</span> &rarr; <span class="menu-label">常规</span> 包含公司名称、平台地址、会话超时、账户锁定前允许的登录失败次数、活动日志保留时长、时区、<a href="#language">语言</a>和<a href="#admin-branding">品牌设置</a>。点击 <span class="btn-label">保存配置</span> 应用更改。会话超时（5 分钟至 24 小时）、登录失败次数（1 至 50）和锁定时间（1 分钟至 24 小时）按保存的值执行。</p>
+    <p><span class="menu-label">管理</span> &rarr; <span class="menu-label">常规</span> 包含公司名称、平台地址、会话超时、账户锁定前允许的登录失败次数、活动日志保留时长、时区、<a href="#language">语言</a>和<a href="#admin-branding">品牌设置</a>。点击 <span class="btn-label">保存配置</span> 应用更改。会话超时（5 分钟至 24 小时）、登录失败次数（1 至 50）和锁定时间（1 分钟至 24 小时）按保存的值执行。</p><p>在<span class="menu-label">用户</span>中，因登录失败而锁定的账户会显示锁定截止时间。您可以立即解锁；设置新密码也会解除锁定。只有超级管理员才能解锁管理员账户。</p><p>在 <span class="menu-label">Lockdown</span> 中，扫描器拦截、速率限制和受信任地址是相互独立的设置，页面会显示当前生效的防火墙规则。防火墙开启时也可以保存电子邮件模板。</p><p>在 <span class="menu-label">Scheduler</span> 中，<strong>Certificate Expiry Reminders</strong> 任务在您开启之前保持关闭。您可以在任务列表下方选择收件人：所有活跃的 Cyber TPRM 用户、电子邮件地址列表，或两者皆选。</p>
 </div>
 
 <div class="doc-section" id="admin-branding">
@@ -2188,7 +2189,7 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>AI 集成</h2>
-    <p>启用 AI 驱动的功能，包括评估备注润色、控制措施建议、供应商评述、AI 辅助的 FAIR 风险分析、合同审查、供应商隐私审查和报告语言辅助。转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">AI 集成</span> 选择提供商并输入其 API 密钥。同一时间只有一个平台处于启用状态。</p>
+    <p>启用 AI 驱动的功能，包括评估备注润色、控制措施建议、供应商评述、AI 辅助的 FAIR 风险分析、合同审查、供应商隐私审查和报告语言辅助。转到 <span class="menu-label">管理</span> &rarr; <span class="menu-label">AI 集成</span> 选择提供商并输入其 API 密钥。同一时间只有一个平台处于启用状态。FAIR / Structured Output 模型仅适用于 OpenWebUI。</p>
     <p>支持的 AI 平台：</p>
     <ul>
         <li><strong>Anthropic (Claude)</strong> &mdash; 直接连接到 Claude 的原生 API（例如 <code>claude-opus-4-8</code>）。粘贴您的 Anthropic API 密钥；端点默认为标准 Messages URL。支持实时<strong>网络搜索</strong>，因此违规警报和 OSINT 扫描基于当前的引用来源。</li>
@@ -2318,13 +2319,13 @@
             <div class="faq-body"><p>按 <code>/</code> 或 <code>Ctrl+K</code>，或点击侧边栏顶部的 <span class="btn-label">搜索</span>，然后输入其名称的一部分。</p></div></details>
 
         <details class="faq-item"><summary>谁可以看到 GRC 模块？<span class="faq-tag">访问权限</span></summary>
-            <div class="faq-body"><p>属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组的用户。如果您看不到该模块，请联系管理员将您添加到其中一个群组。请参阅 <a href="#roles">用户角色与权限</a>。</p></div></details>
+            <div class="faq-body"><p>属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组的用户。如果您看不到该模块，请联系管理员将您添加到其中一个群组。请参阅 <a href="#roles">用户角色与权限</a>。GRC Contributors 看到的 GRC 菜单较短：任务收件箱、评估问卷和风险登记册。</p></div></details>
 
         <details class="faq-item"><summary>如何开启双因素身份验证（2FA）？<span class="faq-tag">账户</span></summary>
             <div class="faq-body"><p>打开 <strong>Profile</strong>，使用 <strong>Two-Factor Authentication（TOTP）</strong>卡片，通过 Google Authenticator 或 Microsoft Authenticator 等身份验证器应用启用。</p></div></details>
 
         <details class="faq-item"><summary>我可以保存或打印此文档吗？<span class="faq-tag">常规</span></summary>
-            <div class="faq-body"><p>可以。点击本页顶部的 <strong>Download PDF</strong>，将生成包含封面、目录和页码的格式化文档。</p></div></details>
+            <div class="faq-body"><p>可以。点击本页顶部的 <strong>Download PDF</strong>，将生成包含封面、目录和页码的格式化文档。本指南和此按钮仅供管理员使用。</p></div></details>
 
         <details class="faq-item"><summary>如何确认我当前运行的版本？<span class="faq-tag">常规</span></summary>
             <div class="faq-body"><p>管理员可以查看<strong>管理 &rarr; 版本</strong>。本指南介绍的是 <strong>v3.1.0</strong>。请参阅<a href="#admin-updates">更新平台</a>。</p></div></details>
@@ -2358,8 +2359,8 @@
         <tr><td>"Cannot submit: A valid Vendor ID (VID) is required (4-8 digits)&hellip;"</td><td><strong>Vendor ID</strong> 缺失或不是 4&ndash;8 位数字。请从采购系统输入有效的 VID。</td></tr>
         <tr><td>"Only draft requests can be submitted for review."</td><td>供应商已超出草稿阶段。您只能提交仍处于 <strong>Draft</strong> 状态的申请。</td></tr>
         <tr><td><strong>Submit for Review</strong> 按钮不可见</td><td>该按钮仅在您具有编辑权限且供应商处于 <strong>Draft</strong> 状态时显示。</td></tr>
-        <tr><td>"AI Review can only be forced for vendors whose services use AI."</td><td>在强制 AI 审查之前，请将供应商的 <strong>Services Use AI</strong> 设置为<strong>是</strong>。</td></tr>
-        <tr><td>我在侧边栏中看不到 GRC 模块</td><td>您需要属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组。请联系管理员。</td></tr>
+        <tr><td>没有显示 <strong>Force AI Review</strong> 链接</td><td>在强制 AI 审查之前，请将供应商的 <strong>Services Use AI</strong> 设置为<strong>是</strong>。</td></tr>
+        <tr><td>我在侧边栏中看不到 GRC 模块</td><td>您需要属于 <strong>Administrator</strong>、<strong>Cyber GRC</strong> 或 <strong>Auditor</strong> 群组。请联系管理员。GRC Contributors 看到的 GRC 菜单较短：任务收件箱、评估问卷和风险登记册。</td></tr>
         <tr><td>我的语言更改未被保存</td><td>确认您点击了 <strong>Update Language</strong>（而不仅仅是更改了下拉选择），并且该语言已被管理员启用。</td></tr>
         <tr><td>Grip"测试连接"失败</td><td>检查基础 URL 是否以 <code>/public/saas</code> 结尾，以及 API 令牌是否有效且最新。</td></tr>
         <tr><td>拒绝影子 SaaS 应用未在 Zscaler 中封锁它</td><td>必须启用并配置 Zscaler 封锁，且指定的 <strong>URL Category</strong> 必须已在 Zscaler 中存在。</td></tr>

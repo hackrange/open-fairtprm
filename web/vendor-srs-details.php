@@ -170,7 +170,7 @@ $csrfToken = $security->generateCSRFToken();
                                     <?php echo e($riskLevel); ?>
                                 </span>
                             </td>
-                            <td><?php echo !empty($fairAnalysis['loss_event_frequency']) ? e(number_format((float)$fairAnalysis['loss_event_frequency'], 2)) : '-'; ?></td>
+                            <td><?php echo !empty($fairAnalysis['loss_event_frequency']) ? e(formatFrequency($fairAnalysis['loss_event_frequency'])) : '-'; ?></td>
                             <td><?php echo !empty($fairAnalysis['ale']) ? '$' . e(number_format((float)$fairAnalysis['ale'], 0)) : '-'; ?></td>
                             <td>
                                 <?php if ($fairAnalysis['iso_27001_certified']): ?>
@@ -456,8 +456,7 @@ $csrfToken = $security->generateCSRFToken();
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('vendor-srs-details.all_rights_reserved')); ?></span>
                     </p>
                 </div>

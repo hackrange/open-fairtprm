@@ -347,7 +347,7 @@ trait SRSServiceTiers
     {
         return $this->db->fetchAll(
             'SELECT * FROM vendor_subdomain_scores
-             WHERE vendor_onboarding_id = :id
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
              ORDER BY score ASC, subdomain ASC',
             [':id' => $vendorOnboardingId]
         );
@@ -361,7 +361,7 @@ trait SRSServiceTiers
     {
         $sql = 'SELECT r.*, v.vendor_name, v.vendor_domain AS parent_domain, v.id AS vendor_id
                 FROM vendor_subdomain_scores r
-                JOIN vendor_onboarding_requests v ON v.id = r.vendor_onboarding_id';
+                JOIN vendor_onboarding_requests v ON v.id = r.vendor_onboarding_id AND v.current_srs_score IS NOT NULL';
         $params = [];
 
         if (!empty($searchDomain)) {

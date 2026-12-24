@@ -9,7 +9,7 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
             <h3 style="margin:0 0 8px;font-size:18px;"><?php echo e($assessmentDetail['assessment_ref']); ?> &mdash; <?php echo e($assessmentDetail['title']); ?></h3>
             <div style="display:flex;gap:8px;align-items:center;">
-                <span class="status-badge status-<?php echo e($assessmentDetail['status']); ?>"><?php echo ucfirst(str_replace('_', ' ', e($assessmentDetail['status']))); ?></span>
+                <span class="status-badge status-<?php echo e($assessmentDetail['status']); ?>"><?php echo e(GRCService::assessmentStatusLabel($assessmentDetail['status'])); ?></span>
                 <?php if ($canManage): ?>
                 <button class="btn btn-sm btn-outline" data-action="open-edit-assessment"><?php echo e(t('grc-assessment.edit')); ?></button>
                 <?php endif; ?>
@@ -19,7 +19,7 @@
         <p style="color:#6b7280;font-size:13px;margin:0 0 12px;"><?php echo e($assessmentDetail['description']); ?></p>
         <?php endif; ?>
         <div class="detail-grid">
-            <div class="detail-item"><div class="label"><?php echo e(t('grc-assessment.type')); ?></div><div class="value"><?php echo ucfirst(str_replace('_', ' ', e($assessmentDetail['assessment_type']))); ?></div></div>
+            <div class="detail-item"><div class="label"><?php echo e(t('grc-assessment.type')); ?></div><div class="value"><?php echo e(GRCService::assessmentTypeLabel($assessmentDetail['assessment_type'])); ?></div></div>
             <div class="detail-item"><div class="label"><?php echo e(t('grc-assessment.lead_auditor')); ?></div><div class="value"><?php echo e($assessmentDetail['lead_auditor_name'] ?? t('grc-assessment.unassigned')); ?></div></div>
             <div class="detail-item"><div class="label"><?php echo e(t('grc-assessment.planned_period')); ?></div><div class="value"><?php echo e($assessmentDetail['planned_start'] ?? '—'); ?> <?php echo e(t('grc-assessment.to')); ?> <?php echo e($assessmentDetail['planned_end'] ?? '—'); ?></div></div>
             <div class="detail-item"><div class="label"><?php echo e(t('grc-assessment.scope')); ?></div><div class="value"><?php echo e($assessmentDetail['scope'] ?? t('grc-assessment.full_organization')); ?></div></div>
@@ -61,10 +61,14 @@
     </div>
     <?php endif; ?>
 
+    <?php if ($answerable !== null): ?>
+    <div class="alert alert-info" data-contributor-hint><?php echo e(t('grc-assessment.contributor_hint')); ?></div>
+    <?php endif; ?>
+
     <!-- Filter Bar -->
     <?php if ($myTasksFilter): ?>
     <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:14px;font-weight:500;color:#1e40af;">Showing only questions with tasks assigned to you (<?php echo count($responses); ?> question<?php echo count($responses) !== 1 ? 's' : ''; ?>)</span>
+        <span style="font-size:14px;font-weight:500;color:#1e40af;"><?php echo e(t('grc-assessment.my_tasks_only', count($responses))); ?></span>
         <a href="grc-assessment.php?view=<?php echo $viewId; ?>" class="btn btn-sm btn-outline" style="color:#1e40af;border-color:#93c5fd;"><?php echo e(t('grc-assessment.show_all_questions')); ?></a>
     </div>
     <?php endif; ?>
@@ -92,7 +96,7 @@
     <div style="overflow-x:auto;white-space:nowrap;margin-bottom:20px;">
         <a href="grc-assessment.php?view=<?php echo $viewId; ?><?php echo $myTasksFilter ? '&my_tasks=1' : ''; ?>" class="domain-tab <?php echo !$activeDomain ? 'active' : ''; ?>"><?php echo e(t('grc-assessment.all_domains')); ?></a>
         <?php foreach ($domains as $dom): ?>
-        <a href="grc-assessment.php?view=<?php echo $viewId; ?>&domain=<?php echo $dom['id']; ?>"
+        <a href="grc-assessment.php?view=<?php echo $viewId; ?>&domain=<?php echo $dom['id']; ?><?php echo $myTasksFilter ? '&my_tasks=1' : ''; ?>"
            class="domain-tab <?php echo $activeDomain === (int)$dom['id'] ? 'active' : ''; ?>"
            title="<?php echo e($dom['name']); ?>">
             <?php echo e($dom['domain_code']); ?>
@@ -113,6 +117,7 @@
         <?php endforeach; ?>
     </div>
 
+    <div class="detail-card" id="filterEmpty" style="text-align:center;padding:40px;color:#6b7280;" hidden><?php echo e(t('grc-assessment.nothing_audited')); ?></div>
     <!-- Questions -->
     <div id="questionsContainer">
     <?php
@@ -128,7 +133,8 @@
 
         <?php $isAnswered = ((int)($r['maturity_rating'] ?? 0) > 0 || ($r['conformity_status'] ?? 'not_assessed') !== 'not_assessed'); ?>
         <?php $isValidated = ($r['validation_status'] === 'validated'); ?>
-        <div class="question-card" id="q-<?php echo (int)$r['question_id']; ?>" data-question-id="<?php echo (int)$r['question_id']; ?>" data-answered="<?php echo $isAnswered ? '1' : '0'; ?>" data-validated="<?php echo $isValidated ? '1' : '0'; ?>">
+        <?php $locked = $readOnly || ($answerable !== null && !isset($answerable[(int)$r['question_id']])); ?>
+        <div class="question-card" id="q-<?php echo (int)$r['question_id']; ?>" data-question-id="<?php echo (int)$r['question_id']; ?>" data-answered="<?php echo $isAnswered ? '1' : '0'; ?>" data-validated="<?php echo $isValidated ? '1' : '0'; ?>"<?php echo $locked ? ' data-locked' : ''; ?>>
             <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;">
                 <div>
                     <div style="margin-bottom:6px;">
@@ -187,7 +193,7 @@
                                     data-rating="<?php echo $i; ?>"
                                     data-question="<?php echo (int)$r['question_id']; ?>"
                                     title="<?php echo e($r[$mField] ?? ''); ?>"
-                                    <?php echo $readOnly ? 'disabled' : ''; ?>>
+                                    <?php echo $locked ? 'disabled' : ''; ?>>
                                 <?php echo $i; ?>
                             </button>
                             <?php endfor; ?>
@@ -195,7 +201,7 @@
                                     data-rating="na"
                                     data-question="<?php echo (int)$r['question_id']; ?>"
                                     title="<?php echo e(t('grc-assessment.not_applicable')); ?>"
-                                    <?php echo $readOnly ? 'disabled' : ''; ?>>
+                                    <?php echo $locked ? 'disabled' : ''; ?>>
                                 N/A
                             </button>
                         </div>
@@ -203,9 +209,9 @@
 
                     <!-- Conformity Status -->
                     <div style="margin-bottom:8px;">
-                        <select class="conformity-select"
+                        <select class="conformity-select" aria-label="<?php echo e(t('grc-assessment.status') . ' ' . $r['question_ref']); ?>"
                                 data-question="<?php echo (int)$r['question_id']; ?>"
-                                <?php echo $readOnly ? 'disabled' : ''; ?>>
+                                <?php echo $locked ? 'disabled' : ''; ?>>
                             <option value="not_assessed" <?php echo $r['conformity_status'] === 'not_assessed' ? 'selected' : ''; ?>><?php echo e(t('grc-assessment.not_assessed')); ?></option>
                             <option value="conforming" <?php echo $r['conformity_status'] === 'conforming' ? 'selected' : ''; ?>><?php echo e(t('grc-assessment.conforming')); ?></option>
                             <option value="partial" <?php echo $r['conformity_status'] === 'partial' ? 'selected' : ''; ?>><?php echo e(t('grc-assessment.partial')); ?></option>
@@ -221,9 +227,8 @@
                         </button>
                         <button class="btn btn-xs btn-info" data-action="show-frameworks" data-question-id="<?php echo (int)$r['question_id']; ?>"><?php echo e(t('grc-assessment.frameworks')); ?></button>
                         <button class="btn btn-xs btn-outline assistant-btn" data-action="get-guidance" data-question-id="<?php echo (int)$r['question_id']; ?>"><?php echo e(t('grc-assessment.assistant')); ?></button>
-                        <?php if ($r['conformity_status'] === 'non_conforming' || $r['conformity_status'] === 'partial'): ?>
-                        <span class="gap-badge"><?php echo e(t('grc-assessment.gap')); ?></span>
-                        <?php endif; ?>
+                        <?php $isGap = in_array($r['conformity_status'], ['non_conforming', 'partial'], true); ?>
+                        <span class="gap-badge"<?php echo $isGap ? '' : ' hidden'; ?>><?php echo e(t('grc-assessment.gap')); ?></span>
                     </div>
                 </div>
             </div>
@@ -247,8 +252,8 @@
                               rows="2"
                               placeholder="<?php echo e(t('grc-assessment.notes_placeholder')); ?>"
                               style="flex:1;"
-                              <?php echo $readOnly ? 'readonly' : ''; ?>><?php echo e($r['notes'] ?? ''); ?></textarea>
-                    <?php if (!$readOnly): ?>
+                              <?php echo $locked ? 'readonly' : ''; ?>><?php echo e($r['notes'] ?? ''); ?></textarea>
+                    <?php if (!$locked): ?>
                     <button class="btn-rewrite" data-action="assistant-rewrite" data-question-id="<?php echo (int)$r['question_id']; ?>" title="<?php echo e(t('grc-assessment.assistant_rewrite')); ?>"><?php echo e(t('grc-assessment.rewrite')); ?></button>
                     <?php endif; ?>
                 </div>
@@ -258,8 +263,10 @@
 
                 <?php if ($canManage || $isAuditor): ?>
                 <div style="margin-top:8px;display:flex;gap:6px;">
+                    <?php if ($canManage): ?>
                     <button class="btn btn-xs btn-warning" data-action="open-task" data-question-id="<?php echo (int)$r['question_id']; ?>" data-question-ref="<?php echo e($r['question_ref']); ?>"><?php echo e(t('grc-assessment.assign_task')); ?></button>
                     <button class="btn btn-xs btn-danger" data-action="open-risk" data-question-id="<?php echo (int)$r['question_id']; ?>" data-question-ref="<?php echo e($r['question_ref']); ?>" data-question-text="<?php echo e($r['question_text']); ?>"><?php echo e(t('grc-assessment.log_risk')); ?></button>
+                    <?php endif; ?>
                     <button class="btn btn-xs btn-success" data-action="validate-response" data-response-id="<?php echo (int)$r['id']; ?>" data-status="validated"><?php echo e(t('grc-assessment.validate')); ?></button>
                     <button class="btn btn-xs btn-danger" data-action="validate-response" data-response-id="<?php echo (int)$r['id']; ?>" data-status="rejected"><?php echo e(t('grc-assessment.reject')); ?></button>
                 </div>
@@ -271,7 +278,7 @@
                     <ul class="evidence-list" id="ev-list-<?php echo (int)$r['id']; ?>">
                         <li style="color:#9ca3af;font-style:italic;border:none;background:none;padding:2px 0;"><?php echo e(t('grc-assessment.loading')); ?></li>
                     </ul>
-                    <?php if (!$readOnly): ?>
+                    <?php if (!$locked): ?>
                     <div class="evidence-upload-row">
                         <input type="file" id="ev-file-<?php echo (int)$r['id']; ?>"
                                accept=".pdf,.png,.jpg,.jpeg,.gif,.docx,.xlsx,.doc,.xls,.csv,.txt,.json,.xml">

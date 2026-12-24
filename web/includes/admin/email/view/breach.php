@@ -6,7 +6,6 @@
 <!-- BREACH/CYBER ALERTS TAB -->
 <!-- ================================================================== -->
 <div id="emailSection_breach_alert" <?php echo $activeTab !== 'breach_alert' ? 'style="display: none;"' : ''; ?>>
-<?php echo $renderWafNotice('breach_alert'); ?>
 
 <!-- Breach Alert Recipients -->
 <div class="card">

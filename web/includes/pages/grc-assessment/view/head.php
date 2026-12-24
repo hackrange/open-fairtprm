@@ -59,6 +59,7 @@
         .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
         .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
 
         .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500; text-transform: capitalize; }
         .status-draft { background: #f3f4f6; color: #6b7280; }
@@ -90,7 +91,7 @@
         .grc-form label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
         .grc-form input, .grc-form select, .grc-form textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; margin-bottom: 12px; font-family: inherit; }
         .grc-form textarea { min-height: 80px; resize: vertical; }
-        .grc-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grc-form .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; gap: 16px; }
 
         .question-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 12px; transition: border-color 0.2s; }
         .question-card:hover { border-color: #93c5fd; }
@@ -100,7 +101,7 @@
         .domain-tab.active { background: var(--theme-button-color, #ff6543); color: #fff; border-color: transparent; }
 
         .maturity-btn-group { display: flex; gap: 2px; }
-        .maturity-btn { padding: 4px 10px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; border-radius: 4px; transition: all 0.2s; }
+        .maturity-btn { padding: 4px 10px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-size: 12px; font-weight: 600; border-radius: 4px; margin: 0 !important; transition: all 0.2s; }
         .maturity-btn:hover { background: #f3f4f6; }
         .maturity-btn.active.m-1 { background: #dc3545; color: #fff; border-color: #dc3545; }
         .maturity-btn.active.m-2 { background: #f59e0b; color: #fff; border-color: #f59e0b; }

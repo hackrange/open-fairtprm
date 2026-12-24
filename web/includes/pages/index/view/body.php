@@ -53,7 +53,7 @@
                         <div style="font-size: 28px; font-weight: 600; color: var(--theme-header-color);"><?php echo $draftRequestCount; ?></div>
                         <div style="color: #666; font-size: 13px; margin-top: 4px;"><?php echo e(t('index.draft_requests')); ?></div>
                     </a>
-                    <a href="vendor-onboarding-list.php?status=submitted" class="hover-card-amber" style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; text-align: center; text-decoration: none; transition: all 0.2s; cursor: pointer;">
+                    <a href="vendor-onboarding-list.php?status=pending" class="hover-card-amber" style="background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; text-align: center; text-decoration: none; transition: all 0.2s; cursor: pointer;">
                         <div style="font-size: 28px; font-weight: 600; color: #f59e0b;"><?php echo $pendingRequestCount; ?></div>
                         <div style="color: #666; font-size: 13px; margin-top: 4px;"><?php echo e(t('index.pending_review')); ?></div>
                     </a>
@@ -77,7 +77,7 @@
                 </div>
                 <?php endif; ?>
 
-                <?php if ($dashShow('vendor_onboarding') || $dashShow('annual_reviews')): ?>
+                <?php if ($dashShow('vendor_onboarding') || $dashShow('annual_reviews') || $isGrcContributor): ?>
                 <h2 class="section-title"><?php echo e(t('index.quick_actions')); ?></h2>
                 <?php endif; ?>
                 <div class="module-grid">
@@ -116,6 +116,7 @@
                         <span class="tag"><?php echo e(t('index.annual_reviews_module_tag')); ?></span>
                     </a>
                     <?php endif; ?>
+<?php require __DIR__ . '/grc-contributor-card.php'; ?>
                 </div>
 
                 <?php else: ?>
@@ -142,7 +143,7 @@
                 <div class="welcome-header">
                     <div style="flex: 1;">
                         <h1 class="page-title"><?php echo e(t('index.welcome_back')); ?> <?php echo e($user['full_name']); ?></h1>
-                        <p><?php echo e(t('index.dashboard_intro')); ?></p>
+                        <p><?php echo e(t($homeIntroKey)); ?></p>
                     </div>
                     <?php if ($isAdmin || $isCyberTPRM || $isProcurement || $isAuditor): ?>
                     <div class="vendor-search-container" style="position: relative; min-width: 300px;">
@@ -175,9 +176,8 @@
                 </div>
                 <?php endif; ?>
 
-                <!-- Modules Section -->
-                <h2 class="section-title"><?php echo e(t('index.modules')); ?></h2>
-                <div class="module-grid">
+                <!-- Modules Section: no heading when this user has no module -->
+                <?php ob_start(); ?>
                     <?php if ($dashShow('fair_analysis')): ?>
                     <a href="fair_dashboard.php" class="module-card">
                         <div class="icon"><img src="app/icons/file-07.svg" alt="" width="32" height="32"></div>
@@ -272,8 +272,22 @@
                         <span class="tag"><?php echo e(t('index.grc_module_tag')); ?></span>
                     </a>
                     <?php endif; ?>
-
+<?php require __DIR__ . '/grc-contributor-card.php'; ?>
+                    <?php if ($signaturesWaiting !== null): ?>
+                    <a href="signatures-pending.php" class="module-card" id="signatures-card">
+                        <div class="icon"><img src="app/icons/edit-04.svg" alt="" width="32" height="32"></div>
+                        <h3><?php echo e(t('nav.pending_signatures')); ?></h3>
+                        <p><?php echo e(t('index.signatures_desc')); ?></p>
+                        <span class="tag"><?php echo e(t('index.signatures_waiting', $signaturesWaiting)); ?></span>
+                    </a>
+                    <?php endif; ?>
+                <?php $moduleCards = ob_get_clean(); ?>
+                <?php if (trim($moduleCards) !== ''): ?>
+                <h2 class="section-title"><?php echo e(t('index.modules')); ?></h2>
+                <div class="module-grid">
+<?php echo $moduleCards; ?>
                 </div>
+                <?php endif; ?>
 
                 <?php if ($dashShow('cyber_todo') && !empty($cyberTodoItems)): ?>
                 <!-- Cyber To-Do Section -->
@@ -358,8 +372,7 @@
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('index.all_rights_reserved')); ?></span>
                     </p>
                 </div>

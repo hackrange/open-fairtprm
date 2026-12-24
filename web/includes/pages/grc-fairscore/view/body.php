@@ -165,7 +165,7 @@
             <!-- Domain Score Cards -->
             <h2 class="section-header"><?php echo e(t('grc-fairscore.domain_scores')); ?></h2>
             <?php if (empty($domainScores)): ?>
-            <p style="color:#6b7280;font-size:13px;"><?php echo e(t('grc-fairscore.no_domain_scores_calc')); ?> <a href="grc-assessment.php?id=<?php echo $selectedId; ?>" style="color:#3b82f6;"><?php echo e(t('grc-fairscore.complete_the_assessment')); ?></a> <?php echo e(t('grc-fairscore.to_generate_scores')); ?></p>
+            <p style="color:#6b7280;font-size:13px;"><?php echo e(t('grc-fairscore.no_domain_scores_calc')); ?> <a href="grc-assessment.php?view=<?php echo (int)$selectedId; ?>" style="color:#3b82f6;"><?php echo e(t('grc-fairscore.complete_the_assessment')); ?></a> <?php echo e(t('grc-fairscore.to_generate_scores')); ?></p>
             <?php else: ?>
             <div class="domain-grid">
                 <?php foreach ($domainScores as $ds):
@@ -252,7 +252,7 @@
                         <tr>
                             <td><span class="severity-badge severity-<?php echo e($severity); ?>"><?php echo e(ucfirst(str_replace('_', ' ', $severity))); ?></span></td>
                             <td style="font-weight:500;"><?php echo e($g['domain_code']); ?></td>
-                            <td><a href="grc-assessment.php?id=<?php echo $selectedId; ?>&question=<?php echo (int)$g['question_id']; ?>" style="color:#3b82f6;text-decoration:none;"><?php echo e($g['question_ref']); ?></a></td>
+                            <td><a href="grc-assessment.php?view=<?php echo (int)$selectedId; ?>#q-<?php echo (int)$g['question_id']; ?>" style="color:#3b82f6;text-decoration:none;"><?php echo e($g['question_ref']); ?></a></td>
                             <td style="max-width:300px;"><?php echo e(mb_strimwidth($g['question_text'] ?? '', 0, 120, '...')); ?></td>
                             <td style="font-size:11px;color:#6b7280;"><?php echo implode(', ', $fwImpact) ?: '-'; ?></td>
                         </tr>
@@ -260,7 +260,7 @@
                     </tbody>
                 </table>
                 <?php if (count($gaps) > 20): ?>
-                <p style="font-size:12px;color:#6b7280;margin:12px 0 0;text-align:center;"><?php echo e(t('grc-fairscore.showing_20_of')); ?> <?php echo count($gaps); ?> <?php echo e(t('grc-fairscore.gaps_dot')); ?> <a href="grc-assessment.php?id=<?php echo $selectedId; ?>" style="color:#3b82f6;text-decoration:none;"><?php echo e(t('grc-fairscore.view_all_in_assessment')); ?></a></p>
+                <p style="font-size:12px;color:#6b7280;margin:12px 0 0;text-align:center;"><?php echo e(t('grc-fairscore.showing_20_of')); ?> <?php echo count($gaps); ?> <?php echo e(t('grc-fairscore.gaps_dot')); ?> <a href="grc-assessment.php?view=<?php echo (int)$selectedId; ?>" style="color:#3b82f6;text-decoration:none;"><?php echo e(t('grc-fairscore.view_all_in_assessment')); ?></a></p>
                 <?php endif; ?>
             </div>
             <?php endif; ?>
@@ -342,8 +342,7 @@
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-fairscore.all_rights_reserved')); ?></span>
                 </p>
             </div>

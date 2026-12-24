@@ -50,14 +50,19 @@
                             $csvBreaches = $breachIdx !== false ? trim($row[$breachIdx] ?? '') : '';
                             $csvDl = $dlIdx !== false ? trim($row[$dlIdx] ?? '') : '';
                             $csvUl = $ulIdx !== false ? trim($row[$ulIdx] ?? '') : '';
-                            $csvFs = $fsIdx !== false ? trim($row[$fsIdx] ?? '') : '';
-                            $csvMfa = $mfaIdx !== false ? trim($row[$mfaIdx] ?? '') : '';
+                            $csvFs = $fsIdx !== false ? shadowSaasYesNo((string)($row[$fsIdx] ?? '')) : '';
+                            $csvMfa = $mfaIdx !== false ? shadowSaasYesNo((string)($row[$mfaIdx] ?? '')) : '';
                             $csvDesc = $descIdx !== false ? trim($row[$descIdx] ?? '') : '';
                             $csvRisk = $riskIdx !== false ? trim($row[$riskIdx] ?? '') : '';
                             $csvRiskType = $riskTypeIdx !== false ? trim($row[$riskTypeIdx] ?? '') : '';
 
                             if ($vendorName === '') {
                                 $skipped++;
+                                continue;
+                            }
+
+                            if ($csvFs === null || $csvMfa === null) {
+                                $errors[] = t('shadow-saas.import_yes_no', $rowNum);
                                 continue;
                             }
 
@@ -145,7 +150,7 @@
                                             $updated++;
                                         } catch (Exception $e) {
                                             error_log("Shadow SaaS import update row {$rowNum}: " . $e->getMessage());
-                                            $errors[] = "Row {$rowNum}: " . $e->getMessage();
+                                            $errors[] = t('shadow-saas.import_row_failed', $rowNum);
                                         }
                                     } else {
                                         $skipped++;
@@ -177,7 +182,7 @@
                                 $imported++;
                             } catch (Exception $e) {
                                 error_log("Shadow SaaS import row {$rowNum}: " . $e->getMessage());
-                                $errors[] = "Row {$rowNum}: " . $e->getMessage();
+                                $errors[] = t('shadow-saas.import_row_failed', $rowNum);
                             }
                         }
 
@@ -194,7 +199,7 @@
                         if ($updated > 0) $parts[] = "{$updated} updated";
                         $msg = !empty($parts) ? implode(', ', $parts) . '.' : 'No changes.';
                         if ($skipped > 0) $msg .= " {$skipped} skipped (empty name, no changes, or already an active vendor).";
-                        if (!empty($errors)) $msg .= " " . count($errors) . " errors.";
+                        if (!empty($errors)) $msg .= ' ' . count($errors) . ' errors: ' . implode(' ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' ...' : '');
                         $success = $msg;
                     }
                 }

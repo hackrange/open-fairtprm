@@ -73,6 +73,7 @@ trait LockdownSafePaths
         // Pages and endpoints added in 2.6.x that the list had missed
         '/breach-alerts.php',
         '/documentation.php',
+        '/api/doc-picture.php',
         '/reference-doc.php',
         '/embed-auth.php',
         '/view-result.php',
@@ -114,6 +115,7 @@ trait LockdownSafePaths
         '/api/assessment-certificate-upload.php',
         '/api/assessment-file-download.php',
         '/api/assessment-file-upload.php',
+        '/api/assessment-source-file.php',
         '/api/assessment-submit.php',
         '/api/annual-review-submit.php',
         '/api/contract-pricing-ai-extract.php',

@@ -18,6 +18,12 @@
             const scopeOfWorkInput = document.getElementById('scope_of_work');
             const enrichmentStatus = document.getElementById('enrichmentStatus');
 
+            // The page draws its own drop-down over the list; it follows only when told the value changed
+            function setGrade(grade) {
+                securityScoreInput.value = grade;
+                securityScoreInput.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+
             let currentResults = [];
             let selectedIndex = -1;
             let activeResultsContainer = null;
@@ -180,7 +186,7 @@
 
                 // Security score
                 if (securityScoreInput && !securityScoreInput.value && data.security_score) {
-                    securityScoreInput.value = data.security_score; fieldsPopulated++;
+                    setGrade(data.security_score); fieldsPopulated++;
                 }
 
                 // ISO 27001
@@ -359,7 +365,7 @@
                     businessImpactInput.value = vendor.business_impact;
                 }
                 if (securityScoreInput && !securityScoreInput.value && vendor.security_score) {
-                    securityScoreInput.value = vendor.security_score;
+                    setGrade(vendor.security_score);
                 }
                 if (iso27001Input && vendor.iso_27001_certified) {
                     iso27001Input.checked = vendor.iso_27001_certified == 1;
@@ -416,7 +422,7 @@
             function applySRSData(data) {
                 if (securityScoreInput && data.grade) {
                     if (!securityScoreInput.value) {
-                        securityScoreInput.value = data.grade;
+                        setGrade(data.grade);
                     }
                 }
 

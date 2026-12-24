@@ -26,7 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
                     AND ag.group_name IN ('administrator', 'cyber_grc')",
                 [':id' => $candidateOwner]
             );
-            if ($ownerOk) {
+            // Saving a control must not take it away from an owner who has since left those groups
+            $keepsOwner = ($_POST['action'] ?? '') === 'update' && $db->fetchOne(
+                'SELECT 1 FROM grc_internal_controls WHERE id = :cid AND owner_user_id = :uid',
+                [':cid' => (int)($_POST['control_id'] ?? 0), ':uid' => $candidateOwner]
+            );
+            if ($ownerOk || $keepsOwner) {
                 $ownerUserId = $candidateOwner;
             } else {
                 $ownerValid = false;
@@ -51,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
                 ], (int)$user['id']);
                 $msg = t('grc-controls.control_created');
                 $msgType = 'success';
-            } else {
+            } elseif ($ownerValid) {
                 $msg = t('grc-controls.title_required');
                 $msgType = 'danger';
             }
@@ -161,13 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
             $validUntil = !empty($_POST['valid_until']) ? $_POST['valid_until'] : null;
 
             if ($controlId > 0 && $title !== '') {
-                $last = $db->fetchOne("SELECT evidence_ref FROM grc_evidence WHERE evidence_ref LIKE 'EV-%' ORDER BY id DESC LIMIT 1");
-                if ($last) {
-                    $num = (int)substr($last['evidence_ref'], 3);
-                    $ref = 'EV-' . str_pad($num + 1, 3, '0', STR_PAD_LEFT);
-                } else {
-                    $ref = 'EV-001';
-                }
+                $ref = $grc->nextEvidenceRef();
 
                 $insertData = [
                     'evidence_ref' => $ref,

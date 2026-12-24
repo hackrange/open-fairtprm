@@ -45,6 +45,32 @@ trait SRSServiceHistory
     }
 
     /**
+     * SQL condition: the vendor (id column $idColumn) still has an outside rating. A rating that was removed because its
+     * source is switched off keeps its rows for the compliance report, but no page, report or calculation reads them.
+     */
+    public static function liveScoreSql(string $idColumn): string
+    {
+        return "EXISTS (SELECT 1 FROM vendor_onboarding_requests live WHERE live.id = {$idColumn} AND live.current_srs_score IS NOT NULL)";
+    }
+
+    /**
+     * Called once a vendor has a new score from another source: removes its outside rating when that source is switched
+     * off, since nothing would ever refresh it. A source that is on but failing keeps its last rating. True if removed.
+     */
+    public static function removeSwitchedOffScore(Database $db, int $vendorId, string $tableName = 'vendor_onboarding_requests'): bool
+    {
+        if (!in_array($tableName, ['vendor_onboarding_requests', 'shadow_saas'], true)) return false;
+        $source = SrsRatingProviders::active($db);
+        $on = $db->fetchOne('SELECT config_value FROM app_config WHERE config_key = :k', [':k' => $source . '_enabled']);
+        if (($on['config_value'] ?? '0') === '1') return false;
+        $row = $db->fetchOne("SELECT current_srs_score FROM {$tableName} WHERE id = :id AND current_srs_score IS NOT NULL", [':id' => $vendorId]);
+        if (!$row) return false;
+        $db->query("UPDATE {$tableName} SET current_srs_score = NULL WHERE id = :id", [':id' => $vendorId]);
+        Auth::recordEvent(null, 'srs_score_removed', $tableName, $vendorId, ['score' => (int)$row['current_srs_score'], 'reason' => $source . ' is switched off']);
+        return true;
+    }
+
+    /**
      * Pull score history for a vendor -- newest first.
      * Default limit is 30 records, which is plenty for a chart
      * or a "look how much they've improved" executive summary.
@@ -53,7 +79,7 @@ trait SRSServiceHistory
     {
         return $this->db->fetchAll(
             'SELECT * FROM vendor_srs_scores
-             WHERE vendor_onboarding_id = :id
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
              ORDER BY scored_at DESC
              LIMIT ' . intval($limit),
             [':id' => $vendorOnboardingId]
@@ -68,7 +94,7 @@ trait SRSServiceHistory
     {
         $result = $this->db->fetchOne(
             'SELECT * FROM vendor_srs_scores
-             WHERE vendor_onboarding_id = :id
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
              ORDER BY scored_at DESC
              LIMIT 1',
             [':id' => $vendorOnboardingId]
@@ -306,7 +332,7 @@ trait SRSServiceHistory
         $scores = $this->db->fetchAll(
             'SELECT score, score_grade, scored_at
              FROM vendor_srs_scores
-             WHERE vendor_onboarding_id = :id
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
                AND scored_at >= :start_date
              ORDER BY scored_at ASC',
             [':id' => $vendorOnboardingId, ':start_date' => $startDate]

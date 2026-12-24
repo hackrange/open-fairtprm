@@ -58,6 +58,11 @@ try {
     }
 
     foreach ($templateRows as $row) {
+        // The variables list is JSON; one shipped template held a plain comma list
+        $vars = trim((string)($row['available_variables'] ?? ''));
+        if ($vars !== '' && json_decode($vars) === null) {
+            $row['available_variables'] = json_encode(array_values(array_filter(array_map('trim', explode(',', $vars)))));
+        }
         $emailTemplates[$row['template_category']][] = $row;
     }
 } catch (Exception $e) {
@@ -151,70 +156,4 @@ if (isset($_POST['save_stakeholder_note_settings']) || isset($_POST['reset_stake
             if ($postTpl) $activeTab = $postTpl['template_category'];
         } catch (Exception $e) {}
     }
-} elseif (isset($_POST['waf_action']) && isset($_POST['email_tab'])) {
-    // Stay on the template tab the admin toggled the WAF from.
-    $wafTabs = ['vendor', 'stakeholder', 'procurement', 'grc', 'breach_alert', 'shadow_saas'];
-    if (in_array($_POST['email_tab'], $wafTabs, true)) {
-        $activeTab = $_POST['email_tab'];
-    }
 }
-
-// ============================================================================
-// WAF status + reusable convenience banner for the template editors
-// ============================================================================
-require_once __DIR__ . '/../../classes/LockdownService.php';
-$wafService  = new LockdownService($db);
-$wafAvailable = false;
-$wafModeNow   = 'disabled';
-try {
-    $wafAvailable = $wafService->isModSecurityAvailable();
-    $wafModeNow   = $wafService->getStatus()['mode'] ?? 'disabled';
-} catch (Exception $e) {}
-$wafActive = ($wafModeNow !== 'disabled');
-
-// Renders the disable/enable WAF helper banner for a given template tab. Returns
-// '' when ModSecurity is not installed (nothing to toggle).
-$renderWafNotice = function (string $tabKey) use ($wafAvailable, $wafActive, $wafModeNow, $csrfToken) {
-    if (!$wafAvailable) {
-        return '';
-    }
-    ob_start();
-    ?>
-    <div class="card" style="border-left: 4px solid #f59e0b; background: #fffbeb; margin-bottom: 16px;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;">
-            <div style="flex: 1; min-width: 260px;">
-                <strong style="color: #92400e;"><?php echo e(t('admin_email.waf_notice_title')); ?></strong>
-                <p style="margin: 6px 0 0; color: #78350f; font-size: 13px; line-height: 1.5;">
-                    <?php echo t('admin_email.waf_notice_body'); ?>
-                </p>
-                <div style="margin-top: 8px; font-size: 12px; color: #78350f;">
-                    <?php echo e(t('admin_email.waf_current_status')); ?>
-                    <span style="font-weight: 600; padding: 1px 8px; border-radius: 10px; color: #fff; background: <?php echo $wafActive ? '#16a34a' : '#dc2626'; ?>;">
-                        <?php echo $wafActive ? e(t('admin_email.status_enabled')) . ' (' . e($wafModeNow) . ')' : e(t('admin_email.status_disabled')); ?>
-                    </span>
-                </div>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <form method="POST" action="admin.php?section=email" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                    <input type="hidden" name="email_tab" value="<?php echo e($tabKey); ?>">
-                    <input type="hidden" name="waf_action" value="disable_waf">
-                    <button type="submit" class="btn btn-sm" data-confirm="<?php echo e(t('admin_email.confirm_disable_waf')); ?>"
-                        style="background: #dc2626; color: #fff; padding: 8px 14px; white-space: nowrap; <?php echo $wafActive ? '' : 'opacity: 0.5; cursor: not-allowed;'; ?>"
-                        <?php echo $wafActive ? '' : 'disabled'; ?>><?php echo e(t('admin_email.btn_disable_waf')); ?></button>
-                </form>
-                <form method="POST" action="admin.php?section=email" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                    <input type="hidden" name="email_tab" value="<?php echo e($tabKey); ?>">
-                    <input type="hidden" name="waf_action" value="enable_waf">
-                    <button type="submit" class="btn btn-sm"
-                        style="background: #16a34a; color: #fff; padding: 8px 14px; white-space: nowrap; <?php echo $wafActive ? 'opacity: 0.5; cursor: not-allowed;' : ''; ?>"
-                        <?php echo $wafActive ? 'disabled' : ''; ?>><?php echo e(t('admin_email.btn_enable_waf')); ?></button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <?php
-    return ob_get_clean();
-};
-

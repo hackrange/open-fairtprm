@@ -112,6 +112,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (!empty($newPassword)) {
                     $updateData['password_hash'] = (new Encryption())->hashPassword($newPassword);
+                    // A new password also ends a lock left by failed sign-ins, or it could not be used yet.
+                    $__lock = $db->fetchOne('SELECT failed_login_attempts, account_locked_until FROM users WHERE id = ?', [$userId]);
+                    $updateData += ['failed_login_attempts' => 0, 'account_locked_until' => null];
                 }
 
                 $db->update('users', $updateData, 'id = :id', [':id' => $userId]);
@@ -121,7 +124,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Session::getInstance()->set('cred_stamp', Auth::credStamp($updateData['password_hash']));
                 }
                 $auditNew = ['full_name' => $fullName, 'email' => $email, 'is_admin' => $isAdmin, 'is_super_admin' => $isSuperAdmin];
-                if (!empty($newPassword)) { $auditNew['password_reset'] = true; }
+                if (!empty($newPassword)) {
+                    $auditNew['password_reset'] = true;
+                    if (!empty($__lock['account_locked_until'])) {
+                        $oldUser['account_locked_until'] = $__lock['account_locked_until'];
+                        $auditNew['account_locked_until'] = null;
+                    }
+                }
                 $auth->audit($user['id'], 'user_update', 'users', $userId, [
                     'old' => $oldUser ?: [],
                     'new' => $auditNew
@@ -159,6 +168,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Exception $e) {
             error_log('Error updating user: ' . $e->getMessage());
             $error = t('admin_users.err_update_failed');
+        }
+    } elseif (isset($_POST['unlock_user'])) {
+        try {
+            $unlockId = (int)($_POST['user_id'] ?? 0);
+            $__t = $db->fetchOne('SELECT id, failed_login_attempts, account_locked_until FROM users WHERE id = ?', [$unlockId]);
+            if (!$__t) {
+                $error = t('admin_users.err_user_not_found');
+            } elseif (!$callerIsSuperAdmin && $acl->isAdminAccount($unlockId)) {
+                // SECURITY: only super administrators manage administrator accounts.
+                $error = t('admin_users.err_only_super_manage_admins');
+            } else {
+                $db->update('users', ['failed_login_attempts' => 0, 'account_locked_until' => null], 'id = :id', [':id' => $unlockId]);
+                $auth->audit($user['id'], 'user_unlock', 'users', $unlockId, [
+                    'old' => ['failed_login_attempts' => (int)$__t['failed_login_attempts'], 'account_locked_until' => $__t['account_locked_until']],
+                    'new' => ['failed_login_attempts' => 0, 'account_locked_until' => null]
+                ]);
+                $success = t('admin_users.user_unlocked');
+            }
+        } catch (Throwable $e) {
+            error_log('Error unlocking user: ' . $e->getMessage());
+            $error = t('admin_users.err_unlock_failed');
         }
     } elseif (isset($_POST['sync_user_groups'])) {
         // Batch group sync: receives desired group IDs and computes the diff server-side.

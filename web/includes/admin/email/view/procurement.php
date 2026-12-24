@@ -6,7 +6,6 @@
 <!-- PROCUREMENT TAB -->
 <!-- ================================================================== -->
 <div id="emailSection_procurement" <?php echo $activeTab !== 'procurement' ? 'style="display: none;"' : ''; ?>>
-<?php echo $renderWafNotice('procurement'); ?>
 
 <!-- Notification Settings Card -->
 <div class="card" style="margin-bottom: 20px;">

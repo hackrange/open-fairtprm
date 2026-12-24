@@ -34,14 +34,14 @@ if (!$isAdmin && !$isCyberTPRM && !$isProcurement) {
 
 if (!$security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Invalid request']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid request']);
     exit;
 }
 
 $documentId = intval($_POST['document_id'] ?? 0);
 
 if (!$documentId) {
-    echo json_encode(['success' => false, 'message' => 'Missing document ID']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Missing document ID']);
     exit;
 }
 
@@ -54,14 +54,14 @@ try {
     );
 
     if (!$doc) {
-        echo json_encode(['success' => false, 'message' => 'Document not found']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Document not found']);
         exit;
     }
 
     // Procurement users can only edit contract-type documents
     if ($isProcurement && !$isAdmin && !$isCyberTPRM && $doc['document_type'] !== 'contract') {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied. Procurement can only edit contract documents.']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Access denied. Procurement can only edit contract documents.']);
         exit;
     }
 
@@ -70,14 +70,14 @@ try {
 
     // Validate document type
     if (!in_array($documentType, ['contract', 'certification', 'other'])) {
-        echo json_encode(['success' => false, 'message' => 'Invalid document type']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Invalid document type']);
         exit;
     }
     // The edit form offers procurement and legal users the contract type only. Hold the request to the same
     // rule: leaving the contract type clears the contract fields and takes the document out of their view.
     if ($isProcurement && !$isAdmin && !$isCyberTPRM && $documentType !== 'contract') {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied. Procurement can only keep contract documents as contracts.']);
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Access denied. Procurement can only keep contract documents as contracts.']);
         exit;
     }
     $updates['document_type'] = $documentType;
@@ -185,5 +185,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log('Vendor document edit error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Failed to update document metadata']);
+    echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Failed to update document metadata']);
 }

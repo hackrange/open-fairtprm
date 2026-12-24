@@ -32,7 +32,8 @@ require __DIR__ . '/users/actions.php';
 // Data Loading
 // ============================================================================
 // Departed people are not listed here: Admin > Departed users keeps them, with what they held and who took it over.
-$allUsers = $db->fetchAll('SELECT id, username, email, full_name, is_active, is_admin, is_super_admin, totp_enabled, last_login FROM users
+$allUsers = $db->fetchAll('SELECT id, username, email, full_name, is_active, is_admin, is_super_admin, totp_enabled, last_login,
+    account_locked_until FROM users
     WHERE departed_at IS NULL ORDER BY id');
 $umHandoverOpen = (new UserDepartureService($db))->openCount();
 // One account per email is a database rule; shared addresses left from before it are named until fixed.
@@ -154,6 +155,10 @@ $userGroupAssignments = $acl->getAllUserGroups();
                 </td>
                 <td>
                     <?php echo $u['is_active'] ? '<span class="badge badge-success">' . e(t('admin_users.active')) . '</span>' : '<span class="badge badge-danger">' . e(t('admin_users.inactive')) . '</span>'; ?>
+                    <?php $__locked = !empty($u['account_locked_until']) && strtotime($u['account_locked_until']) > time();
+                    if ($__locked): ?>
+                        <span class="badge badge-danger user-locked"><?php echo e(sprintf(t('admin_users.locked_until'), date('M j, Y g:i A', strtotime($u['account_locked_until'])))); ?></span>
+                    <?php endif; ?>
                     <?php if ($u['totp_enabled']): ?>
                         <span class="badge badge-success"><?php echo e(t('admin_users.two_factor')); ?></span>
                     <?php endif; ?>
@@ -165,7 +170,7 @@ $userGroupAssignments = $acl->getAllUserGroups();
                         <span style="color: #999;"><?php echo e(t('admin_users.never')); ?></span>
                     <?php endif; ?>
                 </td>
-                <td style="white-space: nowrap;">
+                <td style="min-width: 250px; line-height: 2.6;">
                     <?php
                     // Only a super administrator manages admin accounts (flag or group).
                     // UI mirror of the server-side checks above; the server enforces it.
@@ -191,6 +196,13 @@ $userGroupAssignments = $acl->getAllUserGroups();
                     if ($canImpersonate):
                     ?>
                     <button class="btn btn-sm" style="background: #f59e0b; color: white;" data-action="confirmImpersonate" data-args="[<?php echo (int)$u['id']; ?>, <?php echo htmlspecialchars(json_encode($u['full_name']), ENT_QUOTES, 'UTF-8'); ?>]"><?php echo e(t('admin_users.impersonate_btn')); ?></button>
+                    <?php endif; ?>
+                    <?php if ($__locked && $__canManageRow): ?>
+                    <form method="POST" action="admin.php?section=users" style="display: inline;" data-confirm="<?php echo e(t('admin_users.unlock_confirm')); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                        <input type="hidden" name="user_id" value="<?php echo (int)$u['id']; ?>">
+                        <button type="submit" name="unlock_user" value="1" class="btn btn-secondary btn-sm"><?php echo e(t('admin_users.unlock_btn')); ?></button>
+                    </form>
                     <?php endif; ?>
                     <?php if ($u['id'] != $user['id'] && $__canManageRow): ?>
                     <form method="POST" action="admin.php?section=users" style="display: inline;" data-confirm="<?php echo e(($u['is_active'] ? 'Deactivate' : 'Activate') . ' user ' . $u['full_name'] . '?'); ?>">

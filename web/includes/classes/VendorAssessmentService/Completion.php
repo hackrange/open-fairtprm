@@ -272,15 +272,15 @@ trait VendorAssessmentServiceCompletion
     }
 
     /**
-     * Gives an assessment a second chance -- resets it to "pending" and extends
-     * the expiry date. Useful when a vendor missed the deadline and needs
-     * another 30 days. The assessment data and responses are preserved.
+     * Opens the link again for another $expiresInDays days; answers are kept. A completed assessment is refused:
+     * reopening one would let the vendor change what was already reviewed. True when the link was extended.
      */
-    public function resendAssessment($assessmentId, $expiresInDays = 30) {
-        return $this->db->update('vendor_assessments', [
-            'status' => 'pending',
-            'expires_at' => date('Y-m-d H:i:s', strtotime("+{$expiresInDays} days")),
-            'updated_at' => date('Y-m-d H:i:s')
-        ], 'id = :id', [':id' => $assessmentId]);
+    public function resendAssessment($assessmentId, $expiresInDays = 30): bool {
+        return $this->db->query(
+            "UPDATE vendor_assessments SET status = IF(status = 'in_progress', status, 'pending'),
+                    expires_at = :exp, updated_at = :now
+             WHERE id = :id AND status <> 'completed'",
+            [':exp' => date('Y-m-d H:i:s', strtotime("+{$expiresInDays} days")), ':now' => date('Y-m-d H:i:s'), ':id' => (int)$assessmentId]
+        )->rowCount() > 0;
     }
 }

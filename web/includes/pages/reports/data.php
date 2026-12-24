@@ -66,14 +66,6 @@ if (!in_array($sortBy, $allowedSortColumns)) {
 // Validate sort order
 $sortOrder = strtoupper($sortOrder) === 'ASC' ? 'ASC' : 'DESC';
 
-// Build WHERE clause with filters
-$whereConditions = [$whereClause];
-if (!empty($statusFilter)) {
-    $whereConditions[] = 'status = :status';
-    $params[':status'] = $statusFilter;
-}
-$finalWhereClause = implode(' AND ', $whereConditions);
-
 // Get only the most recent analysis per vendor (distinct by vendor_name)
 $analyses = $db->fetchAll(
     "SELECT r.id, r.vendor_name, r.status, r.security_score, r.user_id,
@@ -86,7 +78,7 @@ $analyses = $db->fetchAll(
      INNER JOIN (
          SELECT vendor_name, MAX(id) as max_id
          FROM tprm_results
-         WHERE $finalWhereClause
+         WHERE $whereClause
          GROUP BY vendor_name
      ) AS latest ON r.id = latest.max_id
      LEFT JOIN vendor_onboarding_requests vor ON r.vendor_name = vor.vendor_name
@@ -134,6 +126,34 @@ foreach ($analyses as &$analysis) {
 }
 unset($analysis); // Break reference
 
+// Totals and risk levels describe every analysis, whatever the filters below show
+$statsTotal = count($analyses);
+$completedAnalyses = count(array_filter($analyses, fn($a) => $a['status'] === 'completed'));
+$draftAnalyses = count(array_filter($analyses, fn($a) => $a['status'] === 'draft'));
+
+// Risk level distribution
+$riskLevels = [
+    'Very Low' => 0,
+    'Low' => 0,
+    'Medium' => 0,
+    'High' => 0,
+    'Very High' => 0,
+    'Critical' => 0
+];
+
+foreach ($analyses as $analysis) {
+    if (!empty($analysis['risk_output']) && isset($riskLevels[$analysis['risk_output']])) {
+        $riskLevels[$analysis['risk_output']]++;
+    }
+}
+
+// Apply the status filter
+if (in_array($statusFilter, ['completed', 'draft'], true)) {
+    $analyses = array_values(array_filter($analyses, fn($a) => $a['status'] === $statusFilter));
+} else {
+    $statusFilter = '';
+}
+
 // Apply search filter
 if (!empty($searchQuery)) {
     $searchLower = strtolower($searchQuery);
@@ -156,15 +176,15 @@ if (!empty($riskFilter)) {
     $analyses = array_values($analyses); // Re-index
 }
 
-// Sort by encrypted fields if requested (after decryption)
-if (in_array($sortBy, ['ale', 'loss_event_frequency'])) {
-    usort($analyses, function($a, $b) use ($sortBy, $sortOrder) {
-        $valA = (float)($a[$sortBy] ?? 0);
-        $valB = (float)($b[$sortBy] ?? 0);
-        $comparison = $valA <=> $valB;
-        return $sortOrder === 'DESC' ? -$comparison : $comparison;
-    });
-}
+// Sort here rather than in SQL: the figures are encrypted, and risk levels have an order of their own
+$riskOrder = array_flip(['Very Low', 'Low', 'Medium', 'High', 'Very High', 'Critical']);
+$sortKey = fn(array $a) => match ($sortBy) {
+    'ale', 'loss_event_frequency' => is_numeric($a[$sortBy]) ? (float)$a[$sortBy] : -1.0,
+    'risk_output' => $riskOrder[$a['risk_output'] ?? ''] ?? -1,
+    'iso_27001_certified' => (int)$a['iso_27001_certified'],
+    default => mb_strtolower((string)($a[$sortBy] ?? '')),
+};
+usort($analyses, fn($a, $b) => ($sortOrder === 'DESC' ? -1 : 1) * ($sortKey($a) <=> $sortKey($b)) ?: $b['id'] <=> $a['id']);
 
 // Pagination
 $totalAnalyses = count($analyses);
@@ -207,27 +227,6 @@ function getSortIndicator($column, $currentSort, $currentOrder) {
         return $currentOrder === 'ASC' ? ' &#9650;' : ' &#9660;';
     }
     return '';
-}
-
-// Calculate statistics (before pagination)
-$statsTotal = count($analyses);
-$completedAnalyses = count(array_filter($analyses, fn($a) => $a['status'] === 'completed'));
-$draftAnalyses = count(array_filter($analyses, fn($a) => $a['status'] === 'draft'));
-
-// Risk level distribution
-$riskLevels = [
-    'Very Low' => 0,
-    'Low' => 0,
-    'Medium' => 0,
-    'High' => 0,
-    'Very High' => 0,
-    'Critical' => 0
-];
-
-foreach ($analyses as $analysis) {
-    if (!empty($analysis['risk_output']) && isset($riskLevels[$analysis['risk_output']])) {
-        $riskLevels[$analysis['risk_output']]++;
-    }
 }
 
 // CSV export -- for when management wants the data in a spreadsheet because

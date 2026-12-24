@@ -38,7 +38,7 @@
                             <div id="vendorSearchResults" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 5px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-height: 400px; overflow-y: auto; z-index: 1000;"></div>
                         </div>
                         <?php endif; ?>
-                        <a href="reports.php?export=csv" class="btn btn-success">📊 <?php echo e(t('reports.export_csv')); ?></a>
+                        <a href="reports.php?export=csv" class="btn btn-secondary"><?php echo e(t('reports.export_csv')); ?></a>
                     </div>
                 </div>
 
@@ -227,7 +227,7 @@
                                     </td>
                                     <td>
                                         <?php if (!empty($analysis['loss_event_frequency'])): ?>
-                                            <strong><?php echo e($analysis['loss_event_frequency']); ?></strong>
+                                            <strong><?php echo is_numeric($analysis['loss_event_frequency']) ? formatFrequency($analysis['loss_event_frequency']) : e($analysis['loss_event_frequency']); ?></strong>
                                         <?php else: ?>
                                             <span style="color: #999;">N/A</span>
                                         <?php endif; ?>
@@ -264,7 +264,7 @@
                                         <form method="POST" style="display: inline;" data-confirm="Are you sure you want to delete this analysis for <?php echo e($analysis['vendor_name']); ?>? This action cannot be undone.">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="delete_id" value="<?php echo $analysis['id']; ?>">
-                                            <button type="submit" class="btn-delete">🗑 <?php echo e(t('reports.delete')); ?></button>
+                                            <button type="submit" class="btn-delete"><?php echo e(t('reports.delete')); ?></button>
                                         </form>
                                         <?php endif; ?>
                                     </td>
@@ -326,6 +326,11 @@
                     </div>
                     <?php endif; ?>
                 </div>
+                <?php elseif ($statsTotal > 0): ?>
+                <div class="no-match">
+                    <h3><?php echo e(t('reports.no_match')); ?></h3>
+                    <a href="reports.php" class="btn btn-secondary"><?php echo e(t('reports.show_all', $statsTotal)); ?></a>
+                </div>
                 <?php else: ?>
                 <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 8px;">
                     <h3 style="color: #666; margin-bottom: 15px;"><?php echo e(t('reports.no_analyses')); ?></h3>
@@ -353,8 +358,7 @@
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('reports.all_rights_reserved')); ?></span>
                     </p>
                 </div>

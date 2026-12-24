@@ -1,5 +1,5 @@
 {
- "image": "sha256:330a05da1e551631d5772bc989dc5f5c7d0bd308b958881350fc57a7e156e399",
+ "image": "sha256:e2dd1ada03d9c1226d105cada9645b339e23c8c961e74c48f30236e64527adf1",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -612,7 +612,7 @@
    "source": "bzip2"
   },
   "libc-bin": {
-   "version": "2.43-2ubuntu2.8",
+   "version": "2.43-2ubuntu2.9",
    "class": "loaded",
    "evidence": [
     "/usr/lib/locale/C.utf8/LC_CTYPE mapped by running /usr/sbin/apache2"
@@ -620,7 +620,7 @@
    "source": "glibc"
   },
   "libc-gconv-modules-extra": {
-   "version": "2.43-2ubuntu2.8",
+   "version": "2.43-2ubuntu2.9",
    "class": "dependency",
    "evidence": [
     "required by libc6"
@@ -628,7 +628,7 @@
    "source": "glibc"
   },
   "libc6": {
-   "version": "2.43-2ubuntu2.8",
+   "version": "2.43-2ubuntu2.9",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache mapped by running /usr/sbin/apache2",
@@ -3255,7 +3255,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "script.js starts it for markup found in grc-policies.php, includes/admin/ai-platform.php, includes/admin/api-integration/view/costs.php",
+    "script.js starts it for markup found in grc-policies.php, includes/admin/api-integration/view/costs.php, includes/admin/api-integration/view/platforms.php",
     "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
    ],
    "where": "app/js/core.min.js (bundle)"

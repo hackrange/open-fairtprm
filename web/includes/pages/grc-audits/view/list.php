@@ -5,17 +5,17 @@
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
                 <form method="get" class="filter-bar">
                     <div>
-                        <label><?php echo e(t('grc-audits.status')); ?></label>
-                        <select name="status" class="auto-submit">
+                        <label for="al-status"><?php echo e(t('grc-audits.status')); ?></label>
+                        <select id="al-status" name="status" class="auto-submit">
                             <option value=""><?php echo e(t('grc-audits.all_statuses')); ?></option>
                             <?php foreach (['planning', 'fieldwork', 'reporting', 'remediation', 'closed'] as $s): ?>
-                            <option value="<?php echo e($s); ?>" <?php echo ($_GET['status'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e(ucfirst(str_replace('_', ' ', $s))); ?></option>
+                            <option value="<?php echo e($s); ?>" <?php echo ($_GET['status'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e(GRCService::auditStatusLabel($s)); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div>
-                        <label><?php echo e(t('grc-audits.framework')); ?></label>
-                        <select name="framework_id" class="auto-submit">
+                        <label for="al-framework-id"><?php echo e(t('grc-audits.framework')); ?></label>
+                        <select id="al-framework-id" name="framework_id" class="auto-submit">
                             <option value=""><?php echo e(t('grc-audits.all_frameworks')); ?></option>
                             <?php foreach ($frameworks as $fw): if (!isset($auditedFrameworks[$fw['id']]) && (int)($_GET['framework_id'] ?? 0) !== (int)$fw['id']) continue; ?>
                             <option value="<?php echo (int)$fw['id']; ?>" <?php echo ((int)($_GET['framework_id'] ?? 0)) === (int)$fw['id'] ? 'selected' : ''; ?>><?php echo e($fw['code'] . ' - ' . $fw['name']); ?></option>
@@ -51,8 +51,8 @@
                     <tr>
                         <td><a href="grc-audits.php?view=<?php echo (int)$a['id']; ?>" style="color:#3b82f6;text-decoration:none;font-weight:500;"><?php echo e($a['audit_ref']); ?></a></td>
                         <td><?php echo e($a['title']); ?></td>
-                        <td><span class="status-badge status-<?php echo e($a['status']); ?>"><?php echo e(ucfirst(str_replace('_', ' ', $a['status']))); ?></span></td>
-                        <td><?php echo e(ucfirst($a['audit_type'] ?? '-')); ?></td>
+                        <td><span class="status-badge status-<?php echo e($a['status']); ?>"><?php echo e(GRCService::auditStatusLabel($a['status'])); ?></span></td>
+                        <td><?php echo e(GRCService::auditTypeLabel($a['audit_type'])); ?></td>
                         <td><?php echo e($a['framework_code'] ?? '-'); ?></td>
                         <td><?php echo e($a['scope_name'] ?? '-'); ?></td>
                         <td><?php echo e($a['lead_auditor_name'] ?? '-'); ?></td>

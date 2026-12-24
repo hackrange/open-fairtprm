@@ -346,6 +346,7 @@ function saveQuestion() {
     var dependsValue = dependsList.length === 0 ? '' : (dependsList.length === 1 ? dependsList[0] : JSON.stringify(dependsList));
 
     if (!text) { alert('Question text is required.'); return; }
+    if (dependsOn && !dependsValue) { alert(document.getElementById('qModalDependsOn').dataset.needAnswer || 'Pick the answer that shows this question.'); return; }
 
     // Parse options
     var options = '';

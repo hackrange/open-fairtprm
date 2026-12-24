@@ -222,11 +222,22 @@ trait AIPlatformServiceConfig
     }
 
     /**
+     * Saves and unlocks the session for the length of an AI call. PHP holds the session file locked, so without this
+     * every other page the same user opens waits until the answer is in. True when the caller must open it again.
+     */
+    private static function releaseSession(): bool {
+        // Once output has begun the session cannot be opened again, so it stays as it is
+        if (session_status() !== PHP_SESSION_ACTIVE || headers_sent()) return false;
+        return session_write_close();
+    }
+
+    /**
      * Send a chat completion request to the active AI platform.
      * This is the unified method that works with both OpenWebUI and LibreChat.
      *
      * @param array $messages Array of { role, content } message objects
-     * @param array $options Override defaults: model, temperature, max_tokens
+     * @param array $options Override defaults: model, temperature, max_tokens; effort (low, medium, high) for
+     *                       Claude models that have the setting, where low answers soonest
      * @return array{ success: bool, content: ?string, error: ?string, usage: ?array }
      */
     public function chatCompletion(array $messages, array $options = []): array {
@@ -246,7 +257,12 @@ trait AIPlatformServiceConfig
             return ['success' => false, 'content' => null, 'error' => $blocked, 'budget_blocked' => true];
         }
         $t0 = microtime(true);
-        $res = $this->dispatchChatCompletion($messages, $options);
+        $reopen = self::releaseSession();
+        try {
+            $res = $this->dispatchChatCompletion($messages, $options);
+        } finally {
+            if ($reopen) session_start(['cache_limiter' => '']);
+        }
         $res['cost_usd'] = $this->logUsage($feature, $options, $messages, $res, (int)round((microtime(true) - $t0) * 1000), false);
         return $res;
     }

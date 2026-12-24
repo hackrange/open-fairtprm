@@ -76,22 +76,16 @@ trait VendorAssessmentServiceAssessments
             'created_by' => $createdBy
         ]);
 
-        // If this assessment is linked to a vendor onboarding request AND
-        // we have contact info, update the vendor record too. Belt and suspenders.
-        // Not when the "contact" is the user who creates it (a new onboarding request is sent to its own requester)
-        // or the vendor's questionnaire respondent: neither is the vendor's primary contact.
-        if ($vendorRequestId && ($vendorContactName || $vendorContactEmail)
+        // A vendor without a primary contact gets the one typed here. A contact on file is never replaced: the
+        // questionnaire may go to a privacy or security person who is not the vendor's primary contact.
+        if ($vendorRequestId && filter_var((string)$vendorContactEmail, FILTER_VALIDATE_EMAIL)
             && !$this->isOwnUserOrRespondent((string)$vendorContactEmail, $createdBy, (int)$vendorRequestId)) {
-            $vendorUpdate = [];
-            if ($vendorContactName) {
-                $vendorUpdate['primary_contact_details'] = $vendorContactName;
-            }
-            if ($vendorContactEmail) {
-                $vendorUpdate['primary_contact_email'] = $vendorContactEmail;
-            }
-            if (!empty($vendorUpdate)) {
-                $this->db->update('vendor_onboarding_requests', $vendorUpdate, 'id = :id', [':id' => $vendorRequestId]);
-            }
+            $this->db->query(
+                "UPDATE vendor_onboarding_requests SET primary_contact_email = :em,
+                        primary_contact_details = IF(COALESCE(primary_contact_details, '') = '', :nm, primary_contact_details)
+                 WHERE id = :id AND COALESCE(primary_contact_email, '') = ''",
+                [':em' => $vendorContactEmail, ':nm' => $vendorContactName ?: null, ':id' => $vendorRequestId]
+            );
         }
 
         // Pre-populate this fresh assessment with the answers from the vendor's

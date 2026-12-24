@@ -56,6 +56,48 @@ trait UnifiedAssessmentServiceWorkflow
     // TASKS
     // =========================================================================
 
+    /** The values the pages offer; anything else in a request is refused. */
+    public static function taskValues(string $field): array {
+        return [
+            'status' => ['open', 'in_progress', 'completed', 'cancelled'],
+            'priority' => ['low', 'medium', 'high', 'critical'],
+            'task_type' => ['evidence_request', 'remediation', 'review', 'documentation', 'implementation'],
+        ][$field] ?? [];
+    }
+
+    /** Active users a task, a risk or an assessment can be given to: the GRC roles. */
+    public function getAssignableUsers(): array {
+        return $this->db->fetchAll(
+            "SELECT DISTINCT u.id, u.full_name
+             FROM users u
+             JOIN user_acl_groups uag ON uag.user_id = u.id
+             JOIN acl_groups ag ON ag.id = uag.group_id
+             WHERE u.is_active = 1 AND ag.group_name IN ('administrator', 'cyber_grc', 'grc_contributors')
+             ORDER BY u.full_name"
+        );
+    }
+
+    public function isAssignable(int $userId): bool {
+        return in_array($userId, array_map('intval', array_column($this->getAssignableUsers(), 'id')), true);
+    }
+
+    /** The questions a contributor may answer: those with an open or completed task of theirs in this assessment. */
+    public function getAnswerableQuestionIds(int $assessmentId, int $userId): array {
+        $rows = $this->db->fetchAll(
+            "SELECT DISTINCT question_id FROM grc_assessment_tasks
+             WHERE assessment_id = :aid AND assigned_to = :uid AND question_id IS NOT NULL
+               AND status IN ('open', 'in_progress', 'completed')",
+            [':aid' => $assessmentId, ':uid' => $userId]
+        );
+        return array_map('intval', array_column($rows, 'question_id'));
+    }
+
+    /** What the owner of a task may do with its status. Canceling and reopening are left to the managing roles. */
+    public static function ownerMaySetTaskStatus(string $from, string $to): bool {
+        return ($from === 'open' && in_array($to, ['in_progress', 'completed'], true))
+            || ($from === 'in_progress' && $to === 'completed');
+    }
+
     public function createTask(int $assessmentId, array $data, int $userId): array {
         $last = $this->db->fetchOne("SELECT task_ref FROM grc_assessment_tasks WHERE task_ref LIKE 'TSK-%' ORDER BY id DESC LIMIT 1");
         $ref = $last ? 'TSK-' . str_pad((int)substr($last['task_ref'], 4) + 1, 3, '0', STR_PAD_LEFT) : 'TSK-001';
@@ -66,8 +108,8 @@ trait UnifiedAssessmentServiceWorkflow
             'question_id' => !empty($data['question_id']) ? (int)$data['question_id'] : null,
             'title' => trim($data['title']),
             'description' => trim($data['description'] ?? '') ?: null,
-            'task_type' => $data['task_type'] ?? 'evidence_request',
-            'priority' => $data['priority'] ?? 'medium',
+            'task_type' => in_array($data['task_type'] ?? '', self::taskValues('task_type'), true) ? $data['task_type'] : 'evidence_request',
+            'priority' => in_array($data['priority'] ?? '', self::taskValues('priority'), true) ? $data['priority'] : 'medium',
             'assigned_to' => !empty($data['assigned_to']) ? (int)$data['assigned_to'] : null,
             'assigned_by' => $userId,
             'due_date' => !empty($data['due_date']) ? $data['due_date'] : null,
@@ -104,12 +146,17 @@ trait UnifiedAssessmentServiceWorkflow
 
     public function updateTask(int $taskId, array $data, int $userId): array {
         $update = [];
-        if (isset($data['status'])) {
-            $update['status'] = $data['status'];
-            if ($data['status'] === 'completed') {
-                $update['completed_at'] = date('Y-m-d H:i:s');
-                $update['completed_by'] = $userId;
+        foreach (['status', 'priority'] as $field) {
+            if (isset($data[$field]) && !in_array($data[$field], self::taskValues($field), true)) {
+                return ['success' => false, 'error' => 'Invalid ' . $field . '.'];
             }
+        }
+        if (isset($data['status'])) {
+            // A task that is reopened or canceled is no longer completed by anyone
+            $done = $data['status'] === 'completed';
+            $update['status'] = $data['status'];
+            $update['completed_at'] = $done ? date('Y-m-d H:i:s') : null;
+            $update['completed_by'] = $done ? $userId : null;
         }
         if (isset($data['notes'])) $update['notes'] = trim($data['notes']) ?: null;
         if (isset($data['priority'])) $update['priority'] = $data['priority'];

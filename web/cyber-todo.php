@@ -40,9 +40,11 @@ $isAdmin = $acl->hasGroup('administrator');
 $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isAuditor = $acl->hasGroup('auditor');
 
+// An auditor without another role only reads; actions.php refuses their posts
+$todoReadOnly = $isAuditor && !$isAdmin && !$isCyberTPRM;
+
 if (!$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(t('cyber-todo.access_denied'));
+    accessDeniedPage(t('cyber-todo.access_denied'));
 }
 
 require_once __DIR__ . '/includes/classes/SRSService.php';
@@ -123,8 +125,7 @@ require __DIR__ . '/includes/pages/cyber-todo/data.php';
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('cyber-todo.all_rights_reserved')); ?></span>
                     </p>
                 </div>

@@ -56,6 +56,10 @@
         </div>
     </div>
 
+    <?php if ($modSecAvailable && !$active['in_sync']): ?>
+    <div class="alert alert-warning" style="margin-bottom: 15px;"><?php echo e(t('admin_lockdown.rules_out_of_sync')); ?></div>
+    <?php endif; ?>
+
     <!-- Action Buttons (state-dependent) -->
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <?php if ($status['mode'] === 'disabled'): ?>
@@ -122,6 +126,7 @@
         <form method="POST" action="admin.php?section=lockdown" style="display: inline;">
             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
             <input type="hidden" name="waf_action" value="toggle_scanner_blocking">
+            <input type="hidden" name="scanner_state" value="<?php echo $scannerBlocking ? 'off' : 'on'; ?>">
             <?php if ($scannerBlocking): ?>
                 <button type="submit" class="btn" style="background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;"
                         <?php echo !$modSecAvailable ? 'disabled' : ''; ?>
@@ -184,7 +189,11 @@
                     </div>
                 </div>
             </form>
-            <?php if ($rateLimitSettings['enabled']): ?>
+            <?php if ($rateLimitSettings['enabled'] && !($active['rate_limit'] && $active['engine'] === 'On')): ?>
+            <div style="margin-top: 10px; padding: 8px 12px; background: #fef3c7; border-radius: 6px; font-size: 12px; color: #92400e;" data-rate-limit="idle">
+                <?php echo e(t($active['rate_limit'] ? 'admin_lockdown.rate_limit_engine_off' : 'admin_lockdown.rate_limit_not_loaded')); ?>
+            </div>
+            <?php elseif ($rateLimitSettings['enabled']): ?>
             <div style="margin-top: 10px; padding: 8px 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 12px; color: #166534;">
                 <?php echo e(t('admin_lockdown.rate_limit_active', number_format($rateLimitSettings['requests']), $rateLimitSettings['period'], $rateLimitSettings['block_duration'])); ?>
             </div>

@@ -40,7 +40,7 @@ if (!$security->validateCSRFToken($_POST['csrf_token'] ?? '')) {
 $mappingId = intval($_POST['mapping_id'] ?? 0);
 
 if (!$mappingId) {
-    echo json_encode(['success' => false, 'message' => 'Missing mapping ID']);
+    echo json_encode(['success' => false, 'message' => 'Missing mapping ID', 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
@@ -56,7 +56,7 @@ try {
     );
 
     if (!$mapping) {
-        echo json_encode(['success' => false, 'message' => 'Mapping not found']);
+        echo json_encode(['success' => false, 'message' => 'Mapping not found', 'csrf_token' => $security->getCSRFToken()]);
         exit;
     }
 
@@ -73,5 +73,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log('Vendor subprocessor remove error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Failed to remove subprocessor']);
+    echo json_encode(['success' => false, 'message' => 'Failed to remove subprocessor', 'csrf_token' => $security->getCSRFToken()]);
 }

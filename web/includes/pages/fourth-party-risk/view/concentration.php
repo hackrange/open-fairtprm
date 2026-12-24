@@ -28,13 +28,13 @@
                         <thead>
                             <tr>
                                 <th class="sortable <?php echo $concSortCol === 'technology_name' ? ($concSortDir === 'ASC' ? 'sort-asc' : 'sort-desc') : ''; ?>">
-                                    <a href="<?php echo Pagination::buildSortUrl('technology_name', $concSortCol, $concSortDir, 'c_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_technology')); ?><?php echo Pagination::getSortIndicator('technology_name', $concSortCol, $concSortDir); ?></a>
+                                    <a href="<?php echo Pagination::buildSortUrl('technology_name', $concSortCol, $concSortDir, 'c_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_technology')); ?></a>
                                 </th>
                                 <th class="sortable <?php echo $concSortCol === 'technology_category' ? ($concSortDir === 'ASC' ? 'sort-asc' : 'sort-desc') : ''; ?>">
-                                    <a href="<?php echo Pagination::buildSortUrl('technology_category', $concSortCol, $concSortDir, 'c_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_category')); ?><?php echo Pagination::getSortIndicator('technology_category', $concSortCol, $concSortDir); ?></a>
+                                    <a href="<?php echo Pagination::buildSortUrl('technology_category', $concSortCol, $concSortDir, 'c_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_category')); ?></a>
                                 </th>
                                 <th class="sortable <?php echo $concSortCol === 'vendor_count' ? ($concSortDir === 'ASC' ? 'sort-asc' : 'sort-desc') : ''; ?>" style="text-align: right;">
-                                    <a href="<?php echo Pagination::buildSortUrl('vendor_count', $concSortCol, $concSortDir, 'c_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_vendor_count')); ?><?php echo Pagination::getSortIndicator('vendor_count', $concSortCol, $concSortDir); ?></a>
+                                    <a href="<?php echo Pagination::buildSortUrl('vendor_count', $concSortCol, $concSortDir, 'c_'); ?>" style="text-decoration: none; color: inherit;"><?php echo e(t('fourth-party-risk.col_vendor_count')); ?></a>
                                 </th>
                             </tr>
                         </thead>

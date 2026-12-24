@@ -36,8 +36,7 @@ $security = Security::getInstance();
 $canImport = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 
 if (!$canImport) {
-    http_response_code(403);
-    die(e(t('vendor-onboarding-import.access_denied')));
+    accessDeniedPage(t('vendor-onboarding-import.access_denied'));
 }
 
 // Get theme for the page styling

@@ -91,11 +91,10 @@
         .heatmap { display: grid; grid-template-columns: 30px repeat(5, 1fr); grid-template-rows: repeat(5, 1fr) 30px; gap: 2px; max-width: 350px; }
         .heatmap-cell { display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 4px; font-size: 14px; font-weight: 600; color: #fff; }
         .heatmap-label { display: flex; align-items: center; justify-content: center; font-size: 10px; color: #6b7280; font-weight: 600; }
-        .hc-green { background: #28a745; }
-        .hc-yellow { background: #f59e0b; }
-        .hc-orange { background: #f97316; }
-        .hc-red { background: #dc3545; }
-        .hc-darkred { background: #991b1b; }
+        .hc-critical { background: <?php echo e($rc['colors']['critical']); ?>; }
+        .hc-high { background: <?php echo e($rc['colors']['high']); ?>; }
+        .hc-medium { background: <?php echo e($rc['colors']['medium']); ?>; }
+        .hc-low { background: <?php echo e($rc['colors']['low']); ?>; }
 
         /* Requirement Cards */
         .req-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
@@ -155,11 +154,10 @@
             .stat-card { border: 1px solid #ccc; }
             .heatmap-wrapper { break-before: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .heatmap-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .hc-green { background: #28a745 !important; }
-            .hc-yellow { background: #f59e0b !important; }
-            .hc-orange { background: #f97316 !important; }
-            .hc-red { background: #dc3545 !important; }
-            .hc-darkred { background: #991b1b !important; }
+            .hc-critical { background: <?php echo e($rc['colors']['critical']); ?> !important; }
+            .hc-high { background: <?php echo e($rc['colors']['high']); ?> !important; }
+            .hc-medium { background: <?php echo e($rc['colors']['medium']); ?> !important; }
+            .hc-low { background: <?php echo e($rc['colors']['low']); ?> !important; }
             body { font-size: 11px; }
             .report-title { font-size: 18px; }
             .req-ref { font-size: 12px; }

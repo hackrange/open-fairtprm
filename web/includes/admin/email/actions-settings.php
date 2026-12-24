@@ -1,43 +1,6 @@
 <?php
-// includes/admin/email.php: POST handlers: the WAF quick toggle, email settings and the test email. Included in place;
-// runs in the page's scope.
-// ============================================================================
-// POST Handler: WAF quick toggle (convenience for the template editors)
-// ============================================================================
-// The template editor legitimately authors {{placeholder}} markers and HTML,
-// which a strict WAF can flag (HTTP 403 on save). This lets an admin disable and
-// re-enable the WAF without leaving the page. Mirrors the canonical controls in
-// admin.php?section=lockdown (disable_waf -> engine off, enable_waf -> enforcing).
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['waf_action'])) {
-    require_once __DIR__ . '/../../classes/LockdownService.php';
-    if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
-        $error = t('admin_email.invalid_request');
-    } else {
-        $wafToggle = new LockdownService($db);
-        if (!$wafToggle->isModSecurityAvailable()) {
-            $error = t('admin_email.modsecurity_unavailable');
-        } elseif ($_POST['waf_action'] === 'disable_waf') {
-            if ($wafToggle->setMode('disabled')) {
-                $success = t('admin_email.waf_disabled_success');
-                $auth->audit($user['id'], 'waf_mode_change', 'app_config', null, [
-                    'new' => ['mode' => 'disabled', 'via' => 'email_templates'],
-                ]);
-            } else {
-                $error = t('admin_email.waf_disable_failed');
-            }
-        } elseif ($_POST['waf_action'] === 'enable_waf') {
-            if ($wafToggle->setMode('enforcing')) {
-                $success = t('admin_email.waf_enabled_success');
-                $auth->audit($user['id'], 'waf_mode_change', 'app_config', null, [
-                    'new' => ['mode' => 'enforcing', 'via' => 'email_templates'],
-                ]);
-            } else {
-                $error = t('admin_email.waf_enable_failed');
-            }
-        }
-    }
-}
-
+// includes/admin/email.php: POST handlers: email settings and the test email. Included in place; runs in the
+// page's scope.
 // ============================================================================
 // POST Handler: update_email_settings
 // ============================================================================

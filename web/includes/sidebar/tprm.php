@@ -1,6 +1,7 @@
 <?php /*
    includes/sidebar_nav.php: The TPRM module of the full menu. Included in place; runs in the page's scope.
 */ ?>
+<?php ob_start(); // Kept back below when this user has no link in the module. ?>
     <!-- ═══════════ TPRM Module (collapsible) ═══════════ -->
     <details class="sidebar-module" id="module-tprm" open>
         <summary class="sidebar-module-header">
@@ -69,6 +70,7 @@
     </details>
     <?php endif; ?>
 
+    <?php if ($_canOpenCases): ?>
     <details class="sidebar-section"<?php echo $_isActive(['open_cases', 'assigned_to_me_cases', 'closed_cases', 'expiring_contracts_cases', 'cyber_todo', 'cyber_todo_assigned']) ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.case_management')); ?><?php echo navSettingsGear('nav.section.case_management'); ?></summary>
         <ul class="sidebar-nav">
@@ -84,7 +86,7 @@
             <li>
                 <a href="vendor-onboarding-list.php?view=assigned_to_me"<?php echo $_isActive('assigned_to_me_cases') ? ' class="active"' : ''; ?> style="padding-left: 32px;">
                     <span class="icon"><img src="app/icons/user-left-01.svg" alt="" width="18" height="18"></span>
-                    <span><?php echo e(t('nav.assigned_to_me')); ?></span>
+                    <span><?php echo e(t('nav.cases_assigned_to_me')); ?></span>
                     <?php if ($assignedToMeCasesCount > 0): ?>
                     <span class="badge"><?php echo $assignedToMeCasesCount; ?></span>
                     <?php endif; ?>
@@ -123,14 +125,14 @@
             <li>
                 <a href="cyber-todo.php?assigned=<?php echo $user['id']; ?>"<?php echo $_isActive('cyber_todo_assigned') ? ' class="active"' : ''; ?> style="padding-left: 32px;">
                     <span class="icon"><img src="app/icons/user-left-01.svg" alt="" width="18" height="18"></span>
-                    <span><?php echo e(t('nav.assigned_to_me')); ?></span>
+                    <span><?php echo e(t('nav.todo_assigned_to_me')); ?></span>
                     <?php if ($cyberTodoAssignedCount > 0): ?>
                     <span class="badge"><?php echo $cyberTodoAssignedCount; ?></span>
                     <?php endif; ?>
                 </a>
             </li>
             <?php endif; ?>
-            <?php if ($grcMyTaskCount > 0 && !$showGRCModule): ?>
+            <?php if ($grcMyTaskCount > 0 && !$showGRCModule && !$isGrcContributor): ?>
             <li>
                 <a href="grc-tasks.php"<?php echo $_isActive('grc_tasks') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/calendar-check-01.svg" alt="" width="18" height="18"></span>
@@ -141,6 +143,7 @@
             <?php endif; ?>
         </ul>
     </details>
+    <?php endif; ?>
 
     <?php if ($isAdmin || $isProcurement || $isCyberTPRM || $isAuditor): ?>
     <details class="sidebar-section"<?php echo $_isActive(['contracts', 'cyber_status']) ? ' open' : ''; ?>>
@@ -393,3 +396,4 @@
 
     </div><!-- /.sidebar-module-body -->
     </details><!-- /#module-tprm -->
+<?php $_tprmHtml = (string)ob_get_clean(); if (str_contains($_tprmHtml, '<li>')) echo $_tprmHtml; unset($_tprmHtml); ?>

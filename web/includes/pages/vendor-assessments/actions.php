@@ -266,14 +266,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = t('vendor-assessments.failed_delete');
         }
     } elseif (isset($_POST['resend_assessment'])) {
-        // Vendor ghosted us? Hit 'em with a fresh link and reset the clock.
-        // Extends the expiration by another 30 days because we're generous like that.
+        // Open the link for another 30 days, then email it to the vendor contact again.
         $assessmentId = intval($_POST['assessment_id'] ?? 0);
         if ($assessmentId && assessmentManageable($assessmentId, $isAdmin, $isCyberTPRM, $isProcurement, $assessmentService, $user)) {
             try {
-                $assessmentService->resendAssessment($assessmentId, 30);
-                VendorAssessmentService::auditEvent($db, 'assessment_resend', $assessmentId, ['link_extended_days' => 30], (int)$user['id']);
-                $success = t('vendor-assessments.link_reset_extended');
+                if (!$assessmentService->resendAssessment($assessmentId, 30)) {
+                    $error = t('vendor-assessments.resend_completed');
+                } else {
+                    VendorAssessmentService::auditEvent($db, 'assessment_resend', $assessmentId, ['link_extended_days' => 30], (int)$user['id']);
+                    require_once __DIR__ . '/../../classes/EmailService.php';
+                    $mailer = new EmailService($db, new Encryption());
+                    $to = trim((string)($assessmentService->getAssessmentById($assessmentId)['vendor_contact_email'] ?? ''));
+                    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                        $error = t('vendor-assessments.resend_no_contact');
+                    } elseif (!$mailer->isEnabled()) {
+                        $error = t('vendor-assessments.resend_email_off');
+                    } elseif (VendorAssessmentService::emailLink($db, $mailer, $assessmentId, $to, (int)$user['id'], 'resend')['success']) {
+                        $success = t('vendor-assessments.resend_sent', $to);
+                    } else {
+                        $error = t('vendor-assessments.resend_failed_mail', $to);
+                    }
+                }
             } catch (Exception $e) {
                 error_log('Resend assessment error: ' . $e->getMessage());
                 $error = t('vendor-assessments.failed_resend');

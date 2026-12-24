@@ -67,6 +67,7 @@ trait EmailServiceAssessments
                 }
             }
 
+            $facts = array_map(fn($v) => htmlspecialchars($v, ENT_QUOTES, 'UTF-8'), $this->assessmentFacts($assessmentUrl, $assessmentTemplateId));
             if ($dbTemplate) {
                 $dbTemplate = $this->nameTheAssessment($dbTemplate);
                 $companyName = '';
@@ -82,7 +83,7 @@ trait EmailServiceAssessments
                     'company_name' => htmlspecialchars($companyName, ENT_QUOTES, 'UTF-8'),
                     'expires_at' => htmlspecialchars($formattedExpiry, ENT_QUOTES, 'UTF-8'),
                     'assessment_name' => htmlspecialchars($assessmentName ?? '', ENT_QUOTES, 'UTF-8'),
-                ];
+                ] + $facts;
                 $mail->Subject = html_entity_decode($this->renderWithBranding($dbTemplate['email_subject'], $vars), ENT_QUOTES, 'UTF-8');
                 $mail->Body = $this->renderWithBranding($dbTemplate['email_body_html'], $vars);
                 $mail->AltBody = $this->renderWithBranding($dbTemplate['email_body_text'], $vars);
@@ -97,6 +98,8 @@ trait EmailServiceAssessments
             $namePart = !empty($assessmentName) ? " ({$assessmentName})" : '';
             $safeNamePart = htmlspecialchars($namePart, ENT_QUOTES, 'UTF-8');
             $mail->Subject = "Security Assessment Request{$namePart} - {$vendorName}";
+            $factsLine = ($facts['time_needed'] !== '' ? " It has {$facts['question_count']} questions and takes about {$facts['time_needed']}." : '')
+                . ($facts['sender_name'] !== '' ? " The request was sent by {$facts['sender_name']}." : '');
 
             $mail->Body = <<<HTML
 <!DOCTYPE html>
@@ -123,7 +126,7 @@ trait EmailServiceAssessments
                                 {$greeting}
                             </p>
                             <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">
-                                As part of our vendor risk management process, we require <strong>{$safeVendorName}</strong> to complete a security assessment{$safeNamePart}.
+                                As part of our vendor risk management process, we require <strong>{$safeVendorName}</strong> to complete a security assessment{$safeNamePart}.{$factsLine}
                             </p>
                             <p style="margin: 0 0 20px 0; color: #333333; font-size: 16px; line-height: 1.6;">
                                 Please click the button below to access and complete the assessment:
@@ -157,11 +160,12 @@ HTML;
             // Apply branding to the fallback HTML
             $mail->Body = $this->renderWithBranding($mail->Body, []);
 
+            $plainFacts = html_entity_decode($factsLine, ENT_QUOTES, 'UTF-8');
             $plainGreeting = $contactName ? "Dear {$contactName}," : 'Hello,';
             $mail->AltBody = <<<TEXT
 {$plainGreeting}
 
-As part of our vendor risk management process, we require {$vendorName} to complete a security assessment{$namePart}.
+As part of our vendor risk management process, we require {$vendorName} to complete a security assessment{$namePart}.{$plainFacts}
 
 Please click the link below to access and complete the assessment:
 

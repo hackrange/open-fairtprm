@@ -18,6 +18,8 @@
         .field-label { color: #6b7280; font-size: 13px; font-weight: 500; }
         .field-value { color: #374151; white-space: pre-wrap; overflow-wrap: anywhere; }
         .field-note { color: #6b7280; font-size: 12px; line-height: 1.6; margin: 0; }
+        .result-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 6px; padding: 10px 14px; margin: 16px 0 0; font-size: 13px; }
+        .factor-list { margin: 0 0 6px; padding-left: 18px; font-size: 13px; color: #374151; line-height: 1.7; }
         @media (max-width: 700px) { .field-row { grid-template-columns: 1fr; gap: 4px; } }
         @media print {
             .no-print, .sidebar { display: none !important; }

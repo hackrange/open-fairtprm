@@ -107,7 +107,7 @@
 
                     <div class="todo-actions">
                         <a href="<?php echo e($item['link']); ?>" class="btn btn-primary" target="_blank"><?php echo e(t('cyber-todo.view_btn')); ?></a>
-                        <?php if (!$isAuditor): ?>
+                        <?php if (!$todoReadOnly): ?>
                         <button type="button" class="btn btn-secondary" data-toggle="comment-form-<?php echo $index; ?>"><?php echo e(t('cyber-todo.add_comment_btn')); ?></button>
                         <button type="button" class="btn" style="background: #6366f1; color: white;" data-toggle="assign-form-<?php echo $index; ?>">&#128100; <?php echo e(t('cyber-todo.assign_btn')); ?></button>
                         <?php if ($item['has_open_activities'] || empty($item['activities'])): ?>
@@ -312,6 +312,7 @@
                     </div>
                     <?php endif; ?>
 
+                    <?php if (!$todoReadOnly): ?>
                     <div class="add-activity-form">
                         <h4 style="margin: 0 0 12px 0; font-size: 13px; color: #666;"><?php echo e(t('cyber-todo.add_activity')); ?></h4>
                         <form method="POST">
@@ -355,6 +356,7 @@
                             <button type="submit" name="add_activity" class="btn btn-primary"><?php echo e(t('cyber-todo.add_activity')); ?></button>
                         </form>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>

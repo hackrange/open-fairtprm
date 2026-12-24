@@ -8,79 +8,44 @@ var execSummaryCsrf = <?php echo json_encode($csrfToken); ?>;
 function generateExecSummary() {
     const btn = document.getElementById('execSummaryBtn');
     const origText = btn.innerHTML;
+    // Every figure is on this page already, so the report opens at once; only its written part waits for the AI
+    const w = openExecReport('<p class="ai-wait" role="status">Writing the summary. The rest of the report is ready below.</p>');
+    if (!w) return;
     btn.disabled = true;
     btn.innerHTML = '<img src="app/icons/hourglass-01.svg" alt="" width="16" height="16" style="vertical-align: middle; filter: brightness(0) invert(1);"> Generating...';
 
-    // Open window immediately (in click context) to avoid popup blocker
-    const w = window.open('', '_blank');
-    if (w) {
-        w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Generating Executive Summary...</title>'
-            + '<style>body{font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f8fafc;color:#475569;}'
-            + '.loader{text-align:center;}.spinner{width:40px;height:40px;border:4px solid #e2e8f0;border-top:4px solid #1e3a5f;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px;}'
-            + '@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style></head>'
-            + '<body><div class="loader"><div class="spinner"></div><p>Generating Executive Summary...</p><p style="font-size:12px;color:#94a3b8;">This may take a moment</p></div></body></html>');
-        w.document.close();
-    }
-
-    fetch('api/generate-srs-summary.php', {
+    // A page left open past the token's life gets a fresh one with the refusal: use it once instead of failing
+    const ask = again => fetch('api/generate-srs-summary.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
             vendor_id: <?php echo $vendorId; ?>,
             csrf_token: execSummaryCsrf
         })
-    })
-    .then(r => r.json())
-    .then(data => {
+    }).then(r => r.json().then(data => {
+        if (r.status !== 403 || !again || !data.csrf_token || data.csrf_token === execSummaryCsrf) return data;
+        execSummaryCsrf = data.csrf_token;
+        return ask(false);
+    }));
+    const failed = reason => {
+        const box = w.closed ? null : w.document.querySelector('.ai-summary');
+        if (box) box.textContent = 'The summary could not be written: ' + reason + ' The figures below are complete.';
+    };
+    ask(true).then(data => {
         if (data.csrf_token) execSummaryCsrf = data.csrf_token;
-
-        if (data.error) {
-            btn.disabled = false;
-            btn.innerHTML = origText;
-            if (w) w.close();
-            alert('Error: ' + data.error);
-            return;
-        }
-
-        if (data.queued && data.job_id) {
-            var pollInterval = setInterval(function() {
-                fetch('api/ai-job-status.php?id=' + data.job_id)
-                .then(function(r) { return r.json(); })
-                .then(function(poll) {
-                    if (poll.csrf_token) execSummaryCsrf = poll.csrf_token;
-                    if (poll.status === 'completed' && poll.result) {
-                        clearInterval(pollInterval);
-                        btn.disabled = false;
-                        btn.innerHTML = origText;
-                        openExecReport(poll.result.summary, w);
-                    } else if (poll.status === 'failed') {
-                        clearInterval(pollInterval);
-                        btn.disabled = false;
-                        btn.innerHTML = origText;
-                        if (w) w.close();
-                        alert('Error: ' + (poll.error || 'Processing failed.'));
-                    }
-                })
-                .catch(function() {
-                    clearInterval(pollInterval);
-                    btn.disabled = false;
-                    btn.innerHTML = origText;
-                    if (w) w.close();
-                    alert('Failed to check status. Please try again.');
-                });
-            }, 3000);
-        }
-    })
-    .catch(err => {
+        if (data.error || !data.summary) return failed(data.error || 'the AI service gave no answer.');
+        if (!w.closed) w.document.querySelector('.ai-summary').innerHTML = data.summary;
+    }).catch(err => {
+        console.error(err);
+        failed('the server could not be reached.');
+    }).finally(() => {
         btn.disabled = false;
         btn.innerHTML = origText;
-        if (w) w.close();
-        alert('Failed to generate summary. Please try again.');
-        console.error(err);
     });
 }
 
-function openExecReport(aiSummary, w) {
+// Opens the report in a new window and returns that window; null when the browser blocked it
+function openExecReport(aiSummary) {
     // Collect page data for the report
     const vendorName = <?php echo json_encode($vendor['vendor_name'] ?? 'Unknown Vendor'); ?>;
     const vendorDomain = <?php echo json_encode($vendor['vendor_domain'] ?? 'Not specified'); ?>;
@@ -155,7 +120,7 @@ function openExecReport(aiSummary, w) {
         status: <?php echo json_encode(ucfirst($fairAnalysis['status'] ?? 'Draft')); ?>,
         riskLevel: <?php echo json_encode($fairAnalysis['risk_output'] ?? '-'); ?>,
         ale: <?php echo json_encode($fairAnalysis['ale'] ?? null); ?>,
-        lef: <?php echo json_encode($fairAnalysis['loss_event_frequency'] ?? null); ?>,
+        lef: <?php echo json_encode(!empty($fairAnalysis['loss_event_frequency']) ? formatFrequency($fairAnalysis['loss_event_frequency']) : null); ?>,
         plm: <?php echo json_encode($fairAnalysis['primary_loss_magnitude'] ?? null); ?>,
         slm: <?php echo json_encode($fairAnalysis['secondary_loss_magnitude'] ?? null); ?>,
         recommendedCoverage: <?php echo json_encode($fairAnalysis['recommended_liability'] ?? null); ?>,
@@ -341,7 +306,7 @@ function openExecReport(aiSummary, w) {
             + '<tr><td class="label">Risk Level</td><td><span style="display:inline-block;padding:2px 10px;border-radius:4px;background:' + rlb + ';color:' + rlc + ';font-weight:600;font-size:12px;">' + esc(rl) + '</span></td>'
             + '<td class="label">Status</td><td>' + esc(fairData.status || '-') + '</td></tr>'
             + '<tr><td class="label">Annual Loss Expectancy (ALE)</td><td><strong>' + fmtDollar(fairData.ale) + '</strong></td>'
-            + '<td class="label">Loss Event Frequency (LEF)</td><td>' + fmtNum(fairData.lef) + '</td></tr>'
+            + '<td class="label">Loss Event Frequency (LEF)</td><td>' + esc(fairData.lef || '-') + '</td></tr>'
             + '<tr><td class="label">Primary Loss Magnitude (PLM)</td><td>' + fmtDollar(fairData.plm) + '</td>'
             + '<td class="label">Secondary Loss Magnitude (SLM)</td><td>' + fmtDollar(fairData.slm) + '</td></tr>'
             + '<tr><td class="label">Recommended Cyber Insurance</td><td><strong>' + fmtDollar(fairData.recommendedCoverage) + '</strong></td>'
@@ -377,13 +342,13 @@ function openExecReport(aiSummary, w) {
         if (closeBtn) closeBtn.addEventListener('click', function() { targetWindow.close(); });
     }
 
-    if (!w || w.closed) {
-        var w2 = window.open('', '_blank');
-        if (!w2) { alert('Please allow popups for this site to view the report.'); return; }
-        writeReportAndBind(w2);
-    } else {
-        writeReportAndBind(w);
+    const w = window.open('', '_blank');
+    if (!w) {
+        alert('Please allow popups for this site to view the report.');
+        return null;
     }
+    writeReportAndBind(w);
+    return w;
 }
 </script>
 <?php endif; ?>

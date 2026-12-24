@@ -422,6 +422,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractSignatureService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0), (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.sign_voided'];
                     break;
+                case 'sign_recheck':
+                    $ok = (new ContractSignatureService($db, $clmSvc))->recheckExternal($clmCtx, $clmId, (int)($_POST['request_id'] ?? 0));
+                    $flash = ['ok', $ok ? 'contracts.ext_recheck_ok' : 'contracts.ext_recheck_same'];
+                    break;
                 case 'sign_external':
                     $f = $_FILES['executed_file'] ?? null;
                     if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {

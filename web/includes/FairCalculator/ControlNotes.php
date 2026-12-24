@@ -1,0 +1,117 @@
+<?php
+// FairCalculator: reading the free-text control notes. A trait of FairCalculator: methods only.
+// A note moves the number only when it plainly says so. Text that says the opposite ("no MFA"), a plan ("MFA planned"),
+// or wording we do not know leaves the score alone. Everything counted is returned with the words that triggered it,
+// so the result page can show why the number moved.
+
+trait FairCalculatorControlNotes
+{
+    /** Words that turn a statement around, or say it is not there yet. */
+    private static string $noteDenied = '/\b(no|not|none|never|without|lack(s|ing)?|missing|absent|disabled|cannot|isn\'?t|aren\'?t|don\'?t'
+        . '|doesn\'?t|haven\'?t|hasn\'?t|won\'?t|planned|planning|plans?\s+to|will|future|roadmap|partial(ly)?|incomplete|unknown|unsure|unclear)\b/i';
+
+    /** The first part of $text that matches $pattern and is not turned around; null when there is none. */
+    private static function noteSays(string $text, string $pattern): ?string
+    {
+        // "No exceptions" strengthens a statement; it must not read as a denial
+        $text = preg_replace('/\b(with(out)?|no)\s+exceptions?\b/i', '', str_replace("\u{2019}", "'", $text)) ?? $text;
+        foreach (preg_split('/[;,\n\r]+|\.(?=\s|$)|\b(?:but|however|although|though|while|and)\b/i', $text) ?: [] as $part) {
+            if (preg_match($pattern, $part) && !preg_match(self::$noteDenied, $part)) return trim($part);
+        }
+        return null;
+    }
+
+    /** The part of $text that plainly says the control is not there ($control: what the control is called). */
+    private static function noteAbsent(string $text, string $control): ?string
+    {
+        if (preg_match('/^\s*(none|no|nothing)\s*[.!]?\s*$/i', $text)) return trim($text);
+        $absent = '/\b(no|without|lack(s|ing)?|not\s+have|does\s?n[o\']t\s+have)\s+(any\s+|an?\s+)?((formal|documented|established|regular|real)\s+)*(' . $control . ')\b(?!\s+(delay|gap|issue|exception|backlog|fail|problem|finding))'
+            . '|\b(' . $control . ')\b(\s+\w+){0,2}\s+(is|are)\s+(not\s+(in\s+place|done|performed|established)|missing|absent)\b/i';
+        foreach (preg_split('/[;\n\r]+|\.(?=\s|$)/', $text) ?: [] as $part) {
+            if (preg_match($absent, $part)) return trim($part);
+        }
+        return self::noteSays($text, '/\b(poor|weak|inadequate|ineffective|ad[\s-]?hoc)\b/i');
+    }
+
+    /** True for an answer that says data is shared. */
+    private static function saysShared(string $answer): bool
+    {
+        return self::noteSays($answer, '/\b(yes|shared|shares|sharing)\b/i') !== null;
+    }
+
+    /**
+     * What the notes change. Each entry: field (the form field), effect (its key), factor (the multiplier), on
+     * ('frequency' or 'vulnerability') and words (the text that triggered it).
+     */
+    public static function controlFactors(array $data): array
+    {
+        $out = [];
+        $add = function (string $on, string $field, string $effect, float $factor, ?string $words) use (&$out): bool {
+            if ($words === null) return false;
+            $out[] = ['on' => $on, 'field' => $field, 'effect' => $effect, 'factor' => $factor, 'words' => mb_substr($words, 0, 160)];
+            return true;
+        };
+        $note = fn(string $f): string => (string)($data[$f] ?? '');
+
+        // Threat intelligence: a statement about the threat itself. CVE counts pasted in by the scanner are not one;
+        // the scanner's own findings are scored separately.
+        $threat = fn(string $level): string => '/^\s*(' . $level . ')\s*$|\b(' . $level . ')\s+(threat|alert)s?\b'
+            . '|\b(threat|alert)(\s+(level|activity|rating))?\s*(is|:|=|-)?\s*(' . $level . ')\b/i';
+        $add('frequency', 'threat_intelligence', 'threat_high', self::TEF_THREAT_INTEL_HIGH,
+                self::noteSays($note('threat_intelligence'), $threat('high|severe|critical|active|elevated'))
+                ?? self::noteSays($note('threat_intelligence'), '/\bactively\s+(exploited|targeted|attacked)\b|\bactive\s+(\w+\s+)?(threats?|campaigns?|attacks?|exploitation)\b/i'))
+            || $add('frequency', 'threat_intelligence', 'threat_medium', self::TEF_THREAT_INTEL_MEDIUM,
+                self::noteSays($note('threat_intelligence'), $threat('medium|moderate')));
+
+        $vuln = $note('vulnerability_management');
+        $add('vulnerability', 'vulnerability_management', 'vuln_mgmt_none', self::VULN_NO_VULN_MGMT,
+                self::noteAbsent($vuln, 'vulnerability\s+(management|scanning|program|process)|vulnerability\s+scans?|scanning|process|program'))
+            || $add('vulnerability', 'vulnerability_management', 'vuln_mgmt_strong', self::VULN_EXCELLENT_VULN_MGMT,
+                self::noteSays($vuln, '/\b(excellent|automated|automatic(ally)?|continuous)\b/i'));
+
+        $patch = $note('patch_management');
+        $add('vulnerability', 'patch_management', 'patching_none', self::VULN_NO_PATCHING,
+                self::noteAbsent($patch, 'patch(ing|es)?(\s+(management|process|program|policy))*|process|program'))
+            || $add('vulnerability', 'patch_management', 'patching_fast', self::VULN_AUTO_PATCHING,
+                self::noteSays($patch, '/\b(automated|automatic(ally)?)\b|\b24\s*-?\s*(h|hrs?|hours?)\b|\b(within|in)\s+(a|one|1)\s+day\b/i'));
+
+        $access = $note('access_controls');
+        $add('vulnerability', 'access_controls', 'mfa', self::VULN_MFA_DISCOUNT,
+            self::noteSays($access, '/\b(mfa|2fa|multi[\s-]?factor|two[\s-]?factor)\b/i'));
+        $add('vulnerability', 'access_controls', 'least_privilege', self::VULN_LEAST_PRIVILEGE,
+            self::noteSays($access, '/\bleast[\s-]privileged?\b/i'));
+        return $out;
+    }
+
+    /** What moved the number, as stored with the analysis (tprm_results.calc_factors, encrypted). */
+    public static function factorsRecord(array $results, bool $aiApplied): string
+    {
+        return json_encode([
+            'ai' => $aiApplied,
+            'low_exposure_cap' => !$aiApplied && !empty($results['low_exposure_cap_applied']),
+            'factors' => $aiApplied ? [] : ($results['control_factors'] ?? []),
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}';
+    }
+
+    /**
+     * True for a figure saved before record counts decided the $1,000 cap: exactly $1,000 a year for a vendor that
+     * holds records. Submitting the analysis again gives a new figure.
+     */
+    public static function cappedByOldRule(array $analysis): bool
+    {
+        return (float)($analysis['ale'] ?? 0) === (float)self::LOW_RISK_ALE_CAP && !self::lowExposureCapApplies($analysis);
+    }
+
+    /**
+     * The $1,000 cap is for a vendor that holds none of our records, shares no data and could not cost us much by
+     * going down. Record counts decide; an unanswered sharing question alone never caps anything.
+     */
+    public static function lowExposureCapApplies(array $data): bool
+    {
+        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) {
+            if ((int)($data[$f] ?? 0) > 0) return false;
+        }
+        return self::parseMonetaryValue($data['business_impact'] ?? '0') < self::RISK_LOW_MAX
+            && !self::saysShared((string)($data['data_sharing'] ?? ''));
+    }
+}

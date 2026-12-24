@@ -237,8 +237,7 @@
         btn.addEventListener('click', function() {
             var taskId = parseInt(this.getAttribute('data-task-id'));
             var newStatus = this.getAttribute('data-status');
-            var label = newStatus === 'completed' ? 'complete' : 'start';
-            if (!confirm(<?php echo json_encode(t('grc-assessment.js_mark_task_as')); ?> + newStatus.replace('_', ' ') + '?')) return;
+            if (!confirm(this.textContent.trim() + '?')) return;
             btn.disabled = true;
             fetch('api/grc-unified-assessment.php', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -246,16 +245,7 @@
             }).then(function(r) { return r.json(); }).then(function(resp) {
                 syncCsrf(resp.csrf_token);
                 if (resp.success) {
-                    var row = document.getElementById('task-row-' + taskId);
-                    if (newStatus === 'completed') {
-                        if (row) { row.style.opacity = '0.6'; }
-                        // Remove action buttons
-                        var actions = row ? row.querySelector('[style*="border-top"]') : null;
-                        if (actions) actions.innerHTML = '<span style="font-size:12px;color:#065f46;font-weight:500;">' + <?php echo json_encode(t('grc-assessment.js_completed')); ?> + '</span>';
-                    } else {
-                        // Refresh to show updated status
-                        location.reload();
-                    }
+                    reloadWhenSaved();
                 } else {
                     alert(resp.error || <?php echo json_encode(t('grc-assessment.js_failed_update_task')); ?>);
                     btn.disabled = false;

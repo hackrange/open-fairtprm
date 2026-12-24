@@ -135,28 +135,9 @@
                                 <label style="display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; color: #333;"><?php echo e(t('vendor-onboarding.label_cert_type')); ?> <span style="color: #dc2626;">*</span></label>
                                 <select id="docCertType" style="width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px;">
                                     <option value=""><?php echo e(t('vendor-onboarding.opt_select_generic')); ?></option>
-                                    <option value="SOC 2 Type II">SOC 2 Type II</option>
-                                    <option value="ISO/IEC 27001">ISO/IEC 27001</option>
-                                    <option value="PCI DSS">PCI DSS</option>
-                                    <option value="HITRUST CSF">HITRUST CSF</option>
-                                    <option value="NIST SP 800-171">NIST SP 800-171</option>
-                                    <option value="NIST SP 800-53">NIST SP 800-53</option>
-                                    <option value="NIST CSF">NIST CSF</option>
-                                    <option value="CMMC">CMMC</option>
-                                    <option value="FedRAMP">FedRAMP</option>
-                                    <option value="SOC 2 Type I">SOC 2 Type I</option>
-                                    <option value="SOC 1 Type II">SOC 1 Type II</option>
-                                    <option value="ISO/IEC 27701">ISO/IEC 27701</option>
-                                    <option value="ISO/IEC 27017">ISO/IEC 27017</option>
-                                    <option value="ISO/IEC 27018">ISO/IEC 27018</option>
-                                    <option value="HIPAA Attestation">HIPAA Attestation</option>
-                                    <option value="CSA STAR">CSA STAR</option>
-                                    <option value="CAIQ">CAIQ</option>
-                                    <option value="ISO 22301">ISO 22301</option>
-                                    <option value="StateRAMP">StateRAMP</option>
-                                    <option value="Cyber Essentials">Cyber Essentials</option>
-                                    <option value="TISAX">TISAX</option>
-                                    <option value="Privacy Certification">Privacy Certification</option>
+                                    <?php foreach (require INCLUDES_PATH . '/partials/certification-types.php' as $certOption): ?>
+                                    <option value="<?php echo e($certOption); ?>"><?php echo e($certOption); ?></option>
+                                    <?php endforeach; ?>
                                     <option value="Other"><?php echo e(t('vendor-onboarding.vtype_other')); ?></option>
                                 </select>
                             </div>

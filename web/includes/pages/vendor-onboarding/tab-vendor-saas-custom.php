@@ -127,7 +127,7 @@
                             <?php echo empty($request['vendor_tier']) ? t('vendor-onboarding.tier_label') : t('vendor-onboarding.btn_re_tier'); ?>
                         </button>
                         <?php endif; ?>
-                        <?php if ($canApprove && in_array($request['status'], ['submitted', 'approved', 'inactive'])): ?>
+                        <?php if ($canApprove && VendorStatus::canSet((string)$request['status'], 'in_review')): ?>
                         <form method="POST" action="vendor-onboarding.php?id=<?php echo $requestId; ?>" style="display: inline;">
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="action" value="set_in_review">
@@ -136,12 +136,21 @@
                             </button>
                         </form>
                         <?php endif; ?>
-                        <?php if ($canApprove && in_array($request['status'], ['draft', 'submitted', 'in_review', 'inactive'])): ?>
+                        <?php if ($canApprove && VendorStatus::canSet((string)$request['status'], 'approved')): ?>
                         <form method="POST" action="vendor-onboarding.php?id=<?php echo $requestId; ?>" style="display: inline;">
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="action" value="set_approved">
                             <button type="submit" class="btn" style="background: #28a745; color: white;" data-confirm="<?php echo e(t('vendor-onboarding.confirm_approve')); ?>">
                                 <?php echo e(t('vendor-onboarding.btn_mark_approved')); ?>
+                            </button>
+                        </form>
+                        <?php endif; ?>
+                        <?php if ($canApprove && VendorStatus::canSet((string)$request['status'], 'rejected')): ?>
+                        <form method="POST" action="vendor-onboarding.php?id=<?php echo $requestId; ?>" style="display: inline;">
+                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                            <input type="hidden" name="action" value="set_rejected">
+                            <button type="submit" id="rejectVendorBtn" class="btn btn-danger" data-confirm="<?php echo e(t('vendor-onboarding.confirm_reject', $request['vendor_name'] ?: '-')); ?>">
+                                <?php echo e(t('vendor-onboarding.btn_reject')); ?>
                             </button>
                         </form>
                         <?php endif; ?>

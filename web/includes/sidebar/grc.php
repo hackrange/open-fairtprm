@@ -132,4 +132,6 @@
 
     </div><!-- /.sidebar-module-body -->
     </details><!-- /#module-grc -->
+    <?php elseif ($isGrcContributor): ?>
+<?php require __DIR__ . '/grc-contributor.php'; ?>
     <?php endif; ?>

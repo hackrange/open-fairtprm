@@ -57,11 +57,12 @@ foreach ($gaps as $g) {
 // Check for linked risks
 $risksByRef = [];
 try {
-    $risks = $db->fetchAll("SELECT title FROM grc_risk_register WHERE status != 'closed'");
+    // Risks name the question they come from: "[AC-01]" in the title or description, or a title that starts "AC-01:"
+    $risks = $db->fetchAll("SELECT title, description FROM grc_risk_register WHERE status != 'closed'");
     foreach ($risks as $risk) {
-        if (preg_match('/\[([A-Z]+-\d+)\]/', $risk['title'], $m)) {
-            $risksByRef[$m[1]] = true;
-        }
+        preg_match_all('/\[([A-Z]+-\d+)\]/', $risk['title'] . ' ' . $risk['description'], $m);
+        foreach ($m[1] as $ref) $risksByRef[$ref] = true;
+        if (preg_match('/^([A-Z]+-\d+):/', $risk['title'], $m)) $risksByRef[$m[1]] = true;
     }
 } catch (Exception $e) {}
 
@@ -183,7 +184,7 @@ $csrfToken = $security->generateCSRFToken();
                         <option value="">-- <?php echo e(t('grc_gaps.select_assessment')); ?> --</option>
                         <?php foreach ($assessments as $a): ?>
                         <option value="<?php echo (int)$a['id']; ?>" <?php echo (int)$a['id'] === $selectedId ? 'selected' : ''; ?>>
-                            <?php echo e(($a['assessment_ref'] ?? '') . ' — ' . ($a['title'] ?? '') . ' (' . ucfirst($a['status'] ?? 'draft') . ')'); ?>
+                            <?php echo e(($a['assessment_ref'] ?? '') . ' — ' . ($a['title'] ?? '') . ' (' . GRCService::assessmentStatusLabel($a['status'] ?? 'draft') . ')'); ?>
                         </option>
                         <?php endforeach; ?>
                     </select>
@@ -252,7 +253,7 @@ $csrfToken = $security->generateCSRFToken();
                         <td style="max-width:300px;">
                             <?php echo e(mb_substr($g['question_text'], 0, 120)); ?><?php if (mb_strlen($g['question_text']) > 120) echo '...'; ?>
                             <?php if (!empty($g['notes'])): ?>
-                            <div style="margin-top:4px;font-size:11px;color:#6b7280;font-style:italic;">Notes: <?php echo e(mb_substr($g['notes'], 0, 80)); ?></div>
+                            <div style="margin-top:4px;font-size:11px;color:#6b7280;font-style:italic;"><?php echo e(t('grc_gaps.notes_label')); ?> <?php echo e(mb_substr($g['notes'], 0, 80)); ?></div>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -271,8 +272,8 @@ $csrfToken = $security->generateCSRFToken();
                         </td>
                         <td>
                             <a href="grc-assessment.php?view=<?php echo $selectedId; ?>#q-<?php echo (int)$g['question_id']; ?>" class="btn btn-outline" style="font-size:11px;padding:4px 10px;"><?php echo e(t('grc_gaps.view')); ?></a>
-                            <?php if (!$hasRisk): ?>
-                            <a href="grc-risks.php" class="btn btn-outline" style="font-size:11px;padding:4px 10px;margin-top:4px;display:inline-block;"><?php echo e(t('grc_gaps.log_risk')); ?></a>
+                            <?php if (!$hasRisk && ($isAdmin || $isCyberGRC)): ?>
+                            <a href="grc-risks.php?new=1&amp;assessment=<?php echo (int)$selectedId; ?>&amp;question=<?php echo (int)$g['question_id']; ?>" class="btn btn-outline" style="font-size:11px;padding:4px 10px;margin-top:4px;display:inline-block;"><?php echo e(t('grc_gaps.log_risk')); ?></a>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -297,8 +298,7 @@ $csrfToken = $security->generateCSRFToken();
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc_gaps.all_rights_reserved')); ?></span>
                 </p>
             </div>

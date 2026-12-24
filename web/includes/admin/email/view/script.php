@@ -10,10 +10,12 @@ $emailBranding = EmailService::getEmailBrandingVars();
 // Branding colors for visual preview in editor
 var emailBranding = {
     header_color: <?php echo json_encode($emailBranding['header_color']); ?>,
+    header_font_color: <?php echo json_encode($emailBranding['header_font_color']); ?>,
     button_color: <?php echo json_encode($emailBranding['button_color']); ?>,
     footer_color: <?php echo json_encode($emailBranding['footer_color']); ?>,
     system_title: <?php echo json_encode($emailBranding['system_title']); ?>,
-    logo_img: <?php echo json_encode($emailBranding['logo_img']); ?>
+    logo_img: <?php echo json_encode($emailBranding['logo_img']); ?>,
+    company_name: <?php echo json_encode($emailBranding['company_name']); ?>
 };
 
 // Visual editors by textarea id, made when a template panel opens.
@@ -21,10 +23,11 @@ var emailEditors = {};
 // What surrounds the body of a whole-document template, by textarea id (see initEmailEditor).
 var emailDocParts = {};
 
-// The full HTML of a template that is open in the visual editor.
+// The full HTML of a template that is open in the visual editor. Without an edit it is the text it was opened with.
 function emailEditorHtml(id) {
     var p = emailDocParts[id] || { head: '', tail: '', tbody: true };
     emailEditors[id].synchronizeValues();
+    if (p.opened !== undefined && emailEditors[id].value === p.opened) return p.original;
     var body = restoreTableTokens(emailEditors[id].value);
     // Browsers add <tbody> to every table they parse. A template written without it is given back without it.
     if (!p.tbody) body = body.replace(/<\/?tbody>/g, '');
@@ -51,43 +54,36 @@ function resolveBrandingPlaceholders(html) {
     html = html.replace(/&lt;!--mce:protected %7[Bb]%7[Bb](\w+)%7[Dd]%7[Dd]--&gt;/g, '{{$1}}');
     html = html.replace(/<!--mce:protected %7[Bb]%7[Bb](\w+)%7[Dd]%7[Dd]-->/g, '{{$1}}');
 
-    return html
-        .replace(/\{\{header_color\}\}/g, emailBranding.header_color)
-        .replace(/\{\{button_color\}\}/g, emailBranding.button_color)
-        .replace(/\{\{footer_color\}\}/g, emailBranding.footer_color)
-        .replace(/\{\{system_title\}\}/g, '<span data-tprm-var="system_title">' + emailBranding.system_title + '</span>')
-        .replace(/\{\{logo_img\}\}/g, '<span data-tprm-var="logo_img">' + emailBranding.logo_img + '</span>')
-        .replace(/\{\{company_name\}\}/g, '<span data-tprm-var="company_name">' + (emailBranding.company_name || '') + '</span>');
+    // A color rides inside var(--tprm-NAME, #hex): it shows as the color and still says which token it came from.
+    // An old-style attribute (bgcolor) cannot hold that, so it gets a data attribute with the name beside it.
+    html = html.replace(/ (\w+)="\{\{(\w+_color)\}\}"/g, function(m, attr, name) {
+        return emailBranding[name] ? ' ' + attr + '="' + emailBranding[name] + '" data-tprm-color="' + name + '"' : m;
+    });
+    html = html.replace(/\{\{((?:header|header_font|button|footer)_color)\}\}/g, function(m, name) {
+        return 'var(--tprm-' + name + ', ' + emailBranding[name] + ')';
+    });
+    // Text and logo go into a marked span, except inside a tag or the page title, where a span cannot stand.
+    return html.replace(/<title>[\s\S]*?<\/title>|\{\{(system_title|logo_img|company_name)\}\}(?![^<>]*>)/gi, function(m, name) {
+        return name && emailBranding[name] ? '<span data-tprm-var="' + name + '">' + emailBranding[name] + '</span>' : m;
+    });
 }
 
-// Restore branding placeholders from actual values back to {{tokens}}
+// Put {{tokens}} back where resolveBrandingPlaceholders() showed a value. Only marked values are touched, so a
+// color or a name an administrator typed stays as typed.
 function restoreBrandingPlaceholders(html) {
-    // Restore wrapped spans first (these are unambiguous)
-    html = html.replace(/<span data-tprm-var="system_title">[^<]*<\/span>/g, '{{system_title}}');
-    html = html.replace(/<span data-tprm-var="logo_img">.*?<\/span>/g, '{{logo_img}}');
-    html = html.replace(/<span data-tprm-var="company_name">[^<]*<\/span>/g, '{{company_name}}');
-
-    // For colors, we need context-aware replacement since header/button may share a value.
-    // Replace colors only within style attributes to avoid false positives in text.
-    // Strategy: find style="...color..." and replace known hex values back to placeholders
-    // based on CSS property context (background-color in header td vs button a).
-    // Simpler approach: replace all occurrences - the template engine handles duplicates fine.
-    if (emailBranding.footer_color !== emailBranding.header_color && emailBranding.footer_color !== emailBranding.button_color) {
-        html = html.replace(new RegExp(emailBranding.footer_color.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '{{footer_color}}');
+    var open = /<span data-tprm-var="(\w+)">/g, found;
+    while ((found = open.exec(html))) {
+        // The value can hold spans of its own (the logo does): find the end tag that closes this one.
+        var tag = /<(\/?)span\b[^>]*>/gi, depth = 1, end = -1, t;
+        tag.lastIndex = open.lastIndex;
+        while (depth && (t = tag.exec(html))) { depth += t[1] ? -1 : 1; end = tag.lastIndex; }
+        if (depth) break;
+        html = html.slice(0, found.index) + '{{' + found[1] + '}}' + html.slice(end);
+        open.lastIndex = found.index;
     }
-    if (emailBranding.header_color === emailBranding.button_color) {
-        // When they're the same, just use one placeholder - renderWithBranding resolves both
-        html = html.replace(new RegExp(emailBranding.header_color.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '{{button_color}}');
-    } else {
-        html = html.replace(new RegExp(emailBranding.header_color.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '{{header_color}}');
-        html = html.replace(new RegExp(emailBranding.button_color.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '{{button_color}}');
-    }
-    if (emailBranding.footer_color === emailBranding.header_color || emailBranding.footer_color === emailBranding.button_color) {
-        // Already handled above
-    } else {
-        // Already replaced above
-    }
-    return html;
+    return html
+        .replace(/ (\w+)="[^"]*" data-tprm-color="(\w+)"/g, ' $1="{{$2}}"')
+        .replace(/var\(--tprm-(\w+),[^)]*\)/g, '{{$1}}');
 }
 
 // One Jodit editor per template textarea, made when its panel opens. The editing area is an iframe, so the
@@ -98,6 +94,7 @@ function initEmailEditor(textareaId) {
     var el = document.getElementById(textareaId);
     if (!el || typeof Jodit === 'undefined') return;
 
+    var original = el.value;
     // Pre-resolve branding placeholders so colors render visually in the editor
     el.value = resolveBrandingPlaceholders(el.value);
 
@@ -131,6 +128,9 @@ function initEmailEditor(textareaId) {
         buttons: 'undo,redo,|,paragraph,|,bold,italic,underline,strikethrough,|,brush,|,left,center,right,|,ul,ol,|,link,table,|,eraser,|,find,fullsize'
     });
     emailEditors[textareaId] = editor;
+    editor.synchronizeValues();
+    emailDocParts[textareaId].original = original;
+    emailDocParts[textareaId].opened = editor.value;
 }
 
 // The editor is made when a template accordion is opened
@@ -179,6 +179,8 @@ document.addEventListener('click', function(e) {
         var sourceId = previewBtn.getAttribute('data-source');
         var editor = emailEditors[sourceId];
         var html = editor ? emailEditorHtml(sourceId) : document.getElementById(sourceId).value;
+        // The preview shows branding values, not {{tokens}}, from either view
+        html = resolveBrandingPlaceholders(html);
         // Wrap in a proper HTML document if not already a full document
         if (html.indexOf('<html') === -1) {
             html = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0; padding:0; font-family: Arial, sans-serif; background-color: #f4f4f4;">' + html + '</body></html>';

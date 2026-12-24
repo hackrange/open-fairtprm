@@ -33,8 +33,7 @@ $user = $auth->getUser();
 $canExport = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 
 if (!$canExport) {
-    http_response_code(403);
-    die('Access denied. Only administrators and Cyber TPRM users can export data.');
+    accessDeniedPage('Access denied. Only administrators and Cyber TPRM users can export data.');
 }
 
 // ============================================================================

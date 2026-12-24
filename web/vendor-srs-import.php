@@ -30,8 +30,7 @@ $security = Security::getInstance();
 $canImport = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
 
 if (!$canImport) {
-    http_response_code(403);
-    die(e(t('vendor-srs-import.access_denied')));
+    accessDeniedPage(t('vendor-srs-import.access_denied'));
 }
 
 // Grab the theme so the page looks consistent with the rest of the app
@@ -252,8 +251,7 @@ $csrfToken = $security->generateCSRFToken();
                         <div class="col-md-12 text-center">
                             <p class="rights">
                                 <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                                <span class="copyright-year"><?php echo date('Y'); ?></span>
-                                <span>.&nbsp;</span>
+                                <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                                 <span><?php echo e(t('vendor-srs-import.all_rights_reserved')); ?></span>
                             </p>
                         </div>

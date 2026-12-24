@@ -183,6 +183,30 @@ trait ContractServiceCopies
         return ContractDocx::listRevisions($this->versionBytes($v));
     }
 
+    /**
+     * Which tracked changes of a version are ours, one bool per revisions() group: the author is one of our users who
+     * saved a version of this contract, or, in a version of ours, a name no version of the other party carries.
+     */
+    public function ownRevisions(int $contractId, array $version, array $groups): array
+    {
+        $key = fn($n) => mb_strtolower(trim((string)$n));
+        $ours = [];
+        foreach ($this->db->fetchAll("SELECT DISTINCT u.full_name, u.username FROM contract_versions v JOIN users u ON u.id = v.uploaded_by
+                                      WHERE v.contract_id = :c AND v.source = 'internal'", [':c' => $contractId]) as $u) {
+            foreach ([$u['full_name'], $u['username']] as $n) if ($key($n) !== '') $ours[$key($n)] = true;
+        }
+        $theirs = [];
+        if ($version['source'] === 'internal') {
+            foreach ($this->db->fetchAll("SELECT analysis FROM contract_versions WHERE contract_id = :c AND source = 'counterparty'", [':c' => $contractId]) as $v) {
+                foreach ($this->versionAnalysis($v)['authors'] ?? [] as $a) $theirs[$key($a)] = true;
+            }
+        }
+        return array_map(function (array $g) use ($key, $ours, $theirs, $version) {
+            $a = $key($g['author']);
+            return isset($ours[$a]) || ($version['source'] === 'internal' && $a !== '' && !isset($theirs[$a]));
+        }, $groups);
+    }
+
     /** Who may approve / reject the other party's changes: legal, or a delegate while uploads are open. */
     public function canResolve(array $c, array $contract): bool
     {

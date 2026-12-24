@@ -13,6 +13,7 @@
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_owner')); ?></div><div class="value"><?php echo e($policyDetail['owner_name'] ?? '-'); ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_current_version')); ?></div><div class="value">v<?php echo (int)$policyDetail['current_version']; ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_next_review')); ?></div><div class="value"><?php echo $policyDetail['next_review_date'] ? e(date('M j, Y', strtotime($policyDetail['next_review_date']))) : '-'; ?></div></div>
+                    <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.review_frequency')); ?></div><div class="value"><?php echo (int)$policyDetail['review_frequency_months']; ?></div></div>
                     <div class="detail-item"><div class="label"><?php echo e(t('grc_policies.label_approver')); ?></div><div class="value"><?php echo e($policyDetail['approver_name'] ?? '-'); ?></div></div>
                 </div>
                 <?php if (!empty($policyDetail['description'])): ?>
@@ -110,12 +111,12 @@
                             <span class="status-badge status-<?php echo e($v['status']); ?>" style="margin-left:8px;"><?php echo e(GRCService::policyStatusLabel($v['status'])); ?></span>
                             <div style="font-size:12px;color:#6b7280;margin-top:4px;">
                                 <?php echo e($v['change_summary'] ?? ''); ?>
-                                &middot; by <?php echo e($v['created_by_name'] ?? 'Unknown'); ?>
+                                &middot; <?php echo e(t('grc_policies.version_by', $v['created_by_name'] ?? '-')); ?>
                                 <?php if ($v['approved_by_name']): ?>
-                                &middot; Approved by <?php echo e($v['approved_by_name']); ?>
+                                &middot; <?php echo e(t('grc_policies.version_approved_by', $v['approved_by_name'])); ?>
                                 <?php endif; ?>
                                 <?php if ($v['published_at']): ?>
-                                &middot; Published <?php echo e(date('M j, Y', strtotime($v['published_at']))); ?>
+                                &middot; <?php echo e(t('grc_policies.version_published_on', date('M j, Y', strtotime($v['published_at'])))); ?>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -160,7 +161,7 @@
                 $ackGroups = $policyDetail['ack_groups'] ?? [];
                 ?>
                 <div style="font-size:13px;color:#374151;margin-bottom:8px;">
-                    <strong><?php echo $ackCount; ?></strong> of <strong><?php echo $totalUsers; ?></strong> users acknowledged (<?php echo $ackPct; ?>%)
+                    <?php echo e(t('grc_policies.users_acknowledged', $ackCount, $totalUsers, $ackPct)); ?>
                 </div>
                 <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">
                     <?php echo e(t('grc_policies.audience_label')); ?>:
@@ -245,7 +246,7 @@
 
                 <?php if (!empty($policyDetail['pending_ack_users'])): ?>
                 <details style="margin-top:8px;">
-                    <summary style="cursor:pointer;font-size:13px;font-weight:500;color:#374151;">Pending Acknowledgments (<?php echo count($policyDetail['pending_ack_users']); ?>)</summary>
+                    <summary style="cursor:pointer;font-size:13px;font-weight:500;color:#374151;"><?php echo e(t('grc_policies.pending_acknowledgments', count($policyDetail['pending_ack_users']))); ?></summary>
                     <table class="grc-table" style="margin-top:8px;">
                         <thead><tr><th><?php echo e(t('grc_policies.col_user')); ?></th><th><?php echo e(t('grc_policies.col_email')); ?></th></tr></thead>
                         <tbody>

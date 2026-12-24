@@ -50,6 +50,34 @@ trait VendorAssessmentServiceSending
     }
 
     /**
+     * Email an existing assessment's link to $to, write the audit entry and note the send for the reminder job.
+     * Used by the Email window and by Resend. Returns ['success' => bool, 'message' => string].
+     */
+    public static function emailLink(Database $db, EmailService $mail, int $assessmentId, string $to, int $userId, string $trigger): array
+    {
+        $a = $db->fetchOne(
+            'SELECT va.id, va.uuid, va.vendor_name, va.vendor_contact_name, va.template_id, va.expires_at, va.status,
+                    vor.primary_contact_details AS full_name, t.name AS assessment_name
+             FROM vendor_assessments va
+             LEFT JOIN vendor_onboarding_requests vor ON vor.id = va.vendor_request_id
+             LEFT JOIN assessment_templates t ON t.id = va.template_id
+             WHERE va.id = :id', [':id' => $assessmentId]);
+        if (!$a || $a['status'] === 'completed') return ['success' => false, 'message' => 'This assessment is already completed.'];
+        $r = $mail->sendAssessmentEmail($to, (string)$a['vendor_name'], baseUrl('vendor-assessment.php?token=' . rawurlencode((string)$a['uuid'])),
+            $a['vendor_contact_name'] ?: null, $a['template_id'] ? (int)$a['template_id'] : null, $a['full_name'] ?: null,
+            $a['expires_at'] ?: null, $a['assessment_name'] ?: null);
+        $ok = !empty($r['success']);
+        self::auditEvent($db, $ok ? 'assessment_sent' : 'assessment_send_failed', $assessmentId, [
+            'recipient_email' => $to,
+            'recipient_name'  => $a['vendor_contact_name'] ?: null,
+            'trigger'         => $trigger,
+            'error'           => $ok ? null : ($r['message'] ?? null),
+        ], $userId);
+        if ($ok) self::recordInitialSend($db, $assessmentId, $to, $a['expires_at'] ?: null);
+        return ['success' => $ok, 'message' => (string)($r['message'] ?? '')];
+    }
+
+    /**
      * The signed-in user's standing for sending assessments:
      *   full        admin, super admin or cyber_tprm: may send any template
      *   groups      their active ACL group names (lowercase)

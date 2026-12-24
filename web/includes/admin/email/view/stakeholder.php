@@ -6,7 +6,6 @@
 <!-- STAKEHOLDER TAB -->
 <!-- ================================================================== -->
 <div id="emailSection_stakeholder" <?php echo $activeTab !== 'stakeholder' ? 'style="display: none;"' : ''; ?>>
-<?php echo $renderWafNotice('stakeholder'); ?>
 <?php
     require_once __DIR__ . '/../../../classes/VendorAssessmentService.php';
     $snRow = $db->fetchOne('SELECT config_value FROM app_config WHERE config_key = :k', [':k' => VendorAssessmentService::STAKEHOLDER_NOTE_CONFIG_KEY]);

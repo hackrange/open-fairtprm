@@ -70,7 +70,7 @@ trait EmailServiceTemplates
 
     /**
      * Returns branding variables for email templates from app_config.
-     * Provides header_color, button_color, footer_color, system_title, logo_img, company_name.
+     * Provides header_color, header_font_color, button_color, footer_color, system_title, logo_img, company_name.
      */
     public static function getEmailBrandingVars(): array
     {
@@ -110,6 +110,7 @@ trait EmailServiceTemplates
 
         return [
             'header_color' => $headerColor,
+            'header_font_color' => '#ffffff',
             'button_color' => $buttonColor,
             'footer_color' => $footerColor,
             'system_title' => $systemTitle,
@@ -132,10 +133,55 @@ trait EmailServiceTemplates
         }
         foreach (['email_body_html', 'email_body_text'] as $k) {
             $body = (string)($tpl[$k] ?? '');
-            if (str_contains($body, '{{assessment_name}}')) continue;
+            if (str_contains($body, '{{assessment_name}}')) {
+                $tpl[$k] = $this->addSenderAndTime($body, $tag);
+                continue;
+            }
             $body = str_replace('to complete a security assessment.', 'to complete a security assessment' . $tag . '.', $body);
-            $tpl[$k] = preg_replace('/\b(the security assessment)( for (?:<strong>)?\{\{vendor_name\}\})/i', '$1' . $tag . '$2', $body);
+            $body = preg_replace('/\b(the security assessment)( for (?:<strong>)?\{\{vendor_name\}\})/i', '$1' . $tag . '$2', $body);
+            $tpl[$k] = $this->addSenderAndTime($body, $tag);
         }
         return $tpl;
+    }
+
+    /** After the shipped request sentence: how long the form takes and who sent it. Own wording stays as written. */
+    private function addSenderAndTime(string $body, string $tag): string
+    {
+        $shipped = 'to complete a security assessment' . $tag . '.';
+        if (str_contains($body, '{{sender_name}}') || str_contains($body, '{{time_needed}}')) return $body;
+        return str_replace($shipped, $shipped
+            . '{{#time_needed}} It has {{question_count}} questions and takes about {{time_needed}}.{{/time_needed}}'
+            . '{{#sender_name}} The request was sent by {{sender_name}}.{{/sender_name}}', $body);
+    }
+
+    /**
+     * Who sends an assessment and how big it is, for the request email. The sender is the signed-in user, or for a
+     * scheduled send the person who created it. Anything unknown is left out of the email.
+     */
+    private function assessmentFacts(string $url, ?int $templateId): array
+    {
+        $facts = ['sender_name' => '', 'question_count' => '', 'time_needed' => ''];
+        try {
+            $user = PHP_SAPI === 'cli' ? null : Auth::getInstance()->getUser();
+            parse_str((string)parse_url($url, PHP_URL_QUERY), $q);
+            if (!$user && !empty($q['token'])) {
+                $user = $this->db->fetchOne('SELECT u.full_name FROM vendor_assessments a JOIN users u ON u.id = a.created_by WHERE a.uuid = :t',
+                    [':t' => (string)$q['token']]);
+            }
+            $facts['sender_name'] = trim((string)($user['full_name'] ?? ''));
+            if ($templateId) {
+                [, $n] = (new VendorAssessmentService())->formCounts($templateId, [], false);
+                if ($n > 0) {
+                    $facts['question_count'] = (string)$n;
+                    // About 45 seconds a question, in steps of five minutes
+                    $min = max(5, (int)ceil($n * 0.75 / 5) * 5);
+                    $facts['time_needed'] = $min < 60 ? $min . ' minutes'
+                        : rtrim(rtrim(number_format(ceil($min / 30) / 2, 1), '0'), '.') . ($min === 60 ? ' hour' : ' hours');
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('EmailService: assessment facts not available - ' . $e->getMessage());
+        }
+        return $facts;
     }
 }

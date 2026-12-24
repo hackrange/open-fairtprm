@@ -134,6 +134,13 @@ $editAudit = null;
 if ($editId > 0 && !$readOnly) {
     $editAudit = $db->fetchOne('SELECT * FROM grc_audits WHERE id = :id', [':id' => $editId]);
 }
+// The present lead stays in the list after the account is turned off; otherwise saving would clear the field
+$leadChoices = $users_list;
+$leadId = (int)($editAudit['lead_auditor_user_id'] ?? 0);
+if ($leadId > 0 && !in_array($leadId, array_map('intval', array_column($users_list, 'id')), true)) {
+    $lead = $db->fetchOne('SELECT id, full_name FROM users WHERE id = :id', [':id' => $leadId]);
+    if ($lead) $leadChoices[] = $lead;
+}
 
 $allControls = $db->fetchAll('SELECT id, control_ref, title FROM grc_internal_controls WHERE is_active = 1 ORDER BY control_ref');
 

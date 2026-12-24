@@ -33,8 +33,7 @@ $isCyberTPRM = $acl->hasGroup('cyber_tprm');
 $isAuditor = $acl->hasGroup('auditor');
 
 if (!$isAdmin && !$isCyberTPRM && !$isAuditor) {
-    http_response_code(403);
-    die(e(t('vendor-srs-list.access_denied')));
+    accessDeniedPage(t('vendor-srs-list.access_denied'));
 }
 
 // Fire up the SRS (Security Rating Service) -- our connection to the UpGuard API
@@ -141,8 +140,7 @@ function getSortIndicator($column, $currentSort, $currentOrder) {
                     </div>
                     <p class="rights" style="margin: 0;">
                         <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                        <span class="copyright-year"><?php echo date('Y'); ?></span>
-                        <span>.&nbsp;</span>
+                        <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                         <span><?php echo e(t('vendor-srs-list.all_rights_reserved')); ?></span>
                     </p>
                 </div>

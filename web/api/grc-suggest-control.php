@@ -134,8 +134,7 @@ $result = $ai->chatCompletion($messages, [
 ]);
 
 if (!$result['success']) {
-    error_log("AI Platform API error (grc-suggest-control): " . $result['error']);
-    echo json_encode(['error' => 'AI service error: ' . $result['error'], 'csrf_token' => $newCsrfToken]);
+    echo json_encode(['error' => AIPlatformService::publicError($result, 'grc-suggest-control'), 'csrf_token' => $newCsrfToken]);
     exit;
 }
 

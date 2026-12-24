@@ -5,12 +5,8 @@
                     <!-- Cases View -->
                     <?php if (empty($casesList)): ?>
                         <div class="empty-state">
-                            <?php
-                            $viewLabels = ['open_cases' => 'open', 'closed_cases' => 'closed', 'assigned_to_me' => 'assigned to you'];
-                            $viewLabel = $viewLabels[$currentView] ?? $currentView;
-                            ?>
-                            <h3>No <?php echo $viewLabel; ?> cases found</h3>
-                            <p>There are no <?php echo $viewLabel; ?> cases<?php echo $currentView !== 'assigned_to_me' ? ' for your vendors' : ''; ?>.</p>
+                            <?php $_emptyKey = ['open_cases' => 'open', 'closed_cases' => 'closed', 'assigned_to_me' => 'mine'][$currentView] ?? 'open'; ?>
+                            <h3><?php echo e(t('vendor-onboarding-list.cases_empty_' . $_emptyKey)); ?></h3>
                         </div>
                     <?php else: ?>
                         <div style="margin-bottom: 15px;">

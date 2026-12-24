@@ -101,10 +101,13 @@ $csrfToken = $security->generateCSRFToken();
                     </select>
                 </div>
                 <?php endif; ?>
-                <span style="font-size:12px;color:#9ca3af;margin-left:auto;"><?php echo count($frameworks); ?> <?php echo e(t('grc-dashboard.framework_word')); ?><?php echo count($frameworks) !== 1 ? 's' : ''; ?></span>
+                <span style="font-size:12px;color:#9ca3af;margin-left:auto;"><?php echo e(t(count($frameworks) === 1 ? 'grc-dashboard.framework_one' : 'grc-dashboard.framework_many', count($frameworks))); ?></span>
             </div>
 
             <!-- Overview Stats -->
+            <?php if ($filterScopeId > 0 || $filterAuditId > 0): ?>
+            <p class="program-totals-note" style="font-size:12px;color:#6b7280;margin:0 0 8px;"><?php echo e(t('grc-dashboard.program_totals')); ?></p>
+            <?php endif; ?>
             <div class="stat-grid">
                 <div class="stat-card info">
                     <div class="stat-value"><?php echo $stats['controls_total']; ?></div>
@@ -250,7 +253,7 @@ $csrfToken = $security->generateCSRFToken();
                     <div class="monitor-info">
                         <div class="monitor-name"><?php echo e($mon['name']); ?></div>
                         <div class="monitor-detail">
-                            <?php echo e(ucfirst($mon['last_result'])); ?>
+                            <?php echo e(t('grc_monitors.result_' . $mon['last_result'])); ?>
                             <?php if ($mon['last_run_at']): ?>
                             &middot; <?php echo e(date('M j, g:i A', strtotime($mon['last_run_at']))); ?>
                             <?php endif; ?>
@@ -277,8 +280,7 @@ $csrfToken = $security->generateCSRFToken();
                 </div>
                 <p class="rights" style="margin: 0;">
                     <span><?php $cn = getAppConfig('company_name', ''); if ($cn) echo e($cn) . ' '; ?>&copy;&nbsp;</span>
-                    <span class="copyright-year"><?php echo date('Y'); ?></span>
-                    <span>.&nbsp;</span>
+                    <span class="copyright-year"><?php echo date('Y'); ?></span><span>.&nbsp;</span>
                     <span><?php echo e(t('grc-dashboard.all_rights_reserved')); ?></span>
                 </p>
             </div>

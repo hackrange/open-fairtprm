@@ -37,8 +37,7 @@ $canReadAll = $acl->hasPermission('annual_review.read');
 $canReadAssigned = $acl->hasPermission('annual_review.read_assigned');
 
 if (!$canCreate) {
-    http_response_code(403);
-    die(e(t('vendor-annual-review.access_denied')));
+    accessDeniedPage(t('vendor-annual-review.access_denied'));
 }
 
 require __DIR__ . '/includes/pages/vendor-annual-review/data.php';
@@ -191,13 +190,10 @@ require __DIR__ . '/includes/pages/vendor-annual-review/data.php';
                         <span class="current-scope-icon">&#128196;</span>
                         <?php echo e(t('vendor-annual-review.current_scope_header')); ?>
                     </div>
-                    <div class="current-scope-content">
-                        <?php if (!empty($request['product_service_description'])): ?>
-                            <?= nl2br(htmlspecialchars($request['product_service_description'])) ?>
-                        <?php else: ?>
-                            <em class="no-scope"><?php echo e(t('vendor-annual-review.no_scope_documented')); ?></em>
-                        <?php endif; ?>
-                    </div>
+                    <div class="current-scope-content"><?php if (trim((string)($request['product_service_description'] ?? '')) !== ''):
+                        echo e(trim((string)$request['product_service_description']));
+                    else: ?><em class="no-scope"><?php echo e(t('vendor-annual-review.no_scope_documented')); ?></em><?php endif; ?></div>
+                </div>
                 </div>
 
                 <div class="form-group">

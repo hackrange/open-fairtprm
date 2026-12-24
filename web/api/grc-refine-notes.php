@@ -95,8 +95,7 @@ $result = $ai->chatCompletion($messages, [
 ]);
 
 if (!$result['success']) {
-    error_log("AI Platform API error (grc-refine-notes): " . $result['error']);
-    echo json_encode(['error' => 'AI service error: ' . $result['error'], 'csrf_token' => $newCsrfToken]);
+    echo json_encode(['error' => AIPlatformService::publicError($result, 'grc-refine-notes'), 'csrf_token' => $newCsrfToken]);
     exit;
 }
 

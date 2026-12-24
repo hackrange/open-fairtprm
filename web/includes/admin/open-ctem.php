@@ -186,7 +186,7 @@ $statusColor = ['connected' => '#16a34a', 'failed' => '#dc2626', 'expired' => '#
 <p class="form-help" style="margin-top:-8px;">open-ctem measures, FairTPRM governs. Each CTEM check (EDR coverage, KEV remediation, dormant accounts...) becomes a continuous monitor that creates evidence and updates the controls it is mapped to, across every framework.</p>
 
 <div class="card">
-    <h2>1. Connection</h2>
+    <h3>1. Connection</h3>
     <?php if ($ctemRow): ?>
     <p style="font-size:13px;">Status: <strong style="color:<?php echo e($statusColor); ?>;"><?php echo e(ucfirst($ctemRow['connection_status'] ?? 'untested')); ?></strong>
         <?php if (!empty($ctemRow['last_connection_test'])): ?> &middot; last tested <?php echo e($ctemRow['last_connection_test']); ?><?php endif; ?>
@@ -239,7 +239,7 @@ $statusColor = ['connected' => '#16a34a', 'failed' => '#dc2626', 'expired' => '#
 
 <?php if ($ctemRow): ?>
 <div class="card">
-    <h2>2. Evidence signing keys</h2>
+    <h3>2. Evidence signing keys</h3>
     <p class="form-help">CTEM signs every report and history with Ed25519. FairTPRM only accepts reports signed by a key pinned here, and refuses (and records why) anything unsigned or mismatched.</p>
     <?php if ($ctemPinned): ?>
     <table class="table"><thead><tr><th>Pinned key id</th><th>SHA-256 fingerprint</th><th></th></tr></thead><tbody>
@@ -267,7 +267,7 @@ $statusColor = ['connected' => '#16a34a', 'failed' => '#dc2626', 'expired' => '#
 </div>
 
 <div class="card">
-    <h2>3. Quick setup: monitors</h2>
+    <h3>3. Quick setup: monitors</h3>
     <p class="form-help">Creates one continuous monitor per selected check<?php echo $ctemCatalogLive ? ' (catalog from your CTEM)' : ' (built-in catalog; test the connection to load your CTEM\'s own)'; ?>. Then map each monitor to its controls in <a href="grc-monitors.php">GRC &gt; Continuous Monitors</a>; a monitor with no controls collects evidence but changes no control.</p>
     <form method="POST" action="admin.php?section=open-ctem">
         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
@@ -299,7 +299,7 @@ $statusColor = ['connected' => '#16a34a', 'failed' => '#dc2626', 'expired' => '#
 <?php endif; ?>
 
 <div class="card">
-    <h2>4. Let open-ctem read FairTPRM</h2>
+    <h3>4. Let open-ctem read FairTPRM</h3>
     <p class="form-help">In open-ctem's FairTPRM integration, use:</p>
     <ul style="font-size:13px;">
         <li>API base URL: <code><?php echo e($ctemApiBase); ?></code></li>

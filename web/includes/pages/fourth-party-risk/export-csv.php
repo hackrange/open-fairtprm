@@ -2,7 +2,17 @@
 // fourth-party-risk.php: CSV exports. Included in place; runs in the page's scope.
 // Handle CSV exports
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    if ($resultType === 'vendor_tech') {
+    if ($searchMode === 'subprocessors') {
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="subprocessors-' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        csvPutRow($out, ['Subprocessor', 'Domain', 'Country', 'Vendor Count', 'Vendors']);
+        foreach ($spConcentration as $r) {
+            csvPutRow($out, [$r['subprocessor_name'], $r['subprocessor_domain'] ?? '', $r['country'] ?? '', $r['vendor_count'], $r['vendor_names'] ?? '']);
+        }
+        fclose($out);
+        exit;
+    } elseif ($resultType === 'vendor_tech') {
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="vendor-technologies-' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $searchQuery) . '-' . date('Y-m-d') . '.csv"');
         $out = fopen('php://output', 'w');

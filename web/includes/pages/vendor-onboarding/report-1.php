@@ -339,7 +339,7 @@
                                     </div>
                                     <div class="proc-fair-metric">
                                         <div class="label"><?php echo e(t('vendor-onboarding.label_lef')); ?></div>
-                                        <div class="value"><?php echo !empty($fairAnalysis['loss_event_frequency']) ? $fairAnalysis['loss_event_frequency'] . t('vendor-onboarding.events_yr_suffix') : 'N/A'; ?></div>
+                                        <div class="value"><?php echo !empty($fairAnalysis['loss_event_frequency']) ? formatFrequency($fairAnalysis['loss_event_frequency']) . t('vendor-onboarding.events_yr_suffix') : 'N/A'; ?></div>
                                         <div class="desc"><?php echo e(t('vendor-onboarding.desc_lef')); ?></div>
                                     </div>
                                     <div class="proc-fair-metric">

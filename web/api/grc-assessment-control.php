@@ -43,13 +43,14 @@ if (!$input) {
 }
 
 $csrfToken = $input['csrf_token'] ?? '';
-if (!$security->validateCSRFToken($csrfToken)) {
-    echo json_encode(['success' => false, 'error' => 'Invalid CSRF token.']);
+$action = $input['action'] ?? 'list';
+// The notes window reads the controls and the evidence at the same time, so a list request keeps the token it came with
+if (!$security->validateCSRFToken($csrfToken, $action !== 'list')) {
+    echo json_encode(['success' => false, 'error' => 'Invalid CSRF token.', 'csrf_token' => $security->getCSRFToken()]);
     exit;
 }
 
 $newToken = $security->getCSRFToken();
-$action = $input['action'] ?? 'list';
 $requirementId = (int)($input['requirement_id'] ?? 0);
 
 if ($requirementId <= 0) {

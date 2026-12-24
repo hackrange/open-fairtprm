@@ -11,6 +11,8 @@ html[data-theme="dark"] .field-row { border-bottom: 1px solid #313233 }
 html[data-theme="dark"] .field-label { color: #9a9ea7 }
 html[data-theme="dark"] .field-value { color: #aeb6c1 }
 html[data-theme="dark"] .field-note { color: #9a9ea7 }
+html[data-theme="dark"] .result-warning { background: #191812; border: 1px solid #3e371f; color: #f89c70 }
+html[data-theme="dark"] .factor-list { color: #aeb6c1 }
 @media print {
   html[data-theme="dark"] .main-content { background: #161616 }
 }

@@ -12,37 +12,35 @@ trait LockdownServiceScanner
         return $this->getConfigValue('waf_scanner_blocking', '0') === '1';
     }
 
-    /**
-     * Enable or disable automated scanner blocking.
-     * Writes/clears the scanner-detection.conf and reloads Apache.
-     */
+    /** Turn automated scanner blocking on or off. Rate limiting and trusted IPs keep their own settings. */
     public function setScannerBlocking(bool $enabled): bool
     {
-        $conf = $enabled ? $this->buildScannerDetectionConf() : '';
+        return $this->applyProtectionSettings(['waf_scanner_blocking' => $enabled ? '1' : '0']);
+    }
 
-        // Back up current config for rollback
-        $backupConf = file_exists(self::SCANNER_CONF) ? file_get_contents(self::SCANNER_CONF) : '';
-
-        if (!$this->writeFileViaSudo(self::SCANNER_CONF, $conf)) {
-            return false;
-        }
-
-        // Validate before committing
-        if (!$this->apacheConfigTest()) {
-            $this->writeFileViaSudo(self::SCANNER_CONF, $backupConf);
-            error_log('LockdownService::setScannerBlocking: Apache config test failed, rolled back');
-            return false;
-        }
-
-        // Persist and update DB state
-        $this->writeFileViaSudo(self::PERSISTENT_SCANNER, $conf);
-        $this->setConfigValue('waf_scanner_blocking', $enabled ? '1' : '0');
-
-        return $this->reloadApache();
+    /**
+     * What the live firewall files really enforce, read back from disk (the settings only say what was asked for).
+     * engine: On, DetectionOnly (logs, blocks nothing), Off, or '' when the file cannot be read.
+     */
+    public function getActiveProtection(): array
+    {
+        $conf = (string)@file_get_contents(self::SCANNER_CONF);
+        $engine = preg_match('/^SecRuleEngine\s+(\w+)/m', (string)@file_get_contents(self::MODSEC_CONF), $m) ? $m[1] : '';
+        $scanner = str_contains($conf, '"id:400001,');
+        $rate = str_contains($conf, '"id:400062,');
+        return [
+            'engine'     => $engine,
+            'scanner'    => $scanner,
+            'rate_limit' => $rate,
+            'in_sync'    => $scanner === $this->isScannerBlockingEnabled()
+                            && $rate === $this->getRateLimitSettings()['enabled'],
+        ];
     }
 
     /**
      * Build the ModSecurity scanner-detection.conf content.
+     * Three independent parts share the file: trusted IPs, scanner and attack rules, rate limiting. Each is written
+     * only when its own setting says so; the entrypoint rebuilds the file from here at every start.
      * Rules use IDs 400001–400099 and run in phase:1/phase:2 before whitelist
      * evaluation. Covers scanner UA detection, SQL/code injection, SSTI, XSS,
      * path traversal, OAST callbacks, recon probes, and fuzzed input.
@@ -84,16 +82,11 @@ trait LockdownServiceScanner
                 $ipWhitelistBlock .= "# ── SECTION 0: IP Whitelist (skip all rules for trusted IPs) ───────────\n\n";
                 foreach ($ips as $idx => $row) {
                     $ruleId = 399900 + $idx;
+                    if ($ruleId > 399999) break; // the next ids belong to the scanner rules
+                    if (!self::isIpOrRange((string)$row['ip_address'])) continue;
                     $ipEsc = addcslashes($row['ip_address'], '"\\');
-                    if (strpos($row['ip_address'], '/') !== false) {
-                        // CIDR notation
-                        $ipWhitelistBlock .= "SecRule REMOTE_ADDR \"@ipMatch {$ipEsc}\" \\\n";
-                        $ipWhitelistBlock .= "    \"id:{$ruleId},phase:1,allow,nolog,msg:'IP whitelist: {$ipEsc}'\"\n\n";
-                    } else {
-                        // Single IP
-                        $ipWhitelistBlock .= "SecRule REMOTE_ADDR \"@ipMatch {$ipEsc}\" \\\n";
-                        $ipWhitelistBlock .= "    \"id:{$ruleId},phase:1,allow,nolog,msg:'IP whitelist: {$ipEsc}'\"\n\n";
-                    }
+                    $ipWhitelistBlock .= "SecRule REMOTE_ADDR \"@ipMatch {$ipEsc}\" \\\n";
+                    $ipWhitelistBlock .= "    \"id:{$ruleId},phase:1,allow,nolog,msg:'IP whitelist: {$ipEsc}'\"\n\n";
                 }
             }
         } catch (\Exception $e) {
@@ -124,7 +117,7 @@ SecRule IP:req_count "@gt {$rl['requests']}" \
 RL;
         }
 
-        $conf = <<<CONF
+        $head = <<<CONF
 # =============================================================================
 # Open TPRM - Automated Scanner & Attack Detection Rules
 # Managed by Admin > Maintenance > Lockdown > Scanner Blocking
@@ -136,6 +129,10 @@ RL;
 # =============================================================================
 
 {$ipWhitelistBlock}
+CONF;
+        $scannerBlock = !$this->isScannerBlockingEnabled()
+            ? "# Scanner and attack rules are switched off (Admin > Maintenance > Lockdown).\n"
+            : <<<CONF
 # ── SECTION 1: Known Scanner Fingerprints ─────────────────────────────────
 
 # Rule 400001: Block known scanner User-Agent strings
@@ -198,6 +195,14 @@ SecRule REQUEST_URI "@rx (?i)(?:eval\(|compile\(|exec\(|import\s+os|__import__)"
 # Rule 400021: OS command injection patterns
 SecRule REQUEST_URI "@rx (?:;\s*(?:cat|ls|id|whoami|uname|curl|wget|nc|bash|sh)\s|(?:\||\x60)(?:cat|ls|id|whoami|curl|wget))" \
     "id:400021,phase:1,deny,status:403,log,msg:'RCE detected: OS command injection in URI',tag:'attack-rce',t:none,t:urlDecodeUni"
+
+# Rule 400028: an email template may read "Vendor&nbsp;id" or "passport; id card", which rule 400022 takes for a
+# shell command. Only saves and resets on the email template form are let past that one rule. The ctl action sits
+# on the last rule of the chain, so it runs only when both conditions hold.
+SecRule REQUEST_FILENAME "@streq /admin.php" \
+    "id:400028,phase:2,pass,nolog,t:none,chain"
+    SecRule ARGS_POST_NAMES "@rx ^(?:update|reset)_email_template$" \
+        "t:none,ctl:ruleRemoveById=400022"
 
 # Rule 400022: OS command injection in POST body
 SecRule REQUEST_BODY "@rx (?:;\s*(?:cat|ls|id|whoami|uname|curl|wget|nc|bash|sh)\b|(?:\||\x60)(?:cat|ls|id|whoami|curl|wget))" \
@@ -309,8 +314,10 @@ SecRule REQUEST_METHOD "!@rx ^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$" \
 SecRule REQUEST_METHOD "@streq PATCH" \
     "id:400053,phase:1,deny,status:403,log,msg:'Protocol abuse: PATCH outside SCIM',tag:'protocol-abuse',chain"
     SecRule REQUEST_URI "!@rx ^/scim/v2/(?:Users|Groups)/[A-Za-z0-9._-]+(?:[?].*)?$"
-{$rateLimitBlock}
+
 CONF;
+        $conf = $head . "\n" . $scannerBlock . $rateLimitBlock . "\n";
+
         // The error log does not carry the HTTP method; the block list needs it (exceptions are per method).
         return str_replace(",status:403,log,msg:'", ",status:403,log,logdata:'method=%{REQUEST_METHOD}',msg:'", $conf);
     }

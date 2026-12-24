@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'description' => trim($_POST['description'] ?? ''),
                     'category' => in_array($_POST['category'] ?? '', GRCService::policyCategories(), true) ? $_POST['category'] : 'security',
                     'owner_user_id' => !empty($_POST['owner_user_id']) ? (int)$_POST['owner_user_id'] : (int)$user['id'],
-                    'review_frequency_months' => (int)($_POST['review_frequency_months'] ?? 12),
+                    'review_frequency_months' => max(1, min(60, (int)($_POST['review_frequency_months'] ?? 12))),
                     'requires_acknowledgment' => isset($_POST['requires_acknowledgment']) ? 1 : 0,
                     'acknowledgment_deadline_days' => (int)($_POST['acknowledgment_deadline_days'] ?? 30),
                     'ack_groups' => is_array($_POST['ack_groups'] ?? null) ? $_POST['ack_groups'] : [],
@@ -30,6 +30,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $msg = t('grc_policies.title_required');
                 $msgType = 'danger';
             }
+        } elseif ($action === 'update_details' && !$readOnly) {
+            $policyId = (int)($_POST['policy_id'] ?? 0);
+            $field = fn(string $k): string => is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : '';
+            $reason = $policyService->updateDetails($policyId, [
+                'title' => $field('title'), 'description' => $field('description'), 'category' => $field('category'),
+                'owner_user_id' => $field('owner_user_id'), 'review_frequency_months' => $field('review_frequency_months'),
+            ]);
+            if ($reason === '') {
+                $auth->audit((int)$user['id'], 'grc_policy_details', 'grc_policies', $policyId, ['review_frequency_months' => (int)$field('review_frequency_months')]);
+                header('Location: grc-policies.php?view=' . $policyId . '&msg=details_saved');
+                exit;
+            }
+            $msg = t($reason === 'title' ? 'grc_policies.title_required' : 'grc_policies.details_error_' . $reason);
+            $msgType = 'danger';
         } elseif ($action === 'new_version' && !$readOnly) {
             $policyId = (int)($_POST['policy_id'] ?? 0);
             $content = $_POST['content'] ?? '';

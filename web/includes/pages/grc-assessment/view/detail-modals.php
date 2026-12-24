@@ -28,14 +28,14 @@
             ?>
             <?php
                 $isMyTask = (int)($tk['assigned_to'] ?? 0) === (int)$user['id'];
-                $typeLabels = ['evidence_request' => t('grc-assessment.evidence_request'), 'remediation' => t('grc-assessment.remediation'), 'review' => t('grc-assessment.review'), 'documentation' => t('grc-assessment.documentation'), 'implementation' => t('grc-assessment.implementation')];
+                [$stBg, $stFg] = ['in_progress' => ['#dbeafe', '#1e40af'], 'completed' => ['#d1fae5', '#065f46']][$tk['status']] ?? ['#f3f4f6', '#374151'];
             ?>
             <div id="task-row-<?php echo (int)$tk['id']; ?>" style="background:#fff;border:1px solid <?php echo $tkLate ? '#fecaca' : '#e5e7eb'; ?>;border-radius:8px;padding:14px 18px;<?php if ($tkLate) echo 'border-left:3px solid #dc3545;'; ?><?php if ($isDone) echo 'opacity:0.6;'; ?>">
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
                     <span style="font-weight:600;font-size:13px;color:#374151;"><?php echo e($tk['task_ref']); ?></span>
-                    <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:10px;background:<?php echo $pc; ?>20;color:<?php echo $pc; ?>;"><?php echo ucfirst($tk['priority']); ?></span>
-                    <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:10px;background:<?php echo $tk['status'] === 'in_progress' ? '#dbeafe' : ($isDone ? '#d1fae5' : '#f3f4f6'); ?>;color:<?php echo $tk['status'] === 'in_progress' ? '#1e40af' : ($isDone ? '#065f46' : '#374151'); ?>;"><?php echo ucfirst(str_replace('_', ' ', $tk['status'])); ?></span>
-                    <span style="font-size:10px;font-weight:500;padding:1px 8px;border-radius:10px;background:#f3f4f6;color:#6b7280;"><?php echo $typeLabels[$tk['task_type'] ?? 'evidence_request'] ?? ucfirst(str_replace('_', ' ', $tk['task_type'] ?? '')); ?></span>
+                    <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:10px;background:<?php echo $pc; ?>20;color:<?php echo $pc; ?>;"><?php echo e(GRCService::priorityLabel($tk['priority'])); ?></span>
+                    <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:10px;background:<?php echo $stBg; ?>;color:<?php echo $stFg; ?>;"><?php echo e(GRCService::taskStatusLabel($tk['status'])); ?></span>
+                    <span style="font-size:10px;font-weight:500;padding:1px 8px;border-radius:10px;background:#f3f4f6;color:#6b7280;"><?php echo e(GRCService::taskTypeLabel($tk['task_type'])); ?></span>
                     <?php if ($tkLate): ?>
                     <span class="assigned-late-badge"><?php echo e(t('grc-assessment.past_due')); ?></span>
                     <?php endif; ?>
@@ -72,7 +72,8 @@
                     <?php endif; ?>
 
                     <?php if ($canManage): ?>
-                    <select data-action="reassign-task" data-task-id="<?php echo (int)$tk['id']; ?>" style="font-size:11px;padding:2px 6px;border:1px solid #d1d5db;border-radius:4px;background:#fff;">
+                    <button data-action="update-task-status" data-task-id="<?php echo (int)$tk['id']; ?>" data-status="cancelled" class="btn btn-xs" style="font-size:11px;padding:3px 10px;background:#6b7280;color:#fff;border:none;border-radius:4px;cursor:pointer;"><?php echo e(t('grc-tasks.cancel_task')); ?></button>
+                    <select aria-label="<?php echo e(t('grc-tasks.reassign_placeholder') . ' ' . $tk['task_ref']); ?>" data-action="reassign-task" data-task-id="<?php echo (int)$tk['id']; ?>" style="font-size:11px;padding:2px 6px;border:1px solid #d1d5db;border-radius:4px;background:#fff;">
                         <option value=""><?php echo e(t('grc-assessment.reassign')); ?></option>
                         <?php foreach ($users_list as $u): ?>
                         <option value="<?php echo (int)$u['id']; ?>" <?php echo (int)$u['id'] === (int)($tk['assigned_to'] ?? 0) ? 'disabled' : ''; ?>><?php echo e($u['full_name']); ?></option>
@@ -80,6 +81,10 @@
                     </select>
                     <button data-action="delete-task" data-task-id="<?php echo (int)$tk['id']; ?>" data-task-ref="<?php echo e($tk['task_ref']); ?>" class="btn btn-xs btn-danger" style="font-size:10px;padding:3px 8px;" title="<?php echo e(t('grc-assessment.delete_task')); ?>"><?php echo e(t('grc-assessment.delete')); ?></button>
                     <?php endif; ?>
+                </div>
+                <?php elseif ($canManage): ?>
+                <div style="padding-top:6px;border-top:1px solid #f3f4f6;">
+                    <button data-action="update-task-status" data-task-id="<?php echo (int)$tk['id']; ?>" data-status="open" class="btn btn-xs" style="font-size:11px;padding:3px 10px;background:#3b82f6;color:#fff;border:none;border-radius:4px;cursor:pointer;"><?php echo e(t('grc-tasks.reopen')); ?></button>
                 </div>
                 <?php endif; ?>
             </div>
@@ -101,32 +106,32 @@
             </div>
                 <div class="grc-modal-body">
                     <div class="grc-form" style="border:none;padding:0;margin:0;">
-                        <label><?php echo e(t('grc-assessment.title')); ?> <span style="color:#dc3545;">*</span></label>
-                        <input type="text" name="title" value="<?php echo e($assessmentDetail['title']); ?>" required>
-                        <label><?php echo e(t('grc-assessment.description')); ?></label>
+                        <label for="as-title"><?php echo e(t('grc-assessment.title')); ?> <span style="color:#dc3545;">*</span></label>
+                        <input id="as-title" type="text" name="title" value="<?php echo e($assessmentDetail['title']); ?>" required>
+                        <label for="editDescription"><?php echo e(t('grc-assessment.description')); ?></label>
                         <div style="display:flex;gap:6px;align-items:flex-start;">
                             <textarea name="description" id="editDescription" rows="2" style="flex:1;"><?php echo e($assessmentDetail['description'] ?? ''); ?></textarea>
                             <button type="button" class="btn-rewrite" data-action="modal-assist" data-target="editDescription" data-field="description" title="<?php echo e(t('grc-assessment.assistant_rewrite')); ?>"><?php echo e(t('grc-assessment.rewrite')); ?></button>
                         </div>
                         <div class="form-row">
                             <div>
-                                <label><?php echo e(t('grc-assessment.type')); ?></label>
-                                <select name="assessment_type">
-                                    <?php foreach (['initial','periodic','targeted','pre_audit','certification'] as $t): ?>
-                                    <option value="<?php echo $t; ?>" <?php echo $assessmentDetail['assessment_type'] === $t ? 'selected' : ''; ?>><?php echo ucfirst(str_replace('_', ' ', $t)); ?></option>
+                                <label for="as-assessment-type"><?php echo e(t('grc-assessment.type')); ?></label>
+                                <select id="as-assessment-type" name="assessment_type">
+                                    <?php foreach (['initial','periodic','targeted','pre_audit','certification'] as $at): ?>
+                                    <option value="<?php echo $at; ?>" <?php echo $assessmentDetail['assessment_type'] === $at ? 'selected' : ''; ?>><?php echo e(GRCService::assessmentTypeLabel($at)); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div>
-                                <label><?php echo e(t('grc-assessment.status')); ?></label>
-                                <select name="status">
+                                <label for="as-status"><?php echo e(t('grc-assessment.status')); ?></label>
+                                <select id="as-status" name="status">
                                     <?php foreach (['draft','in_progress','under_review','completed','archived'] as $s): ?>
-                                    <option value="<?php echo $s; ?>" <?php echo $assessmentDetail['status'] === $s ? 'selected' : ''; ?>><?php echo ucfirst(str_replace('_', ' ', $s)); ?></option>
+                                    <option value="<?php echo $s; ?>" <?php echo $assessmentDetail['status'] === $s ? 'selected' : ''; ?>><?php echo e(GRCService::assessmentStatusLabel($s)); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                         </div>
-                        <label><?php echo e(t('grc-assessment.scope')); ?></label>
+                        <label for="editScopeSelect"><?php echo e(t('grc-assessment.scope')); ?></label>
                         <select name="scope_id" id="editScopeSelect">
                             <option value=""><?php echo e(t('grc-assessment.select_scope')); ?></option>
                             <?php foreach ($scopes as $sc): ?>
@@ -135,24 +140,27 @@
                             <option value="__new__"><?php echo e(t('grc-assessment.add_new_scope')); ?></option>
                         </select>
                         <div id="editNewScopeFields" style="display:none;margin-top:8px;padding:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
-                            <label style="font-size:12px;"><?php echo e(t('grc-assessment.new_scope_name')); ?></label>
-                            <input type="text" name="new_scope_name" placeholder="<?php echo e(t('grc-assessment.scope_name_placeholder')); ?>">
+                            <label for="as-new-scope" style="font-size:12px;"><?php echo e(t('grc-assessment.new_scope_name')); ?></label>
+                            <input id="as-new-scope" type="text" name="new_scope_name" placeholder="<?php echo e(t('grc-assessment.scope_name_placeholder')); ?>">
                         </div>
-                        <label style="margin-top:8px;"><?php echo e(t('grc-assessment.scope_notes')); ?></label>
+                        <label for="editScope" style="margin-top:8px;"><?php echo e(t('grc-assessment.scope_notes')); ?></label>
                         <div style="display:flex;gap:6px;align-items:flex-start;">
                             <textarea name="scope" id="editScope" rows="2" style="flex:1;"><?php echo e($assessmentDetail['scope'] ?? ''); ?></textarea>
                             <button type="button" class="btn-rewrite" data-action="modal-assist" data-target="editScope" data-field="scope" title="<?php echo e(t('grc-assessment.assistant_rewrite')); ?>"><?php echo e(t('grc-assessment.rewrite')); ?></button>
                         </div>
-                        <label><?php echo e(t('grc-assessment.lead_auditor')); ?></label>
-                        <select name="lead_auditor_id">
+                        <label for="as-lead-auditor-id"><?php echo e(t('grc-assessment.lead_auditor')); ?></label>
+                        <select id="as-lead-auditor-id" name="lead_auditor_id">
                             <option value=""><?php echo e(t('grc-assessment.select')); ?></option>
+                            <?php if ($assessmentDetail['lead_auditor_id'] && !in_array($assessmentDetail['lead_auditor_id'], array_column($users_list, 'id'))): ?>
+                            <option value="<?php echo (int)$assessmentDetail['lead_auditor_id']; ?>" selected><?php echo e($assessmentDetail['lead_auditor_name'] ?? '#' . $assessmentDetail['lead_auditor_id']); ?></option>
+                            <?php endif; ?>
                             <?php foreach ($users_list as $u): ?>
                             <option value="<?php echo $u['id']; ?>" <?php echo (int)$assessmentDetail['lead_auditor_id'] === (int)$u['id'] ? 'selected' : ''; ?>><?php echo e($u['full_name']); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="form-row">
-                            <div><label><?php echo e(t('grc-assessment.planned_start')); ?></label><input type="date" name="planned_start" value="<?php echo e($assessmentDetail['planned_start'] ?? ''); ?>"></div>
-                            <div><label><?php echo e(t('grc-assessment.planned_end')); ?></label><input type="date" name="planned_end" value="<?php echo e($assessmentDetail['planned_end'] ?? ''); ?>"></div>
+                            <div><label for="as-planned-start"><?php echo e(t('grc-assessment.planned_start')); ?></label><input id="as-planned-start" type="date" name="planned_start" value="<?php echo e($assessmentDetail['planned_start'] ?? ''); ?>"></div>
+                            <div><label for="as-planned-end"><?php echo e(t('grc-assessment.planned_end')); ?></label><input id="as-planned-end" type="date" name="planned_end" value="<?php echo e($assessmentDetail['planned_end'] ?? ''); ?>"></div>
                         </div>
                     </div>
                 </div>
@@ -177,13 +185,13 @@
             <div class="grc-modal-body">
                 <input type="hidden" id="taskQuestionId">
                 <div class="grc-form" style="border:none;padding:0;margin:0;">
-                    <label><?php echo e(t('grc-assessment.task_title')); ?> <span style="color:#dc3545;">*</span></label>
+                    <label for="taskTitle"><?php echo e(t('grc-assessment.task_title')); ?> <span style="color:#dc3545;">*</span></label>
                     <input type="text" id="taskTitle" required>
-                    <label><?php echo e(t('grc-assessment.description')); ?></label>
+                    <label for="taskDescription"><?php echo e(t('grc-assessment.description')); ?></label>
                     <textarea id="taskDescription" rows="2"></textarea>
                     <div class="form-row">
                         <div>
-                            <label><?php echo e(t('grc-assessment.type')); ?></label>
+                            <label for="taskType"><?php echo e(t('grc-assessment.type')); ?></label>
                             <select id="taskType">
                                 <option value="evidence_request"><?php echo e(t('grc-assessment.evidence_request')); ?></option>
                                 <option value="remediation"><?php echo e(t('grc-assessment.remediation')); ?></option>
@@ -193,7 +201,7 @@
                             </select>
                         </div>
                         <div>
-                            <label><?php echo e(t('grc-assessment.priority')); ?></label>
+                            <label for="taskPriority"><?php echo e(t('grc-assessment.priority')); ?></label>
                             <select id="taskPriority">
                                 <option value="low"><?php echo e(t('grc-assessment.low')); ?></option>
                                 <option value="medium" selected><?php echo e(t('grc-assessment.medium')); ?></option>
@@ -204,7 +212,7 @@
                     </div>
                     <div class="form-row">
                         <div>
-                            <label><?php echo e(t('grc-assessment.assign_to')); ?></label>
+                            <label for="taskAssignedTo"><?php echo e(t('grc-assessment.assign_to')); ?></label>
                             <select id="taskAssignedTo">
                                 <option value=""><?php echo e(t('grc-assessment.select')); ?></option>
                                 <?php foreach ($users_list as $u): ?>
@@ -213,7 +221,7 @@
                             </select>
                         </div>
                         <div>
-                            <label><?php echo e(t('grc-assessment.due_date')); ?></label>
+                            <label for="taskDueDate"><?php echo e(t('grc-assessment.due_date')); ?></label>
                             <input type="date" id="taskDueDate">
                         </div>
                     </div>
@@ -236,13 +244,13 @@
             <div class="grc-modal-body">
                 <input type="hidden" id="riskQuestionId">
                 <div class="grc-form" style="border:none;padding:0;margin:0;">
-                    <label><?php echo e(t('grc-assessment.risk_title')); ?> <span style="color:#dc3545;">*</span></label>
+                    <label for="riskTitle"><?php echo e(t('grc-assessment.risk_title')); ?> <span style="color:#dc3545;">*</span></label>
                     <input type="text" id="riskTitle" required>
-                    <label><?php echo e(t('grc-assessment.description')); ?></label>
+                    <label for="riskDescription"><?php echo e(t('grc-assessment.description')); ?></label>
                     <textarea id="riskDescription" rows="2"></textarea>
                     <div class="form-row">
                         <div>
-                            <label><?php echo e(t('grc-assessment.category')); ?> <span style="color:#dc3545;">*</span></label>
+                            <label for="riskCategory"><?php echo e(t('grc-assessment.category')); ?> <span style="color:#dc3545;">*</span></label>
                             <select id="riskCategory">
                                 <option value="compliance"><?php echo e(t('grc-assessment.cat_compliance')); ?></option>
                                 <option value="strategic"><?php echo e(t('grc-assessment.cat_strategic')); ?></option>
@@ -254,7 +262,7 @@
                             </select>
                         </div>
                         <div>
-                            <label><?php echo e(t('grc-assessment.status')); ?></label>
+                            <label for="riskStatus"><?php echo e(t('grc-assessment.status')); ?></label>
                             <select id="riskStatus">
                                 <option value="identified" selected><?php echo e(t('grc-assessment.identified')); ?></option>
                                 <option value="assessing"><?php echo e(t('grc-assessment.assessing')); ?></option>
@@ -265,7 +273,7 @@
                     </div>
                     <div class="form-row">
                         <div>
-                            <label><?php echo e(t('grc-assessment.likelihood')); ?> <span style="color:#dc3545;">*</span></label>
+                            <label for="riskLikelihood"><?php echo e(t('grc-assessment.likelihood')); ?> <span style="color:#dc3545;">*</span></label>
                             <select id="riskLikelihood">
                                 <option value="rare"><?php echo e(t('grc-assessment.rare')); ?></option>
                                 <option value="unlikely"><?php echo e(t('grc-assessment.unlikely')); ?></option>
@@ -275,7 +283,7 @@
                             </select>
                         </div>
                         <div>
-                            <label><?php echo e(t('grc-assessment.impact')); ?> <span style="color:#dc3545;">*</span></label>
+                            <label for="riskImpact"><?php echo e(t('grc-assessment.impact')); ?> <span style="color:#dc3545;">*</span></label>
                             <select id="riskImpact">
                                 <option value="insignificant"><?php echo e(t('grc-assessment.insignificant')); ?></option>
                                 <option value="minor"><?php echo e(t('grc-assessment.minor')); ?></option>
@@ -285,7 +293,7 @@
                             </select>
                         </div>
                     </div>
-                    <label><?php echo e(t('grc-assessment.risk_owner')); ?></label>
+                    <label for="riskOwner"><?php echo e(t('grc-assessment.risk_owner')); ?></label>
                     <select id="riskOwner">
                         <option value=""><?php echo e(t('grc-assessment.select')); ?></option>
                         <?php foreach ($users_list as $u): ?>
