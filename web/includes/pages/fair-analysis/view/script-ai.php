@@ -8,6 +8,26 @@
         var fairAiCsrf = <?php echo json_encode($csrfToken); ?>;
         var lastReview = null;
 
+        // Which of the three record counts are blank. Names them beside the boxes and offers to fill in zeros.
+        function blankCounts() {
+            return ['pii_record_count', 'spii_record_count', 'sox_record_count'].map(function (id) { return document.getElementById(id); })
+                .filter(function (el) { return el && el.value.trim() === ''; });
+        }
+        function askForCounts() {
+            var blank = blankCounts();
+            var box = document.getElementById('countsMissing');
+            document.getElementById('countsMissingNames').textContent = blank.map(function (el) {
+                return document.querySelector('label[for="' + el.id + '"]').textContent.replace(/^\s*\d+\.\s*/, '').trim();
+            }).join(', ');
+            box.hidden = blank.length === 0;
+            if (blank.length) { box.scrollIntoView({ block: 'center' }); blank[0].focus({ preventScroll: true }); }
+            return blank.length > 0;
+        }
+        document.getElementById('countsZeroBtn').addEventListener('click', function () {
+            blankCounts().forEach(function (el) { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+            document.getElementById('countsMissing').hidden = true;
+        });
+
         function runAIAnalysis() {
             var btn = document.getElementById('aiAnalysisBtn');
             var loading = document.getElementById('aiAnalysisLoading');
@@ -25,7 +45,7 @@
                 spii_record_count: (document.getElementById('spii_record_count') || {}).value || '',
                 sox_record_count: (document.getElementById('sox_record_count') || {}).value || '',
                 data_classification: (document.getElementById('data_classification') || {}).value || '',
-                data_sharing: (document.getElementById('medium_of_data') || {}).value || '',
+                data_sharing: (document.getElementById('data_sharing') || {}).value || '',
                 business_impact: (document.getElementById('business_impact') || {}).value || '0',
                 vulnerability_management: (document.getElementById('vulnerability_management') || {}).value || '',
                 patch_management: (document.getElementById('patch_management') || {}).value || '',
@@ -38,6 +58,7 @@
                 alert('Please select or enter a vendor name before running analysis.');
                 return;
             }
+            if (askForCounts()) return;
 
             btn.disabled = true;
             btn.innerHTML = '<img src="app/icons/hourglass-01.svg" alt="" width="16" height="16" style="vertical-align: middle; margin-right: 6px; filter: brightness(0) invert(0.3);">Analyzing...';

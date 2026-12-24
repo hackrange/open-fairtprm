@@ -215,6 +215,8 @@ no reverse proxy.**
 ## Features
 
 - **FAIR Analysis** — Expected yearly loss per vendor from frequency and loss per event, as a point estimate
+- **FAIR Evidence & History** — Reads all completed questionnaires and the vendor's certificates (an expired or undated ISO 27001 certificate lowers nothing), keeps every saved version of an analysis, and calculates form entries and CSV imports the same way. The result is one figure, not a simulated range
+- **Public Registries** — Optional lookup of vendors in the FedRAMP Marketplace list, compared on your server; people confirm each match
 - **Vendor Onboarding** — Intake workflows with stakeholder assignments and approvals
 - **Vendor Assessments** — Configurable assessment templates (ISO 27001, Tier 2, custom)
 - **Security Rating Scores (SRS)** — UpGuard and Shodan integration for continuous scoring

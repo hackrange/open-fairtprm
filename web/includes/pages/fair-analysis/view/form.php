@@ -282,6 +282,17 @@
                                       placeholder="<?php echo e(t('fair-analysis.ph_compliance_questionnaire')); ?>"><?php echo e($analysis['compliance_questionnaire'] ?? ''); ?></textarea>
                         </div>
 
+                        <?php $importedAnswers = array_filter([$analysis['data_classification'] ?? '', $analysis['data_sharing'] ?? '']); // an import can set them ?>
+                        <div class="form-row-2"<?php echo $importedAnswers ? '' : ' hidden'; ?>>
+                            <?php foreach (['data_classification', 'data_sharing'] as $f): ?>
+                            <div class="form-group">
+                                <label for="<?php echo $f; ?>"><?php echo e(t('fair-analysis.lbl_' . $f)); ?></label>
+                                <input type="text" id="<?php echo $f; ?>" name="<?php echo $f; ?>" class="form-control" maxlength="500" value="<?php echo e($analysis[$f] ?? ''); ?>">
+                                <small style="color: #666; font-size: 12px;"><?php echo e(t('fair-analysis.hint_imported')); ?></small>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+
                         <p class="fair-count-note"><?php echo e(t('fair-analysis.counts_note')); ?></p>
                         <div class="form-row-3">
                             <div class="form-group">
@@ -305,6 +316,10 @@
                                        placeholder="<?php echo e(t('fair-analysis.ph_sox_count')); ?>">
                                 <small style="color: #666; font-size: 12px;">$<?php echo number_format($calculationDefaults['sox_breach_penalty'], 2); ?> flat fine</small>
                             </div>
+                        </div>
+                        <div class="fair-count-missing" id="countsMissing" role="alert" hidden>
+                            <?php echo e(t('fair-analysis.counts_blank')); ?> <strong id="countsMissingNames"></strong>
+                            <button type="button" id="countsZeroBtn" class="btn btn-secondary"><?php echo e(t('fair-analysis.counts_zero_btn')); ?></button>
                         </div>
 
                         <div class="form-row-2">

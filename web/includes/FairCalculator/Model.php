@@ -359,10 +359,10 @@ trait FairCalculatorModel
     {
         if (!self::lowExposureCapApplies($data)) return $results;
 
+        // Only the yearly amount is held; frequency and loss per event stay as calculated, so their product is the
+        // amount before the limit.
+        $results['low_exposure_cap_applied'] = $results['annualized_loss_expectancy'] > self::LOW_RISK_ALE_CAP;
         $results['annualized_loss_expectancy'] = min($results['annualized_loss_expectancy'], self::LOW_RISK_ALE_CAP);
-        $results['secondary_loss'] = $results['cost_of_outage'] * self::REPUTATIONAL_DAMAGE_PERCENT;
-        $results['loss_magnitude'] = $results['primary_loss'] + $results['secondary_loss'];
-        $results['low_exposure_cap_applied'] = true;
 
         return $results;
     }

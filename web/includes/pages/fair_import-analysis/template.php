@@ -43,7 +43,7 @@ if (isset($_GET['download_template'])) {
         'GDPR, HIPAA compliant', 'Medium risk - adequate controls',
         'Medium threat level', '1', 'B', '100000', '50000', '10000',
         'Completed - Medium risk rating', 'Completed - Satisfactory controls',
-        'Completed - Compliant', 'Confidential', 'Yes', 'High - critical system',
+        'Completed - Compliant', 'Confidential', 'Yes', '100000',
         'Good - 99.9% uptime', 'AWS, Google Cloud', 'Subcontractors assessed',
         'Security questionnaires completed', 'Compliance verified',
         '5000000', '250000', '100000', '50000', '75000', '25000'

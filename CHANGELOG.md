@@ -66,6 +66,32 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Public registries.** A vendor's Documents tab can show what the FedRAMP
+  Marketplace lists for it: service, status, impact level and date. The whole
+  public list is downloaded once a day and compared on your server, so no vendor
+  name is sent. Matches are suggestions: Cyber TPRM and administrators confirm or
+  reject them, others read. A later change of status is shown. A listing changes
+  no score and is no certificate on file. Off until the Scheduler job "Public
+  Registries" is switched on.
+- **FAIR form: stored zeros are kept.** A record count of 0 on the vendor or an
+  older analysis came up blank even when its other counts were filled in, and
+  the assisted analysis then stopped with an error. It stays 0 now. When all three
+  are unknown, the page names the blank boxes and offers one button to enter 0.
+- **FAIR: form and CSV import agree.** The import read two answers the form did
+  not know, data classification and data sharing, so submitting an imported
+  analysis again changed its result. The form now shows and keeps them. The
+  assisted analysis no longer reads "medium of data" as a sharing answer, and an
+  import saves the full cost breakdown.
+- **FAIR import: "No" for ISO 27001 means no.** Text such as "No" or "false" in
+  that column was saved as no but calculated as yes, which lowered the loss by
+  45%. Yes, no, true, false, 1 and 0 are read now, anything else is refused.
+  Check earlier imports that used text in that column. Negative or broken record
+  counts are refused instead of read as 0, and the sample file imports.
+- **FAIR: figures add up.** For a vendor under the $1,000 rule, frequency times
+  loss per event gives the yearly loss before the limit. The page names the limit
+  only when it lowered the amount.
+- **Raw data export names CVEs.** The technologies section of the export wrote
+  "Array" in place of the CVE numbers.
 - **FAIR dashboard: active vendors and evaluations apart.** The expected yearly
   loss counts active (approved) vendors only. A second line shows vendors that
   are still being evaluated: what they would add. Inactive, rejected and

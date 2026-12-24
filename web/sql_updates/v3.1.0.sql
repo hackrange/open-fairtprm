@@ -9726,3 +9726,35 @@ UPDATE `vendor_srs_scores` SET `source` = @srs_src, `max_score` = @srs_max WHERE
 -- Legal performs FAIR analyses of vendors (its own; others' stay read-only).
 INSERT IGNORE INTO `acl_group_permissions` (`group_id`, `permission_id`)
 SELECT g.id, p.id FROM `acl_groups` g JOIN `acl_permissions` p WHERE g.group_name = 'legal' AND p.permission_code = 'analysis.create';
+
+-- Public certification registries (FedRAMP Marketplace): a copy of the published list, and which entries are a vendor.
+CREATE TABLE IF NOT EXISTS `registry_entries` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `registry` varchar(20) NOT NULL,
+  `external_id` varchar(40) NOT NULL COMMENT 'Id of the entry in the registry',
+  `provider` varchar(255) NOT NULL,
+  `service` varchar(255) NOT NULL DEFAULT '',
+  `status` varchar(60) NOT NULL DEFAULT '',
+  `level` varchar(40) NOT NULL DEFAULT '',
+  `website_host` varchar(255) NOT NULL DEFAULT '',
+  `listed_on` date DEFAULT NULL COMMENT 'Authorization date given by the registry',
+  `listed` tinyint(1) NOT NULL DEFAULT 1 COMMENT '0 = no longer in the published list',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_registry_entry` (`registry`, `external_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Copies of public certification registries';
+
+CREATE TABLE IF NOT EXISTS `vendor_registry_matches` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_request_id` int(10) unsigned NOT NULL,
+  `entry_id` int(10) unsigned NOT NULL,
+  `decision` enum('confirmed','rejected') NOT NULL,
+  `seen_status` varchar(60) NOT NULL DEFAULT '' COMMENT 'Status when decided; a later change is shown',
+  `seen_level` varchar(40) NOT NULL DEFAULT '',
+  `decided_by` int(10) unsigned DEFAULT NULL,
+  `decided_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_vendor_entry` (`vendor_request_id`, `entry_id`),
+  CONSTRAINT `fk_registry_match_vendor` FOREIGN KEY (`vendor_request_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_registry_match_entry` FOREIGN KEY (`entry_id`) REFERENCES `registry_entries` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_registry_match_user` FOREIGN KEY (`decided_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Decisions: which registry entries are a vendor';

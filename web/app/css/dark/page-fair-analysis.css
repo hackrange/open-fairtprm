@@ -38,6 +38,7 @@ html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { ba
 html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }
 html[data-theme="dark"] .fair-iso-note { color: #f89c70 }
 html[data-theme="dark"] .fair-count-note { color: #a3a3a3 }
+html[data-theme="dark"] .fair-count-missing { border: 1px solid #3e371f; background: #191810; color: #f89c70 }
 /* Hand-written fixes. */
 html[data-theme="dark"] .section-header h3 { color: #ffffff; }
 

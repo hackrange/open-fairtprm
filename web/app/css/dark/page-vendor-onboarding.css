@@ -73,6 +73,12 @@ html[data-theme="dark"] .template-card { background: #161616; border: 2px solid 
 html[data-theme="dark"] .template-card:hover { border-color: var(--theme-header-color); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) }
 html[data-theme="dark"] .template-card-title { color: #bbc3ce }
 html[data-theme="dark"] .template-card-desc { color: #9a9ea7 }
+html[data-theme="dark"] .reg-card { border: 1px solid #363739; color: #aeb6c1 }
+html[data-theme="dark"] .reg-card h4 { color: #bcbcbc }
+html[data-theme="dark"] .reg-card p, html[data-theme="dark"] .reg-meta { color: #9a9ea7 }
+html[data-theme="dark"] .reg-row { border-top: 1px solid #363739 }
+html[data-theme="dark"] .reg-changed { color: #f89c70 }
+html[data-theme="dark"] .reg-row button { border: 1px solid #3c3e41; background: #161616; color: #aeb6c1 }
 html[data-theme="dark"] .template-card-meta { color: #9ca3af }
 html[data-theme="dark"] .proc-report .proc-container { color: #bbc3ce }
 html[data-theme="dark"] .proc-report .proc-report-header .report-info h1 { color: #c5cbd8 }

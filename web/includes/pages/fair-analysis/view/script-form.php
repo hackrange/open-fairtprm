@@ -174,15 +174,7 @@
                 }
 
                 // PII/SPII/SOX
-                if (piiInput && (!piiInput.value || piiInput.value === '0') && data.pii_record_count > 0) {
-                    piiInput.value = data.pii_record_count; fieldsPopulated++;
-                }
-                if (spiiInput && (!spiiInput.value || spiiInput.value === '0') && data.spii_record_count > 0) {
-                    spiiInput.value = data.spii_record_count; fieldsPopulated++;
-                }
-                if (soxInput && (!soxInput.value || soxInput.value === '0') && data.sox_record_count > 0) {
-                    soxInput.value = data.sox_record_count; fieldsPopulated++;
-                }
+                fieldsPopulated += fillCounts(data);
 
                 // Security score
                 if (securityScoreInput && !securityScoreInput.value && data.security_score) {
@@ -355,21 +347,25 @@
                 card.style.display = hasIntel ? 'block' : 'none';
             }
 
+            // Counts of the vendor record. One real number means somebody filled them in: then a 0 there means none.
+            function fillCounts(source) {
+                const pairs = [[piiInput, source.pii_record_count], [spiiInput, source.spii_record_count], [soxInput, source.sox_record_count]];
+                if (!pairs.some(p => Number(p[1]) > 0)) return 0;
+                let filled = 0;
+                pairs.forEach(function (p) {
+                    if (!p[0] || p[1] === null || p[1] === undefined || p[1] === '') return;
+                    if (p[0].value === '' || (p[0].value === '0' && Number(p[1]) > 0)) { p[0].value = p[1]; filled++; }
+                });
+                return filled;
+            }
+
             function selectVendor(vendor) {
                 // Fill vendor name and domain immediately
                 if (vendorNameInput) vendorNameInput.value = vendor.name || '';
                 if (domainInput) domainInput.value = vendor.domain || '';
 
                 // Fill basic fields from search results
-                if (piiInput && (!piiInput.value || piiInput.value === '0') && vendor.pii_record_count > 0) {
-                    piiInput.value = vendor.pii_record_count;
-                }
-                if (spiiInput && (!spiiInput.value || spiiInput.value === '0') && vendor.spii_record_count > 0) {
-                    spiiInput.value = vendor.spii_record_count;
-                }
-                if (soxInput && (!soxInput.value || soxInput.value === '0') && vendor.sox_record_count > 0) {
-                    soxInput.value = vendor.sox_record_count;
-                }
+                fillCounts(vendor);
                 if (businessImpactInput && !businessImpactInput.value && vendor.business_impact) {
                     businessImpactInput.value = vendor.business_impact;
                 }

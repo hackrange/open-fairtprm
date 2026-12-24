@@ -14,10 +14,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
         $counts = [];
         foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) $counts[$f] = FairCalculator::recordCount($_POST[$f] ?? null);
 
+        // An amount that cannot be read for certain is asked for, not guessed: the rule of the import
+        $unclear = array_filter(['business_impact', 'vendor_cyber_insurance_coverage'], fn($f) => trim((string)($_POST[$f] ?? '')) !== '' && FairCalculator::plainAmount((string)$_POST[$f]) === null);
+
         if (empty($vendorName)) {
             $error = t('fair-analysis.vendor_name_required');
         } elseif (!isset($_POST['save_draft']) && in_array(null, $counts, true)) {
             $error = t('fair-analysis.counts_required');
+        } elseif ($unclear) {
+            $f = reset($unclear);
+            $error = t('fair_import-analysis.amount_unclear', $f, mb_substr((string)$_POST[$f], 0, 60));
         } else {
             try {
                 // Fields that need encryption
@@ -32,7 +38,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     'business_impact', 'vendor_performance',
                     'third_party_vendor_list', 'third_party_risk_assessment',
                     'third_party_security_questionnaire', 'third_party_compliance_questionnaire',
-                    'vendor_cyber_insurance_coverage'
+                    'vendor_cyber_insurance_coverage',
+                    'data_classification', 'data_sharing' // answered by an import; both count in the figure
                 ];
 
                 $encryptedData = [
@@ -80,24 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     // Calculate FAIR metrics with real security intelligence
                     $fairResults = FairCalculator::calculate($decryptedData, $vendorOnboardingId);
 
-                    // Store FAIR calculation results (encrypted)
-                    $encryptedData['loss_event_frequency'] = $encryption->encrypt((string)$fairResults['loss_event_frequency']);
-                    $encryptedData['loss_magnitude'] = $encryption->encrypt((string)$fairResults['loss_magnitude']);
-                    $encryptedData['primary_loss_magnitude'] = $encryption->encrypt((string)$fairResults['primary_loss']);
-                    $encryptedData['secondary_loss_magnitude'] = $encryption->encrypt((string)$fairResults['secondary_loss']);
-                    $encryptedData['ale'] = $encryption->encrypt((string)$fairResults['annualized_loss_expectancy']);
-                    $encryptedData['recommended_liability'] = $encryption->encrypt((string)$fairResults['recommended_liability']);
-                    $encryptedData['risk_output'] = $fairResults['risk_level'];
-                    $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults));
-
-                    // Store auto-calculated financial fields (encrypted)
-                    $encryptedData['cost_of_outage'] = $encryption->encrypt((string)$fairResults['cost_of_outage']);
-                    $encryptedData['sec_fines'] = $encryption->encrypt((string)$fairResults['sec_fines']);
-                    $encryptedData['compliance_fines'] = $encryption->encrypt((string)$fairResults['compliance_fines']);
-                    $encryptedData['total_cost_of_breach'] = $encryption->encrypt((string)$fairResults['total_cost_of_breach']);
-                    $encryptedData['pii_breach_cost'] = $encryption->encrypt((string)$fairResults['pii_breach_cost']);
-                    $encryptedData['spii_breach_cost'] = $encryption->encrypt((string)$fairResults['spii_breach_cost']);
-                    $encryptedData['sox_breach_cost'] = $encryption->encrypt((string)$fairResults['sox_breach_cost']);
+                    $encryptedData = array_replace($encryptedData, FairCalculator::savedResults($fairResults, $encryption));
                 }
 
                 // The analysis and its version are saved together or not at all

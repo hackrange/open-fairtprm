@@ -1956,7 +1956,7 @@
 
 <div class="doc-section" id="admin-general">
     <h2>管理门户：常规设置</h2>
-    <p><span class="menu-label">管理</span> &rarr; <span class="menu-label">常规</span> 包含公司名称、平台地址、会话超时、账户锁定前允许的登录失败次数、活动日志保留时长、时区、<a href="#language">语言</a>和<a href="#admin-branding">品牌设置</a>。点击 <span class="btn-label">保存配置</span> 应用更改。会话超时（5 分钟至 24 小时）、登录失败次数（1 至 50）和锁定时间（1 分钟至 24 小时）按保存的值执行。</p><p>在<span class="menu-label">用户</span>中，因登录失败而锁定的账户会显示锁定截止时间。您可以立即解锁；设置新密码也会解除锁定。只有超级管理员才能解锁管理员账户。</p><p>在 <span class="menu-label">Lockdown</span> 中，扫描器拦截、速率限制和受信任地址是相互独立的设置，页面会显示当前生效的防火墙规则。防火墙开启时也可以保存电子邮件模板。</p><p>在 <span class="menu-label">Scheduler</span> 中，<strong>Certificate Expiry Reminders</strong> 任务在您开启之前保持关闭。您可以在任务列表下方选择收件人：所有活跃的 Cyber TPRM 用户、电子邮件地址列表，或两者皆选。</p>
+    <p><span class="menu-label">管理</span> &rarr; <span class="menu-label">常规</span> 包含公司名称、平台地址、会话超时、账户锁定前允许的登录失败次数、活动日志保留时长、时区、<a href="#language">语言</a>和<a href="#admin-branding">品牌设置</a>。点击 <span class="btn-label">保存配置</span> 应用更改。会话超时（5 分钟至 24 小时）、登录失败次数（1 至 50）和锁定时间（1 分钟至 24 小时）按保存的值执行。</p><p>在<span class="menu-label">用户</span>中，因登录失败而锁定的账户会显示锁定截止时间。您可以立即解锁；设置新密码也会解除锁定。只有超级管理员才能解锁管理员账户。</p><p>在 <span class="menu-label">Lockdown</span> 中，扫描器拦截、速率限制和受信任地址是相互独立的设置，页面会显示当前生效的防火墙规则。防火墙开启时也可以保存电子邮件模板。</p><p>在 <span class="menu-label">Scheduler</span> 中，<strong>Certificate Expiry Reminders</strong> 任务在您开启之前保持关闭。您可以在任务列表下方选择收件人：所有活跃的 Cyber TPRM 用户、电子邮件地址列表，或两者皆选。</p><p>Scheduler 中的 <strong>Public Registries</strong> 任务在您开启之前保持关闭。它每天下载一次 FedRAMP Marketplace 公开列表，不会发送任何供应商数据。随后供应商的<span class="menu-label">文档</span>选项卡会提示可能匹配的条目。只有 Cyber TPRM 和管理员可以确认或否决。条目不会改变任何评分，也不等于存档证书。</p>
 </div>
 
 <div class="doc-section" id="admin-branding">

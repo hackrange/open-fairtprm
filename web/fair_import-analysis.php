@@ -110,6 +110,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                             if ($text !== '') $row[$f] = (string)$amount;
                         }
 
+                        // Read once, so that the saved box and the calculation cannot differ
+                        $iso = FairCalculator::yesNo($row['iso_27001_certified'] ?? '');
+                        if ($iso === null) throw new Exception(t('fair_import-analysis.yes_no_unclear', 'iso_27001_certified', mb_substr((string)$row['iso_27001_certified'], 0, 60)));
+                        $row['iso_27001_certified'] = $iso ? 1 : 0;
+
                         // A count that is not there is asked for: 0 says the vendor holds none
                         foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) {
                             if (($row[$f] = FairCalculator::recordCount($row[$f] ?? null)) === null) throw new Exception(t('fair_import-analysis.count_missing', $f));
@@ -143,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $encryptedData['vendor_name'] = $row['vendor_name'];
                         $encryptedData['vendor_domain'] = $row['vendor_domain'] ?? null;
                         $encryptedData['security_score'] = $row['security_score'];
-                        $encryptedData['iso_27001_certified'] = ($row['iso_27001_certified'] ?? '0') == '1' ? 1 : 0;
+                        $encryptedData['iso_27001_certified'] = $row['iso_27001_certified'];
                         $encryptedData['securityscorecard_rating'] = !empty($row['securityscorecard_rating']) ? $row['securityscorecard_rating'] : null;
                         $encryptedData['pii_record_count'] = $row['pii_record_count'];
                         $encryptedData['spii_record_count'] = $row['spii_record_count'];
@@ -157,15 +162,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $importVendorId = FairCalculator::vendorIdByName($row['vendor_name']);
                         $fairResults = FairCalculator::calculate($row, $importVendorId);
 
-                        // Store the FAIR results (also encrypted, because paranoia is a feature)
-                        $encryptedData['loss_event_frequency'] = $encryption->encrypt((string)$fairResults['loss_event_frequency']);
-                        $encryptedData['loss_magnitude'] = $encryption->encrypt((string)$fairResults['loss_magnitude']);
-                        $encryptedData['primary_loss_magnitude'] = $encryption->encrypt((string)$fairResults['primary_loss']);
-                        $encryptedData['secondary_loss_magnitude'] = $encryption->encrypt((string)$fairResults['secondary_loss']);
-                        $encryptedData['ale'] = $encryption->encrypt((string)$fairResults['annualized_loss_expectancy']);
-                        $encryptedData['recommended_liability'] = $encryption->encrypt((string)$fairResults['recommended_liability']);
-                        $encryptedData['risk_output'] = $fairResults['risk_level'];
-                        $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults));
+                        // The same columns the form saves; the calculated amounts replace any in the file
+                        $encryptedData = array_replace($encryptedData, FairCalculator::savedResults($fairResults, $encryption));
                         $encryptedData['completed_at'] = date('Y-m-d H:i:s');
 
                         // Shove it into the database

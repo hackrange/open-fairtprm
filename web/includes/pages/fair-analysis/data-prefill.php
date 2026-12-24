@@ -16,13 +16,9 @@ if ($onboardingId > 0 && !$analysisId) {
             $analysis = [
                 'vendor_name' => $onboardingSource['vendor_name'] ?? '',
                 'vendor_domain' => $onboardingSource['vendor_domain'] ?? '',
-                // A stored 0 may mean "never answered" (the default of earlier versions): the form asks for it
-                'pii_record_count' => $onboardingSource['pii_record_count'] ?: null,
-                'spii_record_count' => $onboardingSource['spii_record_count'] ?: null,
-                'sox_record_count' => $onboardingSource['sox_record_count'] ?: null,
                 'business_impact' => $onboardingSource['business_impact'] ?? '',
                 'scope_of_work' => $onboardingSource['product_service_description'] ?? '',
-            ];
+            ] + FairCalculator::storedCounts($onboardingSource);
 
             // Pre-populate security score grade from combined score if available
             $combined = $srsService->getCombinedScore($onboardingSource);

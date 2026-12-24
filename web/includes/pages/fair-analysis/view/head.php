@@ -161,5 +161,7 @@
         .fair-iso-note { display: block; color: #92400e; font-size: 12px; margin-top: 4px; }
         .fair-iso-note[hidden] { display: none; }
         .fair-count-note { color: #666; font-size: 12px; margin: 0 0 8px; }
+        .fair-count-missing { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #fde68a; border-radius: 6px; background: #fefce8; color: #92400e; font-size: 13px; }
+        .fair-count-missing .btn { margin-left: 8px; }
     </style>
 </head>

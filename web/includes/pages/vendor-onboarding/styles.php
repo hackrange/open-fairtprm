@@ -525,6 +525,15 @@
             margin: 0 0 12px 0;
             line-height: 1.4;
         }
+        .reg-card { margin-bottom: 20px; padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; color: #374151; }
+        .reg-card h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #333; }
+        .reg-card p, .reg-meta { margin: 0; font-size: 12px; color: #6b7280; }
+        .reg-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-top: 1px solid #e5e7eb; margin-top: 10px; }
+        .reg-name { font-weight: 600; overflow-wrap: anywhere; }
+        .reg-changed { font-size: 12px; font-weight: 600; color: #92400e; }
+        .reg-row form { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+        .reg-row button { padding: 5px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #374151; font: inherit; font-size: 12px; cursor: pointer; }
+        .reg-card summary { margin-top: 10px; font-size: 12px; cursor: pointer; }
         .template-card-meta {
             font-size: 12px;
             color: #9ca3af;

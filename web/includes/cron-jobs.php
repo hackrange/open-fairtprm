@@ -132,6 +132,15 @@ function cronJobDefinitions(): array
             'history_key'     => 'certificate-reminders',
             'default_enabled' => '0',
         ],
+        'public_registries' => [
+            'name'            => 'Public Registries',
+            'description'     => 'Downloads the public FedRAMP Marketplace list and suggests matching vendors on their Documents tab. No vendor data is sent',
+            'script'          => 'public-registries.php',
+            'log'             => '/var/log/php/cron-public-registries.log',
+            'default_schedule' => '30 8 * * *',
+            'history_key'     => 'public-registries',
+            'default_enabled' => '0',
+        ],
         'assessment_reminders' => [
             'name'            => 'Assessment Reminders',
             'description'     => 'Sends reminder emails for pending vendor assessments',

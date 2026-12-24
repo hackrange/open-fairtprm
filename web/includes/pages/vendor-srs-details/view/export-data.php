@@ -218,7 +218,7 @@
                         'port' => $t['detected_port'] ? (int)$t['detected_port'] : '',
                         'confidence' => $t['detection_confidence'] ?? '',
                         'method' => $t['detection_method'] ?? '',
-                        'cves' => is_array($cves) ? implode('; ', $cves) : '',
+                        'cves' => is_array($cves) ? implode('; ', array_filter(array_map(fn($c) => is_array($c) ? (string)($c['id'] ?? '') : (string)$c, $cves))) : '',
                         'last_seen' => !empty($t['last_seen_at']) ? date('M j, Y', strtotime($t['last_seen_at'])) : '',
                     ];
                 }, $vendorTechnologies))); ?>;

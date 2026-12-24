@@ -80,8 +80,6 @@ if ($editMode = ($analysisId > 0)) {
 
     // Counts nobody has saved on this form since it tells 0 from "not answered": the form asks again
     if (!$db->fetchOne("SELECT id FROM fair_analysis_versions WHERE analysis_id = :a AND event IN ('created', 'edited', 'imported') LIMIT 1", [':a' => $analysisId])) {
-        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) {
-            if (empty($analysis[$f])) $analysis[$f] = null;
-        }
+        $analysis = array_replace($analysis, FairCalculator::storedCounts($analysis));
     }
 }

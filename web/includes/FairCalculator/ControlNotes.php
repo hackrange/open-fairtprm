@@ -152,11 +152,48 @@ trait FairCalculatorControlNotes
         return $reasons;
     }
 
-    /** A record count from a form, file or database: null when it was not answered, which is not the same as 0. */
+    /** Every calculated column of an analysis, encrypted, ready to save. The form and the import both store this. */
+    public static function savedResults(array $results, Encryption $encryption): array
+    {
+        $columns = ['risk_output' => $results['risk_level'], 'calc_factors' => $encryption->encrypt(self::factorsRecord($results))];
+        foreach (['loss_event_frequency' => 'loss_event_frequency', 'loss_magnitude' => 'loss_magnitude', 'primary_loss_magnitude' => 'primary_loss',
+            'secondary_loss_magnitude' => 'secondary_loss', 'ale' => 'annualized_loss_expectancy', 'recommended_liability' => 'recommended_liability',
+            'cost_of_outage' => 'cost_of_outage', 'sec_fines' => 'sec_fines', 'compliance_fines' => 'compliance_fines', 'total_cost_of_breach' => 'total_cost_of_breach',
+            'pii_breach_cost' => 'pii_breach_cost', 'spii_breach_cost' => 'spii_breach_cost', 'sox_breach_cost' => 'sox_breach_cost'] as $column => $result) {
+            $columns[$column] = $encryption->encrypt((string)$results[$result]);
+        }
+        return $columns;
+    }
+
+    /** Yes or no from a file: true, false, or null when the text is neither. An empty cell is no. */
+    public static function yesNo($value): ?bool
+    {
+        return match (strtolower(trim((string)$value))) {
+            '1', 'yes', 'y', 'true' => true,
+            '', '0', 'no', 'n', 'false' => false,
+            default => null,
+        };
+    }
+
+    /**
+     * A record count from a form, file or database: null when it was not answered, which is not the same as 0.
+     * A negative or broken number is no answer either.
+     */
     public static function recordCount($value): ?int
     {
         $value = trim((string)$value);
-        return is_numeric($value) ? max(0, (int)$value) : null;
+        return preg_match('/^\d{1,10}(\.0+)?$/', $value) ? (int)$value : null;
+    }
+
+    /**
+     * The three counts of a record saved before 0 and "not answered" were told apart. Where one of them is a real
+     * number, somebody filled them in and a 0 means none. Three zeros may just be the old default: they come back null.
+     */
+    public static function storedCounts(array $row): array
+    {
+        $counts = [];
+        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) $counts[$f] = self::recordCount($row[$f] ?? null);
+        return max(array_map('intval', $counts)) > 0 ? $counts : array_fill_keys(array_keys($counts), null);
     }
 
     /**
