@@ -237,6 +237,15 @@ try {
         'new' => ['filename' => $safeFilename, 'document_type' => $documentType, 'vendor_request_id' => $vendorRequestId]
     ]);
 
+    if ($contractType === VendorCoiService::DOC_TYPE) {
+        try {
+            $limits = json_decode((string)($_POST['coi_limits'] ?? ''), true);
+            (new VendorCoiService($db))->onDocumentFiled((int)$docId, is_array($limits) ? $limits : [], (int)$user['id']);
+        } catch (Throwable $e) {
+            error_log('Certificate of insurance record: ' . $e->getMessage()); // the document itself is filed
+        }
+    }
+
     echo json_encode([
         'success' => true,
         'document_id' => $docId,

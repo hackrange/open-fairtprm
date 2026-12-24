@@ -309,6 +309,9 @@ function fillProviderSettings(provider) {
         document.getElementById('smtp_host').value = preset.host;
         document.getElementById('smtp_port').value = preset.port;
         document.getElementById('smtp_encryption').value = preset.encryption;
+        document.getElementById('smtp_username').placeholder = {mailgun: 'postmaster@mg.yourdomain.com', sendgrid: 'apikey', amazon_ses: 'AKIA...'}[provider] || 'user@yourdomain.com';
+        document.getElementById('mailgunNotes').hidden = provider !== 'mailgun';
+        document.getElementById('ms365Notes').hidden = provider !== 'office365';
 
         var helpText = document.getElementById('smtp_host').parentElement.querySelector('.form-help');
         if (helpText) {

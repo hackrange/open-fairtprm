@@ -59,13 +59,13 @@ function generateSOC2SectionsWithAI($ai, $auditContext, $orgName, $auditPeriod, 
     $messages = [
         [
             'role' => 'system',
-            'content' => 'You are a senior CPA and IT audit partner writing a SOC 2 Type II report following AICPA standards. Write professional, formal audit report content suitable for distribution to user entities and their auditors.
+            'content' => 'You help an organization write up the self-assessment of its own controls against the AICPA Trust Services Criteria. No independent auditor took part: write as the organization\'s management, never as an auditor, and never state an audit opinion or that anyone "examined" the system.
 
 CRITICAL RULES:
 - Write in formal, professional audit language using Arial/sans-serif formatting
 - Use the EXACT organization name "' . $escapedOrg . '" — do NOT use placeholders
 - Write in present perfect or past tense appropriate for completed audit work
-- Include standard AICPA SOC 2 report language
+- Follow the section structure of a SOC 2 report
 - Be specific to the Trust Services Criteria categories assessed
 - Reference specific TSC criteria numbers where appropriate
 - Every section must contain COMPLETE, SUBSTANTIVE content — no placeholder text like "[Describe...]" or "[Insert...]"
@@ -73,7 +73,7 @@ CRITICAL RULES:
 
 You must respond with ONLY valid JSON (no markdown fences). Return an object with these keys, each containing a "title" and "content" (HTML-formatted string with <p>, <ul>, <li>, <strong>, <em> tags):
 
-- "opinion": "Section I: Independent Service Auditor\'s Report" — formal audit opinion with Scope, Responsibilities, and Opinion subsections
+- "opinion": "Section I: Self-Assessment Summary" — Scope, Responsibilities and Result subsections; the organization assesses itself, no audit opinion
 - "assertion": "Section II: Management\'s Assertion" — management responsibility and assertion statement
 - "system_description": "Section III: Description of the System" — MUST include ALL of these subsections with substantive content (2+ paragraphs each):
   * System Overview — what the system does and services provided
@@ -87,7 +87,7 @@ You must respond with ONLY valid JSON (no markdown fences). Return an object wit
         ],
         [
             'role' => 'user',
-            'content' => "Generate the SOC 2 Type II report sections for this audit:\n\n$auditContext\n\nIMPORTANT: Every section must have complete, substantive content. The system_description section MUST include detailed Infrastructure, Software, People, Procedures, and Data subsections with realistic content. Do NOT leave any placeholders or brackets.\n\nRespond with ONLY the JSON object."
+            'content' => "Generate the self-assessment report sections for this audit:\n\n$auditContext\n\nIMPORTANT: Every section must have complete, substantive content. The system_description section MUST include detailed Infrastructure, Software, People, Procedures, and Data subsections with realistic content. Do NOT leave any placeholders or brackets.\n\nRespond with ONLY the JSON object."
         ]
     ];
 
@@ -116,7 +116,7 @@ You must respond with ONLY valid JSON (no markdown fences). Return an object wit
  */
 function generateSOC2TemplateSections($orgName, $auditPeriod, $audit, $requirements, $controls, $findings, $categorySummary, $complianceRate, $assessedReqs, $totalReqs, $compliantReqs, $nonCompliantReqs) {
     $auditorName = htmlspecialchars($audit['lead_auditor_name'] ?? '[Lead Auditor Name]', ENT_QUOTES, 'UTF-8');
-    $scopeName = htmlspecialchars($audit['scope_name'] ?? '[System Name]', ENT_QUOTES, 'UTF-8');
+    $scopeName = htmlspecialchars(trim((string)($audit['scope_name'] ?? '')) ?: 'in-scope', ENT_QUOTES, 'UTF-8');
     $h = function($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
     // The company name is typed by an admin and goes into section HTML below: encode it once here.
     $orgName = $h((string)$orgName);
@@ -134,25 +134,18 @@ function generateSOC2TemplateSections($orgName, $auditPeriod, $audit, $requireme
             . "<p>Organizations seeking an official SOC 2 Type II report should engage a licensed CPA firm authorized to perform such attestation engagements.</p>",
     ];
 
-    // Section I: Independent Service Auditor's Report
-    $qualifiedText = count($findings) > 0
-        ? 'Except for the matters described in the findings section below, in our opinion,'
-        : 'In our opinion,';
-
+    // Section I: what management assessed and what it found. Never the words of an independent auditor.
     $sections['opinion'] = [
-        'title' => "Section I: Independent Service Auditor's Report",
-        'content' => "<p><strong>Independent Service Auditor&rsquo;s Report</strong></p>"
-            . "<p>To the Management of $orgName:</p>"
-            . "<p><strong>Scope</strong></p>"
-            . "<p>We have examined $orgName&rsquo;s description of its $scopeName system (the &ldquo;system description&rdquo;) and the suitability of the design and operating effectiveness of controls to meet the criteria for the "
+        'title' => 'Section I: Self-Assessment Summary',
+        'content' => "<p><strong>Scope</strong></p>"
+            . "<p>$orgName assessed its own controls over the $scopeName system against the "
             . implode(', ', array_map($h, array_keys($categorySummary)))
-            . " Trust Services Categories established by the American Institute of Certified Public Accountants (AICPA) in its <em>2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy</em> (applicable trust services criteria) throughout the period $auditPeriod (the &ldquo;description criteria&rdquo;).</p>"
-            . "<p><strong>Service Organization&rsquo;s Responsibilities</strong></p>"
-            . "<p>$orgName has provided its assertion in Section II that the description fairly presents the system that was designed and implemented throughout the period $auditPeriod, based on the criteria in DC section 200A, <em>2018 Description Criteria for a Description of a Service Organization&rsquo;s System in a SOC 2 Report</em>. $orgName is responsible for (1) preparing the description and its assertion, (2) designing, implementing, and operating controls to meet the applicable trust services criteria, and (3) selecting the trust services categories and the applicable criteria to be included in the scope of the engagement.</p>"
-            . "<p><strong>Service Auditor&rsquo;s Responsibilities</strong></p>"
-            . "<p>Our responsibility is to express an opinion on the fairness of the presentation of the description and on the suitability of the design and operating effectiveness of the controls to meet the applicable trust services criteria, based on our examination. We conducted our examination in accordance with attestation standards established by the AICPA and the standards applicable to attestation engagements contained in <em>Government Auditing Standards</em>. Those standards require that we plan and perform our examination to obtain reasonable assurance about whether, in all material respects, the description is fairly presented and the controls were suitably designed and operating effectively to meet the applicable trust services criteria throughout the period $auditPeriod.</p>"
-            . "<p><strong>Opinion</strong></p>"
-            . "<p>$qualifiedText the description fairly presents the $scopeName system that was designed and implemented throughout the period $auditPeriod, in accordance with the description criteria. The controls stated in the description were suitably designed and operating effectively to provide reasonable assurance that the applicable trust services criteria were met throughout the period $auditPeriod.</p>"
+            . " categories of the AICPA <em>2017 Trust Services Criteria</em> for the period $auditPeriod.</p>"
+            . "<p><strong>Responsibilities</strong></p>"
+            . "<p>$orgName is responsible for the description of the system, for its controls and for this assessment. No independent auditor examined them, and this section is not an auditor&rsquo;s opinion.</p>"
+            . "<p><strong>Result</strong></p>"
+            . "<p>$assessedReqs of $totalReqs requirements were assessed: $compliantReqs met and $nonCompliantReqs not met. "
+            . (count($findings) > 0 ? 'The findings section below lists ' . count($findings) . ' finding(s).' : 'No findings were recorded.') . "</p>"
             . "<p style='margin-top:20px;'>$auditorName<br>$auditPeriod</p>",
     ];
 
@@ -334,7 +327,7 @@ function generateGenericReport($audit, $requirements, $controls, $findings, $cat
     // Reuse the template approach from SOC2 with framework-agnostic language
     $h = function($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
     $auditorName = htmlspecialchars($audit['lead_auditor_name'] ?? '[Lead Auditor Name]', ENT_QUOTES, 'UTF-8');
-    $scopeName = htmlspecialchars($audit['scope_name'] ?? '[System Name]', ENT_QUOTES, 'UTF-8');
+    $scopeName = htmlspecialchars(trim((string)($audit['scope_name'] ?? '')) ?: 'in-scope', ENT_QUOTES, 'UTF-8');
     // Company and framework names are user-typed and go into section HTML below: encode them once here.
     $orgName = $h((string)$orgName);
     $frameworkName = $h((string)$frameworkName);

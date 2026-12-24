@@ -227,7 +227,7 @@
 
                                 <?php if (!empty($r['created_at'])): ?>
                                 <span style="color: #64748b; font-weight: 600;"><?php echo e(t('admin_lockdown.label_created')); ?></span>
-                                <span><?php echo e(date('M j, Y g:i A', strtotime($r['created_at']))); ?></span>
+                                <span><?php echo e(formatLocalTime((string)$r['created_at'])); ?></span>
                                 <?php endif; ?>
                             </div>
                         </td>

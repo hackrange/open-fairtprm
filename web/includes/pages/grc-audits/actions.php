@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$readOnly) {
                     'title' => $findingTitle,
                     'description' => trim($_POST['finding_description'] ?? '') ?: null,
                     'severity' => $_POST['severity'] ?? 'medium',
+                    'finding_type' => in_array($_POST['finding_type'] ?? '', ['nonconformity', 'observation', 'opportunity', 'strength'], true) ? $_POST['finding_type'] : 'nonconformity',
                     'status' => 'open',
                     'control_id' => !empty($_POST['control_id']) ? (int)$_POST['control_id'] : null,
                     'requirement_id' => !empty($_POST['requirement_id']) ? (int)$_POST['requirement_id'] : null,

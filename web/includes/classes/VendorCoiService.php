@@ -151,6 +151,24 @@ class VendorCoiService
         if ($file && $by > 0) $this->queueAi($coiId, $file, $by);
     }
 
+    /**
+     * A certificate uploaded by hand on the vendor's Documents tab counts like a returned one: contracts and FAIR read
+     * its dates and limits, and AI reads the file. $limits is what the person typed, by coverage.
+     */
+    public function onDocumentFiled(int $documentId, array $limits, int $userId): void
+    {
+        $d = $this->db->fetchOne('SELECT * FROM vendor_documents WHERE id = :id AND contract_type = :t', [':id' => $documentId, ':t' => self::DOC_TYPE]);
+        if (!$d || $this->db->fetchOne('SELECT id FROM vendor_coi WHERE document_id = :d', [':d' => $documentId])) return;
+        $coiId = (int)$this->db->insert('vendor_coi', [
+            'vendor_request_id' => (int)$d['vendor_request_id'],
+            'document_id' => $documentId,
+            'effective_date' => $d['contract_creation_date'],
+            'expiration_date' => $d['contract_expiration_date'],
+            'coverages' => $this->enc()->encrypt(json_encode(self::cleanCoverages($limits))),
+        ]);
+        $this->queueAi($coiId, $d, $userId);
+    }
+
     /** One vendor_coi row with its coverages (and the AI read) decrypted. */
     private function hydrate(?array $r): ?array
     {

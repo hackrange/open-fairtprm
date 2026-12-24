@@ -171,6 +171,8 @@ try {
     // so changes show up on the vendor dashboard without re-submitting
     if ($assessment['vendor_request_id']) {
         $assessmentService->syncFieldToVendor($assessment['id'], $questionId, $value);
+        Database::getInstance()->query("UPDATE vendor_onboarding_requests SET last_autosave = ? WHERE id = ? AND status = 'draft' AND last_autosave IS NOT NULL",
+            [date('Y-m-d H:i:s'), (int)$assessment['vendor_request_id']]);
     }
 
     // Recalculate completion percentage so the progress bar updates live

@@ -133,7 +133,7 @@
         <tr><td><strong>खरीद</strong></td><td>विक्रेता ऑनबोर्डिंग अनुरोध बनाना और प्रबंधित करना, विक्रेता दस्तावेज़ अपलोड करना, साइबर समीक्षा पर नज़र रखना, और Legal के लिए अनुबंध अनुरोध दर्ज करना</td></tr>
         <tr><td><strong>कानूनी</strong></td><td>विक्रेताओं तक Procurement जैसी पहुंच, साथ ही CCPA वेंडर, कानूनी मूल्यांकन भेजना और उनके अंतरालों की समीक्षा करना, अनुबंध (CLM) प्रबंधित करना, बातचीत के लिए विक्रेता के FAIR और SRS विवरण पढ़ना, और विक्रेताओं का FAIR विश्लेषण करना (हर व्यक्ति केवल अपने विश्लेषण संपादित करता है)</td></tr>
         <tr><td><strong>हस्ताक्षर प्राधिकारी</strong></td><td>केवल CLM चालू होने पर: Legal द्वारा सौंपे जाने पर ऐप में कंपनी की ओर से अनुबंधों पर हस्ताक्षर करना। <a href="#legal-clm-signing-authorities">हस्ताक्षर प्राधिकारी</a> देखें</td></tr>
-        <tr><td><strong>Stakeholder</strong></td><td>अपने स्वयं के विक्रेता अनुरोध देखें और उन्हें असाइन किए गए कार्यों पर प्रतिक्रिया दें</td></tr>
+        <tr><td><strong>Stakeholder</strong></td><td>अपने स्वयं के विक्रेता अनुरोध देखें और उन्हें असाइन किए गए कार्यों पर प्रतिक्रिया दें। विक्रेता के पृष्ठ पर उन्हें Assessments, Risks, Documents या Subprocessors टैब नहीं मिलते।</td></tr>
         <tr><td><strong>Posture Management</strong></td><td>केवल तब जब Grip कनेक्टेड हो: Shadow SaaS में उन कनेक्टेड SaaS टेनेंट के लिए <strong>पोस्चर प्रबंधन</strong> और <strong>ITDR</strong> देखें जो एक प्रशासक प्रदान करता है, और उनके निष्कर्षों के लिए छूट का <strong>अनुरोध</strong> करें। देखें <a href="#posture-management-role">Posture Management भूमिका</a>।</td></tr>
     </table>
 
@@ -149,11 +149,11 @@
         <li>अपने प्रशासक द्वारा प्रदान किया गया <span class="field-label">Username</span> और <span class="field-label">Password</span> दर्ज करें।</li>
         <li>यदि आपके खाते के लिए दो-कारक प्रमाणीकरण (TOTP) सक्षम है, तो अपना प्रमाणीकरक ऐप (Google Authenticator, Microsoft Authenticator, आदि) खोलें और संकेत मिलने पर 6-अंकीय कोड दर्ज करें।</li>
         <li>आप <strong>Dashboard</strong> पर पहुंचेंगे। शीर्ष बार "Welcome, [Your Name]" दिखाता है जिसमें Admin (यदि आप प्रशासक हैं), Profile और Logout के लिंक हैं।</li>
-        <li>बाएं साइडबार को देखें। यदि आप <strong>Cyber GRC</strong> या <strong>Administrator</strong> समूह में हैं, तो साइडबार में <span class="menu-label">GRC Module</span> दिखेगा। GRC नेविगेशन विस्तारित करने के लिए उस पर क्लिक करें।</li>
+        <li>बाएं साइडबार को देखें। यदि आप <strong>Administrator</strong>, <strong>Cyber GRC</strong>, या <strong>Auditor</strong> समूह में हैं, तो साइडबार में <span class="menu-label">GRC Module</span> दिखेगा। GRC नेविगेशन विस्तारित करने के लिए उस पर क्लिक करें। GRC Contributors को भी यह दिखता है, पर पृष्ठों की छोटी सूची के साथ।</li>
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/dashboard.png" alt="The platform dashboard after logging in" loading="lazy">
-        <figcaption><strong>डैशबोर्ड।</strong> साइन इन करने के बाद आप यहाँ पहुंचते हैं। शीर्ष बार (ऊपर दाईं ओर) में <strong>Admin</strong>, <strong>Profile</strong>, और <strong>Logout</strong> हैं। बायां साइडबार आपका मुख्य मेनू है।</figcaption>
+        <figcaption><strong>डैशबोर्ड।</strong> साइन इन करने के बाद आप यहाँ पहुंचते हैं। शीर्ष बार (ऊपर दाईं ओर) में <strong>Profile</strong> और <strong>Logout</strong> हैं, और यदि आप प्रशासक हैं तो <strong>Admin</strong> भी। बायां साइडबार आपका मुख्य मेनू है, और कार्ड वे मॉड्यूल दिखाते हैं जिन्हें आपके समूह खोल सकते हैं।</figcaption>
     </figure>
 </div>
 
@@ -191,11 +191,11 @@
         <tr><td><strong><a href="#legal-clm-renewals">नवीनीकरण और नोटिस</a></strong></td><td>नोटिस की अंतिम तिथियाँ, नवीनीकरण निर्णय, ईमेल अलर्ट, सूचना पत्र और इस बात का प्रमाण कि नोटिस भेजा गया था।</td><td>Legal, Procurement</td></tr>
         <tr><td><strong><a href="#legal-clm-ai">प्लेबुक, AI समीक्षा और रनबुक</a></strong></td><td>अनुबंध को Legal की अपनी स्थितियों के अनुसार जाँचें, उसके बारे में प्रश्न पूछें, और छूटी हुई सुरक्षा शर्तें ट्रैक किए गए परिवर्तनों के रूप में जोड़ें।</td><td>Legal</td></tr>
         <tr><td><strong><a href="#legal-clm-insurance">बीमा प्रमाणपत्र</a></strong></td><td>विक्रेताओं से उनका प्रमाणपत्र माँगें और उसकी तुलना अनुबंध द्वारा आवश्यक बीमा कवर से करें।</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#tprm-srs">सुरक्षा रेटिंग के और स्रोत</a></strong></td><td>UpGuard के साथ Bitsight, SecurityScorecard और Black Kite।</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#tprm-srs">सुरक्षा रेटिंग के और स्रोत</a></strong></td><td>Bitsight, SecurityScorecard और Black Kite विक्रेता स्कोर दे सकते हैं।</td><td>Admins</td></tr>
         <tr><td><strong><a href="#navigation">खोज बॉक्स और सेटिंग्स होम</a></strong></td><td>कोई भी पृष्ठ खोजने के लिए <code>/</code> या <code>Ctrl+K</code> दबाएँ। एडमिन सेटिंग्स क्षेत्र के अनुसार समूहित हैं।</td><td>सभी</td></tr>
         <tr><td><strong><a href="#dashboard-modules">डार्क मोड</a></strong></td><td>हल्का, गहरा, या अपने डिवाइस के अनुसार।</td><td>सभी</td></tr>
         <tr><td><strong><a href="#language">भाषा सेटिंग</a></strong></td><td>प्लेटफ़ॉर्म को 8 भाषाओं में उपयोग करें। प्रत्येक व्यक्ति अपनी भाषा चुनता है; एडमिन तय करते हैं कि कौन सी भाषाएं उपलब्ध हैं।</td><td>सभी</td></tr>
-        <tr><td><strong><a href="#onboarding-workflow">Procurement Onboarding &amp; Vendor ID</a></strong></td><td>साइबर समीक्षा के लिए सबमिट करने से पहले एक विक्रेता को खरीद के माध्यम से ऑनबोर्ड किया जाना चाहिए और उसके पास एक वैध Vendor ID (VID) होनी चाहिए।</td><td>Procurement, Stakeholders</td></tr>
+        <tr><td><strong><a href="#onboarding-workflow">Procurement Onboarding &amp; Vendor ID</a></strong></td><td>विक्रेता पर Submit for Review बटन के लिए Procurement Onboarding का Yes होना और वैध Vendor ID (VID) चाहिए। ऑनबोर्डिंग फ़ॉर्म से भेजे गए अनुरोध को इनमें से कुछ नहीं चाहिए।</td><td>Procurement, Stakeholders</td></tr>
         <tr><td><strong><a href="#ai-review">विक्रेताओं के लिए AI Review</a></strong></td><td>उन विक्रेताओं के लिए एक समर्पित समीक्षा स्थिति जिनकी सेवाएं AI का उपयोग करती हैं, साथ ही "Force AI Review" क्रिया।</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#procurement-cyber-status">Procurement Cyber Status</a></strong></td><td>समीक्षाधीन विक्रेताओं को दिखाने वाला एक लाइव पृष्ठ, साइबर टीम द्वारा खरीद के साथ साझा किए गए अपडेट का चल रहा इतिहास, और एक साप्ताहिक ईमेल डाइजेस्ट।</td><td>Procurement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#shadow-saas-grip">Grip Shadow SaaS एकीकरण</a></strong></td><td>आपके संगठन में उपयोग किए जाने वाले SaaS ऐप्स स्वचालित रूप से खोजें और उन्हें Shadow SaaS सूची में लाएं।</td><td>Admins</td></tr>
@@ -236,13 +236,13 @@
     <table class="doc-table">
         <tr><th>भाषा</th><th>मेनू में दिखाया गया</th></tr>
         <tr><td>English</td><td>English</td></tr>
-        <tr><td>Spanish</td><td>Espa&ntilde;ol</td></tr>
-        <tr><td>Italian</td><td>Italiano</td></tr>
-        <tr><td>Ukrainian</td><td>&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072;</td></tr>
-        <tr><td>Chinese (Simplified)</td><td>&#20013;&#25991;&#65288;&#31616;&#20307;&#65289;</td></tr>
-        <tr><td>Hindi</td><td>&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</td></tr>
-        <tr><td>French</td><td>Fran&ccedil;ais</td></tr>
-        <tr><td>Portuguese</td><td>Portugu&ecirc;s</td></tr>
+        <tr><td>Spanish</td><td>Espa&ntilde;ol (Spanish)</td></tr>
+        <tr><td>Italian</td><td>Italiano (Italian)</td></tr>
+        <tr><td>Ukrainian</td><td>&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072; (Ukrainian)</td></tr>
+        <tr><td>Chinese (Simplified)</td><td>&#20013;&#25991; (&#31616;&#20307;), Chinese (Simplified)</td></tr>
+        <tr><td>Hindi</td><td>&#2361;&#2367;&#2344;&#2381;&#2342;&#2368; (Hindi)</td></tr>
+        <tr><td>French</td><td>Fran&ccedil;ais (French)</td></tr>
+        <tr><td>Portuguese</td><td>Portugu&ecirc;s (Portuguese)</td></tr>
     </table>
     <p class="callout callout-info" style="margin-top:0;"><strong>केवल वे भाषाएं जो आपके प्रशासक ने चालू की हैं, आपकी सूची में दिखाई देंगी।</strong> English हमेशा उपलब्ध है और इसे बंद नहीं किया जा सकता।</p>
 
@@ -315,13 +315,13 @@
     </div>
 
     <h3>विक्रेता पृष्ठ पर VAT</h3>
-    <p>विक्रेता का VAT नंबर विक्रेता ऑनबोर्डिंग पृष्ठ पर <strong>Vendor Information</strong> कार्ड में दिखाया गया है। यदि कोई VAT फ़ाइल पर नहीं है, तो एक <strong>&ldquo;+ Add VAT&rdquo;</strong> बटन दिखाई देता है जो सीधे VAT फ़ील्ड पर फोकस के साथ संपादन मोड में जाता है।</p>
+    <p>विक्रेता का VAT नंबर विक्रेता के पृष्ठ (शीर्षक Vendor Dashboard) पर <strong>Vendor Information</strong> कार्ड में दिखाया गया है। यदि कोई VAT फ़ाइल पर नहीं है, तो एक <strong>&ldquo;+ Add VAT&rdquo;</strong> बटन दिखाई देता है जो सीधे VAT फ़ील्ड पर फोकस के साथ संपादन मोड में जाता है।</p>
 
     <h3>VAT नंबर से विक्रेता खोजना</h3>
     <p>प्लेटफ़ॉर्म के ऊपरी-दाएं में <strong>quick search</strong> बॉक्स अब विक्रेता नाम, डोमेन और स्टेकहोल्डर के साथ-साथ VAT नंबर पर भी मेल खाता है। किसी विक्रेता के अपने नाम, डोमेन या VAT नंबर पर सीधे मेल हमेशा पहले दिखाए जाते हैं।</p>
 
     <h2>Procurement Onboarding स्कोरिंग बैनर</h2>
-    <p>जब किसी विक्रेता की <strong>Procurement Onboarding</strong> स्थिति <strong>No</strong> पर सेट होती है, तो एक बैनर अब स्पष्ट करता है कि <em>जब तक विक्रेता Procurement Onboarding पूरा नहीं करता, स्वचालित विक्रेता स्कोरिंग अक्षम है</em>। यह विक्रेता ऑनबोर्डिंग पृष्ठ और संबंधित मूल्यांकन प्रश्न के नीचे दोनों जगह दिखाई देता है, और उत्तर बदलने के साथ तुरंत अपडेट होता है।</p>
+    <p>जब किसी विक्रेता की <strong>Procurement Onboarding</strong> स्थिति <strong>No</strong> पर सेट होती है, तो एक बैनर अब स्पष्ट करता है कि <em>जब तक विक्रेता Procurement Onboarding पूरा नहीं करता, स्वचालित विक्रेता स्कोरिंग अक्षम है</em>। यह विक्रेता के पृष्ठ पर और संबंधित मूल्यांकन प्रश्न के नीचे दोनों जगह दिखाई देता है, और उत्तर बदलने के साथ तुरंत अपडेट होता है।</p>
 
     <h2>मूल्यांकन सबमिट करना: पहले आवश्यक फ़ील्ड जांची जाती हैं</h2>
     <p>जब कोई विक्रेता मूल्यांकन पर <strong>Submit</strong> पर क्लिक करता है, तो प्लेटफ़ॉर्म अब जमाकर्ता के attestation विवरण मांगने से <em>पहले</em> यह जांचता है कि हर आवश्यक प्रश्न का उत्तर दिया गया है। पहले एक गायब उत्तर केवल attestation भरने के बाद रिपोर्ट किया जाता था, जिससे उसे दोबारा भरना पड़ता था।</p>
@@ -385,11 +385,11 @@
         <li>बाएं साइडबार में, इसे विस्तारित करने के लिए <span class="menu-label">GRC Module</span> पर क्लिक करें।</li>
         <li>इसे विस्तारित करने के लिए <span class="menu-label">Assessment &amp; Audit</span> अनुभाग पर क्लिक करें।</li>
         <li><span class="menu-label">Assessment Questionnaire</span> पर क्लिक करें। यह मुख्य मूल्यांकन पृष्ठ खोलता है।</li>
-        <li>पृष्ठ के शीर्ष पर, आपको एक <span class="btn-label">+ New Assessment</span> बटन दिखाई देगा। उस पर क्लिक करें।</li>
+        <li>पृष्ठ के शीर्ष पर, आपको एक <span class="btn-label">New Assessment</span> बटन दिखाई देगा। उस पर क्लिक करें।</li>
         <li>एक फ़ॉर्म दिखाई देगा। निम्नलिखित फ़ील्ड भरें:
             <ul>
                 <li><span class="field-label">Title</span> &mdash; अपने मूल्यांकन को एक वर्णनात्मक नाम दें। उदाहरण: <code>2026 Annual Security Assessment - ACME Corp</code></li>
-                <li><span class="field-label">Assessment Type</span> &mdash; मूल्यांकन का प्रकार चुनें:
+                <li><span class="field-label">Description</span> &mdash; वैकल्पिक। यह मूल्यांकन किस लिए है, इस पर एक छोटा नोट।</li><li><span class="field-label">Type</span> &mdash; मूल्यांकन का प्रकार चुनें:
                     <ul>
                         <li><strong>Initial</strong> &mdash; आपका पहला-कभी मूल्यांकन (नए उपयोगकर्ताओं के लिए अनुशंसित)</li>
                         <li><strong>Periodic</strong> &mdash; एक नियमित आवर्ती मूल्यांकन (जैसे, वार्षिक समीक्षा)</li>
@@ -423,12 +423,12 @@
         <tr><td><span class="status-label">Draft</span></td><td>मूल्यांकन बनाया गया है लेकिन काम अभी शुरू नहीं हुआ है। प्रश्नों के उत्तर दिए जा सकते हैं।</td></tr>
         <tr><td><span class="status-label">In Progress</span></td><td>सक्रिय मूल्यांकन &mdash; टीम के सदस्य प्रश्नों के उत्तर दे रहे हैं और साक्ष्य अपलोड कर रहे हैं।</td></tr>
         <tr><td><span class="status-label">Under Review</span></td><td>सभी प्रश्नों के उत्तर दिए गए &mdash; एक प्रमुख लेखापरीक्षक या सत्यापनकर्ता प्रतिक्रियाओं की समीक्षा कर रहा है।</td></tr>
-        <tr><td><span class="status-label">Completed</span></td><td>मूल्यांकन समाप्त और अंतिम रूप दिया गया है। प्रतिक्रियाएं लॉक हैं।</td></tr>
-        <tr><td><span class="status-label">Archived</span></td><td>रिकॉर्ड के लिए रखा गया ऐतिहासिक मूल्यांकन। अब सक्रिय नहीं।</td></tr>
+        <tr><td><span class="status-label">Completed</span></td><td>मूल्यांकन समाप्त हो गया है। पूर्ण किया गया मूल्यांकन हटाया नहीं जा सकता।</td></tr>
+        <tr><td><span class="status-label">Archived</span></td><td>रिकॉर्ड के लिए रखा गया ऐतिहासिक मूल्यांकन। अब सक्रिय नहीं। इसे इसकी पिछली स्थिति के साथ वापस लाने के लिए <span class="btn-label">Unarchive</span> पर क्लिक करें।</td></tr>
     </table>
     <figure class="doc-figure">
         <img src="app/docs/grc-assessment.png" alt="Assessment list on the Assessment Questionnaire page" loading="lazy">
-        <figcaption><strong>GRC Module &rarr; Assessment Questionnaire.</strong> प्रत्येक मूल्यांकन अपने संदर्भ, शीर्षक, प्रकार, स्थिति, प्रमुख लेखापरीक्षक, वर्तमान CSF स्कोर और अनुपालन %, और नियोजित तिथि के साथ सूचीबद्ध है। एक शुरू करने के लिए <span class="btn-label">+ New Assessment</span> का उपयोग करें, या किसी मौजूदा को जारी रखने के लिए <span class="btn-label">Open</span> का उपयोग करें। शीर्ष पर स्थिति टैब सूची को फ़िल्टर करते हैं।</figcaption>
+        <figcaption><strong>GRC Module &rarr; Assessment Questionnaire.</strong> प्रत्येक मूल्यांकन अपने संदर्भ, शीर्षक, प्रकार, स्थिति, प्रमुख लेखापरीक्षक, वर्तमान CSF स्कोर और अनुपालन %, और नियोजित तिथि के साथ सूचीबद्ध है। एक शुरू करने के लिए <span class="btn-label">New Assessment</span> का उपयोग करें, या किसी मौजूदा को जारी रखने के लिए <span class="btn-label">Open</span> का उपयोग करें। शीर्ष पर स्थिति टैब सूची को फ़िल्टर करते हैं।</figcaption>
     </figure>
 </div>
 
@@ -460,8 +460,8 @@
     <h3>प्रश्नों के उत्तर कैसे दें</h3>
     <ol class="steps">
         <li><span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Assessment Questionnaire</span> पर जाएं।</li>
-        <li>यदि आपके पास एकाधिक मूल्यांकन हैं, तो पृष्ठ के शीर्ष पर ड्रॉपडाउन से सही एक चुनें।</li>
-        <li>आपको 15 सुरक्षा डोमेन सूचीबद्ध दिखाई देंगे। किसी डोमेन नाम पर क्लिक करें (जैसे, <strong>GOV - Governance &amp; Leadership</strong>) उसे विस्तारित करने और उसके प्रश्न देखने के लिए।</li>
+        <li>सूची में अपना मूल्यांकन खोजें और <span class="btn-label">Open</span> पर क्लिक करें।</li>
+        <li>आपको 15 सुरक्षा डोमेन टैब की एक पंक्ति के रूप में सूचीबद्ध दिखाई देंगे (GOV, IAM, DSP, आदि)। किसी डोमेन के प्रश्न देखने के लिए उसके टैब पर क्लिक करें, या हर प्रश्न देखने के लिए <strong>All Domains</strong> पर।</li>
         <li>प्रत्येक प्रश्न के लिए, आपको दो जानकारी प्रदान करनी होगी:
             <ul>
                 <li><span class="field-label">Maturity Rating</span> &mdash; इस नियंत्रण का आपके संगठन का कार्यान्वयन कितना परिपक्व है? स्केल डिफ़ॉल्ट रूप से 1&ndash;4 है, या 1&ndash;5 जब कस्टम परिपक्वता मॉडल कॉन्फ़िगर किया गया हो (देखें <a href="#admin-risk-scoring">कॉन्फ़िगर करने योग्य परिपक्वता मॉडल</a>)। डिफ़ॉल्ट स्तर लेबल:
@@ -483,7 +483,7 @@
             </ul>
         </li>
         <li>वैकल्पिक रूप से, अपने उत्तर की व्याख्या करने के लिए <span class="field-label">Notes</span> जोड़ें। यह अत्यधिक अनुशंसित है &mdash; लेखापरीक्षक आपका तर्क देखना चाहेंगे।</li>
-        <li>आपकी प्रतिक्रियाएं काम करते समय <strong>स्वतः-सहेजी</strong> जाती हैं। आपको सहेजें बटन क्लिक करने की आवश्यकता नहीं है।</li>
+        <li>आपकी प्रतिक्रियाएं काम करते समय <strong>स्वतः-सहेजी</strong> जाती हैं। आपको सहेजें बटन क्लिक करने की आवश्यकता नहीं है। यदि आप ऐसा उत्तर बदलते हैं जो पहले ही सत्यापित हो चुका था, तो वह वापस Pending हो जाता है ताकि उसकी फिर से जांच की जा सके।</li>
         <li>सभी 15 डोमेन में प्रश्नों के उत्तर देते रहें। आपको एक सत्र में सब कुछ पूरा करने की आवश्यकता नहीं है &mdash; जारी रखने के लिए कभी भी वापस आएं।</li>
     </ol>
 
@@ -507,10 +507,10 @@
 
     <h3>मूल्यांकन के दौरान साक्ष्य कैसे अपलोड करें</h3>
     <ol class="steps">
-        <li><span class="menu-label">Assessment Questionnaire</span> में एक प्रश्न का उत्तर देते समय, प्रश्न प्रतिक्रिया क्षेत्र के नीचे <strong>Evidence</strong> अनुभाग देखें।</li>
-        <li><span class="btn-label">Upload Evidence</span> या अटैचमेंट आइकन पर क्लिक करें।</li>
+        <li><span class="menu-label">Assessment Questionnaire</span> में एक प्रश्न का उत्तर देते समय, उस प्रश्न पर <span class="btn-label">Notes</span> पर क्लिक करें। खुलने वाले पैनल में <strong>Evidence Attachments</strong> अनुभाग होता है।</li>
         <li>अपने कंप्यूटर से एक फ़ाइल चुनें। समर्थित प्रकारों में PDF, छवियां (PNG, JPG), Word दस्तावेज़, Excel स्प्रेडशीट और टेक्स्ट फ़ाइलें शामिल हैं।</li>
-        <li>साक्ष्य को एक वर्णनात्मक <span class="field-label">Title</span> दें (जैसे, "MFA Configuration Screenshot - Okta Admin Console")।</li>
+        <li><span class="btn-label">Upload</span> पर क्लिक करें।</li>
+        <li>फ़ाइल का नाम ही साक्ष्य का शीर्षक बन जाता है, इसलिए अपलोड करने से पहले फ़ाइल को एक स्पष्ट नाम दें (जैसे, "MFA Configuration Screenshot - Okta Admin Console.png")।</li>
         <li>साक्ष्य स्वचालित रूप से वर्तमान मूल्यांकन प्रश्न से लिंक होता है।</li>
         <li>आप प्रति प्रश्न एकाधिक साक्ष्य फ़ाइलें अपलोड कर सकते हैं।</li>
     </ol>
@@ -534,7 +534,7 @@
         <li>पृष्ठ के शीर्ष पर, आपको एक <span class="field-label">Assessment</span> ड्रॉपडाउन दिखाई देगा। उस मूल्यांकन का चयन करें जिसके लिए आप स्कोर देखना चाहते हैं। डिफ़ॉल्ट रूप से, सबसे हालिया मूल्यांकन चुना जाता है।</li>
         <li>ड्रॉपडाउन के नीचे, आपको फ्रेमवर्क कार्ड दिखाई देंगे &mdash; प्रत्येक अनुपालन फ्रेमवर्क के लिए एक जिसमें प्रश्न मैप किए गए हैं। प्रत्येक कार्ड दिखाता है:
             <ul>
-                <li>एक <strong>donut chart</strong> जो समग्र अनुपालन प्रतिशत दिखाता है (जैसे, 75%)</li>
+                <li>एक <strong>donut chart</strong> जो <strong>Question Readiness</strong> दिखाता है (जैसे, 75%), जिसके नीचे वे गणनाएं लिखी होती हैं जिन पर यह आधारित है</li>
                 <li><strong>फ्रेमवर्क कोड और नाम</strong> (जैसे, "SOC2 &mdash; SOC 2 Type II")</li>
                 <li><strong>औसत परिपक्वता</strong> स्कोर (यदि परिपक्वता डेटा मौजूद है, जैसे "3.50 / 4.00" के रूप में प्रदर्शित)</li>
                 <li>मीट्रिक गणना: <strong>Conforming</strong>, <strong>Partial</strong>, <strong>Non-Conforming</strong>, और <strong>मैप किए गए प्रश्न</strong></li>
@@ -546,12 +546,12 @@
     <h3>अनुपालन प्रतिशत गणना</h3>
     <p>अनुपालन प्रतिशत इस प्रकार गणना की जाती है:</p>
     <div class="example-box">
-        <strong>सूत्र:</strong> <code>(Conforming + Partial &times; 0.5) &divide; Applicable Requirements &times; 100</code><br><br>
-        &bull; <strong>Conforming</strong> आवश्यकताएं 100% पूर्ण के रूप में गिनी जाती हैं<br>
-        &bull; <strong>Partial</strong> आवश्यकताएं 50% पूर्ण के रूप में गिनी जाती हैं<br>
-        &bull; <strong>Not Applicable</strong> आवश्यकताएं गणना से बाहर की जाती हैं<br>
-        &bull; <strong>Non-Conforming</strong> और <strong>Not Assessed</strong> आवश्यकताएं 0% के रूप में गिनी जाती हैं
-    </div>
+        <strong>सूत्र:</strong> <code>(Conforming + Partial &times; 0.5) &divide; Applicable Mapped Answers &times; 100</code><br><br>
+        &bull; <strong>Conforming</strong> उत्तर 100% पूर्ण के रूप में गिने जाते हैं<br>
+        &bull; <strong>Partial</strong> उत्तर 50% पूर्ण के रूप में गिने जाते हैं<br>
+        &bull; <strong>Not Applicable</strong> उत्तर गणना से बाहर किए जाते हैं<br>
+        &bull; <strong>Non-Conforming</strong> और <strong>Not Assessed</strong> उत्तर 0% के रूप में गिने जाते हैं
+    </div><p>फ्रेमवर्क कार्ड हर उस प्रश्न के उत्तर को गिनता है जो फ्रेमवर्क से मैप होता है। Compliance Report हर आवश्यकता को स्कोर करती है, इसलिए उसका प्रतिशत कार्ड से अलग हो सकता है।</p>
 
     <h3>वर्तमान में समर्थित फ्रेमवर्क</h3>
     <table class="doc-table">
@@ -581,7 +581,7 @@
         <li>उस फ्रेमवर्क कार्ड पर क्लिक करें जिस पर आप रिपोर्ट करना चाहते हैं (जैसे, "SOC2 &mdash; SOC 2 Type II")।</li>
         <li><strong>Framework Compliance Report</strong> पृष्ठ खुलता है, जो दिखाता है:
             <ul>
-                <li><strong>रिपोर्ट हेडर</strong> &mdash; फ्रेमवर्क नाम, मूल्यांकन शीर्षक, प्रकार, स्थिति, दायरा, प्रमुख लेखापरीक्षक, तिथियां और समग्र अनुपालन प्रतिशत</li>
+                <li><strong>रिपोर्ट हेडर</strong> &mdash; फ्रेमवर्क नाम, मूल्यांकन शीर्षक, प्रकार, स्थिति, दायरा, प्रमुख लेखापरीक्षक, तिथियां और <strong>Requirement Coverage</strong>, साथ में वे गणनाएं जिन पर यह आधारित है और कितनी आवश्यकताओं का कोई मैप किया गया प्रश्न नहीं है</li>
                 <li><strong>सारांश आंकड़े</strong> &mdash; क्लिक करने योग्य कार्ड जो कुल आवश्यकताएं, Conforming, Partial, Non-Conforming, Not Assessed और N/A गणनाएं दिखाते हैं</li>
                 <li><strong>आवश्यकता कार्ड</strong> &mdash; प्रति फ्रेमवर्क आवश्यकता एक कार्ड, जो आवश्यकता संदर्भ, शीर्षक, स्थिति बैज और उनकी प्रतिक्रियाओं के साथ सभी मैप किए गए प्रश्न दिखाता है</li>
             </ul>
@@ -626,8 +626,8 @@
                 <li><strong>Overall FAIR Score</strong> &mdash; सभी डोमेन में एक भारित औसत परिपक्वता स्कोर</li>
                 <li><strong>Radar Chart</strong> &mdash; सभी 15 डोमेन में आपके स्कोर प्लॉट करने वाला एक दृश्य स्पाइडर/रडार चार्ट</li>
                 <li><strong>Domain Score Cards</strong> &mdash; प्रत्येक डोमेन के लिए व्यक्तिगत कार्ड जो औसत परिपक्वता, उत्तर दिए गए प्रश्न और अनुरूपता विवरण दिखाते हैं</li>
-                <li><strong>Framework Compliance Bars</strong> &mdash; प्रति फ्रेमवर्क अनुपालन प्रतिशत दिखाने वाली क्षैतिज पट्टियां</li>
-                <li><strong>Gap Analysis Summary</strong> &mdash; वे डोमेन जहां स्कोर लक्ष्य से नीचे हैं</li>
+                <li><strong>Framework Question Readiness</strong> &mdash; क्षैतिज पट्टियां जो दिखाती हैं कि प्रत्येक फ्रेमवर्क के लिए मैप किए गए कितने प्रश्न पूरे होते हैं</li>
+                <li><strong>Risk Heatmap</strong> &mdash; संभावना और प्रभाव के अनुसार सक्रिय जोखिम, पूर्ण Risk Register के लिंक के साथ</li><li><strong>Gap Analysis, Top Findings</strong> &mdash; Partial या Non-Conforming उत्तर वाले प्रश्नों और उनमें से प्रत्येक से प्रभावित फ्रेमवर्क आवश्यकताओं की तालिका</li>
             </ul>
         </li>
     </ol>
@@ -672,7 +672,7 @@
     <ol class="steps">
         <li><span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Compliance</span> &rarr; <span class="menu-label">Frameworks</span> पर जाएं।</li>
         <li><span class="field-label">Assessment</span> ड्रॉपडाउन से एक मूल्यांकन चुनें। पृष्ठ आपके सबसे हालिया मूल्यांकन पर डिफ़ॉल्ट होता है।</li>
-        <li>पृष्ठ एक ग्रिड में फ्रेमवर्क कार्ड प्रदर्शित करता है। केवल मैप किए गए प्रश्नों वाले फ्रेमवर्क दिखाई देते हैं। प्रत्येक कार्ड अनुपालन प्रतिशत, परिपक्वता स्कोर और मीट्रिक गणनाएं दिखाता है।</li>
+        <li>पृष्ठ एक ग्रिड में फ्रेमवर्क कार्ड प्रदर्शित करता है। केवल मैप किए गए प्रश्नों वाले फ्रेमवर्क दिखाई देते हैं। प्रत्येक कार्ड <strong>Question Readiness</strong> (मैप किए गए प्रश्नों में से पूरे होने वाले प्रश्नों का प्रतिशत), परिपक्वता स्कोर और मीट्रिक गणनाएं दिखाता है।</li>
         <li>विस्तृत अनुपालन रिपोर्ट खोलने के लिए एक फ्रेमवर्क कार्ड पर क्लिक करें।</li>
     </ol>
 
@@ -682,7 +682,7 @@
     </figure>
 
     <h3>Framework Requirement Tree</h3>
-    <p>यदि आप इस पृष्ठ पर मूल्यांकन <em>चुने बिना</em> जाते हैं (या कहीं और से एक फ्रेमवर्क लिंक पर क्लिक करके), तो आपको <strong>Requirement Tree</strong> दृश्य दिखाई देगा। यह एक फ्रेमवर्क के भीतर सभी आवश्यकताओं की पदानुक्रमिक संरचना, साथ ही मैप किए गए नियंत्रण और कार्यान्वयन स्थिति दिखाता है। प्रशासक और Cyber GRC उपयोगकर्ता यहां कस्टम आवश्यकताएं जोड़, संपादित और हटा सकते हैं।</p>
+    <p>प्रत्येक फ्रेमवर्क की एक आवश्यकता सूची भी होती है। इसे खोलने के लिए, किसी फ्रेमवर्क की अनुपालन रिपोर्ट खोलें और <span class="btn-label">Back to Framework</span> पर क्लिक करें। (यदि आपके पास अभी कोई मूल्यांकन नहीं है, तो फ्रेमवर्क कार्ड पर क्लिक करने से भी यह सूची खुलती है।) सूची फ्रेमवर्क की हर आवश्यकता को उसके संदर्भ, शीर्षक, विवरण और उससे मैप किए गए नियंत्रणों के साथ दिखाती है। प्रशासक और Cyber GRC उपयोगकर्ता यहां आवश्यकताएं जोड़ और संपादित कर सकते हैं।</p>
 </div>
 
 
@@ -763,7 +763,7 @@
     <ol class="steps">
         <li><span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Policy Management</span> &rarr; <span class="menu-label">Policies</span> पर जाएं।</li>
         <li><span class="btn-label">+ New Policy</span> पर क्लिक करें।</li>
-        <li>शीर्षक, श्रेणी (सुरक्षा, गोपनीयता, अनुपालन, परिचालन, HR, IT, आदि) और समीक्षाओं के बीच कितने महीने बीत सकते हैं, यह भरें।</li>
+        <li>शीर्षक, श्रेणी (सुरक्षा, गोपनीयता, अनुपालन, पहुँच नियंत्रण, घटना प्रतिक्रिया, व्यवसाय निरंतरता, HR, IT, संचालन या अन्य) और समीक्षाओं के बीच कितने महीने बीत सकते हैं, यह भरें।</li>
         <li>नीति की सामग्री लिखें। Markdown फ़ॉर्मेटिंग समर्थित है। पृष्ठ इसे स्वरूपित रूप में दिखाता है। 30 दिनों में देय या विलंबित समीक्षा के बारे में स्वामी को ईमेल मिलता है, सप्ताह में अधिकतम एक बार।</li>
         <li><span class="btn-label">नीति बनाएं</span> पर क्लिक करें। नीति <span class="status-label">मसौदा</span> स्थिति में शुरू होती है।</li>
         <li>जब यह तैयार हो, तो इसे <strong>समीक्षा</strong> &rarr; <strong>अनुमोदित</strong> &rarr; <strong>प्रकाशित</strong> से आगे बढ़ाएँ। इसके बाद पाठक इसकी पावती दे सकते हैं।</li>
@@ -836,7 +836,7 @@
         <li>मॉनिटर का नाम, कलेक्टर (क्या जाँचा जाता है), यह कितनी बार चलता है (प्रति घंटा, दैनिक, साप्ताहिक, मासिक), और JSON में कलेक्टर सेटिंग्स भरें। वह एकीकरण भी चुनें जिससे यह पढ़ता है: इसके बिना मॉनिटर सहेजा नहीं जा सकता।</li>
         <li>मॉनिटर को किसी आंतरिक नियंत्रण से जोड़ें।</li>
         <li>इसे सहेजें। सक्षम मॉनिटर अपने शेड्यूल पर स्वचालित रूप से चलता है; आप इसे किसी भी समय अक्षम कर सकते हैं।</li>
-        <li>Monitor विवरण पृष्ठ पर परिणाम (Pass, Fail, Error, Warning) और निष्पादन इतिहास देखें।</li>
+        <li>Monitor विवरण पृष्ठ पर परिणाम (Pass, Fail, Error, Warning) और निष्पादन इतिहास देखें। तुरंत जांच चलाने के लिए, उस पृष्ठ पर <span class="btn-label">Run Now</span> पर क्लिक करें और पुष्टि करें।</li>
     </ol>
 </div>
 
@@ -966,7 +966,7 @@
     </div>
 
     <h3>एक पूर्ण किया गया मूल्यांकन आयात करें (PDF, Excel, या CSV)</h3>
-    <p>जब विक्रेता पूर्ण की गई फ़ाइल वापस भेजता है, तो <span class="btn-label">Import Completed Assessment</span> पर क्लिक करें और इसे अपलोड करें। प्लेटफ़ॉर्म प्रारूप का स्वचालित रूप से पता लगाता है &mdash; एक पूर्ण किया गया <strong>PDF</strong>, <strong>Excel (.xlsx)</strong>, या <strong>CSV</strong> &mdash; और उत्तरों को मूल्यांकन की मौजूदा प्रतिक्रियाओं में मर्ज करता है। मूल्यांकन पूरा होने या हर प्रश्न का उत्तर मिल जाने पर यह बटन नहीं दिखता।</p>
+    <p>जब विक्रेता पूर्ण की गई फ़ाइल वापस भेजता है, तो <span class="btn-label">Import Completed Assessment</span> पर क्लिक करें और इसे अपलोड करें। मूल्यांकन पूरा होने या हर प्रश्न का उत्तर मिल जाने पर यह बटन नहीं दिखता। प्लेटफ़ॉर्म प्रारूप का स्वचालित रूप से पता लगाता है &mdash; एक पूर्ण किया गया <strong>PDF</strong>, <strong>Excel (.xlsx)</strong>, या <strong>CSV</strong> &mdash; और उत्तरों को मूल्यांकन की मौजूदा प्रतिक्रियाओं में मर्ज करता है।</p>
     <div class="callout callout-warning">
         <strong>फ़ाइल का Reference मेल खाना चाहिए।</strong> प्रत्येक डाउनलोड की गई फ़ाइल में एक छुपा हुआ <strong>Reference</strong> (मूल्यांकन की ID) होता है। यदि Reference गायब है या किसी भिन्न मूल्यांकन से संबंधित है, तो आयात अस्वीकृत कर दिया जाता है और कुछ भी नहीं लिखा जाता &mdash; इसलिए उत्तर कभी भी गलत मूल्यांकन पर नहीं आ सकते।
     </div>
@@ -980,7 +980,7 @@
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
         <figcaption><strong>Auto-Fill from Certifications.</strong> एक AI प्रदाता कॉन्फ़िगर होने पर, बटन <strong>भरने योग्य फ़ॉर्म डाउनलोड करें (PDF)</strong>, <strong>भरने योग्य फ़ॉर्म डाउनलोड करें (Excel)</strong>, और <strong>Import Completed Assessment</strong> के साथ दिखाई देता है। यह विक्रेता के वर्तमान प्रमाणन दस्तावेज़ पढ़ता है और उन प्रश्नों को भरता है जिनका वे दस्तावेज़ उत्तर देते हैं।</figcaption>
     </figure>
-    <p>जब आप इसे क्लिक करते हैं तो आपको याद दिलाया जाता है: <em>&ldquo;This will analyze the vendor's certification documents and pre-fill unanswered questions. Existing answers will not be changed.&rdquo;</em> फिर AI विक्रेता के प्रमाणपत्रों के माध्यम से काम करता है और रिपोर्ट करता है, उदाहरण के लिए, <em>&ldquo;Filled 12 of 30 unanswered questions.&rdquo;</em> जानने योग्य कुछ बातें:</p>
+    <p>जब आप इसे क्लिक करते हैं तो आपको याद दिलाया जाता है: <em>&ldquo;This will analyze the vendor's certification documents and pre-fill unanswered questions. Existing answers will not be changed.&rdquo;</em> फिर AI विक्रेता के प्रमाणपत्रों के माध्यम से काम करता है और रिपोर्ट करता है, उदाहरण के लिए, <em>&ldquo;Filled 12 of the 30 questions that apply.&rdquo;</em> जानने योग्य कुछ बातें:</p>
     <ul>
         <li><strong>केवल वर्तमान प्रमाणपत्रों का उपयोग किया जाता है।</strong> यह विक्रेता के अपलोड किए गए दस्तावेज़ पढ़ता है जिनका प्रकार <em>Certification</em> है और जो <strong>सक्रिय और समाप्त नहीं हुए</strong> हैं (PDF, CSV, Excel और HTML दस्तावेज़; सबसे हाल के कुछ)। एक समाप्त या प्रतिस्थापित प्रमाणपत्र को अनदेखा किया जाता है।</li>
         <li><strong>CCPA प्रश्नावली प्रकाशित नीति भी पढ़ सकती है।</strong> बटन के पास <em>CCPA नीति URL</em> दर्ज करें, या अपने ब्राउज़र से HTML के रूप में सहेजा गया पृष्ठ, PDF या CSV फ़ाइल संलग्न करें। हर फ़ाइल की पहले वायरस जाँच होती है। Cyber TPRM और Legal दोनों यह कर सकते हैं; जब Legal ऑटो-फ़िल चलाता है, तो केवल पृष्ठ और संलग्न फ़ाइलें पढ़ी जाती हैं, विक्रेता के प्रमाणपत्र नहीं। यदि वेबसाइट इस सर्वर की विज़िट अस्वीकार करती है और आपका AI प्रदाता Anthropic है, तो प्रदाता के अपने पृष्ठ रीडर का उपयोग होता है। जिन उत्तरों का नीति केवल संकेत देती है, वे आपकी जाँच के लिए सूचीबद्ध किए जाते हैं।</li>
@@ -989,7 +989,7 @@
         <li><strong>आप नियंत्रण में रहते हैं।</strong> भरे गए उत्तर सहेजे जाते हैं और पृष्ठ उन्हें दिखाते हुए रीलोड होता है, ताकि मूल्यांकन सबमिट होने से पहले आप किसी भी उत्तर की समीक्षा और परिवर्तन कर सकें।</li>
     </ul>
     <div class="callout callout-info">
-        <strong>इसका उपयोग कौन कर सकता है, और यह कब दिखाई देता है।</strong> बटन केवल <strong>Administrators</strong> और <strong>Cyber TPRM</strong> उपयोगकर्ताओं को दिखाया जाता है, केवल तभी जब एक AI प्रदाता सक्षम हो, और केवल तभी जब विक्रेता के पास फ़ाइल पर कम से कम एक वर्तमान प्रमाणन दस्तावेज़ हो। यह पूर्ण किए गए मूल्यांकन पर छुपा होता है।
+        <strong>इसका उपयोग कौन कर सकता है, और यह कब दिखाई देता है।</strong> बटन <strong>Administrators</strong> और <strong>Cyber TPRM</strong> उपयोगकर्ताओं को दिखाया जाता है, जब एक AI प्रदाता सक्षम हो और विक्रेता के पास फ़ाइल पर कम से कम एक वर्तमान प्रमाणन दस्तावेज़ हो। जो प्रश्नावली विक्रेता के नीति पृष्ठ का पता पूछती है, जैसे CCPA वाली, उस पर AI वह पृष्ठ भी पढ़ सकता है, इसलिए किसी प्रमाणपत्र की आवश्यकता नहीं होती, और <strong>Legal</strong> उपयोगकर्ताओं को भी यह बटन मिलता है। यह पूर्ण किए गए मूल्यांकन पर छुपा होता है।
     </div>
 </div>
 
@@ -1056,7 +1056,7 @@
 <div class="doc-section" id="tprm-fair">
     <h2>FAIR Analysis</h2>
     <p><strong>FAIR</strong> (Factor Analysis of Information Risk) एक मात्रात्मक जोखिम मॉडल है जो किसी विक्रेता को शामिल करने वाली सुरक्षा घटना से संभावित वित्तीय नुकसान का अनुमान लगाता है।</p>
-    <p>विश्लेषण बनाने और देखने के लिए <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> पर जाएं।</p><p>डैशबोर्ड आपके सक्रिय (स्वीकृत) विक्रेताओं की अपेक्षित वार्षिक हानि, अलग पंक्ति में मूल्यांकनाधीन विक्रेताओं की हानि, जोखिम स्तरों में हर समूह का वितरण और हर विक्रेता का नवीनतम विश्लेषण दिखाता है। नियंत्रण नोट तभी गिना जाता है जब वह स्पष्ट रूप से कहे कि नियंत्रण लागू है या नहीं है; परिणाम पृष्ठ गिने गए नोट दिखाता है। Business Impact खाली होने पर सेवा बाधा $0 मानी जाती है। जिस विक्रेता के पास रिकॉर्ड नहीं हैं, जो डेटा साझा नहीं करता और जिसका प्रभाव $10,000 से कम है, उसकी हानि प्रति वर्ष $1,000 तक सीमित है। रिकॉर्ड होने पर भी $1,000 पर सीमित पुराना परिणाम यह बताता है: उसे खोलें और फिर से सबमिट करें। यह आंकड़ा एक बिंदु अनुमान है, सिमुलेशन नहीं। विक्रेता की बीमा सीमा केवल तुलना के लिए दिखाई जाती है और हानि को नहीं बदलती; सुझाया गया कवरेज वार्षिक हानि के 3 गुना का नियम है। यदि डैशबोर्ड फिर से सबमिट करने योग्य विश्लेषण दिखाता है, तो उनका आंकड़ा पुराने नियम से सहेजा गया था। सबमिट करने के लिए तीनों रिकॉर्ड संख्याएं आवश्यक हैं; 0 तभी दर्ज करें जब विक्रेता के पास कोई रिकॉर्ड न हो। ISO 27001 प्रमाणपत्र केवल अपनी समाप्ति तिथि तक आंकड़ा कम करता है; बिना तिथि वाला तब तक नहीं गिना जाता जब तक आप स्वयं बॉक्स न चुनें। उत्तर विक्रेता की सभी पूर्ण प्रश्नावलियों से आते हैं, सबसे नई पहले। हर बार सहेजा गया संस्करण रखा जाता है: परिणाम पृष्ठ संस्करणों को उनके आंकड़ों के साथ दिखाता है। <strong>सहायक विश्लेषण</strong>, यदि प्रशासक ने इसे चालू किया हो, तो AI गणना किए गए आंकड़े समझाता है और जांचने योग्य बातें बताता है। यह कभी कोई आंकड़ा तय या परिवर्तित नहीं करता। प्रशासक, Cyber TPRM और कानूनी समूह पूरी कंपनी का योग और दर्ज विक्रेताओं के सभी के विश्लेषण देखते हैं; अन्य केवल अपने। विश्लेषण केवल उसका लेखक संपादित करता है।</p>
+    <p>विश्लेषण बनाने और देखने के लिए <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> पर जाएं।</p><p>डैशबोर्ड आपके सक्रिय (स्वीकृत) विक्रेताओं की अपेक्षित वार्षिक हानि, अलग पंक्ति में मूल्यांकनाधीन विक्रेताओं की हानि, जोखिम स्तरों में हर समूह का वितरण और हर विक्रेता का नवीनतम विश्लेषण दिखाता है। नियंत्रण नोट तभी गिना जाता है जब वह स्पष्ट रूप से कहे कि नियंत्रण लागू है या नहीं है; परिणाम पृष्ठ गिने गए नोट दिखाता है। Business Impact खाली होने पर सेवा बाधा $0 मानी जाती है। जिस विक्रेता के पास रिकॉर्ड नहीं हैं, जो डेटा साझा नहीं करता और जिसका प्रभाव $10,000 से कम है, उसकी हानि प्रति वर्ष $1,000 तक सीमित है। रिकॉर्ड होने पर भी $1,000 पर सीमित पुराना परिणाम यह बताता है: उसे खोलें और फिर से सबमिट करें। यह आंकड़ा एक बिंदु अनुमान है, सिमुलेशन नहीं। विक्रेता की बीमा सीमा केवल तुलना के लिए दिखाई जाती है और हानि को नहीं बदलती; सुझाया गया कवरेज वार्षिक हानि के 3 गुना का नियम है। यदि डैशबोर्ड फिर से सबमिट करने योग्य विश्लेषण दिखाता है, तो उनका आंकड़ा पुराने नियम से सहेजा गया था। सबमिट करने के लिए तीनों रिकॉर्ड संख्याएं आवश्यक हैं; 0 तभी दर्ज करें जब विक्रेता के पास कोई रिकॉर्ड न हो। ISO 27001 प्रमाणपत्र केवल अपनी समाप्ति तिथि तक आंकड़ा कम करता है; बिना तिथि वाला तब तक नहीं गिना जाता जब तक आप स्वयं बॉक्स न चुनें। उत्तर विक्रेता की सभी पूर्ण प्रश्नावलियों से आते हैं, सबसे नई पहले। हर बार सहेजा गया संस्करण रखा जाता है: परिणाम पृष्ठ संस्करणों को उनके आंकड़ों के साथ दिखाता है। <strong>सहायक विश्लेषण</strong>, यदि प्रशासक ने इसे चालू किया हो, तो AI गणना किए गए आंकड़े समझाता है और जांचने योग्य बातें बताता है। यह कभी कोई आंकड़ा तय या परिवर्तित नहीं करता। प्रशासक, Cyber TPRM और कानूनी समूह पूरी कंपनी का योग और दर्ज विक्रेताओं के सभी के विश्लेषण देखते हैं; अन्य केवल अपने। विश्लेषण केवल उसका लेखक संपादित करता है।</p><p>फ़ॉर्म पूछता है कि क्या आपका डेटा विक्रेता के साथ साझा किया जाता है। आपके डेटा के बिना विक्रेता की $1,000 वार्षिक सीमा केवल स्पष्ट No के बाद लागू होती है। बाहरी रेटिंग एक ही बार, सुरक्षा स्कोर में गिनी जाती है।</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">
@@ -1142,7 +1142,7 @@
     </table>
 
     <h3>अपने विक्रेता अनुरोध खोजना</h3>
-    <p><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span> पर जाएं। आपको उनकी स्थिति, टियर, सुरक्षा स्कोर (SRS), और त्वरित क्रियाओं (View, Edit) के साथ विक्रेताओं की एक खोज योग्य सूची दिखाई देगी। सूची को सीमित करने के लिए शीर्ष पर फ़िल्टर पिल्स का उपयोग करें (उदाहरण के लिए <strong>All</strong>, <strong>Approved</strong>, <strong>Review</strong>)। एक नया विक्रेता शुरू करने के लिए <span class="btn-label">+ New Request</span> का उपयोग करें।</p>
+    <p><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span> पर जाएं। आपको उनकी स्थिति और त्वरित क्रियाओं के साथ विक्रेताओं की एक खोज योग्य सूची दिखाई देगी। कॉलम और क्रियाएं आपकी भूमिका पर निर्भर करती हैं: उदाहरण के लिए, Procurement को टियर या सुरक्षा स्कोर कॉलम नहीं दिखता और केवल View मिलता है। सूची को सीमित करने के लिए शीर्ष पर फ़िल्टर पिल्स का उपयोग करें (उदाहरण के लिए <strong>All</strong>, <strong>Approved</strong>, <strong>Review</strong>)। एक नया विक्रेता शुरू करने के लिए <span class="btn-label">+ New Request</span> का उपयोग करें।</p>
     <figure class="doc-figure">
         <img src="app/docs/vendor-onboarding-list.png" alt="Vendor Onboarding Requests list" loading="lazy">
         <figcaption><strong>Vendor Onboarding सूची।</strong> खोज, फ़िल्टर पिल्स और प्रति-विक्रेता क्रियाएं। <strong>Review</strong> फ़िल्टर पिल एक एकल दृश्य है जो <em>In Review</em> और <em>AI Review</em> दोनों विक्रेताओं को जोड़ता है।</figcaption>
@@ -1162,9 +1162,9 @@
     <h3>समीक्षा के लिए विक्रेता सबमिट करना</h3>
     <ol class="steps">
         <li><span class="menu-label">Vendor Onboarding</span> सूची से विक्रेता खोलें (अनुरोध <strong>Draft</strong> में होना चाहिए)।</li>
-        <li><strong>Vendor Information</strong> कार्ड में, <span class="field-label">Procurement Onboarding</span> को <strong>Yes</strong> पर सेट करें और एक वैध <span class="field-label">Vendor ID (VID)</span> (4&ndash;8 अंक) दर्ज करें। अपने परिवर्तन सहेजें।</li>
+        <li><strong>Vendor Information</strong> कार्ड में, <span class="field-label">Procurement Onboarding</span> को <strong>Yes</strong> पर सेट करें और एक वैध <span class="field-label">Vendor ID (VID)</span> (4&ndash;8 अंक) दर्ज करें। अपने परिवर्तन सहेजें। Procurement उपयोगकर्ता दोनों फ़ील्ड सेट कर सकते हैं।</li>
         <li><span class="btn-label">Submit for Review</span> पर क्लिक करें। आपसे पुष्टि करने के लिए कहा जाएगा: <em>"Submit this vendor for review? The vendor must have a valid VID and be onboarded at VSU."</em> यह विक्रेता पृष्ठ के बटन पर लागू होता है। ऑनबोर्डिंग फ़ॉर्म से भेजे गए अनुरोध को इन दोनों की आवश्यकता नहीं होती, क्योंकि नए विक्रेता की समीक्षा आम तौर पर खरीद विभाग द्वारा Vendor ID बनाने से पहले होती है।</li>
-        <li>यदि दोनों जांच पास होती हैं, तो स्थिति <strong>Submitted</strong> में बदल जाती है और साइबर टीम को सूचित किया जाता है।</li>
+        <li>यदि दोनों जांच पास होती हैं, तो स्थिति <strong>Submitted</strong> में बदल जाती है। साइबर टीम को विक्रेता सबमिट किया हुआ दिखता है। कोई ईमेल नहीं भेजा जाता।</li>
     </ol>
     <div class="callout callout-danger">
         <strong>यदि सबमिशन ब्लॉक हो,</strong> तो आपको इनमें से एक संदेश दिखाई देगा:
@@ -1181,7 +1181,7 @@
     <p>मानक विक्रेता फ़ील्ड (नाम, डोमेन, टियर, VAT, आदि) अधिकांश ज़रूरतें पूरी करते हैं, पर हर संगठन कुछ अतिरिक्त भी ट्रैक करता है। ऑनबोर्डिंग टेम्पलेट ऐसे <strong>कस्टम फ़ील्ड</strong> परिभाषित कर सकता है जिनका कोई मानक विक्रेता कॉलम नहीं होता। उनके मान हर विक्रेता के लिए दर्ज होते हैं और विक्रेता के <strong>कस्टम डेटा</strong> टैब पर दिखाए जाते हैं।</p>
 
     <h3>कस्टम मान कहाँ रहते हैं: Custom Data टैब</h3>
-    <p><span class="menu-label">TPRM मॉड्यूल</span> &rarr; <span class="menu-label">हितधारक</span> &rarr; <span class="menu-label">विक्रेता ऑनबोर्डिंग</span> से कोई विक्रेता खोलें। यदि विक्रेता का ऑनबोर्डिंग टेम्पलेट कोई कस्टम फ़ील्ड परिभाषित करता है, तो अन्य विक्रेता टैब के साथ एक <strong>कस्टम डेटा</strong> टैब दिखाई देता है, जिस पर दर्ज कस्टम मानों की संख्या होती है। जब तक आप <span class="btn-label">संपादित करें</span> पर क्लिक नहीं करते, टैब केवल पढ़ने के लिए होता है; अपने बदलाव करें और <span class="btn-label">कस्टम डेटा सहेजें</span> पर क्लिक करें। फ़ील्ड अपने टेम्पलेट अनुभाग के अनुसार समूहित होते हैं। जिन उपयोगकर्ताओं को कोई फ़ील्ड देखने की अनुमति है पर संपादित करने की नहीं, उन्हें वह <em>(केवल देखने के लिए)</em> चिह्नित दिखता है। कस्टम फ़ील्ड न होने पर भी यह टैब रहता है, क्योंकि इसमें प्रश्नावली उत्तरदाता भी होता है, जिसे संपादित करें पर क्लिक किए बिना बदला जा सकता है।</p>
+    <p><span class="menu-label">TPRM मॉड्यूल</span> &rarr; <span class="menu-label">हितधारक</span> &rarr; <span class="menu-label">विक्रेता ऑनबोर्डिंग</span> से कोई विक्रेता खोलें। अन्य विक्रेता टैब के साथ एक <strong>कस्टम डेटा</strong> टैब होता है। इसमें हमेशा प्रश्नावली उत्तरदाता होता है, और जब ऑनबोर्डिंग टेम्पलेट कोई कस्टम फ़ील्ड परिभाषित करता है, तो यह विक्रेता के कस्टम फ़ील्ड मान भी सूचीबद्ध करता है, साथ में दर्ज मानों की संख्या। अपने बदलाव करें और टैब पर सहेजने वाले बटन पर क्लिक करें। फ़ील्ड अपने टेम्पलेट अनुभाग के अनुसार समूहित होते हैं। जिन उपयोगकर्ताओं को कोई फ़ील्ड देखने की अनुमति है पर संपादित करने की नहीं, उन्हें वह <em>(केवल देखने के लिए)</em> चिह्नित दिखता है।</p>
 
     <h3>एक कस्टम फ़ील्ड परिभाषित करना (प्रशासक)</h3>
     <p>एक कस्टम फ़ील्ड बस एक <strong>Onboarding</strong>-श्रेणी टेम्पलेट पर एक प्रश्न है जिसका <span class="field-label">Field Name</span> ऐसा है जो एक अंतर्निहित विक्रेता कॉलम <em>नहीं</em> है। दो चरण हैं, दोनों Admin Portal में:</p>
@@ -1240,7 +1240,7 @@
 <div class="doc-section" id="procurement-cyber-status">
     <h2>Procurement Cyber Status</h2>
     <p><strong>Cyber Status</strong> पृष्ठ <strong>खरीद टीम</strong> को एक सरल, हमेशा-वर्तमान दृश्य देता है कि साइबर टीम किन विक्रेताओं की समीक्षा कर रही है और प्रत्येक पर नवीनतम क्या है &mdash; पूर्ण सुरक्षा टूलिंग तक पहुंच की आवश्यकता के बिना। साइबर टीम संक्षिप्त, दिनांकित अपडेट पोस्ट करती है; खरीद यहाँ (और एक साप्ताहिक ईमेल में) उन्हें पढ़ती है।</p>
-    <p><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Cyber Status</span> से इसे खोलें। यह <strong>Procurement</strong>, <strong>Cyber TPRM</strong>, और <strong>Administrator</strong> उपयोगकर्ताओं के लिए उपलब्ध है।</p>
+    <p><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Cyber Status</span> से इसे खोलें। यह <strong>Procurement</strong>, <strong>Legal</strong>, <strong>Cyber TPRM</strong>, और <strong>Administrator</strong> उपयोगकर्ताओं के लिए उपलब्ध है।</p>
     <figure class="doc-figure">
         <img src="app/docs/procurement-cyber-status.png" alt="Procurement Cyber Status page" loading="lazy">
         <figcaption><strong>Procurement &rarr; Cyber Status.</strong> हर उस विक्रेता को सूचीबद्ध करता है जिसकी स्थिति <em>In Review</em> या <em>AI Review</em> है, अपडेट की संख्या और नवीनतम अपडेट की तिथि के साथ। जब कोई विक्रेता समीक्षा में नहीं होता तो तालिका को "No vendors in review" संदेश से बदल दिया जाता है।</figcaption>
@@ -1269,13 +1269,13 @@
     <h3>साप्ताहिक खरीद डाइजेस्ट ईमेल</h3>
     <p>खरीद को बिना किसी के लॉग इन किए सूचित रखने के लिए, प्लेटफ़ॉर्म समीक्षा में प्रत्येक विक्रेता को उसके सबसे हालिया अपडेट के साथ सूचीबद्ध करने वाला एक <strong>साप्ताहिक डाइजेस्ट</strong> ईमेल कर सकता है। डिफ़ॉल्ट रूप से यह <strong>प्रत्येक सोमवार सुबह 7:00 बजे</strong> भेजा जाता है।</p>
     <ol class="steps">
-        <li>एक प्रशासक <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span> पर जाता है और <strong>Procurement Update Digest</strong> विकल्प खोजता है।</li>
-        <li>डाइजेस्ट <strong>चालू</strong> करें और एक या अधिक प्राप्तकर्ता ईमेल पते दर्ज करें (अल्पविराम से अलग)।</li>
-        <li>सहेजें। आप इसे तुरंत परीक्षण करने के लिए <span class="btn-label">Send digest now</span> से एक तुरंत भी भेज सकते हैं।</li>
+        <li>एक प्रशासक <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span> पर जाता है, <strong>Procurement</strong> टैब पर क्लिक करता है और <strong>Procurement Update Digest</strong> विकल्प खोजता है।</li>
+        <li><span class="field-label">Enable Procurement Digest</span> को <strong>Enabled</strong> पर सेट करें और <span class="field-label">Digest Recipients</span> में एक या अधिक ईमेल पते दर्ज करें (अल्पविराम से अलग)।</li>
+        <li><span class="btn-label">Save Settings</span> पर क्लिक करें। आप इसे तुरंत परीक्षण करने के लिए <span class="btn-label">Send digest now</span> से एक तुरंत भी भेज सकते हैं।</li>
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/admin-scheduler.png" alt="Admin Scheduler showing the Procurement Update Digest job" loading="lazy">
-        <figcaption><strong>Admin &rarr; Scheduler.</strong> <strong>Procurement Update Digest</strong> जॉब (सूची के नीचे) साप्ताहिक चलती है। Scheduler वह जगह है जहां एडमिन सभी स्वचालित जॉब सक्षम, अक्षम और समय निर्धारित करते हैं।</figcaption>
+        <figcaption><strong>Admin &rarr; Scheduler.</strong> <strong>Procurement Update Digest</strong> जॉब (सूची के अंत के पास) साप्ताहिक चलती है। Scheduler वह जगह है जहां एडमिन सभी स्वचालित जॉब सक्षम, अक्षम और समय निर्धारित करते हैं।</figcaption>
     </figure>
 </div>
 
@@ -1304,10 +1304,10 @@
     <p>एक शेड्यूल पर सक्षम प्रदाता का डेटा ताज़ा करने के लिए साझा <strong>Scheduled Rehydration</strong> कार्ड (प्रदाता टैब के नीचे) का उपयोग करें। <span class="field-label">Enable scheduled rehydration</span> टिक करें और एक <span class="field-label">Schedule (cron expression)</span> दर्ज करें &mdash; उदाहरण के लिए रात 2&nbsp;बजे दैनिक के लिए <code>0 2 * * *</code>; कार्ड आपके टाइप किए गए का सादा-अंग्रेजी सारांश दिखाता है। जॉब स्वचालित रूप से सिस्टम शेड्यूलर में इंस्टॉल होती है (कोई मैनुअल सर्वर चरण नहीं) और पुनरारंभ के बाद भी जीवित रहती है। आप तुरंत ताज़ा करने के लिए <span class="btn-label">Run Now</span> भी क्लिक कर सकते हैं। वही शेड्यूल वर्तमान में सक्षम किसी भी प्रदाता (Grip या Hero) की सेवा करता है।</p>
 
     <h3>बाद में आप क्या देखेंगे</h3>
-    <p>खोजे गए ऐप्स <span class="menu-label">Shadow SaaS</span> पृष्ठ पर <strong>Pending</strong> प्रविष्टियों के रूप में दिखाई देते हैं जिनमें एक जोखिम स्कोर (1&ndash;5 पैमाने पर दिखाया गया), श्रेणी और उपयोगकर्ताओं की संख्या है। वहाँ से आप एक ऐप को <strong>Allow</strong> कर सकते हैं (जो इसे एक विक्रेता के रूप में ऑनबोर्ड करना शुरू करता है), <strong>Deny</strong> करें (इसे अनुचित चिह्नित करें, और वैकल्पिक रूप से Zscaler में ब्लॉक करें), या <strong>Dismiss</strong> करें।</p>
+    <p>खोजे गए ऐप्स <span class="menu-label">Shadow SaaS</span> पृष्ठ पर <strong>Pending</strong> प्रविष्टियों के रूप में दिखाई देते हैं जिनमें एक जोखिम स्कोर (1&ndash;5 पैमाने पर दिखाया गया), श्रेणी और उपयोगकर्ताओं की संख्या है। किसी Pending ऐप को आप <strong>Deny</strong> कर सकते हैं (इसे अनुचित चिह्नित करें, और वैकल्पिक रूप से Zscaler में ब्लॉक करें) या <strong>Dismiss</strong> कर सकते हैं। ऐप्स को विक्रेताओं के रूप में ऑनबोर्ड करने के लिए, उन्हें टिक करें और <span class="btn-label">Onboard Selected</span> पर क्लिक करें। जिस ऐप को आपने deny किया है, उस पर <strong>Allow</strong> बटन दिखता है, जो इसे एक विक्रेता के रूप में ऑनबोर्ड करता है और Zscaler ब्लॉक हटाता है। जब तक Grip कनेक्ट है, Dismiss बटन का नाम <strong>Tolerate</strong> होता है और स्थिति <strong>Tolerated</strong> दिखती है।</p>
     <figure class="doc-figure">
         <img src="app/docs/shadow-saas.png" alt="Shadow SaaS list page" loading="lazy">
-        <figcaption><strong>Shadow SaaS पृष्ठ।</strong> अपने जोखिम और क्रियाओं के साथ खोजे गए और आयातित ऐप्स। विक्रेताओं के रूप में ऑनबोर्ड किए गए ऐप्स भविष्य के sync पर छोड़ दिए जाते हैं, और जो कुछ भी आप dismiss करते हैं वह dismissed रहता है।</figcaption>
+        <figcaption><strong>Shadow SaaS पृष्ठ।</strong> अपने जोखिम और क्रियाओं के साथ खोजे गए और आयातित ऐप्स। विक्रेताओं के रूप में ऑनबोर्ड किए गए ऐप्स भविष्य के sync पर छोड़ दिए जाते हैं, और जो कुछ भी आप dismiss या tolerate करते हैं वह वैसा ही रहता है, जब तक Grip में उसकी स्थिति न बदली जाए।</figcaption>
     </figure>
 
     <h3>Live बनाम Local (कैश्ड) डेटा स्रोत</h3>
@@ -1399,7 +1399,7 @@
     </ol>
 
     <h3>बाद में आप क्या देखेंगे</h3>
-    <p>HERO विक्रेता <span class="menu-label">Shadow SaaS</span> पृष्ठ पर Grip ऐप्स की तरह ही दिखाई देते हैं &mdash; <strong>Pending</strong> प्रविष्टियों के रूप में जिन्हें आप Allow, Deny या Dismiss कर सकते हैं। प्रत्येक विक्रेता के लिए प्लेटफ़ॉर्म रिकॉर्ड करता है:</p>
+    <p>HERO विक्रेता <span class="menu-label">Shadow SaaS</span> पृष्ठ पर Grip ऐप्स की तरह ही दिखाई देते हैं &mdash; <strong>Pending</strong> प्रविष्टियों के रूप में जिन्हें आप Deny या Dismiss कर सकते हैं, या <span class="btn-label">Onboard Selected</span> से विक्रेताओं के रूप में ऑनबोर्ड कर सकते हैं। प्रत्येक विक्रेता के लिए प्लेटफ़ॉर्म रिकॉर्ड करता है:</p>
     <ul>
         <li><strong>Risk Score (1&ndash;5)</strong> &mdash; HERO के पास उस विक्रेता के लिए सबसे गंभीर खुली सुरक्षा समस्या से प्राप्त (critical&nbsp;=&nbsp;5 से low&nbsp;=&nbsp;2; बिना खुली समस्याओं वाले विक्रेताओं को बिना स्कोर के छोड़ा जाता है)। यह वही 1&ndash;5 पैमाना है जो Grip उपयोग करता है।</li>
         <li><strong>Relationship Manager</strong> &mdash; विक्रेता का सबसे सक्रिय देखा गया संपर्क (उच्चतम ईमेल गतिविधि वाला उपयोगकर्ता)।</li>
@@ -1415,7 +1415,7 @@
 
 <div class="doc-section" id="zscaler">
     <h2>Zscaler Blocking Integration</h2>
-    <p><strong>Zscaler</strong> एक वेब-सुरक्षा सेवा है जो वेबसाइटों तक पहुंच को ब्लॉक कर सकती है। इस एकीकरण के साथ, जब आप Shadow SaaS पृष्ठ पर एक अनुचित ऐप को <strong>Deny</strong> करते हैं, तो प्लेटफ़ॉर्म स्वचालित रूप से उस ऐप के वेब डोमेन को आपके Zscaler खाते में एक ब्लॉकिंग सूची में जोड़ सकता है &mdash; ताकि लोग अब इसे नहीं पहुंच सकते। बाद में <strong>Allow</strong> क्लिक करने से ब्लॉक हट जाता है।</p>
+    <p><strong>Zscaler</strong> एक वेब-सुरक्षा सेवा है जो वेबसाइटों तक पहुंच को ब्लॉक कर सकती है। इस एकीकरण के साथ, जब आप Shadow SaaS पृष्ठ पर एक अनुचित ऐप को <strong>Deny</strong> करते हैं, तो प्लेटफ़ॉर्म स्वचालित रूप से उस ऐप के वेब डोमेन को आपके Zscaler खाते में एक ब्लॉकिंग सूची में जोड़ सकता है &mdash; ताकि लोग अब इसे नहीं पहुंच सकते। बाद में <strong>Allow</strong> क्लिक करने से ऐप एक विक्रेता के रूप में ऑनबोर्ड हो जाता है और ब्लॉक हट जाता है।</p>
     <p>इसे एक प्रशासक द्वारा <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span> पर <strong>Zscaler Connection</strong> कार्ड पर कॉन्फ़िगर किया जाता है।</p>
 
     <h3>Zscaler कनेक्ट करना (चरण दर चरण)</h3>
@@ -1431,7 +1431,7 @@
         <figcaption><strong>Admin &rarr; Shadow SaaS &rarr; Zscaler Connection.</strong> सक्षम होने पर, Shadow SaaS ऐप पर <strong>Deny</strong> बटन उसके डोमेन को यहाँ आपके द्वारा नामित URL Category में जोड़ता है। Category Zscaler में पहले से मौजूद होनी चाहिए।</figcaption>
     </figure>
     <div class="callout callout-info">
-        <strong>यदि ब्लॉकिंग बंद है,</strong> तो एक ऐप को deny करने से केवल प्लेटफ़ॉर्म में इसे अनुचित चिह्नित किया जाता है; Zscaler को कुछ नहीं भेजा जाता। आपको दिखाई देगा <em>"Marked unsanctioned. Zscaler integration is not enabled; domain not added to URL Category."</em>
+        <strong>यदि ब्लॉकिंग बंद है,</strong> तो एक ऐप को deny करने से केवल प्लेटफ़ॉर्म में इसे अनुचित चिह्नित किया जाता है; Zscaler को कुछ नहीं भेजा जाता। आपको दिखाई देगा <em>"Marked unsanctioned. Zscaler integration is not enabled; domain was not blocked."</em>
     </div>
 </div>
 
@@ -1587,7 +1587,7 @@
     </ul>
     <p>हर उद्धरण को दस्तावेज़ से जाँचा जाता है, छिपा हुआ टेक्स्ट कभी नहीं भेजा जाता, और अनुबंध में मौजूद ऐसा टेक्स्ट जो AI को निर्देश देने की कोशिश करता है, उसका पालन नहीं किया जाता बल्कि आपको उसकी सूचना दी जाती है। AI समीक्षा कानूनी सलाह नहीं है और वह शर्तें छोड़ सकती है या गलत पढ़ सकती है।</p><p>आपके अपने पक्ष के ट्रैक किए गए बदलाव हमारे बदलाव के रूप में चिह्नित होते हैं। आप उन्हें रख सकते हैं, वापस ले सकते हैं या फिर से लिख सकते हैं।</p>
     <h3>विक्रेता जोखिम और "दस्तावेज़ में जोड़ें"</h3>
-    <p><span class="field-label">विक्रेता जोखिम</span> कार्ड दिखाता है कि आपके अपने रिकॉर्ड विक्रेता के बारे में क्या कहते हैं (ऑनबोर्डिंग उत्तर, सुरक्षा रेटिंग, उल्लंघन अलर्ट, गोपनीयता समीक्षा) और इसके लिए कौन सी सुरक्षा शर्तें आवश्यक हैं। <span class="btn-label">दस्तावेज़ में जोड़ें</span> किसी छूटी हुई सुरक्षा शर्त को नवीनतम Word संस्करण में ट्रैक किए गए परिवर्तन के रूप में डालता है। प्रतिपक्ष यह कार्ड कभी नहीं देखता।</p>
+    <p><span class="field-label">विक्रेता जोखिम</span> कार्ड दिखाता है कि आपके अपने रिकॉर्ड विक्रेता के बारे में क्या कहते हैं (ऑनबोर्डिंग उत्तर, सुरक्षा रेटिंग, उल्लंघन अलर्ट, गोपनीयता समीक्षा) और इसके लिए कौन सी सुरक्षा शर्तें आवश्यक हैं। <span class="btn-label">दस्तावेज़ में जोड़ें</span> किसी छूटी हुई सुरक्षा शर्त को नवीनतम Word संस्करण में ट्रैक किए गए परिवर्तन के रूप में डालता है। प्रतिपक्ष यह कार्ड कभी नहीं देखता।</p><p>कानूनी टीम, Cyber TPRM और व्यवस्थापकों को कार्ड विक्रेता का नवीनतम पूर्ण FAIR विश्लेषण भी दिखाता है: प्रति वर्ष अपेक्षित हानि (मूल्य और शर्तों के लिए), एक बड़ी घटना की लागत (सबसे बुरी स्थिति, दायित्व सीमा के लिए) और अनुशंसित साइबर बीमा सीमा। अनुबंध या विक्रेता के प्रमाणपत्र में कम होने पर यह चेतावनी देता है। ये आँकड़े विक्रेता से साझा न करें।</p>
     <h3>रनबुक</h3>
     <p>रनबुक एक चेकलिस्ट है जो लागू होने पर अनुबंध पृष्ठ पर दिखाई देती है। हर रनबुक अपने छूटे हुए खंड ट्रैक किए गए परिवर्तनों के रूप में जोड़ सकती है और दिखाती है कि हस्ताक्षर से पहले क्या करना बाकी है।</p>
     <table class="doc-table">
@@ -1622,7 +1622,7 @@
         <li><span class="btn-label">लिंक बनाएं</span> पर क्लिक करें। लिंक उन्हें ईमेल किया जाता है और कॉपी करने के लिए आपको दिखाया जाता है। जब तक यह काम करता है, आप इसे <span class="btn-label">लिंक दिखाएँ</span> से फिर दिखा सकते हैं; यह गतिविधि लॉग में दर्ज होता है।</li>
     </ol>
     <p><strong>प्रतिपक्ष क्या देखता है:</strong> हर बार जब वे लिंक को किसी नए ब्राउज़र में खोलते हैं, हम उन्हें 6-अंकों का कोड ईमेल करते हैं, इसलिए आगे भेजा गया लिंक किसी और के काम का नहीं होता। कोड दर्ज करने के बाद वे साझा संस्करण डाउनलोड कर सकते हैं (आंतरिक टिप्पणियों के बिना), Word या PDF फ़ाइलें अपलोड कर सकते हैं, संदेश भेज सकते हैं, और साझा किए गए संस्करण पर अपनी सहमति की पुष्टि के लिए एक बॉक्स पर टिक कर सकते हैं। उनके अपलोड प्रतिपक्ष की ओर से नए संस्करण बन जाते हैं, जिन्हें आपके साझा किए गए संस्करण से मिलाया जाता है और जिन पर सभी सामान्य जांचें लागू होती हैं।</p>
-    <p><strong>आप क्या देखते हैं:</strong> कार्ड हर लिंक को उसकी स्थिति (सक्रिय, समाप्त, वापस लिया गया, बदला गया, लॉक) और उसे कितनी बार खोला गया, के साथ सूचीबद्ध करता है, और उनके संदेश तथा सहमतियां दिखाता है। जब भी वे अपलोड करते हैं, लिखते हैं या सहमति देते हैं, अनुबंध के कानूनी स्वामी (या, यदि कोई नहीं है, तो Legal समूह) को ईमेल भेजा जाता है।</p>
+    <p><strong>आप क्या देखते हैं:</strong> कार्ड हर लिंक को उसकी स्थिति (सक्रिय, समाप्त, वापस लिया गया, बदला गया, लॉक या अनुबंध बंद) और उसे कितनी बार खोला गया, के साथ सूचीबद्ध करता है, और उनके संदेश तथा सहमतियां दिखाता है। जब भी वे अपलोड करते हैं, लिखते हैं या सहमति देते हैं, अनुबंध के कानूनी स्वामी (या, यदि कोई नहीं है, तो Legal समूह) को ईमेल भेजा जाता है।</p>
     <div class="callout callout-info">
         <strong>अंतर्निहित सुरक्षा:</strong> कोड 10 मिनट बाद समाप्त हो जाते हैं और एक घंटे में अधिकतम 5 भेजे जाते हैं; 20 गलत कोड लिंक को लॉक कर देते हैं। उसी व्यक्ति को नया लिंक भेजने पर पुराना लिंक बदल जाता है। आप किसी भी समय लिंक वापस ले सकते हैं। अनुबंध के हस्ताक्षर के लिए तैयार होते ही अपलोड बंद हो जाते हैं, और अनुबंध निष्पादित, समाप्त या रद्द होने पर हर लिंक काम करना बंद कर देता है।
     </div>
@@ -1644,7 +1644,7 @@
     <p>अनुमोदन नियम बताते हैं कि किसी अनुबंध पर हस्ताक्षर से पहले उसे किसे अनुमोदित करना होगा। इन्हें अनुबंध पृष्ठ पर <span class="menu-label">CLM सेटिंग्स</span> &rarr; <span class="menu-label">अनुमोदन नियम</span> के अंतर्गत अनुबंध प्रबंधित करने वाले लोग रखते हैं। कोई नियम न होने पर, Legal अनुबंध के <span class="field-label">अनुमोदन</span> कार्ड पर अनुमोदक चुनता है, और अनुमोदन तभी आवश्यक होता है जब वह माँगा गया हो।</p>
     <p>एक नियम इस तरह पढ़ा जाता है: <em>किसी प्रकार</em> (या किसी भी प्रकार) के और <em>कम से कम किसी राशि</em> (या किसी भी राशि) के मूल्य वाले अनुबंधों को 1 से 5 तक के <em>किसी चरण</em> पर <em>एक नामित व्यक्ति</em> का, या <em>किसी समूह के किसी भी एक सदस्य</em> का अनुमोदन चाहिए।</p>
     <ol class="steps">
-        <li>अनुमोदन नियम कार्ड पर अनुबंध का प्रकार, राशि और उसकी मुद्रा, अनुमोदक (कोई व्यक्ति या समूह) और चरण चुनें, और नियम जोड़ें।</li>
+        <li>अनुमोदन नियम कार्ड पर, "नियम जोड़ें" के अंतर्गत, नियम को एक <span class="field-label">नाम</span> दें, फिर <span class="field-label">अनुबंध का प्रकार</span>, राशि (<span class="field-label">न्यूनतम मूल्य</span>) और उसकी <span class="field-label">मुद्रा</span>, <span class="field-label">चरण</span> और अनुमोदक (<span class="field-label">अनुमोदन किससे</span>: कोई व्यक्ति या समूह) चुनें। फिर <span class="btn-label">नियम जोड़ें</span> पर क्लिक करें।</li>
         <li>जब कोई किसी संस्करण के अनुमोदन का अनुरोध करता है, तो फ़ॉर्म लागू होने वाले नियमों की और हर नियम के लिए कौन उत्तर दे सकता है, इसकी सूची दिखाता है। हर नियम के लिए एक अनुमोदक नामित होना चाहिए।</li>
         <li>चरण क्रम से चलते हैं। एक ही चरण के अनुमोदकों से एक साथ पूछा जाता है। बाद के चरण से तभी पूछा जाता है, और वह तभी निर्णय ले सकता है, जब पहले वाला चरण पूरा हो जाए।</li>
         <li>जब हर चरण अनुमोदन कर देता है, तब संस्करण को हस्ताक्षर के लिए लॉक किया जा सकता है।</li>
@@ -1662,7 +1662,7 @@
 
 <div class="doc-section" id="legal-contract-signature">
     <h2>इलेक्ट्रॉनिक हस्ताक्षर</h2>
-    <p>जब कोई अनुबंध <strong>हस्ताक्षर के लिए तैयार</strong> होता है, तो कानूनी टीम लॉक किया गया संस्करण हस्ताक्षर करने वाले हर व्यक्ति को भेज सकती है, चाहे वह हमारी ओर से हो या प्रतिपक्ष की ओर से। हस्ताक्षरकर्ताओं को खाते की आवश्यकता नहीं होती। जब अंतिम व्यक्ति हस्ताक्षर कर देता है, तो FairTPRM एक पूर्णता प्रमाणपत्र जोड़ता है, PDF को सील करता है और अनुबंध को <strong>निष्पादित</strong> स्थिति में ले जाता है।</p>
+    <p>जब कोई अनुबंध <strong>हस्ताक्षर के लिए तैयार</strong> होता है, तो कानूनी टीम लॉक किया गया संस्करण हस्ताक्षर करने वाले हर व्यक्ति को भेज सकती है, चाहे वह हमारी ओर से हो या प्रतिपक्ष की ओर से। हस्ताक्षरकर्ताओं को खाते की आवश्यकता नहीं होती। एकमात्र अपवाद वह हस्ताक्षरकर्ता है जिसे हस्ताक्षर प्राधिकारी के रूप में चुना गया हो; वह साइन इन करता है और अपने पासवर्ड से पुष्टि करता है। जब अंतिम व्यक्ति हस्ताक्षर कर देता है, तो FairTPRM एक पूर्णता प्रमाणपत्र जोड़ता है, PDF को सील करता है और अनुबंध को <strong>निष्पादित</strong> स्थिति में ले जाता है।</p>
     <ol class="steps">
         <li>अनुबंध को <span class="field-label">हस्ताक्षर के लिए तैयार</span> में ले जाएं। इससे हस्ताक्षर किया जाने वाला संस्करण लॉक हो जाता है (उसमें कोई ट्रैक किए गए परिवर्तन, टिप्पणियां या छिपा हुआ टेक्स्ट नहीं होना चाहिए)।</li>
         <li><span class="field-label">हस्ताक्षर</span> कार्ड में, हर हस्ताक्षरकर्ता जोड़ें: नाम, ईमेल, और वैकल्पिक रूप से पद, कंपनी और पक्ष (हमारा या प्रतिपक्ष)। हमारे पक्ष के लिए आप इसके बजाय <a href="#legal-clm-signing-authorities">हस्ताक्षर प्राधिकारी</a> चुन सकते हैं। अधिकतम 10 हस्ताक्षरकर्ता।</li>
@@ -1687,7 +1687,7 @@
     <h3>ट्रैकिंग और परिवर्तन</h3>
     <p>हस्ताक्षर कार्ड हर हस्ताक्षरकर्ता का चरण दिखाता है (आमंत्रित, लिंक खोला, पुष्टि की, सहमति दी, दस्तावेज़ खोला, हस्ताक्षर किए, अस्वीकार किया, लॉक)। जब कोई हस्ताक्षर करता है, इनकार करता है या उसका लिंक लॉक हो जाता है, तो कानूनी टीम को ईमेल भेजा जाता है। कानूनी टीम किसी हस्ताक्षरकर्ता को नया लिंक भेज सकती है (पुराना लिंक काम करना बंद कर देता है और लॉक लिंक अनलॉक हो जाता है) या कारण बताकर पूरा अनुरोध वापस ले सकती है। अनुबंध को हस्ताक्षर के लिए तैयार स्थिति से बाहर ले जाने पर खुला अनुरोध स्वचालित रूप से वापस ले लिया जाता है। अस्वीकृत, वापस लिए गए या समाप्त अनुरोध के स्थान पर नया अनुरोध भेजा जा सकता है।</p>
     <div class="callout callout-info">
-        <strong>अंतर्निहित सुरक्षा:</strong> केवल Legal ही भेज, फिर से भेज या वापस ले सकता है। लिंक केवल फ़िंगरप्रिंट के रूप में संग्रहीत किए जाते हैं। कोड 10 मिनट बाद समाप्त हो जाते हैं और एक घंटे में अधिकतम 5 भेजे जाते हैं; 20 गलत कोड लिंक को लॉक कर देते हैं। हर चरण (भेजा गया, कोड मांगा गया, पुष्टि की गई, सहमति, दस्तावेज़ खोला गया, हस्ताक्षर किए गए, अस्वीकार किया गया, वापस लिया गया, पूर्ण हुआ, डाउनलोड किया गया) अनुबंध के छेड़छाड़-प्रकट गतिविधि लॉग में दर्ज किया जाता है।
+        <strong>अंतर्निहित सुरक्षा:</strong> केवल अनुबंध प्रबंधित करने वाले लोग ही भेज, फिर से भेज या वापस ले सकते हैं। यानी Legal, और Small team पहुंच नीति में व्यवस्थापक भी। लिंक केवल फ़िंगरप्रिंट के रूप में संग्रहीत किए जाते हैं। कोड 10 मिनट बाद समाप्त हो जाते हैं और एक घंटे में अधिकतम 5 भेजे जाते हैं; 20 गलत कोड लिंक को लॉक कर देते हैं। हर चरण (भेजा गया, कोड मांगा गया, पुष्टि की गई, सहमति, दस्तावेज़ खोला गया, हस्ताक्षर किए गए, अस्वीकार किया गया, वापस लिया गया, पूर्ण हुआ, डाउनलोड किया गया) अनुबंध के छेड़छाड़-प्रकट गतिविधि लॉग में दर्ज किया जाता है।
     </div>
     <div class="callout callout-warning">
         <strong>कानूनी मान्यता के बारे में:</strong> यह एक साधारण इलेक्ट्रॉनिक हस्ताक्षर है, जैसा कि अमेरिका के ESIGN Act और UETA तथा EU में eIDAS द्वारा मान्यता प्राप्त है। कुछ दस्तावेज़ों (उदाहरण के लिए कुछ अचल संपत्ति, पारिवारिक या नोटरीकृत दस्तावेज़, या ऐसे अनुबंध जिनके लिए योग्य इलेक्ट्रॉनिक हस्ताक्षर आवश्यक है) पर इस तरह हस्ताक्षर नहीं किए जा सकते। संदेह होने पर अपने कानूनी सलाहकार से परामर्श करें।
@@ -1722,7 +1722,7 @@
         <li><strong>एक कुंजी युग्म जोड़ें।</strong> ऐप में, Service Integration के अंतर्गत, एक RSA कुंजी युग्म जनरेट करें और <strong>निजी कुंजी</strong> तुरंत कॉपी करें: DocuSign इसे केवल एक बार दिखाता है। किसी गुप्त कुंजी की आवश्यकता नहीं है।</li>
         <li><strong>एक रीडायरेक्ट URI जोड़ें।</strong> ऐप में, अपने CLM सेटिंग्स पृष्ठ का पता (DocuSign कार्ड पर दिखाया गया) रीडायरेक्ट URI के रूप में जोड़ें। इसका उपयोग केवल नीचे दिए गए सहमति चरण के लिए होता है।</li>
         <li><strong>उपयोगकर्ता ID खोजें।</strong> Apps and Keys पृष्ठ पर, उस DocuSign उपयोगकर्ता का <strong>User ID</strong> कॉपी करें जिसके नाम से अनुबंध भेजे जाते हैं।</li>
-        <li><strong>मान दर्ज करें।</strong> DocuSign कार्ड पर परिवेश (डेवलपर या प्रोडक्शन) चुनें, इंटीग्रेशन कुंजी, उपयोगकर्ता ID और निजी कुंजी दर्ज करें, और सहेजें। कनेक्शन की तुरंत जांच होती है।</li>
+        <li><strong>मान दर्ज करें।</strong> DocuSign कार्ड पर <span class="field-label">हस्ताक्षरों के लिए DocuSign का उपयोग करें</span> पर टिक करें, <span class="field-label">परिवेश</span> (डेवलपर (डेमो) या प्रोडक्शन) चुनें, <span class="field-label">इंटीग्रेशन कुंजी</span>, <span class="field-label">प्रेषक की उपयोगकर्ता ID</span> और <span class="field-label">इंटीग्रेशन कुंजी की RSA निजी कुंजी</span> दर्ज करें, और <span class="btn-label">सहेजें और परीक्षण करें</span> पर क्लिक करें। कनेक्शन की तुरंत जांच होती है।</li>
         <li><strong>एक बार सहमति दें।</strong> पहली जांच उत्तर देती है कि सहमति आवश्यक है। <span class="btn-label">DocuSign सहमति पृष्ठ खोलें</span> पर क्लिक करें, उस DocuSign उपयोगकर्ता के रूप में (या DocuSign एडमिन के रूप में) साइन इन करें और स्वीकार करें। आप CLM सेटिंग्स पर वापस आते हैं, जो कनेक्शन की फिर से जांच करता है और परिणाम दिखाता है।</li>
     </ol>
     <p>निजी कुंजी, Connect कुंजी और एक्सेस टोकन एन्क्रिप्ट करके संग्रहीत किए जाते हैं और फिर कभी नहीं दिखाए जाते। सर्वर को HTTPS पर <code>account.docusign.com</code> (प्रोडक्शन) या <code>account-d.docusign.com</code> (डेवलपर) और <code>*.docusign.net</code> तक पहुंच पाना चाहिए।</p>
@@ -1859,7 +1859,6 @@
         <li>अनुमोदक, प्रतिनिधि और वह व्यक्ति जिसे सूचना पत्र सौंपा गया है, पहुंच सूची में अपने आप जुड़ जाते हैं।</li>
         <li>अनुबंध को प्रबंधित करने वाले अंतिम व्यक्ति को सूची से हटाया नहीं जा सकता।</li>
         <li>बिना अनुबंध भूमिका वाले व्यक्ति को केवल एक अनुबंध पढ़ने के लिए जोड़ा जा सकता है।</li>
-        <li>अनुबंध भूमिका के बिना किसी व्यक्ति को केवल एक अनुबंध पढ़ने के लिए जोड़ा जा सकता है।</li>
         <li>हस्ताक्षरित, प्रतिबंधित अनुबंध विक्रेता के <strong>दस्तावेज़</strong> टैब पर अपने प्रकार और तारीखों वाली एक पंक्ति छोड़ता है: कोई नाम नहीं और कोई फ़ाइल नहीं। इस तरह सहकर्मियों को पता रहता है कि वह मौजूद है और वे उसे पढ़ने का अनुरोध कर सकते हैं।</li>
     </ul>
     <h3>अस्थायी पढ़ने की पहुंच</h3>
@@ -2024,7 +2023,7 @@
     </ol>
 
     <h3>अनुमति मैट्रिक्स ट्यून करना</h3>
-    <p>एक कस्टम समूह का <span class="btn-label">Permissions</span> खोलें। अनुमतियाँ मॉड्यूल द्वारा समूहीकृत होती हैं (Vendor Onboarding, FAIR Analysis, Assessments, Security Rating (SRS), Annual Reviews, GRC, और Other)। प्रत्येक अनुमति को या तो <strong>Read</strong> या <strong>Read/Write</strong> के रूप में टैग किया जाता है, और प्रत्येक मॉड्यूल में तीन एक-क्लिक प्रीसेट होते हैं:</p>
+    <p>एक कस्टम समूह का <span class="btn-label">Permissions</span> खोलें। अनुमतियाँ मॉड्यूल द्वारा समूहीकृत होती हैं (Vendor Onboarding, FAIR Analysis, Assessments, Security Rating (SRS), Annual Reviews, GRC, Posture Management (Grip), और Api)। प्रत्येक अनुमति को या तो <strong>Read</strong> या <strong>Read/Write</strong> के रूप में टैग किया जाता है, और प्रत्येक मॉड्यूल में तीन एक-क्लिक प्रीसेट होते हैं:</p>
     <ul>
         <li><span class="btn-label">Read</span> &mdash; उस मॉड्यूल के लिए केवल view/list/export अनुमतियाँ प्रदान करता है।</li>
         <li><span class="btn-label">Read &amp; Write</span> &mdash; सब कुछ प्रदान करता है (view <em>और</em> change)।</li>
@@ -2189,7 +2188,7 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>AI Integration</h2>
-    <p>AI-संचालित सुविधाएं सक्षम करें, जिनमें मूल्यांकन नोट सुधार, नियंत्रण सुझाव, विक्रेता टिप्पणी, AI-सहायित FAIR जोखिम विश्लेषण, अनुबंध समीक्षा, विक्रेता गोपनीयता समीक्षा और रिपोर्ट भाषा सहायता शामिल हैं। प्रदाता चुनने और उसकी API कुंजी दर्ज करने के लिए <span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">AI एकीकरण</span> पर जाएँ। एक समय में केवल एक प्लेटफ़ॉर्म सक्रिय होता है। FAIR / Structured Output Model केवल OpenWebUI पर लागू होता है।</p>
+    <p>AI-संचालित सुविधाएं सक्षम करें, जिनमें मूल्यांकन नोट सुधार, नियंत्रण सुझाव, विक्रेता टिप्पणी, FAIR परिणामों की सरल शब्दों में व्याख्या (AI कभी कोई आंकड़ा तय नहीं करता और न बदलता है), अनुबंध समीक्षा, विक्रेता गोपनीयता समीक्षा और रिपोर्ट भाषा सहायता शामिल हैं। प्रदाता चुनने और उसकी API कुंजी दर्ज करने के लिए <span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">AI एकीकरण</span> पर जाएँ। एक समय में केवल एक प्लेटफ़ॉर्म सक्रिय होता है। FAIR / Structured Output Model केवल OpenWebUI पर लागू होता है।</p>
     <p>समर्थित AI प्लेटफ़ॉर्म:</p>
     <ul>
         <li><strong>Anthropic (Claude)</strong> &mdash; Claude के native API से सीधे जुड़ता है (जैसे <code>claude-opus-4-8</code>)। अपनी Anthropic API कुंजी पेस्ट करें; endpoint डिफ़ॉल्ट रूप से मानक Messages URL पर होता है। लाइव <strong>web search</strong> का समर्थन करता है, इसलिए Breach Alerts और OSINT स्कैन वर्तमान, उद्धृत स्रोतों पर आधारित होते हैं।</li>
@@ -2198,7 +2197,7 @@
         <li><strong>LibreChat</strong> &mdash; API-key auth, agent-based; agent अपना मॉडल और sampling प्रबंधित करता है।</li>
         <li><strong>Custom</strong> &mdash; किसी अन्य OpenAI-संगत (या orchestrator) endpoint के लिए curl-style headers + body template पेस्ट करें।</li>
     </ul>
-    <p><strong>मॉडल चुनना &amp; लोड करना:</strong> एक कुंजी दर्ज करने और <strong>सहेजने</strong> के बाद, उस प्लेटफ़ॉर्म के कार्ड पर <span class="btn-label">Load Models</span> पर क्लिक करें उपलब्ध मॉडल सूची लाने के लिए (OpenWebUI / LibreChat / OpenAI)। Anthropic के लिए, मॉडल नाम सीधे टाइप करें (जैसे <code>claude-opus-4-8</code>)।</p>
+    <p><strong>मॉडल चुनना &amp; लोड करना:</strong> एक कुंजी दर्ज करने और <strong>सहेजने</strong> के बाद, मॉडल सूची लाने के लिए <span class="btn-label">Load models</span> पर क्लिक करें। यह बटन OpenWebUI और OpenAI कार्ड पर और साझा FAIR मॉडल फ़ील्ड के बगल में होता है, जो केवल OpenWebUI पर लागू होता है। Anthropic के लिए, मॉडल नाम सीधे टाइप करें (जैसे <code>claude-opus-4-8</code>)।</p>
     <p><strong>Breach Alerts grounding:</strong> Breach &amp; OSINT स्कैनर को एक ऐसे प्रदाता की आवश्यकता है जो वेब खोज सके। <strong>Anthropic (Claude)</strong> और <strong>OpenAI (ChatGPT)</strong> दोनों मूल रूप से ground करते हैं; OpenWebUI / LibreChat तभी ground करते हैं जब अंतर्निहित agent में ब्राउज़िंग हो; Custom प्लेटफ़ॉर्म केवल तभी ground करता है जब Web Search URL कॉन्फ़िगर किया गया हो।</p>
     <p>सक्रिय AI प्रदाता <strong>मूल्यांकन प्रश्नों के स्वचालित अनुवाद</strong> को भी संचालित करता है (देखें <a href="#language">अपनी भाषा बदलना</a>)।</p>
 </div>
@@ -2220,7 +2219,7 @@
     <p>व्यवस्थापक प्लेटफ़ॉर्म में नए संस्करण जाँच सकते हैं। <span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">संस्करण</span> पर जाएँ।</p>
     <ol class="steps">
         <li><strong>वर्तमान स्थिति</strong> कार्ड आपका <span class="field-label">स्थापित संस्करण</span> और यह दिखाता है कि कोई नया संस्करण उपलब्ध है या नहीं।</li>
-        <li>पुष्टि करें कि <span class="field-label">रजिस्ट्री होस्टनाम</span> सही है (आपकी इमेज रजिस्ट्री), फिर <span class="btn-label">अपडेट की जांच करें</span> पर क्लिक करें।</li>
+        <li>आप जब भी यह पृष्ठ खोलते हैं, यह रजिस्ट्री की जांच करता है। यदि आपकी रजिस्ट्री के लिए साइन-इन आवश्यक है, तो <span class="field-label">अपडेट सर्वर</span> कार्ड में <strong>Registry credentials</strong> खोलें। रजिस्ट्री का पता स्वयं निश्चित है और बदला नहीं जा सकता।</li>
         <li>पृष्ठ पर सुझाए गए अपग्रेड चरण खोलें और होस्ट पर उनका पालन करें: बैकअप लें, नई इमेज डाउनलोड करें, और कंटेनर बदलें।</li>
     </ol>
     <p><strong>होस्ट अपग्रेड या अपग्रेड करें बटन?</strong> होस्ट अपग्रेड ऑपरेटिंग सिस्टम और उसके सुरक्षा सुधारों सहित पूरा कंटेनर बदलता है। अपग्रेड करें बटन केवल एप्लिकेशन फ़ाइलें बदलता है।</p>
@@ -2310,7 +2309,7 @@
             <div class="faq-body"><p>पुष्टि करें कि <strong>Server (Tenant Base URL)</strong> <code>/public/saas</code> में समाप्त होता है, कि <strong>API Token</strong> वर्तमान है, और कि आपका सर्वर Grip endpoint तक पहुंच सकता है। एक token त्रुटि <em>"Unauthorized — token rejected"</em> रिपोर्ट करती है; एक URL त्रुटि <em>"Endpoint not found — check base URL"</em> रिपोर्ट करती है।</p></div></details>
 
         <details class="faq-item"><summary>Zscaler एकीकरण क्या करता है?<span class="faq-tag">Integrations</span></summary>
-            <div class="faq-body"><p>जब आप एक अनुचित ऐप को <strong>Deny</strong> करते हैं, तो प्लेटफ़ॉर्म उसके वेब डोमेन को आपके Zscaler खाते में एक ब्लॉकिंग URL Category में जोड़ सकता है ताकि लोग इसे नहीं पहुंच सकें। बाद में <strong>Allow</strong> क्लिक करने से ब्लॉक हट जाता है। देखें <a href="#zscaler">Zscaler Blocking Integration</a>।</p></div></details>
+            <div class="faq-body"><p>जब आप एक अनुचित ऐप को <strong>Deny</strong> करते हैं, तो प्लेटफ़ॉर्म उसके वेब डोमेन को आपके Zscaler खाते में एक ब्लॉकिंग URL Category में जोड़ सकता है ताकि लोग इसे नहीं पहुंच सकें। बाद में deny किए गए ऐप पर <strong>Allow</strong> क्लिक करने से वह एक विक्रेता के रूप में ऑनबोर्ड हो जाता है और ब्लॉक हट जाता है। देखें <a href="#zscaler">Zscaler Blocking Integration</a>।</p></div></details>
 
         <details class="faq-item"><summary>Shadow SaaS ऐप पर Allow, Deny और Dismiss के बीच क्या अंतर है?<span class="faq-tag">Integrations</span></summary>
             <div class="faq-body"><p><strong>अनुमति दें</strong> ऐप को विक्रेता के रूप में ऑनबोर्ड करना शुरू करता है; <strong>अस्वीकार करें</strong> उसे अस्वीकृत चिह्नित करता है (और उसे Zscaler में ब्लॉक कर सकता है); <strong>खारिज करें</strong> उसे सूची से छिपा देता है। खारिज किए गए ऐप भविष्य के सिंक के बाद भी खारिज ही रहते हैं।</p></div></details>
@@ -2319,13 +2318,13 @@
             <div class="faq-body"><p><code>/</code> या <code>Ctrl+K</code> दबाएँ, या साइडबार में सबसे ऊपर <span class="btn-label">खोजें</span> पर क्लिक करें, और उसके नाम का कोई हिस्सा टाइप करें।</p></div></details>
 
         <details class="faq-item"><summary>GRC मॉड्यूल कौन देख सकता है?<span class="faq-tag">Access</span></summary>
-            <div class="faq-body"><p><strong>Administrator</strong>, <strong>Cyber GRC</strong>, या <strong>Auditor</strong> समूहों के उपयोगकर्ता। यदि आप इसे नहीं देखते हैं, तो अपने प्रशासक से इनमें से किसी एक समूह में आपको जोड़ने के लिए कहें। देखें <a href="#roles">उपयोगकर्ता भूमिकाएं &amp; अनुमतियाँ</a>। GRC Contributors को छोटा GRC मेनू दिखता है: Task Inbox, Assessment Questionnaire और Risk Register।</p></div></details>
+            <div class="faq-body"><p><strong>Administrator</strong>, <strong>Cyber GRC</strong>, या <strong>Auditor</strong> समूहों के उपयोगकर्ताओं को पूरा मॉड्यूल दिखता है। GRC Contributors को छोटा GRC मेनू दिखता है, जिसमें Task Inbox, Assessment Questionnaire और Risk Register हैं। यदि आपको मॉड्यूल नहीं दिखता, तो अपने प्रशासक से आपको सही समूह में जोड़ने के लिए कहें। देखें <a href="#roles">उपयोगकर्ता भूमिकाएं &amp; अनुमतियाँ</a>।</p></div></details>
 
         <details class="faq-item"><summary>मैं दो-कारक प्रमाणीकरण (2FA) कैसे चालू करूं?<span class="faq-tag">Account</span></summary>
             <div class="faq-body"><p><strong>Profile</strong> खोलें और इसे Google Authenticator या Microsoft Authenticator जैसे authenticator ऐप के साथ सक्षम करने के लिए <strong>Two-Factor Authentication (TOTP)</strong> कार्ड का उपयोग करें।</p></div></details>
 
         <details class="faq-item"><summary>क्या मैं इस दस्तावेज़ीकरण को सहेज या प्रिंट कर सकता हूं?<span class="faq-tag">General</span></summary>
-            <div class="faq-body"><p>हाँ। इस पृष्ठ के शीर्ष पर <strong>Download PDF</strong> पर क्लिक करें। यह कवर पृष्ठ, विषय-सूची और पृष्ठ संख्याओं के साथ एक स्वरूपित दस्तावेज़ तैयार करता है। गाइड और यह बटन प्रशासकों के लिए हैं।</p></div></details>
+            <div class="faq-body"><p>हाँ, एक प्रशासक कर सकता है। उत्पाद में, वह बाएं साइडबार में <strong>Documentation</strong> खोलता है (यह लिंक केवल प्रशासकों के पास होता है) और उस पृष्ठ के शीर्ष पर <strong>Download PDF</strong> पर क्लिक करता है। यह कवर पृष्ठ, विषय-सूची और पृष्ठ संख्याओं के साथ एक स्वरूपित दस्तावेज़ तैयार करता है।</p></div></details>
 
         <details class="faq-item"><summary>मैं कैसे जानूं कि मैं किस संस्करण पर चल रहा हूं?<span class="faq-tag">General</span></summary>
             <div class="faq-body"><p>व्यवस्थापक <strong>एडमिन &rarr; संस्करण</strong> जाँच सकते हैं। यह गाइड <strong>v3.1.0</strong> का वर्णन करती है। <a href="#admin-updates">प्लेटफ़ॉर्म अपडेट करना</a> देखें।</p></div></details>
@@ -2342,7 +2341,7 @@
     <h2>Troubleshooting</h2>
 
     <h3>खरीद के माध्यम से ऑनबोर्डिंग क्यों मायने रखती है (VID &amp; Procurement Onboarding नियम)</h3>
-    <p>यह सबसे आम चीज़ है जो एक विक्रेता को आगे बढ़ने से रोकती है, इसलिए इसे समझना उचित है। प्लेटफ़ॉर्म <strong>तब तक एक विक्रेता को साइबर समीक्षा के लिए सबमिट करने की अनुमति नहीं देगा</strong> जब तक विक्रेता पर दो खरीद तथ्य दर्ज नहीं हैं:</p>
+    <p>यह सबसे आम चीज़ है जो एक विक्रेता को आगे बढ़ने से रोकती है, इसलिए इसे समझना उचित है। Draft विक्रेता पर <strong>Submit for Review</strong> बटन <strong>तब तक काम नहीं करेगा</strong> जब तक विक्रेता पर दो खरीद तथ्य दर्ज नहीं हैं:</p>
     <ul>
         <li><strong>Procurement Onboarding = Yes</strong> &mdash; पुष्टि कि विक्रेता को आपके संगठन की खरीद प्रक्रिया के माध्यम से स्थापित और सत्यापित किया गया है।</li>
         <li>एक वैध <strong>Vendor ID (VID)</strong> &mdash; 4&ndash;8 अंकीय संख्या जो खरीद विक्रेता को असाइन करती है।</li>
@@ -2360,12 +2359,12 @@
         <tr><td>"Only draft requests can be submitted for review."</td><td>विक्रेता पहले से Draft से आगे है। आप केवल उस अनुरोध को सबमिट कर सकते हैं जो अभी भी <strong>Draft</strong> स्थिति में है।</td></tr>
         <tr><td><strong>Submit for Review</strong> बटन दिखाई नहीं दे रहा</td><td>यह केवल <strong>Draft</strong> में विक्रेताओं के लिए दिखाई देता है जब आपके पास संपादन अनुमति हो।</td></tr>
         <tr><td><strong>Force AI Review</strong> लिंक नहीं दिखता</td><td>AI Review बाध्य करने से पहले विक्रेता पर <strong>Services Use AI</strong> को <strong>Yes</strong> पर सेट करें।</td></tr>
-        <tr><td>मुझे साइडबार में GRC मॉड्यूल नहीं दिख रहा</td><td>आपको <strong>Administrator</strong>, <strong>Cyber GRC</strong>, या <strong>Auditor</strong> समूह में होना चाहिए। किसी प्रशासक से पूछें। GRC Contributors को छोटा GRC मेनू दिखता है: Task Inbox, Assessment Questionnaire और Risk Register।</td></tr>
+        <tr><td>"साइन-इन के बहुत अधिक प्रयास। कृपया कुछ मिनट प्रतीक्षा करें और फिर प्रयास करें।"</td><td>आपके नेटवर्क पते से इस उपयोगकर्ता नाम के लिए बहुत अधिक गलत पासवर्ड आए। अधिकतम लॉकआउट समय (डिफ़ॉल्ट रूप से 30 मिनट) तक प्रतीक्षा करें, फिर सही पासवर्ड से दोबारा प्रयास करें।</td></tr><tr><td>"Account is locked. Please try again in ... minute(s)."</td><td>गलत प्रयास <strong>एडमिन &rarr; सामान्य</strong> में निर्धारित सीमा तक पहुँच गए। दिखाए गए समय तक प्रतीक्षा करें, या किसी व्यवस्थापक से <strong>एडमिन &rarr; उपयोगकर्ता</strong> के अंतर्गत आपके नाम के बगल में <span class="btn-label">अनलॉक करें</span> पर क्लिक करने के लिए कहें। नया पासवर्ड सेट करने से भी लॉक समाप्त हो जाता है। केवल सुपर व्यवस्थापक ही किसी व्यवस्थापक खाते को अनलॉक कर सकता है।</td></tr><tr><td>मुझे साइडबार में GRC मॉड्यूल नहीं दिख रहा</td><td>आपको <strong>Administrator</strong>, <strong>Cyber GRC</strong>, या <strong>Auditor</strong> समूह में होना चाहिए। किसी प्रशासक से पूछें। GRC Contributors को छोटा GRC मेनू दिखता है: Task Inbox, Assessment Questionnaire और Risk Register।</td></tr>
         <tr><td>मेरी भाषा परिवर्तन नहीं टिकी</td><td>सुनिश्चित करें कि आपने <strong>Update Language</strong> पर क्लिक किया (न केवल ड्रॉप-डाउन बदला), और कि आपके प्रशासक द्वारा भाषा सक्षम है।</td></tr>
         <tr><td>Grip "Test Connection" विफल हुआ</td><td>जांचें कि बेस URL <code>/public/saas</code> में समाप्त होती है और API token वैध और वर्तमान है।</td></tr>
         <tr><td>Shadow SaaS ऐप को Deny करने से Zscaler में ब्लॉक नहीं हुआ</td><td>Zscaler ब्लॉकिंग सक्षम और कॉन्फ़िगर होनी चाहिए, और नामित <strong>URL Category</strong> Zscaler में पहले से मौजूद होनी चाहिए।</td></tr>
-        <tr><td>Procurement को डाइजेस्ट ईमेल नहीं मिला</td><td><span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">ईमेल सेटिंग्स</span> के अंतर्गत पुष्टि करें कि डाइजेस्ट प्राप्तकर्ताओं सहित सक्षम है और परीक्षण ईमेल पहुँचता है।</td></tr>
-        <tr><td>अपग्रेड करें बटन "Could not fetch manifest" कहता है</td><td>आपकी इमेज रजिस्ट्री तक पहुँचने में रजिस्ट्री/नेटवर्क समस्या। <strong>एडमिन &rarr; संस्करण</strong> के अंतर्गत <strong>रजिस्ट्री होस्टनाम</strong> सत्यापित करें और यह कि होस्ट उस तक पहुँच सकता है।</td></tr>
+        <tr><td>Procurement को डाइजेस्ट ईमेल नहीं मिला</td><td><span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">ईमेल सेटिंग्स</span> के अंतर्गत <strong>खरीद</strong> टैब खोलें और पुष्टि करें कि डाइजेस्ट प्राप्तकर्ताओं सहित सक्षम है, <span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">शेड्यूलर</span> के अंतर्गत <strong>Procurement Update Digest</strong> जॉब चालू है, और परीक्षण ईमेल पहुँचता है।</td></tr>
+        <tr><td>अपग्रेड करें बटन "Could not fetch manifest" कहता है</td><td>इमेज रजिस्ट्री तक पहुँचने में नेटवर्क समस्या। <strong>एडमिन &rarr; संस्करण</strong> के अंतर्गत <strong>अपडेट सर्वर</strong> कार्ड रजिस्ट्री का नाम दिखाता है, जिसे बदला नहीं जा सकता। जाँचें कि सर्वर उस पते तक पहुँच सकता है और, यदि रजिस्ट्री के लिए साइन-इन आवश्यक है, तो उस पृष्ठ पर <strong>Registry credentials</strong> सही हैं।</td></tr>
         <tr><td>साइडबार से कानूनी अनुभाग गायब है</td><td><span class="menu-label">एडमिन</span> &rarr; <span class="menu-label">सुविधाएं</span> के अंतर्गत CCPA या CLM मॉड्यूल चालू करें और जाँचें कि आप <strong>Legal</strong> समूह (या इसका उपयोग कर सकने वाले किसी अन्य समूह) में हैं।</td></tr>
         <tr><td>मैं किसी अनुबंध को हस्ताक्षर के लिए तैयार पर नहीं ले जा पा रहा</td><td>नवीनतम संस्करण में अब भी ट्रैक किए गए परिवर्तन, टिप्पणियाँ या छिपा हुआ टेक्स्ट है, कोई अनुमोदन अनुपस्थित है, या अंतिम समीक्षा आवश्यक है। अनुबंध पृष्ठ कारण बताता है।</td></tr>
         <tr><td>मैं किसी अनुबंध को संपादित या उसमें अपलोड नहीं कर पा रहा</td><td>वह हस्ताक्षर के लिए लॉक है, हस्ताक्षर के लिए लंबित है, या ऐसी स्थिति में है जहाँ केवल Legal संपादन करता है। Legal किसी Procurement उपयोगकर्ता को अनुबंध पर संपादन पहुंच दे सकता है। अनुबंध निष्पादित, समाप्त या रद्द होने के बाद यह संभव नहीं है।</td></tr>
@@ -2404,7 +2403,7 @@
         <tr><td><strong>Domain</strong></td><td>सुरक्षा प्रश्नों की एक श्रेणी (जैसे, Governance, Identity &amp; Access Management)</td></tr>
         <tr><td><strong>Evidence</strong></td><td>दस्तावेज़, स्क्रीनशॉट या फ़ाइलें जो अनुपालन दावे को साबित करती हैं</td></tr>
         <tr><td><strong>FAIR</strong></td><td>Factor Analysis of Information Risk &mdash; एक मात्रात्मक जोखिम विश्लेषण पद्धति</td></tr>
-        <tr><td><strong>FairScore</strong></td><td>मूल्यांकन प्रतिक्रियाओं से गणना किया गया प्लेटफ़ॉर्म का समग्र परिपक्वता स्कोर</td></tr>
+        <tr><td><strong>FairScore</strong></td><td>मूल्यांकन प्रतिक्रियाओं से गणना किया गया समग्र परिपक्वता स्कोर। स्क्रीन पर इसका लेबल <strong>CSF Maturity Score</strong> है</td></tr>
         <tr><td><strong>Finding</strong></td><td>ऑडिट के दौरान खोजी गई एक समस्या (nonconformity, observation, opportunity, या strength)</td></tr>
         <tr><td><strong>Framework</strong></td><td>SOC 2, ISO 27001, PCI DSS, आदि जैसा एक अनुपालन मानक</td></tr>
         <tr><td><strong>अंतराल (CCPA)</strong></td><td>विक्रेता प्रश्नावली का ऐसा उत्तर जो आवश्यकता पूरी नहीं करता, उसके उद्धरण और गंभीरता के साथ सूचीबद्ध</td></tr>
@@ -2431,7 +2430,7 @@
         <tr><td><strong>SRS</strong></td><td>Security Risk Scorecard &mdash; एक विक्रेता के लिए प्लेटफ़ॉर्म की बाहरी सुरक्षा रेटिंग/ग्रेड</td></tr>
         <tr><td><strong>SSC (SecurityScorecard)</strong></td><td>एक तृतीय-पक्ष सुरक्षा अक्षर-ग्रेड (A&ndash;F) जो Grip कनेक्ट होने पर Grip-खोजे गए ऐप्स और विक्रेताओं के लिए दिखाया जाता है</td></tr>
         <tr><td><strong>Subprocessor</strong></td><td>एक विक्रेता का अपना downstream विक्रेता; आपके कई विक्रेताओं में साझा किया गया वही subprocessor आपूर्ति-श्रृंखला concentration को इंगित करता है (देखें <a href="#tprm-fourth-party">4th Party Risk</a>)</td></tr>
-        <tr><td><strong>TPRM</strong></td><td>Third Party Risk Management</td></tr>
+        <tr><td><strong>Tier</strong></td><td>कोई विक्रेता आपके लिए कितना महत्वपूर्ण है, जो साइबर समीक्षा के दौरान निर्धारित होता है: टियर 1 क्रिटिकल (हर महीने पुनः स्कोर), टियर 2 मानक (हर 90 दिन में पुनः स्कोर), या टियर 3 निम्न प्राथमिकता (हर साल पुनः स्कोर)</td></tr><tr><td><strong>TPRM</strong></td><td>Third Party Risk Management</td></tr>
         <tr><td><strong>Unified Question</strong></td><td>एक एकल सुरक्षा प्रश्न जो एकाधिक फ्रेमवर्क में आवश्यकताओं से मैप होता है</td></tr>
         <tr><td><strong>VID</strong></td><td>Vendor ID &mdash; आपकी खरीद प्रणाली द्वारा एक विक्रेता को असाइन किया गया 4&ndash;8 अंकीय पहचानकर्ता</td></tr>
         <tr><td><strong>VSU</strong></td><td>खरीद/विक्रेता-सेटअप कार्य; "onboarded at VSU" का अर्थ है कि विक्रेता ने Procurement Onboarding पूरी कर ली है</td></tr>

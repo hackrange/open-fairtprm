@@ -39,6 +39,12 @@ trait FairCalculatorControlNotes
         return self::noteSays($answer, '/\b(yes|shared|shares|sharing)\b/i') !== null;
     }
 
+    /** True for a clear answer that no data is shared. No answer is not one. */
+    private static function saysNotShared(string $answer): bool
+    {
+        return preg_match('/^\s*(no|none|not\s+shared)\b/i', $answer) === 1 && !self::saysShared($answer);
+    }
+
     /**
      * What the notes change. Each entry: field (the form field), effect (its key), factor (the multiplier), on
      * ('frequency' or 'vulnerability') and words (the text that triggered it).
@@ -128,13 +134,19 @@ trait FairCalculatorControlNotes
      * tprm_results row. 'insurance': the vendor's own coverage was counted as a loss. 'amount': a text was read as a
      * far larger amount. 'mismatch': rating or suggested coverage do not belong to the yearly loss. 'cap': the old
      * $1,000 rule. 'ai': an AI estimated how often a loss happens. 'counts': held at $1,000 when a 0 could also mean that nobody had answered.
+     * 'sharing': held at $1,000 without a clear No to the sharing question. 'rating': an external rating counted twice.
      */
     public static function recheckReasons(array $analysis): array
     {
         if (($analysis['status'] ?? '') !== 'completed') return [];
         $record = json_decode((string)($analysis['calc_factors'] ?? ''), true);
-        if ((int)($record['model'] ?? 1) >= 3) return [];
+        $model = (int)($record['model'] ?? 1);
+        if ($model >= 4) return [];
         if (!empty($record['ai'])) return ['ai'];
+        if ($model === 3) {
+            if (!empty($record['low_exposure_cap']) && !self::lowExposureCapApplies($analysis)) return ['sharing'];
+            return self::ratingCountedTwice($analysis) ? ['rating'] : [];
+        }
         if (!empty($record['low_exposure_cap']) || ($record === null && (float)($analysis['ale'] ?? 0) === (float)self::LOW_RISK_ALE_CAP
             && self::lowExposureCapApplies($analysis))) return ['counts'];
         if ((int)($record['model'] ?? 1) >= 2) return [];
@@ -150,6 +162,17 @@ trait FairCalculatorControlNotes
                 || ($analysis['risk_output'] ?? '') !== self::determineRiskLevel($ale))) $reasons[] = 'mismatch';
         if (self::cappedByOldRule($analysis)) $reasons[] = 'cap';
         return $reasons;
+    }
+
+    /** Up to version 3 an A or F rating of the vendor counted a second time. True when that moved this vendor's figure. */
+    private static function ratingCountedTwice(array $analysis): bool
+    {
+        $vendorId = self::vendorIdByName((string)($analysis['vendor_name'] ?? ''));
+        $rating = $vendorId ? self::getUpGuardIntel($vendorId) : [];
+        $extra = ['A' => -0.05, 'F' => 0.10][strtoupper((string)($rating['grade'] ?? ''))] ?? 0.0;
+        if (!$extra || empty($rating['available'])) return false;
+        $scan = self::getShodanIntel($vendorId);
+        return abs(self::calculateVulnerability($analysis, $scan, $rating, $extra) - self::calculateVulnerability($analysis, $scan, $rating)) > 0.0001;
     }
 
     /** Every calculated column of an analysis, encrypted, ready to save. The form and the import both store this. */
@@ -198,7 +221,7 @@ trait FairCalculatorControlNotes
 
     /**
      * The $1,000 cap is for a vendor that holds none of our records, shares no data and could not cost us much by
-     * going down. All three counts must be known to be 0: an unanswered one caps nothing.
+     * going down. All three counts must be known to be 0 and the sharing question answered No: an open one caps nothing.
      */
     public static function lowExposureCapApplies(array $data): bool
     {
@@ -206,6 +229,6 @@ trait FairCalculatorControlNotes
             if (self::recordCount($data[$f] ?? null) !== 0) return false;
         }
         return self::parseMonetaryValue($data['business_impact'] ?? '0') < self::RISK_LOW_MAX
-            && !self::saysShared((string)($data['data_sharing'] ?? ''));
+            && self::saysNotShared((string)($data['data_sharing'] ?? ''));
     }
 }

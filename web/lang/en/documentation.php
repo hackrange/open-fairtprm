@@ -133,7 +133,7 @@
         <tr><td><strong>Procurement</strong></td><td>Create and manage vendor onboarding requests, upload vendor documents, follow the cyber review, and file contract requests for Legal</td></tr>
         <tr><td><strong>Legal</strong></td><td>Procurement's access to vendors, plus CCPA vendors, sending legal assessments and reviewing their gaps, managing contracts (CLM), reading a vendor's FAIR and SRS details for negotiations, and performing FAIR analyses of vendors (each person edits only their own)</td></tr>
         <tr><td><strong>Signing Authorities</strong></td><td>Only while CLM is on: sign contracts for the company in the app when Legal assigns them. See <a href="#legal-clm-signing-authorities">Signing Authorities</a></td></tr>
-        <tr><td><strong>Stakeholder</strong></td><td>View their own vendor requests and respond to tasks assigned to them</td></tr>
+        <tr><td><strong>Stakeholder</strong></td><td>View their own vendor requests and respond to tasks assigned to them. On a vendor's page they do not get the Assessments, Risks, Documents or Subprocessors tabs.</td></tr>
         <tr><td><strong>Posture Management</strong></td><td>Only while Grip is connected: see Shadow SaaS <strong>Posture Management</strong> and <strong>ITDR</strong> for the connected SaaS tenants an administrator grants, and <strong>request</strong> waivers for their findings. See <a href="#posture-management-role">Posture Management Role</a>.</td></tr>
     </table>
 
@@ -149,11 +149,11 @@
         <li>Enter your <span class="field-label">Username</span> and <span class="field-label">Password</span> provided by your administrator.</li>
         <li>If two-factor authentication (TOTP) is enabled for your account, open your authenticator app (Google Authenticator, Microsoft Authenticator, etc.) and enter the 6-digit code when prompted.</li>
         <li>You will land on the <strong>Dashboard</strong>. The top bar shows "Welcome, [Your Name]" with links to Admin (if you are an administrator), Profile, and Logout.</li>
-        <li>Look at the left sidebar. If you are in the <strong>Cyber GRC</strong> or <strong>Administrator</strong> group, you will see <span class="menu-label">GRC Module</span> in the sidebar. Click it to expand the GRC navigation.</li>
+        <li>Look at the left sidebar. If you are in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group, you will see <span class="menu-label">GRC Module</span> in the sidebar. Click it to expand the GRC navigation. GRC Contributors also see it, with a shorter list of pages.</li>
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/dashboard.png" alt="The platform dashboard after logging in" loading="lazy">
-        <figcaption><strong>The Dashboard.</strong> After signing in you land here. The top bar (upper right) has <strong>Admin</strong>, <strong>Profile</strong>, and <strong>Logout</strong>. The left sidebar is your main menu.</figcaption>
+        <figcaption><strong>The Dashboard.</strong> After signing in you land here. The top bar (upper right) has <strong>Profile</strong> and <strong>Logout</strong>, plus <strong>Admin</strong> if you are an administrator. The left sidebar is your main menu, and the cards show the modules your groups can open.</figcaption>
     </figure>
 </div>
 
@@ -191,11 +191,11 @@
         <tr><td><strong><a href="#legal-clm-renewals">Renewals and notices</a></strong></td><td>Notice deadlines, renewal decisions, email alerts, notice letters and proof that a notice was sent.</td><td>Legal, Procurement</td></tr>
         <tr><td><strong><a href="#legal-clm-ai">Playbook, AI review and runbooks</a></strong></td><td>Check a contract against Legal's own positions, ask questions about it, and add missing protections as tracked changes.</td><td>Legal</td></tr>
         <tr><td><strong><a href="#legal-clm-insurance">Certificates of insurance</a></strong></td><td>Ask vendors for their certificate and compare it with the cover the contract requires.</td><td>Legal</td></tr>
-        <tr><td><strong><a href="#tprm-srs">More security rating sources</a></strong></td><td>Bitsight, SecurityScorecard and Black Kite beside UpGuard.</td><td>Admins</td></tr>
+        <tr><td><strong><a href="#tprm-srs">More security rating sources</a></strong></td><td>Bitsight, SecurityScorecard and Black Kite can supply the vendor scores.</td><td>Admins</td></tr>
         <tr><td><strong><a href="#navigation">Search box and settings home</a></strong></td><td>Press <code>/</code> or <code>Ctrl+K</code> to find any page. Admin settings are grouped by area.</td><td>Everyone</td></tr>
         <tr><td><strong><a href="#dashboard-modules">Dark mode</a></strong></td><td>Light, dark, or match your device.</td><td>Everyone</td></tr>
         <tr><td><strong><a href="#language">Language settings</a></strong></td><td>Use the platform in 8 languages. Each person picks their own language; admins choose which languages are available.</td><td>Everyone</td></tr>
-        <tr><td><strong><a href="#onboarding-workflow">Procurement Onboarding &amp; Vendor ID</a></strong></td><td>A vendor must be onboarded through procurement and have a valid Vendor ID (VID) before it can be submitted for cyber review.</td><td>Procurement, Stakeholders</td></tr>
+        <tr><td><strong><a href="#onboarding-workflow">Procurement Onboarding &amp; Vendor ID</a></strong></td><td>The Submit for Review button on a vendor needs Procurement Onboarding set to Yes and a valid Vendor ID (VID). A request sent with the onboarding form needs neither.</td><td>Procurement, Stakeholders</td></tr>
         <tr><td><strong><a href="#ai-review">AI Review for vendors</a></strong></td><td>A dedicated review status for vendors whose services use AI, plus a "Force AI Review" action.</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#procurement-cyber-status">Procurement Cyber Status</a></strong></td><td>A live page showing vendors in review, with a running history of updates the cyber team shares with procurement, plus a weekly email digest.</td><td>Procurement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#shadow-saas-grip">Grip Shadow SaaS integration</a></strong></td><td>Automatically discover SaaS apps used across your organization and pull them into the Shadow SaaS list.</td><td>Admins</td></tr>
@@ -236,13 +236,13 @@
     <table class="doc-table">
         <tr><th>Language</th><th>Shown in the menu as</th></tr>
         <tr><td>English</td><td>English</td></tr>
-        <tr><td>Spanish</td><td>Espa&ntilde;ol</td></tr>
-        <tr><td>Italian</td><td>Italiano</td></tr>
-        <tr><td>Ukrainian</td><td>&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072;</td></tr>
-        <tr><td>Chinese (Simplified)</td><td>&#20013;&#25991;&#65288;&#31616;&#20307;&#65289;</td></tr>
-        <tr><td>Hindi</td><td>&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</td></tr>
-        <tr><td>French</td><td>Fran&ccedil;ais</td></tr>
-        <tr><td>Portuguese</td><td>Portugu&ecirc;s</td></tr>
+        <tr><td>Spanish</td><td>Espa&ntilde;ol (Spanish)</td></tr>
+        <tr><td>Italian</td><td>Italiano (Italian)</td></tr>
+        <tr><td>Ukrainian</td><td>&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072; (Ukrainian)</td></tr>
+        <tr><td>Chinese (Simplified)</td><td>&#20013;&#25991; (&#31616;&#20307;), Chinese (Simplified)</td></tr>
+        <tr><td>Hindi</td><td>&#2361;&#2367;&#2344;&#2381;&#2342;&#2368; (Hindi)</td></tr>
+        <tr><td>French</td><td>Fran&ccedil;ais (French)</td></tr>
+        <tr><td>Portuguese</td><td>Portugu&ecirc;s (Portuguese)</td></tr>
     </table>
     <p class="callout callout-info" style="margin-top:0;"><strong>Only the languages your administrator has turned on will appear in your list.</strong> English is always available and cannot be turned off.</p>
 
@@ -315,13 +315,13 @@
     </div>
 
     <h3>VAT on the vendor page</h3>
-    <p>The vendor's VAT number is shown in the <strong>Vendor Information</strong> card on the vendor onboarding page. If no VAT is on file, an <strong>&ldquo;+ Add VAT&rdquo;</strong> button appears that jumps straight into edit mode with the VAT field focused.</p>
+    <p>The vendor's VAT number is shown in the <strong>Vendor Information</strong> card on the vendor's page (titled Vendor Dashboard). If no VAT is on file, an <strong>&ldquo;+ Add VAT&rdquo;</strong> button appears that jumps straight into edit mode with the VAT field focused.</p>
 
     <h3>Finding vendors by VAT number</h3>
     <p>The <strong>quick search</strong> box in the top-right of the platform now also matches on VAT number, alongside vendor name, domain, and stakeholder. Direct matches on a vendor's own name, domain, or VAT number are always shown first.</p>
 
     <h2>Procurement Onboarding scoring banner</h2>
-    <p>When a vendor's <strong>Procurement Onboarding</strong> status is set to <strong>No</strong>, a banner now makes clear that <em>automated vendor scoring is disabled until the vendor completes Procurement Onboarding</em>. It appears both on the vendor onboarding page and beneath the matching assessment question, and updates immediately as the answer changes.</p>
+    <p>When a vendor's <strong>Procurement Onboarding</strong> status is set to <strong>No</strong>, a banner now makes clear that <em>automated vendor scoring is disabled until the vendor completes Procurement Onboarding</em>. It appears both on the vendor's page and beneath the matching assessment question, and updates immediately as the answer changes.</p>
 
     <h2>Submitting an assessment: required fields checked first</h2>
     <p>When a vendor clicks <strong>Submit</strong> on an assessment, the platform now checks that every required question is answered <em>before</em> asking for the submitter's attestation details. Previously a missing answer was only reported after the attestation was filled in, forcing it to be re-entered.</p>
@@ -385,11 +385,11 @@
         <li>In the left sidebar, click <span class="menu-label">GRC Module</span> to expand it.</li>
         <li>Click the <span class="menu-label">Assessment &amp; Audit</span> section to expand it.</li>
         <li>Click <span class="menu-label">Assessment Questionnaire</span>. This opens the main assessment page.</li>
-        <li>At the top of the page, you will see an <span class="btn-label">+ New Assessment</span> button. Click it.</li>
+        <li>At the top of the page, you will see a <span class="btn-label">New Assessment</span> button. Click it.</li>
         <li>A form will appear. Fill in the following fields:
             <ul>
                 <li><span class="field-label">Title</span> &mdash; Give your assessment a descriptive name. Example: <code>2026 Annual Security Assessment - ACME Corp</code></li>
-                <li><span class="field-label">Assessment Type</span> &mdash; Select the type of assessment:
+                <li><span class="field-label">Description</span> &mdash; Optional. A short note about what this assessment is for.</li><li><span class="field-label">Type</span> &mdash; Select the type of assessment:
                     <ul>
                         <li><strong>Initial</strong> &mdash; Your first-ever assessment (recommended for new users)</li>
                         <li><strong>Periodic</strong> &mdash; A regular recurring assessment (e.g., annual review)</li>
@@ -423,12 +423,12 @@
         <tr><td><span class="status-label">Draft</span></td><td>Assessment has been created but work has not started yet. Questions can be answered.</td></tr>
         <tr><td><span class="status-label">In Progress</span></td><td>Active assessment &mdash; team members are answering questions and uploading evidence.</td></tr>
         <tr><td><span class="status-label">Under Review</span></td><td>All questions answered &mdash; a lead auditor or validator is reviewing responses.</td></tr>
-        <tr><td><span class="status-label">Completed</span></td><td>Assessment is finished and finalized. Responses are locked.</td></tr>
-        <tr><td><span class="status-label">Archived</span></td><td>Historical assessment kept for records. No longer active.</td></tr>
+        <tr><td><span class="status-label">Completed</span></td><td>Assessment is finished. A completed assessment cannot be deleted.</td></tr>
+        <tr><td><span class="status-label">Archived</span></td><td>Historical assessment kept for records. No longer active. Click <span class="btn-label">Unarchive</span> to bring it back with the status it had before.</td></tr>
     </table>
     <figure class="doc-figure">
         <img src="app/docs/grc-assessment.png" alt="Assessment list on the Assessment Questionnaire page" loading="lazy">
-        <figcaption><strong>GRC Module &rarr; Assessment Questionnaire.</strong> Every assessment is listed with its reference, title, type, status, lead auditor, current CSF score and compliance %, and planned date. Use <span class="btn-label">+ New Assessment</span> to start one, or <span class="btn-label">Open</span> to continue answering an existing one. The status tabs across the top filter the list.</figcaption>
+        <figcaption><strong>GRC Module &rarr; Assessment Questionnaire.</strong> Every assessment is listed with its reference, title, type, status, lead auditor, current CSF score and compliance %, and planned date. Use <span class="btn-label">New Assessment</span> to start one, or <span class="btn-label">Open</span> to continue answering an existing one. The status tabs across the top filter the list.</figcaption>
     </figure>
 </div>
 
@@ -460,8 +460,8 @@
     <h3>How to Answer Questions</h3>
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Assessment &amp; Audit</span> &rarr; <span class="menu-label">Assessment Questionnaire</span>.</li>
-        <li>If you have multiple assessments, select the correct one from the dropdown at the top of the page.</li>
-        <li>You will see the 15 security domains listed. Click on a domain name (e.g., <strong>GOV - Governance &amp; Leadership</strong>) to expand it and see its questions.</li>
+        <li>Find your assessment in the list and click <span class="btn-label">Open</span>.</li>
+        <li>You will see the 15 security domains listed as a row of tabs (GOV, IAM, DSP, and so on). Click a tab to see that domain's questions, or <strong>All Domains</strong> to see every question.</li>
         <li>For each question, you need to provide two pieces of information:
             <ul>
                 <li><span class="field-label">Maturity Rating</span> &mdash; How mature is your organization's implementation of this control? The scale is 1&ndash;4 by default, or 1&ndash;5 when a custom maturity model is configured (see <a href="#admin-risk-scoring">Configurable Maturity Models</a>). Default level labels:
@@ -483,7 +483,7 @@
             </ul>
         </li>
         <li>Optionally, add <span class="field-label">Notes</span> to explain your answer. This is highly recommended &mdash; auditors will want to see your reasoning.</li>
-        <li>Your responses <strong>auto-save</strong> as you work. You do not need to click a save button.</li>
+        <li>Your responses <strong>auto-save</strong> as you work. You do not need to click a save button. If you change an answer that was already validated, it goes back to Pending so it can be checked again.</li>
         <li>Continue answering questions across all 15 domains. You do not need to complete everything in one session &mdash; come back anytime to resume.</li>
     </ol>
 
@@ -507,10 +507,10 @@
 
     <h3>How to Upload Evidence During an Assessment</h3>
     <ol class="steps">
-        <li>While answering a question in the <span class="menu-label">Assessment Questionnaire</span>, look for the <strong>Evidence</strong> section below the question response area.</li>
-        <li>Click <span class="btn-label">Upload Evidence</span> or the attachment icon.</li>
+        <li>While answering a question in the <span class="menu-label">Assessment Questionnaire</span>, click <span class="btn-label">Notes</span> on that question. The panel that opens has an <strong>Evidence Attachments</strong> section.</li>
         <li>Select a file from your computer. Supported types include PDF, images (PNG, JPG), Word documents, Excel spreadsheets, and text files.</li>
-        <li>Give the evidence a descriptive <span class="field-label">Title</span> (e.g., "MFA Configuration Screenshot - Okta Admin Console").</li>
+        <li>Click <span class="btn-label">Upload</span>.</li>
+        <li>The file name becomes the evidence title, so give the file a clear name before you upload it (e.g., "MFA Configuration Screenshot - Okta Admin Console.png").</li>
         <li>The evidence is automatically linked to the current assessment question.</li>
         <li>You can upload multiple evidence files per question.</li>
     </ol>
@@ -534,7 +534,7 @@
         <li>At the top of the page, you will see an <span class="field-label">Assessment</span> dropdown. Select the assessment you want to view scores for. By default, the most recent assessment is selected.</li>
         <li>Below the dropdown, you will see framework cards &mdash; one for each compliance framework that has questions mapped to it. Each card shows:
             <ul>
-                <li>A <strong>donut chart</strong> showing the overall compliance percentage (e.g., 75%)</li>
+                <li>A <strong>donut chart</strong> showing <strong>Question Readiness</strong> (e.g., 75%), with the counts it is based on written below it</li>
                 <li>The <strong>framework code and name</strong> (e.g., "SOC2 &mdash; SOC 2 Type II")</li>
                 <li><strong>Average Maturity</strong> score (if maturity data exists, displayed as e.g., "3.50 / 4.00")</li>
                 <li>Metric counts: <strong>Conforming</strong>, <strong>Partial</strong>, <strong>Non-Conforming</strong>, and <strong>Mapped Questions</strong></li>
@@ -546,12 +546,12 @@
     <h3>Compliance Percentage Calculation</h3>
     <p>The compliance percentage is calculated as:</p>
     <div class="example-box">
-        <strong>Formula:</strong> <code>(Conforming + Partial &times; 0.5) &divide; Applicable Requirements &times; 100</code><br><br>
-        &bull; <strong>Conforming</strong> requirements count as 100% complete<br>
-        &bull; <strong>Partial</strong> requirements count as 50% complete<br>
-        &bull; <strong>Not Applicable</strong> requirements are excluded from the calculation<br>
-        &bull; <strong>Non-Conforming</strong> and <strong>Not Assessed</strong> requirements count as 0%
-    </div>
+        <strong>Formula:</strong> <code>(Conforming + Partial &times; 0.5) &divide; Applicable Mapped Answers &times; 100</code><br><br>
+        &bull; <strong>Conforming</strong> answers count as 100% complete<br>
+        &bull; <strong>Partial</strong> answers count as 50% complete<br>
+        &bull; <strong>Not Applicable</strong> answers are excluded from the calculation<br>
+        &bull; <strong>Non-Conforming</strong> and <strong>Not Assessed</strong> answers count as 0%
+    </div><p>The framework card counts each question answer that maps to the framework. The Compliance Report scores each requirement, so its percentage can be different from the card.</p>
 
     <h3>Currently Supported Frameworks</h3>
     <table class="doc-table">
@@ -581,7 +581,7 @@
         <li>Click on the framework card you want to report on (e.g., "SOC2 &mdash; SOC 2 Type II").</li>
         <li>The <strong>Framework Compliance Report</strong> page opens, showing:
             <ul>
-                <li><strong>Report Header</strong> &mdash; Framework name, assessment title, type, status, scope, lead auditor, dates, and overall compliance percentage</li>
+                <li><strong>Report Header</strong> &mdash; Framework name, assessment title, type, status, scope, lead auditor, dates, and <strong>Requirement Coverage</strong>, with the counts it is based on and how many requirements have no mapped question</li>
                 <li><strong>Summary Statistics</strong> &mdash; Clickable cards showing Total Requirements, Conforming, Partial, Non-Conforming, Not Assessed, and N/A counts</li>
                 <li><strong>Requirement Cards</strong> &mdash; One card per framework requirement, showing the requirement reference, title, status badge, and all mapped questions with their responses</li>
             </ul>
@@ -626,8 +626,8 @@
                 <li><strong>Overall CSF Maturity Score</strong> &mdash; A weighted average maturity score across all domains</li>
                 <li><strong>Radar Chart</strong> &mdash; A visual spider/radar chart plotting your scores across all 15 domains</li>
                 <li><strong>Domain Score Cards</strong> &mdash; Individual cards for each domain showing average maturity, questions answered, and conformity breakdown</li>
-                <li><strong>Framework Compliance Bars</strong> &mdash; Horizontal bars showing compliance percentages per framework</li>
-                <li><strong>Gap Analysis Summary</strong> &mdash; Domains where scores are below target</li>
+                <li><strong>Framework Question Readiness</strong> &mdash; Horizontal bars showing, for each framework, how many mapped questions are met</li>
+                <li><strong>Risk Heatmap</strong> &mdash; Active risks by likelihood and impact, with a link to the full Risk Register</li><li><strong>Gap Analysis, Top Findings</strong> &mdash; A table of the questions answered Partial or Non-Conforming and the framework requirements each one affects</li>
             </ul>
         </li>
     </ol>
@@ -672,7 +672,7 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Compliance</span> &rarr; <span class="menu-label">Frameworks</span>.</li>
         <li>Select an assessment from the <span class="field-label">Assessment</span> dropdown. The page defaults to your most recent assessment.</li>
-        <li>The page displays framework cards in a grid. Only frameworks with mapped questions appear. Each card shows compliance percentage, maturity score, and metric counts.</li>
+        <li>The page displays framework cards in a grid. Only frameworks with mapped questions appear. Each card shows <strong>Question Readiness</strong> (the percentage of mapped questions that are met), maturity score, and metric counts.</li>
         <li>Click a framework card to open the detailed compliance report.</li>
     </ol>
 
@@ -682,7 +682,7 @@
     </figure>
 
     <h3>Framework Requirement Tree</h3>
-    <p>If you navigate to this page <em>without</em> selecting an assessment (or by clicking a framework link from elsewhere), you will see the <strong>Requirement Tree</strong> view. This shows the hierarchical structure of all requirements within a framework, along with mapped controls and implementation status. Administrators and Cyber GRC users can add, edit, and delete custom requirements here.</p>
+    <p>Each framework also has a requirement list. To open it, open a framework's compliance report and click <span class="btn-label">Back to Framework</span>. (If you have no assessments yet, clicking a framework card opens this list too.) The list shows every requirement in the framework with its reference, title, description, and the controls mapped to it. Administrators and Cyber GRC users can add and edit requirements here.</p>
 </div>
 
 
@@ -763,7 +763,7 @@
     <ol class="steps">
         <li>Navigate to <span class="menu-label">GRC Module</span> &rarr; <span class="menu-label">Policy Management</span> &rarr; <span class="menu-label">Policies</span>.</li>
         <li>Click <span class="btn-label">+ New Policy</span>.</li>
-        <li>Fill in the title, the category (Security, Privacy, Compliance, Operational, HR, IT, etc.) and how many months may pass between reviews.</li>
+        <li>Fill in the title, the category (Security, Privacy, Compliance, Access Control, Incident Response, Business Continuity, HR, IT, Operations or Other) and how many months may pass between reviews.</li>
         <li>Write the policy content. Markdown formatting is supported. The page shows it formatted. The owner is emailed about a review that is due within 30 days or overdue, at most once a week.</li>
         <li>Click <span class="btn-label">Create Policy</span>. The policy starts in <span class="status-label">Draft</span> status.</li>
         <li>When it is ready, move it through <strong>Review</strong> &rarr; <strong>Approved</strong> &rarr; <strong>Published</strong>. Readers can then acknowledge it.</li>
@@ -836,7 +836,7 @@
         <li>Fill in the monitor name, the collector (what is checked), how often it runs (Hourly, Daily, Weekly, Monthly), and the collector settings in JSON. Choose the integration it reads from as well: a monitor cannot be saved without one.</li>
         <li>Link the monitor to an internal control.</li>
         <li>Save it. An enabled monitor runs automatically on its schedule; you can disable it at any time.</li>
-        <li>View results (Pass, Fail, Error, Warning) and execution history on the monitor detail page.</li>
+        <li>View results (Pass, Fail, Error, Warning) and execution history on the monitor detail page. To run a check right away, click <span class="btn-label">Run Now</span> on that page and confirm.</li>
     </ol>
 </div>
 
@@ -966,7 +966,7 @@
     </div>
 
     <h3>Import a completed assessment (PDF, Excel, or CSV)</h3>
-    <p>When the vendor sends the finished file back, click <span class="btn-label">Import Completed Assessment</span> and upload it. The platform detects the format automatically &mdash; a completed <strong>PDF</strong>, <strong>Excel (.xlsx)</strong>, or <strong>CSV</strong> &mdash; and merges the answers into the assessment's existing responses. The button is gone once the assessment is completed or every question has an answer.</p>
+    <p>When the vendor sends the finished file back, click <span class="btn-label">Import Completed Assessment</span> and upload it. The button is not shown once an assessment is completed or every question is answered. The platform detects the format automatically &mdash; a completed <strong>PDF</strong>, <strong>Excel (.xlsx)</strong>, or <strong>CSV</strong> &mdash; and merges the answers into the assessment's existing responses.</p>
     <div class="callout callout-warning">
         <strong>The file's Reference must match.</strong> Every downloaded file carries a hidden <strong>Reference</strong> (the assessment's ID). If the Reference is missing or belongs to a different assessment, the import is refused and nothing is written &mdash; so answers can never land on the wrong assessment.
     </div>
@@ -980,7 +980,7 @@
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
         <figcaption><strong>Auto-Fill from Certifications.</strong> With an AI provider configured, the button appears alongside <strong>Download fill-in form (PDF)</strong>, <strong>Download fill-in form (Excel)</strong>, and <strong>Import Completed Assessment</strong>. It reads the vendor's current certification documents and fills in the questions those documents answer.</figcaption>
     </figure>
-    <p>When you click it you are reminded: <em>&ldquo;This will analyze the vendor's certification documents and pre-fill unanswered questions. Existing answers will not be changed.&rdquo;</em> The AI then works through the vendor's certificates and reports, for example, <em>&ldquo;Filled 12 of 30 unanswered questions.&rdquo;</em> A few things to know:</p>
+    <p>When you click it you are reminded: <em>&ldquo;This will analyze the vendor's certification documents and pre-fill unanswered questions. Existing answers will not be changed.&rdquo;</em> The AI then works through the vendor's certificates and reports, for example, <em>&ldquo;Filled 12 of the 30 questions that apply.&rdquo;</em> A few things to know:</p>
     <ul>
         <li><strong>Only current certificates are used.</strong> It reads the vendor's uploaded documents whose type is <em>Certification</em> and that are <strong>active and not expired</strong> (PDF, CSV, Excel and HTML documents; the most recent few). An expired or superseded certificate is ignored.</li>
         <li><strong>A CCPA questionnaire can also read the published policy.</strong> Enter the <em>CCPA policy URL</em> next to the button, or attach a page saved from your browser as HTML, a PDF or a CSV file. Every file is checked for viruses first. Cyber TPRM and Legal can both do this; when Legal runs Auto-Fill, only the page and the attached files are read, not the vendor's certificates. If the website refuses the visit of this server and your AI provider is Anthropic, the provider's own page reader is asked. Answers that the policy only implies are listed for you to check.</li>
@@ -989,7 +989,7 @@
         <li><strong>You stay in control.</strong> The filled answers are saved and the page reloads showing them, so you can review and change any answer before the assessment is submitted.</li>
     </ul>
     <div class="callout callout-info">
-        <strong>Who can use it, and when it appears.</strong> The button is shown only to <strong>Administrators</strong> and <strong>Cyber TPRM</strong> users, only when an AI provider is enabled, and only when the vendor has at least one current certification document on file. It is hidden on completed assessments.
+        <strong>Who can use it, and when it appears.</strong> The button is shown to <strong>Administrators</strong> and <strong>Cyber TPRM</strong> users when an AI provider is enabled and the vendor has at least one current certification document on file. On a questionnaire that asks for the address of the vendor's policy page, such as the CCPA one, the AI can also read that page, so no certificate is needed, and <strong>Legal</strong> users get the button too. It is hidden on completed assessments.
     </div>
 </div>
 
@@ -1056,7 +1056,7 @@
 <div class="doc-section" id="tprm-fair">
     <h2>FAIR Analysis</h2>
     <p><strong>FAIR</strong> (Factor Analysis of Information Risk) is a quantitative risk model that estimates the probable financial loss from a security event involving a vendor.</p>
-    <p>Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> to create and view analyses.</p><p>The dashboard shows the expected yearly loss of your active (approved) vendors, on a separate line that of vendors still being evaluated, how each group spreads over the risk levels, and the latest analysis of each vendor. A control note counts only when it plainly says that a control is in place or missing; the result page lists the notes that were counted. If <span class="field-label">Business Impact</span> is left empty, an outage counts as $0. A vendor that holds no records, shares no data and has an impact under $10,000 is held at $1,000 a year. An older result that was held at $1,000 although the vendor holds records says so: open it and submit it again. The figure is a point estimate, not a simulation. The vendor's insurance limit is shown for comparison and changes no loss; the suggested coverage is a rule of 3 times the yearly loss. If the dashboard lists analyses to submit again, their figure was saved under an earlier rule. All three record counts are needed to submit; enter 0 only when the vendor holds none. An ISO 27001 certificate lowers the figure only until its expiry date; one without a date does not count until you tick the box yourself. Answers come from all completed questionnaires of the vendor, the newest first. Every save is kept: the result page lists the saved versions with their figures. <strong>Assisted Analysis</strong>, when an administrator has switched it on, lets the AI explain the calculated figures and list what to check. It never sets or changes a figure. Administrators, Cyber TPRM and Legal see the company-wide total and everyone's analyses of vendors on file; others see their own. Only the author edits an analysis.</p>
+    <p>Navigate to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> to create and view analyses.</p><p>The dashboard shows the expected yearly loss of your active (approved) vendors, on a separate line that of vendors still being evaluated, how each group spreads over the risk levels, and the latest analysis of each vendor. A control note counts only when it plainly says that a control is in place or missing; the result page lists the notes that were counted. If <span class="field-label">Business Impact</span> is left empty, an outage counts as $0. A vendor that holds no records, shares no data and has an impact under $10,000 is held at $1,000 a year. An older result that was held at $1,000 although the vendor holds records says so: open it and submit it again. The figure is a point estimate, not a simulation. The vendor's insurance limit is shown for comparison and changes no loss; the suggested coverage is a rule of 3 times the yearly loss. If the dashboard lists analyses to submit again, their figure was saved under an earlier rule. All three record counts are needed to submit; enter 0 only when the vendor holds none. An ISO 27001 certificate lowers the figure only until its expiry date; one without a date does not count until you tick the box yourself. Answers come from all completed questionnaires of the vendor, the newest first. Every save is kept: the result page lists the saved versions with their figures. <strong>Assisted Analysis</strong>, when an administrator has switched it on, lets the AI explain the calculated figures and list what to check. It never sets or changes a figure. Administrators, Cyber TPRM and Legal see the company-wide total and everyone's analyses of vendors on file; others see their own. Only the author edits an analysis.</p><p>The form asks whether your data is shared with the vendor. The $1,000 yearly limit for a vendor without your data applies only after a clear No. The external rating counts once, as part of the security score.</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">
@@ -1142,7 +1142,7 @@
     </table>
 
     <h3>Finding your vendor requests</h3>
-    <p>Go to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span>. You will see a searchable list of vendors with their status, tier, security score (SRS), and quick actions (View, Edit). Use the filter pills at the top (for example <strong>All</strong>, <strong>Approved</strong>, <strong>Review</strong>) to narrow the list. Use <span class="btn-label">+ New Request</span> to start a new vendor.</p>
+    <p>Go to <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span>. You will see a searchable list of vendors with their status and quick actions. The columns and actions depend on your role: for example, Procurement sees no tier or security score column and gets View only. Use the filter pills at the top (for example <strong>All</strong>, <strong>Approved</strong>, <strong>Review</strong>) to narrow the list. Use <span class="btn-label">+ New Request</span> to start a new vendor.</p>
     <figure class="doc-figure">
         <img src="app/docs/vendor-onboarding-list.png" alt="Vendor Onboarding Requests list" loading="lazy">
         <figcaption><strong>Vendor Onboarding list.</strong> Search, filter pills, and per-vendor actions. The <strong>Review</strong> filter pill is a single view that combines both <em>In Review</em> and <em>AI Review</em> vendors.</figcaption>
@@ -1162,9 +1162,9 @@
     <h3>Submitting a vendor for review</h3>
     <ol class="steps">
         <li>Open the vendor from the <span class="menu-label">Vendor Onboarding</span> list (the request must be in <strong>Draft</strong>).</li>
-        <li>In the <strong>Vendor Information</strong> card, set <span class="field-label">Procurement Onboarding</span> to <strong>Yes</strong> and enter a valid <span class="field-label">Vendor ID (VID)</span> (4&ndash;8 digits). Save your changes.</li>
+        <li>In the <strong>Vendor Information</strong> card, set <span class="field-label">Procurement Onboarding</span> to <strong>Yes</strong> and enter a valid <span class="field-label">Vendor ID (VID)</span> (4&ndash;8 digits). Save your changes. Procurement users can set both fields.</li>
         <li>Click <span class="btn-label">Submit for Review</span>. You will be asked to confirm: <em>"Submit this vendor for review? The vendor must have a valid VID and be onboarded at VSU."</em> This applies to the button on the vendor page. A request sent with the onboarding form needs neither, because a new vendor is usually reviewed before procurement can create its Vendor ID.</li>
-        <li>If both checks pass, the status changes to <strong>Submitted</strong> and the cyber team is notified.</li>
+        <li>If both checks pass, the status changes to <strong>Submitted</strong>; the vendor appears for the cyber team as submitted. No email is sent.</li>
     </ol>
     <div class="callout callout-danger">
         <strong>If submission is blocked,</strong> you will see one of these messages:
@@ -1181,7 +1181,7 @@
     <p>Standard vendor fields (name, domain, tier, VAT, and so on) cover most needs, but every organization tracks something extra. An onboarding template can define <strong>custom fields</strong> that have no standard vendor column. Their values are captured per vendor and shown on the vendor's <strong>Custom Data</strong> tab.</p>
 
     <h3>Where custom values live: the Custom Data tab</h3>
-    <p>Open a vendor from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span>. If the vendor's onboarding template defines any custom fields, a <strong>Custom Data</strong> tab appears alongside the other vendor tabs, with a count of how many custom values are on file. The tab is read-only until you click <span class="btn-label">Edit</span>; make your changes and click <span class="btn-label">Save Custom Data</span>. Fields are grouped by their template section. Users who are allowed to see a field but not edit it see it marked <em>(view only)</em>. The tab is there even without custom fields, because it also holds the Questionnaire Respondent, which can be changed without clicking Edit.</p>
+    <p>Open a vendor from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Stakeholders</span> &rarr; <span class="menu-label">Vendor Onboarding</span>. A <strong>Custom Data</strong> tab sits alongside the other vendor tabs. It always holds the Questionnaire Respondent, and it also lists the vendor's custom field values when the onboarding template defines any, with a count of how many are on file. Make your changes and click the save button on the tab. Fields are grouped by their template section. Users who are allowed to see a field but not edit it see it marked <em>(view only)</em>.</p>
 
     <h3>Defining a custom field (administrators)</h3>
     <p>A custom field is just a question on an <strong>Onboarding</strong>-category template whose <span class="field-label">Field Name</span> is one that is <em>not</em> a built-in vendor column. There are two steps, both in the Admin Portal:</p>
@@ -1240,7 +1240,7 @@
 <div class="doc-section" id="procurement-cyber-status">
     <h2>Procurement Cyber Status</h2>
     <p>The <strong>Cyber Status</strong> page gives the <strong>procurement team</strong> a simple, always-current view of which vendors the cyber team is reviewing and what the latest word is on each one &mdash; without needing access to the full security tooling. The cyber team posts short, dated updates; procurement reads them here (and in a weekly email).</p>
-    <p>Open it from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Cyber Status</span>. It is available to <strong>Procurement</strong>, <strong>Cyber TPRM</strong>, and <strong>Administrator</strong> users.</p>
+    <p>Open it from <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Procurement</span> &rarr; <span class="menu-label">Cyber Status</span>. It is available to <strong>Procurement</strong>, <strong>Legal</strong>, <strong>Cyber TPRM</strong>, and <strong>Administrator</strong> users.</p>
     <figure class="doc-figure">
         <img src="app/docs/procurement-cyber-status.png" alt="Procurement Cyber Status page" loading="lazy">
         <figcaption><strong>Procurement &rarr; Cyber Status.</strong> Lists every vendor whose status is <em>In Review</em> or <em>AI Review</em>, with the number of updates and the date of the latest update. When no vendors are in review the table is replaced by a "No vendors in review" message.</figcaption>
@@ -1269,13 +1269,13 @@
     <h3>The weekly procurement digest email</h3>
     <p>To keep procurement informed without anyone logging in, the platform can email a <strong>weekly digest</strong> listing every vendor in review together with its most recent update. By default this is sent <strong>every Monday at 7:00 AM</strong>.</p>
     <ol class="steps">
-        <li>An administrator goes to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span> and finds the <strong>Procurement Update Digest</strong> options.</li>
-        <li>Turn the digest <strong>on</strong> and enter one or more recipient email addresses (separated by commas).</li>
-        <li>Save. You can also send one immediately with <span class="btn-label">Send digest now</span> to test it.</li>
+        <li>An administrator goes to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>, clicks the <strong>Procurement</strong> tab and finds the <strong>Procurement Update Digest</strong> options.</li>
+        <li>Set <span class="field-label">Enable Procurement Digest</span> to <strong>Enabled</strong> and enter one or more email addresses in <span class="field-label">Digest Recipients</span> (separated by commas).</li>
+        <li>Click <span class="btn-label">Save Settings</span>. You can also send one immediately with <span class="btn-label">Send digest now</span> to test it.</li>
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/admin-scheduler.png" alt="Admin Scheduler showing the Procurement Update Digest job" loading="lazy">
-        <figcaption><strong>Admin &rarr; Scheduler.</strong> The <strong>Procurement Update Digest</strong> job (bottom of the list) runs weekly. The Scheduler is where admins enable, disable, and time all automated jobs.</figcaption>
+        <figcaption><strong>Admin &rarr; Scheduler.</strong> The <strong>Procurement Update Digest</strong> job (near the bottom of the list) runs weekly. The Scheduler is where admins enable, disable, and time all automated jobs.</figcaption>
     </figure>
 </div>
 
@@ -1304,10 +1304,10 @@
     <p>Use the shared <strong>Scheduled Rehydration</strong> card (below the provider tabs) to refresh the enabled provider's data on a schedule. Tick <span class="field-label">Enable scheduled rehydration</span> and enter a <span class="field-label">Schedule (cron expression)</span> &mdash; for example <code>0 2 * * *</code> for daily at 2&nbsp;AM; the card shows a plain-English summary of what you typed. The job is installed into the system scheduler automatically (no manual server steps) and survives restarts. You can also click <span class="btn-label">Run Now</span> to refresh immediately. The same schedule serves whichever provider (Grip or Hero) is currently enabled.</p>
 
     <h3>What you'll see afterward</h3>
-    <p>Discovered apps appear on the <span class="menu-label">Shadow SaaS</span> page as <strong>Pending</strong> entries with a risk score (shown on a 1&ndash;5 scale), category, and number of users. From there you can <strong>Allow</strong> an app (which begins onboarding it as a vendor), <strong>Deny</strong> it (mark it unsanctioned, and optionally block it in Zscaler), or <strong>Dismiss</strong> it.</p>
+    <p>Discovered apps appear on the <span class="menu-label">Shadow SaaS</span> page as <strong>Pending</strong> entries with a risk score (shown on a 1&ndash;5 scale), category, and number of users. On a Pending app you can <strong>Deny</strong> it (mark it unsanctioned, and optionally block it in Zscaler) or <strong>Dismiss</strong> it. To onboard apps as vendors, tick them and click <span class="btn-label">Onboard Selected</span>. An app you denied shows an <strong>Allow</strong> button, which onboards it as a vendor and removes the Zscaler block. While Grip is connected, the Dismiss button is named <strong>Tolerate</strong> and the status shows <strong>Tolerated</strong>.</p>
     <figure class="doc-figure">
         <img src="app/docs/shadow-saas.png" alt="Shadow SaaS list page" loading="lazy">
-        <figcaption><strong>The Shadow SaaS page.</strong> Discovered and imported apps with their risk and actions. Apps onboarded as vendors are skipped on future syncs, and anything you dismiss stays dismissed.</figcaption>
+        <figcaption><strong>The Shadow SaaS page.</strong> Discovered and imported apps with their risk and actions. Apps onboarded as vendors are skipped on future syncs, and anything you dismiss or tolerate stays that way unless its state is changed in Grip.</figcaption>
     </figure>
 
     <h3>Live vs. Local (cached) data source</h3>
@@ -1399,7 +1399,7 @@
     </ol>
 
     <h3>What you'll see afterward</h3>
-    <p>HERO vendors appear on the <span class="menu-label">Shadow SaaS</span> page the same way Grip apps do &mdash; as <strong>Pending</strong> entries you can Allow, Deny, or Dismiss. For each vendor the platform records:</p>
+    <p>HERO vendors appear on the <span class="menu-label">Shadow SaaS</span> page the same way Grip apps do &mdash; as <strong>Pending</strong> entries you can Deny or Dismiss, or onboard as vendors with <span class="btn-label">Onboard Selected</span>. For each vendor the platform records:</p>
     <ul>
         <li><strong>Risk Score (1&ndash;5)</strong> &mdash; derived from the most severe open security issue HERO has for that vendor (critical&nbsp;=&nbsp;5 down to low&nbsp;=&nbsp;2; vendors with no open issues are left unscored). This is the same 1&ndash;5 scale Grip uses.</li>
         <li><strong>Relationship Manager</strong> &mdash; the vendor's most-active observed contact (the user with the highest email activity).</li>
@@ -1415,7 +1415,7 @@
 
 <div class="doc-section" id="zscaler">
     <h2>Zscaler Blocking Integration</h2>
-    <p><strong>Zscaler</strong> is a web-security service that can block access to websites. With this integration, when you <strong>Deny</strong> an unsanctioned app on the Shadow SaaS page, the platform can automatically add that app's web domain to a blocking list in your Zscaler account &mdash; so people can no longer reach it. Clicking <strong>Allow</strong> later removes the block.</p>
+    <p><strong>Zscaler</strong> is a web-security service that can block access to websites. With this integration, when you <strong>Deny</strong> an unsanctioned app on the Shadow SaaS page, the platform can automatically add that app's web domain to a blocking list in your Zscaler account &mdash; so people can no longer reach it. Clicking <strong>Allow</strong> later onboards the app as a vendor and removes the block.</p>
     <p>It is configured by an administrator at <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>, on the <strong>Zscaler Connection</strong> card.</p>
 
     <h3>Connecting Zscaler (step by step)</h3>
@@ -1431,7 +1431,7 @@
         <figcaption><strong>Admin &rarr; Shadow SaaS &rarr; Zscaler Connection.</strong> When enabled, the <strong>Deny</strong> button on a Shadow SaaS app adds its domain to the URL Category you name here. The category must already exist in Zscaler.</figcaption>
     </figure>
     <div class="callout callout-info">
-        <strong>If blocking is turned off,</strong> denying an app only marks it unsanctioned in the platform; nothing is sent to Zscaler. You will see <em>"Marked unsanctioned. Zscaler integration is not enabled; domain not added to URL Category."</em>
+        <strong>If blocking is turned off,</strong> denying an app only marks it unsanctioned in the platform; nothing is sent to Zscaler. You will see <em>"Marked unsanctioned. Zscaler integration is not enabled; domain was not blocked."</em>
     </div>
 </div>
 
@@ -1587,7 +1587,7 @@
     </ul>
     <p>Every quote is checked against the document, hidden text is never sent, and text in a contract that tries to instruct the AI is not followed but reported to you. AI review is not legal advice and can miss or misread terms.</p><p>Tracked changes made by your own side are marked as our change. You can keep, withdraw or reword them.</p>
     <h3>Vendor risk and "Add to document"</h3>
-    <p>The <span class="field-label">Vendor risk</span> card shows what your own records say about the vendor (onboarding answers, security rating, breach alerts, privacy review) and which protections that calls for. <span class="btn-label">Add to document</span> puts a missing protection into the newest Word version as a tracked change. The other party never sees this card.</p>
+    <p>The <span class="field-label">Vendor risk</span> card shows what your own records say about the vendor (onboarding answers, security rating, breach alerts, privacy review) and which protections that calls for. <span class="btn-label">Add to document</span> puts a missing protection into the newest Word version as a tracked change. The other party never sees this card.</p><p>For legal, Cyber TPRM and administrators the card also shows the latest completed FAIR analysis of the vendor: the expected loss per year (for price and terms), the cost of one major incident (the worst case, for the liability cap) and a recommended cyber insurance limit. It warns when the contract or the vendor's certificate has less. Do not share these figures with the vendor.</p>
     <h3>Runbooks</h3>
     <p>A runbook is a checklist that appears on the contract page when it applies. Each one can add its missing clauses as tracked changes and shows what is left to do before signature.</p>
     <table class="doc-table">
@@ -1622,7 +1622,7 @@
         <li>Click <span class="btn-label">Create link</span>. The link is emailed to them and shown to you to copy. While it works you can show it again with <span class="btn-label">Show link</span>; that is recorded in the activity log.</li>
     </ol>
     <p><strong>What the other party sees:</strong> each time they open the link in a new browser, we email them a 6-digit code, so a forwarded link is useless to anyone else. After entering the code they can download the shared version (internal comments left out), upload Word or PDF files, send a message, and tick a box to confirm they agree to the version as shared. Their uploads become new versions from the other party, matched to the version you shared, with all the usual checks.</p>
-    <p><strong>What you see:</strong> the card lists every link with its state (active, expired, withdrawn, replaced, locked) and how often it was opened, and shows their messages and agreements. The contract's legal owner (or, if there is none, the Legal group) is emailed whenever they upload, write, or agree.</p>
+    <p><strong>What you see:</strong> the card lists every link with its state (Active, Expired, Withdrawn, Replaced, Locked or Contract closed) and how often it was opened, and shows their messages and agreements. The contract's legal owner (or, if there is none, the Legal group) is emailed whenever they upload, write, or agree.</p>
     <div class="callout callout-info">
         <strong>Built-in protections:</strong> codes expire after 10 minutes and are limited to 5 an hour; 20 wrong codes lock the link. Sending a newer link to the same person replaces the old one. You can withdraw a link at any time. Uploads stop once the contract is Ready for Signature, and every link stops working when the contract is executed, expired or terminated.
     </div>
@@ -1644,7 +1644,7 @@
     <p>Approval rules say who must approve a contract before it can be signed. They are kept on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Approval rules</span> by the people who manage contracts. With no rules, Legal chooses the approvers on the <span class="field-label">Approvals</span> card of a contract, and approval is needed only once it has been asked for.</p>
     <p>A rule reads: contracts of <em>a type</em> (or any type) worth <em>at least an amount</em> (or any amount) need the approval of <em>one named person</em>, or of <em>any one member of a group</em>, at <em>a step</em> from 1 to 5.</p>
     <ol class="steps">
-        <li>On the Approval rules card, choose the contract type, the amount and its currency, the approver (a person or a group) and the step, and add the rule.</li>
+        <li>On the Approval rules card, under Add a rule, give the rule a <span class="field-label">Name</span>, then choose the <span class="field-label">Contract type</span>, the amount (<span class="field-label">Worth at least</span>) and its <span class="field-label">Currency</span>, the <span class="field-label">Step</span> and who approves (<span class="field-label">Approval from</span>: a person or a group). Then click <span class="btn-label">Add rule</span>.</li>
         <li>When someone asks for approval of a version, the form lists the rules that apply and who can answer for each. An approver must be named for every rule.</li>
         <li>Steps run in order. Approvers in the same step are asked together. A later step is asked, and can decide, only when the earlier step is done.</li>
         <li>When every step has approved, the version can be locked for signature.</li>
@@ -1662,7 +1662,7 @@
 
 <div class="doc-section" id="legal-contract-signature">
     <h2>Electronic Signature</h2>
-    <p>When a contract is <strong>Ready for Signature</strong>, legal can send the locked version to everyone who signs, on our side and the other party's. Signers do not need an account. When the last person signs, FairTPRM adds a certificate of completion, seals the PDF and moves the contract to <strong>Executed</strong>.</p>
+    <p>When a contract is <strong>Ready for Signature</strong>, legal can send the locked version to everyone who signs, on our side and the other party's. Signers do not need an account. The one exception is a signer picked as a signing authority, who signs in and confirms with their password. When the last person signs, FairTPRM adds a certificate of completion, seals the PDF and moves the contract to <strong>Executed</strong>.</p>
     <ol class="steps">
         <li>Move the contract to <span class="field-label">Ready for Signature</span>. This locks the version to be signed (it must have no tracked changes, comments or hidden text).</li>
         <li>In the <span class="field-label">Signatures</span> card, add each signer: name, email, and optionally title, company and side (ours or the other party). For our side you can pick a <a href="#legal-clm-signing-authorities">signing authority</a> instead. Up to 10 signers.</li>
@@ -1687,7 +1687,7 @@
     <h3>Tracking and changes</h3>
     <p>The Signatures card shows each signer's step (invited, opened the link, verified, agreed, opened the document, signed, declined, locked). Legal is emailed when someone signs, declines, or locks their link. Legal can send a signer a new link (the old one stops working and a locked link is unlocked) or withdraw the whole request with a reason. Moving the contract out of Ready for Signature withdraws an open request automatically. A declined, withdrawn or expired request can be replaced by a new one.</p>
     <div class="callout callout-info">
-        <strong>Built-in protections:</strong> only Legal can send, resend or withdraw. Links are stored only as fingerprints. Codes expire after 10 minutes and are limited to 5 an hour; 20 wrong codes lock the link. Every step (sent, code requested, verified, consent, document opened, signed, declined, withdrawn, completed, downloaded) is recorded in the contract's tamper-evident activity log.
+        <strong>Built-in protections:</strong> only the people who manage contracts can send, resend or withdraw. That is Legal, plus administrators under the Small team access policy. Links are stored only as fingerprints. Codes expire after 10 minutes and are limited to 5 an hour; 20 wrong codes lock the link. Every step (sent, code requested, verified, consent, document opened, signed, declined, withdrawn, completed, downloaded) is recorded in the contract's tamper-evident activity log.
     </div>
     <div class="callout callout-warning">
         <strong>About the legal standing:</strong> this is a simple electronic signature as recognized by the U.S. ESIGN Act and UETA and by eIDAS in the EU. Some documents (for example certain real estate, family or notarized documents, or contracts that require a qualified electronic signature) cannot be signed this way. Check with your counsel when in doubt.
@@ -1722,7 +1722,7 @@
         <li><strong>Add a key pair.</strong> In the app, under Service Integration, generate an RSA key pair and copy the <strong>private key</strong> at once: DocuSign shows it only one time. No secret key is needed.</li>
         <li><strong>Add a redirect URI.</strong> In the app, add the address of your CLM Settings page (shown on the DocuSign card) as a redirect URI. It is used only for the consent step below.</li>
         <li><strong>Find the user ID.</strong> On the Apps and Keys page, copy the <strong>User ID</strong> of the DocuSign user the contracts are sent as.</li>
-        <li><strong>Enter the values.</strong> On the DocuSign card, choose the environment (developer or production), enter the integration key, the user ID and the private key, and save. The connection is tested at once.</li>
+        <li><strong>Enter the values.</strong> On the DocuSign card, tick <span class="field-label">Use DocuSign for signatures</span>, choose the <span class="field-label">Environment</span> (Developer (demo) or Production), enter the <span class="field-label">Integration key</span>, the <span class="field-label">User ID of the sender</span> and the <span class="field-label">RSA private key of the integration key</span>, and click <span class="btn-label">Save and test</span>. The connection is tested at once.</li>
         <li><strong>Grant consent once.</strong> The first test answers that consent is required. Click <span class="btn-label">Open the DocuSign consent page</span>, sign in as that DocuSign user (or as a DocuSign administrator) and accept. You come back to CLM Settings, which tests the connection again and shows the result.</li>
     </ol>
     <p>The private key, the Connect key and the access token are stored encrypted and are never shown again. The server must be able to reach <code>account.docusign.com</code> (production) or <code>account-d.docusign.com</code> (developer) and <code>*.docusign.net</code> over HTTPS.</p>
@@ -1858,7 +1858,6 @@
     <ul>
         <li>Approvers, delegates and the person handed a notice letter are added to the access list automatically.</li>
         <li>The last person who manages the contract cannot be removed from the list.</li>
-        <li>A person without a contracts role can be added to read one contract only.</li>
         <li>A person without a contracts role can be added to read one contract only.</li>
         <li>A signed, restricted contract leaves one line on the vendor's <strong>Documents</strong> tab with its type and its dates: no name and no file. That way colleagues know it exists and can ask to read it.</li>
     </ul>
@@ -2024,7 +2023,7 @@
     </ol>
 
     <h3>Tuning the permission matrix</h3>
-    <p>Open a custom group's <span class="btn-label">Permissions</span>. Permissions are grouped by module (Vendor Onboarding, FAIR Analysis, Assessments, Security Rating (SRS), Annual Reviews, GRC, and Other). Each permission is tagged as either <strong>Read</strong> or <strong>Read/Write</strong>, and each module has three one-click presets:</p>
+    <p>Open a custom group's <span class="btn-label">Permissions</span>. Permissions are grouped by module (Vendor Onboarding, FAIR Analysis, Assessments, Security Rating (SRS), Annual Reviews, GRC, Posture Management (Grip), and Api). Each permission is tagged as either <strong>Read</strong> or <strong>Read/Write</strong>, and each module has three one-click presets:</p>
     <ul>
         <li><span class="btn-label">Read</span> &mdash; grants only the view/list/export permissions for that module.</li>
         <li><span class="btn-label">Read &amp; Write</span> &mdash; grants everything (view <em>and</em> change).</li>
@@ -2189,7 +2188,7 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>AI Integration</h2>
-    <p>Enable AI-powered features including assessment note refinement, control suggestions, vendor commentary, AI-assisted FAIR risk analysis, contract review, vendor privacy review, and report language assistance. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span> to choose a provider and enter its API key. Only one platform is active at a time. The FAIR / Structured Output Model applies to OpenWebUI only.</p>
+    <p>Enable AI-powered features including assessment note refinement, control suggestions, vendor commentary, plain-word explanations of FAIR results (the AI never sets or changes a figure), contract review, vendor privacy review, and report language assistance. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span> to choose a provider and enter its API key. Only one platform is active at a time. The FAIR / Structured Output Model applies to OpenWebUI only.</p>
     <p>Supported AI platforms:</p>
     <ul>
         <li><strong>Anthropic (Claude)</strong> &mdash; connects directly to Claude's native API (e.g. <code>claude-opus-4-8</code>). Paste your Anthropic API key; the endpoint defaults to the standard Messages URL. Supports live <strong>web search</strong>, so Breach Alerts and OSINT scans are grounded on current, cited sources.</li>
@@ -2198,7 +2197,7 @@
         <li><strong>LibreChat</strong> &mdash; API-key auth, agent-based; the agent manages its own model and sampling.</li>
         <li><strong>Custom</strong> &mdash; paste a curl-style headers + body template for any other OpenAI-compatible (or orchestrator) endpoint.</li>
     </ul>
-    <p><strong>Choosing &amp; loading a model:</strong> after entering and <strong>saving</strong> a key, click <span class="btn-label">Load Models</span> on that platform's card to fetch its available model list (OpenWebUI / LibreChat / OpenAI). For Anthropic, type the model name directly (e.g. <code>claude-opus-4-8</code>).</p>
+    <p><strong>Choosing &amp; loading a model:</strong> after entering and <strong>saving</strong> a key, click <span class="btn-label">Load models</span> to fetch the model list. The button is on the OpenWebUI and OpenAI cards and next to the shared FAIR model field, which applies to OpenWebUI only. For Anthropic, type the model name directly (e.g. <code>claude-opus-4-8</code>).</p>
     <p><strong>Breach Alerts grounding:</strong> the Breach &amp; OSINT scanners need a provider that can search the web. <strong>Anthropic (Claude)</strong> and <strong>OpenAI (ChatGPT)</strong> both ground natively; OpenWebUI / LibreChat ground only if the underlying agent has browsing; the Custom platform grounds only when a Web Search URL is configured.</p>
     <p>The active AI provider also powers <strong>automatic translation of assessment questions</strong> (see <a href="#language">Changing Your Language</a>).</p>
 </div>
@@ -2220,7 +2219,7 @@
     <p>Administrators can check for new versions in the platform. Navigate to <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span>.</p>
     <ol class="steps">
         <li>The <strong>Current Status</strong> card shows your <span class="field-label">Installed Version</span> and whether a newer one is available.</li>
-        <li>Confirm the <span class="field-label">Registry Hostname</span> is correct (your image registry), then click <span class="btn-label">Check for Updates</span>.</li>
+        <li>The page checks the registry each time you open it. If your registry needs a sign-in, open <strong>Registry credentials</strong> in the <span class="field-label">Update Server</span> card. The registry address itself is fixed.</li>
         <li>Open the recommended upgrade steps on the page and follow them on the host: back up, download the new image, and replace the container.</li>
     </ol>
     <p><strong>Host upgrade or Upgrade button?</strong> The host upgrade replaces the whole container, including the operating system and its security fixes. The Upgrade button replaces the application files only.</p>
@@ -2310,7 +2309,7 @@
             <div class="faq-body"><p>Confirm the <strong>Server (Tenant Base URL)</strong> ends in <code>/public/saas</code>, that the <strong>API Token</strong> is current, and that your server can reach the Grip endpoint. A token error reports <em>"Unauthorized — token rejected"</em>; a URL error reports <em>"Endpoint not found — check base URL"</em>.</p></div></details>
 
         <details class="faq-item"><summary>What does the Zscaler integration do?<span class="faq-tag">Integrations</span></summary>
-            <div class="faq-body"><p>When you <strong>Deny</strong> an unsanctioned app, the platform can add its web domain to a blocking URL Category in your Zscaler account so people can't reach it. Clicking <strong>Allow</strong> later removes the block. See <a href="#zscaler">Zscaler Blocking Integration</a>.</p></div></details>
+            <div class="faq-body"><p>When you <strong>Deny</strong> an unsanctioned app, the platform can add its web domain to a blocking URL Category in your Zscaler account so people can't reach it. Clicking <strong>Allow</strong> on a denied app later onboards it as a vendor and removes the block. See <a href="#zscaler">Zscaler Blocking Integration</a>.</p></div></details>
 
         <details class="faq-item"><summary>What's the difference between Allow, Deny, and Dismiss on a Shadow SaaS app?<span class="faq-tag">Integrations</span></summary>
             <div class="faq-body"><p><strong>Allow</strong> begins onboarding the app as a vendor; <strong>Deny</strong> marks it unsanctioned (and can block it in Zscaler); <strong>Dismiss</strong> hides it from the list. Dismissed apps stay dismissed even after future syncs.</p></div></details>
@@ -2319,13 +2318,13 @@
             <div class="faq-body"><p>Press <code>/</code> or <code>Ctrl+K</code>, or click <span class="btn-label">Search</span> at the top of the sidebar, and type a part of its name.</p></div></details>
 
         <details class="faq-item"><summary>Who can see the GRC module?<span class="faq-tag">Access</span></summary>
-            <div class="faq-body"><p>Users in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> groups. If you don't see it, ask your administrator to add you to one of these groups. See <a href="#roles">User Roles &amp; Permissions</a>. GRC Contributors see a shorter GRC menu: Task Inbox, Assessment Questionnaire and Risk Register.</p></div></details>
+            <div class="faq-body"><p>Users in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> groups see the full module. GRC Contributors see a shorter GRC menu with Task Inbox, Assessment Questionnaire and Risk Register. If you don't see the module, ask your administrator to add you to the right group. See <a href="#roles">User Roles &amp; Permissions</a>.</p></div></details>
 
         <details class="faq-item"><summary>How do I turn on two-factor authentication (2FA)?<span class="faq-tag">Account</span></summary>
             <div class="faq-body"><p>Open <strong>Profile</strong> and use the <strong>Two-Factor Authentication (TOTP)</strong> card to enable it with an authenticator app such as Google Authenticator or Microsoft Authenticator.</p></div></details>
 
         <details class="faq-item"><summary>Can I save or print this documentation?<span class="faq-tag">General</span></summary>
-            <div class="faq-body"><p>Yes. Click <strong>Download PDF</strong> at the top of this page. It produces a formatted document with a cover page, table of contents, and page numbers. The guide and this button are for administrators.</p></div></details>
+            <div class="faq-body"><p>Yes. An administrator can. In the product, they open <strong>Documentation</strong> in the left sidebar (only administrators have this link) and click <strong>Download PDF</strong> at the top of that page. It produces a formatted document with a cover page, table of contents, and page numbers.</p></div></details>
 
         <details class="faq-item"><summary>How do I know which version I'm running?<span class="faq-tag">General</span></summary>
             <div class="faq-body"><p>Administrators can check <strong>Admin &rarr; Version</strong>. This guide describes <strong>v3.1.0</strong>. See <a href="#admin-updates">Updating the Platform</a>.</p></div></details>
@@ -2342,7 +2341,7 @@
     <h2>Troubleshooting</h2>
 
     <h3>Why onboarding through procurement matters (the VID &amp; Procurement Onboarding rule)</h3>
-    <p>This is the single most common thing that stops a vendor from moving forward, so it is worth understanding. The platform <strong>will not let a vendor be submitted for cyber review</strong> until two procurement facts are recorded on the vendor:</p>
+    <p>This is the single most common thing that stops a vendor from moving forward, so it is worth understanding. The <strong>Submit for Review</strong> button on a draft vendor <strong>will not work</strong> until two procurement facts are recorded on the vendor:</p>
     <ul>
         <li><strong>Procurement Onboarding = Yes</strong> &mdash; confirmation that the vendor has been set up and vetted through your organization's procurement process.</li>
         <li>A valid <strong>Vendor ID (VID)</strong> &mdash; the 4&ndash;8 digit number procurement assigns to the vendor.</li>
@@ -2360,12 +2359,12 @@
         <tr><td>"Only draft requests can be submitted for review."</td><td>The vendor is already past Draft. You can only submit a request that is still in <strong>Draft</strong> status.</td></tr>
         <tr><td>The <strong>Submit for Review</strong> button isn't visible</td><td>It only appears for vendors in <strong>Draft</strong> when you have edit permission.</td></tr>
         <tr><td>The <strong>Force AI Review</strong> link is not there</td><td>Set <strong>Services Use AI</strong> to <strong>Yes</strong> on the vendor before forcing AI Review.</td></tr>
-        <tr><td>I can't see the GRC module in the sidebar</td><td>You need to be in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group. Ask an administrator. GRC Contributors see a shorter GRC menu: Task Inbox, Assessment Questionnaire and Risk Register.</td></tr>
+        <tr><td>"Too many sign-in attempts. Please wait a few minutes and try again."</td><td>Too many wrong passwords for this user name came from your network address. Wait, up to the lockout time (30 minutes by default), then try again with the right password.</td></tr><tr><td>"Account is locked. Please try again in ... minute(s)."</td><td>The wrong tries reached the limit set in <strong>Admin &rarr; General</strong>. Wait for the time shown, or ask an administrator to click <span class="btn-label">Unlock</span> next to your name under <strong>Admin &rarr; Users</strong>. Setting a new password also ends the lock. Only a super administrator can unlock an administrator account.</td></tr><tr><td>I can't see the GRC module in the sidebar</td><td>You need to be in the <strong>Administrator</strong>, <strong>Cyber GRC</strong>, or <strong>Auditor</strong> group. Ask an administrator. GRC Contributors see a shorter GRC menu: Task Inbox, Assessment Questionnaire and Risk Register.</td></tr>
         <tr><td>My language change didn't stick</td><td>Make sure you clicked <strong>Update Language</strong> (not just changed the drop-down), and that the language is enabled by your administrator.</td></tr>
         <tr><td>Grip "Test Connection" fails</td><td>Check the base URL ends in <code>/public/saas</code> and the API token is valid and current.</td></tr>
         <tr><td>Denying a Shadow SaaS app didn't block it in Zscaler</td><td>Zscaler blocking must be enabled and configured, and the named <strong>URL Category</strong> must already exist in Zscaler.</td></tr>
-        <tr><td>Procurement didn't receive the digest email</td><td>Under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>, confirm that the digest is enabled with recipients and that a test email arrives.</td></tr>
-        <tr><td>The Upgrade button says "Could not fetch manifest"</td><td>A registry/network issue reaching your image registry. Verify the <strong>Registry Hostname</strong> under <strong>Admin &rarr; Version</strong> and that the host can reach it.</td></tr>
+        <tr><td>Procurement didn't receive the digest email</td><td>Under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Email Settings</span>, open the <strong>Procurement</strong> tab and confirm that the digest is enabled with recipients, that the <strong>Procurement Update Digest</strong> job is on under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Scheduler</span>, and that a test email arrives.</td></tr>
+        <tr><td>The Upgrade button says "Could not fetch manifest"</td><td>A network issue reaching the image registry. Under <strong>Admin &rarr; Version</strong>, the <strong>Update Server</strong> card shows the registry name, which cannot be changed. Check that the server can reach that address and, if the registry needs a sign-in, that the <strong>Registry credentials</strong> on that page are correct.</td></tr>
         <tr><td>The Legal section is missing from the sidebar</td><td>Switch on the CCPA or CLM module under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span> and check that you are in the <strong>Legal</strong> group (or another group that may use it).</td></tr>
         <tr><td>I can't move a contract to Ready for Signature</td><td>The newest version still has tracked changes, comments or hidden text, an approval is missing, or a final review is required. The contract page names the reason.</td></tr>
         <tr><td>I can't edit or upload to a contract</td><td>It is locked for signature, out for signature, or in a status where only Legal edits. Legal can give a Procurement user edit access on the contract. That is not possible once the contract is executed, expired or terminated.</td></tr>
@@ -2404,7 +2403,7 @@
         <tr><td><strong>Domain</strong></td><td>A category of security questions (e.g., Governance, Identity &amp; Access Management)</td></tr>
         <tr><td><strong>Evidence</strong></td><td>Documents, screenshots, or files that prove a compliance claim</td></tr>
         <tr><td><strong>FAIR</strong></td><td>Factor Analysis of Information Risk &mdash; a quantitative risk analysis methodology</td></tr>
-        <tr><td><strong>FairScore</strong></td><td>The platform's overall maturity score calculated from assessment responses</td></tr>
+        <tr><td><strong>FairScore</strong></td><td>The overall maturity score calculated from assessment responses. On screen it is labeled <strong>CSF Maturity Score</strong></td></tr>
         <tr><td><strong>Finding</strong></td><td>An issue discovered during an audit (nonconformity, observation, opportunity, or strength)</td></tr>
         <tr><td><strong>Framework</strong></td><td>A compliance standard like SOC 2, ISO 27001, PCI DSS, etc.</td></tr>
         <tr><td><strong>Gap (CCPA)</strong></td><td>An answer in a vendor questionnaire that does not meet the requirement, listed with its citation and severity</td></tr>
@@ -2431,7 +2430,7 @@
         <tr><td><strong>SRS</strong></td><td>Security Rating Service &mdash; the platform's external security rating/grade for a vendor</td></tr>
         <tr><td><strong>SSC (SecurityScorecard)</strong></td><td>A third-party security letter-grade (A&ndash;F) shown for Grip-discovered apps and vendors when Grip is connected</td></tr>
         <tr><td><strong>Subprocessor</strong></td><td>A vendor's own downstream vendor; the same subprocessor shared across several of your vendors indicates supply-chain concentration (see <a href="#tprm-fourth-party">4th Party Risk</a>)</td></tr>
-        <tr><td><strong>TPRM</strong></td><td>Third Party Risk Management</td></tr>
+        <tr><td><strong>Tier</strong></td><td>How critical a vendor is to you, set during the cyber review: Tier 1 Critical (rescored monthly), Tier 2 Standard (rescored every 90 days), or Tier 3 Low Priority (rescored yearly)</td></tr><tr><td><strong>TPRM</strong></td><td>Third Party Risk Management</td></tr>
         <tr><td><strong>Unified Question</strong></td><td>A single security question that maps to requirements across multiple frameworks</td></tr>
         <tr><td><strong>VID</strong></td><td>Vendor ID &mdash; a 4&ndash;8 digit identifier assigned to a vendor by your procurement system</td></tr>
         <tr><td><strong>VSU</strong></td><td>The procurement/vendor-setup function; "onboarded at VSU" means the vendor has completed Procurement Onboarding</td></tr>

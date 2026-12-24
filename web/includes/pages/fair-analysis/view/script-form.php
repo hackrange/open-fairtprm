@@ -150,7 +150,7 @@
             // Show enrichment results
             function showEnrichmentResult(count) {
                 if (enrichmentStatus && count > 0) {
-                    enrichmentStatus.innerHTML = '<span class="enrichment-badge">' + count + ' fields auto-populated from vendor data</span>';
+                    enrichmentStatus.innerHTML = '<span class="enrichment-badge">' + (count === 1 ? <?php echo json_encode(t('fair-analysis.filled_one'), JSON_HEX_TAG | JSON_HEX_AMP); ?> : <?php echo json_encode(t('fair-analysis.filled_many'), JSON_HEX_TAG | JSON_HEX_AMP); ?>.replace('%d', count)) + '</span>';
                     setTimeout(function() { enrichmentStatus.innerHTML = ''; }, 5000);
                 } else if (enrichmentStatus) {
                     enrichmentStatus.innerHTML = '';
@@ -182,7 +182,7 @@
                 }
 
                 // ISO 27001
-                if (iso27001Input && data.has_valid_iso_27001) {
+                if (iso27001Input && !iso27001Input.checked && data.has_valid_iso_27001) {
                     iso27001Input.checked = true; fieldsPopulated++;
                 }
                 var isoNote = document.getElementById('isoCertNote');

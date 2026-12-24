@@ -1,10 +1,11 @@
 <?php // Legal contract page, card #finalReview. Page scope variables; see legal-contract.php. ?>
+                <?php $frDone = in_array((string)$clm['status'], ['executed', 'expired', 'terminated'], true); // nothing left to review before signing ?>
                 <div class="clm-card" id="finalReview">
                     <h2><?php echo e(t('contracts.fr_heading')); ?></h2>
                     <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.fr_help')); ?></p>
                     <?php if (!$clmAiOn): ?>
                     <p class="clm-small" id="frOff"><?php echo e(t('contracts.ai_not_configured')); ?></p>
-                    <?php elseif ($clmAiCanRun): ?>
+                    <?php elseif ($clmAiCanRun && !$frDone): ?>
                     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="frRunForm" data-disable-on-submit style="margin-bottom:12px;">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="final_review">
@@ -81,6 +82,6 @@
                     <p class="clm-small" style="margin:6px 0 0;"><?php echo e(t('contracts.ai_disclaimer')); ?></p>
                     <?php endif; ?>
                     <?php else: ?>
-                    <p class="clm-small" id="frNone"><?php echo e(t('contracts.fr_none', $frNewestNo)); ?></p>
+                    <p class="clm-small" id="frNone"><?php echo e($frDone ? t('contracts.fr_none_signed') : t('contracts.fr_none', $frNewestNo)); ?></p>
                     <?php endif; ?>
                 </div>

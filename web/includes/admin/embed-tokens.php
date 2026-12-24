@@ -339,7 +339,7 @@ $showCreate = isset($_GET['created']) || !empty($_GET['new']);
             origin does not match exactly.</li>
 
         <li style="margin-top:12px;"><strong>Rotating or revoking tokens.</strong><br>
-            Click Revoke on the Tokens tab to instantly cut off access. Create a new token and update the Assembly iframe src to rotate.</li>
+            Click Revoke on the Active Tokens tab to instantly cut off access. Create a new token and update the Assembly iframe src to rotate.</li>
     </ol>
 
     <div class="callout callout-info" style="margin-top:20px;">

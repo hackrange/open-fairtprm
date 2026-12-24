@@ -95,7 +95,7 @@ class CertificateReminders
              JOIN vendor_onboarding_requests r ON r.id = vd.vendor_request_id
              WHERE vd.document_type = 'contract' AND vd.contract_type = :coi AND vd.is_active = 1
                AND vd.contract_expiration_date <= DATE_ADD(:today4, INTERVAL " . $days . " DAY)
-               AND NOT EXISTS (SELECT 1 FROM vendor_coi c WHERE c.document_id = vd.id)
+               AND NOT EXISTS (SELECT 1 FROM vendor_coi c WHERE c.document_id = vd.id AND c.assessment_id IS NOT NULL)
                AND NOT EXISTS (SELECT 1 FROM vendor_coi c
                    WHERE c.vendor_request_id = vd.vendor_request_id AND c.expiration_date > vd.contract_expiration_date)
                AND NOT EXISTS (

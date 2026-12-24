@@ -37,6 +37,20 @@
                                 </div>
                             </div>
 
+                            <!-- Limits on a certificate of insurance -->
+                            <div id="docCoiFields" style="display: none; border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 4px;">
+                                <div style="font-weight: 600; font-size: 13px; color: #333; margin-bottom: 4px;"><?php echo e(t('contracts.coi_limits_heading')); ?></div>
+                                <p style="margin: 0 0 8px; font-size: 12px; color: #555;"><?php echo e(t('contracts.coi_limits_help')); ?></p>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                                    <?php foreach (VendorCoiService::COVERAGES as $cov): ?>
+                                    <div>
+                                        <label for="docCoi_<?php echo $cov; ?>" style="display: block; margin-bottom: 4px; font-size: 12px; color: #555;"><?php echo e(t('contracts.coi_cov_' . $cov)); ?></label>
+                                        <input type="text" inputmode="decimal" id="docCoi_<?php echo $cov; ?>" data-coi-limit="<?php echo $cov; ?>" placeholder="$1,000,000" style="width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 5px; font-size: 12px; box-sizing: border-box;">
+                                    </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+
                             <!-- Contract Pricing Fields (Order Form / PO only) -->
                             <div id="docPricingFields" style="display: none; border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 4px;">
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">

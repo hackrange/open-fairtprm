@@ -413,6 +413,17 @@ function describeCron(string $expr): string
         return sprintf('Daily at %d:%02d %s', $h12, $m, $suffix);
     }
 
+    if ($dom === '*' && $mon === '*' && preg_match('#^\*/(\d+)$#', $min, $every) && $hour === '*' && $dow === '*') {
+        return 'Every ' . $every[1] . ' minutes';
+    }
+    // "N H * * D" (weekly) and "N H D * *" (monthly)
+    if ($mon === '*' && ctype_digit($min) && ctype_digit($hour)) {
+        $at = date('g:i A', mktime((int)$hour, (int)$min));
+        $days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        if ($dom === '*' && preg_match('/^[0-7]$/', $dow)) return 'Weekly on ' . $days[(int)$dow] . ' at ' . $at;
+        if ($dow === '*' && ctype_digit($dom)) return 'Monthly on day ' . (int)$dom . ' at ' . $at;
+    }
+
     return $expr;
 }
 } // end function_exists('describeCron')

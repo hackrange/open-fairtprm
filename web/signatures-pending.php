@@ -22,7 +22,7 @@ $theme = getUserTheme();
 $saUid = (int)$user['id'];
 $saSvc = new ContractSigningAuthority($db);
 if (!$saSvc->isAuthority($saUid)) {
-    accessDeniedPage(t('contracts.access_denied'));
+    accessDeniedPage(t('contracts.sa_denied'));
 }
 $isAdmin = $auth->isAdmin();
 $sigSvc = new ContractSignatureService($db);

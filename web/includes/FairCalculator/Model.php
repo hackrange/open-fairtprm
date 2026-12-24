@@ -196,9 +196,9 @@ trait FairCalculatorModel
      * - Negative Shodan signals (CVEs, exposed services) increase vulnerability
      * - Positive Shodan signals (WAF, TLS 1.3, HSTS) decrease vulnerability
      * - UpGuard critical/high risks increase vulnerability
-     * - UpGuard A-grade scores provide an additional discount
+     * $extra is an adjustment of an earlier version, for telling whether a saved figure is affected.
      */
-    private static function calculateVulnerability(array $data, array $shodanIntel, array $upguardIntel): float
+    private static function calculateVulnerability(array $data, array $shodanIntel, array $upguardIntel, float $extra = 0.0): float
     {
         $vulnerability = self::VULN_BASELINE;
 
@@ -268,18 +268,11 @@ trait FairCalculatorModel
             $ugHigh = min($upguardIntel['high_risks'], self::VULN_UG_HIGH_CAP);
             $vulnerability += $ugCritical * self::VULN_PER_UG_CRITICAL;
             $vulnerability += $ugHigh * self::VULN_PER_UG_HIGH;
-
-            // Grade-level bonuses/penalties
-            $ugGrade = strtoupper($upguardIntel['grade']);
-            if ($ugGrade === 'A') {
-                $vulnerability += self::VULN_UG_GRADE_A_BONUS;
-            } elseif ($ugGrade === 'F') {
-                $vulnerability += self::VULN_UG_GRADE_F_PENALTY;
-            }
+            // The rating itself is already in the security score above: it counts once
         }
 
         // Clamp to floor-ceiling range
-        return min(self::VULN_CEILING, max(self::VULN_FLOOR, $vulnerability));
+        return min(self::VULN_CEILING, max(self::VULN_FLOOR, $vulnerability + $extra));
     }
 
     /**

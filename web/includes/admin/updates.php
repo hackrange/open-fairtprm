@@ -172,7 +172,7 @@ $__canApplySql = (bool)$session->get('is_super_admin');
                     <td style="white-space: nowrap;">
                         <button type="button" class="btn btn-sm" style="background: #6366f1; color: white;" data-action="previewSqlUpdate" data-arg="<?php echo e($updateFile['filename']); ?>"><?php echo e(t('admin_updates.btn_preview')); ?></button>
                         <?php if ($__canApplySql): ?>
-                        <button type="button" class="btn btn-primary btn-sm" data-action="confirmApplyUpdate" data-arg="<?php echo e($updateFile['filename']); ?>"><?php echo e(t('admin_updates.btn_apply')); ?></button>
+                        <button type="button" class="btn <?php echo $wasApplied ? 'btn-secondary' : 'btn-primary'; ?> btn-sm" data-action="confirmApplyUpdate" data-arg="<?php echo e($updateFile['filename']); ?>"><?php echo e(t($wasApplied ? 'admin_updates.btn_apply_again' : 'admin_updates.btn_apply')); ?></button>
                         <?php else: ?>
                         <button type="button" class="btn btn-primary btn-sm" disabled style="opacity: 0.5; cursor: not-allowed;" title="<?php echo e(t('admin_updates.err_super_admin_only')); ?>"><?php echo e(t('admin_updates.btn_apply')); ?></button>
                         <?php endif; ?>

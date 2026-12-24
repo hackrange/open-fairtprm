@@ -213,6 +213,8 @@
         .vendor-field-label {
             color: #6b7280;
             min-width: 180px;
+            max-width: 60%;
+            padding-right: 12px;
             flex-shrink: 0;
         }
         .vendor-field-value {

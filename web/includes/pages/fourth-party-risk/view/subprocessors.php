@@ -25,7 +25,7 @@
                 <?php if (!empty($spConcentrationRaw)): ?>
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-                        <h3 style="margin: 0;"><?php echo e(t('fourth-party-risk.subprocessor_concentration')); ?></h3>
+                        <h3 style="margin: 0; font-size: 16px;"><?php echo e(t('fourth-party-risk.subprocessors_ranked')); ?></h3>
                         <form method="get" style="display: flex; gap: 8px; align-items: center;">
                             <input type="hidden" name="mode" value="subprocessors">
                             <input type="text" name="sp_q" placeholder="<?php echo e(t('fourth-party-risk.filter_subprocessors')); ?>" value="<?php echo e($spSearchFilter); ?>" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; width: 200px;">

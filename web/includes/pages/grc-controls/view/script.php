@@ -249,3 +249,4 @@ var questionMapData = <?php echo json_encode($questionDataList, JSON_HEX_TAG | J
     });
 })();
 </script>
+<?php $draftType = 'control_edit'; require __DIR__ . '/../../../partials/grc-draft-restore.php'; ?>

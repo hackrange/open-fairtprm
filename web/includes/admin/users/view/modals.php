@@ -79,14 +79,14 @@
 <div id="assignGroupsModal" class="modal">
     <div class="modal-content">
         <span class="close" data-action="closeAssignGroupsModal">&times;</span>
-        <h3 id="assign_groups_username" style="margin-top: 0; color: var(--theme-header-color);"><?php echo e(t('admin_users.assign_groups_heading')); ?></h3>
+        <h3 id="assign_groups_username" style="margin-top: 0; font-size: 18px; color: var(--theme-header-color);"><?php echo e(t('admin_users.assign_groups_heading')); ?></h3>
         <form id="assignGroupsForm">
             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
             <input type="hidden" id="assign_user_id" value="">
-            <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+            <div style="max-height: 60vh; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
                 <?php foreach ($allGroups as $group): ?>
-                <div class="form-group" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0;">
-                    <label class="checkbox-label" style="align-items: flex-start;">
+                <div class="form-group" style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0;">
+                    <label class="checkbox-label" style="display: flex; gap: 10px; align-items: flex-start;">
                         <input type="checkbox" class="group-checkbox" data-group-id="<?php echo $group['id']; ?>" data-group-name="<?php echo e($group['group_name']); ?>"<?php echo in_array((int)$group['id'], $postureViewGroupIds, true) ? ' data-posture="1"' : ''; ?><?php echo ($group['group_name'] === 'administrator' && !$session->get('is_super_admin')) ? ' disabled title="' . e(t('admin_users.err_only_super_manage_admins')) . '"' : ''; ?> style="margin-top: 3px;">
                         <div>
                             <strong><?php echo e($group['display_name']); ?></strong>

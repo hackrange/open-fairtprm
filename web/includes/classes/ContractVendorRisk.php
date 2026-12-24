@@ -333,7 +333,7 @@ final class ContractVendorRisk
         if (!$out['profile'] || !$out['profile']['factors']) return $out;
         if ($newest) {
             try {
-                $out['paras'] = array_values(array_filter(array_map('strval', $svc->versionText($newest, 'accepted')), fn($t) => trim($t) !== ''));
+                $out['paras'] = array_values(array_filter(array_map('strval', $svc->versionText($svc->version($cid, (int)$newest['id']) ?? [], 'accepted')), fn($t) => trim($t) !== ''));
             } catch (Throwable $e) { $out['paras'] = []; }
             $out['terms'] = self::partyTerms($out['paras'], [(string)($contract['vendor_name'] ?? ''), (string)($contract['counterparty_name'] ?? '')],
                                                (string)getAppConfig('company_name', ''));

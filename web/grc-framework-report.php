@@ -79,7 +79,7 @@ $csrfToken = $security->getCSRFToken();
 
             <!-- Assessment Header -->
             <div class="report-header">
-                <div class="report-title"><?php echo e($framework['name']); ?> <?php echo e($framework['version'] ?? ''); ?> &mdash; <?php echo e(t('grc-framework-report.compliance_report')); ?></div>
+                <div class="report-title"><?php echo e($framework['name'] . (str_ends_with($framework['name'], (string)($framework['version'] ?? '')) ? '' : ' ' . $framework['version'])); ?> &mdash; <?php echo e(t('grc-framework-report.compliance_report')); ?></div>
                 <div class="report-subtitle"><?php echo e(t('grc-framework-report.assessment_prefix')); ?> <?php echo e($assessment['assessment_ref'] ?? ''); ?> &mdash; <?php echo e($assessment['title']); ?></div>
 
                 <div class="header-grid">

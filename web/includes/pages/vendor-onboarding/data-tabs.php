@@ -29,7 +29,7 @@
         // Compute open/closed case counts (top-level only)
         foreach ($vendorNotes as $n) {
             if (in_array($n['status'], ['open', 'in_progress'])) {
-                $openCasesCount++;
+                $vendorOpenCases++;
             } elseif ($n['status'] === 'closed') {
                 $closedCasesCount++;
             }
@@ -61,7 +61,7 @@
                         || (!empty($n['assigned_to']) && intval($n['assigned_to']) === intval($currentUserId)));
             });
             $vendorNotesCount = count($vendorNotes);
-            $openCasesCount = 0;
+            $vendorOpenCases = 0;
         }
     } catch (Exception $e) {
         // Table may not exist yet

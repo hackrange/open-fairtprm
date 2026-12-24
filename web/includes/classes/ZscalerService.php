@@ -155,7 +155,8 @@ class ZscalerService
         $verb = $action === 'REMOVE_FROM_LIST' ? 'remove' : 'add';
         try {
             if (!$this->authenticate()) {
-                return ['success' => false, 'message' => 'Authentication failed. ' . ($this->lastError ?? '')];
+                error_log('Zscaler sign-in failed: ' . ($this->lastError ?? ''));
+                return ['success' => false, 'message' => 'Zscaler refused the sign-in. An administrator finds the reason in the server log.'];
             }
             $cat = $this->findCategoryByName($this->urlCategory);
             if (!$cat || empty($cat['id'])) {
@@ -164,8 +165,9 @@ class ZscalerService
             }
             $ok = $this->mutateCategoryUrls((string)$cat['id'], $this->urlCategory, $entries, $action);
             if (!$ok) {
+                error_log("Zscaler could not {$verb} a domain: " . ($this->lastError ?? ''));
                 $this->logout();
-                return ['success' => false, 'message' => "Failed to {$verb} domain. " . ($this->lastError ?? '')];
+                return ['success' => false, 'message' => "Zscaler could not {$verb} the domain. An administrator finds the reason in the server log."];
             }
             $activated = $this->activate();
             $this->logout();

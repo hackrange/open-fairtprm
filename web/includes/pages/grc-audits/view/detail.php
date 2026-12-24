@@ -175,7 +175,7 @@
                 <?php if (!$readOnly): ?>
                 <details style="margin-top:16px;">
                     <summary style="cursor:pointer;font-size:13px;font-weight:500;color:#374151;"><?php echo e(t('grc-audits.add_finding')); ?></summary>
-                    <form method="post" style="margin-top:12px;">
+                    <form method="post" class="grc-form-fields" style="margin-top:12px;">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="action" value="add_finding">
                         <input type="hidden" name="audit_id" value="<?php echo (int)$auditDetail['id']; ?>">
@@ -195,6 +195,12 @@
                                 </select>
                             </div>
                         </div>
+                        <label for="au-finding-type"><?php echo e(t('grc-audits.finding_type')); ?></label>
+                        <select id="au-finding-type" name="finding_type">
+                            <?php foreach (['nonconformity', 'observation', 'opportunity', 'strength'] as $ft): ?>
+                            <option value="<?php echo $ft; ?>"><?php echo e(t('grc-audits.' . $ft)); ?></option>
+                            <?php endforeach; ?>
+                        </select>
                         <label for="au-finding-description"><?php echo e(t('grc-audits.description')); ?></label>
                         <textarea id="au-finding-description" name="finding_description" placeholder="<?php echo e(t('grc-audits.finding_desc_ph')); ?>" style="min-height:200px;resize:vertical;"></textarea>
                         <div class="form-row">
@@ -254,7 +260,7 @@
             <div class="detail-card">
                 <details>
                     <summary style="cursor:pointer;font-size:14px;font-weight:500;color:#333;"><?php echo e(t('grc-audits.add_remediation_plan')); ?></summary>
-                    <form method="post" style="margin-top:12px;">
+                    <form method="post" class="grc-form-fields" style="margin-top:12px;">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="action" value="add_remediation">
                         <div class="form-row">
@@ -361,7 +367,7 @@
                 <?php if (!$readOnly): ?>
                 <details style="margin-top:12px;">
                     <summary style="cursor:pointer;font-size:13px;font-weight:500;color:#374151;"><?php echo e(t('grc-audits.request_evidence')); ?></summary>
-                    <form method="post" style="margin-top:12px;">
+                    <form method="post" class="grc-form-fields" style="margin-top:12px;">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="action" value="request_evidence">
                         <input type="hidden" name="audit_id" value="<?php echo (int)$auditDetail['id']; ?>">

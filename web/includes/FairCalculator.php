@@ -110,8 +110,6 @@ class FairCalculator
     const VULN_PER_UG_HIGH         = 0.01;  // Each UpGuard high risk
     const VULN_UG_CRITICAL_CAP     = 5;     // Max UpGuard risks counted
     const VULN_UG_HIGH_CAP         = 5;
-    const VULN_UG_GRADE_A_BONUS    = -0.05; // UpGuard A-grade bonus
-    const VULN_UG_GRADE_F_PENALTY  = 0.10;  // UpGuard F-grade penalty
 
     // UpGuard high-risk reputational damage escalation threshold
     const UG_HIGH_RISK_THRESHOLD   = 10;    // >10 high+critical risks = increased rep damage
@@ -152,7 +150,7 @@ class FairCalculator
     const LEF_CEILING = 1.0;
 
     /** Counts up when a rule of the calculation changes; stored with each result (see recheckReasons). */
-    const MODEL_VERSION = 3;
+    const MODEL_VERSION = 4;
 
     // ---------------------------------------------------------------
     // DEFAULT BREACH COSTS (fallbacks if app_config is empty)

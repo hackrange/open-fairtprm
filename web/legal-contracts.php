@@ -295,6 +295,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                         </div>
                         <p class="clm-note" style="margin:10px 0;"><?php echo e(t('contracts.new_help')); ?></p>
                         <button type="submit" name="create_contract" value="1" class="clm-btn"><?php echo e(t('contracts.create_btn')); ?></button>
+                        <a href="legal-contracts.php" class="clm-btn clm-btn-outline" id="newContractCancel"><?php echo e(t('vendor-onboarding.btn_cancel')); ?></a>
                     </form>
                 </details>
                 <?php endif; ?>
@@ -356,7 +357,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                 </table>
                 <?php endif; ?>
                 <?php elseif (!$clmRows): ?>
-                <div class="clm-empty"><?php echo e(t('contracts.empty')); ?></div>
+                <div class="clm-empty"><?php echo e(t(trim((string)($_GET['q'] ?? '')) !== '' ? 'contracts.empty_search' : 'contracts.empty')); ?></div>
                 <?php else: ?>
                 <table class="vendor-table" id="contractsTable">
                     <thead><tr>

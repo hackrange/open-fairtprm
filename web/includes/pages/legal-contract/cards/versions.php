@@ -102,7 +102,7 @@
                         <h3><?php echo e(t('contracts.metadata_heading')); ?></h3>
                         <p class="clm-small">
                             <?php if (!empty($an['authors'])): ?><?php echo e(t('contracts.change_authors')); ?>: <?php echo e(implode(', ', $an['authors'])); ?><br><?php endif; ?>
-                            <?php foreach (($an['meta'] ?? []) as $mk => $mv): ?><?php echo e($mk); ?>: <?php echo e($mv); ?><br><?php endforeach; ?>
+                            <?php foreach (($an['meta'] ?? []) as $mk => $mv): if (preg_match('/^\d{4}-\d\d-\d\dT[\d:.]+Z$/', (string)$mv)) $mv = ContractService::localTime((string)$mv); ?><?php echo e($mk); ?>: <?php echo e($mv); ?><br><?php endforeach; ?>
                         </p>
                         <?php endif; ?>
                     </details>

@@ -159,7 +159,8 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         '	RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f' \
         '	RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-d' \
         '	RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}.php !-f' \
-        '	RewriteRule "^/(api/)?[A-Za-z0-9_-]+(\.php)?$" - [R=404,L]' > /tmp/build/not-found.conf; \
+        '	RewriteCond %{REQUEST_URI} !^/(scim/v2|api/v2)(/|$)' \
+        '	RewriteRule "^/" - [R=404,L]' > /tmp/build/not-found.conf; \
     sed -i '/^\tDirectoryIndex /r /tmp/build/not-found.conf' /etc/apache2/sites-available/000-default.conf; \
     grep -q '\[R=404,L\]' /etc/apache2/sites-available/000-default.conf; \
     install -o root -g root -m 0644 $b/etc/apache2/conf-available/security-hardening.conf /etc/apache2/conf-available/security-hardening.conf; \

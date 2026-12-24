@@ -79,6 +79,9 @@ try {
     // Explicitly delete any associated contract reminders first
     $db->delete('vendor_contract_reminders', 'vendor_document_id = :did', [':did' => $documentId]);
 
+    // A certificate of insurance filed by hand has no facts without its file
+    $db->query('DELETE FROM vendor_coi WHERE document_id = :d AND assessment_id IS NULL', [':d' => $documentId]);
+
     // Delete the document record
     $db->delete('vendor_documents', 'id = :id', [':id' => $documentId]);
 

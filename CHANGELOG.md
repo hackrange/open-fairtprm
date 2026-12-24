@@ -600,6 +600,15 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- **FAIR figures on the contract page.** The Vendor risk card shows legal, Cyber
+  TPRM and administrators the vendor's expected loss per year, the cost of one
+  major incident and a recommended cyber insurance limit, and warns when the
+  contract or the vendor's certificate has less.
+- **A certificate of insurance filed by hand counts.** The upload asks for its
+  limits, and contracts and FAIR check it like a returned one.
+- **FAIR counts the external rating once.** It is part of the security score, so
+  it no longer adds a second bonus or penalty. The form asks whether your data
+  is shared with the vendor, and the $1,000 yearly limit needs a clear No.
 - **FAIR dashboard and report page redesigned.** The dashboard shows the
   expected yearly loss, the vendors by risk level and one list with filters.
   The report opens inside the application and prints as a clean sheet.
@@ -857,6 +866,29 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **GRC drafts come back.** Policy, risk and control forms saved drafts but never
+  offered them. Reopening the form now offers to restore or discard the draft.
+- **A self-assessment no longer reads like an audit opinion.** The first section
+  of the SOC 2 style report is the organization's own summary, without an
+  auditor's opinion or an unfilled system name.
+- **Contract review.** Editing instructions such as "In 2.2, replace ..." can no
+  longer be inserted as contract wording. Standard clauses use the names the
+  document gives the two parties. A signed contract no longer asks for a final
+  review before signature.
+- **Vendor claims leave agreements out.** The detailed summary no longer uses
+  contracts and signature records as evidence for security claims, and tells
+  stakeholders that the financial analysis is not shown to them.
+- **Errors from Zscaler stay in the server log.** Users see a plain message.
+- **An unknown address is always "not found",** also for files and folders.
+- **Forms and labels.** Annual review sections stay in the form card. Audit
+  forms, evidence checkboxes, the group window and insurance fields line up.
+  The inline audit finding has a type. Cyber To-Do opens one form at a time.
+- **Times and wording.** Activity log, lockdown, FAIR and document times use the
+  application time zone. Schedules are in words. FAIR lists say whose analyses
+  they hold, and only the author of an analysis is offered Edit.
+- **User guide.** About 70 places now match the screens: assessment steps and
+  buttons, Question Readiness and Requirement Coverage, Shadow SaaS actions,
+  the procurement digest, sign-in limits and the Version page.
 - **Auto-Fill from Certifications left most questions empty.** It read the
   first 4,000 characters of each document. It now reads up to 150 pages and
   100,000 characters per document, knows which answer opens a question, and

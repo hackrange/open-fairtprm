@@ -282,15 +282,23 @@
                                       placeholder="<?php echo e(t('fair-analysis.ph_compliance_questionnaire')); ?>"><?php echo e($analysis['compliance_questionnaire'] ?? ''); ?></textarea>
                         </div>
 
-                        <?php $importedAnswers = array_filter([$analysis['data_classification'] ?? '', $analysis['data_sharing'] ?? '']); // an import can set them ?>
-                        <div class="form-row-2"<?php echo $importedAnswers ? '' : ' hidden'; ?>>
-                            <?php foreach (['data_classification', 'data_sharing'] as $f): ?>
+                        <?php $sharing = trim((string)($analysis['data_sharing'] ?? '')); $sharingOptions = ['' => t('fair-analysis.not_answered'), 'Yes' => t('fair-analysis.opt_yes'), 'No' => t('fair-analysis.opt_no')];
+                        if (!isset($sharingOptions[$sharing])) $sharingOptions[$sharing] = $sharing; // the words of an import ?>
+                        <div class="form-row-2">
                             <div class="form-group">
-                                <label for="<?php echo $f; ?>"><?php echo e(t('fair-analysis.lbl_' . $f)); ?></label>
-                                <input type="text" id="<?php echo $f; ?>" name="<?php echo $f; ?>" class="form-control" maxlength="500" value="<?php echo e($analysis[$f] ?? ''); ?>">
+                                <label for="data_sharing"><?php echo e(t('fair-analysis.lbl_data_sharing')); ?></label>
+                                <select id="data_sharing" name="data_sharing" class="form-control">
+                                    <?php foreach ($sharingOptions as $value => $label): ?>
+                                    <option value="<?php echo e((string)$value); ?>"<?php echo (string)$value === $sharing ? ' selected' : ''; ?>><?php echo e($label); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <small style="color: #666; font-size: 12px;"><?php echo e(t('fair-analysis.hint_data_sharing')); ?></small>
+                            </div>
+                            <div class="form-group"<?php echo trim((string)($analysis['data_classification'] ?? '')) === '' ? ' hidden' : ''; // only an import sets it ?>>
+                                <label for="data_classification"><?php echo e(t('fair-analysis.lbl_data_classification')); ?></label>
+                                <input type="text" id="data_classification" name="data_classification" class="form-control" maxlength="500" value="<?php echo e($analysis['data_classification'] ?? ''); ?>">
                                 <small style="color: #666; font-size: 12px;"><?php echo e(t('fair-analysis.hint_imported')); ?></small>
                             </div>
-                            <?php endforeach; ?>
                         </div>
 
                         <p class="fair-count-note"><?php echo e(t('fair-analysis.counts_note')); ?></p>

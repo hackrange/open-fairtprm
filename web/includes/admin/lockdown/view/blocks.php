@@ -47,7 +47,7 @@
                         $details = json_decode($b['request_headers'] ?? '{}', true) ?: [];
                     ?>
                     <tr class="block-row" style="cursor: pointer;">
-                        <td style="font-size: 12px; white-space: nowrap;"><?php echo e(date('M j, g:i A', strtotime($b['blocked_at']))); ?></td>
+                        <td style="font-size: 12px; white-space: nowrap;"><?php echo e(formatLocalTime((string)$b['blocked_at'], 'M j, g:i A')); ?></td>
                         <td style="font-family: monospace; font-size: 12px;"><?php echo e($b['client_ip']); ?></td>
                         <td style="font-family: monospace; font-size: 12px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             <?php echo e($b['uri']); ?>

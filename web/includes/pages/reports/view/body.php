@@ -24,6 +24,7 @@
             <main class="main-content">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
                     <h1 class="page-title"><?php echo e(t('reports.heading')); ?></h1>
+                    <?php if (!$auth->isAdmin()): ?><p style="margin: 4px 0 0; color: #666; font-size: 14px;"><?php echo e(t('fair_results.own_only')); ?></p><?php endif; ?>
                     <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
                         <?php if ($auth->isAdmin() || hasGroup('cyber_tprm')): ?>
                         <div class="vendor-search-container" style="position: relative; min-width: 300px;">

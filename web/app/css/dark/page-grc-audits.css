@@ -19,8 +19,8 @@ html[data-theme="dark"] .grc-table tr:hover td { background: #181818 }
 html[data-theme="dark"] .filter-bar label { color: #9a9ea7 }
 html[data-theme="dark"] .filter-bar select { border: 1px solid #3c3e41 }
 html[data-theme="dark"] .grc-form { background: #161616; border: 1px solid #363739 }
-html[data-theme="dark"] .grc-form label { color: #aeb6c1 }
-html[data-theme="dark"] .grc-form input, html[data-theme="dark"] .grc-form select, html[data-theme="dark"] .grc-form textarea { border: 1px solid #3c3e41 }
+html[data-theme="dark"] .grc-form label, html[data-theme="dark"] .grc-form-fields label { color: #aeb6c1 }
+html[data-theme="dark"] .grc-form input, html[data-theme="dark"] .grc-form select, html[data-theme="dark"] .grc-form textarea, html[data-theme="dark"] .grc-form-fields input, html[data-theme="dark"] .grc-form-fields select, html[data-theme="dark"] .grc-form-fields textarea { border: 1px solid #3c3e41 }
 html[data-theme="dark"] .btn-primary { background: var(--theme-button-color, #ff6543); color: #ffffff }
 html[data-theme="dark"] .btn-outline { background: transparent; border: 1px solid #3c3e41; color: #aeb6c1 }
 html[data-theme="dark"] .btn-outline:hover { background: #1a1a1b }

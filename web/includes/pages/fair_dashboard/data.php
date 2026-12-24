@@ -95,7 +95,8 @@ try {
     );
     foreach ($rows as $row) {
         foreach (['ale', 'secondary_loss_magnitude', 'recommended_liability', 'cost_of_outage', 'business_impact',
-                  'vendor_cyber_insurance_coverage', 'data_sharing', 'calc_factors'] as $f) {
+                  'vendor_cyber_insurance_coverage', 'data_sharing', 'data_classification',
+                  'vulnerability_management', 'patch_management', 'access_controls', 'threat_intelligence', 'calc_factors'] as $f) {
             $row[$f] = !empty($row[$f]) ? (string)$encryption->decrypt($row[$f]) : '';
         }
         if ($why = FairCalculator::recheckReasons($row)) {

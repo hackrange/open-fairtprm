@@ -34,7 +34,9 @@ $formType = $input['form_type'] ?? '';
 $formId = $input['form_id'] ?? null;
 $draftData = $input['draft_data'] ?? [];
 
-if (empty($formType) || empty($draftData)) {
+$discard = ($input['action'] ?? '') === 'discard';
+
+if (empty($formType) || (empty($draftData) && !$discard)) {
     http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'form_type and draft_data required']);
     exit;
@@ -57,6 +59,12 @@ $db = Database::getInstance();
 $auth = Auth::getInstance();
 $user = $auth->getUser();
 $userId = (int)$user['id'];
+
+if ($discard) {
+    $db->query('DELETE FROM grc_autosave_drafts WHERE user_id = :u AND form_type = :t AND form_id = :i', [':u' => $userId, ':t' => $formType, ':i' => (string)$formId]);
+    echo json_encode(['success' => true, 'csrf_token' => $security->getCSRFToken()]);
+    exit;
+}
 
 try {
     $existing = $db->fetchOne(

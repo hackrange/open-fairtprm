@@ -105,7 +105,7 @@ $csrfToken = $security->generateCSRFToken();
             </div>
 
             <!-- Overview Stats -->
-            <?php if ($filterScopeId > 0 || $filterAuditId > 0): ?>
+            <?php if ($filterScopeId > 0 || $filterAuditId > 0 || (int)$filterYear !== (int)date('Y')): ?>
             <p class="program-totals-note" style="font-size:12px;color:#6b7280;margin:0 0 8px;"><?php echo e(t('grc-dashboard.program_totals')); ?></p>
             <?php endif; ?>
             <div class="stat-grid">

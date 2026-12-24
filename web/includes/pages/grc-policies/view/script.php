@@ -48,3 +48,4 @@ function grcAutosave(form) {
     });
 }
 </script>
+<?php $draftType = 'policy_edit'; require __DIR__ . '/../../../partials/grc-draft-restore.php'; ?>

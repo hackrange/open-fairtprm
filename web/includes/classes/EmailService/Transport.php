@@ -272,16 +272,18 @@ trait EmailServiceTransport
         else return $html;
 
         preg_match_all('/<p\b[^>]*>(.*?)<\/p>/is', substr($html, $at), $paragraphs);
-        $line = null;
+        $line = $second = null;
         foreach ($paragraphs[1] as $p) {
             $text = trim((string)preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($p), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
             // Not a greeting, not a label, and never a sign-in code on a locked screen
             if (mb_strlen($text) < 25 || preg_match('/^(hello|hi|dear)\b[^.]{0,80}$/iu', $text) || preg_match('/\b\d{6}\b/', $text)) continue;
             if (preg_match('/\b(do not reply|automated (message|email|notification))\b/i', $text)) continue;
-            $line ??= $text;
+            if ($line === null) $line = $text;
+            else $second ??= $text;
             // A headline is the same in every message of its kind: a sentence further down says more
-            if (mb_strlen($text) >= 60 || preg_match('/[.!?]$/u', $text)) { $line = $text; break; }
+            if (mb_strlen($text) >= 60 || preg_match('/[.!?]$/u', $text)) { $line = $second = $text; break; }
         }
+        $line = $second ?? $line; // two short lines: the headline and what happened
         if ($line === null) return $html;
         $line = mb_strlen($line) > 140 ? rtrim(mb_substr($line, 0, 137)) . '...' : $line;
         $hidden = '<div data-preheader style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ffffff;">'

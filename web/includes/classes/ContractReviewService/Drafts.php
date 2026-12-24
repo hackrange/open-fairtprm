@@ -16,10 +16,14 @@ trait ContractReviewServiceDrafts
         if (preg_match('/^(?:notwithstanding anything to the contrary in this agreement,\s*)?(?:also\s+)?(?:replace|strike|delete|remove|insert|revise|amend|change|conform|modify|reword|rewrite|move|renumber)\b(?!\s+(?:of|in)\s+control|\s+(?:orders?|requests?)\b)/i', $t)) return true;
         // "Add to section 9.2: ...", "Add a new clause ...", "In Section 5, replace ...", "Extend the period in para. 8 ...".
         $verb = '(?:also\s+)?(?:please\s+)?(?:add(?![-\w])|append|include|extend|expand|supplement|substitute|update)\b';
+        $num = '(?:\d+(?:\.\d+)+|[A-Z]\.\d+(?:\.\d+)*)(?![\w%])';
         $part = '(?:sections?|clauses?|para(?:graph)?s?|articles?|exhibits?|schedules?|sentences?|definitions?|provisions?|§)';
         if (preg_match('/^' . $verb . '(?:[^.;:"\x{201C}]|\.(?=\d)){0,160}:/iu', $t)) return true;
         if (preg_match('/^' . $verb . '\s+(?:(?:a|an|the|new|following|separate|express|further|language|wording|to|in|into|after|before|under|at|end|of)\s+){1,8}' . $part . '(?!\w)/iu', $t)) return true;
         if (preg_match('/^(?:also\s+)?(?:extend|expand|supplement|update)\s+the\s.{0,80}\b' . $part . '\.?\s*\d/iu', $t)) return true;
+        // The same with a bare number: "In 2.2 and A.1, replace ...", "At the end of 9.2, add: ...", "Extend 8.2 to cover ...".
+        if (preg_match('/^(?:in|at|after|before|under|to)\s+(?:the\s+(?:\w+\s+){1,3}of\s+)?' . $num . '(?:(?!\b(?:shall|may|will|must|agrees?|can)\b)[^:"\x{201C}]){0,60}?[,:]?\s+(?:please\s+)?(?:replace|delete|strike|insert|add|revise|amend|remove|append|extend)\b(?!-)/iu', $t)) return true;
+        if (preg_match('/^(?:also\s+)?(?:please\s+)?(?:add\s+to|append\s+to|extend|expand|supplement|update)\s+' . $num . '/iu', $t)) return true;
         if (preg_match('/^(?:in|at|after|before|under|to)\s+(?:the\s+(?:end|start|beginning|first|second|third|last|\w+\s+sentence)\s+(?:sentence\s+)?of\s+)?' . $part
             . '\.?\s*(?:(?!\b(?:shall|may|will|must|agrees?|can|to)\b)[^:"\x{201C}]){0,60}?[,:]?\s+(?:please\s+)?(?:replace|delete|strike|insert|add|revise|amend|remove|append|extend)\b(?!-)/iu', $t)) return true;
         if (preg_match('/\b(?:para(?:graph)?s?\.?|section|clause|§)\s*\d+[a-z]?\b.{0,40}\b(?:with|to read|so (?:that|the)|should|must be (?:struck|deleted|replaced|conformed))\b/i', $t)

@@ -133,7 +133,7 @@
         <tr><td><strong>Achats</strong></td><td>Créer et gérer les demandes d'intégration des fournisseurs, téléverser des documents fournisseurs, suivre la revue cyber et déposer des demandes de contrat pour le service juridique</td></tr>
         <tr><td><strong>Juridique</strong></td><td>L'accès des Achats aux fournisseurs, plus les fournisseurs CCPA, l'envoi des évaluations juridiques et l'examen de leurs écarts, la gestion des contrats (CLM) la lecture des détails FAIR et SRS d'un fournisseur pour les négociations et la réalisation d'analyses FAIR de fournisseurs (chacun ne modifie que les siennes)</td></tr>
         <tr><td><strong>Signataires autorisés</strong></td><td>Uniquement lorsque CLM est activé : signer des contrats pour l'entreprise dans l'application lorsque le service juridique les leur attribue. Voir <a href="#legal-clm-signing-authorities">Signataires autorisés</a></td></tr>
-        <tr><td><strong>Partie prenante</strong></td><td>Consulter leurs propres demandes fournisseurs et répondre aux tâches qui leur sont assignées</td></tr>
+        <tr><td><strong>Partie prenante</strong></td><td>Consulter leurs propres demandes fournisseurs et répondre aux tâches qui leur sont assignées. Sur la page d'un fournisseur, elles n'ont pas les onglets Évaluations, Risques, Documents ni Sous-traitants.</td></tr>
         <tr><td><strong>Gestion de la posture</strong></td><td>Uniquement lorsque Grip est connecté : consulter la <strong>Gestion de la posture</strong> et l'<strong>ITDR</strong> de Shadow SaaS pour les tenants SaaS connectés qu'un administrateur leur attribue, et <strong>demander</strong> des dérogations pour leurs constats. Voir <a href="#posture-management-role">Rôle Gestion de la posture</a>.</td></tr>
     </table>
 
@@ -149,11 +149,11 @@
         <li>Saisissez votre <span class="field-label">Nom d'utilisateur</span> et votre <span class="field-label">Mot de passe</span> fournis par votre administrateur.</li>
         <li>Si l'authentification à deux facteurs (TOTP) est activée pour votre compte, ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator, etc.) et saisissez le code à 6 chiffres lorsqu'il vous est demandé.</li>
         <li>Vous arriverez sur le <strong>Tableau de bord</strong>. La barre supérieure affiche « Bienvenue, [Votre nom] » avec des liens vers Admin (si vous êtes administrateur), Profil et Déconnexion.</li>
-        <li>Regardez la barre latérale gauche. Si vous êtes dans le groupe <strong>Cyber GRC</strong> ou <strong>Administrateur</strong>, vous verrez <span class="menu-label">Module GRC</span> dans la barre latérale. Cliquez dessus pour développer la navigation GRC.</li>
+        <li>Regardez la barre latérale gauche. Si vous êtes dans le groupe <strong>Administrateur</strong>, <strong>Cyber GRC</strong> ou <strong>Auditeur</strong>, vous verrez <span class="menu-label">Module GRC</span> dans la barre latérale. Cliquez dessus pour développer la navigation GRC. Les contributeurs GRC le voient aussi, avec une liste de pages plus courte.</li>
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/dashboard.png" alt="The platform dashboard after logging in" loading="lazy">
-        <figcaption><strong>Le tableau de bord.</strong> Après votre connexion, vous arrivez ici. La barre supérieure (en haut à droite) contient <strong>Admin</strong>, <strong>Profil</strong> et <strong>Déconnexion</strong>. La barre latérale gauche est votre menu principal.</figcaption>
+        <figcaption><strong>Le tableau de bord.</strong> Après votre connexion, vous arrivez ici. La barre supérieure (en haut à droite) contient <strong>Profil</strong> et <strong>Déconnexion</strong>, ainsi que <strong>Admin</strong> si vous êtes administrateur. La barre latérale gauche est votre menu principal, et les cartes montrent les modules que vos groupes peuvent ouvrir.</figcaption>
     </figure>
 </div>
 
@@ -191,11 +191,11 @@
         <tr><td><strong><a href="#legal-clm-renewals">Renouvellements et préavis</a></strong></td><td>Dates limites de préavis, décisions de renouvellement, alertes par e-mail, lettres de notification et preuve qu'une notification a été envoyée.</td><td>Juridique, Achats</td></tr>
         <tr><td><strong><a href="#legal-clm-ai">Playbook, analyse IA et runbooks</a></strong></td><td>Vérifiez un contrat par rapport aux positions propres du service juridique, posez des questions à son sujet et ajoutez les protections manquantes sous forme de modifications suivies.</td><td>Juridique</td></tr>
         <tr><td><strong><a href="#legal-clm-insurance">Attestations d'assurance</a></strong></td><td>Demandez aux fournisseurs leur attestation et comparez-la avec la couverture exigée par le contrat.</td><td>Juridique</td></tr>
-        <tr><td><strong><a href="#tprm-srs">Davantage de sources de notation de sécurité</a></strong></td><td>Bitsight, SecurityScorecard et Black Kite en plus d'UpGuard.</td><td>Administrateurs</td></tr>
+        <tr><td><strong><a href="#tprm-srs">Davantage de sources de notation de sécurité</a></strong></td><td>Bitsight, SecurityScorecard et Black Kite peuvent fournir les scores des fournisseurs.</td><td>Administrateurs</td></tr>
         <tr><td><strong><a href="#navigation">Zone de recherche et accueil des paramètres</a></strong></td><td>Appuyez sur <code>/</code> ou <code>Ctrl+K</code> pour trouver n'importe quelle page. Les paramètres d'administration sont regroupés par domaine.</td><td>Tout le monde</td></tr>
         <tr><td><strong><a href="#dashboard-modules">Mode sombre</a></strong></td><td>Clair, sombre ou comme votre appareil.</td><td>Tout le monde</td></tr>
         <tr><td><strong><a href="#language">Paramètres de langue</a></strong></td><td>Utilisez la plateforme dans 8 langues. Chaque personne choisit sa propre langue ; les administrateurs choisissent quelles langues sont disponibles.</td><td>Tout le monde</td></tr>
-        <tr><td><strong><a href="#onboarding-workflow">Intégration par l'approvisionnement &amp; ID fournisseur</a></strong></td><td>Un fournisseur doit être intégré via l'approvisionnement et disposer d'un ID fournisseur (VID) valide avant de pouvoir être soumis pour examen cyber.</td><td>Approvisionnement, Parties prenantes</td></tr>
+        <tr><td><strong><a href="#onboarding-workflow">Intégration par l'approvisionnement &amp; ID fournisseur</a></strong></td><td>Le bouton Soumettre pour examen d'un fournisseur exige l'intégration par l'approvisionnement à Oui et un ID fournisseur (VID) valide. Une demande envoyée avec le formulaire d'intégration n'exige ni l'un ni l'autre.</td><td>Approvisionnement, Parties prenantes</td></tr>
         <tr><td><strong><a href="#ai-review">Examen IA pour les fournisseurs</a></strong></td><td>Un statut de révision dédié pour les fournisseurs dont les services utilisent l'IA, plus une action « Forcer l'examen IA ».</td><td>Cyber TPRM, Admins</td></tr>
         <tr><td><strong><a href="#procurement-cyber-status">Statut cyber de l'approvisionnement</a></strong></td><td>Une page en direct affichant les fournisseurs en cours d'examen, avec un historique des mises à jour que l'équipe cyber partage avec l'approvisionnement, ainsi qu'un résumé hebdomadaire par e-mail.</td><td>Approvisionnement, Cyber TPRM</td></tr>
         <tr><td><strong><a href="#shadow-saas-grip">Intégration Grip Shadow SaaS</a></strong></td><td>Découvrez automatiquement les applications SaaS utilisées dans votre organisation et intégrez-les dans la liste Shadow SaaS.</td><td>Admins</td></tr>
@@ -236,13 +236,13 @@
     <table class="doc-table">
         <tr><th>Langue</th><th>Affichée dans le menu comme</th></tr>
         <tr><td>Anglais</td><td>English</td></tr>
-        <tr><td>Espagnol</td><td>Espa&ntilde;ol</td></tr>
-        <tr><td>Italien</td><td>Italiano</td></tr>
-        <tr><td>Ukrainien</td><td>&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072;</td></tr>
-        <tr><td>Chinois (simplifié)</td><td>&#20013;&#25991;&#65288;&#31616;&#20307;&#65289;</td></tr>
-        <tr><td>Hindi</td><td>&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</td></tr>
-        <tr><td>Français</td><td>Fran&ccedil;ais</td></tr>
-        <tr><td>Portugais</td><td>Portugu&ecirc;s</td></tr>
+        <tr><td>Espagnol</td><td>Espa&ntilde;ol (Spanish)</td></tr>
+        <tr><td>Italien</td><td>Italiano (Italian)</td></tr>
+        <tr><td>Ukrainien</td><td>&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072; (Ukrainian)</td></tr>
+        <tr><td>Chinois (simplifié)</td><td>&#20013;&#25991; (&#31616;&#20307;), Chinese (Simplified)</td></tr>
+        <tr><td>Hindi</td><td>&#2361;&#2367;&#2344;&#2381;&#2342;&#2368; (Hindi)</td></tr>
+        <tr><td>Français</td><td>Fran&ccedil;ais (French)</td></tr>
+        <tr><td>Portugais</td><td>Portugu&ecirc;s (Portuguese)</td></tr>
     </table>
     <p class="callout callout-info" style="margin-top:0;"><strong>Seules les langues que votre administrateur a activées apparaîtront dans votre liste.</strong> L'anglais est toujours disponible et ne peut pas être désactivé.</p>
 
@@ -315,13 +315,13 @@
     </div>
 
     <h3>TVA sur la page fournisseur</h3>
-    <p>Le numéro de TVA du fournisseur est affiché dans la carte <strong>Informations fournisseur</strong> sur la page d'intégration du fournisseur. Si aucune TVA n'est enregistrée, un bouton <strong>&ldquo;+ Ajouter TVA&rdquo;</strong> apparaît pour passer directement en mode édition avec le champ TVA en focus.</p>
+    <p>Le numéro de TVA du fournisseur est affiché dans la carte <strong>Informations fournisseur</strong> sur la page du fournisseur (intitulée Tableau de bord des fournisseurs). Si aucune TVA n'est enregistrée, un bouton <strong>&ldquo;+ Ajouter TVA&rdquo;</strong> apparaît pour passer directement en mode édition avec le champ TVA en focus.</p>
 
     <h3>Rechercher des fournisseurs par numéro de TVA</h3>
     <p>La zone de <strong>recherche rapide</strong> en haut à droite de la plateforme permet désormais également de rechercher par numéro de TVA, en plus du nom du fournisseur, du domaine et de la partie prenante. Les correspondances directes sur le nom, le domaine ou le numéro de TVA d'un fournisseur sont toujours affichées en premier.</p>
 
     <h2>Bannière de score d'intégration par l'approvisionnement</h2>
-    <p>Lorsque le statut d'<strong>intégration par l'approvisionnement</strong> d'un fournisseur est défini sur <strong>Non</strong>, une bannière indique désormais clairement que <em>la notation automatique du fournisseur est désactivée jusqu'à ce que le fournisseur complète l'intégration par l'approvisionnement</em>. Elle apparaît à la fois sur la page d'intégration du fournisseur et sous la question d'évaluation correspondante, et se met à jour immédiatement en fonction du changement de réponse.</p>
+    <p>Lorsque le statut d'<strong>intégration par l'approvisionnement</strong> d'un fournisseur est défini sur <strong>Non</strong>, une bannière indique désormais clairement que <em>la notation automatique du fournisseur est désactivée jusqu'à ce que le fournisseur complète l'intégration par l'approvisionnement</em>. Elle apparaît à la fois sur la page du fournisseur et sous la question d'évaluation correspondante, et se met à jour immédiatement en fonction du changement de réponse.</p>
 
     <h2>Soumettre une évaluation : vérification préalable des champs obligatoires</h2>
     <p>Lorsqu'un fournisseur clique sur <strong>Soumettre</strong> dans une évaluation, la plateforme vérifie désormais que toutes les questions obligatoires ont reçu une réponse <em>avant</em> de demander les détails d'attestation du soumetteur. Auparavant, une réponse manquante n'était signalée qu'après que l'attestation était remplie, obligeant à la ressaisir.</p>
@@ -385,11 +385,11 @@
         <li>Dans la barre latérale gauche, cliquez sur <span class="menu-label">Module GRC</span> pour le développer.</li>
         <li>Cliquez sur la section <span class="menu-label">Évaluation &amp; Audit</span> pour la développer.</li>
         <li>Cliquez sur <span class="menu-label">Questionnaire d'évaluation</span>. Cela ouvre la page principale d'évaluation.</li>
-        <li>En haut de la page, vous verrez un bouton <span class="btn-label">+ Nouvelle évaluation</span>. Cliquez dessus.</li>
+        <li>En haut de la page, vous verrez un bouton <span class="btn-label">Nouvelle évaluation</span>. Cliquez dessus.</li>
         <li>Un formulaire apparaîtra. Remplissez les champs suivants :
             <ul>
                 <li><span class="field-label">Titre</span> &mdash; Donnez à votre évaluation un nom descriptif. Exemple : <code>2026 Annual Security Assessment - ACME Corp</code></li>
-                <li><span class="field-label">Type d'évaluation</span> &mdash; Sélectionnez le type d'évaluation :
+                <li><span class="field-label">Description</span> &mdash; Facultatif. Une courte note sur l'objet de cette évaluation.</li><li><span class="field-label">Type</span> &mdash; Sélectionnez le type d'évaluation :
                     <ul>
                         <li><strong>Initiale</strong> &mdash; Votre toute première évaluation (recommandée pour les nouveaux utilisateurs)</li>
                         <li><strong>Périodique</strong> &mdash; Une évaluation récurrente régulière (par ex., revue annuelle)</li>
@@ -423,12 +423,12 @@
         <tr><td><span class="status-label">Brouillon</span></td><td>L'évaluation a été créée mais le travail n'a pas encore commencé. Les questions peuvent être répondues.</td></tr>
         <tr><td><span class="status-label">En cours</span></td><td>Évaluation active &mdash; les membres de l'équipe répondent aux questions et importent des preuves.</td></tr>
         <tr><td><span class="status-label">En revue</span></td><td>Toutes les questions ont reçu une réponse &mdash; un auditeur principal ou un validateur examine les réponses.</td></tr>
-        <tr><td><span class="status-label">Terminée</span></td><td>L'évaluation est achevée et finalisée. Les réponses sont verrouillées.</td></tr>
-        <tr><td><span class="status-label">Archivée</span></td><td>Évaluation historique conservée pour les archives. Plus active.</td></tr>
+        <tr><td><span class="status-label">Terminée</span></td><td>L'évaluation est achevée. Une évaluation terminée ne peut pas être supprimée.</td></tr>
+        <tr><td><span class="status-label">Archivée</span></td><td>Évaluation historique conservée pour les archives. Plus active. Cliquez sur <span class="btn-label">Désarchiver</span> pour la rétablir avec le statut qu'elle avait auparavant.</td></tr>
     </table>
     <figure class="doc-figure">
         <img src="app/docs/grc-assessment.png" alt="Assessment list on the Assessment Questionnaire page" loading="lazy">
-        <figcaption><strong>Module GRC &rarr; Questionnaire d'évaluation.</strong> Chaque évaluation est listée avec sa référence, son titre, son type, son statut, l'auditeur principal, le score CSF actuel et le pourcentage de conformité, ainsi que la date prévue. Utilisez <span class="btn-label">+ Nouvelle évaluation</span> pour en commencer une, ou <span class="btn-label">Ouvrir</span> pour continuer à répondre à une évaluation existante. Les onglets de statut en haut filtrent la liste.</figcaption>
+        <figcaption><strong>Module GRC &rarr; Questionnaire d'évaluation.</strong> Chaque évaluation est listée avec sa référence, son titre, son type, son statut, l'auditeur principal, le score CSF actuel et le pourcentage de conformité, ainsi que la date prévue. Utilisez <span class="btn-label">Nouvelle évaluation</span> pour en commencer une, ou <span class="btn-label">Ouvrir</span> pour continuer à répondre à une évaluation existante. Les onglets de statut en haut filtrent la liste.</figcaption>
     </figure>
 </div>
 
@@ -460,8 +460,8 @@
     <h3>Comment répondre aux questions</h3>
     <ol class="steps">
         <li>Accédez à <span class="menu-label">Module GRC</span> &rarr; <span class="menu-label">Évaluation &amp; Audit</span> &rarr; <span class="menu-label">Questionnaire d'évaluation</span>.</li>
-        <li>Si vous avez plusieurs évaluations, sélectionnez la bonne dans le menu déroulant en haut de la page.</li>
-        <li>Vous verrez les 15 domaines de sécurité listés. Cliquez sur un nom de domaine (par ex., <strong>GOV - Gouvernance &amp; Leadership</strong>) pour le développer et voir ses questions.</li>
+        <li>Trouvez votre évaluation dans la liste et cliquez sur <span class="btn-label">Ouvrir</span>.</li>
+        <li>Vous verrez les 15 domaines de sécurité présentés sous forme d'une rangée d'onglets (GOV, IAM, DSP, etc.). Cliquez sur un onglet pour voir les questions de ce domaine, ou sur <strong>Tous les domaines</strong> pour voir toutes les questions.</li>
         <li>Pour chaque question, vous devez fournir deux informations :
             <ul>
                 <li><span class="field-label">Niveau de maturité</span> &mdash; Quel est le niveau de maturité de la mise en œuvre de ce contrôle par votre organisation ? L'échelle est de 1&ndash;4 par défaut, ou de 1&ndash;5 lorsqu'un modèle de maturité personnalisé est configuré (voir <a href="#admin-risk-scoring">Modèles de maturité configurables</a>). Niveaux par défaut :
@@ -483,7 +483,7 @@
             </ul>
         </li>
         <li>Facultativement, ajoutez des <span class="field-label">Notes</span> pour expliquer votre réponse. Ceci est fortement recommandé &mdash; les auditeurs voudront voir votre raisonnement.</li>
-        <li>Vos réponses sont <strong>sauvegardées automatiquement</strong> au fur et à mesure. Vous n'avez pas besoin de cliquer sur un bouton de sauvegarde.</li>
+        <li>Vos réponses sont <strong>sauvegardées automatiquement</strong> au fur et à mesure. Vous n'avez pas besoin de cliquer sur un bouton de sauvegarde. Si vous modifiez une réponse déjà validée, elle repasse au statut En attente afin de pouvoir être vérifiée à nouveau.</li>
         <li>Continuez à répondre aux questions dans les 15 domaines. Vous n'avez pas besoin de tout terminer en une seule session &mdash; revenez à tout moment pour reprendre.</li>
     </ol>
 
@@ -507,10 +507,10 @@
 
     <h3>Comment importer des preuves lors d'une évaluation</h3>
     <ol class="steps">
-        <li>Lors de la réponse à une question dans le <span class="menu-label">Questionnaire d'évaluation</span>, recherchez la section <strong>Preuves</strong> sous la zone de réponse à la question.</li>
-        <li>Cliquez sur <span class="btn-label">Importer une preuve</span> ou sur l'icône de pièce jointe.</li>
+        <li>Lors de la réponse à une question dans le <span class="menu-label">Questionnaire d'évaluation</span>, cliquez sur <span class="btn-label">Notes</span> pour cette question. Le panneau qui s'ouvre contient une section <strong>Pièces justificatives</strong>.</li>
         <li>Sélectionnez un fichier depuis votre ordinateur. Les types pris en charge incluent PDF, images (PNG, JPG), documents Word, feuilles de calcul Excel et fichiers texte.</li>
-        <li>Donnez à la preuve un <span class="field-label">Titre</span> descriptif (par ex., « Capture d'écran de configuration MFA - Console Admin Okta »).</li>
+        <li>Cliquez sur <span class="btn-label">Téléverser</span>.</li>
+        <li>Le nom du fichier devient le titre de la preuve ; donnez donc au fichier un nom clair avant de le téléverser (par ex., « Capture d'écran de configuration MFA - Console Admin Okta.png »).</li>
         <li>La preuve est automatiquement liée à la question d'évaluation en cours.</li>
         <li>Vous pouvez importer plusieurs fichiers de preuves par question.</li>
     </ol>
@@ -534,7 +534,7 @@
         <li>En haut de la page, vous verrez un menu déroulant <span class="field-label">Évaluation</span>. Sélectionnez l'évaluation pour laquelle vous souhaitez voir les scores. Par défaut, l'évaluation la plus récente est sélectionnée.</li>
         <li>En dessous du menu déroulant, vous verrez des cartes de référentiels &mdash; une pour chaque référentiel de conformité auquel des questions sont mappées. Chaque carte affiche :
             <ul>
-                <li>Un <strong>graphique en anneau</strong> montrant le pourcentage de conformité global (par ex., 75 %)</li>
+                <li>Un <strong>graphique en anneau</strong> montrant la <strong>Préparation selon les questions</strong> (par ex., 75 %), avec les nombres sur lesquels elle repose indiqués en dessous</li>
                 <li>Le <strong>code et le nom du référentiel</strong> (par ex., « SOC2 &mdash; SOC 2 Type II »)</li>
                 <li>Le score de <strong>maturité moyenne</strong> (si des données de maturité existent, affiché par ex. sous la forme « 3,50 / 4,00 »)</li>
                 <li>Compteurs de métriques : <strong>Conforme</strong>, <strong>Partiel</strong>, <strong>Non conforme</strong> et <strong>Questions mappées</strong></li>
@@ -546,12 +546,12 @@
     <h3>Calcul du pourcentage de conformité</h3>
     <p>Le pourcentage de conformité est calculé comme suit :</p>
     <div class="example-box">
-        <strong>Formule :</strong> <code>(Conforme + Partiel &times; 0,5) &divide; Exigences applicables &times; 100</code><br><br>
-        &bull; Les exigences <strong>Conformes</strong> comptent pour 100 % d'accomplissement<br>
-        &bull; Les exigences <strong>Partielles</strong> comptent pour 50 % d'accomplissement<br>
-        &bull; Les exigences <strong>Non applicables</strong> sont exclues du calcul<br>
-        &bull; Les exigences <strong>Non conformes</strong> et <strong>Non évaluées</strong> comptent pour 0 %
-    </div>
+        <strong>Formule :</strong> <code>(Conforme + Partiel &times; 0,5) &divide; Réponses mappées applicables &times; 100</code><br><br>
+        &bull; Les réponses <strong>Conformes</strong> comptent pour 100 % d'accomplissement<br>
+        &bull; Les réponses <strong>Partielles</strong> comptent pour 50 % d'accomplissement<br>
+        &bull; Les réponses <strong>Non applicables</strong> sont exclues du calcul<br>
+        &bull; Les réponses <strong>Non conformes</strong> et <strong>Non évaluées</strong> comptent pour 0 %
+    </div><p>La carte du référentiel compte chaque réponse à une question mappée au référentiel. Le Rapport de conformité note chaque exigence ; son pourcentage peut donc être différent de celui de la carte.</p>
 
     <h3>Référentiels actuellement pris en charge</h3>
     <table class="doc-table">
@@ -581,7 +581,7 @@
         <li>Cliquez sur la carte du référentiel sur lequel vous souhaitez faire un rapport (par ex., « SOC2 &mdash; SOC 2 Type II »).</li>
         <li>La page <strong>Rapport de conformité par référentiel</strong> s'ouvre et affiche :
             <ul>
-                <li><strong>En-tête du rapport</strong> &mdash; Nom du référentiel, titre de l'évaluation, type, statut, périmètre, auditeur principal, dates et pourcentage de conformité global</li>
+                <li><strong>En-tête du rapport</strong> &mdash; Nom du référentiel, titre de l'évaluation, type, statut, périmètre, auditeur principal, dates et <strong>Couverture des exigences</strong>, avec les nombres sur lesquels elle repose et le nombre d'exigences sans question mappée</li>
                 <li><strong>Statistiques récapitulatives</strong> &mdash; Cartes cliquables affichant le total des exigences, les compteurs Conforme, Partiel, Non conforme, Non évalué et N/A</li>
                 <li><strong>Cartes d'exigences</strong> &mdash; Une carte par exigence du référentiel, affichant la référence de l'exigence, le titre, le badge de statut et toutes les questions mappées avec leurs réponses</li>
             </ul>
@@ -626,8 +626,8 @@
                 <li><strong>Score FAIR global</strong> &mdash; Un score de maturité moyen pondéré sur tous les domaines</li>
                 <li><strong>Graphique radar</strong> &mdash; Un graphique araignée/radar visuel représentant vos scores sur les 15 domaines</li>
                 <li><strong>Cartes de score par domaine</strong> &mdash; Des cartes individuelles pour chaque domaine montrant la maturité moyenne, les questions répondues et la répartition de la conformité</li>
-                <li><strong>Barres de conformité par référentiel</strong> &mdash; Des barres horizontales montrant les pourcentages de conformité par référentiel</li>
-                <li><strong>Résumé de l'analyse des écarts</strong> &mdash; Les domaines dont les scores sont inférieurs à l'objectif</li>
+                <li><strong>Préparation par référentiel selon les questions</strong> &mdash; Des barres horizontales montrant, pour chaque référentiel, combien de questions mappées sont satisfaites</li>
+                <li><strong>Carte thermique des risques</strong> &mdash; Les risques actifs par probabilité et impact, avec un lien vers le Registre des risques complet</li><li><strong>Analyse des écarts - Principaux constats</strong> &mdash; Un tableau des questions dont la réponse est Partiel ou Non conforme et des exigences de référentiel que chacune affecte</li>
             </ul>
         </li>
     </ol>
@@ -672,7 +672,7 @@
     <ol class="steps">
         <li>Accédez à <span class="menu-label">Module GRC</span> &rarr; <span class="menu-label">Conformité</span> &rarr; <span class="menu-label">Référentiels</span>.</li>
         <li>Sélectionnez une évaluation dans le menu déroulant <span class="field-label">Évaluation</span>. La page affiche par défaut votre évaluation la plus récente.</li>
-        <li>La page affiche les cartes de référentiels en grille. Seuls les référentiels avec des questions mappées apparaissent. Chaque carte affiche le pourcentage de conformité, le score de maturité et les compteurs de métriques.</li>
+        <li>La page affiche les cartes de référentiels en grille. Seuls les référentiels avec des questions mappées apparaissent. Chaque carte affiche la <strong>Préparation selon les questions</strong> (le pourcentage de questions mappées qui sont satisfaites), le score de maturité et les compteurs de métriques.</li>
         <li>Cliquez sur une carte de référentiel pour ouvrir le rapport de conformité détaillé.</li>
     </ol>
 
@@ -682,7 +682,7 @@
     </figure>
 
     <h3>Arborescence des exigences du référentiel</h3>
-    <p>Si vous accédez à cette page <em>sans</em> sélectionner d'évaluation (ou en cliquant sur un lien de référentiel depuis ailleurs), vous verrez la vue <strong>Arborescence des exigences</strong>. Elle affiche la structure hiérarchique de toutes les exigences au sein d'un référentiel, ainsi que les contrôles mappés et le statut de mise en œuvre. Les administrateurs et les utilisateurs Cyber GRC peuvent ajouter, modifier et supprimer des exigences personnalisées ici.</p>
+    <p>Chaque référentiel dispose également d'une liste d'exigences. Pour l'ouvrir, ouvrez le rapport de conformité d'un référentiel et cliquez sur <span class="btn-label">Retour au référentiel</span>. (Si vous n'avez pas encore d'évaluation, cliquer sur une carte de référentiel ouvre aussi cette liste.) La liste affiche toutes les exigences du référentiel avec leur référence, leur titre, leur description et les contrôles qui leur sont mappés. Les administrateurs et les utilisateurs Cyber GRC peuvent ajouter et modifier des exigences ici.</p>
 </div>
 
 
@@ -763,7 +763,7 @@
     <ol class="steps">
         <li>Accédez à <span class="menu-label">Module GRC</span> &rarr; <span class="menu-label">Gestion des politiques</span> &rarr; <span class="menu-label">Politiques</span>.</li>
         <li>Cliquez sur <span class="btn-label">+ Nouvelle politique</span>.</li>
-        <li>Renseignez le titre, la catégorie (Sécurité, Confidentialité, Conformité, Opérations, RH, Informatique, etc.) et le nombre de mois pouvant s'écouler entre deux revues.</li>
+        <li>Renseignez le titre, la catégorie (Sécurité, Confidentialité, Conformité, Contrôle d'accès, Réponse aux incidents, Continuité d'activité, RH, Informatique, Opérations ou Autre) et le nombre de mois pouvant s'écouler entre deux revues.</li>
         <li>Rédigez le contenu de la politique. La mise en forme Markdown est prise en charge. La page l'affiche mis en forme. Le responsable reçoit un e-mail lorsque la révision est due dans les 30 jours ou en retard, au plus une fois par semaine.</li>
         <li>Cliquez sur <span class="btn-label">Créer une politique</span>. La politique démarre au statut <span class="status-label">Brouillon</span>.</li>
         <li>Lorsqu'elle est prête, faites-la passer par <strong>Examen</strong> &rarr; <strong>Approuvée</strong> &rarr; <strong>Publiée</strong>. Les lecteurs peuvent alors en accuser réception.</li>
@@ -836,7 +836,7 @@
         <li>Renseignez le nom du moniteur, le collecteur (ce qui est vérifié), la fréquence d'exécution (Horaire, Quotidienne, Hebdomadaire, Mensuelle) et les paramètres du collecteur au format JSON. Choisissez aussi l'intégration dont il lit les données : un moniteur ne peut pas être enregistré sans elle.</li>
         <li>Reliez le moniteur à un contrôle interne.</li>
         <li>Enregistrez-le. Un moniteur activé s'exécute automatiquement selon sa planification ; vous pouvez le désactiver à tout moment.</li>
-        <li>Consultez les résultats (Réussi, Échec, Erreur, Avertissement) et l'historique d'exécution sur la page de détail du moniteur.</li>
+        <li>Consultez les résultats (Réussi, Échec, Erreur, Avertissement) et l'historique d'exécution sur la page de détail du moniteur. Pour lancer une vérification immédiatement, cliquez sur <span class="btn-label">Exécuter maintenant</span> sur cette page et confirmez.</li>
     </ol>
 </div>
 
@@ -966,7 +966,7 @@
     </div>
 
     <h3>Importer une évaluation complétée (PDF, Excel ou CSV)</h3>
-    <p>Lorsque le fournisseur renvoie le fichier terminé, cliquez sur <span class="btn-label">Importer l'évaluation complétée</span> et importez-le. La plateforme détecte le format automatiquement &mdash; un <strong>PDF</strong>, un fichier <strong>Excel (.xlsx)</strong> ou un <strong>CSV</strong> complété &mdash; et fusionne les réponses dans les réponses existantes de l'évaluation. Le bouton disparaît une fois l'évaluation terminée ou toutes les questions répondues.</p>
+    <p>Lorsque le fournisseur renvoie le fichier terminé, cliquez sur <span class="btn-label">Importer l'évaluation complétée</span> et importez-le. Le bouton n'est plus affiché une fois l'évaluation terminée ou toutes les questions répondues. La plateforme détecte le format automatiquement &mdash; un <strong>PDF</strong>, un fichier <strong>Excel (.xlsx)</strong> ou un <strong>CSV</strong> complété &mdash; et fusionne les réponses dans les réponses existantes de l'évaluation.</p>
     <div class="callout callout-warning">
         <strong>La référence du fichier doit correspondre.</strong> Chaque fichier téléchargé porte une <strong>Référence</strong> masquée (l'ID de l'évaluation). Si la référence est manquante ou appartient à une autre évaluation, l'import est refusé et rien n'est écrit &mdash; les réponses ne peuvent donc jamais aboutir sur la mauvaise évaluation.
     </div>
@@ -980,7 +980,7 @@
         <img src="app/docs/assessment-ai-autofill.png" alt="The Auto-Fill from Certifications button on a vendor assessment" loading="lazy">
         <figcaption><strong>Remplissage automatique à partir des certifications.</strong> Avec un fournisseur IA configuré, le bouton apparaît à côté de <strong>Télécharger le formulaire à remplir (PDF)</strong>, <strong>Télécharger le formulaire à remplir (Excel)</strong> et <strong>Importer l'évaluation complétée</strong>. Il lit les documents de certification actuels du fournisseur et remplit les questions auxquelles ces documents répondent.</figcaption>
     </figure>
-    <p>Lorsque vous cliquez dessus, un rappel s'affiche : <em>&ldquo;Cela analysera les documents de certification du fournisseur et préremplira les questions sans réponse. Les réponses existantes ne seront pas modifiées.&rdquo;</em> L'IA parcourt ensuite les certificats du fournisseur et rapporte, par exemple, <em>&ldquo;12 questions sans réponse sur 30 remplies.&rdquo;</em> Quelques points à connaître :</p>
+    <p>Lorsque vous cliquez dessus, un rappel s'affiche : <em>&ldquo;Cela analysera les documents de certification du fournisseur et préremplira les questions sans réponse. Les réponses existantes ne seront pas modifiées.&rdquo;</em> L'IA parcourt ensuite les certificats du fournisseur et rapporte, par exemple, <em>&ldquo;12 des 30 questions applicables ont été remplies.&rdquo;</em> Quelques points à connaître :</p>
     <ul>
         <li><strong>Seuls les certificats actuels sont utilisés.</strong> Elle lit les documents importés du fournisseur dont le type est <em>Certification</em> et qui sont <strong>actifs et non expirés</strong> (documents PDF, CSV, Excel et HTML ; les quelques plus récents). Un certificat expiré ou remplacé est ignoré.</li>
         <li><strong>Un questionnaire CCPA peut aussi lire la politique publiée.</strong> Saisissez l'<em>URL de la politique CCPA</em> à côté du bouton, ou joignez une page enregistrée depuis votre navigateur en HTML, un PDF ou un fichier CSV. Chaque fichier est d'abord analysé contre les virus. Cyber TPRM et le service juridique peuvent tous deux le faire ; lorsque le service juridique lance le remplissage automatique, seuls la page et les fichiers joints sont lus, pas les certificats du fournisseur. Si le site web refuse la visite de ce serveur et que votre fournisseur d'IA est Anthropic, le lecteur de pages de ce fournisseur est sollicité. Les réponses que la politique laisse seulement entendre sont listées pour vérification.</li>
@@ -989,7 +989,7 @@
         <li><strong>Vous gardez le contrôle.</strong> Les réponses remplies sont enregistrées et la page se recharge en les affichant, de sorte que vous pouvez examiner et modifier n'importe quelle réponse avant que l'évaluation ne soit soumise.</li>
     </ul>
     <div class="callout callout-info">
-        <strong>Qui peut l'utiliser, et quand il apparaît.</strong> Le bouton n'est affiché qu'aux <strong>Administrateurs</strong> et aux utilisateurs <strong>Cyber TPRM</strong>, uniquement lorsqu'un fournisseur IA est activé, et uniquement lorsque le fournisseur possède au moins un document de certification actuel au dossier. Il est masqué sur les évaluations terminées.
+        <strong>Qui peut l'utiliser, et quand il apparaît.</strong> Le bouton est affiché aux <strong>Administrateurs</strong> et aux utilisateurs <strong>Cyber TPRM</strong> lorsqu'un fournisseur IA est activé et que le fournisseur possède au moins un document de certification actuel au dossier. Sur un questionnaire qui demande l'adresse de la page de politique du fournisseur, comme celui du CCPA, l'IA peut aussi lire cette page ; aucun certificat n'est donc nécessaire, et les utilisateurs <strong>Juridique</strong> disposent également du bouton. Il est masqué sur les évaluations terminées.
     </div>
 </div>
 
@@ -1056,7 +1056,7 @@
 <div class="doc-section" id="tprm-fair">
     <h2>Analyse FAIR</h2>
     <p><strong>FAIR</strong> (Factor Analysis of Information Risk) est un modèle de risque quantitatif qui estime la perte financière probable résultant d'un incident de sécurité impliquant un fournisseur.</p>
-    <p>Accédez à <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Analyse FAIR</span> pour créer et consulter des analyses.</p><p>Le tableau de bord montre la perte annuelle attendue de vos fournisseurs actifs (approuvés), sur une ligne séparée celle des fournisseurs encore en évaluation, la répartition de chaque groupe par niveau de risque et la dernière analyse de chacun. Une note de contrôle ne compte que si elle dit clairement qu'un contrôle est en place ou absent ; la page de résultat liste les notes prises en compte. Si l'impact métier est vide, une panne compte pour 0 $. Un fournisseur sans enregistrements, sans partage de données et avec un impact inférieur à 10 000 $ est plafonné à 1 000 $ par an. Un ancien résultat plafonné à 1 000 $ alors que le fournisseur détient des enregistrements le signale : ouvrez-le et soumettez-le à nouveau. Le chiffre est une estimation ponctuelle, pas une simulation. Le plafond d'assurance du fournisseur est affiché pour comparaison et ne modifie pas la perte ; la couverture suggérée est une règle de 3 fois la perte annuelle. Si le tableau de bord liste des analyses à soumettre à nouveau, leur chiffre a été enregistré selon une ancienne règle. Les trois nombres d'enregistrements sont requis pour soumettre ; saisissez 0 uniquement si le fournisseur n'en détient aucun. Un certificat ISO 27001 ne réduit le chiffre que jusqu'à sa date d'expiration ; sans date, il ne compte pas tant que vous ne cochez pas la case. Les réponses proviennent de tous les questionnaires terminés du fournisseur, le plus récent d'abord. Chaque enregistrement est conservé : la page de résultat liste les versions avec leurs chiffres. L'<strong>analyse assistée</strong>, si un administrateur l'a activée, permet à l'IA d'expliquer les chiffres calculés et de lister ce qu'il faut vérifier. Elle ne fixe ni ne modifie jamais un chiffre. Les administrateurs, Cyber TPRM et le Juridique voient le total de toute l'entreprise et les analyses de chacun sur les fournisseurs enregistrés ; les autres voient les leurs. Seul l'auteur modifie une analyse.</p>
+    <p>Accédez à <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">Analyse FAIR</span> pour créer et consulter des analyses.</p><p>Le tableau de bord montre la perte annuelle attendue de vos fournisseurs actifs (approuvés), sur une ligne séparée celle des fournisseurs encore en évaluation, la répartition de chaque groupe par niveau de risque et la dernière analyse de chacun. Une note de contrôle ne compte que si elle dit clairement qu'un contrôle est en place ou absent ; la page de résultat liste les notes prises en compte. Si l'impact métier est vide, une panne compte pour 0 $. Un fournisseur sans enregistrements, sans partage de données et avec un impact inférieur à 10 000 $ est plafonné à 1 000 $ par an. Un ancien résultat plafonné à 1 000 $ alors que le fournisseur détient des enregistrements le signale : ouvrez-le et soumettez-le à nouveau. Le chiffre est une estimation ponctuelle, pas une simulation. Le plafond d'assurance du fournisseur est affiché pour comparaison et ne modifie pas la perte ; la couverture suggérée est une règle de 3 fois la perte annuelle. Si le tableau de bord liste des analyses à soumettre à nouveau, leur chiffre a été enregistré selon une ancienne règle. Les trois nombres d'enregistrements sont requis pour soumettre ; saisissez 0 uniquement si le fournisseur n'en détient aucun. Un certificat ISO 27001 ne réduit le chiffre que jusqu'à sa date d'expiration ; sans date, il ne compte pas tant que vous ne cochez pas la case. Les réponses proviennent de tous les questionnaires terminés du fournisseur, le plus récent d'abord. Chaque enregistrement est conservé : la page de résultat liste les versions avec leurs chiffres. L'<strong>analyse assistée</strong>, si un administrateur l'a activée, permet à l'IA d'expliquer les chiffres calculés et de lister ce qu'il faut vérifier. Elle ne fixe ni ne modifie jamais un chiffre. Les administrateurs, Cyber TPRM et le Juridique voient le total de toute l'entreprise et les analyses de chacun sur les fournisseurs enregistrés ; les autres voient les leurs. Seul l'auteur modifie une analyse.</p><p>Le formulaire demande si vos données sont partagées avec le fournisseur. Le plafond annuel de 1 000 $ pour un fournisseur sans vos données ne s'applique qu'après un Non clair. La notation externe compte une seule fois, dans le score de sécurité.</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">
@@ -1142,7 +1142,7 @@
     </table>
 
     <h3>Trouver vos demandes de fournisseurs</h3>
-    <p>Allez dans <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Parties prenantes</span> &rarr; <span class="menu-label">Intégration des fournisseurs</span>. Vous verrez une liste de fournisseurs avec possibilité de recherche, affichant leur statut, niveau, score de sécurité (SRS) et des actions rapides (Voir, Modifier). Utilisez les filtres en haut (par exemple <strong>Tous</strong>, <strong>Approuvés</strong>, <strong>En révision</strong>) pour affiner la liste. Utilisez <span class="btn-label">+ Nouvelle demande</span> pour démarrer un nouveau fournisseur.</p>
+    <p>Allez dans <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Parties prenantes</span> &rarr; <span class="menu-label">Intégration des fournisseurs</span>. Vous verrez une liste de fournisseurs avec possibilité de recherche, affichant leur statut et des actions rapides. Les colonnes et les actions dépendent de votre rôle : par exemple, le rôle Approvisionnement ne voit pas les colonnes de niveau et de score de sécurité et ne dispose que de l'action Voir. Utilisez les filtres en haut (par exemple <strong>Tous</strong>, <strong>Approuvés</strong>, <strong>En révision</strong>) pour affiner la liste. Utilisez <span class="btn-label">+ Nouvelle demande</span> pour démarrer un nouveau fournisseur.</p>
     <figure class="doc-figure">
         <img src="app/docs/vendor-onboarding-list.png" alt="Vendor Onboarding Requests list" loading="lazy">
         <figcaption><strong>Liste d'intégration des fournisseurs.</strong> Recherche, filtres et actions par fournisseur. Le filtre <strong>En révision</strong> est une vue unique qui combine les fournisseurs <em>En cours de révision</em> et <em>Examen IA</em>.</figcaption>
@@ -1162,9 +1162,9 @@
     <h3>Soumettre un fournisseur pour examen</h3>
     <ol class="steps">
         <li>Ouvrez le fournisseur depuis la liste <span class="menu-label">Intégration des fournisseurs</span> (la demande doit être en état <strong>Brouillon</strong>).</li>
-        <li>Dans la carte <strong>Informations fournisseur</strong>, définissez <span class="field-label">Intégration par l'approvisionnement</span> sur <strong>Oui</strong> et entrez un <span class="field-label">ID fournisseur (VID)</span> valide (4&ndash;8 chiffres). Enregistrez vos modifications.</li>
+        <li>Dans la carte <strong>Informations fournisseur</strong>, définissez <span class="field-label">Intégration par l'approvisionnement</span> sur <strong>Oui</strong> et entrez un <span class="field-label">ID fournisseur (VID)</span> valide (4&ndash;8 chiffres). Enregistrez vos modifications. Les utilisateurs Approvisionnement peuvent renseigner ces deux champs.</li>
         <li>Cliquez sur <span class="btn-label">Soumettre pour examen</span>. Il vous sera demandé de confirmer : <em>« Soumettre ce fournisseur pour examen ? Le fournisseur doit avoir un VID valide et être intégré à VSU. »</em> Cela concerne le bouton de la page du fournisseur. Une demande envoyée avec le formulaire d'intégration n'exige ni l'un ni l'autre, car un nouveau fournisseur est généralement examiné avant que les achats puissent créer son identifiant.</li>
-        <li>Si les deux vérifications réussissent, le statut passe à <strong>Soumis</strong> et l'équipe cyber est notifiée.</li>
+        <li>Si les deux vérifications réussissent, le statut passe à <strong>Soumis</strong>; le fournisseur apparaît comme soumis pour l'équipe cyber. Aucun e-mail n'est envoyé.</li>
     </ol>
     <div class="callout callout-danger">
         <strong>Si la soumission est bloquée,</strong> vous verrez l'un de ces messages :
@@ -1181,7 +1181,7 @@
     <p>Les champs fournisseur standard (nom, domaine, niveau, TVA, etc.) couvrent la plupart des besoins, mais chaque organisation suit des éléments supplémentaires. Un modèle d'intégration peut définir des <strong>champs personnalisés</strong> qui n'ont pas de colonne fournisseur standard. Leurs valeurs sont saisies par fournisseur et affichées dans l'onglet <strong>Donnees personnalisees</strong> du fournisseur.</p>
 
     <h3>Où résident les valeurs personnalisées : l'onglet Données personnalisées</h3>
-    <p>Ouvrez un fournisseur depuis <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Parties Prenantes</span> &rarr; <span class="menu-label">Intégration des Fournisseurs</span>. Si le modèle d'intégration du fournisseur définit des champs personnalisés, un onglet <strong>Donnees personnalisees</strong> apparaît à côté des autres onglets du fournisseur, avec le nombre de valeurs personnalisées enregistrées. L'onglet est en lecture seule tant que vous n'avez pas cliqué sur <span class="btn-label">Modifier</span> ; apportez vos modifications et cliquez sur <span class="btn-label">Enregistrer les donnees personnalisees</span>. Les champs sont regroupés selon la section de leur modèle. Les utilisateurs autorisés à voir un champ mais pas à le modifier le voient marqué <em>(lecture seule)</em>. L'onglet est présent même sans champs personnalisés, car il contient aussi le répondant du questionnaire, modifiable sans cliquer sur Modifier.</p>
+    <p>Ouvrez un fournisseur depuis <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Parties Prenantes</span> &rarr; <span class="menu-label">Intégration des Fournisseurs</span>. Un onglet <strong>Donnees personnalisees</strong> se trouve à côté des autres onglets du fournisseur. Il contient toujours le répondant au questionnaire, et il liste aussi les valeurs des champs personnalisés du fournisseur lorsque le modèle d'intégration en définit, avec le nombre de valeurs enregistrées. Apportez vos modifications et cliquez sur le bouton d'enregistrement de l'onglet. Les champs sont regroupés selon la section de leur modèle. Les utilisateurs autorisés à voir un champ mais pas à le modifier le voient marqué <em>(lecture seule)</em>.</p>
 
     <h3>Définir un champ personnalisé (administrateurs)</h3>
     <p>Un champ personnalisé est simplement une question sur un modèle de catégorie <strong>Intégration</strong> dont le <span class="field-label">Nom du champ</span> n'est <em>pas</em> une colonne fournisseur intégrée. Il y a deux étapes, toutes deux dans le Portail d'administration :</p>
@@ -1240,7 +1240,7 @@
 <div class="doc-section" id="procurement-cyber-status">
     <h2>Statut cyber de l'approvisionnement</h2>
     <p>La page <strong>Statut cyber</strong> offre à l'<strong>équipe d'approvisionnement</strong> une vue simple et toujours à jour des fournisseurs que l'équipe cyber examine et des dernières informations sur chacun d'eux &mdash; sans avoir besoin d'accéder aux outils de sécurité complets. L'équipe cyber publie de courtes mises à jour datées ; l'approvisionnement les lit ici (et dans un e-mail hebdomadaire).</p>
-    <p>Ouvrez-la depuis <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Approvisionnement</span> &rarr; <span class="menu-label">Statut cyber</span>. Elle est disponible pour les utilisateurs <strong>Approvisionnement</strong>, <strong>Cyber TPRM</strong> et <strong>Administrateur</strong>.</p>
+    <p>Ouvrez-la depuis <span class="menu-label">Module TPRM</span> &rarr; <span class="menu-label">Approvisionnement</span> &rarr; <span class="menu-label">Statut cyber</span>. Elle est disponible pour les utilisateurs <strong>Approvisionnement</strong>, <strong>Juridique</strong>, <strong>Cyber TPRM</strong> et <strong>Administrateur</strong>.</p>
     <figure class="doc-figure">
         <img src="app/docs/procurement-cyber-status.png" alt="Procurement Cyber Status page" loading="lazy">
         <figcaption><strong>Approvisionnement &rarr; Statut cyber.</strong> Liste tous les fournisseurs dont le statut est <em>En cours de révision</em> ou <em>Examen IA</em>, avec le nombre de mises à jour et la date de la dernière mise à jour. Lorsqu'aucun fournisseur n'est en cours de révision, le tableau est remplacé par le message « Aucun fournisseur en cours de révision ».</figcaption>
@@ -1269,13 +1269,13 @@
     <h3>L'e-mail hebdomadaire de résumé d'approvisionnement</h3>
     <p>Pour tenir l'approvisionnement informé sans que quiconque ait besoin de se connecter, la plateforme peut envoyer par e-mail un <strong>résumé hebdomadaire</strong> listant tous les fournisseurs en cours de révision avec leur mise à jour la plus récente. Par défaut, il est envoyé <strong>chaque lundi à 7h00</strong>.</p>
     <ol class="steps">
-        <li>Un administrateur va dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Paramètres de messagerie</span> et trouve les options <strong>Résumé des mises à jour d'approvisionnement</strong>.</li>
-        <li>Activez le résumé et entrez une ou plusieurs adresses e-mail de destinataires (séparées par des virgules).</li>
-        <li>Enregistrez. Vous pouvez également en envoyer un immédiatement avec <span class="btn-label">Envoyer le résumé maintenant</span> pour le tester.</li>
+        <li>Un administrateur va dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Paramètres de messagerie</span>, clique sur l'onglet <strong>Approvisionnement</strong> et trouve les options <strong>Résumé des mises à jour d'approvisionnement</strong>.</li>
+        <li>Définissez <span class="field-label">Activer le récapitulatif des achats</span> sur <strong>Activé</strong> et entrez une ou plusieurs adresses e-mail dans <span class="field-label">Destinataires du récapitulatif</span> (séparées par des virgules).</li>
+        <li>Cliquez sur <span class="btn-label">Enregistrer les paramètres</span>. Vous pouvez également en envoyer un immédiatement avec <span class="btn-label">Envoyer le résumé maintenant</span> pour le tester.</li>
     </ol>
     <figure class="doc-figure">
         <img src="app/docs/admin-scheduler.png" alt="Admin Scheduler showing the Procurement Update Digest job" loading="lazy">
-        <figcaption><strong>Admin &rarr; Planificateur.</strong> La tâche <strong>Résumé des mises à jour d'approvisionnement</strong> (en bas de la liste) s'exécute chaque semaine. Le Planificateur est l'endroit où les administrateurs activent, désactivent et planifient toutes les tâches automatisées.</figcaption>
+        <figcaption><strong>Admin &rarr; Planificateur.</strong> La tâche <strong>Résumé des mises à jour d'approvisionnement</strong> (vers le bas de la liste) s'exécute chaque semaine. Le Planificateur est l'endroit où les administrateurs activent, désactivent et planifient toutes les tâches automatisées.</figcaption>
     </figure>
 </div>
 
@@ -1304,10 +1304,10 @@
     <p>Utilisez la carte partagée <strong>Réhydratation planifiée</strong> (sous les onglets de fournisseurs) pour actualiser les données du fournisseur activé selon un calendrier. Cochez <span class="field-label">Activer la réhydratation planifiée</span> et entrez une <span class="field-label">Planification (expression cron)</span> &mdash; par exemple <code>0 2 * * *</code> pour une actualisation quotidienne à 2h00 ; la carte affiche un résumé en langage courant de ce que vous avez saisi. La tâche est installée automatiquement dans le planificateur système (aucune étape manuelle sur le serveur) et survit aux redémarrages. Vous pouvez également cliquer sur <span class="btn-label">Exécuter maintenant</span> pour actualiser immédiatement. Le même calendrier s'applique au fournisseur actuellement activé (Grip ou Hero).</p>
 
     <h3>Ce que vous verrez ensuite</h3>
-    <p>Les applications découvertes apparaissent sur la page <span class="menu-label">Shadow SaaS</span> en tant qu'entrées <strong>En attente</strong> avec un score de risque (affiché sur une échelle de 1&ndash;5), une catégorie et un nombre d'utilisateurs. À partir de là, vous pouvez <strong>Autoriser</strong> une application (ce qui commence à l'intégrer en tant que fournisseur), la <strong>Refuser</strong> (la marquer comme non autorisée et éventuellement la bloquer dans Zscaler), ou la <strong>Ignorer</strong>.</p>
+    <p>Les applications découvertes apparaissent sur la page <span class="menu-label">Shadow SaaS</span> en tant qu'entrées <strong>En attente</strong> avec un score de risque (affiché sur une échelle de 1&ndash;5), une catégorie et un nombre d'utilisateurs. Pour une application En attente, vous pouvez la <strong>Refuser</strong> (la marquer comme non autorisée et éventuellement la bloquer dans Zscaler) ou l'<strong>Ignorer</strong>. Pour intégrer des applications en tant que fournisseurs, cochez-les et cliquez sur <span class="btn-label">Intégrer la sélection</span>. Une application que vous avez refusée affiche un bouton <strong>Autoriser</strong>, qui l'intègre en tant que fournisseur et supprime le blocage Zscaler. Tant que Grip est connecté, le bouton Ignorer s'appelle <strong>Tolérer</strong> et le statut affiché est <strong>Toléré</strong>.</p>
     <figure class="doc-figure">
         <img src="app/docs/shadow-saas.png" alt="Shadow SaaS list page" loading="lazy">
-        <figcaption><strong>La page Shadow SaaS.</strong> Applications découvertes et importées avec leurs risques et actions. Les applications intégrées en tant que fournisseurs sont ignorées lors des synchronisations futures, et tout ce que vous ignorez reste ignoré.</figcaption>
+        <figcaption><strong>La page Shadow SaaS.</strong> Applications découvertes et importées avec leurs risques et actions. Les applications intégrées en tant que fournisseurs sont ignorées lors des synchronisations futures, et tout ce que vous ignorez ou tolérez le reste, sauf si son état est modifié dans Grip.</figcaption>
     </figure>
 
     <h3>Source de données Live vs. Local (en cache)</h3>
@@ -1399,7 +1399,7 @@
     </ol>
 
     <h3>Ce que vous verrez ensuite</h3>
-    <p>Les fournisseurs HERO apparaissent sur la page <span class="menu-label">Shadow SaaS</span> de la même façon que les applications Grip &mdash; en tant qu'entrées <strong>En attente</strong> que vous pouvez Autoriser, Refuser ou Ignorer. Pour chaque fournisseur, la plateforme enregistre :</p>
+    <p>Les fournisseurs HERO apparaissent sur la page <span class="menu-label">Shadow SaaS</span> de la même façon que les applications Grip &mdash; en tant qu'entrées <strong>En attente</strong> que vous pouvez Refuser ou Ignorer, ou intégrer en tant que fournisseurs avec <span class="btn-label">Intégrer la sélection</span>. Pour chaque fournisseur, la plateforme enregistre :</p>
     <ul>
         <li><strong>Score de risque (1&ndash;5)</strong> &mdash; dérivé du problème de sécurité ouvert le plus grave que HERO a pour ce fournisseur (critique&nbsp;=&nbsp;5 jusqu'à faible&nbsp;=&nbsp;2 ; les fournisseurs sans problèmes ouverts ne sont pas notés). C'est la même échelle de 1&ndash;5 que Grip utilise.</li>
         <li><strong>Responsable de la relation</strong> &mdash; le contact observé le plus actif du fournisseur (l'utilisateur ayant la plus haute activité par e-mail).</li>
@@ -1415,7 +1415,7 @@
 
 <div class="doc-section" id="zscaler">
     <h2>Intégration de blocage Zscaler</h2>
-    <p><strong>Zscaler</strong> est un service de sécurité web capable de bloquer l'accès à des sites web. Grâce à cette intégration, lorsque vous <strong>Refusez</strong> une application non autorisée sur la page Shadow SaaS, la plateforme peut automatiquement ajouter le domaine web de cette application à une liste de blocage dans votre compte Zscaler &mdash; afin que les utilisateurs ne puissent plus y accéder. Cliquer sur <strong>Autoriser</strong> par la suite supprime le blocage.</p>
+    <p><strong>Zscaler</strong> est un service de sécurité web capable de bloquer l'accès à des sites web. Grâce à cette intégration, lorsque vous <strong>Refusez</strong> une application non autorisée sur la page Shadow SaaS, la plateforme peut automatiquement ajouter le domaine web de cette application à une liste de blocage dans votre compte Zscaler &mdash; afin que les utilisateurs ne puissent plus y accéder. Cliquer sur <strong>Autoriser</strong> par la suite intègre l'application en tant que fournisseur et supprime le blocage.</p>
     <p>Il est configuré par un administrateur dans <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Shadow SaaS</span>, sur la carte <strong>Connexion Zscaler</strong>.</p>
 
     <h3>Connexion à Zscaler (étape par étape)</h3>
@@ -1431,7 +1431,7 @@
         <figcaption><strong>Admin &rarr; Shadow SaaS &rarr; Connexion Zscaler.</strong> Lorsqu'activé, le bouton <strong>Refuser</strong> sur une application Shadow SaaS ajoute son domaine à la catégorie d'URL que vous nommez ici. La catégorie doit déjà exister dans Zscaler.</figcaption>
     </figure>
     <div class="callout callout-info">
-        <strong>Si le blocage est désactivé,</strong> refuser une application la marque uniquement comme non autorisée dans la plateforme ; rien n'est envoyé à Zscaler. Vous verrez <em>« Marquée non autorisée. L'intégration Zscaler n'est pas activée ; le domaine n'a pas été ajouté à la catégorie d'URL. »</em>
+        <strong>Si le blocage est désactivé,</strong> refuser une application la marque uniquement comme non autorisée dans la plateforme ; rien n'est envoyé à Zscaler. Vous verrez <em>« Marquée non autorisée. L'intégration Zscaler n'est pas activée ; le domaine n'a pas été bloqué. »</em>
     </div>
 </div>
 
@@ -1587,7 +1587,7 @@
     </ul>
     <p>Chaque citation est vérifiée par rapport au document, le texte masqué n'est jamais envoyé, et un texte du contrat qui tente de donner des instructions à l'IA n'est pas suivi mais vous est signalé. L'analyse IA ne constitue pas un avis juridique et peut omettre ou mal interpréter des clauses.</p><p>Les modifications suivies faites par votre partie sont signalées comme les vôtres. Vous pouvez les garder, les retirer ou les reformuler.</p>
     <h3>Risque fournisseur et « Ajouter au document »</h3>
-    <p>La carte <span class="field-label">Risque fournisseur</span> montre ce que vos propres dossiers indiquent sur le fournisseur (réponses d'intégration, notation de sécurité, alertes de violation, revue de confidentialité) et les protections que cela exige. <span class="btn-label">Ajouter au document</span> insère une protection manquante dans la version Word la plus récente sous forme de modification suivie. Le cocontractant ne voit jamais cette carte.</p>
+    <p>La carte <span class="field-label">Risque fournisseur</span> montre ce que vos propres dossiers indiquent sur le fournisseur (réponses d'intégration, notation de sécurité, alertes de violation, revue de confidentialité) et les protections que cela exige. <span class="btn-label">Ajouter au document</span> insère une protection manquante dans la version Word la plus récente sous forme de modification suivie. Le cocontractant ne voit jamais cette carte.</p><p>Pour le service juridique, Cyber TPRM et les administrateurs, la carte montre aussi la dernière analyse FAIR terminée du fournisseur : la perte attendue par an (pour le prix et les conditions), le coût d'un incident majeur (le pire cas, pour le plafond de responsabilité) et un montant recommandé de cyberassurance. Elle signale un contrat ou une attestation qui prévoit moins. Ne partagez pas ces chiffres avec le fournisseur.</p>
     <h3>Runbooks</h3>
     <p>Un runbook est une liste de contrôle qui apparaît sur la page du contrat lorsqu'il s'applique. Chacun peut ajouter ses clauses manquantes sous forme de modifications suivies et montre ce qu'il reste à faire avant la signature.</p>
     <table class="doc-table">
@@ -1622,7 +1622,7 @@
         <li>Cliquez sur <span class="btn-label">Créer le lien</span>. Le lien lui est envoyé par e-mail et vous est affiché pour que vous puissiez le copier. Tant qu'il est valide, vous pouvez l'afficher de nouveau avec <span class="btn-label">Afficher le lien</span> ; cette action est enregistrée dans le journal d'activité.</li>
     </ol>
     <p><strong>Ce que voit le cocontractant :</strong> chaque fois qu'il ouvre le lien dans un nouveau navigateur, nous lui envoyons par e-mail un code à 6 chiffres, de sorte qu'un lien transféré est inutilisable par quelqu'un d'autre. Après avoir saisi le code, il peut télécharger la version partagée (sans les commentaires internes), déposer des fichiers Word ou PDF, envoyer un message et cocher une case pour confirmer son accord sur la version telle que partagée. Ses dépôts deviennent de nouvelles versions du cocontractant, rattachées à la version que vous avez partagée, avec toutes les vérifications habituelles.</p>
-    <p><strong>Ce que vous voyez :</strong> la carte liste chaque lien avec son état (actif, expiré, retiré, remplacé, verrouillé) et le nombre de fois où il a été ouvert, et affiche ses messages et ses accords. Le responsable juridique du contrat (ou, à défaut, le groupe Juridique) reçoit un e-mail chaque fois que le cocontractant dépose un fichier, écrit ou donne son accord.</p>
+    <p><strong>Ce que vous voyez :</strong> la carte liste chaque lien avec son état (Actif, Expiré, Retiré, Remplacé, Verrouillé ou Contrat clos) et le nombre de fois où il a été ouvert, et affiche ses messages et ses accords. Le responsable juridique du contrat (ou, à défaut, le groupe Juridique) reçoit un e-mail chaque fois que le cocontractant dépose un fichier, écrit ou donne son accord.</p>
     <div class="callout callout-info">
         <strong>Protections intégrées :</strong> les codes expirent au bout de 10 minutes et sont limités à 5 par heure ; 20 codes erronés verrouillent le lien. Envoyer un lien plus récent à la même personne remplace l'ancien. Vous pouvez retirer un lien à tout moment. Les dépôts s'arrêtent dès que le contrat est Prêt pour signature, et tous les liens cessent de fonctionner lorsque le contrat est signé, expiré ou résilié.
     </div>
@@ -1644,7 +1644,7 @@
     <p>Les règles d'approbation indiquent qui doit approuver un contrat avant qu'il puisse être signé. Elles sont gérées sur la page Contrats sous <span class="menu-label">Paramètres CLM</span> &rarr; <span class="menu-label">Règles d'approbation</span> par les personnes qui gèrent les contrats. En l'absence de règles, le service juridique choisit les approbateurs sur la carte <span class="field-label">Approbations</span> d'un contrat, et une approbation n'est nécessaire qu'une fois qu'elle a été demandée.</p>
     <p>Une règle se lit ainsi : les contrats d'<em>un type</em> (ou de tout type) d'une valeur d'<em>au moins un montant</em> (ou de tout montant) nécessitent l'approbation d'<em>une personne nommée</em>, ou de <em>n'importe quel membre d'un groupe</em>, à <em>une étape</em> de 1 à 5.</p>
     <ol class="steps">
-        <li>Dans la carte Règles d'approbation, choisissez le type de contrat, le montant et sa devise, l'approbateur (une personne ou un groupe) et l'étape, puis ajoutez la règle.</li>
+        <li>Dans la carte Règles d'approbation, sous Ajouter une règle, donnez un <span class="field-label">Nom</span> à la règle, puis choisissez le <span class="field-label">Type de contrat</span>, le montant (<span class="field-label">Valeur d'au moins</span>) et sa <span class="field-label">Devise</span>, l'<span class="field-label">Étape</span> et qui approuve (<span class="field-label">Approbation de</span> : une personne ou un groupe). Cliquez ensuite sur <span class="btn-label">Ajouter la règle</span>.</li>
         <li>Lorsque quelqu'un demande l'approbation d'une version, le formulaire énumère les règles qui s'appliquent et qui peut répondre pour chacune. Un approbateur doit être nommé pour chaque règle.</li>
         <li>Les étapes se déroulent dans l'ordre. Les approbateurs d'une même étape sont sollicités ensemble. Une étape ultérieure n'est sollicitée, et ne peut décider, que lorsque l'étape précédente est terminée.</li>
         <li>Lorsque toutes les étapes ont approuvé, la version peut être verrouillée pour signature.</li>
@@ -1662,7 +1662,7 @@
 
 <div class="doc-section" id="legal-contract-signature">
     <h2>Signature électronique</h2>
-    <p>Lorsqu'un contrat est <strong>Prêt pour signature</strong>, le Juridique peut envoyer la version verrouillée à toutes les personnes qui signent, de notre côté comme de celui du cocontractant. Les signataires n'ont pas besoin de compte. Lorsque la dernière personne a signé, FairTPRM ajoute un certificat d'achèvement, scelle le PDF et fait passer le contrat au statut <strong>Signé</strong>.</p>
+    <p>Lorsqu'un contrat est <strong>Prêt pour signature</strong>, le Juridique peut envoyer la version verrouillée à toutes les personnes qui signent, de notre côté comme de celui du cocontractant. Les signataires n'ont pas besoin de compte. Seule exception : un signataire choisi comme signataire autorisé, qui se connecte et confirme avec son mot de passe. Lorsque la dernière personne a signé, FairTPRM ajoute un certificat d'achèvement, scelle le PDF et fait passer le contrat au statut <strong>Signé</strong>.</p>
     <ol class="steps">
         <li>Faites passer le contrat au statut <span class="field-label">Prêt pour signature</span>. Cela verrouille la version à signer (elle ne doit contenir ni modifications suivies, ni commentaires, ni texte masqué).</li>
         <li>Dans la carte <span class="field-label">Signatures</span>, ajoutez chaque signataire : nom, e-mail et, facultativement, fonction, société et côté (le nôtre ou celui du cocontractant). Pour notre côté, vous pouvez choisir à la place un <a href="#legal-clm-signing-authorities">signataire autorisé</a>. Jusqu'à 10 signataires.</li>
@@ -1687,7 +1687,7 @@
     <h3>Suivi et modifications</h3>
     <p>La carte Signatures affiche l'étape de chaque signataire (invité, a ouvert le lien, identité vérifiée, a donné son accord, a ouvert le document, a signé, a refusé, verrouillé). Le Juridique reçoit un e-mail lorsqu'une personne signe, refuse ou verrouille son lien. Le Juridique peut envoyer un nouveau lien à un signataire (l'ancien cesse de fonctionner et un lien verrouillé est déverrouillé) ou retirer toute la demande en indiquant un motif. Faire sortir le contrat du statut Prêt pour signature retire automatiquement une demande ouverte. Une demande refusée, retirée ou expirée peut être remplacée par une nouvelle.</p>
     <div class="callout callout-info">
-        <strong>Protections intégrées :</strong> seul le Juridique peut envoyer, renvoyer ou retirer une demande. Les liens ne sont conservés que sous forme d'empreintes. Les codes expirent au bout de 10 minutes et sont limités à 5 par heure ; 20 codes erronés verrouillent le lien. Chaque étape (envoi, demande de code, vérification, consentement, ouverture du document, signature, refus, retrait, achèvement, téléchargement) est enregistrée dans le journal d'activité infalsifiable du contrat.
+        <strong>Protections intégrées :</strong> seules les personnes qui gèrent les contrats peuvent envoyer, renvoyer ou retirer une demande. Il s'agit du Juridique, ainsi que des administrateurs avec la politique d'accès Small team. Les liens ne sont conservés que sous forme d'empreintes. Les codes expirent au bout de 10 minutes et sont limités à 5 par heure ; 20 codes erronés verrouillent le lien. Chaque étape (envoi, demande de code, vérification, consentement, ouverture du document, signature, refus, retrait, achèvement, téléchargement) est enregistrée dans le journal d'activité infalsifiable du contrat.
     </div>
     <div class="callout callout-warning">
         <strong>À propos de la valeur juridique :</strong> il s'agit d'une signature électronique simple telle que reconnue aux États-Unis par l'ESIGN Act et l'UETA, et dans l'UE par le règlement eIDAS. Certains documents (par exemple certains actes immobiliers, familiaux ou notariés, ou les contrats qui exigent une signature électronique qualifiée) ne peuvent pas être signés de cette façon. En cas de doute, consultez votre conseil juridique.
@@ -1722,7 +1722,7 @@
         <li><strong>Ajoutez une paire de clés.</strong> Dans l'application, sous Service Integration, générez une paire de clés RSA et copiez la <strong>clé privée</strong> immédiatement : DocuSign ne l'affiche qu'une seule fois. Aucune clé secrète n'est nécessaire.</li>
         <li><strong>Ajoutez un URI de redirection.</strong> Dans l'application, ajoutez l'adresse de votre page Paramètres CLM (affichée sur la carte DocuSign) comme URI de redirection. Elle ne sert qu'à l'étape de consentement ci-dessous.</li>
         <li><strong>Trouvez l'ID utilisateur.</strong> Sur la page Apps and Keys, copiez le <strong>User ID</strong> de l'utilisateur DocuSign au nom duquel les contrats sont envoyés.</li>
-        <li><strong>Saisissez les valeurs.</strong> Sur la carte DocuSign, choisissez l'environnement (développeur ou production), saisissez la clé d'intégration, l'ID utilisateur et la clé privée, puis enregistrez. La connexion est testée immédiatement.</li>
+        <li><strong>Saisissez les valeurs.</strong> Sur la carte DocuSign, cochez <span class="field-label">Utiliser DocuSign pour les signatures</span>, choisissez l'<span class="field-label">Environnement</span> (Développeur (démo) ou Production), saisissez la <span class="field-label">Clé d'intégration</span>, l'<span class="field-label">ID utilisateur de l'expéditeur</span> et la <span class="field-label">Clé privée RSA de la clé d'intégration</span>, puis cliquez sur <span class="btn-label">Enregistrer et tester</span>. La connexion est testée immédiatement.</li>
         <li><strong>Donnez le consentement une fois.</strong> Le premier test répond que le consentement est requis. Cliquez sur <span class="btn-label">Ouvrir la page de consentement DocuSign</span>, connectez-vous en tant que cet utilisateur DocuSign (ou en tant qu'administrateur DocuSign) et acceptez. Vous revenez aux Paramètres CLM, qui testent de nouveau la connexion et affichent le résultat.</li>
     </ol>
     <p>La clé privée, la clé Connect et le jeton d'accès sont stockés chiffrés et ne sont plus jamais affichés. Le serveur doit pouvoir joindre <code>account.docusign.com</code> (production) ou <code>account-d.docusign.com</code> (développeur) et <code>*.docusign.net</code> en HTTPS.</p>
@@ -1858,7 +1858,6 @@
     <ul>
         <li>Les approbateurs, les délégués et la personne à qui une lettre de notification est remise sont ajoutés automatiquement à la liste d'accès.</li>
         <li>La dernière personne qui gère le contrat ne peut pas être retirée de la liste.</li>
-        <li>Une personne sans rôle lié aux contrats peut être ajoutée pour lire un seul contrat.</li>
         <li>Une personne sans rôle lié aux contrats peut être ajoutée pour lire un seul contrat.</li>
         <li>Un contrat signé et restreint laisse une ligne dans l'onglet <strong>Documents</strong> du fournisseur avec son type et ses dates : sans nom ni fichier. Les collègues savent ainsi qu'il existe et peuvent demander à le lire.</li>
     </ul>
@@ -2024,7 +2023,7 @@
     </ol>
 
     <h3>Ajuster la matrice des permissions</h3>
-    <p>Ouvrez les <span class="btn-label">Permissions</span> d'un groupe personnalisé. Les permissions sont regroupées par module (Intégration des fournisseurs, Analyse FAIR, Évaluations, Notation de sécurité (SRS), Révisions annuelles, GRC et Autres). Chaque permission est étiquetée soit <strong>Lecture</strong>, soit <strong>Lecture/Écriture</strong>, et chaque module dispose de trois préréglages en un clic :</p>
+    <p>Ouvrez les <span class="btn-label">Permissions</span> d'un groupe personnalisé. Les permissions sont regroupées par module (Intégration des fournisseurs, Analyse FAIR, Évaluations, Notation de sécurité (SRS), Révisions annuelles, GRC, Gestion de la posture (Grip) et Api). Chaque permission est étiquetée soit <strong>Lecture</strong>, soit <strong>Lecture/Écriture</strong>, et chaque module dispose de trois préréglages en un clic :</p>
     <ul>
         <li><span class="btn-label">Lecture</span> &mdash; accorde uniquement les permissions de consultation/liste/export pour ce module.</li>
         <li><span class="btn-label">Lecture &amp; Écriture</span> &mdash; accorde tout (consulter <em>et</em> modifier).</li>
@@ -2189,7 +2188,7 @@
 
 <div class="doc-section" id="admin-ai">
     <h2>Intégration IA</h2>
-    <p>Activez les fonctionnalités reposant sur l'IA, notamment l'amélioration des notes d'évaluation, les suggestions de contrôles, les commentaires sur les fournisseurs, l'analyse des risques FAIR assistée par IA, l'analyse des contrats, la revue de confidentialité des fournisseurs et l'aide à la rédaction des rapports. Accédez à <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Intégration de l'IA</span> pour choisir un fournisseur et saisir sa clé API. Une seule plateforme est active à la fois. Le modèle FAIR / Structured Output ne s'applique qu'à OpenWebUI.</p>
+    <p>Activez les fonctionnalités reposant sur l'IA, notamment l'amélioration des notes d'évaluation, les suggestions de contrôles, les commentaires sur les fournisseurs, l'explication en langage simple des résultats FAIR (l'IA ne fixe ni ne modifie jamais un chiffre), l'analyse des contrats, la revue de confidentialité des fournisseurs et l'aide à la rédaction des rapports. Accédez à <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Intégration de l'IA</span> pour choisir un fournisseur et saisir sa clé API. Une seule plateforme est active à la fois. Le modèle FAIR / Structured Output ne s'applique qu'à OpenWebUI.</p>
     <p>Plateformes IA prises en charge :</p>
     <ul>
         <li><strong>Anthropic (Claude)</strong> &mdash; se connecte directement à l'API native de Claude (par ex. <code>claude-opus-4-8</code>). Collez votre clé API Anthropic ; le point de terminaison correspond par défaut à l'URL Messages standard. Prend en charge la <strong>recherche web</strong> en direct, de sorte que les alertes de violation et les analyses OSINT sont basées sur des sources actuelles et citées.</li>
@@ -2198,7 +2197,7 @@
         <li><strong>LibreChat</strong> &mdash; authentification par clé API, basé sur des agents ; l'agent gère son propre modèle et son propre échantillonnage.</li>
         <li><strong>Personnalisé</strong> &mdash; collez un modèle d'en-têtes + corps de type curl pour tout autre point de terminaison compatible OpenAI (ou orchestrateur).</li>
     </ul>
-    <p><strong>Choisir &amp; charger un modèle :</strong> après avoir saisi et <strong>enregistré</strong> une clé, cliquez sur <span class="btn-label">Charger les modèles</span> sur la carte de cette plateforme pour récupérer la liste des modèles disponibles (OpenWebUI / LibreChat / OpenAI). Pour Anthropic, tapez directement le nom du modèle (par ex. <code>claude-opus-4-8</code>).</p>
+    <p><strong>Choisir &amp; charger un modèle :</strong> après avoir saisi et <strong>enregistré</strong> une clé, cliquez sur <span class="btn-label">Charger les modèles</span> pour récupérer la liste des modèles. Le bouton se trouve sur les cartes OpenWebUI et OpenAI, ainsi qu'à côté du champ partagé du modèle FAIR, qui ne s'applique qu'à OpenWebUI. Pour Anthropic, tapez directement le nom du modèle (par ex. <code>claude-opus-4-8</code>).</p>
     <p><strong>Ancrage des alertes de violation :</strong> les analyseurs de violation &amp; OSINT ont besoin d'un fournisseur capable de rechercher sur le web. <strong>Anthropic (Claude)</strong> et <strong>OpenAI (ChatGPT)</strong> s'ancrent nativement ; OpenWebUI / LibreChat s'ancrent uniquement si l'agent sous-jacent dispose d'une capacité de navigation ; la plateforme personnalisée s'ancre uniquement lorsqu'une URL de recherche web est configurée.</p>
     <p>Le fournisseur IA actif alimente également la <strong>traduction automatique des questions d'évaluation</strong> (voir <a href="#language">Changer votre langue</a>).</p>
 </div>
@@ -2220,7 +2219,7 @@
     <p>Les administrateurs peuvent rechercher de nouvelles versions dans la plateforme. Accédez à <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Version</span>.</p>
     <ol class="steps">
         <li>La carte <strong>État actuel</strong> affiche votre <span class="field-label">Version installée</span> et indique si une version plus récente est disponible.</li>
-        <li>Vérifiez que le <span class="field-label">Nom d'hôte du registre</span> est correct (votre registre d'images), puis cliquez sur <span class="btn-label">Rechercher des mises à jour</span>.</li>
+        <li>La page interroge le registre chaque fois que vous l'ouvrez. Si votre registre exige une connexion, ouvrez <strong>Registry credentials</strong> dans la carte <span class="field-label">Serveur de mise à jour</span>. L'adresse du registre elle-même est fixe.</li>
         <li>Ouvrez les étapes de mise à niveau recommandées sur la page et suivez-les sur l'hôte : sauvegardez, téléchargez la nouvelle image et remplacez le conteneur.</li>
     </ol>
     <p><strong>Mise à niveau sur l'hôte ou bouton Mettre à niveau ?</strong> La mise à niveau sur l'hôte remplace l'ensemble du conteneur, y compris le système d'exploitation et ses correctifs de sécurité. Le bouton Mettre à niveau remplace uniquement les fichiers de l'application.</p>
@@ -2310,7 +2309,7 @@
             <div class="faq-body"><p>Confirmez que le <strong>Serveur (URL de base du tenant)</strong> se termine par <code>/public/saas</code>, que le <strong>Jeton API</strong> est à jour et que votre serveur peut atteindre le point de terminaison Grip. Une erreur de jeton signale <em>« Non autorisé — jeton rejeté »</em> ; une erreur d'URL signale <em>« Point de terminaison introuvable — vérifiez l'URL de base »</em>.</p></div></details>
 
         <details class="faq-item"><summary>Que fait l'intégration Zscaler ?<span class="faq-tag">Integrations</span></summary>
-            <div class="faq-body"><p>Lorsque vous <strong>Refusez</strong> une application non autorisée, la plateforme peut ajouter son domaine web à une catégorie d'URL de blocage dans votre compte Zscaler afin que les utilisateurs ne puissent pas y accéder. Cliquer sur <strong>Autoriser</strong> par la suite supprime le blocage. Voir <a href="#zscaler">Intégration de blocage Zscaler</a>.</p></div></details>
+            <div class="faq-body"><p>Lorsque vous <strong>Refusez</strong> une application non autorisée, la plateforme peut ajouter son domaine web à une catégorie d'URL de blocage dans votre compte Zscaler afin que les utilisateurs ne puissent pas y accéder. Cliquer sur <strong>Autoriser</strong> par la suite pour une application refusée l'intègre en tant que fournisseur et supprime le blocage. Voir <a href="#zscaler">Intégration de blocage Zscaler</a>.</p></div></details>
 
         <details class="faq-item"><summary>Quelle est la différence entre Autoriser, Refuser et Ignorer sur une application Shadow SaaS ?<span class="faq-tag">Integrations</span></summary>
             <div class="faq-body"><p><strong>Autoriser</strong> lance l'intégration de l'application comme fournisseur ; <strong>Refuser</strong> la marque comme non autorisée (et peut la bloquer dans Zscaler) ; <strong>Ignorer</strong> la masque de la liste. Les applications ignorées le restent, même après les synchronisations ultérieures.</p></div></details>
@@ -2319,13 +2318,13 @@
             <div class="faq-body"><p>Appuyez sur <code>/</code> ou <code>Ctrl+K</code>, ou cliquez sur <span class="btn-label">Rechercher</span> en haut de la barre latérale, puis tapez une partie de son nom.</p></div></details>
 
         <details class="faq-item"><summary>Qui peut voir le module GRC ?<span class="faq-tag">Access</span></summary>
-            <div class="faq-body"><p>Les utilisateurs des groupes <strong>Administrateur</strong>, <strong>Cyber GRC</strong> ou <strong>Auditeur</strong>. Si vous ne le voyez pas, demandez à votre administrateur de vous ajouter à l'un de ces groupes. Voir <a href="#roles">Rôles utilisateurs &amp; Permissions</a>. Les contributeurs GRC voient un menu GRC réduit : boîte de réception des tâches, questionnaire d'évaluation et registre des risques.</p></div></details>
+            <div class="faq-body"><p>Les utilisateurs des groupes <strong>Administrateur</strong>, <strong>Cyber GRC</strong> ou <strong>Auditeur</strong> voient le module complet. Les contributeurs GRC voient un menu GRC réduit avec la boîte de réception des tâches, le questionnaire d'évaluation et le registre des risques. Si vous ne voyez pas le module, demandez à votre administrateur de vous ajouter au bon groupe. Voir <a href="#roles">Rôles utilisateurs &amp; Permissions</a>.</p></div></details>
 
         <details class="faq-item"><summary>Comment activer l'authentification à deux facteurs (2FA) ?<span class="faq-tag">Account</span></summary>
             <div class="faq-body"><p>Ouvrez <strong>Profil</strong> et utilisez la carte <strong>Authentification à deux facteurs (TOTP)</strong> pour l'activer avec une application d'authentification telle que Google Authenticator ou Microsoft Authenticator.</p></div></details>
 
         <details class="faq-item"><summary>Puis-je enregistrer ou imprimer cette documentation ?<span class="faq-tag">General</span></summary>
-            <div class="faq-body"><p>Oui. Cliquez sur <strong>Télécharger le PDF</strong> en haut de cette page. Cela produit un document formaté avec une page de couverture, une table des matières et des numéros de page. Le guide et ce bouton sont réservés aux administrateurs.</p></div></details>
+            <div class="faq-body"><p>Oui, un administrateur peut le faire. Dans le produit, il ouvre <strong>Documentation</strong> dans la barre latérale gauche (seuls les administrateurs ont ce lien) et clique sur <strong>Télécharger le PDF</strong> en haut de cette page. Cela produit un document formaté avec une page de couverture, une table des matières et des numéros de page.</p></div></details>
 
         <details class="faq-item"><summary>Comment savoir quelle version j'utilise ?<span class="faq-tag">General</span></summary>
             <div class="faq-body"><p>Les administrateurs peuvent consulter <strong>Admin &rarr; Version</strong>. Ce guide décrit la version <strong>v3.1.0</strong>. Voir <a href="#admin-updates">Mise à jour de la plateforme</a>.</p></div></details>
@@ -2342,7 +2341,7 @@
     <h2>Dépannage</h2>
 
     <h3>Pourquoi l'intégration via l'approvisionnement est importante (la règle VID &amp; Intégration par l'approvisionnement)</h3>
-    <p>C'est la chose la plus courante qui empêche un fournisseur d'avancer, il vaut donc la peine de la comprendre. La plateforme <strong>n'autorisera pas la soumission d'un fournisseur pour examen cyber</strong> jusqu'à ce que deux informations d'approvisionnement soient enregistrées sur le fournisseur :</p>
+    <p>C'est la chose la plus courante qui empêche un fournisseur d'avancer, il vaut donc la peine de la comprendre. Le bouton <strong>Soumettre pour revue</strong> d'un fournisseur à l'état de brouillon <strong>ne fonctionnera pas</strong> tant que deux informations d'approvisionnement ne sont pas enregistrées sur le fournisseur :</p>
     <ul>
         <li><strong>Intégration par l'approvisionnement = Oui</strong> &mdash; confirmation que le fournisseur a été configuré et validé par le processus d'approvisionnement de votre organisation.</li>
         <li>Un <strong>ID fournisseur (VID)</strong> valide &mdash; le numéro de 4&ndash;8 chiffres attribué au fournisseur par l'approvisionnement.</li>
@@ -2360,12 +2359,12 @@
         <tr><td>« Seules les demandes en brouillon peuvent être soumises pour examen. »</td><td>Le fournisseur est déjà au-delà du stade Brouillon. Vous ne pouvez soumettre qu'une demande encore en statut <strong>Brouillon</strong>.</td></tr>
         <tr><td>Le bouton <strong>Soumettre pour examen</strong> n'est pas visible</td><td>Il n'apparaît que pour les fournisseurs en état <strong>Brouillon</strong> lorsque vous disposez de la permission de modification.</td></tr>
         <tr><td>Le lien <strong>Forcer l'examen IA</strong> n'apparaît pas</td><td>Définissez <strong>Les services utilisent l'IA</strong> sur <strong>Oui</strong> pour le fournisseur avant de forcer l'examen IA.</td></tr>
-        <tr><td>Je ne vois pas le module GRC dans la barre latérale</td><td>Vous devez appartenir au groupe <strong>Administrateur</strong>, <strong>Cyber GRC</strong> ou <strong>Auditeur</strong>. Contactez un administrateur. Les contributeurs GRC voient un menu GRC réduit : boîte de réception des tâches, questionnaire d'évaluation et registre des risques.</td></tr>
+        <tr><td>« Trop de tentatives de connexion. Veuillez patienter quelques minutes, puis réessayer. »</td><td>Trop de mots de passe erronés pour ce nom d'utilisateur sont venus de votre adresse réseau. Attendez, au maximum la durée de verrouillage (30 minutes par défaut), puis réessayez avec le bon mot de passe.</td></tr><tr><td>« Account is locked. Please try again in ... minute(s). »</td><td>Les tentatives erronées ont atteint la limite définie sous <strong>Admin &rarr; Général</strong>. Attendez le temps indiqué, ou demandez à un administrateur de cliquer sur <span class="btn-label">Déverrouiller</span> à côté de votre nom sous <strong>Admin &rarr; Utilisateurs</strong>. Définir un nouveau mot de passe met aussi fin au verrouillage. Seul un super administrateur peut déverrouiller le compte d'un administrateur.</td></tr><tr><td>Je ne vois pas le module GRC dans la barre latérale</td><td>Vous devez appartenir au groupe <strong>Administrateur</strong>, <strong>Cyber GRC</strong> ou <strong>Auditeur</strong>. Contactez un administrateur. Les contributeurs GRC voient un menu GRC réduit : boîte de réception des tâches, questionnaire d'évaluation et registre des risques.</td></tr>
         <tr><td>Mon changement de langue n'a pas été conservé</td><td>Assurez-vous d'avoir cliqué sur <strong>Mettre à jour la langue</strong> (pas seulement changé le menu déroulant), et que la langue est activée par votre administrateur.</td></tr>
         <tr><td>Le « Test de connexion » Grip échoue</td><td>Vérifiez que l'URL de base se termine par <code>/public/saas</code> et que le jeton API est valide et à jour.</td></tr>
         <tr><td>Refuser une application Shadow SaaS ne l'a pas bloquée dans Zscaler</td><td>Le blocage Zscaler doit être activé et configuré, et la <strong>Catégorie d'URL</strong> nommée doit déjà exister dans Zscaler.</td></tr>
-        <tr><td>Les Achats n'ont pas reçu l'e-mail récapitulatif</td><td>Sous <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Paramètres de messagerie</span>, vérifiez que le récapitulatif est activé avec des destinataires et qu'un e-mail de test arrive bien.</td></tr>
-        <tr><td>Le bouton Mettre à niveau indique « Could not fetch manifest »</td><td>Un problème de registre ou de réseau empêche d'atteindre votre registre d'images. Vérifiez le <strong>Nom d'hôte du registre</strong> sous <strong>Admin &rarr; Version</strong> et que l'hôte peut l'atteindre.</td></tr>
+        <tr><td>Les Achats n'ont pas reçu l'e-mail récapitulatif</td><td>Sous <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Paramètres de messagerie</span>, ouvrez l'onglet <strong>Approvisionnement</strong> et vérifiez que le récapitulatif est activé avec des destinataires, que la tâche <strong>Résumé des mises à jour d'approvisionnement</strong> est activée sous <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Planificateur</span> et qu'un e-mail de test arrive bien.</td></tr>
+        <tr><td>Le bouton Mettre à niveau indique « Could not fetch manifest »</td><td>Un problème de réseau empêche d'atteindre le registre d'images. Sous <strong>Admin &rarr; Version</strong>, la carte <strong>Serveur de mise à jour</strong> affiche le nom du registre, qui ne peut pas être modifié. Vérifiez que le serveur peut atteindre cette adresse et, si le registre exige une connexion, que les <strong>Registry credentials</strong> de cette page sont corrects.</td></tr>
         <tr><td>La section Juridique est absente de la barre latérale</td><td>Activez le module CCPA ou CLM sous <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Fonctionnalités</span> et vérifiez que vous appartenez au groupe <strong>Juridique</strong> (ou à un autre groupe qui peut l'utiliser).</td></tr>
         <tr><td>Je ne peux pas faire passer un contrat au statut Prêt pour signature</td><td>La version la plus récente contient encore des modifications suivies, des commentaires ou du texte masqué, une approbation manque, ou une revue finale est requise. La page du contrat en indique la raison.</td></tr>
         <tr><td>Je ne peux pas modifier un contrat ni y téléverser de fichier</td><td>Il est verrouillé pour signature, en attente de signature, ou dans un statut où seul le service juridique peut le modifier. Le service juridique peut accorder à un utilisateur des Achats un accès en modification sur le contrat. Ce n'est plus possible une fois le contrat exécuté, expiré ou résilié.</td></tr>
@@ -2404,7 +2403,7 @@
         <tr><td><strong>Domain</strong></td><td>Une catégorie de questions de sécurité (par ex., Gouvernance, Gestion des identités &amp; des accès)</td></tr>
         <tr><td><strong>Evidence</strong></td><td>Documents, captures d'écran ou fichiers prouvant une affirmation de conformité</td></tr>
         <tr><td><strong>FAIR</strong></td><td>Factor Analysis of Information Risk &mdash; une méthodologie d'analyse quantitative des risques</td></tr>
-        <tr><td><strong>FairScore</strong></td><td>Le score de maturité global de la plateforme calculé à partir des réponses aux évaluations</td></tr>
+        <tr><td><strong>FairScore</strong></td><td>Le score de maturité global calculé à partir des réponses aux évaluations. À l'écran, il est intitulé <strong>Score de maturité CSF</strong></td></tr>
         <tr><td><strong>Finding</strong></td><td>Un problème découvert lors d'un audit (non-conformité, observation, opportunité ou point fort)</td></tr>
         <tr><td><strong>Framework</strong></td><td>Un standard de conformité tel que SOC 2, ISO 27001, PCI DSS, etc.</td></tr>
         <tr><td><strong>Écart (CCPA)</strong></td><td>Une réponse à un questionnaire fournisseur qui ne satisfait pas à l'exigence, répertoriée avec sa référence et sa gravité</td></tr>
@@ -2431,7 +2430,7 @@
         <tr><td><strong>SRS</strong></td><td>Carte de score des risques de sécurité (Security Risk Scorecard) &mdash; la notation/note de sécurité externe de la plateforme pour un fournisseur</td></tr>
         <tr><td><strong>SSC (SecurityScorecard)</strong></td><td>Une note de sécurité tierce en lettre (A&ndash;F) affichée pour les applications et fournisseurs découverts par Grip lorsque Grip est connecté</td></tr>
         <tr><td><strong>Subprocessor</strong></td><td>Le fournisseur en aval d'un fournisseur ; le même sous-traitant partagé par plusieurs de vos fournisseurs indique une concentration de la chaîne d'approvisionnement (voir <a href="#tprm-fourth-party">Risque de quatrième partie</a>)</td></tr>
-        <tr><td><strong>TPRM</strong></td><td>Gestion des risques tiers (Third Party Risk Management)</td></tr>
+        <tr><td><strong>Niveau</strong></td><td>L'importance critique d'un fournisseur pour vous, définie lors de la revue cyber : Niveau 1 Critique (réévalué chaque mois), Niveau 2 Standard (réévalué tous les 90 jours) ou Niveau 3 Priorité faible (réévalué chaque année)</td></tr><tr><td><strong>TPRM</strong></td><td>Gestion des risques tiers (Third Party Risk Management)</td></tr>
         <tr><td><strong>Unified Question</strong></td><td>Une question de sécurité unique mappée aux exigences de plusieurs référentiels</td></tr>
         <tr><td><strong>VID</strong></td><td>ID fournisseur (Vendor ID) &mdash; un identifiant de 4&ndash;8 chiffres attribué à un fournisseur par votre système d'approvisionnement</td></tr>
         <tr><td><strong>VSU</strong></td><td>La fonction d'approvisionnement/configuration des fournisseurs ; « intégré à VSU » signifie que le fournisseur a complété l'intégration par l'approvisionnement</td></tr>

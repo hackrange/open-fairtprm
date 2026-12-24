@@ -332,7 +332,7 @@ $currentPage = 'grc_evidence';
                         <?php else: ?>
                         <?php foreach ($allControls as $ac): ?>
                         <label style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;cursor:pointer;font-weight:normal;">
-                            <input type="checkbox" name="control_ids[]" value="<?php echo (int)$ac['id']; ?>" style="margin:0;">
+                            <input type="checkbox" name="control_ids[]" value="<?php echo (int)$ac['id']; ?>" style="margin:0;width:auto;flex:none;">
                             <span><?php echo e($ac['control_ref']); ?> - <?php echo e($ac['title']); ?></span>
                         </label>
                         <?php endforeach; ?>

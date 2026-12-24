@@ -141,7 +141,6 @@
             var vendorSuggestions = document.getElementById('vendorSuggestions');
 
             if (!vendorSearch || !vendorSuggestions) {
-                console.error('Typeahead elements not found');
                 return;
             }
 

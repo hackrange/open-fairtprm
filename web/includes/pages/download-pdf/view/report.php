@@ -14,7 +14,7 @@ $riskLevel = (string)$decryptedResult['risk_output'];
                 <div class="rp-bar no-print">
                     <a class="rp-back" href="view-result.php?id=<?php echo $id; ?>">&larr; <?php echo e(t('download-pdf.back_to_analysis')); ?></a>
                     <div class="btn-row">
-                        <a href="fair-analysis.php?id=<?php echo $id; ?>" class="btn btn-secondary"><?php echo e(t('download-pdf.edit_fair_form')); ?></a>
+                        <?php if ((int)($analysis['user_id'] ?? 0) === (int)$user['id']): ?><a href="fair-analysis.php?id=<?php echo $id; ?>" class="btn btn-secondary"><?php echo e(t('download-pdf.edit_fair_form')); ?></a><?php endif; ?>
                         <?php if ($aiConfigured): ?>
                         <form method="POST">
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">

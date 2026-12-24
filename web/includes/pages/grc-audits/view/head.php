@@ -63,10 +63,10 @@
         .filter-bar select { padding: 7px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; min-width: 140px; }
 
         .grc-form { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
-        .grc-form label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
-        .grc-form input, .grc-form select, .grc-form textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; margin-bottom: 12px; font-family: inherit; }
-        .grc-form textarea { min-height: 80px; resize: vertical; }
-        .grc-form .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; gap: 16px; }
+        .grc-form label, .grc-form-fields label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
+        .grc-form input, .grc-form select, .grc-form textarea, .grc-form-fields input, .grc-form-fields select, .grc-form-fields textarea { width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; margin-bottom: 12px; font-family: inherit; }
+        .grc-form textarea, .grc-form-fields textarea { min-height: 80px; resize: vertical; }
+        .grc-form .form-row, .grc-form-fields .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; gap: 16px; }
         .grc-form .form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
         .btn { display: inline-block; padding: 8px 20px; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none; border: none; cursor: pointer; transition: background 0.2s; }
@@ -177,7 +177,7 @@
         @keyframes spin { to { transform:rotate(360deg); } }
 
         @media (max-width: 900px) {
-            .grc-form .form-row, .grc-form .form-row-3 { grid-template-columns: 1fr; }
+            .grc-form .form-row, .grc-form-fields .form-row, .grc-form .form-row-3 { grid-template-columns: 1fr; }
             .detail-grid { grid-template-columns: 1fr; }
             .filter-bar { flex-direction: column; }
             .grc-modal { width: 95vw; }

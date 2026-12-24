@@ -330,6 +330,6 @@
         <?php endif; ?>
     </div>
     <?php else: ?>
-    <div class="ai-placeholder"><?php echo e(t('vendor-detailed-summary.no_fair_analysis')); ?><?php if (!$isAuditor): ?> <a href="fair-analysis.php?from_onboarding=<?php echo $vendorId; ?>" class="no-print"><?php echo e(t('vendor-detailed-summary.create_fair_assessment')); ?></a><?php endif; ?></div>
+    <div class="ai-placeholder"><?php echo e(t($isStakeholderAccess ? 'vendor-detailed-summary.fair_not_shown' : 'vendor-detailed-summary.no_fair_analysis')); ?><?php if (!$isAuditor && !$isStakeholderAccess): ?> <a href="fair-analysis.php?from_onboarding=<?php echo $vendorId; ?>" class="no-print"><?php echo e(t('vendor-detailed-summary.create_fair_assessment')); ?></a><?php endif; ?></div>
     <?php endif; ?>
 

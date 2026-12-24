@@ -4,6 +4,7 @@
                 <div class="clm-card" id="vendorRisk">
                     <h2><?php echo e(t('contracts.vr_heading')); ?></h2>
                     <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.vr_help')); ?></p>
+                    <?php require __DIR__ . '/fair-figures.php'; ?>
                     <?php if (!$clmRisk): ?>
                     <p class="clm-small" id="vrNoVendor"><?php echo e(t('contracts.vr_no_vendor')); ?></p>
                     <?php elseif (!$clmRisk['factors']): ?>

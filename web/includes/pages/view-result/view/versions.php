@@ -8,7 +8,7 @@
                     <div class="version-scroll">
                     <table class="version-table">
                         <thead><tr><th><?php echo e(t('view-result.version_saved')); ?></th><th><?php echo e(t('view-result.version_by')); ?></th>
-                            <th><?php echo e(t('view-result.status')); ?></th><th>ALE</th><th></th></tr></thead>
+                            <th><?php echo e(t('fair_dashboard.th_status')); ?></th><th>ALE</th><th></th></tr></thead>
                         <tbody>
                         <?php foreach ($versionRows as $v): ?>
                         <tr>

@@ -258,6 +258,7 @@ if ($showVendorEvidence) try {
          FROM vendor_documents
          WHERE vendor_request_id = :id AND is_active = 1
            AND mime_type = 'application/pdf'
+           AND document_type <> 'contract' -- agreements and signature records say nothing about security
          ORDER BY created_at DESC LIMIT 5",
         [':id' => $vendorId]
     );

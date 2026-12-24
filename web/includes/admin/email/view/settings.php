@@ -167,13 +167,13 @@
 
 <div class="card" style="margin-top: 20px;">
     <h4 style="margin: 0 0 10px; color: #333; font-size: 16px; font-weight: 600;"><?php echo e(t('admin_email.provider_notes_heading')); ?></h4>
-    <div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px; padding: 15px; margin-bottom: 10px;">
+    <div id="mailgunNotes" style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 6px; padding: 15px; margin-bottom: 10px;">
         <strong style="color: #92400e;"><?php echo e(t('admin_email.mailgun_notes_heading')); ?></strong>
         <p style="margin: 8px 0 0; color: #78350f; font-size: 13px;">
             <?php echo t('admin_email.mailgun_notes_body'); ?>
         </p>
     </div>
-    <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 15px;">
+    <div id="ms365Notes" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 15px;">
         <strong style="color: #1e40af;"><?php echo e(t('admin_email.ms365_notes_heading')); ?></strong>
         <p style="margin: 8px 0 0; color: #1e3a5f; font-size: 13px;">
             <?php echo t('admin_email.ms365_notes_body'); ?>

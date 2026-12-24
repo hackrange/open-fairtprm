@@ -260,7 +260,7 @@ $isProcurement = hasGroup(['procurement', 'legal']);
                 <div class="welcome-header">
                     <div>
                         <h1 style="font-size: 18px; font-weight: 600; color: #333; margin: 0 0 5px 0;"><?php echo e(t('fair_results.heading')); ?></h1>
-                        <p style="color: #666; margin: 0; font-size: 14px;"><?php echo e(t('fair_results.subheading')); ?></p>
+                        <p style="color: #666; margin: 0; font-size: 14px;"><?php echo e(t('fair_results.subheading')); ?> <?php echo e(t('fair_results.own_only')); ?></p>
                     </div>
                     <?php if ($isAdmin || $isCyberTPRM || $isProcurement): ?>
                     <div class="vendor-search-container" style="position: relative; min-width: 300px;">

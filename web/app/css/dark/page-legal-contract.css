@@ -23,6 +23,7 @@ html[data-theme="dark"] .clm-row label { color: #ababab }
 html[data-theme="dark"] .clm-row input, html[data-theme="dark"] .clm-row select, html[data-theme="dark"] .clm-row textarea { border: 1px solid #3c3e41 }
 html[data-theme="dark"] .clm-grid label { color: #ababab }
 html[data-theme="dark"] .clm-grid input, html[data-theme="dark"] .clm-grid select, html[data-theme="dark"] .clm-grid textarea { border: 1px solid #3c3e41 }
+html[data-theme="dark"] input[type=file]::file-selector-button { border: 1px solid #3c3e41; background: #161616; color: #aeb6c1 }
 html[data-theme="dark"] .clm-btn { background: var(--theme-button-color); color: #ffffff }
 html[data-theme="dark"] .clm-btn-outline { background: #161616; color: #aeb6c1; border: 1px solid #3c3e41 }
 html[data-theme="dark"] .clm-small { color: #9a9ea7 }
@@ -98,6 +99,9 @@ html[data-theme="dark"] .clm-ai-added { background: #1e1c25; color: #cba4ff }
 html[data-theme="dark"] .clm-m365 { border: 1px solid #303740; background: #171819 }
 html[data-theme="dark"] .clm-m365 .clm-warn { color: #ec864a }
 html[data-theme="dark"] .clm-vr-add-form { border: 1px solid #363739; background: #181818 }
+html[data-theme="dark"] .clm-fair { border: 1px solid #363739 }
+html[data-theme="dark"] .clm-fair-grid dt { color: #a5acb6 }
+html[data-theme="dark"] .clm-fair-low { color: #f89c70 }
 html[data-theme="dark"] .clm-vr-factors li { border: 1px solid #3e371f; background: #191812 }
 html[data-theme="dark"] .clm-vr-gap td:first-child { border-left: 3px solid #ef4444 }
 html[data-theme="dark"] .clm-rb { border-top: 1px solid #363739 }

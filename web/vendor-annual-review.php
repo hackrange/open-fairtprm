@@ -194,7 +194,6 @@ require __DIR__ . '/includes/pages/vendor-annual-review/data.php';
                         echo e(trim((string)$request['product_service_description']));
                     else: ?><em class="no-scope"><?php echo e(t('vendor-annual-review.no_scope_documented')); ?></em><?php endif; ?></div>
                 </div>
-                </div>
 
                 <div class="form-group">
                     <label class="form-label" for="scope_changes">

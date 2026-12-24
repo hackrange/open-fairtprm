@@ -8,6 +8,16 @@
             if (el) el.addEventListener('blur', function() { setTimeout(function() { document.getElementById('completedSearchHint').style.display = 'none'; }, 200); });
         })();
 
+        // One action form at a time: opening one closes the others of the same item
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.todo-actions [data-toggle]');
+            if (!btn) return;
+            btn.closest('.todo-actions').querySelectorAll('[data-toggle]').forEach(function(other) {
+                var form = other === btn ? null : document.getElementById(other.dataset.toggle);
+                if (form) form.style.display = 'none';
+            });
+        });
+
         function toggleTodo(index) {
             const header = document.getElementById('header-' + index);
             const body = document.getElementById('body-' + index);

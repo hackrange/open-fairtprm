@@ -44,6 +44,7 @@
                 document.getElementById('docContractExpirationReq').style.display = needsExp ? '' : 'none';
                 var showPricing = (this.value === 'Order Form' || this.value === 'PO');
                 document.getElementById('docPricingFields').style.display = showPricing ? '' : 'none';
+                document.getElementById('docCoiFields').style.display = this.value === 'Certificate of Insurance' ? '' : 'none';
             });
 
             function closeDocModal() {
@@ -85,6 +86,11 @@
                     fd.append('contract_type', cTypeVal);
                     fd.append('contract_creation_date', document.getElementById('docContractCreation').value);
                     fd.append('contract_expiration_date', document.getElementById('docContractExpiration').value);
+                    if (cTypeVal === 'Certificate of Insurance') {
+                        var limits = {};
+                        document.querySelectorAll('[data-coi-limit]').forEach(function(el) { if (el.value.trim()) limits[el.dataset.coiLimit] = el.value.trim(); });
+                        fd.append('coi_limits', JSON.stringify(limits));
+                    }
                     if (cTypeVal === 'Order Form' || cTypeVal === 'PO') {
                         var pricingFields = ['contractId','systemOfRecordLink','renewalType','billingFrequency',
                             'renewalNoticeWindow','terminationRights','annualFee','unitPrice','includedUnits',

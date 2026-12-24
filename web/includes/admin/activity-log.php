@@ -270,7 +270,7 @@ $users = $db->fetchAll(
             <tbody>
                 <?php foreach ($records as $record): ?>
                 <tr>
-                    <td style="white-space: nowrap;"><?php echo e(date('Y-m-d H:i:s', strtotime($record['created_at']))); ?></td>
+                    <td style="white-space: nowrap;"><?php echo e(formatLocalTime((string)$record['created_at'], 'Y-m-d H:i:s')); ?></td>
                     <td><?php echo e($record['user_name'] ?: ($record['username'] ?: 'System')); ?></td>
                     <td>
                         <span class="badge <?php

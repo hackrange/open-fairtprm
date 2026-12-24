@@ -6,7 +6,7 @@
                 <?php if (!empty($concentrationRaw) && $searchMode !== 'cve'): ?>
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-                        <h3 style="margin: 0;"><?php echo e(t('fourth-party-risk.technology_concentration')); ?></h3>
+                        <h3 style="margin: 0; font-size: 16px;"><?php echo e(t('fourth-party-risk.technology_concentration')); ?></h3>
                         <form method="get" style="display: flex; gap: 8px; align-items: center;">
                             <?php if (!empty($searchMode)): ?><input type="hidden" name="mode" value="<?php echo e($searchMode); ?>"><?php endif; ?>
                             <?php if (!empty($searchQuery)): ?><input type="hidden" name="q" value="<?php echo e($searchQuery); ?>"><?php endif; ?>

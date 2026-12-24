@@ -101,7 +101,9 @@ if ($shownVersion) $analysis = $shownVersion['analysis'] + $analysis;
                     </div>
                     <div class="result-actions no-print">
                         <?php if (!$legalVendorId && !$shownVersion): ?>
+                        <?php if ((int)$analysis['user_id'] === (int)$user['id']): // only its author can change an analysis ?>
                         <a href="fair-analysis.php?id=<?php echo $analysisId; ?>" class="btn btn-primary"><?php echo e(t('view-result.edit')); ?></a>
+                        <?php endif; ?>
                         <a href="download-pdf.php?id=<?php echo $analysisId; ?>" class="btn btn-secondary" target="_blank"><?php echo e(t('view-result.download_pdf')); ?></a>
                         <?php endif; ?>
                         <button type="button" class="btn btn-secondary" data-print><?php echo e(t('view-result.print')); ?></button>
@@ -118,8 +120,8 @@ if ($shownVersion) $analysis = $shownVersion['analysis'] + $analysis;
                         <strong><?php echo e(t('view-result.status')); ?></strong>
                         <span class="status-badge status-<?php echo e($analysis['status']); ?>"><?php echo e(ucfirst($analysis['status'])); ?></span>
                     </div>
-                    <div><strong><?php echo e(t('view-result.created')); ?></strong> <?php echo date('M d, Y H:i', strtotime($analysis['created_at'])); ?></div>
-                    <div><strong><?php echo e(t('view-result.last_updated')); ?></strong> <?php echo date('M d, Y H:i', strtotime($analysis['updated_at'])); ?></div>
+                    <div><strong><?php echo e(t('view-result.created')); ?></strong> <?php echo e(formatLocalTime((string)$analysis['created_at'], 'M d, Y H:i')); ?></div>
+                    <div><strong><?php echo e(t('view-result.last_updated')); ?></strong> <?php echo e(formatLocalTime((string)$analysis['updated_at'], 'M d, Y H:i')); ?></div>
                 </div>
 
 <?php if ($shownVersion): ?>

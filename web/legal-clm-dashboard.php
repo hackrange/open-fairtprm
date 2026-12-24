@@ -285,7 +285,7 @@ $dbLevel = fn(array $a) => str_starts_with($a['reason'], 'stalled_') ? 'soon' : 
                           array_map(null, $dbData['types']['labels'], $dbData['types']['values']), !$dbData['types']['values']);
                     $card('dbDecisions', t('contracts.db_c_decisions'), t('contracts.db_c_decisions_help'), [t('contracts.rn_decision'), t('contracts.db_count')],
                           array_map(null, $dbData['decisions']['labels'], $dbData['decisions']['values']), !array_sum($dbData['decisions']['values']));
-                    $card('dbGaps', t('contracts.db_c_gaps'), $dbS['reviews_counted'] ? t('contracts.db_c_gaps_help', (int)$dbS['reviews_counted']) : t('contracts.db_c_gaps_none'),
+                    $card('dbGaps', t('contracts.db_c_gaps'), $dbS['reviews_counted'] ? t((int)$dbS['reviews_counted'] === 1 ? 'contracts.db_c_gaps_help_one' : 'contracts.db_c_gaps_help', (int)$dbS['reviews_counted']) : t('contracts.db_c_gaps_none'),
                           [t('contracts.db_clause'), t('contracts.db_s_missing'), t('contracts.db_s_deviates')],
                           array_map(null, $dbData['gaps']['labels'], $dbData['gaps']['missing'], $dbData['gaps']['deviates']), !$dbData['gaps']['labels'], 'db-wide');
                     ?>

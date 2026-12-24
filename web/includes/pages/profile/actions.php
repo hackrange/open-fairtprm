@@ -68,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'old' => $oldProfile,
                     'new' => ['full_name' => $fullName]
                 ]);
+                $user['full_name'] = $userDetails['full_name'] = $fullName;
                 $success = t('profile.profile_updated');
             } catch (Exception $e) {
                 error_log('Profile update failed: ' . $e->getMessage());

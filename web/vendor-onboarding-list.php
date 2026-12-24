@@ -198,7 +198,7 @@ require __DIR__ . '/includes/pages/vendor-onboarding-list/data-cases.php';
                     <?php if ($isAdmin || $isProcurement || $isCyberTPRM): ?>
                     <a href="vendor-onboarding-list.php?view=expiring_contracts"
                        class="status-tab <?php echo $currentView === 'expiring_contracts' ? 'active' : ''; ?>">
-                        <?php echo ($isProcurement && !$isAdmin && !$isCyberTPRM) ? e(t('vendor-onboarding-list.tab_contracts')) : e(t('vendor-onboarding-list.tab_expiring_contracts')); ?> <?php if ($expiringContractCasesCount > 0): ?><span class="count"><?php echo $expiringContractCasesCount; ?></span><?php endif; ?>
+                        <?php echo e(t('vendor-onboarding-list.tab_expiring_contracts')); ?> <?php if ($expiringContractCasesCount > 0): ?><span class="count"><?php echo $expiringContractCasesCount; ?></span><?php endif; ?>
                     </a>
                     <?php endif; ?>
                 </div>
