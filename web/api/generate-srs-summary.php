@@ -8,6 +8,7 @@
  */
 
 require_once __DIR__ . '/../includes/init.php';
+require_once __DIR__ . '/../includes/FairCalculator.php';
 requireAuth();
 
 header('Content-Type: application/json');
@@ -84,7 +85,7 @@ $srsService = new SRSService();
 $latestScore = $srsService->getLatestScore($vendorId);
 $risks = $latestScore ? $srsService->getRisksForScore($latestScore['id']) : [];
 $ugConfig = $srsService->getScoringConfig();
-$upguardName = $ugConfig['display_name'] ?? 'UpGuard';
+$upguardName = $ugConfig['display_name'] ?? t('common.outside_rating');
 
 // Load Shodan data
 require_once __DIR__ . '/../includes/classes/ShodanService.php';
@@ -192,7 +193,7 @@ $fairEncryption = new Encryption();
 if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     $fairAnalysis = $db->fetchOne(
         "SELECT status, risk_output, loss_event_frequency, ale,
-                primary_loss_magnitude, secondary_loss_magnitude, recommended_liability,
+                primary_loss_magnitude, secondary_loss_magnitude, loss_magnitude, recommended_liability,
                 vendor_cyber_insurance_coverage, scope_of_work
          FROM tprm_results
          WHERE vendor_name = :vendor_name
@@ -202,12 +203,13 @@ if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     );
     if ($fairAnalysis) {
         $fairEncFields = ['loss_event_frequency', 'ale', 'primary_loss_magnitude',
-            'secondary_loss_magnitude', 'recommended_liability', 'vendor_cyber_insurance_coverage', 'scope_of_work'];
+            'secondary_loss_magnitude', 'loss_magnitude', 'recommended_liability', 'vendor_cyber_insurance_coverage', 'scope_of_work'];
         foreach ($fairEncFields as $field) {
             if (!empty($fairAnalysis[$field])) {
                 $fairAnalysis[$field] = $fairEncryption->decrypt($fairAnalysis[$field]);
             }
         }
+        $fairAnalysis = FairCalculator::withInsurance($fairAnalysis);
         $promptParts[] = "\nFAIR (Factor Analysis of Information Risk) Assessment:";
         $promptParts[] = "Risk Level: " . ($fairAnalysis['risk_output'] ?? 'N/A');
         $promptParts[] = "Status: " . ucfirst($fairAnalysis['status'] ?? 'Draft');

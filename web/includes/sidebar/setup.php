@@ -64,7 +64,7 @@ if (!isset($showVendorDomains)) {
             if ($_sidebarSrs->isVendorDomainsEnabled()) {
                 $showVendorDomains = true;
                 $_srsConfig = $_sidebarSrs->getScoringConfig();
-                $vendorDomainsDisplayName = ($_srsConfig['display_name'] ?? 'UpGuard') . ' Vendor Domains';
+                $vendorDomainsDisplayName = ($_srsConfig['display_name'] ?? t('common.outside_rating')) . ' Vendor Domains';
             }
         } catch (Exception $e) {}
     }

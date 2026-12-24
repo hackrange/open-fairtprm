@@ -38,6 +38,8 @@ class ContractImportService
     // Files of one batch together, as stored for the preview (each file at most ContractService::MAX_BYTES).
     const MAX_BATCH_BYTES = 1024 * 1024 * 1024;
     const CSV_NAME = 'contracts.csv';
+    /** The number an approved vendor has until procurement gives it one (VendorStatus::PLACEHOLDER_VENDOR_ID). */
+    const NO_VENDOR_ID = '99999';
     // Columns, in the order of the template. Only title is required; see the README in the template.
     const COLUMNS = ['external_ref', 'title', 'contract_type', 'vendor_id', 'erp_supplier_id', 'vendor_domain', 'vendor_name',
         'counterparty_name', 'effective_date', 'expiration_date', 'status', 'contract_value', 'currency', 'renewal_type',

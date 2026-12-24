@@ -313,6 +313,20 @@ final class ContractVendorRisk
     }
 
     /**
+     * A playbook position as guidance for this document, with the names its clauses use for the parties. A name that is
+     * not a role ("Acme") replaces "the supplier" only: "a supplier" and "No supplier indemnity" stay as written.
+     */
+    public static function guidance(string $text, array $terms): string
+    {
+        $map = ['{Customer}' => $terms['us'] ?? 'Customer', '{Supplier}' => $terms['them'] ?? 'Supplier'];
+        $text = strtr($text, $map);
+        if (!empty($terms['us_known'])) $text = preg_replace('/\bCustomer\b/u', addcslashes($terms['us'], '\\$'), $text) ?? $text;
+        if (empty($terms['them_known']) || $terms['them'] === 'Supplier') return $text;
+        $words = in_array($terms['them'], self::THEIR_TERMS, true) ? '/\b[Ss]upplier\b/u' : '/\b[Tt]he supplier\b|\bSupplier\b/u';
+        return preg_replace($words, addcslashes($terms['them'], '\\$'), $text) ?? $text;
+    }
+
+    /**
      * Everything the contract page needs: the profile, the required
      * protections (status from the most recent completed AI review of any
      * version; clauses added as tracked changes since then show as "added"),

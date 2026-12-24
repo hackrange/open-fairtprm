@@ -460,7 +460,7 @@ if ($requestId) {
 // SRS integration display names and scoring config
 $upguardConfig = $srsService->getScoringConfig();
 $shodanConfig = $shodanService->getScoringConfig();
-$upguardDisplayName = $upguardConfig['display_name'] ?? 'UpGuard';
+$upguardDisplayName = $upguardConfig['display_name'] ?? t('common.outside_rating');
 $shodanDisplayName = $shodanConfig['display_name'] ?? 'Shodan';
 $upguardDisplayMode = $upguardConfig['display_mode'] ?? 'raw';
 $upguardMaxScore = (int)($upguardConfig['max_score'] ?? 950);

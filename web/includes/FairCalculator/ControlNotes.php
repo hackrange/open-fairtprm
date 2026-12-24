@@ -158,7 +158,7 @@ trait FairCalculatorControlNotes
         if ($coverage > 0 && empty($record['ai']) && $num('secondary_loss_magnitude') >= 2 * $coverage) $reasons[] = 'insurance';
         if (abs($num('cost_of_outage') - self::parseMonetaryValue((string)($analysis['business_impact'] ?? ''))) > 1) $reasons[] = 'amount';
         if ($ale > 0 && $ale !== (float)self::LOW_RISK_ALE_CAP
-            && (abs($num('recommended_liability') - self::calculateRecommendedLiability($ale)) > 0.02 * self::calculateRecommendedLiability($ale) + 1
+            && (abs($num('recommended_liability') - self::LIABILITY_MULTIPLIER * $ale) > 0.02 * self::LIABILITY_MULTIPLIER * $ale + 1
                 || ($analysis['risk_output'] ?? '') !== self::determineRiskLevel($ale))) $reasons[] = 'mismatch';
         if (self::cappedByOldRule($analysis)) $reasons[] = 'cap';
         return $reasons;

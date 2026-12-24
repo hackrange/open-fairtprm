@@ -82,13 +82,13 @@
                                 <?php if ($pr['status'] === 'added'): ?>
                                 <span class="clm-small"><?php echo e(t('contracts.vr_added_help')); ?></span>
                                 <?php elseif ($gap || $pr['status'] === 'not_checked' || $pr['status'] === 'not_applicable' || $pr['status'] === 'not_reviewed'): ?>
-                                <div class="clm-vr-include"><strong><?php echo e(t('contracts.vr_include_label')); ?></strong> <?php echo e($pr['preferred']); ?></div>
+                                <div class="clm-vr-include"><strong><?php echo e(t('contracts.vr_include_label')); ?></strong> <?php echo e(ContractVendorRisk::guidance($pr['preferred'], $clmRiskSt['terms'])); ?></div>
                                 <?php if (($gap && ($pr['analysis'] !== '' || $pr['suggestion'] !== '')) || $pr['fallback'] !== '' || $pr['red_line'] !== ''): ?>
                                 <details class="clm-vr-more"><summary class="clm-small"><?php echo e(t('contracts.vr_details')); ?></summary>
                                     <?php if ($gap && $pr['analysis'] !== ''): ?><div class="clm-vr-analysis"><?php echo e($pr['analysis']); ?></div><?php endif; ?>
                                     <?php if ($gap && $pr['suggestion'] !== ''): ?><div class="clm-small" style="font-weight:600; margin-top:6px;"><?php echo e(t('contracts.ai_suggestion')); ?></div><div class="clm-quote"><?php echo nl2br(e($pr['suggestion'])); ?></div><?php endif; ?>
-                                    <?php if ($pr['fallback'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_fallback')); ?>:</strong> <?php echo e($pr['fallback']); ?></div><?php endif; ?>
-                                    <?php if ($pr['red_line'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_red_line')); ?>:</strong> <?php echo e($pr['red_line']); ?></div><?php endif; ?>
+                                    <?php if ($pr['fallback'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_fallback')); ?>:</strong> <?php echo e(ContractVendorRisk::guidance($pr['fallback'], $clmRiskSt['terms'])); ?></div><?php endif; ?>
+                                    <?php if ($pr['red_line'] !== ''): ?><div class="clm-vr-pos"><strong><?php echo e(t('contracts.pb_f_red_line')); ?>:</strong> <?php echo e(ContractVendorRisk::guidance($pr['red_line'], $clmRiskSt['terms'])); ?></div><?php endif; ?>
                                 </details>
                                 <?php endif; ?>
                                 <?php if ($clmRiskCanAdd): require __DIR__ . '/vendor-risk-add.php'; endif; ?>

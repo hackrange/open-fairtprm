@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../FairCalculator.php';
 // vendor-srs-details.php: Load the page data: stakeholder, scores, findings, waivers, technologies, assessments, FAIR.
 // Included in place; runs in the page's scope.
 // Fetch the currently assigned stakeholder for this vendor.
@@ -123,7 +124,7 @@ $encryption = new Encryption();
 if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     $fairAnalysis = $db->fetchOne(
         "SELECT id, vendor_name, status, risk_output, loss_event_frequency, ale,
-                primary_loss_magnitude, secondary_loss_magnitude, recommended_liability,
+                primary_loss_magnitude, secondary_loss_magnitude, loss_magnitude, recommended_liability,
                 vendor_cyber_insurance_coverage, scope_of_work, iso_27001_certified, created_at
          FROM tprm_results
          WHERE vendor_name = :vendor_name
@@ -135,12 +136,13 @@ if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     // Decrypt encrypted fields
     if ($fairAnalysis) {
         $encryptedFairFields = ['loss_event_frequency', 'ale', 'primary_loss_magnitude',
-            'secondary_loss_magnitude', 'recommended_liability', 'vendor_cyber_insurance_coverage', 'scope_of_work'];
+            'secondary_loss_magnitude', 'loss_magnitude', 'recommended_liability', 'vendor_cyber_insurance_coverage', 'scope_of_work'];
         foreach ($encryptedFairFields as $field) {
             if (!empty($fairAnalysis[$field])) {
                 $fairAnalysis[$field] = $encryption->decrypt($fairAnalysis[$field]);
             }
         }
+        $fairAnalysis = FairCalculator::withInsurance($fairAnalysis);
     }
 }
 
@@ -151,4 +153,4 @@ $scoringConfig = $srsService->getScoringConfig();
 $trendingDays = $scoringConfig['trending_days'] ?? 90;
 $upguardDisplayMode = $scoringConfig['display_mode'] ?? 'raw';
 $upguardMaxScore = (int)($scoringConfig['max_score'] ?? 950);
-$upguardName = $scoringConfig['display_name'] ?? 'UpGuard';
+$upguardName = $scoringConfig['display_name'] ?? t('common.outside_rating');

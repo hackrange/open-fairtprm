@@ -38,15 +38,6 @@ final class VendorFairFigures
         $incident = max((float)$row['loss_magnitude'], $ale);
         return ['id' => (int)$row['id'], 'on' => $row['completed_at'] ?? $row['updated_at'], 'risk' => (string)$row['risk_output'], 'ale' => $ale, 'incident' => $incident,
             'years' => (float)$row['loss_event_frequency'] > 0 ? 1 / (float)$row['loss_event_frequency'] : null,
-            'insurance' => self::insurance($ale, $incident), 'outdated' => FairCalculator::recheckReasons($row) !== []];
-    }
-
-    /** One major incident or the organization's multiple of the yearly loss, whichever is more, as a limit that is sold. */
-    public static function insurance(float $ale, float $incident): float
-    {
-        $need = max($incident, FairCalculator::calculateRecommendedLiability($ale));
-        if ($need <= 0) return 0.0;
-        $step = $need <= 10e6 ? 1e6 : 5e6;
-        return ceil($need / $step) * $step;
+            'insurance' => FairCalculator::calculateRecommendedLiability($ale, $incident), 'outdated' => FairCalculator::recheckReasons($row) !== []];
     }
 }

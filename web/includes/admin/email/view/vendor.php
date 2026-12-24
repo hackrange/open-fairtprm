@@ -5,6 +5,39 @@
 <!-- VENDOR TAB -->
 <!-- ================================================================== -->
 <div id="emailSection_vendor" <?php echo $activeTab !== 'vendor' ? 'style="display: none;"' : ''; ?>>
+<?php
+$anCfg = AssessmentNotice::settings($db);
+// After a refused save the form shows what was entered
+$anPosted = isset($_POST['save_assessment_submitted_settings']) && !empty($error);
+$anTicked = fn(string $k) => ($anPosted ? isset($_POST['assessment_submitted_email_' . $k]) : $anCfg[$k]) ? 'checked' : '';
+$anTyped = $anPosted && is_string($_POST['assessment_submitted_email_recipients'] ?? null) ? $_POST['assessment_submitted_email_recipients'] : implode(', ', $anCfg['emails']);
+?>
+<div class="card" style="margin-bottom: 20px;" id="an-card">
+    <h3 style="color: var(--theme-header-color); margin: 0 0 10px; font-size: 16px;"><?php echo e(t('admin_email.an_heading')); ?></h3>
+    <p style="color: #666; font-size: 13px; margin: 0 0 16px;"><?php echo e(t('admin_email.an_desc')); ?></p>
+    <form method="POST" action="admin.php?section=email">
+        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="assessment_submitted_email_enabled" value="1" <?php echo $anTicked('enabled'); ?>>
+                <span><?php echo e(t('admin_email.an_enable')); ?></span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="assessment_submitted_email_cyber_tprm" value="1" <?php echo $anTicked('cyber_tprm'); ?>>
+                <span><?php echo e(t('admin_scheduler.cert_group')); ?></span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label for="assessment_submitted_email_recipients"><?php echo e(t('admin_scheduler.cert_emails')); ?></label>
+            <textarea id="assessment_submitted_email_recipients" name="assessment_submitted_email_recipients" class="form-control" rows="2" maxlength="5000"
+                      placeholder="risk-team@example.com, manager@example.com"><?php echo e($anTyped); ?></textarea>
+            <div class="form-help"><?php echo e(t('admin_email.an_emails_help', CertificateReminders::MAX_EMAILS)); ?></div>
+        </div>
+        <button type="submit" name="save_assessment_submitted_settings" class="btn btn-primary"><?php echo e(t('admin_email.btn_save_settings_generic')); ?></button>
+    </form>
+</div>
 <div class="card">
     <h3 style="color: var(--theme-header-color); margin: 0 0 10px; font-size: 16px;"><?php echo e(t('admin_email.vendor_templates_heading')); ?></h3>
     <p style="color: #666; font-size: 13px; margin: 0 0 20px;">

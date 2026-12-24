@@ -102,7 +102,7 @@ trait FairCalculatorModel
         $results = self::applyRiskModifiers($results, $data);
         $results = self::applyRevenueCap($results, self::getCalculationDefaults());
         $results['risk_level'] = self::determineRiskLevel($results['annualized_loss_expectancy']);
-        $results['recommended_liability'] = self::calculateRecommendedLiability($results['annualized_loss_expectancy']);
+        $results['recommended_liability'] = self::calculateRecommendedLiability($results['annualized_loss_expectancy'], $results['loss_magnitude']);
         return $results;
     }
 

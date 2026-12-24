@@ -45,7 +45,7 @@ $shodanService = new ShodanService();
 $scoringConfig = $srsService->getScoringConfig();
 $upguardDisplayMode = $scoringConfig['display_mode'] ?? 'raw';
 $upguardMaxScore = (int)($scoringConfig['max_score'] ?? 950);
-$upguardName = $scoringConfig['display_name'] ?? 'UpGuard';
+$upguardName = $scoringConfig['display_name'] ?? t('common.outside_rating');
 $shodanName = $shodanService->getScoringConfig()['display_name'] ?? 'Shodan';
 $shodanScoringConfig = $shodanService->getScoringConfig();
 

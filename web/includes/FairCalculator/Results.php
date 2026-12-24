@@ -61,11 +61,27 @@ trait FairCalculatorResults
     }
 
     /**
-     * Suggested cyber liability coverage: the organization's rule of 3 x ALE.
+     * Suggested cyber insurance: enough for one major incident and never less than 3 x ALE, rounded up to a limit that
+     * is sold. A suggestion only: what a vendor must carry is set in its contract.
      */
-    public static function calculateRecommendedLiability(float $ale): float
+    public static function calculateRecommendedLiability(float $ale, float $incident): float
     {
-        return $ale * self::LIABILITY_MULTIPLIER;
+        $need = max($incident, $ale * self::LIABILITY_MULTIPLIER);
+        if ($need <= 0) return 0.0;
+        $step = $need <= 10e6 ? 1e6 : 5e6;
+        return ceil($need / $step) * $step;
+    }
+
+    /**
+     * A decrypted analysis with the suggested insurance by today's rule, whatever was stored with it. A row without
+     * figures (a draft) is left alone.
+     */
+    public static function withInsurance(array $row): array
+    {
+        if (is_numeric($row['ale'] ?? null) && is_numeric($row['loss_magnitude'] ?? null)) {
+            $row['recommended_liability'] = (string)self::calculateRecommendedLiability((float)$row['ale'], (float)$row['loss_magnitude']);
+        }
+        return $row;
     }
 
     /**

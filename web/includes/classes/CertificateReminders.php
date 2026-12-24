@@ -52,13 +52,12 @@ class CertificateReminders
         return $changed;
     }
 
-    /** Everyone to email, each address once: [['id' => user id or null, 'email', 'full_name']]. */
-    private function people(): array
+    /** Everyone a choice ('cyber_tprm', 'emails') stands for, each address once: [['id' => user id or null, 'email', 'full_name']]. */
+    public static function people(Database $db, array $cfg): array
     {
-        $cfg = self::recipients($this->db);
         $out = [];
         if ($cfg['cyber_tprm']) {
-            $members = $this->db->fetchAll(
+            $members = $db->fetchAll(
                 "SELECT DISTINCT u.id, u.email, u.full_name FROM users u
                  JOIN user_acl_groups ug ON ug.user_id = u.id JOIN acl_groups g ON g.id = ug.group_id
                  WHERE g.group_name = 'cyber_tprm' AND u.is_active = 1 AND u.email <> ''"
@@ -66,7 +65,7 @@ class CertificateReminders
             foreach ($members as $u) $out[strtolower($u['email'])] ??= $u;
         }
         foreach ($cfg['emails'] as $email) {
-            $out[$email] ??= $this->db->fetchOne('SELECT id, email, full_name FROM users WHERE is_active = 1 AND LOWER(email) = :e LIMIT 1', [':e' => $email])
+            $out[$email] ??= $db->fetchOne('SELECT id, email, full_name FROM users WHERE is_active = 1 AND LOWER(email) = :e LIMIT 1', [':e' => $email])
                 ?: ['id' => null, 'email' => $email, 'full_name' => ''];
         }
         return array_values($out);
@@ -122,7 +121,7 @@ class CertificateReminders
         $st['certificates'] = count($due);
         if (!$due) return $st;
         $send = $send ?? [$this, 'email'];
-        foreach ($this->people() as $p) {
+        foreach (self::people($this->db, self::recipients($this->db)) as $p) {
             $new = [];
             foreach ($due as $row) {
                 $key = [':d' => $row['id'], ':t' => $row['days_until_expiry'] < 0 ? 'expired' : 'warning',

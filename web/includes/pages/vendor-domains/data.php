@@ -2,7 +2,7 @@
 // vendor-domains.php: Scoring config, filters, sorting and paging of vendor domains with stats, and score display
 // helpers. Included in place; runs in the page's scope.
 $scoringConfig = $srsService->getScoringConfig();
-$displayName = ($scoringConfig['display_name'] ?? 'UpGuard') . ' Vendor Domains';
+$displayName = ($scoringConfig['display_name'] ?? t('common.outside_rating')) . ' Vendor Domains';
 $upguardDisplayMode = $scoringConfig['display_mode'] ?? 'raw';
 $upguardMaxScore = (int)($scoringConfig['max_score'] ?? 950);
 

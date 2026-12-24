@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../FairCalculator.php';
 // reports.php: Delete action, filters, the latest analysis per vendor, decryption, sorting, paging, stats, CSV export.
 // Included in place; runs in the page's scope.
 // The usual gang of helpers and singletons
@@ -70,7 +71,7 @@ $sortOrder = strtoupper($sortOrder) === 'ASC' ? 'ASC' : 'DESC';
 $analyses = $db->fetchAll(
     "SELECT r.id, r.vendor_name, r.status, r.security_score, r.user_id,
             r.iso_27001_certified, r.risk_output, r.ale, r.loss_event_frequency,
-            r.primary_loss_magnitude, r.secondary_loss_magnitude, r.recommended_liability,
+            r.primary_loss_magnitude, r.secondary_loss_magnitude, r.loss_magnitude, r.recommended_liability,
             r.created_at, r.completed_at,
             MAX(COALESCE(stakeholder_user.full_name, owner_user.full_name, creator.full_name)) as stakeholder_name,
             MAX(COALESCE(stakeholder_user.email, owner_user.email, creator.email)) as stakeholder_email
@@ -91,7 +92,7 @@ $analyses = $db->fetchAll(
      LEFT JOIN users owner_user ON vos_owner.user_id = owner_user.id
      GROUP BY r.id, r.vendor_name, r.status, r.security_score, r.user_id,
               r.iso_27001_certified, r.risk_output, r.ale, r.loss_event_frequency,
-              r.primary_loss_magnitude, r.secondary_loss_magnitude, r.recommended_liability,
+              r.primary_loss_magnitude, r.secondary_loss_magnitude, r.loss_magnitude, r.recommended_liability,
               r.created_at, r.completed_at
      ORDER BY r.created_at DESC",
     $params
@@ -123,6 +124,8 @@ foreach ($analyses as &$analysis) {
         $decrypted = $encryption->decrypt($analysis['recommended_liability']);
         $analysis['recommended_liability'] = $decrypted !== false ? $decrypted : '';
     }
+    $analysis['loss_magnitude'] = !empty($analysis['loss_magnitude']) ? (string)$encryption->decrypt($analysis['loss_magnitude']) : '';
+    $analysis = FairCalculator::withInsurance($analysis);
 }
 unset($analysis); // Break reference
 

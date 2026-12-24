@@ -143,7 +143,8 @@ trait ContractImportCheck
         foreach ($this->db->fetchAll("SELECT id, vendor_name, vendor_domain, vendor_sisterdomains, vendor_id, erp_supplier_id
                                         FROM vendor_onboarding_requests WHERE status NOT IN ('rejected')") as $v) {
             $id = (int)$v['id'];
-            if (trim((string)$v['vendor_id']) !== '') $ix['vendor_id'][strtolower(trim((string)$v['vendor_id']))][$id] = true;
+            // The placeholder number says nothing about which vendor it is
+            if (!in_array(trim((string)$v['vendor_id']), ['', self::NO_VENDOR_ID], true)) $ix['vendor_id'][strtolower(trim((string)$v['vendor_id']))][$id] = true;
             if (trim((string)$v['erp_supplier_id']) !== '') $ix['erp_supplier_id'][strtolower(trim((string)$v['erp_supplier_id']))][$id] = true;
             foreach (array_merge([(string)$v['vendor_domain']], preg_split('/[\s,;]+/', (string)$v['vendor_sisterdomains']) ?: []) as $d) {
                 $d = normalizeVendorDomain($d);
@@ -165,7 +166,7 @@ trait ContractImportCheck
     {
         foreach (['vendor_id', 'erp_supplier_id', 'vendor_domain', 'vendor_name'] as $k) {
             $raw = trim((string)$v[$k]);
-            if ($raw === '') continue;
+            if ($raw === '' || ($k === 'vendor_id' && $raw === self::NO_VENDOR_ID)) continue;
             $key = $k === 'vendor_domain' ? normalizeVendorDomain($raw) : ($k === 'vendor_name' ? self::nameKey($raw) : strtolower($raw));
             $ids = array_keys($this->vendorIndex[$k][$key] ?? []);
             if (count($ids) === 1) return [(int)$ids[0], $k, []];

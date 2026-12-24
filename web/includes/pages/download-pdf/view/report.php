@@ -1,4 +1,5 @@
-<?php /*
+<?php require_once __DIR__ . '/../../../FairCalculator.php';
+/*
    download-pdf.php: The action bar and the report sheet. Included in place; runs in the page's scope.
 */
 $money = fn($v): string => is_numeric($v) ? '$' . number_format((float)$v) : '-';
@@ -6,7 +7,7 @@ $figures = [
     ['lef', $decryptedResult['loss_event_frequency'] !== '' ? formatFrequency($decryptedResult['loss_event_frequency']) : ''],
     ['primary_loss', $decryptedResult['primary_loss_magnitude']],
     ['secondary_loss', $decryptedResult['secondary_loss_magnitude']],
-    ['recommended_coverage', $decryptedResult['recommended_liability']],
+    ['recommended_coverage', FairCalculator::withInsurance($decryptedResult)['recommended_liability']],
 ];
 $scope = trim((string)$decryptedResult['scope_of_work']);
 $riskLevel = (string)$decryptedResult['risk_output'];

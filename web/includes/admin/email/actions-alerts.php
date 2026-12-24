@@ -19,6 +19,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_breach_alert_set
 }
 
 // ============================================================================
+// POST Handler: save_assessment_submitted_settings (AssessmentNotice)
+// ============================================================================
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_assessment_submitted_settings'])) {
+    $anOn = isset($_POST['assessment_submitted_email_enabled']);
+    $anGroup = isset($_POST['assessment_submitted_email_cyber_tprm']);
+    $anTyped = $_POST['assessment_submitted_email_recipients'] ?? '';
+    $anList = is_string($anTyped) ? CertificateReminders::parseEmails($anTyped) : null;
+    if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
+        $error = t('admin_email.invalid_request');
+    } elseif ($anList === null) {
+        $error = t('admin_email.an_err_emails', CertificateReminders::MAX_EMAILS);
+    } elseif ($anOn && !$anGroup && !$anList) {
+        $error = t('admin_email.an_err_nobody');
+    } else {
+        AssessmentNotice::save($db, $anOn, $anGroup, $anList);
+        $auth->audit($user['id'], 'config_update_assessment_submitted_email', 'app_config', null,
+            ['new' => ['enabled' => $anOn, 'cyber_tprm' => $anGroup, 'recipients' => $anList]]);
+        $success = t('admin_email.an_saved');
+    }
+}
+
+// ============================================================================
 // POST Handler: save_shadow_saas_alert_settings
 // Who gets the "privacy risk increased" digest (VendorPrivacyService), and when.
 // ============================================================================

@@ -69,7 +69,7 @@ if ($showSRSModule) {
         if ($srsService->isVendorDomainsEnabled()) {
             $showVendorDomains = true;
             $srsConfig = $srsService->getScoringConfig();
-            $vendorDomainsDisplayName = ($srsConfig['display_name'] ?? 'UpGuard') . ' Vendor Domains';
+            $vendorDomainsDisplayName = ($srsConfig['display_name'] ?? t('common.outside_rating')) . ' Vendor Domains';
         }
     } catch (Exception $e) {
         // SRS tables may not exist yet -- no biggie, we'll survive without the stats

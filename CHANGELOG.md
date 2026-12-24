@@ -600,6 +600,25 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- **Contract risk card names the parties as the document does.** The guidance
+  lines (what to include, fallback, red line) now use the document's own word
+  for the vendor, as the clause text already did.
+- **Contract import ignores the placeholder vendor number.** Approved vendors
+  without a vendor ID share 99999. A row with that number could be matched to
+  the only vendor holding it; the row's other details now decide.
+- **Ratings provider named only where it is used.** The note on the
+  infrastructure score settings names no other provider, and pages fall back
+  to "Outside rating" instead of a brand.
+- **Email the team when a vendor submits an assessment (optional).** Admin >
+  Email Settings > Vendor: to active Cyber TPRM users, to a list of addresses,
+  or both. Off by default. The email names the vendor and the assessment and
+  links to the answers; it holds no answers.
+- **One insurance suggestion everywhere.** FAIR pages, reports, summaries and
+  exports now suggest the same cyber insurance as the contract page: one major
+  incident or three times the yearly loss, whichever is more, rounded up to a
+  usual policy limit. Saved results show it without being submitted again. The
+  Recover score of an insured vendor can go down, because its cover is compared
+  with the higher figure. What a vendor must carry stays in its contract.
 - **FAIR figures on the contract page.** The Vendor risk card shows legal, Cyber
   TPRM and administrators the vendor's expected loss per year, the cost of one
   major incident and a recommended cyber insurance limit, and warns when the

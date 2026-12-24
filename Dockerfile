@@ -747,7 +747,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js /var/www/html/app/js/event-handlers.js /var/www/html/includes/classes/SignInRules.php /var/www/html/includes/classes/ScoreGrade.php /var/www/html/includes/classes/CertificateReminders.php /var/www/html/includes/classes/DashboardData.php /var/www/html/cron/certificate-reminders.php \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js /var/www/html/app/js/event-handlers.js /var/www/html/includes/classes/SignInRules.php /var/www/html/includes/classes/ScoreGrade.php /var/www/html/includes/classes/CertificateReminders.php /var/www/html/includes/classes/AssessmentNotice.php /var/www/html/includes/classes/DashboardData.php /var/www/html/cron/certificate-reminders.php \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
         /var/www/html/app/js/vat-input.js /var/www/html/app/js/vendor-search.js \
         /var/www/html/api/vat-validate.php \

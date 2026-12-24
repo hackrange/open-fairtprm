@@ -254,6 +254,30 @@ trait EmailServiceNotices
         }
     }
 
+    /** A vendor submitted an assessment: one email, the recipients do not see each other. */
+    public function sendAssessmentSubmitted(array $emails, array $assessment): bool
+    {
+        if (!$this->enabled || !$emails) return false;
+        try {
+            $mail = $this->createMailer();
+            foreach ($emails as $email) $mail->addBCC($email);
+            $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+            $short = fn($s): string => mb_strimwidth(trim(preg_replace('/\s+/u', ' ', (string)$s) ?? ''), 0, 150, '...');
+            $vendor = $short($assessment['vendor_name'] ?? '') ?: 'A vendor';
+            $line = $vendor . ' submitted the assessment "' . $short($assessment['template_name'] ?? '') . '".';
+            $url = baseUrl('vendor-assessment-view.php?id=' . (int)$assessment['id']);
+            $mail->Subject = 'Assessment submitted: ' . $vendor;
+            $mail->Body = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#374151;"><p>' . $h($line) . '</p><p><a href="' . $h($url)
+                . '">Review the answers</a> (sign-in needed)</p></div>';
+            $mail->AltBody = "$line\n\nReview the answers (sign-in needed):\n$url\n";
+            $this->sendEmail($mail);
+            return true;
+        } catch (Exception $e) {
+            error_log('EmailService: assessment submitted email failed - ' . $e->getMessage());
+            return false;
+        }
+    }
+
     /** Certificates on file that are about to expire or have expired, in one email to a Cyber TPRM member. */
     public function sendCertificateReminder(array $person, array $rows): bool
     {

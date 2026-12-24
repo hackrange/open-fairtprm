@@ -57,7 +57,7 @@ require_once __DIR__ . '/includes/classes/ShodanService.php';
 $shodanService = new ShodanService();
 $shodanAvailable = $shodanService->isAvailable();
 $shodanName = $shodanService->getScoringConfig()['display_name'] ?? 'Shodan';
-$upguardName = $srsService->getScoringConfig()['display_name'] ?? 'UpGuard';
+$upguardName = $srsService->getScoringConfig()['display_name'] ?? t('common.outside_rating');
 
 // Check if cron-based rescoring is enabled for either service
 $_cronRow = $db->fetchOne("SELECT config_value FROM app_config WHERE config_key = 'upguard_use_cron'");

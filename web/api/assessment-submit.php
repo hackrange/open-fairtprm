@@ -308,6 +308,7 @@ try {
         'questions_answered' => $answered,
         'status'           => 'completed',
     ]);
+    AssessmentNotice::submitted(Database::getInstance(), $assessment);
 
     // Let this browser download its own copy of the answers (PDF) for 30
     // minutes; after that the answers are no longer public.

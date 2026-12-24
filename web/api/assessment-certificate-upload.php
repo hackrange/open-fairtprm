@@ -152,6 +152,7 @@ try {
     $auth->audit($userId, 'certificate_upload', 'vendor_assessments', $assessment['id'], [
         'new' => ['uuid' => $uuid, 'expiry_date' => $expiryDate]
     ]);
+    if (!$isMinimalUpload) AssessmentNotice::submitted(Database::getInstance(), $assessment);
 
     echo json_encode([
         'success' => true,

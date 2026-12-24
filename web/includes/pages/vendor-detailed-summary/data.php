@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../FairCalculator.php';
 // vendor-detailed-summary.php: Loading the vendor, scores, findings, FAIR, assessments and technologies for the report.
 // Included in place; runs in the page's scope.
 // ============================================================================
@@ -14,7 +15,7 @@ $encryption = new Encryption();
 
 $ugConfig = $srsService->getScoringConfig();
 $shConfig = $shodanService->getScoringConfig();
-$upguardName = $ugConfig['display_name'] ?? 'UpGuard';
+$upguardName = $ugConfig['display_name'] ?? t('common.outside_rating');
 $shodanName = $shConfig['display_name'] ?? 'Shodan';
 $upguardMaxScore = (int)($ugConfig['max_score'] ?? 950);
 $upguardDisplayMode = $ugConfig['display_mode'] ?? 'raw';
@@ -76,7 +77,7 @@ $fairAnalysis = null;
 if (!$isStakeholderAccess && !empty($vendor['vendor_name'])) {
     $fairRow = $db->fetchOne(
         "SELECT status, risk_output, loss_event_frequency, ale,
-                primary_loss_magnitude, secondary_loss_magnitude, recommended_liability,
+                primary_loss_magnitude, secondary_loss_magnitude, loss_magnitude, recommended_liability,
                 vendor_cyber_insurance_coverage, scope_of_work
          FROM tprm_results
          WHERE vendor_name = :vendor_name
@@ -85,13 +86,13 @@ if (!$isStakeholderAccess && !empty($vendor['vendor_name'])) {
     );
     if ($fairRow) {
         $fairEncFields = ['loss_event_frequency', 'ale', 'primary_loss_magnitude',
-            'secondary_loss_magnitude', 'recommended_liability', 'vendor_cyber_insurance_coverage', 'scope_of_work'];
+            'secondary_loss_magnitude', 'loss_magnitude', 'recommended_liability', 'vendor_cyber_insurance_coverage', 'scope_of_work'];
         foreach ($fairEncFields as $field) {
             if (!empty($fairRow[$field])) {
                 $fairRow[$field] = $encryption->decrypt($fairRow[$field]);
             }
         }
-        $fairAnalysis = $fairRow;
+        $fairAnalysis = FairCalculator::withInsurance($fairRow);
     }
 }
 

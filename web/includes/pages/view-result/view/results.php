@@ -1,4 +1,5 @@
-<?php /*
+<?php require_once __DIR__ . '/../../../FairCalculator.php';
+/*
    view-result.php: The calculated results, with how they are worked out. Included in place; runs in the page's scope.
 */ ?>
                 <?php if (!empty($analysis['ale']) || !empty($analysis['loss_event_frequency'])): ?>
@@ -17,8 +18,9 @@
                         'risk_output' => ['Overall Risk Level', 'Risk classification based on ALE']
                     ];
                     $riskColors = ['Very Low' => '#28a745', 'Low' => '#5cb85c', 'Medium' => '#b45309', 'High' => '#ea580c', 'Very High' => '#dc2626', 'Critical' => '#dc2626'];
+                    $shownFigures = FairCalculator::withInsurance($analysis);
                     foreach ($fairFields as $field => [$label, $description]):
-                        $value = $analysis[$field] ?? '';
+                        $value = $shownFigures[$field] ?? '';
                         if (empty($value)) continue;
                         if (is_numeric($value)) {
                             $value = $field === 'loss_event_frequency' ? formatFrequency($value) . ' events/year' : '$' . number_format((float)$value, 2);

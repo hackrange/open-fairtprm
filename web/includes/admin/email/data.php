@@ -141,6 +141,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['save_stakeholder_not
 $activeTab = 'settings';
 if (isset($_POST['save_stakeholder_note_settings']) || isset($_POST['reset_stakeholder_note'])) {
     $activeTab = 'stakeholder';
+} elseif (isset($_POST['save_assessment_submitted_settings'])) {
+    $activeTab = 'vendor';
 } elseif (isset($_POST['save_breach_alert_settings'])) {
     $activeTab = 'breach_alert';
 } elseif (isset($_POST['update_procurement_settings']) || isset($_POST['save_procurement_digest_settings']) || isset($_POST['send_procurement_digest_now'])) {

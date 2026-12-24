@@ -15,6 +15,9 @@ class VendorStatus
         'rejected'   => ['submitted', 'in_review', 'ai_review', 'evaluation'],
     ];
 
+    /** Vendor number of an approved or evaluated vendor until procurement gives it one. Many vendors share it. */
+    public const PLACEHOLDER_VENDOR_ID = 99999;
+
     /** Status => audit action. */
     private const AUDIT = [
         'in_review' => 'vendor_set_in_review', 'approved' => 'vendor_approve', 'evaluation' => 'vendor_evaluation',
@@ -42,7 +45,7 @@ class VendorStatus
             $data['last_annual_review_due'] = date('Y-m-d', strtotime('+365 days'));
         }
         // An approved or evaluated vendor always has a vendor number; this one is the placeholder.
-        if (in_array($status, ['approved', 'evaluation'], true) && empty($row['vendor_id'])) $data['vendor_id'] = 99999;
+        if (in_array($status, ['approved', 'evaluation'], true) && empty($row['vendor_id'])) $data['vendor_id'] = self::PLACEHOLDER_VENDOR_ID;
         if ($status === 'inactive') {
             $data['marked_inactive_at'] = date('Y-m-d H:i:s');
             $data['marked_inactive_by'] = $userId;

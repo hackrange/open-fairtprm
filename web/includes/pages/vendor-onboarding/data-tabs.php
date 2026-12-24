@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../FairCalculator.php';
 // vendor-onboarding: data for the vendor tabs: cases, action plan, risks, FAIR, documents, subprocessors, SaaS data.
     // Case Notes from cyber_todo_activities
     try {
@@ -231,7 +232,7 @@
             $vendorFairAnalyses = $db->fetchAll(
                 "SELECT id, vendor_name, vendor_domain, status, risk_output,
                         ale, loss_event_frequency, primary_loss_magnitude,
-                        secondary_loss_magnitude, recommended_liability,
+                        secondary_loss_magnitude, loss_magnitude, recommended_liability,
                         vendor_cyber_insurance_coverage, created_at
                  FROM tprm_results
                  WHERE (" . implode(' OR ', $fairConditions) . ")
@@ -242,13 +243,14 @@
             $encryption = new Encryption();
             foreach ($vendorFairAnalyses as &$fair) {
                 $encryptedFields = ['ale', 'loss_event_frequency', 'primary_loss_magnitude',
-                                    'secondary_loss_magnitude', 'recommended_liability',
+                                    'secondary_loss_magnitude', 'loss_magnitude', 'recommended_liability',
                                     'vendor_cyber_insurance_coverage'];
                 foreach ($encryptedFields as $field) {
                     if (!empty($fair[$field])) {
                         $fair[$field] = $encryption->decrypt($fair[$field]);
                     }
                 }
+                $fair = FairCalculator::withInsurance($fair);
             }
             unset($fair);
         }
