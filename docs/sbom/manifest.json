@@ -2,8 +2,8 @@
  "schema_version": 1,
  "product": "fairtprm",
  "version": "v3.1.0",
- "snapshot_id": "37863316d0f89283e13d",
- "scan_id": "20261224T113657Z-71b1f0d23180",
+ "snapshot_id": "d92b7453b862845eb4d1",
+ "scan_id": "20261224T121628Z-71b1f0d23180",
  "image": {
   "id": "sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d038234dae13e5d1bf6",
   "repo_digests": [
@@ -13,7 +13,7 @@
   "os": "Ubuntu 26.04",
   "built": "2026-12-24T11:35:22Z"
  },
- "assessed": "2026-12-24T11:36:57Z",
+ "assessed": "2026-12-24T12:16:28Z",
  "policy_revision": "2026-12-21.1",
  "decision": "PASS",
  "result": "pass",
@@ -27,7 +27,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-24T11:36:57Z",
+   "retrieved": "2026-12-24T12:16:28Z",
    "published": "2026-12-24T06:22:58Z",
    "records": null,
    "sha256": null,
@@ -70,27 +70,27 @@
    "error": null
   }
  ],
- "signing": "not done: no signature or build attestation is published",
+ "signing": "image and CycloneDX SBOM signed with the release key (docs/signing); no build attestation is published",
  "files": {
   "ADVISORIES.md": {
-   "sha256": "d32d2aa820ef7f5fb6bc1c2128a9da7338e8b9f7b78dd78a65ccd94e53d2420c",
-   "bytes": 31595
+   "sha256": "1d90e1c5f358a3c968522012e786f2f88ca3e71d9ff0bba0bb0f24714fd6e17f",
+   "bytes": 31731
   },
   "HISTORY.md": {
    "sha256": "6adf385e4ffcdc4be959da451d4938f1196da66ab83d3ac29c147c3bffeaecc4",
    "bytes": 12139
   },
   "README.md": {
-   "sha256": "85ca225c7cdd3cbaf20e60e87c3d7857c1c842714ba21afc6b89d1a34e2abd6c",
-   "bytes": 10154
+   "sha256": "92b0fe5f0be9947f54fcc83e16b5cd62ca4654bf39b9b8be906fb928491f0b47",
+   "bytes": 10240
   },
   "SECURITY-POLICY.md": {
-   "sha256": "ce234e561ef56e4ce7a5ec99b39de54fc4510dec31ebeffbe6687e82b199b139",
-   "bytes": 7421
+   "sha256": "7add4ae5a52eeaaa22079ec25ff7be52130cbee76058defd54b6dbd025f9a08f",
+   "bytes": 7471
   },
   "advisories.json": {
-   "sha256": "dc51e377c27aaae26b9dd012abd3439851bd310a7608f0081e8361e6d25a6367",
-   "bytes": 1116000
+   "sha256": "53ceb886b5ac6dc5f853569123fc7c6e3d5b3aaea651ad119d9408523da431a8",
+   "bytes": 1115999
   },
   "components.json": {
    "sha256": "4f3c3157c7427c4ee62cd5a9d7323c9d323a5731d7397eee35e707a313ced901",
@@ -305,7 +305,7 @@
    "bytes": 85935
   },
   "vex.json": {
-   "sha256": "c292f1334fddac5bdeec90e141320f2202d2c306327bc68a226996e9237100d5",
+   "sha256": "4b66943b313f3a6bc43457d3680847491091371db8040e6584d95671a2528a5a",
    "bytes": 44063
   }
  }

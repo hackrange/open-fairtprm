@@ -8,7 +8,7 @@
 | Image digest | `sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d038234dae13e5d1bf6` |
 | Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d038234dae13e5d1bf6` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-24T11:35:22Z / 2026-12-24T11:36:57Z |
+| Image built / assessed (UTC) | 2026-12-24T11:35:22Z / 2026-12-24T12:16:28Z |
 | Advisory database | built 2026-12-24T06:22:58Z (grype 0.124.0) |
 | Policy revision | 2026-12-21.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
@@ -269,7 +269,7 @@ The output must contain `sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d03
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `37863316d0f89283e13d`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `d92b7453b862845eb4d1`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -280,11 +280,11 @@ The output must contain `sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d03
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-24T11:36:57Z | 2026-12-24T06:22:58Z | - | - |
+| Advisory database | retrieved 2026-12-24T12:16:28Z | 2026-12-24T06:22:58Z | - | - |
 | CISA KEV | retrieved 2026-12-24T08:23:51Z | 2026.12.23 | 1867 | `a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b` |
 | FIRST EPSS | retrieved 2026-12-24T08:24:09Z | 2026-12-23 | 213 | `8d64fcd23f9e40afbb584b5fc426455ffc7519aaa4574656318fac0b1bc16e18` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |
 
-Not done: the files are not signed and no build attestation is published. The checksums in `manifest.json` detect an altered file, not a replaced set of files.
+The published image and its CycloneDX file are signed with the release key; how to check: [docs/signing](../signing/README.md). The other files here are not signed: the checksums in `manifest.json` detect an altered file, not a replaced set of files. Not done: no build attestation is published.
 
 Statements in `vex.json` are limited to what the evidence supports: an advisory is never marked not affected because of its usage class, its EPSS score or a will-not-fix status.

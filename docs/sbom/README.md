@@ -118,7 +118,7 @@ docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fai
 ```
 
 The output must contain `sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d038234dae13e5d1bf6`. A different digest is a different build: these files do not describe it.
-To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The files are not signed, and no build attestation is published.
+To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The CycloneDX file is signed with the release key and attached to the image ([docs/signing](../signing/README.md)). No build attestation is published.
 
 Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.
 

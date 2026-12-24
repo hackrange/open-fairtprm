@@ -51,6 +51,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   result was used for a contract or an approval, look at it first.
 
 ### Added
+- **Signed images.** Each published build and its bill of materials are now
+  signed. `docs/signing` has the public key, the commands to check an image and
+  what a signature does and does not tell you. Checking is optional; nothing
+  changes for an installation or an upgrade.
 - **New certification type: CCPA Security Certification.** Choose it when you
   upload or edit a certification on a vendor's Documents tab. Like the other
   types it has an expiration date and is part of the certificate reminders.

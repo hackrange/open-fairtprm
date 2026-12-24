@@ -134,3 +134,6 @@ The software bill of materials, the open advisories for every component and
 the release rules are published with each release in [docs/sbom](docs/sbom):
 [ADVISORIES.md](docs/sbom/ADVISORIES.md) and
 [SECURITY-POLICY.md](docs/sbom/SECURITY-POLICY.md).
+
+The published image and its bill of materials are signed. The public key and how
+to check them: [docs/signing](docs/signing/README.md).

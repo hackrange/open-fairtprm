@@ -1,6 +1,6 @@
 {
  "summary": {
-  "checked": "2026-12-24T11:36:57Z",
+  "checked": "2026-12-24T12:16:28Z",
   "database_built": "2026-12-24T06:22:58Z",
   "image": "sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d038234dae13e5d1bf6",
   "version": "v3.1.0",
@@ -39,8 +39,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261224T113657Z-71b1f0d23180",
-  "snapshot_id": "37863316d0f89283e13d",
+  "scan_id": "20261224T121628Z-71b1f0d23180",
+  "snapshot_id": "d92b7453b862845eb4d1",
   "unique_cves": 214
  },
  "advisories": [
@@ -32388,8 +32388,8 @@
   }
  ],
  "snapshot": {
-  "id": "37863316d0f89283e13d",
-  "scan_id": "20261224T113657Z-71b1f0d23180",
+  "id": "d92b7453b862845eb4d1",
+  "scan_id": "20261224T121628Z-71b1f0d23180",
   "product": "fairtprm",
   "version": "v3.1.0",
   "image_id": "sha256:71b1f0d231805f8292690ca57001b59c76ef651ca8e29d038234dae13e5d1bf6",
@@ -32399,7 +32399,7 @@
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
   "image_built": "2026-12-24T11:35:22Z",
-  "scanned": "2026-12-24T11:36:57Z",
+  "scanned": "2026-12-24T12:16:28Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
@@ -32639,7 +32639,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-24T11:36:57Z",
+   "retrieved": "2026-12-24T12:16:28Z",
    "published": "2026-12-24T06:22:58Z",
    "records": null,
    "sha256": null,
@@ -34530,6 +34530,6 @@
  },
  "history": {
   "record": "history/20261224T113657Z-71b1f0d23180.json",
-  "repeat_of_recorded_snapshot": false
+  "repeat_of_recorded_snapshot": true
  }
 }

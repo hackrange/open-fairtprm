@@ -1,9 +1,9 @@
 {
  "@context": "https://openvex.dev/ns/v0.2.0",
- "@id": "https://github.com/hackrange/open-fairtprm/blob/master/docs/sbom/vex.json#37863316d0f89283e13d",
+ "@id": "https://github.com/hackrange/open-fairtprm/blob/master/docs/sbom/vex.json#d92b7453b862845eb4d1",
  "author": "open-fairtprm maintainers",
  "role": "Document Creator",
- "timestamp": "2026-12-24T11:36:57Z",
+ "timestamp": "2026-12-24T12:16:28Z",
  "version": 1,
  "tooling": "fairtprm advisory check, policy 2026-12-21.1",
  "statements": [
@@ -11,7 +11,7 @@
    "vulnerability": {
     "name": "CVE-2019-9543"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -31,7 +31,7 @@
    "vulnerability": {
     "name": "CVE-2019-9545"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -51,7 +51,7 @@
    "vulnerability": {
     "name": "CVE-2021-25632"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -110,7 +110,7 @@
    "vulnerability": {
     "name": "CVE-2025-71436"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -127,7 +127,7 @@
    "vulnerability": {
     "name": "CVE-2025-7425"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -144,7 +144,7 @@
    "vulnerability": {
     "name": "CVE-2026-101679"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -173,7 +173,7 @@
    "vulnerability": {
     "name": "CVE-2026-101770"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -202,7 +202,7 @@
    "vulnerability": {
     "name": "CVE-2026-101775"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -231,7 +231,7 @@
    "vulnerability": {
     "name": "CVE-2026-101796"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -260,7 +260,7 @@
    "vulnerability": {
     "name": "CVE-2026-101797"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -289,7 +289,7 @@
    "vulnerability": {
     "name": "CVE-2026-101931"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -348,7 +348,7 @@
    "vulnerability": {
     "name": "CVE-2026-102523"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -377,7 +377,7 @@
    "vulnerability": {
     "name": "CVE-2026-104692"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -436,7 +436,7 @@
    "vulnerability": {
     "name": "CVE-2026-107814"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -465,7 +465,7 @@
    "vulnerability": {
     "name": "CVE-2026-107815"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -494,7 +494,7 @@
    "vulnerability": {
     "name": "CVE-2026-107818"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -523,7 +523,7 @@
    "vulnerability": {
     "name": "CVE-2026-107821"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -552,7 +552,7 @@
    "vulnerability": {
     "name": "CVE-2026-107823"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -581,7 +581,7 @@
    "vulnerability": {
     "name": "CVE-2026-115557"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -598,7 +598,7 @@
    "vulnerability": {
     "name": "CVE-2026-11940"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -615,7 +615,7 @@
    "vulnerability": {
     "name": "CVE-2026-11972"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -632,7 +632,7 @@
    "vulnerability": {
     "name": "CVE-2026-11979"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -649,7 +649,7 @@
    "vulnerability": {
     "name": "CVE-2026-131844"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -669,7 +669,7 @@
    "vulnerability": {
     "name": "CVE-2026-136911"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -689,7 +689,7 @@
    "vulnerability": {
     "name": "CVE-2026-137326"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -706,7 +706,7 @@
    "vulnerability": {
     "name": "CVE-2026-144663"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -735,7 +735,7 @@
    "vulnerability": {
     "name": "CVE-2026-146837"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -755,7 +755,7 @@
    "vulnerability": {
     "name": "CVE-2026-146838"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -775,7 +775,7 @@
    "vulnerability": {
     "name": "CVE-2026-147812"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -792,7 +792,7 @@
    "vulnerability": {
     "name": "CVE-2026-154165"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -809,7 +809,7 @@
    "vulnerability": {
     "name": "CVE-2026-154739"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -826,7 +826,7 @@
    "vulnerability": {
     "name": "CVE-2026-154740"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -843,7 +843,7 @@
    "vulnerability": {
     "name": "CVE-2026-155025"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -860,7 +860,7 @@
    "vulnerability": {
     "name": "CVE-2026-155918"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -877,7 +877,7 @@
    "vulnerability": {
     "name": "CVE-2026-17545"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -930,7 +930,7 @@
    "vulnerability": {
     "name": "CVE-2026-19445"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -947,7 +947,7 @@
    "vulnerability": {
     "name": "CVE-2026-19553"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -964,7 +964,7 @@
    "vulnerability": {
     "name": "CVE-2026-54369"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -981,7 +981,7 @@
    "vulnerability": {
     "name": "CVE-2026-54370"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -998,7 +998,7 @@
    "vulnerability": {
     "name": "CVE-2026-7210"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1015,7 +1015,7 @@
    "vulnerability": {
     "name": "CVE-2026-78410"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1044,7 +1044,7 @@
    "vulnerability": {
     "name": "CVE-2026-82049"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1061,7 +1061,7 @@
    "vulnerability": {
     "name": "CVE-2026-85746"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1090,7 +1090,7 @@
    "vulnerability": {
     "name": "CVE-2026-85748"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1119,7 +1119,7 @@
    "vulnerability": {
     "name": "CVE-2026-86047"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1148,7 +1148,7 @@
    "vulnerability": {
     "name": "CVE-2026-92262"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1177,7 +1177,7 @@
    "vulnerability": {
     "name": "CVE-2026-97380"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "under_investigation",
    "products": [
     {
@@ -1206,7 +1206,7 @@
    "vulnerability": {
     "name": "CVE-2026-56391"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "not_affected",
    "justification": "vulnerable_code_not_present",
    "impact_statement": "The package coreutils 9.5-1ubuntu2+0.0.0~ubuntu25 in this image is an empty transitional package (it owns no file outside its documentation directory). The code the advisory is about is in gnu-coreutils 9.7-3ubuntu2.1, which is a version the advisory lists as fixed.",
@@ -1225,7 +1225,7 @@
    "vulnerability": {
     "name": "CVE-2025-5278"
    },
-   "timestamp": "2026-12-24T11:36:57Z",
+   "timestamp": "2026-12-24T12:16:28Z",
    "status": "not_affected",
    "justification": "vulnerable_code_not_present",
    "impact_statement": "The package coreutils 9.5-1ubuntu2+0.0.0~ubuntu25 in this image is an empty transitional package (it owns no file outside its documentation directory). The code the advisory is about is in gnu-coreutils 9.7-3ubuntu2.1, which is a version the advisory lists as fixed.",

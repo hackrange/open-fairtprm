@@ -65,7 +65,7 @@ Nothing new. All collection happens when the image is built; an installation nee
 - Usage classes describe packages, not single vulnerable functions.
 - Front-end files without a stated version cannot be matched against advisories; they are named in the report.
 - The fix status is the one in the scanner database for this release; it does not show whether the distribution has finished triage.
-- The files are not signed and no build attestation is published yet.
+- The image and its CycloneDX file are signed; the other files here are not, and no build attestation is published yet.
 
 ## Contact
 

@@ -508,6 +508,9 @@ docker pull dockerregistry.fairtprm.com/fairtprm@sha256:<digest>
 `docs/sbom/history/` keeps one record per assessed build with its digest and date.
 A pinned installation gets security updates only when you change the digest.
 
+**Check the signature (optional).** Each build of the current release is signed.
+[docs/signing](docs/signing/README.md) has the public key and the commands.
+
 **List the versions the registry offers:**
 
 ```bash
