@@ -65,7 +65,7 @@ $tier1Sql = "
         SELECT
             vor.id,
             AVG(srs.score) AS srs_raw,
-            AVG(srs.score) / :srs_max1 * 100 AS srs_pct,
+            AVG(srs.score / COALESCE(srs.max_score, :srs_max1)) * 100 AS srs_pct,
             (SELECT AVG(sh.score) FROM vendor_shodan_scores sh
               WHERE sh.vendor_onboarding_id = vor.id
                 AND sh.scored_at >= :start1
@@ -106,7 +106,7 @@ if ($orgDomain !== '') {
             vor.vendor_domain,
             (SELECT COUNT(*) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s1 AND s.scored_at <= :e1) AS srs_samples,
             (SELECT ROUND(AVG(s.score), 2) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s2 AND s.scored_at <= :e2 AND s.score > 0) AS srs_raw,
-            (SELECT ROUND(AVG(s.score) / :srs_max2 * 100, 2) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s3 AND s.scored_at <= :e3 AND s.score > 0) AS srs_pct,
+            (SELECT ROUND(AVG(s.score / COALESCE(s.max_score, :srs_max2)) * 100, 2) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s3 AND s.scored_at <= :e3 AND s.score > 0) AS srs_pct,
             (SELECT COUNT(*) FROM vendor_shodan_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s4 AND s.scored_at <= :e4) AS shodan_samples,
             (SELECT ROUND(AVG(s.score), 2) FROM vendor_shodan_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s5 AND s.scored_at <= :e5 AND s.score > 0) AS shodan_pct
         FROM vendor_onboarding_requests vor

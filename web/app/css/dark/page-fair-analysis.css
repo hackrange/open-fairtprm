@@ -36,6 +36,8 @@ html[data-theme="dark"] .enrichment-badge { background: #1a241c; color: #9ee0a5 
 html[data-theme="dark"] .enrichment-loading { background: #1f1b0b; color: #c5a253 }
 html[data-theme="dark"] .footer-modern, html[data-theme="dark"] .bg-gray-13 { background-color: var(--theme-footer-color) !important; color: #ffffff }
 html[data-theme="dark"] .footer-modern .rights { color: rgba(255, 255, 255, 0.7) }
+html[data-theme="dark"] .fair-iso-note { color: #f89c70 }
+html[data-theme="dark"] .fair-count-note { color: #a3a3a3 }
 /* Hand-written fixes. */
 html[data-theme="dark"] .section-header h3 { color: #ffffff; }
 

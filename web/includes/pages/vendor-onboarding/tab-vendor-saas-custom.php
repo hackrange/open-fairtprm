@@ -61,7 +61,7 @@
 
                 <?php
                 // Check if user can create FAIR analysis from this onboarding
-                $canCreateFairAnalysis = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm');
+                $canCreateFairAnalysis = canUseFair() && $acl->hasGroup(['administrator', 'cyber_tprm', 'legal']);
                 ?>
 
                 <?php if ($editMode && $canCreateFairAnalysis && in_array($request['status'], ['draft', 'submitted', 'in_review', 'approved'])): ?>

@@ -19,6 +19,11 @@
         .field-value { color: #374151; white-space: pre-wrap; overflow-wrap: anywhere; }
         .field-note { color: #6b7280; font-size: 12px; line-height: 1.6; margin: 0; }
         .result-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 6px; padding: 10px 14px; margin: 16px 0 0; font-size: 13px; }
+        .version-banner { margin: 0 0 20px; }
+        .version-table { width: 100%; border-collapse: collapse; font-size: 13px; color: #374151; }
+        .version-table th, .version-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+        .version-table th { color: #6b7280; font-weight: 500; }
+        .version-scroll { overflow-x: auto; }
         .factor-list { margin: 0 0 6px; padding-left: 18px; font-size: 13px; color: #374151; line-height: 1.7; }
         @media (max-width: 700px) { .field-row { grid-template-columns: 1fr; gap: 4px; } }
         @media print {

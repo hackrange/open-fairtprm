@@ -193,6 +193,14 @@
                 if (iso27001Input && data.has_valid_iso_27001) {
                     iso27001Input.checked = true; fieldsPopulated++;
                 }
+                var isoNote = document.getElementById('isoCertNote');
+                var iso = data.iso_certificate || {};
+                if (isoNote) {
+                    isoNote.hidden = iso.state !== 'expired' && iso.state !== 'undated';
+                    isoNote.textContent = iso.state === 'expired'
+                        ? <?php echo json_encode(t('fair-analysis.iso_expired'), JSON_HEX_TAG | JSON_HEX_AMP); ?>.replace('%s', iso.expiry)
+                        : <?php echo json_encode(t('fair-analysis.iso_undated'), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+                }
 
                 // Certifications
                 setIfEmpty('certifications', data.certifications);
@@ -229,6 +237,7 @@
                 setIfEmpty('risk_assessment', data.risk_assessment);
                 setIfEmpty('vendor_risk_assessment', data.vendor_risk_assessment);
                 setIfEmpty('compliance_data', data.compliance_data);
+                setIfEmpty('compliance', data.compliance);
                 setIfEmpty('medium_of_data', data.medium_of_data);
                 setIfEmpty('security_questionnaire', data.security_questionnaire);
                 setIfEmpty('vendor_performance', data.vendor_performance);
@@ -352,13 +361,13 @@
                 if (domainInput) domainInput.value = vendor.domain || '';
 
                 // Fill basic fields from search results
-                if (piiInput && (!piiInput.value || piiInput.value === '0') && vendor.pii_record_count != null) {
+                if (piiInput && (!piiInput.value || piiInput.value === '0') && vendor.pii_record_count > 0) {
                     piiInput.value = vendor.pii_record_count;
                 }
-                if (spiiInput && (!spiiInput.value || spiiInput.value === '0') && vendor.spii_record_count != null) {
+                if (spiiInput && (!spiiInput.value || spiiInput.value === '0') && vendor.spii_record_count > 0) {
                     spiiInput.value = vendor.spii_record_count;
                 }
-                if (soxInput && (!soxInput.value || soxInput.value === '0') && vendor.sox_record_count != null) {
+                if (soxInput && (!soxInput.value || soxInput.value === '0') && vendor.sox_record_count > 0) {
                     soxInput.value = vendor.sox_record_count;
                 }
                 if (businessImpactInput && !businessImpactInput.value && vendor.business_impact) {

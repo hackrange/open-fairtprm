@@ -148,7 +148,7 @@ trait CyberTodoServiceSources
                 SELECT MAX(scored_at) FROM vendor_srs_scores
                 WHERE vendor_onboarding_id = r.id AND scored_at < curr.scored_at
             )
-            AND prev.score > 0 AND r.current_srs_score IS NOT NULL
+            AND prev.score > 0 AND r.current_srs_score IS NOT NULL AND prev.source <=> curr.source
             AND ((prev.score - curr.score) / prev.score * 100) >= 10
             ORDER BY percent_drop DESC
             LIMIT 100

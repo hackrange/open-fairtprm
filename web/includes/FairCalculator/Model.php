@@ -93,8 +93,8 @@ trait FairCalculatorModel
     }
 
     /**
-     * The yearly loss and everything that follows from it: caps, rating, suggested coverage. Every way of getting an
-     * estimate (form, AI, import) ends here, so the saved figures always belong together.
+     * The yearly loss and everything that follows from it: caps, rating, suggested coverage. Form and
+     * import both end here, so the saved figures always belong together.
      */
     private static function finish(array $results, array $data): array
     {
@@ -104,29 +104,6 @@ trait FairCalculatorModel
         $results['risk_level'] = self::determineRiskLevel($results['annualized_loss_expectancy']);
         $results['recommended_liability'] = self::calculateRecommendedLiability($results['annualized_loss_expectancy']);
         return $results;
-    }
-
-    /** The calculated results with the AI's frequency and losses in place; all other figures are worked out from them. */
-    public static function withAiEstimates(array $results, array $estimates, array $data): array
-    {
-        $num = fn($k) => max(0.0, (float)($estimates[$k] ?? 0));
-        // The estimates name the tier rule when it is in them already
-        $tier = isset($estimates['tier_factor']) ? 1.0 : ($results['tier_factor'] ?? 1.0);
-        $results['loss_event_frequency'] = min(self::LEF_CEILING, $num('loss_event_frequency')) * $tier;
-        $results['primary_loss'] = $num('primary_loss_magnitude');
-        $results['secondary_loss'] = $num('secondary_loss_magnitude');
-        $results['loss_magnitude'] = $results['primary_loss'] + $results['secondary_loss'];
-        $results['low_exposure_cap_applied'] = $results['revenue_cap_applied'] = false;
-        return self::finish($results, $data);
-    }
-
-    /** Loss per event before any cap: 'primary' and 'secondary'. What the AI's estimates are held to. */
-    public static function expectedLosses(array $data, ?int $vendorOnboardingId = null): array
-    {
-        $parts = [];
-        $primary = self::calculatePrimaryLoss($data, $parts);
-        $upguard = $vendorOnboardingId ? self::getUpGuardIntelligence($vendorOnboardingId) : ['available' => false];
-        return ['primary' => $primary, 'secondary' => self::calculateSecondaryLoss($data, $parts, $upguard)] + $parts;
     }
 
     /**

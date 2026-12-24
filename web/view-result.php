@@ -40,6 +40,10 @@ require __DIR__ . '/includes/pages/view-result/access.php';
 if (!$analysis) {
     redirect('fair_results.php');
 }
+// The saved states; ?version=N shows one of them in place of the current one, under the same access rule
+$versions = new FairAnalysisVersions($db, $encryption);
+$versionRows = $versions->all($analysisId);
+$shownVersion = isset($_GET['version']) ? $versions->one($analysisId, (int)$_GET['version']) : null;
 
 // Decrypt all the encrypted fields. Most of the analysis data is stored encrypted
 // at rest because it contains sensitive vendor security information. The whitelist
@@ -54,6 +58,7 @@ foreach ($analysis as $key => $value) {
         $analysis[$key] = $encryption->decrypt($value);
     }
 }
+if ($shownVersion) $analysis = $shownVersion['analysis'] + $analysis;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -95,7 +100,7 @@ foreach ($analysis as $key => $value) {
                         <p class="result-vendor"><?php echo e(t('view-result.vendor')); ?> <?php echo e($analysis['vendor_name']); ?></p>
                     </div>
                     <div class="result-actions no-print">
-                        <?php if (!$legalVendorId): ?>
+                        <?php if (!$legalVendorId && !$shownVersion): ?>
                         <a href="fair-analysis.php?id=<?php echo $analysisId; ?>" class="btn btn-primary"><?php echo e(t('view-result.edit')); ?></a>
                         <a href="download-pdf.php?id=<?php echo $analysisId; ?>" class="btn btn-secondary" target="_blank"><?php echo e(t('view-result.download_pdf')); ?></a>
                         <?php endif; ?>
@@ -117,8 +122,13 @@ foreach ($analysis as $key => $value) {
                     <div><strong><?php echo e(t('view-result.last_updated')); ?></strong> <?php echo date('M d, Y H:i', strtotime($analysis['updated_at'])); ?></div>
                 </div>
 
+<?php if ($shownVersion): ?>
+                <p class="result-warning version-banner"><?php echo e(t('view-result.version_banner', date('M d, Y H:i', strtotime($shownVersion['saved_at'])))); ?>
+                    <a href="view-result.php?id=<?php echo $analysisId; ?>"><?php echo e(t('view-result.version_current')); ?></a></p>
+<?php endif; ?>
 <?php require __DIR__ . '/includes/pages/view-result/view/results.php'; ?>
 <?php require __DIR__ . '/includes/pages/view-result/view/inputs.php'; ?>
+<?php require __DIR__ . '/includes/pages/view-result/view/versions.php'; ?>
             </main>
         </div>
 

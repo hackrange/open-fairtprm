@@ -7569,6 +7569,7 @@ DELETE gp FROM `acl_group_permissions` gp
         'annual_review.read', 'annual_review.create', 'annual_review.read_assigned',
         'assessment.create', 'assessment.read', 'assessment.update', 'assessment.delete',
         'srs.view', 'srs.rescore')
+   AND NOT (g.group_name = 'legal' AND p.permission_code = 'analysis.create')
    AND (   (g.group_name IN ('procurement', 'legal') AND p.permission_code NOT IN (
               'onboarding.create', 'onboarding.read', 'onboarding.update_own', 'onboarding.assign_stakeholder',
               'analysis.read', 'assessment.read', 'srs.view', 'annual_review.read', 'annual_review.create'))
@@ -9681,3 +9682,47 @@ Example: https://www.example.com/legal/ccpa-privacy-policy', @ccpa_url_pos, 'ccp
 FROM DUAL WHERE @ccpa_url_sec IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'ccpa_policy_url_question');
 INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
 SELECT 'ccpa_policy_url_question', '1', 'Marker: the CCPA questionnaire got its policy URL question' FROM DUAL WHERE @ccpa_url_sec IS NOT NULL;
+
+-- Record counts: "not answered" is NULL, never 0. A 0 says the vendor holds none. Counts saved before are not changed.
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tprm_results'
+  AND COLUMN_NAME IN ('pii_record_count', 'spii_record_count', 'sox_record_count') AND COALESCE(COLUMN_DEFAULT, 'NULL') <> 'NULL');
+SET @s = IF(@c > 0, 'ALTER TABLE `tprm_results`
+  MODIFY COLUMN `pii_record_count` int(10) unsigned DEFAULT NULL COMMENT ''Number of PII records; NULL = not answered'',
+  MODIFY COLUMN `spii_record_count` int(10) unsigned DEFAULT NULL COMMENT ''Number of SPII records; NULL = not answered'',
+  MODIFY COLUMN `sox_record_count` int(10) unsigned DEFAULT NULL COMMENT ''Number of SOX records; NULL = not answered''', 'DO 0');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_onboarding_requests'
+  AND COLUMN_NAME IN ('pii_record_count', 'spii_record_count', 'sox_record_count') AND COALESCE(COLUMN_DEFAULT, 'NULL') <> 'NULL');
+SET @s = IF(@c > 0, 'ALTER TABLE `vendor_onboarding_requests`
+  MODIFY COLUMN `pii_record_count` int(10) unsigned DEFAULT NULL COMMENT ''Number of PII records; NULL = not answered'',
+  MODIFY COLUMN `spii_record_count` int(10) unsigned DEFAULT NULL COMMENT ''Number of SPII records; NULL = not answered'',
+  MODIFY COLUMN `sox_record_count` int(10) unsigned DEFAULT NULL COMMENT ''Number of SOX records; NULL = not answered''', 'DO 0');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- Every saved state of a FAIR analysis, never changed afterwards. Goes with its analysis.
+CREATE TABLE IF NOT EXISTS `fair_analysis_versions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `analysis_id` int(10) unsigned NOT NULL,
+  `saved_by` int(10) unsigned DEFAULT NULL,
+  `saved_at` datetime NOT NULL COMMENT 'Application time zone, like tprm_results',
+  `event` varchar(20) NOT NULL COMMENT 'original, created, edited, imported or prepared',
+  `status` varchar(20) NOT NULL DEFAULT '',
+  `snapshot` longtext NOT NULL COMMENT 'Encrypted JSON: inputs, figures and what they were based on',
+  PRIMARY KEY (`id`),
+  KEY `idx_analysis` (`analysis_id`, `id`),
+  CONSTRAINT `fk_fair_versions_analysis` FOREIGN KEY (`analysis_id`) REFERENCES `tprm_results` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_versions_user` FOREIGN KEY (`saved_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Saved states of FAIR analyses';
+
+-- Which rating source gave a score, and that source's highest score: scales differ, so scores compare only within one.
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_srs_scores' AND COLUMN_NAME = 'source');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_srs_scores` ADD COLUMN `source` varchar(30) DEFAULT NULL COMMENT ''Rating source of this score'',
+  ADD COLUMN `max_score` int(11) DEFAULT NULL COMMENT ''Highest score of that source at the time''', 'DO 0');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @srs_src = COALESCE((SELECT NULLIF(config_value, '') FROM app_config WHERE config_key = 'srs_rating_provider' LIMIT 1), 'upguard');
+SET @srs_max = COALESCE((SELECT NULLIF(CAST(config_value AS UNSIGNED), 0) FROM app_config WHERE config_key = 'upguard_max_score' LIMIT 1), 950);
+UPDATE `vendor_srs_scores` SET `source` = @srs_src, `max_score` = @srs_max WHERE `source` IS NULL AND `score` <= @srs_max;
+
+-- Legal performs FAIR analyses of vendors (its own; others' stay read-only).
+INSERT IGNORE INTO `acl_group_permissions` (`group_id`, `permission_id`)
+SELECT g.id, p.id FROM `acl_groups` g JOIN `acl_permissions` p WHERE g.group_name = 'legal' AND p.permission_code = 'analysis.create';

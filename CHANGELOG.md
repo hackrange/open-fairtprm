@@ -49,8 +49,40 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **New FAIR figures of insured vendors are lower.** Saved results stay as they
   are. The FAIR dashboard lists the ones to submit again, with the reason; if a
   result was used for a contract or an approval, look at it first.
+- **FAIR analyses need all three record counts.** Submitting one, on the form
+  or by import, asks for the number of PII, SPII and SOX records; enter 0 when
+  the vendor holds none. Drafts may leave them empty. An import file needs all
+  three columns filled. In the API an unanswered count is now empty, not 0.
+- **The AI no longer sets FAIR figures.** Analyses that were saved with an AI
+  estimate keep their figure and are listed on the FAIR dashboard. Submit them
+  again for the calculated one; it is usually lower.
+- **Expired ISO 27001 certificates no longer lower a FAIR figure.** Saved
+  results stay as they are. Open and submit an analysis again and the yearly
+  loss of a vendor with an expired certificate is higher.
+- **Changing the rating source removes the current scores.** Each source has
+  its own scale. Vendors are scored again by the new source; past scores stay
+  in the history.
+- **Legal can perform FAIR analyses.** The Legal group gets the permission to
+  create them with this update.
 
 ### Added
+- **FAIR dashboard: active vendors and evaluations apart.** The expected yearly
+  loss counts active (approved) vendors only. A second line shows vendors that
+  are still being evaluated: what they would add. Inactive, rejected and
+  unlisted vendors are named but not counted, and the list shows each vendor's
+  status. A new draft no longer takes the vendor's completed figure out of the
+  sum.
+- **FAIR dashboard: one total for the company.** Administrators, Cyber TPRM and
+  Legal see the latest completed analysis of each vendor, whoever made it, with
+  the analyst's name. Legal sees those of vendors on file. Everyone else still
+  sees only their own, and only the author can edit an analysis.
+- **FAIR analyses keep their history.** Every save is kept with its inputs, its
+  figures and what they were based on. The result page lists the saved versions
+  and opens each of them. An analysis saved before this update keeps its state
+  as the first version when it is edited.
+- **Legal performs FAIR analyses of vendors.** Legal starts one from the
+  vendor's page or the FAIR menu and edits its own. Analyses of others stay
+  read-only for Legal; auditors and procurement are unchanged.
 - **Signed images.** Each published build and its bill of materials are now
   signed. `docs/signing` has the public key, the commands to check an image and
   what a signature does and does not tell you. Checking is optional; nothing
@@ -818,6 +850,25 @@ project adheres to [Semantic Versioning](https://semver.org/).
   the Subprocessors export contains the subprocessors.
 - **Shadow SaaS.** File sharing and MFA are stored as Yes or No whatever the
   import file says. A CSV import refuses an unknown value and names the row.
+- **FAIR: the AI raised the yearly loss.** It guessed how often a loss happens,
+  mostly too high, and gave different figures for the same answers. Now the
+  calculation alone sets every figure. Assisted Analysis explains the result
+  and lists what to check. Its text can be added to the vendor risk notes,
+  which the calculation does not read.
+- **FAIR: expired certificates counted as valid.** An ISO 27001 certificate
+  lowered the yearly loss by 45% whatever its expiry date. Now it counts up to
+  that date only. One without a date does not count until someone checks it and
+  ticks the box; the form says so.
+- **FAIR: an unanswered record count was saved as 0.** The vendor could then be
+  held at $1,000 a year. The $1,000 rule now needs three answered zeros, and
+  the dashboard lists earlier results held at $1,000 to confirm.
+- **FAIR: only the newest questionnaire was read.** A new certificate hid the
+  answers of an older questionnaire. All completed ones count now, the newest
+  answer first. The vendor lookup on the form read none of them, nor the
+  certificates among the vendor's documents; it does now.
+- **Rating source: mixed scales.** After switching to another source, old
+  scores were measured on the new source's scale until each vendor was scored
+  again. History, trends and the compliance report keep the scales apart.
 - **FAIR: a vendor's insurance raised its risk.** The coverage limit was counted
   as a loss, twice over. It is now shown for comparison only. Answering Yes to
   the insurance question no longer fills in a limit of $500,000, and an unknown

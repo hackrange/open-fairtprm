@@ -154,9 +154,9 @@
                             'saml_sso_support' => $row['saml_sso_support'] ?: '',
                             'is_saas' => $row['is_saas'] ?: '',
                             // FAIR fields -- numeric values clamped to 0 minimum
-                            'pii_record_count' => max(0, intval($row['pii_record_count'] ?? 0)),
-                            'spii_record_count' => max(0, intval($row['spii_record_count'] ?? 0)),
-                            'sox_record_count' => max(0, intval($row['sox_record_count'] ?? 0)),
+                            'pii_record_count' => trim((string)($row['pii_record_count'] ?? '')) === '' ? null : max(0, intval($row['pii_record_count'])),
+                            'spii_record_count' => trim((string)($row['spii_record_count'] ?? '')) === '' ? null : max(0, intval($row['spii_record_count'])),
+                            'sox_record_count' => trim((string)($row['sox_record_count'] ?? '')) === '' ? null : max(0, intval($row['sox_record_count'])),
                             'business_impact' => !empty($row['business_impact']) ? floatval($row['business_impact']) : null,
                             // VSU field
                             'vsu_onboarded' => $row['vsu_onboarded'] ?: '',

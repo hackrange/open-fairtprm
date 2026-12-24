@@ -131,7 +131,7 @@
         <tr><td><strong>GRC Contributors</strong></td><td>有限 GRC 访问权限 &mdash; 完成分配的任务、提供证据、回答分配的评估问题，以及查看分配给您的整改计划和风险</td></tr>
         <tr><td><strong>Auditor</strong></td><td>TPRM 和 GRC 模块的<strong>只读访问权限</strong> &mdash; 可查看所有内容、下载证据和生成报告，但无法创建、编辑或删除。在供应商页面上，这包括文档、评估和案例管理；每次下载都会记录。</td></tr>
         <tr><td><strong>采购</strong></td><td>创建和管理供应商引入请求、上传供应商文件、跟进网络审查，以及向法务提交合同请求</td></tr>
-        <tr><td><strong>法务</strong></td><td>与采购相同的供应商访问权限，外加 CCPA 供应商、发送法务评估并审查其差距、管理合同 (CLM)，以及为谈判阅读供应商的 FAIR 和 SRS 详情</td></tr>
+        <tr><td><strong>法务</strong></td><td>与采购相同的供应商访问权限，外加 CCPA 供应商、发送法务评估并审查其差距、管理合同 (CLM)，为谈判阅读供应商的 FAIR 和 SRS 详情，以及对供应商执行 FAIR 分析（每人只能编辑自己的分析）</td></tr>
         <tr><td><strong>签署授权人</strong></td><td>仅在 CLM 启用时：当法务指派时，在应用内代表公司签署合同。请参阅<a href="#legal-clm-signing-authorities">签署授权人</a></td></tr>
         <tr><td><strong>Stakeholder</strong></td><td>查看自己的供应商请求并响应分配给他们的任务</td></tr>
         <tr><td><strong>Posture Management</strong></td><td>仅在已连接 Grip 时可用：查看管理员授予的已连接 SaaS 租户的影子 SaaS <strong>态势管理</strong>和 <strong>ITDR</strong>，并为其发现<strong>申请</strong>豁免。请参阅<a href="#posture-management-role">态势管理角色</a>。</td></tr>
@@ -1050,13 +1050,13 @@
 <div class="doc-section" id="tprm-srs">
     <h2>SRS 评分（安全评级）</h2>
     <p>SRS 评分根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商给出自动化的外部安全评分。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">SRS 评分</span> 可查看每个供应商的评分、搜索 CVE 或重新为供应商评分。</p><p>关闭 UpGuard 等评级来源后，供应商下次评分时会移除该来源留下的分数。历史分数会保留，供合规报告使用。</p>
-    <p>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SRS</span> 中选择评分来源。同一时间只有一个评级来源处于启用状态：<strong>UpGuard</strong>（默认）、<strong>Bitsight</strong>、<strong>SecurityScorecard</strong> 或 <strong>Black Kite</strong>，每个来源都有自己的选项卡，并使用您在该公司的账户。<strong>Shodan</strong> 可与之并用。供应商按其层级对应的周期重新评分。</p>
+    <p>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SRS</span> 中选择评分来源。同一时间只有一个评级来源处于启用状态：<strong>UpGuard</strong>（默认）、<strong>Bitsight</strong>、<strong>SecurityScorecard</strong> 或 <strong>Black Kite</strong>，每个来源都有自己的选项卡，并使用您在该公司的账户。<strong>Shodan</strong> 可与之并用。供应商按其层级对应的周期重新评分。每个来源都有自己的评分尺度：切换到其他来源时，当前评分会被移除，并由新来源重新为每个供应商评分；带日期的历史记录会保留旧评分。</p>
 </div>
 
 <div class="doc-section" id="tprm-fair">
     <h2>FAIR 分析</h2>
     <p><strong>FAIR</strong>（Factor Analysis of Information Risk，信息风险因素分析）是一种定量风险模型，用于估算供应商安全事件可能造成的财务损失。</p>
-    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> 创建和查看分析。</p><p>仪表板显示所有已完成分析的预期年度损失、供应商在各风险级别中的分布，以及每个供应商的最新分析。只有明确说明控制措施已实施或缺失的备注才会计入；结果页面会列出已计入的备注。业务影响留空时，中断按 $0 计算。不持有记录、不共享数据且影响低于 $10,000 的供应商，年度损失上限为 $1,000。如果供应商持有记录但旧结果被限制为 $1,000，页面会作出提示：请打开并重新提交。该数值是点估计，不是模拟结果。供应商的保额上限仅供比较，不影响损失；建议保额按年度损失的 3 倍计算。如果仪表板列出需要重新提交的分析，说明其数值按旧规则保存。</p>
+    <p>导航至 <span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Modules</span> &rarr; <span class="menu-label">FAIR Analysis</span> 创建和查看分析。</p><p>仪表板显示活跃（已批准）供应商的预期年度损失，并单独一行显示评估中供应商的预期年度损失、各组在风险级别中的分布，以及每个供应商的最新分析。只有明确说明控制措施已实施或缺失的备注才会计入；结果页面会列出已计入的备注。业务影响留空时，中断按 $0 计算。不持有记录、不共享数据且影响低于 $10,000 的供应商，年度损失上限为 $1,000。如果供应商持有记录但旧结果被限制为 $1,000，页面会作出提示：请打开并重新提交。该数值是点估计，不是模拟结果。供应商的保额上限仅供比较，不影响损失；建议保额按年度损失的 3 倍计算。如果仪表板列出需要重新提交的分析，说明其数值按旧规则保存。提交时需要填写全部三项记录数量；仅当供应商不持有记录时才填 0。ISO 27001 证书仅在到期日之前降低数值；没有日期的证书在您自行勾选之前不计入。答案来自该供应商所有已完成的问卷，以最新的为先。每次保存都会保留：结果页面会列出各版本及其数值。管理员启用<strong>辅助分析</strong>后，AI 可以解释计算出的数值并列出需要核实的事项。它绝不设定或更改任何数值。管理员、Cyber TPRM 和法务可查看全公司总额以及所有人对已登记供应商的分析；其他人只能查看自己的。只有作者可以编辑分析。</p>
 </div>
 
 <div class="doc-section" id="tprm-fourth-party">

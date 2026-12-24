@@ -1,41 +1,85 @@
 <?php
-// fair_dashboard.php: The user's latest analysis of each vendor and the figures above the list. Included in place;
-// runs in the page's scope.
+// fair_dashboard.php: The latest analysis of each vendor and the figures above the list. Administrators, Cyber TPRM and
+// Legal see the whole company; anyone else their own analyses. Included in place; runs in the page's scope.
 require_once __DIR__ . '/../../FairCalculator.php';
-$recentAnalyses = [];
+$companyWide = $isAdmin || hasGroup(['cyber_tprm', 'legal']);
+// Legal opens other people's analyses only when the vendor is on file (view-result/access.php): same here
+$onFileOnly = $companyWide && !$isAdmin && !hasGroup('cyber_tprm');
+$ownOnly = $companyWide ? '' : ' WHERE user_id = :user_id';
+$ownParam = $companyWide ? [] : [':user_id' => $user['id']];
+$recentAnalyses = $completedRows = [];
 try {
+    // One row for each vendor and author, so that nobody's analysis hides behind another person's
     $recentAnalyses = Database::getInstance()->fetchAll(
-        "SELECT r.id, r.vendor_name, r.vendor_domain, r.status, r.risk_output, r.security_score, r.ale, r.updated_at
+        "SELECT r.id, r.user_id, r.vendor_name, r.vendor_domain, r.status, r.risk_output, r.security_score, r.ale, r.updated_at, u.full_name AS author
            FROM tprm_results r
-           JOIN (SELECT MAX(id) AS max_id FROM tprm_results WHERE user_id = :user_id GROUP BY vendor_name) latest
-             ON r.id = latest.max_id
+           JOIN (SELECT MAX(id) AS max_id FROM tprm_results{$ownOnly} GROUP BY vendor_name, user_id) latest ON r.id = latest.max_id
+           LEFT JOIN users u ON u.id = r.user_id
           ORDER BY r.updated_at DESC, r.id DESC",
-        [':user_id' => $user['id']]
+        $ownParam
+    );
+    $completedRows = Database::getInstance()->fetchAll(
+        "SELECT user_id, vendor_name, vendor_domain, risk_output, ale FROM tprm_results" . ($ownOnly ?: ' WHERE 1 = 1') . " AND status = 'completed'
+          ORDER BY COALESCE(completed_at, created_at) DESC, id DESC",
+        $ownParam
     );
 } catch (Throwable $e) {
     error_log('FAIR dashboard: ' . $e->getMessage());
 }
 
-$riskMix = array_fill_keys(['Critical', 'Very High', 'High', 'Medium', 'Low', 'Very Low'], 0);
-$completedCount = 0;
-$totalAle = 0.0;
-$encryption = new Encryption();
-foreach ($recentAnalyses as &$row) {
-    // A draft has no figure of its own, even when it was completed once before
-    $row['ale_value'] = null;
-    if ($row['status'] !== 'completed') continue;
-    $completedCount++;
-    $plain = !empty($row['ale']) ? $encryption->decrypt($row['ale']) : false;
-    if (is_numeric($plain)) {
-        $row['ale_value'] = (float)$plain;
-        $totalAle += (float)$plain;
+// Where each vendor stands: approved is active; before that it is being evaluated. The rest is no risk of today:
+// inactive, rejected, or an analysis that belongs to no vendor on file. Two records of one name: the active one counts.
+$vendorStage = ['name' => [], 'domain' => []];
+$stageRank = ['active' => 0, 'evaluated' => 1, 'other' => 2];
+foreach (Database::getInstance()->fetchAll('SELECT id, vendor_name, vendor_domain, status FROM vendor_onboarding_requests ORDER BY id') as $v) {
+    $stage = match ($v['status']) { 'approved' => 'active', 'inactive', 'rejected' => 'other', default => 'evaluated' };
+    foreach (['name', 'domain'] as $by) {
+        $key = mb_strtolower(trim((string)$v["vendor_$by"]));
+        $known = $vendorStage[$by][$key] ?? null;
+        if ($key !== '' && (!$known || $stageRank[$stage] < $stageRank[$known['stage']])) $vendorStage[$by][$key] = 
+            ['stage' => $stage, 'vendor_status' => $v['status'] ?? 'draft', 'vendor_key' => 'v' . $v['id']];
     }
-    if (isset($riskMix[$row['risk_output']])) $riskMix[$row['risk_output']]++;
+}
+$stageOf = function (array $row) use ($vendorStage): array {
+    foreach (['name', 'domain'] as $by) {
+        $key = mb_strtolower(trim((string)$row["vendor_$by"]));
+        if ($key !== '' && isset($vendorStage[$by][$key])) return $vendorStage[$by][$key];
+    }
+    return ['stage' => 'other', 'vendor_status' => '', 'vendor_key' => 'n' . mb_strtolower(trim((string)$row['vendor_name']))];
+};
+
+$mayList = fn(array $row): bool => !$onFileOnly || (int)$row['user_id'] === (int)$user['id'] || $stageOf($row)['vendor_status'] !== '';
+$recentAnalyses = array_values(array_filter($recentAnalyses, $mayList));
+
+$encryption = new Encryption();
+$aleOf = function (array $row) use ($encryption): ?float {
+    $plain = !empty($row['ale']) ? $encryption->decrypt($row['ale']) : false;
+    return is_numeric($plain) ? (float)$plain : null;
+};
+$completedCount = 0;
+foreach ($recentAnalyses as &$row) {
+    $row += $stageOf($row) + ['mine' => (int)$row['user_id'] === (int)$user['id']];
+    // A draft has no figure of its own, even when it was completed once before
+    $row['ale_value'] = $row['status'] === 'completed' ? $aleOf($row) : null;
+    if ($row['status'] === 'completed') $completedCount++;
 }
 unset($row);
+
+// The sums: the latest completed analysis of each vendor, whoever made it. A new draft does not take a risk away, and
+// two analyses of one vendor count once.
+$emptyMix = array_fill_keys(['Critical', 'Very High', 'High', 'Medium', 'Low', 'Very Low'], 0);
+$totals = array_fill_keys(['active', 'evaluated', 'other'], ['ale' => 0.0, 'count' => 0, 'mix' => $emptyMix]);
+$summed = [];
+foreach (array_filter($completedRows, $mayList) as $done) {
+    ['stage' => $stage, 'vendor_key' => $key] = $stageOf($done);
+    if (isset($summed[$key])) continue;
+    $summed[$key] = true;
+    $totals[$stage]['count']++;
+    $totals[$stage]['ale'] += $aleOf($done) ?? 0.0;
+    if (isset($emptyMix[$done['risk_output']])) $totals[$stage]['mix'][$done['risk_output']]++;
+}
 $vendorCount = count($recentAnalyses);
 $draftCount = $vendorCount - $completedCount;
-$rated = array_sum($riskMix);
 $canCreate = hasPermission('analysis.create');
 
 // Analyses whose figure would come out differently today: the latest of each vendor, everyone's for the oversight roles

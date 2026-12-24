@@ -68,10 +68,7 @@ $isCyberTPRM = hasGroup('cyber_tprm');
 $isStakeholderGroup = hasGroup('stakeholder');
 $isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM;
 
-$showFairModule = (hasPermission('analysis.create') ||
-                  hasPermission('analysis.read') ||
-                  $isCyberTPRM ||
-                  $isAdmin) && !$isStakeholderOnly;
+$showFairModule = canUseFair();
 
 $showSRSModule = ($isCyberTPRM || $isAdmin) && !$isStakeholderOnly;
 

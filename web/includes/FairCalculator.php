@@ -76,7 +76,7 @@ class FairCalculator
     const VULN_GRADE_C             = 1.00;  // Average         -> 0.20
     const VULN_GRADE_D             = 1.60;  // Below average   -> 0.32
     const VULN_GRADE_F             = 2.20;  // Failing         -> 0.44
-    const VULN_ISO_27001_DISCOUNT  = 0.55;  // ISO cert = 45% reduction (research-backed)
+    const VULN_ISO_27001_DISCOUNT  = 0.55;  // ISO cert = 45% reduction (the organization's rule)
     const VULN_NO_VULN_MGMT        = 1.5;   // No vuln management? 50% penalty
     const VULN_EXCELLENT_VULN_MGMT = 0.7;   // Automated scanning? Gold star. 30% off.
     const VULN_NO_PATCHING         = 1.4;   // Unpatched = 40% more vulnerable
@@ -152,7 +152,7 @@ class FairCalculator
     const LEF_CEILING = 1.0;
 
     /** Counts up when a rule of the calculation changes; stored with each result (see recheckReasons). */
-    const MODEL_VERSION = 2;
+    const MODEL_VERSION = 3;
 
     // ---------------------------------------------------------------
     // DEFAULT BREACH COSTS (fallbacks if app_config is empty)

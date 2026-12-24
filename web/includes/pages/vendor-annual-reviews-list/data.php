@@ -20,10 +20,7 @@ $isStakeholderGroup = $acl->hasGroup('stakeholder');
 $isStakeholderOnly = $isStakeholderGroup && !$isAdmin && !$isProcurement && !$isCyberTPRM;
 
 // Navigation visibility flags -- controls what shows up in the sidebar
-$showFairModule = (hasPermission('analysis.create') ||
-                  hasPermission('analysis.read') ||
-                  $isCyberTPRM ||
-                  $isAdmin) && !$isStakeholderOnly;
+$showFairModule = canUseFair();
 
 $showSRSModule = ($isCyberTPRM || $isAdmin) && !$isStakeholderOnly;
 $showOnboarding = $canReadAll || $canReadAssigned;

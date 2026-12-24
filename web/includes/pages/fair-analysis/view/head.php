@@ -158,5 +158,8 @@
         .footer-modern .footer-modern-body { padding: 20px 30px; width: 100%; }
         .footer-modern .rights { color: rgba(255,255,255,0.7); font-size: 13px; margin: 0; white-space: nowrap; }
         .footer-modern .brand img { max-height: 45px; }
+        .fair-iso-note { display: block; color: #92400e; font-size: 12px; margin-top: 4px; }
+        .fair-iso-note[hidden] { display: none; }
+        .fair-count-note { color: #666; font-size: 12px; margin: 0 0 8px; }
     </style>
 </head>

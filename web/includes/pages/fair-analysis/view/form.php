@@ -62,9 +62,6 @@
                 <form method="POST" action="fair-analysis.php<?php echo $editMode ? '?id=' . $analysisId : ''; ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
 
-                    <!-- AI Override hidden fields (populated by applyAIEstimates JS) -->
-                    <input type="hidden" name="ai_override_applied" id="ai_override_applied" value="">
-                    <input type="hidden" name="ai_job_id" id="ai_job_id" value="">
 
                     <!-- Vendor Information -->
                     <div class="section-header">
@@ -225,6 +222,8 @@
                                     </label>
                                 </div>
                                 <small style="color: #666; font-size: 12px;"><?php echo e(t('fair-analysis.hint_iso_indicates')); ?></small>
+                                <small id="isoCertNote" class="fair-iso-note"<?php if (!in_array($isoCertificate['state'] ?? '', ['expired', 'undated'], true)) echo ' hidden'; ?>><?php
+                                    echo e(($isoCertificate['state'] ?? '') === 'expired' ? t('fair-analysis.iso_expired', date('M j, Y', strtotime($isoCertificate['expiry']))) : t('fair-analysis.iso_undated')); ?></small>
                             </div>
                         </div>
 
@@ -283,25 +282,26 @@
                                       placeholder="<?php echo e(t('fair-analysis.ph_compliance_questionnaire')); ?>"><?php echo e($analysis['compliance_questionnaire'] ?? ''); ?></textarea>
                         </div>
 
+                        <p class="fair-count-note"><?php echo e(t('fair-analysis.counts_note')); ?></p>
                         <div class="form-row-3">
                             <div class="form-group">
                                 <label for="pii_record_count"><?php echo e(t('fair-analysis.lbl_pii_records')); ?></label>
                                 <input type="number" id="pii_record_count" name="pii_record_count" class="form-control" min="0"
-                                       value="<?php echo e($analysis['pii_record_count'] ?? '0'); ?>"
+                                       required value="<?php echo e((string)($analysis['pii_record_count'] ?? '')); ?>"
                                        placeholder="<?php echo e(t('fair-analysis.ph_pii_count')); ?>">
                                 <small style="color: #666; font-size: 12px;"><?php echo e($recordRateHint($calculationDefaults['pii_breach_cost_per_record'])); ?></small>
                             </div>
                             <div class="form-group">
                                 <label for="spii_record_count"><?php echo e(t('fair-analysis.lbl_spii_records')); ?></label>
                                 <input type="number" id="spii_record_count" name="spii_record_count" class="form-control" min="0"
-                                       value="<?php echo e($analysis['spii_record_count'] ?? '0'); ?>"
+                                       required value="<?php echo e((string)($analysis['spii_record_count'] ?? '')); ?>"
                                        placeholder="<?php echo e(t('fair-analysis.ph_spii_count')); ?>">
                                 <small style="color: #666; font-size: 12px;"><?php echo e($recordRateHint($calculationDefaults['spii_breach_cost_per_record'])); ?></small>
                             </div>
                             <div class="form-group">
                                 <label for="sox_record_count"><?php echo e(t('fair-analysis.lbl_sox_records')); ?></label>
                                 <input type="number" id="sox_record_count" name="sox_record_count" class="form-control" min="0"
-                                       value="<?php echo e($analysis['sox_record_count'] ?? '0'); ?>"
+                                       required value="<?php echo e((string)($analysis['sox_record_count'] ?? '')); ?>"
                                        placeholder="<?php echo e(t('fair-analysis.ph_sox_count')); ?>">
                                 <small style="color: #666; font-size: 12px;">$<?php echo number_format($calculationDefaults['sox_breach_penalty'], 2); ?> flat fine</small>
                             </div>
@@ -394,14 +394,16 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div id="aiConfidenceRow" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #fde68a; font-size: 13px;">
-                                    <strong><?php echo e(t('fair-analysis.lbl_confidence')); ?></strong> <span id="aiConfidence"></span>
+                                <p style="margin: 10px 0 0; font-size: 12px; color: #57534e;"><?php echo e(t('fair-analysis.review_figures_note')); ?></p>
+                                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #fde68a; font-size: 13px; color: #57534e;">
+                                    <strong><?php echo e(t('fair-analysis.review_explained')); ?></strong> <span id="aiReasoning"></span>
                                 </div>
-                                <div id="aiReasoningRow" style="margin-top: 8px; font-size: 13px; color: #57534e;">
-                                    <strong><?php echo e(t('fair-analysis.lbl_reasoning')); ?></strong> <span id="aiReasoning"></span>
+                                <div id="aiChecksRow" style="margin-top: 8px; font-size: 13px; color: #57534e;">
+                                    <strong><?php echo e(t('fair-analysis.review_checks')); ?></strong>
+                                    <ul id="aiChecks" style="margin: 4px 0 0; padding-left: 18px;"></ul>
                                 </div>
                                 <div style="margin-top: 15px; display: flex; gap: 10px;">
-                                    <button type="button" id="aiApplyBtn" class="btn btn-primary" style="font-size: 13px;"><?php echo e(t('fair-analysis.btn_apply_estimates')); ?></button>
+                                    <button type="button" id="aiNoteBtn" class="btn btn-primary" style="font-size: 13px;"><?php echo e(t('fair-analysis.btn_add_note')); ?></button>
                                     <button type="button" id="aiDismissBtn" class="btn btn-outline" style="font-size: 13px;"><?php echo e(t('fair-analysis.btn_dismiss')); ?></button>
                                 </div>
                             </div>
@@ -412,7 +414,7 @@
                     <!-- Form Actions -->
                     <div class="form-actions">
                         <a href="fair_results.php" class="btn btn-outline"><?php echo e(t('fair-analysis.btn_cancel')); ?></a>
-                        <button type="submit" name="save_draft" class="btn btn-secondary"><?php echo e(t('fair-analysis.btn_save_draft')); ?></button>
+                        <button type="submit" name="save_draft" formnovalidate class="btn btn-secondary"><?php echo e(t('fair-analysis.btn_save_draft')); ?></button>
                         <button type="submit" name="submit" class="btn btn-primary"><?php echo e(t('fair-analysis.btn_submit')); ?></button>
                     </div>
                 </form>

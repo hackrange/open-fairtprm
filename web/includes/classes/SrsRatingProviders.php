@@ -91,12 +91,22 @@ class SrsRatingProviders
         }
     }
 
-    /** Make $key the active source and reset the shared scale settings to its defaults. */
+    /**
+     * Make $key the active source and reset the shared scale settings to its defaults. The current scores came from the
+     * source before, on another scale: they are taken off the vendors, which are then due for a score of the new source.
+     * The dated history (vendor_srs_scores) keeps them with their source.
+     */
     public static function activate(Database $db, string $key): void
     {
         $p = self::all()[$key] ?? null;
         if ($p === null) throw new InvalidArgumentException('Unknown rating source');
         [$max, $a, $b, $c, $d] = $p['scale'];
+        if (self::active($db) !== $key) {
+            foreach (['vendor_onboarding_requests', 'shadow_saas'] as $t) {
+                $db->query("UPDATE {$t} SET current_srs_score = NULL, last_srs_score_at = NULL WHERE current_srs_score IS NOT NULL OR last_srs_score_at IS NOT NULL");
+            }
+            $db->query('UPDATE vendor_subdomain_scores SET score = NULL, score_grade = NULL WHERE score IS NOT NULL');
+        }
         self::put($db, self::KEY, $key);
         foreach (['upguard_display_name' => $p['label'], 'upguard_max_score' => $max, 'upguard_grade_a_min' => $a, 'upguard_grade_b_min' => $b,
                   'upguard_grade_c_min' => $c, 'upguard_grade_d_min' => $d, 'upguard_scoring_method' => 'range', 'upguard_display_mode' => 'raw'] as $k => $v) {

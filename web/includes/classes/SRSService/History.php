@@ -53,6 +53,12 @@ trait SRSServiceHistory
         return "EXISTS (SELECT 1 FROM vendor_onboarding_requests live WHERE live.id = {$idColumn} AND live.current_srs_score IS NOT NULL)";
     }
 
+    /** SQL condition: the score came from the active rating source (one source's scale says nothing about another's). */
+    private function sameSourceSql(): string
+    {
+        return "(source IS NULL OR source = '" . SrsRatingProviders::active($this->db) . "')";
+    }
+
     /**
      * Called once a vendor has a new score from another source: removes its outside rating when that source is switched
      * off, since nothing would ever refresh it. A source that is on but failing keeps its last rating. True if removed.
@@ -79,7 +85,7 @@ trait SRSServiceHistory
     {
         return $this->db->fetchAll(
             'SELECT * FROM vendor_srs_scores
-             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . ' AND ' . $this->sameSourceSql() . '
              ORDER BY scored_at DESC
              LIMIT ' . intval($limit),
             [':id' => $vendorOnboardingId]
@@ -94,7 +100,7 @@ trait SRSServiceHistory
     {
         $result = $this->db->fetchOne(
             'SELECT * FROM vendor_srs_scores
-             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . ' AND ' . $this->sameSourceSql() . '
              ORDER BY scored_at DESC
              LIMIT 1',
             [':id' => $vendorOnboardingId]
@@ -332,7 +338,7 @@ trait SRSServiceHistory
         $scores = $this->db->fetchAll(
             'SELECT score, score_grade, scored_at
              FROM vendor_srs_scores
-             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . '
+             WHERE vendor_onboarding_id = :id AND ' . self::liveScoreSql('vendor_onboarding_id') . ' AND ' . $this->sameSourceSql() . '
                AND scored_at >= :start_date
              ORDER BY scored_at ASC',
             [':id' => $vendorOnboardingId, ':start_date' => $startDate]

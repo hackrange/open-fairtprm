@@ -14,6 +14,9 @@
 
         .fd-summary { display: grid; grid-template-columns: minmax(230px, 1fr) 2fr; }
         .fd-loss, .fd-mix { padding: 20px 24px; }
+        .fd-evaluated { border-top: 1px solid #e5e7eb; }
+        .fd-evaluated .fd-loss-value { font-size: 22px; }
+        .fd-counted { border-top: 1px solid #e5e7eb; padding: 10px 24px; }
         .fd-mix { border-left: 1px solid #e5e7eb; }
         .fd-loss-value { font-size: 30px; font-weight: 600; line-height: 1.25; color: #1f2937; margin: 4px 0; overflow-wrap: anywhere; }
         .fd-bar { display: flex; gap: 2px; height: 12px; margin: 14px 0 12px; }

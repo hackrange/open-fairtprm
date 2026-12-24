@@ -190,7 +190,9 @@ function canUseFair(): bool
 {
     if (!Auth::getInstance()->isAuthenticated()) return false;
     if (Session::getInstance()->get('is_super_admin') || Auth::getInstance()->isAdmin() || hasGroup(['administrator', 'cyber_tprm'])) return true;
-    // Auditors, procurement and legal have no FAIR module; legal reads one vendor's analysis through the vendor page
+    // Legal performs analyses of vendors; an auditor changes nothing, also when in the legal group
+    if (hasGroup('legal') && !hasGroup('auditor')) return hasPermission('analysis.create');
+    // Auditors and procurement have no FAIR module
     if (hasGroup(['auditor', 'procurement', 'legal'])) return false;
     if (hasGroup('stakeholder') && !hasGroup('cyber_grc')) return false;
     return hasPermission('analysis.create') || hasPermission('analysis.read');

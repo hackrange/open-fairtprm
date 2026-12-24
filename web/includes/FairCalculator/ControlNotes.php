@@ -84,15 +84,34 @@ trait FairCalculatorControlNotes
     }
 
     /** What moved the number, as stored with the analysis (tprm_results.calc_factors, encrypted). */
-    public static function factorsRecord(array $results, bool $aiApplied): string
+    public static function factorsRecord(array $results): string
     {
         return json_encode([
             'model' => self::MODEL_VERSION,
-            'ai' => $aiApplied,
             'tier_factor' => $results['tier_factor'] ?? 1.0,
             'low_exposure_cap' => !empty($results['low_exposure_cap_applied']),
-            'factors' => $aiApplied ? [] : ($results['control_factors'] ?? []),
+            'factors' => $results['control_factors'] ?? [],
         ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}';
+    }
+
+    /**
+     * What a result was worked out from, for the saved version: the rule, the vendor's tier and scores, the scan findings,
+     * the cost settings and the assessments and certificates on file at that moment.
+     */
+    public static function basis(array $results, ?int $vendorOnboardingId): array
+    {
+        $basis = ['model' => self::MODEL_VERSION, 'settings' => self::getCalculationDefaults(), 'incident_cap' => self::incidentLossCap(),
+            'results' => array_filter($results, fn($v) => is_scalar($v) || is_array($v)), 'vendor_id' => $vendorOnboardingId];
+        if (!$vendorOnboardingId) return $basis;
+        $db = Database::getInstance();
+        return $basis + [
+            'vendor' => $db->fetchOne('SELECT vendor_tier, current_srs_score, last_srs_score_at, current_shodan_score, last_shodan_score_at, custom_score,
+                                              pii_record_count, spii_record_count, sox_record_count
+                                         FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vendorOnboardingId]) ?: null,
+            'rating_source' => SrsRatingProviders::active($db),
+            'scan' => self::getShodanIntelligence($vendorOnboardingId), 'rating' => self::getUpGuardIntelligence($vendorOnboardingId),
+            'evidence' => (new FairEvidence($db, $vendorOnboardingId))->sources(),
+        ];
     }
 
     /**
@@ -108,12 +127,16 @@ trait FairCalculatorControlNotes
      * Why a saved figure would come out differently today; empty when it would not. $analysis is a decrypted
      * tprm_results row. 'insurance': the vendor's own coverage was counted as a loss. 'amount': a text was read as a
      * far larger amount. 'mismatch': rating or suggested coverage do not belong to the yearly loss. 'cap': the old
-     * $1,000 rule.
+     * $1,000 rule. 'ai': an AI estimated how often a loss happens. 'counts': held at $1,000 when a 0 could also mean that nobody had answered.
      */
     public static function recheckReasons(array $analysis): array
     {
         if (($analysis['status'] ?? '') !== 'completed') return [];
         $record = json_decode((string)($analysis['calc_factors'] ?? ''), true);
+        if ((int)($record['model'] ?? 1) >= 3) return [];
+        if (!empty($record['ai'])) return ['ai'];
+        if (!empty($record['low_exposure_cap']) || ($record === null && (float)($analysis['ale'] ?? 0) === (float)self::LOW_RISK_ALE_CAP
+            && self::lowExposureCapApplies($analysis))) return ['counts'];
         if ((int)($record['model'] ?? 1) >= 2) return [];
         $num = fn($k) => (float)($analysis[$k] ?? 0);
         $ale = $num('ale');
@@ -129,14 +152,21 @@ trait FairCalculatorControlNotes
         return $reasons;
     }
 
+    /** A record count from a form, file or database: null when it was not answered, which is not the same as 0. */
+    public static function recordCount($value): ?int
+    {
+        $value = trim((string)$value);
+        return is_numeric($value) ? max(0, (int)$value) : null;
+    }
+
     /**
      * The $1,000 cap is for a vendor that holds none of our records, shares no data and could not cost us much by
-     * going down. Record counts decide; an unanswered sharing question alone never caps anything.
+     * going down. All three counts must be known to be 0: an unanswered one caps nothing.
      */
     public static function lowExposureCapApplies(array $data): bool
     {
         foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) {
-            if ((int)($data[$f] ?? 0) > 0) return false;
+            if (self::recordCount($data[$f] ?? null) !== 0) return false;
         }
         return self::parseMonetaryValue($data['business_impact'] ?? '0') < self::RISK_LOW_MAX
             && !self::saysShared((string)($data['data_sharing'] ?? ''));

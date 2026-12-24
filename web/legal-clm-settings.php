@@ -39,7 +39,7 @@ $isAuditor = hasGroup('auditor');
 $isStakeholderGroup = hasGroup('stakeholder');
 $isStakeholderOnly = false;
 $showOnboarding = true;
-$showFairModule = true;
+$showFairModule = canUseFair();
 $showSRSModule = true;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

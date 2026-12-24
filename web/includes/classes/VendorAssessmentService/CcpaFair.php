@@ -170,7 +170,7 @@ trait VendorAssessmentServiceCcpaFair
             $decimalFields = ['business_impact'];
 
             if ($value === null || $value === '') {
-                $normalized = '';
+                $normalized = in_array($field, $intFields, true) || in_array($field, $decimalFields, true) ? null : '';
             } elseif (in_array($field, $yesNoFields, true)) {
                 $normalized = strtolower(trim($value));
                 if (!in_array($normalized, ['yes', 'no'], true)) return;
@@ -290,9 +290,9 @@ trait VendorAssessmentServiceCcpaFair
             'vendor_name' => $assessment['vendor_name'],
             'vendor_domain' => $assessment['vendor_domain'] ?? null,
             'security_score' => $securityGrade,
-            'pii_record_count' => $assessment['pii_record_count'] ?? 0,
-            'spii_record_count' => $assessment['spii_record_count'] ?? 0,
-            'sox_record_count' => $assessment['sox_record_count'] ?? 0,
+            'pii_record_count' => $assessment['pii_record_count'] ?? null,
+            'spii_record_count' => $assessment['spii_record_count'] ?? null,
+            'sox_record_count' => $assessment['sox_record_count'] ?? null,
             'status' => 'draft',  // Always draft -- let a human finalize it
             'created_at' => date('Y-m-d H:i:s')
         ];
@@ -315,7 +315,9 @@ trait VendorAssessmentServiceCcpaFair
         $fairData['vendor_risk_assessment'] = $encryption->encrypt($autoNote);
 
         // Insert the draft and log what we did
-        $this->db->insert('tprm_results', $fairData);
+        $id = (int)$this->db->insert('tprm_results', $fairData);
+        (new FairAnalysisVersions($this->db, $encryption))->record($id, (int)$userId, 'prepared',
+            ['vendor_id' => (int)$assessment['vendor_request_id'], 'assessment_id' => (int)$assessment['id']]);
 
         error_log("Auto-created draft FAIR analysis for vendor: {$assessment['vendor_name']} (Assessment ID: {$assessment['id']})");
     }

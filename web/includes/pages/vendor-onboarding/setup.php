@@ -81,10 +81,7 @@ $showOnboarding = $acl->hasPermission('onboarding.create') ||
                   $acl->hasPermission('onboarding.read_own') ||
                   $acl->hasPermission('onboarding.read_assigned') ||
                   $isStakeholderGroup || $isProcurement;
-$showFairModule = ($acl->hasPermission('analysis.create') ||
-                  $acl->hasPermission('analysis.read') ||
-                  $isCyberTPRM ||
-                  $isAdmin) && !$isStakeholderOnly && !$isProcurementOnly;
+$showFairModule = canUseFair();
 $showSRSModule = ($isCyberTPRM || $isAdmin) && !$isStakeholderOnly;
 
 // Only admins and cyber TPRM folks can mess with vendor tier assignments.

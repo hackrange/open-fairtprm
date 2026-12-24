@@ -110,6 +110,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                             if ($text !== '') $row[$f] = (string)$amount;
                         }
 
+                        // A count that is not there is asked for: 0 says the vendor holds none
+                        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) {
+                            if (($row[$f] = FairCalculator::recordCount($row[$f] ?? null)) === null) throw new Exception(t('fair_import-analysis.count_missing', $f));
+                        }
+
                         // Time to encrypt all the sensitive fields. There are a LOT of them.
                         // Everything that could contain proprietary vendor info gets locked up.
                         $encryptedData = [];
@@ -140,16 +145,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $encryptedData['security_score'] = $row['security_score'];
                         $encryptedData['iso_27001_certified'] = ($row['iso_27001_certified'] ?? '0') == '1' ? 1 : 0;
                         $encryptedData['securityscorecard_rating'] = !empty($row['securityscorecard_rating']) ? $row['securityscorecard_rating'] : null;
-                        $encryptedData['pii_record_count'] = max(0, intval($row['pii_record_count'] ?? 0));
-                        $encryptedData['spii_record_count'] = max(0, intval($row['spii_record_count'] ?? 0));
-                        $encryptedData['sox_record_count'] = max(0, intval($row['sox_record_count'] ?? 0));
+                        $encryptedData['pii_record_count'] = $row['pii_record_count'];
+                        $encryptedData['spii_record_count'] = $row['spii_record_count'];
+                        $encryptedData['sox_record_count'] = $row['sox_record_count'];
                         $encryptedData['user_id'] = $user['id'];
                         $encryptedData['status'] = 'completed'; // Imports come in fully baked
 
                         // Run the FAIR calculator on the plaintext data to get risk metrics.
                         // This is where the actual math happens -- loss event frequency,
                         // loss magnitude, annualized loss expectancy, the whole nine yards.
-                        $fairResults = FairCalculator::calculate($row, FairCalculator::vendorIdByName($row['vendor_name']));
+                        $importVendorId = FairCalculator::vendorIdByName($row['vendor_name']);
+                        $fairResults = FairCalculator::calculate($row, $importVendorId);
 
                         // Store the FAIR results (also encrypted, because paranoia is a feature)
                         $encryptedData['loss_event_frequency'] = $encryption->encrypt((string)$fairResults['loss_event_frequency']);
@@ -159,11 +165,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $encryptedData['ale'] = $encryption->encrypt((string)$fairResults['annualized_loss_expectancy']);
                         $encryptedData['recommended_liability'] = $encryption->encrypt((string)$fairResults['recommended_liability']);
                         $encryptedData['risk_output'] = $fairResults['risk_level'];
-                        $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults, false));
+                        $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults));
                         $encryptedData['completed_at'] = date('Y-m-d H:i:s');
 
                         // Shove it into the database
-                        $db->insert('tprm_results', $encryptedData);
+                        $newId = (int)$db->insert('tprm_results', $encryptedData);
+                        (new FairAnalysisVersions($db, $encryption))->record($newId, (int)$user['id'], 'imported', FairCalculator::basis($fairResults, $importVendorId));
 
                         $successCount++;
                         $importResults[] = [

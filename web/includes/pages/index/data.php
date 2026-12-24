@@ -41,10 +41,7 @@ $showOnboarding = hasPermission('onboarding.create') ||
                   hasPermission('onboarding.read_assigned') ||
                   hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
 
-$showFairModule = (hasPermission('analysis.create') ||
-                  hasPermission('analysis.read') ||
-                  $isCyberTPRM ||
-                  $isAdmin) && !$isStakeholderOnly && !$isProcurementOnly && !$isAuditor;
+$showFairModule = canUseFair();
 
 $showSRSModule = ($isCyberTPRM || $isAdmin || $isAuditor) && !$isStakeholderOnly;
 

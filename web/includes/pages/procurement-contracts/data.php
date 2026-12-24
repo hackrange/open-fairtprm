@@ -7,10 +7,7 @@ $showOnboarding = hasPermission('onboarding.create') ||
                   hasPermission('onboarding.read_own') ||
                   hasPermission('onboarding.read_assigned') ||
                   hasGroup('stakeholder') || hasGroup(['procurement', 'legal']);
-$showFairModule = (hasPermission('analysis.create') ||
-                  hasPermission('analysis.read') ||
-                  $isCyberTPRM ||
-                  $isAdmin) && !$isStakeholderOnly;
+$showFairModule = canUseFair();
 $showSRSModule = ($isCyberTPRM || $isAdmin || $isAuditor) && !$isStakeholderOnly;
 
 // Fetch all contract documents with vendor info

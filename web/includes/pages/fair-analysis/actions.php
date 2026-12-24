@@ -11,8 +11,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
         $vendorName = $security->cleanInput($_POST['vendor_name'] ?? '');
         $vendorDomain = $security->cleanInput($_POST['vendor_domain'] ?? '');
 
+        $counts = [];
+        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) $counts[$f] = FairCalculator::recordCount($_POST[$f] ?? null);
+
         if (empty($vendorName)) {
             $error = t('fair-analysis.vendor_name_required');
+        } elseif (!isset($_POST['save_draft']) && in_array(null, $counts, true)) {
+            $error = t('fair-analysis.counts_required');
         } else {
             try {
                 // Fields that need encryption
@@ -44,9 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                 // Non-encrypted fields
                 $encryptedData['security_score'] = $_POST['security_score'] ?? null;
                 $encryptedData['iso_27001_certified'] = isset($_POST['iso_27001_certified']) ? 1 : 0;
-                $encryptedData['pii_record_count'] = max(0, intval($_POST['pii_record_count'] ?? 0));
-                $encryptedData['spii_record_count'] = max(0, intval($_POST['spii_record_count'] ?? 0));
-                $encryptedData['sox_record_count'] = max(0, intval($_POST['sox_record_count'] ?? 0));
+                $encryptedData = $counts + $encryptedData; // null: not answered (drafts only)
 
                 $status = isset($_POST['save_draft']) ? 'draft' : 'completed';
                 $encryptedData['status'] = $status;
@@ -77,21 +80,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     // Calculate FAIR metrics with real security intelligence
                     $fairResults = FairCalculator::calculate($decryptedData, $vendorOnboardingId);
 
-                    // If AI estimates were applied, override FairCalculator financial results
-                    $aiUsed = null;
-                    $aiJob = ($_POST['ai_override_applied'] ?? '') === '1' && (int)($_POST['ai_job_id'] ?? 0) > 0
-                        ? $db->fetchOne(
-                            "SELECT id, result_payload FROM ai_job_queue WHERE id = :id AND user_id = :u AND job_type = 'fair_analysis'
-                             AND status = 'completed' AND completed_at > NOW() - INTERVAL 1 DAY",
-                            [':id' => (int)$_POST['ai_job_id'], ':u' => (int)$user['id']]
-                        ) : null;
-                    $aiEst = $aiJob ? (json_decode((string)$aiJob['result_payload'], true)['ai_estimates'] ?? null) : null;
-                    if (is_array($aiEst)) {
-                        $fairResults = FairCalculator::withAiEstimates($fairResults, $aiEst, $decryptedData);
-                        $aiUsed = ['ai_job_id' => (int)$aiJob['id'], 'ale' => $fairResults['annualized_loss_expectancy'],
-                            'risk_level' => $fairResults['risk_level']];
-                    }
-
                     // Store FAIR calculation results (encrypted)
                     $encryptedData['loss_event_frequency'] = $encryption->encrypt((string)$fairResults['loss_event_frequency']);
                     $encryptedData['loss_magnitude'] = $encryption->encrypt((string)$fairResults['loss_magnitude']);
@@ -100,7 +88,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     $encryptedData['ale'] = $encryption->encrypt((string)$fairResults['annualized_loss_expectancy']);
                     $encryptedData['recommended_liability'] = $encryption->encrypt((string)$fairResults['recommended_liability']);
                     $encryptedData['risk_output'] = $fairResults['risk_level'];
-                    $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults, !empty($aiUsed)));
+                    $encryptedData['calc_factors'] = $encryption->encrypt(FairCalculator::factorsRecord($fairResults));
 
                     // Store auto-calculated financial fields (encrypted)
                     $encryptedData['cost_of_outage'] = $encryption->encrypt((string)$fairResults['cost_of_outage']);
@@ -112,19 +100,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     $encryptedData['sox_breach_cost'] = $encryption->encrypt((string)$fairResults['sox_breach_cost']);
                 }
 
+                // The analysis and its version are saved together or not at all
+                $versions = new FairAnalysisVersions($db, $encryption);
+                $basis = $status === 'completed' ? FairCalculator::basis($fairResults, $vendorOnboardingId) : [];
+                $db->beginTransaction();
                 if ($editMode) {
+                    $versions->keepOriginal($analysisId);
                     $db->update('tprm_results', $encryptedData, 'id = :id', [':id' => $analysisId]);
                     $auth->audit($user['id'], 'fair_analysis_update', 'tprm_results', $analysisId, [
-                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status] + (!empty($aiUsed) ? ['ai_estimates' => $aiUsed] : [])
+                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status]
                     ]);
+                    $versions->record($analysisId, (int)$user['id'], 'edited', $basis);
                     $success = t('fair-analysis.update_success');
                 } else {
-                    $db->insert('tprm_results', $encryptedData);
+                    $versions->record((int)$db->insert('tprm_results', $encryptedData), (int)$user['id'], 'created', $basis);
                     $auth->audit($user['id'], 'fair_analysis_create', 'tprm_results', null, [
-                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status] + (!empty($aiUsed) ? ['ai_estimates' => $aiUsed] : [])
+                        'new' => ['vendor_name' => $vendorName ?? '', 'status' => $status]
                     ]);
                     $success = t('fair-analysis.save_success');
                 }
+                $db->commit();
 
                 if ($status === 'completed') {
                     // Check if user is admin or cyber_tprm, redirect to vendor SRS details if so
@@ -146,7 +141,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     // Default redirect for non-admin/cyber_tprm users or if vendor not found
                     redirect('fair_results.php');
                 }
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
+                if ($db->inTransaction()) $db->rollback();
                 error_log('Error saving analysis: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
                 error_log('Stack trace: ' . $e->getTraceAsString());
                 $error = t('fair-analysis.save_failed');

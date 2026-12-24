@@ -69,7 +69,7 @@ trait SRSServiceTiers
 
         // UpGuard: normalize raw 0-950 (or whatever max) to 0-100
         if (!empty($vendor['current_srs_score']) && (int)$vendor['current_srs_score'] > 0) {
-            $percents[] = ((int)$vendor['current_srs_score'] / $maxScore) * 100;
+            $percents[] = min(100, ((int)$vendor['current_srs_score'] / $maxScore) * 100);
         }
 
         // Shodan: already 0-100

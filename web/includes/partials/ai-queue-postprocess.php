@@ -37,8 +37,7 @@ function postProcessResult(string $jobType, string $content, array $context): ar
 }
 
 /**
- * Parse and validate FAIR analysis AI response.
- * Mirrors the validation logic from generate-fair-ai-analysis.php.
+ * The AI's explanation of a calculated FAIR result, beside the figures the calculator gave.
  */
 function postProcessFairAnalysis(string $content, array $context): array
 {
@@ -49,7 +48,7 @@ function postProcessFairAnalysis(string $content, array $context): array
     $content = trim($content);
 
     // Extract JSON if there's extra text
-    if ($content[0] !== '{') {
+    if (!str_starts_with($content, '{')) {
         $jsonStart = strpos($content, '{');
         $jsonEnd = strrpos($content, '}');
         if ($jsonStart !== false && $jsonEnd !== false) {
@@ -57,85 +56,19 @@ function postProcessFairAnalysis(string $content, array $context): array
         }
     }
 
-    $aiEstimates = json_decode($content, true);
-
-    if (!$aiEstimates || !isset($aiEstimates['annualized_loss_expectancy'])) {
+    $reply = json_decode($content, true);
+    if (!is_array($reply) || !is_string($reply['explanation'] ?? null) || trim($reply['explanation']) === '') {
         throw new Exception('AI returned an invalid response format. Please try again.');
     }
-
-    // Validate and clamp values. TEF and vulnerability are bounded, then LEF is
-    // RECOMPUTED server-side as TEF x vulnerability and capped at the real-world ceiling
-    // of 1.0 -- we do not trust the model's own multiplication, and an LEF above one
-    // material loss event/year for a single vendor is not realistic (published breach
-    // base rates put it at ~0.05-0.15, poor-posture vendors ~0.3-0.5). ALE is then
-    // recomputed from the capped LEF so the whole result stays internally consistent.
-    // This mirrors FairCalculator's LEF_CEILING on the deterministic path.
-    $aiEstimates['threat_event_frequency'] = max(0.01, min(6.0, floatval($aiEstimates['threat_event_frequency'] ?? 0.5)));
-    $aiEstimates['vulnerability_score'] = max(0.01, min(0.6, floatval($aiEstimates['vulnerability_score'] ?? 0.2)));
-    $aiEstimates['primary_loss_magnitude'] = max(0, floatval($aiEstimates['primary_loss_magnitude'] ?? 0));
-    $aiEstimates['secondary_loss_magnitude'] = max(0, floatval($aiEstimates['secondary_loss_magnitude'] ?? 0));
-
-    // Hold the loss magnitudes to within 20% of the server's pre-computed values
-    // (record costs on the calculator's sublinear scale), as the prompt instructs,
-    // then apply the admin's per-incident ceiling, so the AI cannot re-inflate
-    // losses with a linear per-record multiplication.
-    foreach (['primary_loss_magnitude' => 'expected_primary', 'secondary_loss_magnitude' => 'expected_secondary'] as $k => $ck) {
-        if (isset($context[$ck])) {
-            $exp = max(0, floatval($context[$ck]));
-            $aiEstimates[$k] = max($exp * 0.8, min($exp * 1.2, $aiEstimates[$k]));
-        }
-    }
-    $maxLM = floatval($context['max_loss_magnitude'] ?? 0);
-    $lm = $aiEstimates['primary_loss_magnitude'] + $aiEstimates['secondary_loss_magnitude'];
-    if ($maxLM > 0 && $lm > $maxLM) {
-        $f = $maxLM / $lm;
-        $aiEstimates['primary_loss_magnitude'] *= $f;
-        $aiEstimates['secondary_loss_magnitude'] *= $f;
-        $aiEstimates['incident_cap_applied'] = true;
-    }
-
-    $aiEstimates['loss_event_frequency'] = min(1.0, $aiEstimates['threat_event_frequency'] * $aiEstimates['vulnerability_score']);
-    // The organization's tier rule, so that the figures shown are the ones that will be saved
-    unset($aiEstimates['tier_factor']);
-    if (isset($context['tier_factor'])) {
-        $aiEstimates['tier_factor'] = max(0.0, min(1.0, floatval($context['tier_factor'])));
-        $aiEstimates['loss_event_frequency'] *= $aiEstimates['tier_factor'];
-    }
-    $lossMagnitude = $aiEstimates['primary_loss_magnitude'] + $aiEstimates['secondary_loss_magnitude'];
-    $aiEstimates['annualized_loss_expectancy'] = $aiEstimates['loss_event_frequency'] * $lossMagnitude;
-
-    $validRiskLevels = ['Very Low', 'Low', 'Medium', 'High', 'Very High', 'Critical'];
-    if (!in_array($aiEstimates['risk_level'] ?? '', $validRiskLevels)) {
-        $aiEstimates['risk_level'] = 'Medium';
-    }
-
-    $validConfidence = ['Low', 'Medium', 'High'];
-    if (!in_array($aiEstimates['confidence'] ?? '', $validConfidence)) {
-        $aiEstimates['confidence'] = 'Medium';
-    }
-
-    $aiEstimates['reasoning'] = strval($aiEstimates['reasoning'] ?? 'No reasoning provided.');
-
-    // Apply revenue cap
-    $maxALE = floatval($context['max_ale'] ?? 0);
-    if ($maxALE > 0 && $aiEstimates['annualized_loss_expectancy'] > $maxALE) {
-        $aiEstimates['annualized_loss_expectancy'] = $maxALE;
-        $aiEstimates['revenue_cap_applied'] = true;
-    }
-
-    // Enforce low-risk cap
-    if (!empty($context['is_low_risk_capped'])) {
-        $aiEstimates['annualized_loss_expectancy'] = min($aiEstimates['annualized_loss_expectancy'], 1000);
-        $aiEstimates['low_risk_cap_applied'] = true;
-    }
-
-    // Rating and suggested coverage come from the final yearly loss, by the calculator's own rules
-    require_once __DIR__ . '/../FairCalculator.php';
-    $ale = (float)$aiEstimates['annualized_loss_expectancy'];
-    $aiEstimates['recommended_cyber_insurance'] = FairCalculator::calculateRecommendedLiability($ale);
-    $aiEstimates['risk_level'] = FairCalculator::determineRiskLevel($ale);
-
-    return ['success' => true, 'ai_estimates' => $aiEstimates];
+    // Text only. The figures are the calculator's, taken from the job and never from the reply.
+    $line = fn($v, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$v)) ?? ''), 0, $max);
+    $checks = array_filter(is_array($reply['checks'] ?? null) ? $reply['checks'] : [], 'is_string');
+    return ['success' => true, 'fair_review' => [
+        'figures' => (array)($context['figures'] ?? []),
+        'revenue_cap_applied' => !empty($context['revenue_cap_applied']),
+        'explanation' => $line($reply['explanation'], 1500),
+        'checks' => array_slice(array_values(array_filter(array_map(fn($c) => $line($c, 300), $checks))), 0, 5),
+    ]];
 }
 
 /**

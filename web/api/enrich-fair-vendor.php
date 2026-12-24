@@ -26,11 +26,8 @@ $auth = Auth::getInstance();
 $db = Database::getInstance();
 $acl = ACL::getInstance();
 
-// Permission check -- same as search-fair-vendors.php
-$canAccess = $acl->hasPermission('analysis.create') ||
-             $acl->hasPermission('analysis.read') ||
-             $acl->hasGroup('administrator') ||
-             $acl->hasGroup('cyber_tprm');
+// Only the FAIR form reads this: the same rule as the page
+$canAccess = canUseFair();
 
 if (!$canAccess) {
     http_response_code(403);
@@ -126,9 +123,9 @@ try {
 
     if ($onboarding) {
         $data['onboarding_id'] = (int)$onboarding['id'];
-        $data['pii_record_count'] = (int)($onboarding['pii_record_count'] ?? 0);
-        $data['spii_record_count'] = (int)($onboarding['spii_record_count'] ?? 0);
-        $data['sox_record_count'] = (int)($onboarding['sox_record_count'] ?? 0);
+        $data['pii_record_count'] = $onboarding['pii_record_count'] === null ? null : (int)$onboarding['pii_record_count'];
+        $data['spii_record_count'] = $onboarding['spii_record_count'] === null ? null : (int)$onboarding['spii_record_count'];
+        $data['sox_record_count'] = $onboarding['sox_record_count'] === null ? null : (int)$onboarding['sox_record_count'];
         $data['business_impact'] = $onboarding['business_impact'] ?? '';
         $data['scope_of_work'] = $onboarding['product_service_description'] ?? '';
 
@@ -195,51 +192,35 @@ try {
         if (($coiCyber = (new VendorCoiService($db))->cyberLimit($vendorId)) !== null) $data['vendor_cyber_insurance_coverage'] = (string)$coiCyber;
         try {
             $docs = $db->fetchAll(
-                "SELECT document_type, certification_type, certification_expiration_date, file_name
+                "SELECT document_type, certification_type, certification_expiration_date, original_filename
                  FROM vendor_documents
-                 WHERE vendor_id = :vid AND is_active = 1
+                 WHERE vendor_request_id = :vid AND is_active = 1
                  ORDER BY created_at DESC",
                 [':vid' => $vendorId]
             );
 
             $certsList = [];
             $contractTypes = [];
-            $hasValidIso27001 = false;
 
             foreach ($docs as $doc) {
                 if (!empty($doc['certification_type'])) {
                     $certName = $doc['certification_type'];
                     $expiry = $doc['certification_expiration_date'] ?? null;
 
-                    // Check for valid ISO 27001
-                    if (stripos($certName, 'ISO') !== false && stripos($certName, '27001') !== false) {
-                        if ($expiry && strtotime($expiry) > time()) {
-                            $hasValidIso27001 = true;
-                            $certsList[] = $certName . ' (expires ' . date('Y-m-d', strtotime($expiry)) . ')';
-                        } elseif (!$expiry) {
-                            // No expiry date -- assume valid
-                            $hasValidIso27001 = true;
-                            $certsList[] = $certName;
-                        } else {
-                            $certsList[] = $certName . ' (expired)';
-                        }
+                    if ($expiry && strtotime($expiry) > time()) {
+                        $certsList[] = $certName . ' (expires ' . date('Y-m-d', strtotime($expiry)) . ')';
+                    } elseif ($expiry) {
+                        $certsList[] = $certName . ' (expired)';
                     } else {
-                        if ($expiry && strtotime($expiry) > time()) {
-                            $certsList[] = $certName . ' (expires ' . date('Y-m-d', strtotime($expiry)) . ')';
-                        } elseif ($expiry) {
-                            $certsList[] = $certName . ' (expired)';
-                        } else {
-                            $certsList[] = $certName;
-                        }
+                        $certsList[] = $certName;
                     }
                 }
 
                 if ($doc['document_type'] === 'contract') {
-                    $contractTypes[] = $doc['file_name'] ?? 'Contract';
+                    $contractTypes[] = $doc['original_filename'] ?? 'Contract';
                 }
             }
 
-            $data['has_valid_iso_27001'] = $hasValidIso27001;
             if (!empty($certsList)) {
                 $data['certifications'] = implode(', ', $certsList);
             }

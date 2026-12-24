@@ -66,9 +66,9 @@ $decryptedResult['vendor_name'] = $result['vendor_name'] ?? '';
 $decryptedResult['vendor_domain'] = $result['vendor_domain'] ?? '';
 $decryptedResult['security_score'] = $result['security_score'] ?? '';
 $decryptedResult['iso_27001_certified'] = $result['iso_27001_certified'] ?? 0;
-$decryptedResult['pii_record_count'] = $result['pii_record_count'] ?? 0;
-$decryptedResult['spii_record_count'] = $result['spii_record_count'] ?? 0;
-$decryptedResult['sox_record_count'] = $result['sox_record_count'] ?? 0;
+$decryptedResult['pii_record_count'] = $result['pii_record_count'];
+$decryptedResult['spii_record_count'] = $result['spii_record_count'];
+$decryptedResult['sox_record_count'] = $result['sox_record_count'];
 $decryptedResult['risk_output'] = $result['risk_output'] ?? '';
 
 // Fields that need decryption (including FAIR output fields)

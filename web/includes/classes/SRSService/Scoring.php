@@ -190,6 +190,8 @@ trait SRSServiceScoring
             'vendor_domain' => $domain,
             'score' => $scoreData['score'],
             'score_grade' => $scoreData['grade'],
+            'source' => SrsRatingProviders::active($this->db),
+            'max_score' => $this->getUpguardMaxScore(),
             'category_scores' => !empty($scoreData['category_scores']) ? json_encode($scoreData['category_scores']) : null,
             'critical_risks' => $scoreData['critical_risks'] ?? 0,
             'high_risks' => $scoreData['high_risks'],

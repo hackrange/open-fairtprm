@@ -236,7 +236,7 @@ no reverse proxy.**
 - **ClamAV Scanning** — Antivirus scanning on all file uploads
 - **PDF Reports** — Downloadable PDF reports via dompdf
 - **Email Notifications** — SMTP **or** Microsoft 365 Graph API delivery, with configurable templates
-- **AI-Assisted Analysis** — Optional OpenWebUI/LibreChat (LLM) integration for AI-generated FAIR risk analysis, vendor enrichment, and AI risk indicators on vendor records
+- **AI-Assisted Analysis** — Optional OpenWebUI/LibreChat (LLM) integration that explains calculated FAIR results (it never sets a figure), vendor enrichment, and AI risk indicators on vendor records
 
 ---
 
@@ -1537,7 +1537,7 @@ the Admin panel:
 | **SAML 2.0** | Admin > SAML | SSO via Okta, Azure AD/Entra, or any SAML 2.0 IdP (validated with `onelogin/php-saml`); optional SAML-only mode + break-glass local login |
 | **SCIM v2** | API token via Admin | Automated user provisioning from identity providers |
 | **SMTP / Microsoft 365 Graph** | Admin > Settings | Email notifications via SMTP or the Microsoft Graph API |
-| **OpenWebUI / LibreChat (LLM)** | Admin > Settings | AI-assisted FAIR analysis, vendor enrichment, and AI risk indicators |
+| **OpenWebUI / LibreChat (LLM)** | Admin > Settings | Explanation of FAIR results, vendor enrichment, and AI risk indicators |
 | **ClamAV** | Built-in (automatic) | Antivirus scanning on file uploads |
 
 ---
