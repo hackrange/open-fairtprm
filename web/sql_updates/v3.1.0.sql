@@ -9723,6 +9723,15 @@ SET @srs_src = COALESCE((SELECT NULLIF(config_value, '') FROM app_config WHERE c
 SET @srs_max = COALESCE((SELECT NULLIF(CAST(config_value AS UNSIGNED), 0) FROM app_config WHERE config_key = 'upguard_max_score' LIMIT 1), 950);
 UPDATE `vendor_srs_scores` SET `source` = @srs_src, `max_score` = @srs_max WHERE `source` IS NULL AND `score` <= @srs_max;
 
+-- Certificates: first day of validity, and whether it covers the service we use (NULL = nobody recorded it).
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_documents' AND COLUMN_NAME = 'certification_valid_from');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_documents` ADD COLUMN `certification_valid_from` date DEFAULT NULL COMMENT ''First day the certification is valid'',
+  ADD COLUMN `certification_covers_service` tinyint(1) DEFAULT NULL COMMENT ''1 = covers the service we use, 0 = does not, NULL = not recorded''', 'DO 0');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_assessments' AND COLUMN_NAME = 'certificate_valid_from');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_assessments` ADD COLUMN `certificate_valid_from` date DEFAULT NULL COMMENT ''First day the certificate is valid''', 'DO 0');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
 -- Legal performs FAIR analyses of vendors (its own; others' stay read-only).
 INSERT IGNORE INTO `acl_group_permissions` (`group_id`, `permission_id`)
 SELECT g.id, p.id FROM `acl_groups` g JOIN `acl_permissions` p WHERE g.group_name = 'legal' AND p.permission_code = 'analysis.create';

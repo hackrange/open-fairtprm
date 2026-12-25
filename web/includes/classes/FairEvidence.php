@@ -49,12 +49,12 @@ class FairEvidence
         // An upload and a document on file are the same kind of proof; any one that is valid today counts
         $this->certificates = array_merge(
             $db->fetchAll(
-                "SELECT va.certificate_expiry AS expiry FROM vendor_assessments va JOIN assessment_templates t ON t.id = va.template_id
+                "SELECT va.certificate_expiry AS expiry, va.certificate_valid_from AS starts, NULL AS covers FROM vendor_assessments va JOIN assessment_templates t ON t.id = va.template_id
                   WHERE va.vendor_request_id = :v AND va.status = 'completed' AND va.certificate_uploaded = 1 AND t.slug = 'iso-27001-2022'",
                 [':v' => $vendorId]
             ),
             $db->fetchAll(
-                "SELECT certification_expiration_date AS expiry FROM vendor_documents
+                "SELECT certification_expiration_date AS expiry, certification_valid_from AS starts, certification_covers_service AS covers FROM vendor_documents
                   WHERE vendor_request_id = :v AND is_active = 1 AND certification_type LIKE '%ISO%27001%'",
                 [':v' => $vendorId]
             )
@@ -62,16 +62,43 @@ class FairEvidence
     }
 
     /**
-     * The ISO 27001 certificate on file: state 'valid', 'expired', 'undated' (no expiry date recorded) or 'none', and the
-     * latest expiry date. Only 'valid' lowers a figure by itself; a person who checked an undated one ticks the box.
+     * The ISO 27001 certificate on file: state 'valid', 'future' (starts later), 'scope' (does not cover the service we
+     * use), 'undated' (no expiry date recorded), 'expired' or 'none', with its dates. Only 'valid' lowers a figure by
+     * itself. The last day of a certificate still counts. scope_known: somebody recorded that it covers the service.
      */
     public function isoCertificate(): array
     {
-        if (!$this->certificates) return ['state' => 'none', 'expiry' => null];
-        $dates = array_filter(array_map(fn($c) => substr((string)$c['expiry'], 0, 10), $this->certificates), fn($d) => $d > '0000-00-00');
-        $last = $dates ? max($dates) : null;
-        if ($last !== null && $last >= date('Y-m-d')) return ['state' => 'valid', 'expiry' => $last];
-        return count($dates) < count($this->certificates) ? ['state' => 'undated', 'expiry' => null] : ['state' => 'expired', 'expiry' => $last];
+        $day = fn($v): ?string => ($d = substr((string)$v, 0, 10)) > '0000-00-00' ? $d : null;
+        $today = date('Y-m-d');
+        $best = ['state' => 'none', 'expiry' => null, 'starts' => null, 'scope_known' => false];
+        $rank = array_flip(['valid', 'future', 'scope', 'undated', 'expired', 'none']);
+        foreach ($this->certificates as $c) {
+            [$expiry, $starts] = [$day($c['expiry']), $day($c['starts'])];
+            $state = match (true) {
+                $expiry !== null && $expiry < $today => 'expired',
+                $c['covers'] !== null && !(int)$c['covers'] => 'scope',
+                $expiry === null => 'undated',
+                $starts !== null && $starts > $today => 'future',
+                default => 'valid',
+            };
+            $one = ['state' => $state, 'expiry' => $expiry, 'starts' => $starts, 'scope_known' => (int)$c['covers'] === 1];
+            if (($rank[$state] <=> $rank[$best['state']] ?: $best['scope_known'] <=> $one['scope_known'] ?: (string)$best['expiry'] <=> (string)$expiry) < 0) $best = $one;
+        }
+        return $best;
+    }
+
+    /** What to tell the person at the certificate's box; empty when there is nothing to check. */
+    public static function isoNote(array $iso): string
+    {
+        $on = fn(?string $d): string => $d ? date('M j, Y', strtotime($d)) : '';
+        return match ($iso['state'] ?? 'none') {
+            'expired' => t('fair-analysis.iso_expired', $on($iso['expiry'])),
+            'undated' => t('fair-analysis.iso_undated'),
+            'future' => t('fair-analysis.iso_future', $on($iso['starts'])),
+            'scope' => t('fair-analysis.iso_scope'),
+            'valid' => $iso['scope_known'] ? '' : t('fair-analysis.iso_scope_unknown'),
+            default => '',
+        };
     }
 
     /** Values for the form's fields, from the answers first and then from a valid certificate. */

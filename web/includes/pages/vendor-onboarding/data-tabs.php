@@ -261,7 +261,8 @@ require_once __DIR__ . '/../../FairCalculator.php';
         $vendorDocuments = $db->fetchAll(
             "SELECT vd.id, vd.file_uuid, vd.document_type, vd.contract_name, vd.contract_type,
                     vd.contract_creation_date, vd.contract_expiration_date, vd.contract_pricing,
-                    vd.certification_type, vd.certification_expiration_date, vd.is_active,
+                    vd.certification_type, vd.certification_expiration_date, vd.certification_valid_from,
+                    vd.certification_covers_service, vd.is_active,
                     vd.description, vd.original_filename, vd.mime_type, vd.file_size,
                     vd.uploaded_by, vd.created_at, u.full_name as uploaded_by_name
              FROM vendor_documents vd

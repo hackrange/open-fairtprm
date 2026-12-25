@@ -18,7 +18,8 @@
                         'risk_output' => ['Overall Risk Level', 'Risk classification based on ALE']
                     ];
                     $riskColors = ['Very Low' => '#28a745', 'Low' => '#5cb85c', 'Medium' => '#b45309', 'High' => '#ea580c', 'Very High' => '#dc2626', 'Critical' => '#dc2626'];
-                    $shownFigures = FairCalculator::withInsurance($analysis);
+                    // An earlier version shows the figures it was saved with, today's rule applies to the current one only
+                    $shownFigures = $shownVersion ? $analysis : FairCalculator::withInsurance($analysis);
                     foreach ($fairFields as $field => [$label, $description]):
                         $value = $shownFigures[$field] ?? '';
                         if (empty($value)) continue;
@@ -33,6 +34,9 @@
                         </div>
                     <?php endforeach; ?>
                     </div>
+                    <?php $savedCover = $analysis['recommended_liability'] ?? ''; if (!$shownVersion && is_numeric($savedCover) && abs((float)$savedCover - (float)$shownFigures['recommended_liability']) >= 1): ?>
+                    <p class="field-note" id="coverAsSaved"><?php echo e(t('view-result.cover_as_saved', '$' . number_format((float)$savedCover))); ?></p>
+                    <?php endif; ?>
 <?php require __DIR__ . '/factors.php'; ?>
                     <h3><?php echo e(t('view-result.fair_methodology')); ?></h3>
                     <p class="field-note">

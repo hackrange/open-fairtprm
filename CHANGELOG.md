@@ -613,6 +613,26 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Email Settings > Vendor: to active Cyber TPRM users, to a list of addresses,
   or both. Off by default. The email names the vendor and the assessment and
   links to the answers; it holds no answers.
+- **FAIR asks instead of guessing.** Text such as "No response" in the sharing
+  question no longer counts as a No, which held some figures at $1,000. A
+  control that the same note takes back ("MFA enforced; no MFA for payroll")
+  lowers nothing, and the result page names both parts. An analysis without
+  records and without a business impact is no longer saved as $0 a year: the
+  form, the CSV import and the assisted analysis ask for the impact. The server
+  also requires the security grade.
+- **FAIR shows more of how a figure came about.** The result page shows the
+  yearly loss before the organization's own rules (such as the vendor's tier),
+  a grade that differs from the vendor's scores, and the suggested insurance as
+  it was saved. The list of versions shows what each save changed. Saved
+  figures stay as they are; the dashboard lists those to submit again.
+- **Certificates have a first day and a scope.** A certification document can
+  record from when it is valid and whether it covers the service in use. An ISO
+  27001 certificate that starts later or covers something else lowers no FAIR
+  figure.
+- **FAIR form keeps what was typed** when the server refuses a submission.
+- **Combined score.** A scanner score of 0 counts as a result. An outside
+  rating above its own scale is left out instead of read as the highest score.
+  The score history API returns scanner scores of 0 as well.
 - **One insurance suggestion everywhere.** FAIR pages, reports, summaries and
   exports now suggest the same cyber insurance as the contract page: one major
   incident or three times the yearly loss, whichever is more, rounded up to a

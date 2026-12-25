@@ -159,6 +159,18 @@
                                 <label style="display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; color: #333;"><?php echo e(t('vendor-onboarding.label_expiration_date')); ?> <span style="color: #dc2626;">*</span></label>
                                 <input type="date" id="docCertExpiration" style="width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
                             </div>
+                            <div style="margin-bottom: 12px;">
+                                <label for="docCertFrom" style="display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; color: #333;"><?php echo e(t('vendor-onboarding.label_cert_from')); ?></label>
+                                <input type="date" id="docCertFrom" style="width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <label for="docCertCovers" style="display: block; margin-bottom: 6px; font-weight: 500; font-size: 13px; color: #333;"><?php echo e(t('vendor-onboarding.label_cert_covers')); ?></label>
+                                <select id="docCertCovers" style="width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box;">
+                                    <option value=""><?php echo e(t('fair-analysis.not_answered')); ?></option>
+                                    <option value="1"><?php echo e(t('fair-analysis.opt_yes')); ?></option>
+                                    <option value="0"><?php echo e(t('fair-analysis.opt_no')); ?></option>
+                                </select>
+                            </div>
                         </div>
 
                         <!-- Other fields -->

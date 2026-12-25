@@ -43,6 +43,10 @@
                         <label class="question-label"><?php echo e(t('vendor-assessment.cert_expiry_date_optional')); ?></label>
                         <input type="date" name="certificate_expiry" id="modalCertExpiry" style="width: 100%;">
                     </div>
+                    <div class="question" style="text-align: left; margin-bottom: 15px;">
+                        <label class="question-label" for="modalCertFrom"><?php echo e(t('vendor-assessment.cert_valid_from')); ?></label>
+                        <input type="date" name="certificate_valid_from" id="modalCertFrom" style="width: 100%;">
+                    </div>
 
                     <div class="question" style="text-align: left; margin-bottom: 15px;">
                         <label class="question-label"><?php echo e(t('vendor-assessment.full_name')); ?> <span class="required">*</span></label>

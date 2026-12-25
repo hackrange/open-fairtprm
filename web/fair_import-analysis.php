@@ -120,6 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                             if (($row[$f] = FairCalculator::recordCount($row[$f] ?? null)) === null) throw new Exception(t('fair_import-analysis.count_missing', $f));
                         }
 
+                        // Without records and without a business impact there is no loss to work out: $0 would be a guess
+                        if (FairCalculator::lossUnknown($row)) throw new Exception(t('fair-analysis.impact_required'));
+
                         // Time to encrypt all the sensitive fields. There are a LOT of them.
                         // Everything that could contain proprietary vendor info gets locked up.
                         $encryptedData = [];

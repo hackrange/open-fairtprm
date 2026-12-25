@@ -84,7 +84,7 @@ $formData = [
     'sox_record_count' => FairCalculator::recordCount($input['sox_record_count'] ?? null),
     'data_classification' => $input['data_classification'] ?? '',
     'data_sharing' => $input['data_sharing'] ?? '',
-    'business_impact' => $input['business_impact'] ?? '0',
+    'business_impact' => $input['business_impact'] ?? '',
     'vulnerability_management' => $input['vulnerability_management'] ?? '',
     'patch_management' => $input['patch_management'] ?? '',
     'access_controls' => $input['access_controls'] ?? '',
@@ -95,6 +95,10 @@ $formData = [
 // The same three counts the form needs to submit; without them the figure would not be the one that is saved
 if (in_array(null, [$formData['pii_record_count'], $formData['spii_record_count'], $formData['sox_record_count']], true)) {
     echo json_encode(['error' => t('fair-analysis.counts_required'), 'csrf_token' => $newCsrfToken]);
+    exit;
+}
+if (FairCalculator::lossUnknown($formData)) {
+    echo json_encode(['error' => t('fair-analysis.impact_required'), 'csrf_token' => $newCsrfToken]);
     exit;
 }
 

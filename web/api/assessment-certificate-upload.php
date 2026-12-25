@@ -52,6 +52,12 @@ if (!empty($expiryDate) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $expiryDate)) {
     exit;
 }
 
+$validFrom = (string)($_POST['certificate_valid_from'] ?? '');
+if ($validFrom !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $validFrom) || (!empty($expiryDate) && $validFrom > $expiryDate))) {
+    echo json_encode(['success' => false, 'message' => 'Invalid start date']);
+    exit;
+}
+
 if (empty($uuid)) {
     echo json_encode(['success' => false, 'message' => 'Missing assessment ID']);
     exit;
@@ -133,7 +139,8 @@ try {
         $assessment['id'],
         $dbPath,
         $expiryDate ?: null,
-        !$isMinimalUpload
+        !$isMinimalUpload,
+        $validFrom ?: null
     );
 
     if (!$isMinimalUpload) {

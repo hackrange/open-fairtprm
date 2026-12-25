@@ -67,6 +67,7 @@ trait FairCalculatorModel
 
         // Step 4a: The organization's tier rule (see tierFactor)
         $results['tier_factor'] = self::tierFactor($vendorOnboardingId);
+        $beforeTier = $results['loss_event_frequency'];
         $results['loss_event_frequency'] *= $results['tier_factor'];
 
         // Step 5: Primary Loss
@@ -88,6 +89,12 @@ trait FairCalculatorModel
             $results['loss_magnitude'] = $incidentCap;
             $results['incident_cap_applied'] = true;
         }
+
+        // What the evidence gives before the organization's own rules: tier, the $1,000 rule and the revenue limit
+        $results['ale_before_rules'] = $beforeTier * $results['loss_magnitude'];
+        $results['impact_given'] = trim((string)($data['business_impact'] ?? '')) !== '';
+        $results['grade_used'] = strtoupper((string)($data['security_score'] ?? ''));
+        $results['grade_on_file'] = $vendorOnboardingId ? self::gradeOnFile($vendorOnboardingId) : null;
 
         return self::finish($results, $data);
     }
@@ -121,6 +128,15 @@ trait FairCalculatorModel
             return 1.0;
         }
         return ['2' => 0.30, '3' => 0.10][(string)($row['vendor_tier'] ?? '')] ?? 1.0;
+    }
+
+    /** The grade the vendor's scores give today, whatever the form says; null without a score. */
+    private static function gradeOnFile(int $vendorOnboardingId): ?string
+    {
+        $row = Database::getInstance()->fetchOne(
+            'SELECT current_srs_score, current_shodan_score, custom_score FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vendorOnboardingId]
+        );
+        return $row ? (new SRSService())->getCombinedScore($row)['grade'] : null;
     }
 
     /** The onboarding record an analysis belongs to, found by the vendor's name. */

@@ -72,9 +72,9 @@ if ($editMode = ($analysisId > 0)) {
             foreach ($evidence->fields() as $field => $value) {
                 if (empty($analysis[$field])) $analysis[$field] = $value;
             }
-            // A certificate that ran out lowers nothing any more
+            // A certificate that ran out, starts later or covers something else lowers nothing
             if ($isoCertificate['state'] === 'valid') $analysis['iso_27001_certified'] = 1;
-            elseif ($isoCertificate['state'] === 'expired') $analysis['iso_27001_certified'] = 0;
+            elseif (in_array($isoCertificate['state'], ['expired', 'future', 'scope'], true)) $analysis['iso_27001_certified'] = 0;
         }
     }
 

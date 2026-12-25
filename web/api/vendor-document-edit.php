@@ -142,10 +142,18 @@ try {
         // Clear certification fields
         $updates['certification_type'] = null;
         $updates['certification_expiration_date'] = null;
+        $updates['certification_valid_from'] = $updates['certification_covers_service'] = null;
         $updates['description'] = null;
     } elseif ($documentType === 'certification') {
         $updates['certification_type'] = trim($_POST['certification_type'] ?? '') ?: null;
         $updates['certification_expiration_date'] = !empty($_POST['certification_expiration_date']) ? $_POST['certification_expiration_date'] : null;
+        $from = trim((string)($_POST['certification_valid_from'] ?? ''));
+        if ($from !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || ($updates['certification_expiration_date'] !== null && $from > $updates['certification_expiration_date']))) {
+            echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'The start date must be a date before the expiration date']);
+            exit;
+        }
+        $updates['certification_valid_from'] = $from ?: null;
+        $updates['certification_covers_service'] = ['1' => 1, '0' => 0][$_POST['certification_covers_service'] ?? ''] ?? null;
         // Clear contract fields
         $updates['contract_name'] = null;
         $updates['contract_type'] = null;
@@ -163,11 +171,12 @@ try {
         $updates['contract_pricing'] = null;
         $updates['certification_type'] = null;
         $updates['certification_expiration_date'] = null;
+        $updates['certification_valid_from'] = $updates['certification_covers_service'] = null;
     }
 
     // Capture old values for audit log
     $oldDoc = $db->fetchOne(
-        "SELECT document_type, contract_name, contract_type, contract_creation_date, contract_expiration_date, contract_pricing, certification_type, certification_expiration_date, description, is_active FROM vendor_documents WHERE id = ?",
+        "SELECT document_type, contract_name, contract_type, contract_creation_date, contract_expiration_date, contract_pricing, certification_type, certification_expiration_date, certification_valid_from, certification_covers_service, description, is_active FROM vendor_documents WHERE id = ?",
         [$documentId]
     );
 

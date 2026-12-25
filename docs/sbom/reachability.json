@@ -1,5 +1,5 @@
 {
- "image": "sha256:a37b60e95c8c44663f0902cc75c25abcf4ad9974e76af309babfa8f7f46eb840",
+ "image": "sha256:f9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -859,7 +859,7 @@
    "source": "libetonyek"
   },
   "libexpat1": {
-   "version": "2.7.4-1ubuntu0.5",
+   "version": "2.7.4-1ubuntu0.6",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/libexpat.so.1 linked by /usr/bin/pdftoppm",

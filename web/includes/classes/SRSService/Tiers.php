@@ -55,7 +55,9 @@ trait SRSServiceTiers
 
     /**
      * Computes a combined security score from all available sources (UpGuard, Shodan, Custom).
-     * Each source is normalized to 0-100%, then averaged. Null/zero scores are excluded.
+     * Each source is normalized to 0-100%, then averaged. A missing score is excluded. The outside rating gives 0 for
+     * "not scored yet"; the security scanner's 0 is a real result and counts. A score above its scale was taken on
+     * another scale: it says nothing on this one and is left out.
      *
      * @param array $vendor Row from vendor_onboarding_requests with score columns
      * @return array ['score' => int|null, 'grade' => string|null, 'source_count' => int]
@@ -69,16 +71,16 @@ trait SRSServiceTiers
 
         // UpGuard: normalize raw 0-950 (or whatever max) to 0-100
         if (!empty($vendor['current_srs_score']) && (int)$vendor['current_srs_score'] > 0) {
-            $percents[] = min(100, ((int)$vendor['current_srs_score'] / $maxScore) * 100);
+            if ((int)$vendor['current_srs_score'] <= $maxScore) $percents[] = ((int)$vendor['current_srs_score'] / $maxScore) * 100;
         }
 
         // Shodan: already 0-100
-        if (!empty($vendor['current_shodan_score']) && (int)$vendor['current_shodan_score'] > 0) {
+        if (is_numeric($vendor['current_shodan_score'] ?? null) && (int)$vendor['current_shodan_score'] >= 0 && (int)$vendor['current_shodan_score'] <= 100) {
             $percents[] = (int)$vendor['current_shodan_score'];
         }
 
         // Custom: already 1-100
-        if (!empty($vendor['custom_score']) && (int)$vendor['custom_score'] > 0) {
+        if (!empty($vendor['custom_score']) && (int)$vendor['custom_score'] > 0 && (int)$vendor['custom_score'] <= 100) {
             $percents[] = (int)$vendor['custom_score'];
         }
 

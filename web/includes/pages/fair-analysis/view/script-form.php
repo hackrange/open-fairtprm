@@ -186,12 +186,9 @@
                     iso27001Input.checked = true; fieldsPopulated++;
                 }
                 var isoNote = document.getElementById('isoCertNote');
-                var iso = data.iso_certificate || {};
                 if (isoNote) {
-                    isoNote.hidden = iso.state !== 'expired' && iso.state !== 'undated';
-                    isoNote.textContent = iso.state === 'expired'
-                        ? <?php echo json_encode(t('fair-analysis.iso_expired'), JSON_HEX_TAG | JSON_HEX_AMP); ?>.replace('%s', iso.expiry)
-                        : <?php echo json_encode(t('fair-analysis.iso_undated'), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+                    isoNote.hidden = !data.iso_note;
+                    isoNote.textContent = data.iso_note || '';
                 }
 
                 // Certifications

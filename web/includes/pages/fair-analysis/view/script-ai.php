@@ -28,6 +28,15 @@
             document.getElementById('countsMissing').hidden = true;
         });
 
+        // No records and no business impact: the browser asks, as the server does
+        function checkImpact() {
+            var impact = document.getElementById('business_impact');
+            var none = ['pii_record_count', 'spii_record_count', 'sox_record_count'].every(function (id) { return !(parseInt(document.getElementById(id).value, 10) > 0); });
+            impact.setCustomValidity(none && impact.value.trim() === '' && !impact.validity.badInput ? <?php echo json_encode(t('fair-analysis.impact_required'), JSON_HEX_TAG | JSON_HEX_AMP); ?> : '');
+        }
+        ['input', 'change'].forEach(function (type) { document.getElementById('business_impact').form.addEventListener(type, checkImpact); });
+        document.getElementById('business_impact').form.querySelectorAll('[type=submit]').forEach(function (b) { b.addEventListener('click', checkImpact); });
+
         function runAIAnalysis() {
             var btn = document.getElementById('aiAnalysisBtn');
             var loading = document.getElementById('aiAnalysisLoading');
@@ -46,7 +55,7 @@
                 sox_record_count: (document.getElementById('sox_record_count') || {}).value || '',
                 data_classification: (document.getElementById('data_classification') || {}).value || '',
                 data_sharing: (document.getElementById('data_sharing') || {}).value || '',
-                business_impact: (document.getElementById('business_impact') || {}).value || '0',
+                business_impact: (document.getElementById('business_impact') || {}).value || '',
                 vulnerability_management: (document.getElementById('vulnerability_management') || {}).value || '',
                 patch_management: (document.getElementById('patch_management') || {}).value || '',
                 access_controls: (document.getElementById('access_controls') || {}).value || '',

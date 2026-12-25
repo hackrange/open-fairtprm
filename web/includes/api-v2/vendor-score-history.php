@@ -11,7 +11,7 @@
  * every UpGuard, Shodan and custom score from `since` on, plus the last one
  * before `since`, oldest first, so a client can work out the combined score
  * percentage (SRSService::getCombinedScore) as of any date after `since`.
- * UpGuard and Shodan rows only where score > 0, as getCombinedScore ignores the rest.
+ * UpGuard rows only where score > 0: it gives 0 for "not scored yet", which getCombinedScore ignores too.
  * Each list holds at most 1000 rows (newest kept); "truncated": true says so.
  *
  * All times are in the server time zone (top-level "timezone"). UpGuard and
@@ -119,7 +119,7 @@ $data = [];
 foreach ($vendors as $v) {
     $vid = (int)$v['id'];
     [$ug, $ugT] = $history('vendor_srs_scores', 'scored_at', ' AND score > 0', $vid, $sinceLocal);
-    [$sh, $shT] = $history('vendor_shodan_scores', 'scored_at', ' AND score > 0', $vid, $sinceLocal);
+    [$sh, $shT] = $history('vendor_shodan_scores', 'scored_at', '', $vid, $sinceLocal);
     [$cu, $cuT] = $history('vendor_custom_score_history', 'changed_at', '', $vid, $sinceUtc);
     $combined = $srs->getCombinedScore($v);
     $row = [

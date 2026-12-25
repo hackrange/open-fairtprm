@@ -26,11 +26,12 @@ trait VendorAssessmentServiceResponses
      * to answer the selected questions — so callers pass $autoComplete = false and
      * the assessment is completed later via the normal submit flow.
      */
-    public function saveCertificate($assessmentId, $filePath, $expiryDate = null, $autoComplete = true) {
+    public function saveCertificate($assessmentId, $filePath, $expiryDate = null, $autoComplete = true, $validFrom = null) {
         $data = [
             'certificate_uploaded' => 1,
             'certificate_path' => $filePath,
             'certificate_expiry' => $expiryDate,
+            'certificate_valid_from' => $validFrom,
             'updated_at' => date('Y-m-d H:i:s')
         ];
         if ($autoComplete) {

@@ -49,6 +49,7 @@ class FairAnalysisVersions
             unset($r['snapshot']);
             $done = $r['status'] === 'completed';
             $r['ale'] = $done && is_numeric($s['analysis']['ale'] ?? null) ? (float)$s['analysis']['ale'] : null;
+            $r['basis'] = !$done || !empty($s['basis']); // false: nobody recorded what the figures were worked out from
             $r['risk'] = $done ? (string)($s['analysis']['risk_output'] ?? '') : '';
         }
         return $rows;

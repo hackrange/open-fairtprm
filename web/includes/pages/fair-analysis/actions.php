@@ -21,6 +21,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
             $error = t('fair-analysis.vendor_name_required');
         } elseif (!isset($_POST['save_draft']) && in_array(null, $counts, true)) {
             $error = t('fair-analysis.counts_required');
+        } elseif (!isset($_POST['save_draft']) && !in_array($_POST['security_score'] ?? '', ['A', 'B', 'C', 'D', 'F'], true)) {
+            $error = t('fair_import-analysis.valid_score_required');
+        } elseif (!isset($_POST['save_draft']) && FairCalculator::lossUnknown($counts + $_POST)) {
+            $error = t('fair-analysis.impact_required');
         } elseif ($unclear) {
             $f = reset($unclear);
             $error = t('fair_import-analysis.amount_unclear', $f, mb_substr((string)$_POST[$f], 0, 60));
@@ -139,4 +143,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
             }
         }
     }
+}
+
+// Refused: the form shows what was typed again, for correction
+if ($error !== '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $typed = array_filter(array_diff_key($_POST, array_flip(['csrf_token', 'save_draft', 'id', 'user_id', 'status'])), 'is_string');
+    $analysis = ['iso_27001_certified' => isset($_POST['iso_27001_certified']) ? 1 : 0] + $typed + ($analysis ?: []);
 }

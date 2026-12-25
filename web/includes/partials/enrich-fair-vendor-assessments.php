@@ -4,6 +4,7 @@
         $evidence = new FairEvidence($db, $vendorId);
         $data['has_valid_iso_27001'] = $evidence->isoCertificate()['state'] === 'valid';
         $data['iso_certificate'] = $evidence->isoCertificate();
+        $data['iso_note'] = FairEvidence::isoNote($data['iso_certificate']);
         // The answers themselves only for someone who may read assessments
         if (hasPermission('assessment.read') || $acl->hasGroup(['administrator', 'cyber_tprm'])) {
             foreach ($evidence->fields() as $field => $value) {

@@ -175,6 +175,11 @@ if ($documentType === 'contract') {
         echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'Valid certification expiration date is required']);
         exit;
     }
+    $certificationValidFrom = trim((string)($_POST['certification_valid_from'] ?? ''));
+    if ($certificationValidFrom !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $certificationValidFrom) || $certificationValidFrom > $certificationExpirationDate)) {
+        echo json_encode(['success' => false, 'csrf_token' => $security->getCSRFToken(), 'message' => 'The start date must be a date before the expiration date']);
+        exit;
+    }
 } elseif ($documentType === 'other') {
     $description = trim($_POST['description'] ?? '');
     if (!empty($description)) {
@@ -223,6 +228,8 @@ try {
         'contract_expiration_date' => $contractExpirationDate ?: null,
         'certification_type' => $certificationType,
         'certification_expiration_date' => $certificationExpirationDate ?: null,
+        'certification_valid_from' => ($certificationValidFrom ?? '') ?: null,
+        'certification_covers_service' => $documentType === 'certification' ? (['1' => 1, '0' => 0][$_POST['certification_covers_service'] ?? ''] ?? null) : null,
         'contract_pricing' => $contractPricing,
         'is_active' => 1,
         'description' => $description,

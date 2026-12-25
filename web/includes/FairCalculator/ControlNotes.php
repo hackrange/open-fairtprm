@@ -39,15 +39,34 @@ trait FairCalculatorControlNotes
         return self::noteSays($answer, '/\b(yes|shared|shares|sharing)\b/i') !== null;
     }
 
-    /** True for a clear answer that no data is shared. No answer is not one. */
+    /** True for a clear answer that no data is shared. "No answer" or "No information available" is not one. */
     private static function saysNotShared(string $answer): bool
     {
-        return preg_match('/^\s*(no|none|not\s+shared)\b/i', $answer) === 1 && !self::saysShared($answer);
+        return preg_match('/^\s*(no|none|not\s+shared|no\s+(data\s+)?sharing|(we\s+do\s+not|does\s+not)\s+share(\s+any)?(\s+data)?|no\s+data(\s+is)?\s+shared)\s*($|[.,;:!(\x{2013}-])/iu', $answer) === 1
+            && !preg_match('/\b(unknown|unsure|unclear|not\s+(sure|known|answered)|except|but|however|pending)\b/i', $answer) && !self::saysShared($answer);
+    }
+
+    /**
+     * The part of $text that takes a control back ("no MFA for payroll", "MFA for all staff except contractors"); null
+     * when nothing does. $pattern: how the control is named.
+     */
+    private static function noteException(string $text, string $pattern): ?string
+    {
+        $text = preg_replace('/\b(with(out)?|no)\s+exceptions?\b/i', '', str_replace("\u{2019}", "'", $text)) ?? $text;
+        foreach (preg_split('/[;\n\r]+|\.(?=\s|$)/', $text) ?: [] as $sentence) {
+            if (preg_match('/^\s*(audit\s+|known\s+|open\s+)*(exceptions?|findings?)\s*:/i', $sentence)) return trim($sentence);
+            if (preg_match($pattern, $sentence) && preg_match('/\b(except(ion)?s?(\s+for)?|exempt(ed)?|excluding|excluded)\b/i', $sentence)) return trim($sentence);
+            foreach (preg_split('/,|\b(?:but|however|although|though|while|and)\b/i', $sentence) ?: [] as $part) {
+                if (preg_match($pattern, $part) && preg_match(self::$noteDenied, $part)) return trim($part);
+            }
+        }
+        return null;
     }
 
     /**
      * What the notes change. Each entry: field (the form field), effect (its key), factor (the multiplier), on
-     * ('frequency' or 'vulnerability') and words (the text that triggered it).
+     * ('frequency' or 'vulnerability') and words (the text that triggered it). A control that the same note takes back
+     * somewhere lowers nothing: its factor is 1 and 'conflict' holds the words against it, for a person to settle.
      */
     public static function controlFactors(array $data): array
     {
@@ -58,6 +77,12 @@ trait FairCalculatorControlNotes
             return true;
         };
         $note = fn(string $f): string => (string)($data[$f] ?? '');
+        $credit = function (string $field, string $effect, float $factor, string $pattern) use (&$out, $add, $note): bool {
+            if (!$add('vulnerability', $field, $effect, $factor, self::noteSays($note($field), $pattern))) return false;
+            $against = self::noteException($note($field), $pattern);
+            if ($against !== null) $out[array_key_last($out)] = ['factor' => 1.0, 'conflict' => mb_substr($against, 0, 160)] + $out[array_key_last($out)];
+            return true;
+        };
 
         // Threat intelligence: a statement about the threat itself. CVE counts pasted in by the scanner are not one;
         // the scanner's own findings are scored separately.
@@ -72,20 +97,15 @@ trait FairCalculatorControlNotes
         $vuln = $note('vulnerability_management');
         $add('vulnerability', 'vulnerability_management', 'vuln_mgmt_none', self::VULN_NO_VULN_MGMT,
                 self::noteAbsent($vuln, 'vulnerability\s+(management|scanning|program|process)|vulnerability\s+scans?|scanning|process|program'))
-            || $add('vulnerability', 'vulnerability_management', 'vuln_mgmt_strong', self::VULN_EXCELLENT_VULN_MGMT,
-                self::noteSays($vuln, '/\b(excellent|automated|automatic(ally)?|continuous)\b/i'));
+            || $credit('vulnerability_management', 'vuln_mgmt_strong', self::VULN_EXCELLENT_VULN_MGMT, '/\b(excellent|automated|automatic(ally)?|continuous)\b/i');
 
         $patch = $note('patch_management');
         $add('vulnerability', 'patch_management', 'patching_none', self::VULN_NO_PATCHING,
                 self::noteAbsent($patch, 'patch(ing|es)?(\s+(management|process|program|policy))*|process|program'))
-            || $add('vulnerability', 'patch_management', 'patching_fast', self::VULN_AUTO_PATCHING,
-                self::noteSays($patch, '/\b(automated|automatic(ally)?)\b|\b24\s*-?\s*(h|hrs?|hours?)\b|\b(within|in)\s+(a|one|1)\s+day\b/i'));
+            || $credit('patch_management', 'patching_fast', self::VULN_AUTO_PATCHING, '/\b(automated|automatic(ally)?)\b|\b24\s*-?\s*(h|hrs?|hours?)\b|\b(within|in)\s+(a|one|1)\s+day\b/i');
 
-        $access = $note('access_controls');
-        $add('vulnerability', 'access_controls', 'mfa', self::VULN_MFA_DISCOUNT,
-            self::noteSays($access, '/\b(mfa|2fa|multi[\s-]?factor|two[\s-]?factor)\b/i'));
-        $add('vulnerability', 'access_controls', 'least_privilege', self::VULN_LEAST_PRIVILEGE,
-            self::noteSays($access, '/\bleast[\s-]privileged?\b/i'));
+        $credit('access_controls', 'mfa', self::VULN_MFA_DISCOUNT, '/\b(mfa|2fa|multi[\s-]?factor|two[\s-]?factor)\b/i');
+        $credit('access_controls', 'least_privilege', self::VULN_LEAST_PRIVILEGE, '/\bleast[\s-]privileged?\b/i');
         return $out;
     }
 
@@ -95,6 +115,10 @@ trait FairCalculatorControlNotes
         return json_encode([
             'model' => self::MODEL_VERSION,
             'tier_factor' => $results['tier_factor'] ?? 1.0,
+            'ale_before_rules' => $results['ale_before_rules'] ?? null,
+            'grade_used' => $results['grade_used'] ?? null,
+            'grade_on_file' => $results['grade_on_file'] ?? null,
+            'impact_given' => $results['impact_given'] ?? null,
             'low_exposure_cap' => !empty($results['low_exposure_cap_applied']),
             'factors' => $results['control_factors'] ?? [],
         ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}';
@@ -135,14 +159,18 @@ trait FairCalculatorControlNotes
      * far larger amount. 'mismatch': rating or suggested coverage do not belong to the yearly loss. 'cap': the old
      * $1,000 rule. 'ai': an AI estimated how often a loss happens. 'counts': held at $1,000 when a 0 could also mean that nobody had answered.
      * 'sharing': held at $1,000 without a clear No to the sharing question. 'rating': an external rating counted twice.
+     * 'impact': $0 a year although nobody gave a business impact. 'exception': a control counted that the same note takes back.
      */
     public static function recheckReasons(array $analysis): array
     {
         if (($analysis['status'] ?? '') !== 'completed') return [];
         $record = json_decode((string)($analysis['calc_factors'] ?? ''), true);
         $model = (int)($record['model'] ?? 1);
-        if ($model >= 4) return [];
+        if ($model >= 5) return [];
         if (!empty($record['ai'])) return ['ai'];
+        if (self::lossUnknown($analysis) && (float)($analysis['ale'] ?? 0) === 0.0) return ['impact'];
+        if ($model >= 2 && self::creditedDespiteException($analysis, $record)) return ['exception'];
+        if ($model === 4) return !empty($record['low_exposure_cap']) && !self::lowExposureCapApplies($analysis) ? ['sharing'] : [];
         if ($model === 3) {
             if (!empty($record['low_exposure_cap']) && !self::lowExposureCapApplies($analysis)) return ['sharing'];
             return self::ratingCountedTwice($analysis) ? ['rating'] : [];
@@ -162,6 +190,23 @@ trait FairCalculatorControlNotes
                 || ($analysis['risk_output'] ?? '') !== self::determineRiskLevel($ale))) $reasons[] = 'mismatch';
         if (self::cappedByOldRule($analysis)) $reasons[] = 'cap';
         return $reasons;
+    }
+
+    /** True when nothing in the analysis says what an incident would cost: no records and no answer to the business impact. */
+    public static function lossUnknown(array $data): bool
+    {
+        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count'] as $f) {
+            if ((int)self::recordCount($data[$f] ?? null) > 0) return false;
+        }
+        return trim((string)($data['business_impact'] ?? '')) === '';
+    }
+
+    /** Up to version 4 a control lowered the figure although the same note took it back. */
+    private static function creditedDespiteException(array $analysis, array $record): bool
+    {
+        $credited = array_column(array_filter($record['factors'] ?? [], fn($f) => (float)($f['factor'] ?? 1) < 1), 'effect');
+        foreach (self::controlFactors($analysis) as $f) if (isset($f['conflict']) && in_array($f['effect'], $credited, true)) return true;
+        return false;
     }
 
     /** Up to version 3 an A or F rating of the vendor counted a second time. True when that moved this vendor's figure. */

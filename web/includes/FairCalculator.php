@@ -150,7 +150,7 @@ class FairCalculator
     const LEF_CEILING = 1.0;
 
     /** Counts up when a rule of the calculation changes; stored with each result (see recheckReasons). */
-    const MODEL_VERSION = 4;
+    const MODEL_VERSION = 5;
 
     // ---------------------------------------------------------------
     // DEFAULT BREACH COSTS (fallbacks if app_config is empty)

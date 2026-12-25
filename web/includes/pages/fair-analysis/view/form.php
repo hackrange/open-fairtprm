@@ -222,8 +222,7 @@
                                     </label>
                                 </div>
                                 <small style="color: #666; font-size: 12px;"><?php echo e(t('fair-analysis.hint_iso_indicates')); ?></small>
-                                <small id="isoCertNote" class="fair-iso-note"<?php if (!in_array($isoCertificate['state'] ?? '', ['expired', 'undated'], true)) echo ' hidden'; ?>><?php
-                                    echo e(($isoCertificate['state'] ?? '') === 'expired' ? t('fair-analysis.iso_expired', date('M j, Y', strtotime($isoCertificate['expiry']))) : t('fair-analysis.iso_undated')); ?></small>
+                                <small id="isoCertNote" class="fair-iso-note"<?php $isoNote = FairEvidence::isoNote($isoCertificate ?? []); if ($isoNote === '') echo ' hidden'; ?>><?php echo e($isoNote); ?></small>
                             </div>
                         </div>
 

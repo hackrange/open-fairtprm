@@ -92,6 +92,10 @@
                         <label class="question-label"><?php echo e(t('vendor-assessment.cert_expiry_date')); ?></label>
                         <input type="date" name="certificate_expiry" id="certExpiry">
                     </div>
+                    <div class="question" style="margin-top: 16px; text-align: left;">
+                        <label class="question-label" for="certValidFrom"><?php echo e(t('vendor-assessment.cert_valid_from')); ?></label>
+                        <input type="date" name="certificate_valid_from" id="certValidFrom">
+                    </div>
 
                     <?php if (!$isMinimal): ?>
                     <!-- Skip mode: the certificate completes the assessment, so the

@@ -296,6 +296,7 @@
                                                 data-contract-expiration="<?php echo e($doc['contract_expiration_date'] ?? ''); ?>"
                                                 data-cert-type="<?php echo e($doc['certification_type'] ?? ''); ?>"
                                                 data-cert-expiration="<?php echo e($doc['certification_expiration_date'] ?? ''); ?>"
+                                                data-cert-from="<?php echo e($doc['certification_valid_from'] ?? ''); ?>" data-cert-covers="<?php echo e((string)($doc['certification_covers_service'] ?? '')); ?>"
                                                 data-description="<?php echo e($doc['description'] ?? ''); ?>"
                                                 data-contract-pricing="<?php echo e($doc['contract_pricing'] ?? ''); ?>"
                                                 data-is-active="<?php echo $doc['is_active'] ? '1' : '0'; ?>"

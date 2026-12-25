@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:022d3c88-4489-5306-9e6d-9040082551b2",
+ "serialNumber": "urn:uuid:735afdc9-cf60-59b0-8d23-c69ccc6fca20",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-24T17:57:25Z",
+  "timestamp": "2026-12-25T16:42:17Z",
   "tools": {
    "components": [
     {
@@ -25,16 +25,16 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3Aa37b60e95c8c44663f0902cc75c25abcf4ad9974e76af309babfa8f7f46eb840?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3Af9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:a37b60e95c8c44663f0902cc75c25abcf4ad9974e76af309babfa8f7f46eb840"
+    "value": "sha256:f9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "7ba65907089120379319ada97e5601870559038338d0f8b80d34636acb77413c"
+    "value": "6aaea549b6cc0b5a21390c50876184aa461f8c2c7fedd78b9dcd4c56c402b693"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
@@ -10353,11 +10353,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+   "bom-ref": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libexpat1",
-   "version": "2.7.4-1ubuntu0.5",
+   "version": "2.7.4-1ubuntu0.6",
    "licenses": [
     {
      "license": {
@@ -10365,11 +10365,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libexpat1:libexpat1:2.7.4-1ubuntu0.5:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&upstream=expat",
+   "cpe": "cpe:2.3:a:libexpat1:libexpat1:2.7.4-1ubuntu0.6:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&upstream=expat",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/expat@2.7.4-1ubuntu0.5?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/expat@2.7.4-1ubuntu0.6?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -31633,7 +31633,7 @@
     "pkg:deb/ubuntu/libepoxy0@1.5.10-2build1?arch=amd64&distro=ubuntu-26.04&package-id=acdb7d00ea8ef715&upstream=libepoxy",
     "pkg:deb/ubuntu/libepubgen-0.1-1@0.1.1-1ubuntu8?arch=amd64&distro=ubuntu-26.04&package-id=2c940d18b82c1db7&upstream=libepubgen",
     "pkg:deb/ubuntu/libetonyek-0.1-1@0.1.13-2?arch=amd64&distro=ubuntu-26.04&package-id=d0f59d298192519e&upstream=libetonyek",
-    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
     "pkg:deb/ubuntu/libext2fs2t64@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=cb895093a9b03d0e&upstream=e2fsprogs",
     "pkg:deb/ubuntu/libexttextcat-2.0-0@3.4.7-2?arch=amd64&distro=ubuntu-26.04&package-id=02f97869ae0134e2&upstream=libexttextcat",
     "pkg:deb/ubuntu/libexttextcat-data@3.4.7-2?arch=all&distro=ubuntu-26.04&package-id=1311368ab6ac713a&upstream=libexttextcat",
@@ -32362,7 +32362,7 @@
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libcrypt1@1%3A4.5.1-1?arch=amd64&distro=ubuntu-26.04&package-id=373d8f8daf782cb0&upstream=libxcrypt",
     "pkg:deb/ubuntu/libdb5.3t64@5.3.28%2Bdfsg2-10ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=bac0e3f4dcad4fb9&upstream=db5.3",
-    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
     "pkg:deb/ubuntu/libgdbm6t64@1.26-1build1?arch=amd64&distro=ubuntu-26.04&package-id=d09fe51c0fe3b22a&upstream=gdbm",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl"
    ]
@@ -32747,7 +32747,7 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+   "ref": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
@@ -32776,7 +32776,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/fontconfig-config@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=9e093eeb6ccad5c1&upstream=fontconfig",
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
-    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype"
    ]
   },
@@ -33475,7 +33475,7 @@
    "ref": "pkg:deb/ubuntu/libpython3.14@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=53a6762050f3b002&upstream=python3.14",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
-    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
     "pkg:deb/ubuntu/libpython3.14-stdlib@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=77ffe3ed9759aaf3&upstream=python3.14",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
@@ -33558,7 +33558,7 @@
     "pkg:deb/ubuntu/libdconf1@0.49.0-4?arch=amd64&distro=ubuntu-26.04&package-id=460393517add3b02&upstream=dconf",
     "pkg:deb/ubuntu/libeot0@0.01-5%2Bdeb13u1build0.26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=12e381d74aeb9d69&upstream=libeot",
     "pkg:deb/ubuntu/libepoxy0@1.5.10-2build1?arch=amd64&distro=ubuntu-26.04&package-id=acdb7d00ea8ef715&upstream=libepoxy",
-    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
     "pkg:deb/ubuntu/libexttextcat-2.0-0@3.4.7-2?arch=amd64&distro=ubuntu-26.04&package-id=02f97869ae0134e2&upstream=libexttextcat",
     "pkg:deb/ubuntu/libfontconfig1@2.17.1-3ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=4c8fd0e82f4b780d&upstream=fontconfig",
     "pkg:deb/ubuntu/libfreetype6@2.14.2%2Bdfsg-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=364d9d96b2cb3445&upstream=freetype",
@@ -34496,7 +34496,7 @@
    "ref": "pkg:deb/ubuntu/python3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=7649a463206ce6e8&upstream=python3.14",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
-    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=e125e6a153e90fcc&upstream=expat",
+    "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&package-id=a2a735c855b7d6dd&upstream=expat",
     "pkg:deb/ubuntu/libpython3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=d52116fcb0484365&upstream=python3.14",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]

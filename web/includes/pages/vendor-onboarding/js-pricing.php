@@ -107,6 +107,8 @@
                 } else if (type === 'certification') {
                     fd.append('certification_type', document.getElementById('docCertType').value);
                     fd.append('certification_expiration_date', document.getElementById('docCertExpiration').value);
+                    fd.append('certification_valid_from', document.getElementById('docCertFrom').value);
+                    fd.append('certification_covers_service', document.getElementById('docCertCovers').value);
                 } else if (type === 'other') {
                     fd.append('description', document.getElementById('docDescription').value.trim());
                 }
@@ -411,6 +413,8 @@
             document.getElementById('editContractExpiration').value = btn.getAttribute('data-contract-expiration') || '';
             document.getElementById('editCertType').value = btn.getAttribute('data-cert-type') || '';
             document.getElementById('editCertExpiration').value = btn.getAttribute('data-cert-expiration') || '';
+            document.getElementById('editCertFrom').value = btn.getAttribute('data-cert-from') || '';
+            document.getElementById('editCertCovers').value = btn.getAttribute('data-cert-covers') || '';
             document.getElementById('editDocDescription').value = btn.getAttribute('data-description') || '';
             document.getElementById('editDocError').style.display = 'none';
 
@@ -496,6 +500,8 @@
                 } else if (docType === 'certification') {
                     fd.append('certification_type', document.getElementById('editCertType').value);
                     fd.append('certification_expiration_date', document.getElementById('editCertExpiration').value);
+                    fd.append('certification_valid_from', document.getElementById('editCertFrom').value);
+                    fd.append('certification_covers_service', document.getElementById('editCertCovers').value);
                 } else {
                     fd.append('description', document.getElementById('editDocDescription').value);
                 }
