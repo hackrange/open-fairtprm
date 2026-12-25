@@ -56,7 +56,7 @@
                 try {
                     $shodanResult = $shodanService->scoreVendor($vendorId, $domain);
                     if ($shodanResult) {
-                        $messages[] = $shodanName . ": {$shodanResult['score']} ({$shodanResult['grade']})";
+                        $messages[] = $shodanName . ": " . $shodanService->resultLine($shodanResult);
                     } else {
                         $scoreErrors[] = $shodanName . ': ' . ($shodanService->getLastError() ?? 'Unknown error');
                     }

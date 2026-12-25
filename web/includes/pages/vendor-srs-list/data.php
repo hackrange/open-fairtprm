@@ -314,7 +314,8 @@ $shodanGroupCols = $shodanColumnsExist ? ', r.current_shodan_score, r.last_shoda
 
 $trafficLightSelect = '';
 if ($shodanEnhancedExist) {
-    $trafficLightSelect = ", (SELECT vss.traffic_light FROM vendor_shodan_scores vss WHERE vss.vendor_onboarding_id = r.id ORDER BY vss.scored_at DESC LIMIT 1) AS shodan_traffic_light";
+    $trafficLightSelect = ", (SELECT vss.traffic_light FROM vendor_shodan_scores vss WHERE vss.vendor_onboarding_id = r.id ORDER BY vss.scored_at DESC, vss.id DESC LIMIT 1) AS shodan_traffic_light,
+        (SELECT vss.coverage FROM vendor_shodan_scores vss WHERE vss.vendor_onboarding_id = r.id ORDER BY vss.scored_at DESC, vss.id DESC LIMIT 1) AS shodan_coverage";
 }
 
 $fromJoin = "

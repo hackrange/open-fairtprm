@@ -1049,7 +1049,7 @@
 
 <div class="doc-section" id="tprm-srs">
     <h2>SRS 评分（安全评级）</h2>
-    <p>SRS 评分根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商给出自动化的外部安全评分。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">SRS 评分</span> 可查看每个供应商的评分、搜索 CVE 或重新为供应商评分。</p><p>关闭 UpGuard 等评级来源后，供应商下次评分时会移除该来源留下的分数。历史分数会保留，供合规报告使用。</p>
+    <p>SRS 评分根据 DNS 配置、SSL/TLS、电子邮件安全（SPF、DKIM、DMARC）、开放端口及其他技术指标，为每个供应商给出自动化的外部安全评分。转到 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">模块</span> &rarr; <span class="menu-label">SRS 评分</span> 可查看每个供应商的评分、搜索 CVE 或重新为供应商评分。</p><p>关闭 UpGuard 等评级来源后，供应商下次评分时会移除该来源留下的分数。历史分数会保留，供合规报告使用。</p><p><strong>检查了多少。</strong>外部扫描会显示其检查中有多大比例可以完成。按照 <span class="menu-label">Admin</span> 中设置的权重，至少完成 80% 才会给出评级。低于该比例时，供应商显示<em>证据不足</em>：没有评级、没有绿灯，也不会计入综合评分或 FAIR 分析。当某个域名仅在邮件方面有响应时会出现这种情况。只要存在未处理的严重漏洞，指示灯就不会是绿色；请核实该漏洞，如不适用可予以豁免。</p>
     <p>管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">SRS</span> 中选择评分来源。同一时间只有一个评级来源处于启用状态：<strong>UpGuard</strong>（默认）、<strong>Bitsight</strong>、<strong>SecurityScorecard</strong> 或 <strong>Black Kite</strong>，每个来源都有自己的选项卡，并使用您在该公司的账户。<strong>Shodan</strong> 可与之并用。供应商按其层级对应的周期重新评分。每个来源都有自己的评分尺度：切换到其他来源时，当前评分会被移除，并由新来源重新为每个供应商评分；带日期的历史记录会保留旧评分。</p>
 </div>
 

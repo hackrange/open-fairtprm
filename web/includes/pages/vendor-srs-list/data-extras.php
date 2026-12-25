@@ -72,7 +72,7 @@ if ($includeShadowSaas) {
 
     // Re-fetch paginated data using UNION ALL
     $ssShodanCols = $shodanColumnsExist ? ', ss.current_shodan_score, ss.last_shodan_score_at' : '';
-    $ssTrafficLight = $shodanEnhancedExist ? ', NULL AS shodan_traffic_light' : '';
+    $ssTrafficLight = $shodanEnhancedExist ? ', NULL AS shodan_traffic_light, NULL AS shodan_coverage' : '';
 
     // Compute avg_score for shadow SaaS (no custom_score column)
     $ssAvgScoreExpr = $shodanColumnsExist

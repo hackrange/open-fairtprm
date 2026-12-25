@@ -102,18 +102,26 @@
                     <div class="score-display">
                         <?php
                         $shodanScore = intval($shodanLatestScore['score']);
-                        $shodanGrade = $shodanService->calculateGrade($shodanScore);
-                        $shodanGradeClass = 'grade-' . strtolower($shodanGrade);
+                        $shodanGrade = $shodanService->gradeOf($shodanLatestScore); // null: too little was checked
+                        $shodanGradeClass = 'grade-' . strtolower((string)$shodanGrade);
                         $shodanTrafficLight = $shodanLatestScore['traffic_light'] ?? null;
                         $tlColors = ['green' => '#16a34a', 'yellow' => '#eab308', 'red' => '#dc2626'];
                         $tlLabels = ['green' => t('vendor-srs-details.tl_acceptable'), 'yellow' => t('vendor-srs-details.tl_needs_improvement'), 'red' => t('vendor-srs-details.tl_unacceptable')];
                         ?>
+                        <?php if ($shodanGrade !== null): ?>
                         <span class="score-value"><?php echo $shodanScore; ?>%</span>
                         <span class="score-grade <?php echo $shodanGradeClass; ?>"><?php echo $shodanGrade; ?></span>
+                        <?php else: ?>
+                        <span class="score-value" style="font-size: 20px;" data-not-enough><?php echo e(t('vendor-srs-details.not_enough')); ?></span>
+                        <?php endif; ?>
                         <?php if ($shodanTrafficLight): ?>
                         <span style="display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: <?php echo $tlColors[$shodanTrafficLight] ?? '#9ca3af'; ?>; vertical-align: middle; margin-left: 8px; box-shadow: 0 0 6px <?php echo $tlColors[$shodanTrafficLight] ?? '#9ca3af'; ?>;" title="Risk: <?php echo e($tlLabels[$shodanTrafficLight] ?? 'Unknown'); ?>"></span>
                         <?php endif; ?>
+                        <?php if ($shodanGrade !== null): ?>
                         <div class="score-label">percentage score (<?php echo e($shodanName); ?>)</div>
+                        <?php endif; if (isset($shodanLatestScore['coverage'])): ?>
+                        <div style="font-size: 11px; color: #6b7280; margin-top: 2px;" data-coverage="<?php echo (int)$shodanLatestScore['coverage']; ?>"><?php echo e(t('vendor-srs-details.checked_share', (int)$shodanLatestScore['coverage'])); if ($shodanGrade === null) echo '<br>' . e(t('vendor-srs-details.not_enough_why', ShodanClient::MIN_COVERAGE)); ?></div>
+                        <?php endif; ?>
                         <div class="score-date"><?php echo e(t('vendor-srs-details.scored_on_prefix')); ?> <?php echo date('M j, Y g:i A', strtotime($shodanLatestScore['scored_at'])); ?></div>
                     </div>
 
@@ -135,6 +143,7 @@
                             'email_security' => 'Email Security',
                         ];
                         $shodanWeights = $shodanService->getCategoryWeights();
+                        $shodanCategoryScores += array_fill_keys(array_keys($shodanWeights), null); // null: not checked
                         $categoryWeights = [];
                         foreach ($shodanWeights as $wk => $wv) {
                             $categoryWeights[$wk] = $wv . '%';
@@ -156,10 +165,14 @@
                                 <?php echo e($categoryLabels[$catKey] ?? ucwords(str_replace('_', ' ', $catKey))); ?>
                                 <span style="color: #999; font-size: 9px;">(<?php echo e($categoryWeights[$catKey] ?? ''); ?>)</span>
                             </div>
+                            <?php if ($catScore === null): ?>
+                            <div style="flex: 1; font-size: 11px; color: #6b7280;"><?php echo e(t('vendor-srs-details.area_unchecked')); ?></div>
+                            <?php else: ?>
                             <div style="flex: 1; background: #f3f4f6; border-radius: 4px; height: 16px; overflow: hidden;">
                                 <div style="width: <?php echo $catScoreInt; ?>%; height: 100%; background: <?php echo $barColor; ?>; border-radius: 4px; transition: width 0.5s;"></div>
                             </div>
                             <div style="width: 36px; font-size: 12px; font-weight: 700; color: <?php echo $barColor; ?>; text-align: right;"><?php echo $catScoreInt; ?>%</div>
+                            <?php endif; ?>
                         </div>
                         <?php endforeach; ?>
                     </div>

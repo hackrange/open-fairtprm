@@ -10547,4 +10547,9 @@ Per visualizzare e conservare il contratto ti servono un dispositivo in grado di
     'fair-analysis.iso_not_confirmed' => 'La casella ISO 27001 conta solo con un certificato confermato. Deselezionala o chiedi a Cyber TPRM o a un amministratore di confermare il certificato nella scheda Documenti del fornitore.',
     'vendor-onboarding.cert_check_again' => 'Non è stato salvato nulla: nel frattempo il certificato è stato modificato, non è valido o il file non si apre. Verificalo di nuovo.',
     'fair-analysis.iso_kept' => 'La casella ISO 27001 è stata selezionata in un salvataggio precedente, ma non è presente alcun certificato. Deselezionala, a meno che tu non abbia verificato personalmente il certificato.',
+    'vendor-srs-details.not_enough' => 'Prove insufficienti',
+    'vendor-srs-details.checked_share' => 'È stato possibile eseguire il %s%% dei controlli',
+    'vendor-srs-details.not_enough_why' => 'Per un voto serve almeno il %s%%.',
+    'vendor-srs-details.area_unchecked' => 'Non controllato: non è stato trovato nulla da esaminare',
+    'fair-scenarios.out_NOT_ENOUGH' => 'No: la scansione ha potuto controllare troppo poco',
 ];

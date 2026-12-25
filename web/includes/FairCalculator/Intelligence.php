@@ -117,7 +117,7 @@ trait FairCalculatorIntelligence
             $score = $db->fetchOne(
                 'SELECT * FROM vendor_shodan_scores
                  WHERE vendor_onboarding_id = :vid
-                 ORDER BY scored_at DESC LIMIT 1',
+                 ORDER BY scored_at DESC, id DESC LIMIT 1',
                 [':vid' => $vendorOnboardingId]
             );
 
@@ -126,8 +126,11 @@ trait FairCalculatorIntelligence
             }
 
             $intel['available'] = true;
-            $intel['score'] = intval($score['score'] ?? 0);
-            $intel['grade'] = $score['score_grade'] ?? '';
+            // Too little checked: no score and no grade. What was seen (findings, ports) still counts.
+            $enough = !isset($score['coverage']) || (int)$score['coverage'] >= ShodanClient::MIN_COVERAGE;
+            $intel['score'] = $enough ? intval($score['score'] ?? 0) : null;
+            $intel['grade'] = $enough ? ($score['score_grade'] ?? '') : '';
+            $intel['rating'] = $enough ? "{$intel['score']}/100 (Grade {$intel['grade']})" : "not enough evidence for a score or grade ({$score['coverage']}% of the checks could be made)";
             $intel['critical_cves'] = intval($score['critical_vulns'] ?? 0);
             $intel['high_cves'] = intval($score['high_vulns'] ?? 0);
             $intel['medium_cves'] = intval($score['medium_vulns'] ?? 0);

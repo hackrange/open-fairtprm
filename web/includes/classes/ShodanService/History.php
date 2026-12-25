@@ -32,7 +32,7 @@ trait ShodanServiceHistory
     /**
      * Updates the vendor's current Shodan score on their main record.
      */
-    private function updateCurrentScore(int $vendorOnboardingId, int $score, string $tableName = 'vendor_onboarding_requests'): void
+    private function updateCurrentScore(int $vendorOnboardingId, ?int $score, string $tableName = 'vendor_onboarding_requests'): void
     {
         $this->db->update(
             $tableName,
@@ -144,7 +144,7 @@ trait ShodanServiceHistory
         $scores = $this->db->fetchAll(
             'SELECT score, score_grade, scored_at
              FROM vendor_shodan_scores
-             WHERE vendor_onboarding_id = :id
+             WHERE vendor_onboarding_id = :id AND (coverage IS NULL OR coverage >= ' . ShodanClient::MIN_COVERAGE . ')
                AND scored_at >= :start_date
              ORDER BY scored_at ASC',
             [':id' => $vendorOnboardingId, ':start_date' => $startDate]
@@ -314,8 +314,9 @@ trait ShodanServiceHistory
 
         // Recompute weighted final score and traffic light
         $newScore = $this->shodan->computeWeightedScore($categoryScores, $findingsForCompute);
-        $trafficLight = $this->shodan->computeTrafficLight($categoryScores, $findingsForCompute);
-        $grade = $this->calculateGrade($newScore);
+        $coverage = isset($latestScore['coverage']) ? (int)$latestScore['coverage'] : null;
+        $trafficLight = $this->shodan->computeTrafficLight($findingsForCompute, $criticalVulns, $coverage);
+        $grade = $this->gradeOf(['score' => $newScore, 'coverage' => $coverage]);
 
         // Update the score record in place
         try {
@@ -332,11 +333,12 @@ trait ShodanServiceHistory
             ];
 
             // Nothing that counts toward the score changed (a CVE that is listed but carries no points): keep the
-            // score, grade, categories and light exactly as the scan stored them.
+            // score, grade and categories exactly as the scan stored them. The light follows the open critical ones.
             $signalsChanged = !$this->hasEnhancedColumns() || $positiveCount !== (int)($latestScore['positive_count'] ?? -1)
                 || $negativeCount !== (int)($latestScore['negative_count'] ?? -1);
             if (!$signalsChanged) {
                 unset($updateData['score'], $updateData['score_grade']);
+                $updateData['traffic_light'] = ShodanClient::trafficLightFor($positiveCount, $negativeCount, $criticalVulns, $coverage);
                 $newScore = (int)$latestScore['score'];
             } elseif ($this->hasEnhancedColumns()) {
                 $updateData['category_scores'] = json_encode($categoryScores);
@@ -350,12 +352,24 @@ trait ShodanServiceHistory
                 [':id' => $scoreId]
             );
 
-            $this->updateCurrentScore($vendorOnboardingId, $newScore);
+            $this->updateCurrentScore($vendorOnboardingId, $grade === null ? null : $newScore);
             return true;
         } catch (Exception $e) {
             error_log('ShodanService: Failed to recalculate score from findings: ' . $e->getMessage());
             return false;
         }
+    }
+
+    /** The grade of a stored or fresh scan. Null when too little was checked for one; a scan from before that was recorded has one. */
+    public function gradeOf(array $row): ?string
+    {
+        return isset($row['coverage']) && (int)$row['coverage'] < ShodanClient::MIN_COVERAGE ? null : $this->calculateGrade((int)$row['score']);
+    }
+
+    /** A fresh result in one line: "96 (A)", or that too little could be checked. */
+    public function resultLine(array $row): string
+    {
+        return ($g = $this->gradeOf($row)) !== null ? $row['score'] . ' (' . $g . ')' : t('vendor-srs-details.not_enough') . ' (' . t('vendor-srs-details.checked_share', (int)$row['coverage']) . ')';
     }
 
     /**

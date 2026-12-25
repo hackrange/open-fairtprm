@@ -56,6 +56,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **The AI no longer sets FAIR figures.** Analyses that were saved with an AI
   estimate keep their figure and are listed on the FAIR dashboard. Submit them
   again for the calculated one; it is usually lower.
+- **Some vendors lose their scanner grade.** A grade now needs at least 80% of the
+  outside checks, by their weights. A vendor with less shows "Not enough
+  evidence" instead, usually because only its email settings could be seen, and
+  counts as not scored. The update applies this to stored results. A vendor with
+  an open critical vulnerability is no longer green. Shadow SaaS apps keep the
+  score of their last scan until they are scanned again.
 - **Confirm your vendors' ISO 27001 certificates.** One that nobody confirmed no
   longer lowers a new FAIR figure, so new figures of these vendors are higher
   until Cyber TPRM or an administrator confirms it on the vendor's Documents
@@ -72,6 +78,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Outside scan: how much was checked.** The score card, the vendor list and the
+  history show what share of the checks could be made, and the areas that were
+  not looked at.
 - **ISO 27001 certificates are confirmed by a person.** The Documents tab lists
   the vendor's certificates, those sent with a questionnaire included. Cyber
   TPRM and administrators confirm one after checking it, or take that back;
@@ -932,6 +941,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Outside scan: areas nobody saw counted as 50 out of 100.** A vendor whose
+  hosts could not be seen got a low grade, or a green light from its email
+  settings alone, and the grade went into FAIR. Unseen areas are now shown as
+  not checked.
+- **Outside scan: green with an open critical vulnerability.** Enough passed
+  checks could outweigh one. The light is now yellow at best until it is closed
+  or waived.
 - **FAIR: a certificate no longer answers for single controls.** It used to fill
   eleven other security answers of a new analysis. Renamed copies of one file
   now count as one certificate.

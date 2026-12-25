@@ -50,14 +50,30 @@ trait ShodanClientResults
         return $score;
     }
 
+    /** A grade, and a green light, need at least this share of the checks (by weight) to have found something to look at. */
+    public const MIN_COVERAGE = 80;
+
+    /** The scores of the areas that were looked at: an area without a single finding, good or bad, says nothing. */
+    private function checkedCategories(array $categoryScores, array $findings): array
+    {
+        return array_intersect_key($categoryScores, array_flip(array_filter(array_column($findings, 'category'))));
+    }
+
+    /** How much was checked, in percent of the weights. */
+    public function coverageOf(array $checkedCategories): int
+    {
+        $weights = array_map(fn($w) => max(0, (int)$w), $this->loadCategoryWeights());
+        return array_sum($weights) > 0 ? (int)floor(array_sum(array_intersect_key($weights, $checkedCategories)) * 100 / array_sum($weights)) : 0;
+    }
+
     /**
      * Public wrapper for traffic light computation (used by ShodanService for waiver recomputation).
      */
-    public function computeTrafficLight(array $categoryScores, array $allFindings): string
+    public function computeTrafficLight(array $allFindings, int $criticalVulns, ?int $coverage): ?string
     {
         // Filter out waived findings before computing traffic light
         $activeFindings = array_filter($allFindings, fn($f) => empty($f['waived']));
-        return $this->determineTrafficLight($categoryScores, array_values($activeFindings));
+        return $this->determineTrafficLight(array_values($activeFindings), $criticalVulns, $coverage);
     }
 
     /**
@@ -67,8 +83,9 @@ trait ShodanClientResults
      *   >= 80  → green  (Acceptable)
      *   < 50   → red    (Unacceptable)
      *   else   → yellow (Needs Improvement)
+     * An open critical vulnerability is never green, and neither is a scan that saw too little (then: no light).
      */
-    private function determineTrafficLight(array $categoryScores, array $allFindings): string
+    private function determineTrafficLight(array $allFindings, int $criticalVulns, ?int $coverage): ?string
     {
         $positiveCount = 0;
         $negativeCount = 0;
@@ -81,25 +98,27 @@ trait ShodanClientResults
             }
         }
 
-        return self::trafficLightFor($positiveCount, $negativeCount);
+        return self::trafficLightFor($positiveCount, $negativeCount, $criticalVulns, $coverage);
     }
 
     /**
-     * The one rule for the colored dot, from the number of passed and failed checks.
+     * The one rule for the colored dot, from the number of passed and failed checks. Null: not enough was seen for one.
+     * $coverage is null for a scan from before it was recorded.
      */
-    public static function trafficLightFor(int $positiveCount, int $negativeCount): string
+    public static function trafficLightFor(int $positiveCount, int $negativeCount, int $criticalVulns = 0, ?int $coverage = null): ?string
     {
         $total = $positiveCount + $negativeCount;
+        $enough = $coverage === null || $coverage >= self::MIN_COVERAGE;
 
         // No signals at all → default to yellow
         if ($total === 0) {
-            return 'yellow';
+            return $criticalVulns > 0 || $enough ? 'yellow' : null;
         }
 
         $ratio = ($positiveCount / $total) * 100;
 
         if ($ratio >= 80) {
-            return 'green';
+            return $criticalVulns > 0 ? 'yellow' : ($enough ? 'green' : null);
         } elseif ($ratio < 50) {
             return 'red';
         }

@@ -65,7 +65,7 @@ final class FairClaims
         }
         $certificates = (new CertificateEvidence($this->db))->claims($vendorId); $claims = array_merge($claims, $certificates['claims']); if ($certificates['gap']) $gaps[] = 'certificate';
         if ($this->db->fetchOne("SELECT id FROM vendor_assessments WHERE vendor_request_id = ? AND status <> 'completed' AND completed_at IS NOT NULL LIMIT 1", [$vendorId])) $gaps[] = 'assessment'; // opened again
-        foreach ([['vendor_srs_scores', 'rating', 'outside_rating', 'source, max_score'], ['vendor_shodan_scores', 'scan', 'outside_scan', "'scanner' AS source, 100 AS max_score"]] as [$table, $family, $control, $scale]) {
+        foreach ([['vendor_srs_scores', 'rating', 'outside_rating', 'source, max_score'], ['vendor_shodan_scores', 'scan', 'outside_scan', "'scanner' AS source, 100 AS max_score, coverage"]] as [$table, $family, $control, $scale]) {
             $rows = $this->db->fetchAll("SELECT id, score, scored_at, $scale FROM $table WHERE vendor_onboarding_id = ? ORDER BY scored_at, id", [$vendorId]);
             // Only the newest scores are kept: a moment before the oldest one of a full list cannot be read again
             if (count($rows) >= 10 && $utc($rows[0]['scored_at']) > $asOf) $gaps[] = $family;
@@ -76,7 +76,7 @@ final class FairClaims
             $past = $asOf < gmdate('Y-m-d H:i:s', time() - 60);
             if ($past && ($gone = array_diff_key($rows, $live)) && max(array_map(fn($r) => $utc($r['scored_at']), $gone)) <= $asOf) $gaps[] = $family;
             foreach ($rows as $k => $r) $claims[] = ['off' => !$past && !isset($live[$k]), 'id' => "$table:{$r['id']}", 'root' => "$table:{$r['id']}", 'control' => $control, 'family' => $family, 'observed_at' => $utc($r['scored_at']),
-                'known_at' => $utc($r['scored_at']), 'observation' => $family . ':' . $r['source'], 'series' => (string)$r['source']] + self::score($r['score'], $r['max_score'], $family) + $base;
+                'known_at' => $utc($r['scored_at']), 'observation' => $family . ':' . $r['source'], 'series' => (string)$r['source']] + (isset($r['coverage']) && (int)$r['coverage'] < ShodanClient::MIN_COVERAGE ? ['finding' => 'unknown', 'state' => 'NOT_ENOUGH'] : self::score($r['score'], $r['max_score'], $family)) + $base;
         }
         foreach ($this->db->fetchAll('SELECT * FROM fair_claims WHERE vendor_request_id = ? ORDER BY known_at, id', [$vendorId]) as $r) {
             if (self::ofCertificate($r) && (int)$r['verified'] !== 2) $r['verified'] = 0; // from before certificates were confirmed by certain people only

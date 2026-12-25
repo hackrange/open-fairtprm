@@ -10547,4 +10547,9 @@ Pour consulter et conserver le contrat, vous avez besoin d\'un appareil capable 
     'fair-analysis.iso_not_confirmed' => 'La case ISO 27001 ne compte qu\'avec un certificat confirmé. Décochez-la ou demandez à Cyber TPRM ou à un administrateur de confirmer le certificat dans l\'onglet Documents du fournisseur.',
     'vendor-onboarding.cert_check_again' => 'Rien n\'a été enregistré : le certificat a été modifié entre-temps, n\'est pas valable ou son fichier ne s\'ouvre pas. Vérifiez-le à nouveau.',
     'fair-analysis.iso_kept' => 'La case ISO 27001 a été cochée lors d\'un enregistrement précédent, mais aucun certificat n\'est enregistré. Décochez-la, sauf si vous avez vérifié le certificat vous-même.',
+    'vendor-srs-details.not_enough' => 'Preuves insuffisantes',
+    'vendor-srs-details.checked_share' => '%s%% des contrôles ont pu être effectués',
+    'vendor-srs-details.not_enough_why' => 'Une note exige au moins %s%%.',
+    'vendor-srs-details.area_unchecked' => 'Non contrôlé : rien à examiner n\'a été trouvé',
+    'fair-scenarios.out_NOT_ENOUGH' => 'Non : l\'analyse a pu vérifier trop peu de choses',
 ];

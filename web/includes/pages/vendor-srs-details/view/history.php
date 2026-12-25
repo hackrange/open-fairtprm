@@ -48,7 +48,7 @@
                             <th><?php echo e(t('vendor-srs-details.col_date')); ?></th>
                             <th><?php echo e($shodanName); ?> Score</th>
                             <th><?php echo e(t('vendor-srs-details.col_grade')); ?></th>
-                            <?php if ($shodanScoreHistory[0]['traffic_light'] ?? null): ?>
+                            <?php if (array_filter(array_column($shodanScoreHistory, 'traffic_light'))): ?>
                             <th><?php echo e(t('vendor-srs-details.col_risk')); ?></th>
                             <?php endif; ?>
                             <th><?php echo e(t('vendor-srs-details.col_open_ports')); ?></th>
@@ -120,13 +120,14 @@
 
                 // Shodan history
                 <?php if (count($shodanScoreHistory) > 1): ?>
-                const hasTL = <?php echo json_encode(!empty($shodanScoreHistory[0]['traffic_light'])); ?>;
+                const hasTL = <?php echo json_encode((bool)array_filter(array_column($shodanScoreHistory, 'traffic_light'))); ?>;
                 const shHistData = <?php echo json_encode(array_values(array_map(function($sh) use ($shodanService) {
-                    $grade = $shodanService->calculateGrade(intval($sh['score']));
+                    $grade = $shodanService->gradeOf($sh);
                     return [
                         'date' => date('M j, Y g:i A', strtotime($sh['scored_at'])),
-                        'score' => intval($sh['score']),
-                        'grade' => $grade,
+                        'score' => $grade === null ? null : intval($sh['score']),
+                        'grade' => $grade ?? '',
+                        'coverage' => isset($sh['coverage']) ? intval($sh['coverage']) : null,
                         'traffic_light' => $sh['traffic_light'] ?? null,
                         'open_ports' => intval($sh['open_ports_count'] ?? 0),
                         'vulns' => intval($sh['vuln_count'] ?? 0),
@@ -134,6 +135,7 @@
                         'high' => intval($sh['high_vulns'] ?? 0),
                     ];
                 }, $shodanScoreHistory))); ?>;
+                const notEnough = <?php echo json_encode(t('vendor-srs-details.not_enough')); ?>, checkedShare = <?php echo json_encode(str_replace('123', '{n}', t('vendor-srs-details.checked_share', 123))); ?>;
                 const shTotalPages = Math.ceil(shHistData.length / perPage);
                 const tlColors = {green:'#16a34a', yellow:'#eab308', red:'#dc2626'};
                 const riskLabels = {green:<?php echo json_encode(t('vendor-srs-details.tl_acceptable')); ?>, yellow:<?php echo json_encode(t('vendor-srs-details.tl_needs_improvement')); ?>, red:<?php echo json_encode(t('vendor-srs-details.tl_unacceptable')); ?>};
@@ -151,8 +153,8 @@
                                 tlHtml = '<td><span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + c + ';box-shadow:0 0 4px ' + c + ';"></span>' + label + '</span></td>';
                             } else tlHtml = '<td>-</td>';
                         }
-                        html += '<tr><td>' + esc(h.date) + '</td><td><strong>' + h.score + '%</strong></td>'
-                            + '<td><span class="score-grade ' + gc + '" style="font-size:16px;">' + esc(h.grade) + '</span></td>'
+                        html += '<tr><td>' + esc(h.date) + '</td><td>' + (h.score === null ? esc(notEnough) : '<strong>' + h.score + '%</strong>') + (h.coverage === null ? '' : '<div style="font-size:11px;color:#6b7280;">' + esc(checkedShare.replace('{n}', h.coverage)) + '</div>') + '</td>'
+                            + '<td>' + (h.grade ? '<span class="score-grade ' + gc + '" style="font-size:16px;">' + esc(h.grade) + '</span>' : '-') + '</td>'
                             + tlHtml
                             + '<td>' + h.open_ports + '</td><td>' + h.vulns + '</td><td>' + h.critical + '</td><td>' + h.high + '</td></tr>';
                     });
@@ -213,7 +215,7 @@
                     <?php endif; ?>
                     const csvRiskLabels = {green:'Acceptable', yellow:'Needs Improvement', red:'Unacceptable'};
                     shHistData.forEach(h => {
-                        rows.push([shName, '"' + h.date + '"', h.score, h.grade, csvRiskLabels[h.traffic_light] || h.traffic_light || '', h.open_ports, h.vulns, h.critical, h.high].join(','));
+                        rows.push([shName, '"' + h.date + '"', h.score === null ? '' : h.score, h.grade || '"' + notEnough + '"', csvRiskLabels[h.traffic_light] || h.traffic_light || '', h.open_ports, h.vulns, h.critical, h.high].join(','));
                     });
                     <?php endif; ?>
                     const blob = new Blob([rows.join('\n')], {type:'text/csv'});

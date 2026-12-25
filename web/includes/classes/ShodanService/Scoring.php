@@ -100,7 +100,7 @@ trait ShodanServiceScoring
 
             // Average category scores
             $categoryTotals = [];
-            $categoryCount = 0;
+            $categoryCounts = [];
 
             foreach ($allScores as $s) {
                 $mergedFindings = array_merge($mergedFindings, $s['findings'] ?? []);
@@ -122,9 +122,9 @@ trait ShodanServiceScoring
                 $totalPositive += $s['positive_count'] ?? 0;
                 $totalNegative += $s['negative_count'] ?? 0;
                 if (!empty($s['category_scores'])) {
-                    $categoryCount++;
                     foreach ($s['category_scores'] as $cat => $catScore) {
                         $categoryTotals[$cat] = ($categoryTotals[$cat] ?? 0) + $catScore;
+                        $categoryCounts[$cat] = ($categoryCounts[$cat] ?? 0) + 1;
                     }
                 }
             }
@@ -190,20 +190,19 @@ trait ShodanServiceScoring
             }
 
             $avgCategories = [];
-            if ($categoryCount > 0) {
-                foreach ($categoryTotals as $cat => $total) {
-                    $avgCategories[$cat] = (int)round($total / $categoryCount);
-                }
+            foreach ($categoryTotals as $cat => $total) {
+                $avgCategories[$cat] = (int)round($total / $categoryCounts[$cat]); // over the domains where it was looked at
             }
+            $coverage = $this->shodan->coverageOf($avgCategories); // an area counts when any of the domains showed it
 
             // The same rule as a single scan: the share of passed checks
-            $trafficLight = ShodanClient::trafficLightFor((int)$totalPositive, (int)$totalNegative);
+            $trafficLight = ShodanClient::trafficLightFor((int)$totalPositive, (int)$totalNegative, (int)$totalCritical, $coverage);
 
             // Build the aggregated scoreData
             $scoreData = [
                 'score' => $avgScore,
-                'grade' => $this->calculateGrade($avgScore),
                 'traffic_light' => $trafficLight,
+                'coverage' => $coverage,
                 'category_scores' => $avgCategories,
                 'positive_count' => $totalPositive,
                 'negative_count' => $totalNegative,
@@ -224,6 +223,9 @@ trait ShodanServiceScoring
 
         }
 
+        // Too little seen: no grade, and the vendor has no current scanner score, so nothing is averaged or priced from it
+        $scoreData['grade'] = $this->gradeOf($scoreData);
+
         // Only store history for vendor_onboarding_requests (shadow_saas
         // entries don't have corresponding FK rows in history tables)
         if ($sourceTable === 'vendor_onboarding_requests') {
@@ -231,7 +233,7 @@ trait ShodanServiceScoring
         }
 
         // Update the vendor's current score with the aggregated result
-        $this->updateCurrentScore($vendorOnboardingId, $scoreData['score'], $sourceTable);
+        $this->updateCurrentScore($vendorOnboardingId, $scoreData['grade'] === null ? null : (int)$scoreData['score'], $sourceTable);
 
         // An outside rating whose source was switched off would stay in the average for good
         require_once __DIR__ . '/../SRSService.php';
@@ -263,9 +265,6 @@ trait ShodanServiceScoring
         if ($this->hasCveWaiversTable()) {
             $scoreData = $this->applyCveWaivers($vendorOnboardingId, $scoreData);
         }
-
-        // Calculate grade using our configurable thresholds
-        $scoreData['grade'] = $this->calculateGrade((int)$scoreData['score']);
 
         return $scoreData;
     }

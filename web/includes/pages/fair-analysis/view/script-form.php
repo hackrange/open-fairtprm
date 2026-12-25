@@ -268,7 +268,7 @@
                 var shodanSection = document.getElementById('intelShodanSection');
                 if (data.shodan_intel && data.shodan_intel.available) {
                     var si = data.shodan_intel;
-                    document.getElementById('intelShodanScore').textContent = si.score + '/100 (Grade ' + si.grade + ')';
+                    document.getElementById('intelShodanScore').textContent = si.score === null ? <?php echo json_encode(t('vendor-srs-details.not_enough'), JSON_HEX_TAG | JSON_HEX_AMP); ?> : si.rating;
 
                     var positiveItems = [];
                     if (si.has_waf) positiveItems.push('WAF/CDN');
@@ -396,6 +396,7 @@
             }
 
             function applySRSData(data) {
+                const srsHead = '[SRS Data' + (data.grade ? ' - Score: ' + data.score + ' (' + data.grade + ')' : '') + ']\n';
                 if (securityScoreInput && data.grade) {
                     if (!securityScoreInput.value) {
                         setGrade(data.grade);
@@ -404,22 +405,22 @@
 
                 if (vulnerabilityDataInput && data.vulnerability_data) {
                     if (vulnerabilityDataInput.value && !vulnerabilityDataInput.value.includes('[SRS Data]')) {
-                        vulnerabilityDataInput.value = '[SRS Data - Score: ' + data.score + ' (' + data.grade + ')]\n' +
+                        vulnerabilityDataInput.value = srsHead +
                             data.vulnerability_data + '\n\n' +
                             '[Previous Notes]\n' + vulnerabilityDataInput.value;
                     } else if (!vulnerabilityDataInput.value) {
-                        vulnerabilityDataInput.value = '[SRS Data - Score: ' + data.score + ' (' + data.grade + ')]\n' +
+                        vulnerabilityDataInput.value = srsHead +
                             data.vulnerability_data;
                     }
                 }
 
                 if (configurationDataInput && data.configuration_data) {
                     if (configurationDataInput.value && !configurationDataInput.value.includes('[SRS Data]')) {
-                        configurationDataInput.value = '[SRS Data - Score: ' + data.score + ' (' + data.grade + ')]\n' +
+                        configurationDataInput.value = srsHead +
                             data.configuration_data + '\n\n' +
                             '[Previous Notes]\n' + configurationDataInput.value;
                     } else if (!configurationDataInput.value) {
-                        configurationDataInput.value = '[SRS Data - Score: ' + data.score + ' (' + data.grade + ')]\n' +
+                        configurationDataInput.value = srsHead +
                             data.configuration_data;
                     }
                 }

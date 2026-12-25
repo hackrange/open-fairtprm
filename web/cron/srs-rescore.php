@@ -216,7 +216,7 @@ try {
                 if ($shodanScore) {
                     $vendorSuccess = true;
                     if ($verbose) {
-                        CronHelper::info("  Shodan: {$shodanScore['score']} (Grade: {$shodanScore['grade']})");
+                        CronHelper::info("  Shodan: " . $shodanService->resultLine($shodanScore));
                         CronHelper::info("  Ports: {$shodanScore['open_ports_count']}, CVEs: {$shodanScore['vuln_count']}");
                     }
                 } else {

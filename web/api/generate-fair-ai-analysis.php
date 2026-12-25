@@ -143,7 +143,7 @@ if ($upguardIntel['available']) {
 }
 
 if ($shodanIntel['available']) {
-    $promptParts[] = "- External scan score: {$shodanIntel['score']}/100 (Grade: {$shodanIntel['grade']})";
+    $promptParts[] = "- External scan score: {$shodanIntel['rating']}";
     $promptParts[] = "  Critical CVEs: {$shodanIntel['critical_cves']}, High CVEs: {$shodanIntel['high_cves']}, Medium CVEs: {$shodanIntel['medium_cves']}";
     $promptParts[] = "  Open Ports: {$shodanIntel['open_ports']}";
     $promptParts[] = "  Positive Security Signals: {$shodanIntel['positive_count']}, Negative Signals: {$shodanIntel['negative_count']}";

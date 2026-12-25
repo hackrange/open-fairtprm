@@ -497,9 +497,6 @@ trait ShodanClientScoring
         // Step 7: Compute weighted final score (with clean posture bonus)
         $finalScore = $this->computeWeightedScore($categoryScores, $allFindings);
 
-        // Step 8: Determine traffic light
-        $trafficLight = $this->determineTrafficLight($categoryScores, $allFindings);
-
         // Count positives/negatives
         $positiveCount = count(array_filter($allFindings, fn($f) => $f['type'] === 'positive'));
         $negativeCount = count(array_filter($allFindings, fn($f) => $f['type'] === 'negative'));
@@ -513,12 +510,18 @@ trait ShodanClientScoring
             }
         }
 
+        // Step 8: What was looked at, and the traffic light
+        $categoryScores = $this->checkedCategories($categoryScores, $allFindings);
+        $coverage = $this->coverageOf($categoryScores);
+        $trafficLight = $this->determineTrafficLight($allFindings, $vulnCounts['critical'], $coverage);
+
         // Step 9: Extract technology fingerprints for 4th Party Risk
         $technologies = $this->extractTechnologies($allBanners, $hostResults, $dnsData, $domain, array_values($allVulns));
 
         return [
             'score'              => $finalScore,
             'traffic_light'      => $trafficLight,
+            'coverage'           => $coverage,
             'category_scores'    => $categoryScores,
             'positive_count'     => $positiveCount,
             'negative_count'     => $negativeCount,

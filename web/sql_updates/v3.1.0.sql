@@ -1797,6 +1797,12 @@ CREATE TABLE IF NOT EXISTS `vendor_shodan_scores` (
   KEY `idx_score` (`score`),
   CONSTRAINT `vendor_shodan_scores_ibfk_1` FOREIGN KEY (`vendor_onboarding_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=721 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Share of the weighted checks that could be made; added here, early, because the scanner writes it
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_shodan_scores' AND COLUMN_NAME = 'coverage');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_shodan_scores` ADD COLUMN `coverage` tinyint(3) unsigned DEFAULT NULL COMMENT ''Percent of the weighted checks that could be made; NULL = not recorded'' AFTER `traffic_light`', 'DO 0');
+PREPARE st FROM @s;
+EXECUTE st;
+DEALLOCATE PREPARE st;
 CREATE TABLE IF NOT EXISTS `vendor_shodan_waivers` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_onboarding_id` int(10) unsigned NOT NULL,
@@ -9971,3 +9977,34 @@ SET @s = IF(@c = 0, 'ALTER TABLE `vendor_assessments` ADD COLUMN `first_complete
 PREPARE st FROM @s;
 EXECUTE st;
 DEALLOCATE PREPARE st;
+
+-- How much of the outside scan could be checked. Under 80% of the weight there is no grade, no green light and no current score
+SET @w = (SELECT MAX(config_value) FROM app_config WHERE config_key = 'shodan_category_weights' AND JSON_VALID(config_value));
+SET @w1 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.tls_crypto')), 25) AS SIGNED));
+SET @w2 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.network_security')), 20) AS SIGNED));
+SET @w3 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.app_hardening')), 20) AS SIGNED));
+SET @w4 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.vuln_exposure')), 20) AS SIGNED));
+SET @w5 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.email_security')), 15) AS SIGNED));
+UPDATE vendor_shodan_scores SET coverage = FLOOR((IF(EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'tls_crypto' AND f.points IS NOT NULL), @w1, 0) +
+    IF(EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'network_security' AND f.points IS NOT NULL), @w2, 0) +
+    IF(EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'app_hardening' AND f.points IS NOT NULL), @w3, 0) +
+    IF(EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'vuln_exposure' AND f.points IS NOT NULL), @w4, 0) +
+    IF(EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'email_security' AND f.points IS NOT NULL), @w5, 0)) * 100 / GREATEST(1, @w1 + @w2 + @w3 + @w4 + @w5))
+  WHERE coverage IS NULL AND category_scores IS NOT NULL
+    AND EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.points IS NOT NULL);
+UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.tls_crypto')
+  WHERE coverage < 100 AND JSON_EXTRACT(category_scores, '$.tls_crypto') = 50 AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'tls_crypto' AND f.points IS NOT NULL);
+UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.network_security')
+  WHERE coverage < 100 AND JSON_EXTRACT(category_scores, '$.network_security') = 50 AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'network_security' AND f.points IS NOT NULL);
+UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.app_hardening')
+  WHERE coverage < 100 AND JSON_EXTRACT(category_scores, '$.app_hardening') = 50 AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'app_hardening' AND f.points IS NOT NULL);
+UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.vuln_exposure')
+  WHERE coverage < 100 AND JSON_EXTRACT(category_scores, '$.vuln_exposure') = 50 AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'vuln_exposure' AND f.points IS NOT NULL);
+UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.email_security')
+  WHERE coverage < 100 AND JSON_EXTRACT(category_scores, '$.email_security') = 50 AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'email_security' AND f.points IS NOT NULL);
+UPDATE vendor_shodan_scores SET score_grade = NULL WHERE coverage < 80 AND score_grade IS NOT NULL;
+UPDATE vendor_shodan_scores SET traffic_light = 'yellow' WHERE traffic_light = 'green' AND critical_vulns > 0;
+UPDATE vendor_shodan_scores SET traffic_light = NULL WHERE coverage < 80 AND (traffic_light = 'green' OR (traffic_light = 'yellow' AND negative_count = 0 AND critical_vulns = 0));
+UPDATE vendor_onboarding_requests r JOIN vendor_shodan_scores s ON s.vendor_onboarding_id = r.id
+    LEFT JOIN vendor_shodan_scores n ON n.vendor_onboarding_id = r.id AND (n.scored_at > s.scored_at OR (n.scored_at = s.scored_at AND n.id > s.id))
+  SET r.current_shodan_score = NULL WHERE n.id IS NULL AND s.coverage < 80 AND r.current_shodan_score IS NOT NULL;

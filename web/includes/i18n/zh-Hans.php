@@ -10547,4 +10547,9 @@ return [
     'fair-analysis.iso_not_confirmed' => 'ISO 27001 复选框仅在证书已确认时才计入。请取消勾选，或请 Cyber TPRM 或管理员在供应商的“文档”选项卡上确认证书。',
     'vendor-onboarding.cert_check_again' => '未保存任何内容：证书在此期间已更改、无效或文件无法打开。请重新核实。',
     'fair-analysis.iso_kept' => 'ISO 27001 复选框是在先前保存时勾选的，但没有存档证书。除非您已亲自核实证书，否则请取消勾选。',
+    'vendor-srs-details.not_enough' => '证据不足',
+    'vendor-srs-details.checked_share' => '可完成 %s%% 的检查',
+    'vendor-srs-details.not_enough_why' => '评级至少需要 %s%%。',
+    'vendor-srs-details.area_unchecked' => '未检查：未发现可检查的内容',
+    'fair-scenarios.out_NOT_ENOUGH' => '否：扫描可检查的内容太少',
 ];

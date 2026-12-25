@@ -153,8 +153,9 @@ if (!empty($risks)) {
 }
 
 if ($shodanLatestScore) {
-    $shGrade = $shodanService->calculateGrade(intval($shodanLatestScore['score']));
-    $promptParts[] = "\n{$shodanName} Score: {$shodanLatestScore['score']}% (Grade: {$shGrade})";
+    $shGrade = $shodanService->gradeOf($shodanLatestScore);
+    $promptParts[] = $shGrade !== null ? "\n{$shodanName} Score: {$shodanLatestScore['score']}% (Grade: {$shGrade})"
+        : "\n{$shodanName}: NOT ENOUGH EVIDENCE for a score or grade: only {$shodanLatestScore['coverage']}% of the checks (by weight) could be made. Do not state one, and do not call the vendor secure or insecure from it.";
     $promptParts[] = "Traffic Light: " . ($shodanLatestScore['traffic_light'] ?? 'N/A');
     $promptParts[] = "Open Ports: " . intval($shodanLatestScore['open_ports_count'] ?? 0);
     $promptParts[] = "Vulnerabilities: " . intval($shodanLatestScore['vuln_count'] ?? 0) . " (Critical: " . intval($shodanLatestScore['critical_vulns'] ?? 0) . ", High: " . intval($shodanLatestScore['high_vulns'] ?? 0) . ")";

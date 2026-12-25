@@ -406,7 +406,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['rescore']) || isset(
             try {
                 $shodanResult = $shodanService->scoreVendor($requestId, $domain);
                 if ($shodanResult) {
-                    $messages[] = $shodanDisplayName . ": {$shodanResult['score']} ({$shodanResult['grade']})";
+                    $messages[] = $shodanDisplayName . ": " . $shodanService->resultLine($shodanResult);
                 } else {
                     $scoreErrors[] = $shodanDisplayName . ': ' . ($shodanService->getLastError() ?? 'Unknown error');
                 }

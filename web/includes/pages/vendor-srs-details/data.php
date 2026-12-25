@@ -49,7 +49,7 @@ $shodanLatestScore = null;
 $shodanFindings = [];
 $shodanScoreHistory = [];
 $shodanTrendData = [];
-if ($shodanAvailable || !empty($vendor['current_shodan_score'])) {
+if ($shodanAvailable || !empty($vendor['current_shodan_score']) || !empty($vendor['last_shodan_score_at'])) {
     try {
         $shodanLatestScore = $shodanService->getLatestScore($vendorId);
         if ($shodanLatestScore) {
@@ -64,7 +64,7 @@ if ($shodanAvailable || !empty($vendor['current_shodan_score'])) {
                     'score' => (int)$h['score'],
                     'grade' => $h['score_grade']
                 ];
-            }, $shodanScoreHistory));
+            }, array_filter($shodanScoreHistory, fn($h) => $shodanService->gradeOf($h) !== null)));
         }
     } catch (Exception $e) {
         error_log('Shodan data loading failed (migration may not be applied): ' . $e->getMessage());

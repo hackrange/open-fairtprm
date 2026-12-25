@@ -163,6 +163,8 @@
                                 <span class="score-value"><?php echo e($vendor['current_shodan_score']); ?>%</span>
                                 <span class="score-grade grade-<?php echo strtolower($shodanGrade); ?>"><?php echo $shodanGrade; ?></span>
                             </div>
+                            <?php elseif (isset($vendor['shodan_coverage']) && (int)$vendor['shodan_coverage'] < ShodanClient::MIN_COVERAGE): ?>
+                            <span class="no-score" data-not-enough title="<?php echo e(t('vendor-srs-details.checked_share', (int)$vendor['shodan_coverage'])); ?>"><?php echo e(t('vendor-srs-details.not_enough')); ?></span>
                             <?php else: ?>
                             <span class="no-score">-</span>
                             <?php endif; ?>

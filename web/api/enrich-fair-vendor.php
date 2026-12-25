@@ -285,7 +285,7 @@ try {
                 if (!empty($shodanIntel['has_tls10'])) $negSignals[] = 'TLS 1.0 (deprecated)';
                 if (!empty($shodanIntel['has_self_signed'])) $negSignals[] = 'Self-Signed Certificate';
 
-                $threatParts[] = '[Security scanner score: ' . ($shodanIntel['score'] ?? 'N/A') . '/100 (Grade ' . ($shodanIntel['grade'] ?? 'N/A') . ')]';
+                $threatParts[] = '[Security scanner score: ' . $shodanIntel['rating'] . ']';
                 if (!empty($posSignals)) {
                     $threatParts[] = 'Positive: ' . implode(', ', $posSignals);
                 }
@@ -322,7 +322,7 @@ try {
                     . ', Medium: ' . $upguardIntel['medium_risks'];
             }
             if (!empty($shodanIntel['available'])) {
-                $riskParts[] = 'Security scanner: ' . ($shodanIntel['score'] ?? 'N/A') . '/100 (Grade ' . ($shodanIntel['grade'] ?? 'N/A') . ')';
+                $riskParts[] = 'Security scanner: ' . $shodanIntel['rating'];
             }
             if (!empty($riskParts)) {
                 $data['risk_assessment'] = implode("\n", $riskParts);

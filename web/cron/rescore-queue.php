@@ -223,9 +223,9 @@ try {
             try {
                 $shodanResult = $shodanService->scoreVendor($vendorId, $domain, $sourceTable);
                 if ($shodanResult) {
-                    $messages[] = "{$scannerName}: {$shodanResult['score']} ({$shodanResult['grade']})";
+                    $messages[] = "{$scannerName}: " . $shodanService->resultLine($shodanResult);
                     if ($verbose) {
-                        CronHelper::info("  Shodan: {$shodanResult['score']} (Grade: {$shodanResult['grade']})");
+                        CronHelper::info("  Shodan: " . $shodanService->resultLine($shodanResult));
                     }
                 } else {
                     $vendorErrors[] = $scannerName . ': ' . ($shodanService->getLastError() ?? 'Unknown error');

@@ -10547,4 +10547,9 @@ Para visualizar e guardar o contrato, você precisa de um dispositivo capaz de a
     'fair-analysis.iso_not_confirmed' => 'A caixa ISO 27001 só conta com um certificado confirmado. Desmarque-a ou peça ao Cyber TPRM ou a um administrador que confirme o certificado na guia Documentos do fornecedor.',
     'vendor-onboarding.cert_check_again' => 'Nada foi salvo: o certificado foi alterado nesse meio-tempo, não é válido ou o arquivo não abre. Verifique novamente.',
     'fair-analysis.iso_kept' => 'A caixa ISO 27001 foi marcada em um salvamento anterior, mas não há certificado arquivado. Desmarque-a, a menos que você mesmo tenha verificado o certificado.',
+    'vendor-srs-details.not_enough' => 'Evidências insuficientes',
+    'vendor-srs-details.checked_share' => 'Foi possível fazer %s%% das verificações',
+    'vendor-srs-details.not_enough_why' => 'Uma nota exige pelo menos %s%%.',
+    'vendor-srs-details.area_unchecked' => 'Não verificado: nada foi encontrado para examinar',
+    'fair-scenarios.out_NOT_ENOUGH' => 'Não: a verificação conseguiu checar muito pouco',
 ];

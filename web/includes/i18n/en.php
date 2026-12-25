@@ -10652,4 +10652,9 @@ To view and keep the contract you need a device that can open PDF files and an e
     'fair-analysis.iso_not_confirmed' => 'The ISO 27001 box counts only with a confirmed certificate. Clear it, or ask Cyber TPRM or an administrator to confirm the certificate on the vendor\'s Documents tab.',
     'vendor-onboarding.cert_check_again' => 'Nothing was saved: the certificate was changed in the meantime, is not valid, or its file does not open. Check it again.',
     'fair-analysis.iso_kept' => 'The ISO 27001 box was set by an earlier save, but no certificate is on file. Clear it unless you have checked the certificate yourself.',
+    'vendor-srs-details.not_enough' => 'Not enough evidence',
+    'vendor-srs-details.checked_share' => '%s%% of the checks could be made',
+    'vendor-srs-details.not_enough_why' => 'A grade needs at least %s%%.',
+    'vendor-srs-details.area_unchecked' => 'Not checked: nothing was found to look at',
+    'fair-scenarios.out_NOT_ENOUGH' => 'No: the scan could check too little',
 ];

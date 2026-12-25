@@ -262,7 +262,7 @@ trait ShodanServiceCveWaivers
         $scoreData['positive_count'] = $positiveCount;
         $scoreData['negative_count'] = $negativeCount;
         $scoreData['score'] = $this->shodan->computeWeightedScore($categoryScores, $scoreData['findings']);
-        $scoreData['traffic_light'] = $this->shodan->computeTrafficLight($categoryScores, $scoreData['findings']);
+        $scoreData['traffic_light'] = $this->shodan->computeTrafficLight($scoreData['findings'], (int)($scoreData['critical_vulns'] ?? 0), $scoreData['coverage'] ?? null);
 
         return $scoreData;
     }
@@ -395,7 +395,7 @@ trait ShodanServiceCveWaivers
         $scoreData['score'] = $this->shodan->computeWeightedScore($categoryScores, $scoreData['findings']);
 
         // Recompute traffic light
-        $scoreData['traffic_light'] = $this->shodan->computeTrafficLight($categoryScores, $scoreData['findings']);
+        $scoreData['traffic_light'] = $this->shodan->computeTrafficLight($scoreData['findings'], (int)($scoreData['critical_vulns'] ?? 0), $scoreData['coverage'] ?? null);
 
         return $scoreData;
     }

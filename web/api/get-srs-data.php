@@ -104,8 +104,9 @@ try {
             $shodanLatest = $shodanService->getLatestScore($vendor['id']);
             if ($shodanLatest) {
                 $shodanData = [
-                    'score' => (int)$shodanLatest['score'],
-                    'grade' => $shodanService->calculateGrade((int)$shodanLatest['score']),
+                    'score' => $shodanService->gradeOf($shodanLatest) === null ? null : (int)$shodanLatest['score'],
+                    'grade' => $shodanService->gradeOf($shodanLatest),
+                    'coverage' => isset($shodanLatest['coverage']) ? (int)$shodanLatest['coverage'] : null, // percent checked; under 80 there is no grade
                     'scored_at' => $shodanLatest['scored_at'],
                     'open_ports_count' => (int)($shodanLatest['open_ports_count'] ?? 0),
                     'vuln_count' => (int)($shodanLatest['vuln_count'] ?? 0),

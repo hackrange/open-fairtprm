@@ -149,8 +149,13 @@
                                 <?php if ($shodanLatestScore): ?>
                                 <div class="proc-score-card">
                                     <div class="source"><?php echo e($shodanDisplayName); ?></div>
+                                    <?php if ($shGrade !== null): ?>
                                     <div class="score-value"><?php echo intval($shodanLatestScore['score']); ?>%</div>
                                     <div class="grade" style="background: <?php echo gradeClass($shGrade); ?>"><?php echo $shGrade; ?></div>
+                                    <?php else: ?>
+                                    <div class="score-value" style="font-size: 14px;"><?php echo e(t('vendor-srs-details.not_enough')); ?></div>
+                                    <div class="scored-date"><?php echo e(t('vendor-srs-details.checked_share', (int)$shodanLatestScore['coverage'])); ?></div>
+                                    <?php endif; ?>
                                     <div class="scored-date"><?php echo e(t('vendor-onboarding.scored_prefix')); ?> <?php echo date('M j, Y', strtotime($shodanLatestScore['scored_at'])); ?></div>
                                 </div>
                                 <?php else: ?>

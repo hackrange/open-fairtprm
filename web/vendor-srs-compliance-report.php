@@ -67,7 +67,7 @@ $tier1Sql = "
             AVG(srs.score) AS srs_raw,
             AVG(srs.score / COALESCE(srs.max_score, :srs_max1)) * 100 AS srs_pct,
             (SELECT AVG(sh.score) FROM vendor_shodan_scores sh
-              WHERE sh.vendor_onboarding_id = vor.id
+              WHERE sh.vendor_onboarding_id = vor.id AND (sh.coverage IS NULL OR sh.coverage >= 80)
                 AND sh.scored_at >= :start1
                 AND sh.scored_at <= :end1
                 AND sh.score > 0) AS shodan_pct
@@ -107,8 +107,8 @@ if ($orgDomain !== '') {
             (SELECT COUNT(*) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s1 AND s.scored_at <= :e1) AS srs_samples,
             (SELECT ROUND(AVG(s.score), 2) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s2 AND s.scored_at <= :e2 AND s.score > 0) AS srs_raw,
             (SELECT ROUND(AVG(s.score / COALESCE(s.max_score, :srs_max2)) * 100, 2) FROM vendor_srs_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s3 AND s.scored_at <= :e3 AND s.score > 0) AS srs_pct,
-            (SELECT COUNT(*) FROM vendor_shodan_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s4 AND s.scored_at <= :e4) AS shodan_samples,
-            (SELECT ROUND(AVG(s.score), 2) FROM vendor_shodan_scores s WHERE s.vendor_onboarding_id = vor.id AND s.scored_at >= :s5 AND s.scored_at <= :e5 AND s.score > 0) AS shodan_pct
+            (SELECT COUNT(*) FROM vendor_shodan_scores s WHERE s.vendor_onboarding_id = vor.id AND (s.coverage IS NULL OR s.coverage >= 80) AND s.scored_at >= :s4 AND s.scored_at <= :e4) AS shodan_samples,
+            (SELECT ROUND(AVG(s.score), 2) FROM vendor_shodan_scores s WHERE s.vendor_onboarding_id = vor.id AND (s.coverage IS NULL OR s.coverage >= 80) AND s.scored_at >= :s5 AND s.scored_at <= :e5 AND s.score > 0) AS shodan_pct
         FROM vendor_onboarding_requests vor
         WHERE vor.vendor_domain = :org_domain
         ORDER BY vor.id

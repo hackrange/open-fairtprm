@@ -119,7 +119,7 @@ $data = [];
 foreach ($vendors as $v) {
     $vid = (int)$v['id'];
     [$ug, $ugT] = $history('vendor_srs_scores', 'scored_at', ' AND score > 0', $vid, $sinceLocal);
-    [$sh, $shT] = $history('vendor_shodan_scores', 'scored_at', '', $vid, $sinceLocal);
+    [$sh, $shT] = $history('vendor_shodan_scores', 'scored_at', ' AND (coverage IS NULL OR coverage >= ' . ShodanClient::MIN_COVERAGE . ')', $vid, $sinceLocal);
     [$cu, $cuT] = $history('vendor_custom_score_history', 'changed_at', '', $vid, $sinceUtc);
     $combined = $srs->getCombinedScore($v);
     $row = [

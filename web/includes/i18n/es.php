@@ -10603,4 +10603,9 @@ Para ver y conservar el contrato necesita un dispositivo que pueda abrir archivo
     'fair-analysis.iso_not_confirmed' => 'La casilla ISO 27001 solo cuenta con un certificado confirmado. Desmárquela o pida a Cyber TPRM o a un administrador que confirme el certificado en la pestaña Documentos del proveedor.',
     'vendor-onboarding.cert_check_again' => 'No se guardó nada: el certificado se modificó entretanto, no es válido o su archivo no se abre. Compruébelo de nuevo.',
     'fair-analysis.iso_kept' => 'La casilla ISO 27001 se marcó al guardar anteriormente, pero no hay ningún certificado archivado. Desmárquela salvo que haya comprobado el certificado usted mismo.',
+    'vendor-srs-details.not_enough' => 'Pruebas insuficientes',
+    'vendor-srs-details.checked_share' => 'Se pudo realizar el %s%% de las comprobaciones',
+    'vendor-srs-details.not_enough_why' => 'Una nota requiere al menos el %s%%.',
+    'vendor-srs-details.area_unchecked' => 'Sin comprobar: no se encontró nada que examinar',
+    'fair-scenarios.out_NOT_ENOUGH' => 'No: el análisis pudo comprobar muy poco',
 ];

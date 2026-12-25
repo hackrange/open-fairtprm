@@ -28,7 +28,7 @@ if (!empty($shCategoryScores)) {
 
 // Detect: Shodan vuln_exposure (60%) + UpGuard monitoring active (40%)
 $nistDetect = 0;
-$detectVuln = isset($shCategoryScores['vuln_exposure']) ? (int)$shCategoryScores['vuln_exposure'] : 0;
+$detectVuln = (int)($shCategoryScores['vuln_exposure'] ?? ($shCategoryScores ? 50 : 0)); // scanned, but not this area: neutral
 $detectMonitor = $latestScore ? 100 : 0; // UpGuard monitoring is active if we have a score
 $nistDetect = round($detectVuln * 0.6 + $detectMonitor * 0.4);
 
@@ -138,7 +138,7 @@ $topRisks = array_values(array_filter($risks, fn($r) => in_array($r['severity'] 
 
 // Grade helpers
 $ugGrade = $latestScore ? $srsService->calculateGrade(intval($latestScore['score'])) : null;
-$shGrade = $shodanLatestScore ? $shodanService->calculateGrade(intval($shodanLatestScore['score'])) : null;
+$shGrade = $shodanLatestScore ? $shodanService->gradeOf($shodanLatestScore) : null;
 
 // Theme + Branding
 $theme = getUserTheme();

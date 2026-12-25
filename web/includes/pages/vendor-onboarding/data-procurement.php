@@ -197,7 +197,7 @@
             $nistProtect = $protectCount > 0 ? round($protectSum / $protectCount) : 0;
         }
 
-        $detectVuln = isset($shCategoryScores['vuln_exposure']) ? (int)$shCategoryScores['vuln_exposure'] : 0;
+        $detectVuln = (int)($shCategoryScores['vuln_exposure'] ?? ($shCategoryScores ? 50 : 0)); // scanned, but not this area: neutral
         $detectMonitor = $latestScore ? 100 : 0;
         $nistDetect = round($detectVuln * 0.6 + $detectMonitor * 0.4);
 
@@ -278,7 +278,7 @@
 
         // Grade helpers
         $ugGrade = $latestScore ? $srsService->calculateGrade(intval($latestScore['score'])) : null;
-        $shGrade = $shodanLatestScore ? $shodanService->calculateGrade(intval($shodanLatestScore['score'])) : null;
+        $shGrade = $shodanLatestScore ? $shodanService->gradeOf($shodanLatestScore) : null;
 
         // Report metadata
         $headerColor = $theme['header_color'] ?? '#35a0a3';

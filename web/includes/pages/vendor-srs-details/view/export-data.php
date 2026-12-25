@@ -31,8 +31,8 @@
                 <?php endif; ?>
                 <?php if ($shodanLatestScore): ?>
                 rows.push([vendorName, vendorDomain, shName,
-                    <?php echo json_encode((string)intval($shodanLatestScore['score'])); ?>,
-                    <?php echo json_encode($shodanService->calculateGrade(intval($shodanLatestScore['score']))); ?>,
+                    <?php echo json_encode($shodanService->gradeOf($shodanLatestScore) === null ? '' : (string)intval($shodanLatestScore['score'])); ?>,
+                    <?php echo json_encode($shodanService->gradeOf($shodanLatestScore) ?? t('vendor-srs-details.not_enough')); ?>,
                     <?php echo json_encode(date('M j, Y g:i A', strtotime($shodanLatestScore['scored_at']))); ?>
                 ].map(csvEsc).join(','));
                 <?php endif; ?>
@@ -168,8 +168,8 @@
                 var shHist = <?php echo json_encode(array_values(array_map(function($sh) use ($shodanService) {
                     return [
                         'date' => date('M j, Y g:i A', strtotime($sh['scored_at'])),
-                        'score' => intval($sh['score']),
-                        'grade' => $shodanService->calculateGrade(intval($sh['score'])),
+                        'score' => $shodanService->gradeOf($sh) === null ? '' : intval($sh['score']),
+                        'grade' => $shodanService->gradeOf($sh) ?? t('vendor-srs-details.not_enough'),
                         'traffic_light' => $sh['traffic_light'] ?? '',
                         'open_ports' => intval($sh['open_ports_count'] ?? 0),
                         'vulns' => intval($sh['vuln_count'] ?? 0),

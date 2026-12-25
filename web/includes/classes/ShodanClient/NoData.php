@@ -6,7 +6,7 @@ trait ShodanClientNoData
 {
     /**
      * Builds a result when Shodan has no host data.
-     * DNS checks still run, other categories get neutral baseline.
+     * DNS checks still run; the other areas were not looked at and count as such.
      */
     private function buildNoDataResult(string $domain, array $ips, array $subdomains, array $dnsData): array
     {
@@ -35,11 +35,9 @@ trait ShodanClientNoData
         $positiveCount = count(array_filter($emailResult['findings'], fn($f) => $f['type'] === 'positive'));
         $negativeCount = count(array_filter($emailResult['findings'], fn($f) => $f['type'] === 'negative'));
 
-        // Yellow by default for insufficient data, unless email alone yields strong signals
-        $trafficLight = 'yellow';
-        if ($positiveCount >= 5 && $negativeCount === 0) {
-            $trafficLight = 'green';
-        }
+        $categoryScores = $this->checkedCategories($categoryScores, $emailResult['findings']);
+        $coverage = $this->coverageOf($categoryScores);
+        $trafficLight = $this->determineTrafficLight($emailResult['findings'], 0, $coverage);
 
         // Extract technologies from DNS data even with no host data
         $technologies = $this->extractTechnologies([], [], $dnsData, $domain);
@@ -47,6 +45,7 @@ trait ShodanClientNoData
         return [
             'score'              => $finalScore,
             'traffic_light'      => $trafficLight,
+            'coverage'           => $coverage,
             'category_scores'    => $categoryScores,
             'positive_count'     => $positiveCount,
             'negative_count'     => $negativeCount,

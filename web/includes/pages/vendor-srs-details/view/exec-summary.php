@@ -89,7 +89,8 @@ function openExecReport(aiSummary) {
     const shName = <?php echo json_encode($shodanName); ?>;
     <?php if ($shodanLatestScore): ?>
     const shScore = <?php echo intval($shodanLatestScore['score']); ?>;
-    const shGrade = <?php echo json_encode($shodanService->calculateGrade(intval($shodanLatestScore['score']))); ?>;
+    const shGrade = <?php echo json_encode($shodanService->gradeOf($shodanLatestScore) ?? ''); ?>;
+    const shNotEnough = <?php echo json_encode(t('vendor-srs-details.not_enough') . '. ' . t('vendor-srs-details.checked_share', (int)($shodanLatestScore['coverage'] ?? 0))); ?>;
     const shTrafficLight = <?php echo json_encode($shodanLatestScore['traffic_light'] ?? null); ?>;
     const shScoredAt = <?php echo json_encode(date('M j, Y g:i A', strtotime($shodanLatestScore['scored_at']))); ?>;
     const shPorts = <?php echo intval($shodanLatestScore['open_ports_count'] ?? 0); ?>;
@@ -108,7 +109,7 @@ function openExecReport(aiSummary) {
     const hasSh = true;
     <?php else: ?>
     const hasSh = false;
-    const shScore = 0, shGrade = '', shTrafficLight = null, shScoredAt = '', shPorts = 0, shVulns = 0, shCritVulns = 0, shHighVulns = 0, shCategories = {};
+    const shScore = 0, shGrade = '', shNotEnough = '', shTrafficLight = null, shScoredAt = '', shPorts = 0, shVulns = 0, shCritVulns = 0, shHighVulns = 0, shCategories = {};
     <?php endif; ?>
 
     const stakeholder = <?php echo json_encode($assignedStakeholder ? ($assignedStakeholder['full_name'] ?? $assignedStakeholder['username']) : 'Not assigned'); ?>;
@@ -254,9 +255,9 @@ function openExecReport(aiSummary) {
         const gradeColors = {A:'#16a34a',B:'#22c55e',C:'#eab308',D:'#ea580c',F:'#dc2626'};
         const gc2 = gradeColors[shGrade] || '#6b7280';
         reportHtml += '<div class="score-box" style="border:2px solid ' + gc2 + ';">'
-            + '<div class="val" style="color:' + gc2 + ';">' + shScore + '%</div>'
+            + '<div class="val" style="color:' + gc2 + ';' + (shGrade ? '' : 'font-size:13px;') + '">' + (shGrade ? shScore + '%' : esc(shNotEnough)) + '</div>'
             + '<div class="lbl">' + esc(shName) + ' Score' + tlHtml + '</div>'
-            + '<div style="font-size:20px;font-weight:700;color:' + gc2 + ';margin-top:2px;">Grade ' + esc(shGrade) + '</div>'
+            + (shGrade ? '<div style="font-size:20px;font-weight:700;color:' + gc2 + ';margin-top:2px;">Grade ' + esc(shGrade) + '</div>' : '')
             + '</div>';
     }
     reportHtml += '</div>';

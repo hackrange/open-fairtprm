@@ -35,6 +35,9 @@ trait ShodanServiceStore
             if (isset($scoreData['traffic_light'])) {
                 $scoreRow['traffic_light'] = $scoreData['traffic_light'];
             }
+            if (isset($scoreData['coverage'])) {
+                $scoreRow['coverage'] = $scoreData['coverage'];
+            }
             if (isset($scoreData['positive_count'])) {
                 $scoreRow['positive_count'] = $scoreData['positive_count'];
             }

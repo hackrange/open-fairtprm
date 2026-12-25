@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         try {
                             $shodanResult = $shodanService->scoreVendor($vendorId, $vendor['vendor_domain']);
                             if ($shodanResult) {
-                                $messages[] = "{$scannerName}: {$shodanResult['score']} ({$shodanResult['grade']})";
+                                $messages[] = "{$scannerName}: " . $shodanService->resultLine($shodanResult);
                             } else {
                                 $errors[] = $scannerName . ': ' . ($shodanService->getLastError() ?? 'Unknown error');
                             }
@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                         } catch (Exception $e) {}
                         $db->query(
-                            'UPDATE vendor_onboarding_requests SET last_srs_score_at = COALESCE(last_srs_score_at, NOW()) WHERE id = ? AND (current_srs_score IS NOT NULL OR current_shodan_score IS NOT NULL)',
+                            'UPDATE vendor_onboarding_requests SET last_srs_score_at = COALESCE(last_srs_score_at, NOW()) WHERE id = ? AND (current_srs_score IS NOT NULL OR last_shodan_score_at IS NOT NULL)',
                             [$v['id']]
                         );
                     }
