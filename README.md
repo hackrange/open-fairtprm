@@ -87,6 +87,8 @@ center for:
 
 - Tracking which vendors you work with and how risky they are
 - Estimating the yearly loss a vendor could cause (FAIR-based point estimates)
+- Simulating loss scenarios over many years, once switched on (rates entered and
+  approved by your own risk team; nothing is built in)
 - Managing compliance frameworks (NIST, ISO 27001, SOC 2, PCI DSS, etc.)
 - Monitoring for data breaches and security issues
 - Generating PDF reports for leadership and auditors

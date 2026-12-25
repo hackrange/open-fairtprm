@@ -123,6 +123,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '30 6 * * *',
             'history_key'     => 'coi-reminders',
         ],
+        'fair_simulation' => [
+            'name'            => 'Loss Scenarios',
+            'description'     => 'Finishes large loss simulations and runs approved scenarios again once a month. Does nothing while loss scenarios are switched off',
+            'script'          => 'fair-simulation.php',
+            'log'             => '/var/log/php/cron-fair-simulation.log',
+            'default_schedule' => '*/2 * * * *',
+            'history_key'     => 'fair-simulation',
+        ],
         'certificate_reminders' => [
             'name'            => 'Certificate Expiry Reminders',
             'description'     => "Emails the people chosen below 30 days before a certificate on a vendor's Documents tab expires, and again once it has expired",

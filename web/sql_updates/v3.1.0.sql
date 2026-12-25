@@ -9767,3 +9767,149 @@ CREATE TABLE IF NOT EXISTS `vendor_registry_matches` (
   CONSTRAINT `fk_registry_match_entry` FOREIGN KEY (`entry_id`) REFERENCES `registry_entries` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_registry_match_user` FOREIGN KEY (`decided_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Decisions: which registry entries are a vendor';
+
+-- Loss simulation (off by default): evidence claims, scenarios, frozen inputs, runs and the decisions on them.
+CREATE TABLE IF NOT EXISTS `fair_claims` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_request_id` int(10) unsigned NOT NULL,
+  `service` varchar(120) NOT NULL DEFAULT '' COMMENT 'Empty = every service of the vendor',
+  `root` varchar(80) NOT NULL COMMENT 'The first observation this one comes from',
+  `control` varchar(40) NOT NULL,
+  `family` varchar(20) NOT NULL,
+  `finding` varchar(10) NOT NULL COMMENT 'good, weak or unknown',
+  `event` varchar(12) NOT NULL DEFAULT 'claim' COMMENT 'claim, withdrawal or decision',
+  `supersedes` varchar(60) DEFAULT NULL COMMENT 'The claim this row corrects or withdraws',
+  `observed_at` datetime NOT NULL COMMENT 'UTC: when it was so',
+  `known_at` datetime NOT NULL COMMENT 'UTC: when it was recorded here',
+  `valid_from` date DEFAULT NULL,
+  `valid_until` date DEFAULT NULL,
+  `verified` tinyint(1) NOT NULL DEFAULT 0,
+  `note` text DEFAULT NULL COMMENT 'Encrypted',
+  `entered_by` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_vendor_known` (`vendor_request_id`, `known_at`),
+  CONSTRAINT `fk_fair_claim_vendor` FOREIGN KEY (`vendor_request_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_claim_user` FOREIGN KEY (`entered_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Recorded findings about vendor controls; rows are only added';
+
+CREATE TABLE IF NOT EXISTS `fair_scenarios` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `chain` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'Id of the first version',
+  `version` int(10) unsigned NOT NULL DEFAULT 1,
+  `vendor_request_id` int(10) unsigned NOT NULL,
+  `service` varchar(120) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `definition` mediumtext NOT NULL COMMENT 'Encrypted JSON; never changed, an edit is a new version',
+  `definition_hash` char(64) NOT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'draft' COMMENT 'draft, approved, rejected or replaced',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `reviewed_by` int(10) unsigned DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `review_reason` text DEFAULT NULL COMMENT 'Encrypted',
+  `review_run_id` int(10) unsigned DEFAULT NULL COMMENT 'The run the decision was based on',
+  PRIMARY KEY (`id`),
+  KEY `idx_chain` (`chain`, `version`),
+  KEY `idx_vendor` (`vendor_request_id`, `service`, `name`),
+  CONSTRAINT `fk_fair_scenario_vendor` FOREIGN KEY (`vendor_request_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_scenario_author` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_fair_scenario_reviewer` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Loss scenarios, one row for each version';
+
+CREATE TABLE IF NOT EXISTS `fair_submissions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `scenario_id` int(10) unsigned NOT NULL,
+  `channel` varchar(12) NOT NULL COMMENT 'form, csv or replay',
+  `submitted_by` int(10) unsigned DEFAULT NULL,
+  `submitted_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_scenario` (`scenario_id`),
+  CONSTRAINT `fk_fair_submission_scenario` FOREIGN KEY (`scenario_id`) REFERENCES `fair_scenarios` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_submission_user` FOREIGN KEY (`submitted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Who sent a scenario and how, also when it changed nothing';
+
+CREATE TABLE IF NOT EXISTS `fair_snapshots` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `content_hash` char(64) NOT NULL,
+  `as_of` datetime NOT NULL COMMENT 'UTC: the moment the evidence was read for',
+  `content` mediumtext NOT NULL COMMENT 'Encrypted JSON: everything a replay needs',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_content` (`content_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Frozen inputs of loss simulations';
+
+CREATE TABLE IF NOT EXISTS `fair_runs` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `run_key` char(64) NOT NULL COMMENT 'Hash of everything that decides the result',
+  `kind` varchar(6) NOT NULL DEFAULT 'gross' COMMENT 'gross, or net of what our contracts pay back',
+  `parent_run_id` int(10) unsigned DEFAULT NULL COMMENT 'The gross run of a net one',
+  `snapshot_id` int(10) unsigned NOT NULL,
+  `scenario_id` int(10) unsigned DEFAULT NULL COMMENT 'First asked for by; NULL only when several are looked at together',
+  `engine` varchar(40) NOT NULL,
+  `random_version` varchar(40) NOT NULL,
+  `seed` bigint(20) NOT NULL,
+  `draws` int(10) unsigned NOT NULL COMMENT '0 = nothing to simulate',
+  `batch_size` int(10) unsigned NOT NULL,
+  `contracts` mediumtext DEFAULT NULL COMMENT 'Encrypted JSON: the terms of a net run',
+  `status` varchar(10) NOT NULL DEFAULT 'queued' COMMENT 'queued, running, complete or failed',
+  `lease_generation` int(10) unsigned NOT NULL DEFAULT 0,
+  `lease_until` datetime DEFAULT NULL COMMENT 'UTC',
+  `tries` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'Workers that took it since it was asked for',
+  `parts_made` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'Parts worked out, repeated ones included',
+  `result` mediumtext DEFAULT NULL COMMENT 'Encrypted JSON; written once',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `completed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_run_key` (`run_key`),
+  KEY `idx_status` (`status`, `lease_until`),
+  CONSTRAINT `fk_fair_run_snapshot` FOREIGN KEY (`snapshot_id`) REFERENCES `fair_snapshots` (`id`),
+  CONSTRAINT `fk_fair_run_parent` FOREIGN KEY (`parent_run_id`) REFERENCES `fair_runs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_run_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Loss simulation runs';
+
+CREATE TABLE IF NOT EXISTS `fair_run_scenarios` (
+  `run_id` int(10) unsigned NOT NULL,
+  `scenario_id` int(10) unsigned NOT NULL,
+  `asked_for` datetime(6) NOT NULL COMMENT 'UTC: the newest moment it was asked for',
+  PRIMARY KEY (`run_id`, `scenario_id`),
+  KEY `idx_scenario` (`scenario_id`),
+  CONSTRAINT `fk_fair_rs_run` FOREIGN KEY (`run_id`) REFERENCES `fair_runs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_rs_scenario` FOREIGN KEY (`scenario_id`) REFERENCES `fair_scenarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Scenarios a run answers for';
+
+CREATE TABLE IF NOT EXISTS `fair_run_batches` (
+  `run_id` int(10) unsigned NOT NULL,
+  `batch_no` int(10) unsigned NOT NULL,
+  `first_draw` int(10) unsigned NOT NULL,
+  `draw_count` int(10) unsigned NOT NULL,
+  `lease_generation` int(10) unsigned NOT NULL,
+  `checksum` char(64) NOT NULL,
+  `payload` mediumblob NOT NULL COMMENT 'Encrypted: the loss of each simulated year in cents',
+  PRIMARY KEY (`run_id`, `batch_no`),
+  CONSTRAINT `fk_fair_batch_run` FOREIGN KEY (`run_id`) REFERENCES `fair_runs` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Parts of a loss simulation run';
+
+CREATE TABLE IF NOT EXISTS `fair_decisions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `run_id` int(10) unsigned NOT NULL,
+  `rules_hash` char(64) NOT NULL,
+  `result` text NOT NULL COMMENT 'Encrypted JSON: the rules and what they make of the run',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_rules` (`rules_hash`),
+  KEY `idx_run` (`run_id`),
+  CONSTRAINT `fk_fair_decision_run` FOREIGN KEY (`run_id`) REFERENCES `fair_runs` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Organization rules applied to loss simulation runs';
+
+CREATE TABLE IF NOT EXISTS `fair_contracts` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL,
+  `terms` text NOT NULL COMMENT 'Encrypted JSON: what our insurance or contract pays back',
+  `fields` text NOT NULL COMMENT 'Encrypted JSON: as entered',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `entered_by` int(10) unsigned DEFAULT NULL,
+  `entered_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_fair_contract_user` FOREIGN KEY (`entered_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Our own insurance and contract rights, used on top of a finished run';

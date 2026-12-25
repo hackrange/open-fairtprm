@@ -66,6 +66,22 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Loss scenarios (off by default).** A second way to look at vendor risk,
+  separate from the FAIR analysis, whose figures it does not change. Switch it
+  on under Admin > FAIR Defaults. A scenario says what could happen at one
+  service, how often, and what each event costs; many simulated years give the
+  average, the chance of any loss and what bad years cost. An event can happen
+  more than once a year. There are no built-in rates: each needs its source,
+  and administrators or Cyber TPRM approve a version with a reason. Without a
+  known rate or cost the page says so instead of showing a figure.
+- **Loss scenarios: evidence.** Questionnaires, certificates, ratings and your
+  own checks count once each, only for the service and dates they cover, and
+  the page says why the others do not count. Findings that disagree wait for a
+  decision. Past evidence is never overwritten.
+- **Loss scenarios: shared outages and insurance.** Scenarios looked at
+  together count an outage of a shared supplier once. Your own insurance and
+  contracts can be taken off with their deductible, share and yearly limit; a
+  vendor's insurance is never counted. Scenarios go out and in as CSV.
 - **Public registries.** A vendor's Documents tab can show what the FedRAMP
   Marketplace lists for it: service, status, impact level and date. The whole
   public list is downloaded once a day and compared on your server, so no vendor

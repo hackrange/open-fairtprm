@@ -15,7 +15,7 @@ What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a la
 | [HISTORY.md](HISTORY.md) | Earlier assessments, one line each; the records are in `history/` |
 | [manifest.json](manifest.json) | Provenance, feed timestamps and the SHA-256 of every file in this directory |
 
-Image: `sha256:f9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f` (built 2026-12-25T16:42:17Z).
+Image: `sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4` (built 2026-12-25T17:32:05Z).
 
 ## What is counted
 
@@ -117,7 +117,7 @@ The files here describe one image, identified by its digest. Before you apply th
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:f9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f`. A different digest is a different build: these files do not describe it.
+The output must contain `sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4`. A different digest is a different build: these files do not describe it.
 To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The CycloneDX file is signed with the release key and attached to the image ([docs/signing](../signing/README.md)). No build attestation is published.
 
 Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.

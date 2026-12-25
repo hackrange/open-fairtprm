@@ -307,7 +307,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
            $pp/vendor-srs-list.php $pp/vendor-srs-compliance-report.php \
            $pp/view-result.php \
            $pp/admin-users-import.php $pp/api-rescore-status.php $pp/embed-auth.php $pp/documentation.php $pp/reference-doc.php \
-           $pp/download-pdf.php $pp/error.php $pp/fair_dashboard.php \
+           $pp/download-pdf.php $pp/error.php $pp/fair_dashboard.php $pp/fair-scenarios.php \
            $pp/fair_import-analysis.php $pp/fair_results.php $pp/logout.php \
            $pp/reports.php $pp/vendor-annual-review-history.php $pp/vendor-annual-review.php \
            $pp/vendor-annual-reviews-list.php $pp/vendor-onboarding-export.php \
@@ -692,6 +692,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/download-pdf.php \
         /var/www/html/error.php \
         /var/www/html/fair_dashboard.php \
+        /var/www/html/fair-scenarios.php \
         /var/www/html/fair_import-analysis.php \
         /var/www/html/fair_results.php \
         /var/www/html/logout.php \

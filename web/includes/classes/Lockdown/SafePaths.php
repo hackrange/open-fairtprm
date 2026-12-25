@@ -47,6 +47,7 @@ trait LockdownSafePaths
         '/fair_dashboard.php',
         '/fair_results.php',
         '/fair_import-analysis.php',
+        '/fair-scenarios.php',
         // Other modules
         '/cyber-todo.php',
         '/fourth-party-risk.php',

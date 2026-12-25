@@ -1,0 +1,49 @@
+/* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
+html[data-theme="dark"] .page-title { color: #bbc3ce }
+html[data-theme="dark"] .fd-sub { color: #9a9ea7 }
+html[data-theme="dark"] .fd-panel { background: #161616; border: 1px solid #363739 }
+html[data-theme="dark"] .fd-label { color: #9a9ea7 }
+html[data-theme="dark"] .fd-note { color: #9a9ea7 }
+html[data-theme="dark"] .fd-none { color: #9ca3af }
+html[data-theme="dark"] .fd-evaluated { border-top: 1px solid #363739 }
+html[data-theme="dark"] .fd-counted { border-top: 1px solid #363739 }
+html[data-theme="dark"] .fd-mix { border-left: 1px solid #363739 }
+html[data-theme="dark"] .fd-loss-value { color: #bbc3ce }
+html[data-theme="dark"] .fd-bar span { background: var(--risk) }
+html[data-theme="dark"] .fd-legend { color: #aeb6c1 }
+html[data-theme="dark"] .fd-tools { border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .fd-tabs button { color: #a5acb6 }
+html[data-theme="dark"] .fd-tabs button:hover { background: #1a1a1b }
+html[data-theme="dark"] .fd-tabs button span { color: #9a9ea7 }
+html[data-theme="dark"] .fd-tabs button[aria-pressed="true"] { background: #1a1a1b; color: #bbc3ce }
+html[data-theme="dark"] .fd-search { border: 1px solid #3c3e41; background: #161616; color: #bbc3ce }
+html[data-theme="dark"] .fd-search:focus-visible, html[data-theme="dark"] .fd-tabs button:focus-visible { outline: 2px solid var(--theme-button-color) }
+html[data-theme="dark"] .fd-found { background: #161616; border: 1px solid #363739; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) }
+html[data-theme="dark"] .fd-table th { color: #9a9ea7; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] .fd-table td { color: #aeb6c1; border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .fd-table tbody tr:hover { background: #181818 }
+html[data-theme="dark"] .fd-vendor { color: #bbc3ce }
+html[data-theme="dark"] .fd-vendor:hover { color: var(--theme-button-color) }
+html[data-theme="dark"] .fd-actions a { color: #aeb6c1 }
+html[data-theme="dark"] .fd-nomatch { color: #9a9ea7 }
+html[data-theme="dark"] .fd-recheck summary { color: #f89c70 }
+html[data-theme="dark"] .fd-recheck li { border-top: 1px solid #313233 }
+html[data-theme="dark"] .fd-empty h2 { color: #bbc3ce }
+html[data-theme="dark"] .fd-empty p { color: #9a9ea7 }
+html[data-theme="dark"] .alert-success { background: #141b18; color: #8bd6b8; border: 1px solid #254134 }
+html[data-theme="dark"] .alert-error { background: #1d1919; color: #ff9386; border: 1px solid #4e3535 }
+@media (max-width: 760px) {
+  html[data-theme="dark"] .fd-mix { border-top: 1px solid #363739 }
+}
+html[data-theme="dark"] .fs-pad h2 { color: #bbc3ce }
+html[data-theme="dark"] .fs-pad h3 { color: #bbc3ce }
+html[data-theme="dark"] .fs-figure strong { color: #bbc3ce }
+html[data-theme="dark"] .fs-field label, html[data-theme="dark"] .fs-field legend { color: #aeb6c1 }
+html[data-theme="dark"] .fs-field input, html[data-theme="dark"] .fs-field select, html[data-theme="dark"] .fs-field textarea { border: 1px solid #3c3e41; background: #161616; color: #bbc3ce }
+html[data-theme="dark"] .fs-row { border: 1px solid #363739 }
+html[data-theme="dark"] .fs-kv th { color: #9a9ea7 }
+html[data-theme="dark"] .fs-kv td { color: #bbc3ce }
+html[data-theme="dark"] .fs-warn { background: #201b09; color: #f89c70 }
+html[data-theme="dark"] .status-approved { background: #121f17; color: #88d39b }
+html[data-theme="dark"] .status-rejected { background: #261c1c; color: #ff9386 }
+html[data-theme="dark"] .status-replaced { background: #1a1a1b; color: #a5acb6 }

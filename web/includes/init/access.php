@@ -205,6 +205,21 @@ function requireFairAccess(): void
     if (!canUseFair()) redirect('index.php');
 }
 
+/** Loss scenarios: when switched on, for the FAIR users who see every vendor. An auditor is not one of them in any other group. */
+function canUseFairScenarios(): bool
+{
+    if (!canUseFair() || !FairRuns::enabled()) return false;
+    if (Session::getInstance()->get('is_super_admin') || Auth::getInstance()->isAdmin() || hasGroup('administrator')) return true;
+    return !hasGroup('auditor') && hasGroup(['cyber_tprm', 'legal']);
+}
+
+/** Sends anyone without the loss scenarios to the home page. */
+function requireFairScenarios(): void
+{
+    requireAuth();
+    if (!canUseFairScenarios()) redirect('index.php');
+}
+
 /** Most dashboard modules a user can keep selected (Profile > Dashboard Modules). */
 const DASHBOARD_MODULE_MAX = 10;
 

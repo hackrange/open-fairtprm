@@ -218,7 +218,7 @@
             && hasPermission('posture.view');
     ?>
     <?php if ($showFairModule || $showSRSModule || $_ssPostureNav): ?>
-    <details class="sidebar-section"<?php echo $_isActive(['fair', 'srs', 'vendor_domains', '4th_party', 'cve_search', 'shadow_saas', 'shadow_saas_new', 'shadow_saas_posture', 'shadow_saas_itdr', 'shadow_saas_ai_apps', 'shadow_saas_ai_agents', 'shadow_saas_ai_dashboard', 'shadow_saas_compliance', 'shadow_saas_requests']) ? ' open' : ''; ?>>
+    <details class="sidebar-section"<?php echo $_isActive(['fair', 'fair_scenarios', 'srs', 'vendor_domains', '4th_party', 'cve_search', 'shadow_saas', 'shadow_saas_new', 'shadow_saas_posture', 'shadow_saas_itdr', 'shadow_saas_ai_apps', 'shadow_saas_ai_agents', 'shadow_saas_ai_dashboard', 'shadow_saas_compliance', 'shadow_saas_requests']) ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.modules')); ?><?php echo navSettingsGear('nav.section.modules'); ?></summary>
         <ul class="sidebar-nav">
             <?php if ($showFairModule): ?>
@@ -228,6 +228,14 @@
                     <span><?php echo e(t('nav.fair_analysis')); ?></span>
                 </a>
             </li>
+            <?php if (canUseFairScenarios()): ?>
+            <li>
+                <a href="fair-scenarios.php"<?php echo $_isActive('fair_scenarios') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/bar-chart-11.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('nav.fair_scenarios')); ?></span>
+                </a>
+            </li>
+            <?php endif; ?>
             <?php endif; ?>
             <?php if ($showSRSModule): ?>
             <li>

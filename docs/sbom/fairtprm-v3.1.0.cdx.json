@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:735afdc9-cf60-59b0-8d23-c69ccc6fca20",
+ "serialNumber": "urn:uuid:e32ec63a-df01-5b91-a9a4-c0b3e09cf415",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-25T16:42:17Z",
+  "timestamp": "2026-12-25T17:32:05Z",
   "tools": {
    "components": [
     {
@@ -25,12 +25,12 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3Af9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3A04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:f9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f"
+    "value": "sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
@@ -31275,7 +31275,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "script.js starts it for markup found in admin-users-import.php, documentation.php, fair_dashboard.php"
+     "value": "script.js starts it for markup found in admin-users-import.php, documentation.php, fair-scenarios.php"
     },
     {
      "name": "fairtprm:reachability:evidence",

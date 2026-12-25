@@ -38,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_calculation_de
                 'fair_annual_revenue' => max(0, floatval($_POST['fair_annual_revenue'] ?? 0)),
                 'fair_revenue_cap_pct' => max(0, min(100, floatval($_POST['fair_revenue_cap_pct'] ?? 10))),
                 'fair_ai_enabled' => isset($_POST['fair_ai_enabled']) ? '1' : '0',
+                'fair_simulation_enabled' => isset($_POST['fair_simulation_enabled']) ? '1' : '0',
+                'fair_loss_limit' => is_numeric($_POST['fair_loss_limit'] ?? '') ? (string)max(0, floatval($_POST['fair_loss_limit'])) : '',
+                'fair_loss_limit_chance' => max(0, min(100, floatval($_POST['fair_loss_limit_chance'] ?? 5))),
             ];
 
             foreach ($calculationDefaults as $key => $value) {
@@ -184,6 +187,31 @@ $maxLossExample = ($annualRev > 0) ? '$' . number_format($annualRev * ($capPct /
         <p style="color: #64748b; font-size: 13px; margin-bottom: 0;"><?php echo t('admin_fair-defaults.ai_disabled_help'); ?></p>
     </div>
     <?php endif; ?>
+
+    <!-- Card 4: Loss scenarios -->
+    <div class="card" style="margin-bottom: 20px;">
+        <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 16px; color: #1e3a5f;"><?php echo e(t('admin_fair-defaults.sim_heading')); ?></h3>
+        <p style="color: #64748b; font-size: 13px; margin-bottom: 15px;"><?php echo e(t('admin_fair-defaults.sim_help')); ?></p>
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="fair_simulation_enabled" value="1" <?php echo ($appConfig['fair_simulation_enabled'] ?? '0') === '1' ? 'checked' : ''; ?>>
+                <span><?php echo e(t('admin_fair-defaults.sim_enable')); ?></span>
+            </label>
+            <div class="form-help"><?php echo e(t('admin_fair-defaults.sim_enable_help')); ?></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fair_loss_limit"><?php echo e(t('admin_fair-defaults.sim_limit')); ?></label>
+                <input type="number" id="fair_loss_limit" name="fair_loss_limit" class="form-control" step="1" min="0" value="<?php echo e($appConfig['fair_loss_limit'] ?? ''); ?>">
+                <div class="form-help"><?php echo e(t('admin_fair-defaults.sim_limit_help')); ?></div>
+            </div>
+            <div class="form-group">
+                <label for="fair_loss_limit_chance"><?php echo e(t('admin_fair-defaults.sim_chance')); ?></label>
+                <input type="number" id="fair_loss_limit_chance" name="fair_loss_limit_chance" class="form-control" step="0.1" min="0" max="100" value="<?php echo e($appConfig['fair_loss_limit_chance'] ?? '5'); ?>">
+                <div class="form-help"><?php echo e(t('admin_fair-defaults.sim_chance_help')); ?></div>
+            </div>
+        </div>
+    </div>
 
     <button type="submit" name="update_calculation_defaults" class="btn btn-primary"><?php echo e(t('admin_fair-defaults.save_button')); ?></button>
 </form>

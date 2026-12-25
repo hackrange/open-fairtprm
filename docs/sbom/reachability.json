@@ -1,5 +1,5 @@
 {
- "image": "sha256:f9d94405c3aeba4f7af3b628027d7b4d0f3b3c7101020fb680f5a4ec4b02936f",
+ "image": "sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -3178,7 +3178,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "script.js starts it for markup found in admin-users-import.php, documentation.php, fair_dashboard.php",
+    "script.js starts it for markup found in admin-users-import.php, documentation.php, fair-scenarios.php",
     "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
    ],
    "where": "app/js/core.min.js (bundle)"
