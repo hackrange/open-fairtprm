@@ -268,7 +268,10 @@ trait VendorAssessmentServiceCompletion
         // Responses must go first or the FK constraint will slap us
         $this->db->delete('vendor_assessment_responses', 'assessment_id = :id', [':id' => $assessmentId]);
         // Now the assessment itself
-        return $this->db->delete('vendor_assessments', 'id = :id', [':id' => $assessmentId]);
+        $a = $this->db->fetchOne('SELECT vendor_request_id FROM vendor_assessments WHERE id = :id', [':id' => $assessmentId]);
+        $gone = $this->db->delete('vendor_assessments', 'id = :id', [':id' => $assessmentId]);
+        if (!empty($a['vendor_request_id'])) (new CertificateEvidence($this->db))->refresh((int)$a['vendor_request_id'], null);
+        return $gone;
     }
 
     /**

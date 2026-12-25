@@ -72,9 +72,10 @@ if ($editMode = ($analysisId > 0)) {
             foreach ($evidence->fields() as $field => $value) {
                 if (empty($analysis[$field])) $analysis[$field] = $value;
             }
-            // A certificate that ran out, starts later or covers something else lowers nothing
-            if ($isoCertificate['state'] === 'valid') $analysis['iso_27001_certified'] = 1;
-            elseif (in_array($isoCertificate['state'], ['expired', 'future', 'scope'], true)) $analysis['iso_27001_certified'] = 0;
+            // Only a certificate that is confirmed today sets the box. Without any on file, a box saved earlier stays for those
+            // who may set it themselves and is cleared for others; the page says which.
+            if ($isoCertificate['state'] === 'none' && !empty($analysis['iso_27001_certified'])) $isoCertificate['state'] = FairEvidence::isoBoxCounts($db, null) ? 'kept' : 'cleared';
+            $analysis['iso_27001_certified'] = in_array($isoCertificate['state'], ['valid', 'kept'], true) ? 1 : 0;
         }
     }
 

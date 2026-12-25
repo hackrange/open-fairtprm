@@ -9913,3 +9913,61 @@ CREATE TABLE IF NOT EXISTS `fair_contracts` (
   PRIMARY KEY (`id`),
   CONSTRAINT `fk_fair_contract_user` FOREIGN KEY (`entered_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Our own insurance and contract rights, used on top of a finished run';
+
+-- Certificates confirmed by a person, answers replaced after completion, and the evidence each loss simulation was asked with
+CREATE TABLE IF NOT EXISTS `certificate_checks` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_request_id` int(10) unsigned NOT NULL,
+  `subject` varchar(40) NOT NULL COMMENT 'document:<id> or assessment:<id>',
+  `event` varchar(10) NOT NULL COMMENT 'confirmed, undone, or ended (the certificate was changed or removed)',
+  `content_hash` char(64) NOT NULL COMMENT 'SHA-256 of the file',
+  `fingerprint` char(64) NOT NULL COMMENT 'File, dates and scope as they were confirmed',
+  `valid_from` date DEFAULT NULL,
+  `valid_until` date DEFAULT NULL,
+  `decided_by` int(10) unsigned DEFAULT NULL,
+  `decided_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_vendor` (`vendor_request_id`, `subject`),
+  CONSTRAINT `fk_cert_check_vendor` FOREIGN KEY (`vendor_request_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cert_check_user` FOREIGN KEY (`decided_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Who confirmed a certificate; rows are only added';
+
+CREATE TABLE IF NOT EXISTS `vendor_answer_versions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `assessment_id` int(11) NOT NULL,
+  `question_id` int(11) NOT NULL,
+  `old_value` text DEFAULT NULL,
+  `old_since` datetime DEFAULT NULL COMMENT 'UTC: when the old value was given',
+  `replaced_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_answer` (`assessment_id`, `question_id`),
+  CONSTRAINT `fk_answer_version_assessment` FOREIGN KEY (`assessment_id`) REFERENCES `vendor_assessments` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_answer_version_question` FOREIGN KEY (`question_id`) REFERENCES `assessment_questions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Answers replaced after a questionnaire was completed';
+
+CREATE TABLE IF NOT EXISTS `fair_run_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `run_id` int(10) unsigned NOT NULL,
+  `scenario_id` int(10) unsigned DEFAULT NULL COMMENT 'The one scenario asked for; NULL for several together',
+  `evidence_hash` char(64) NOT NULL,
+  `as_of` datetime NOT NULL COMMENT 'UTC: the moment the evidence was read for',
+  `evidence` mediumtext NOT NULL COMMENT 'Encrypted JSON: claims used and left out, and why',
+  `asked_by` int(10) unsigned DEFAULT NULL,
+  `asked_at` datetime NOT NULL COMMENT 'UTC: the newest moment it was asked for',
+  PRIMARY KEY (`id`),
+  KEY `idx_scenario` (`scenario_id`),
+  UNIQUE KEY `uk_run_evidence` (`run_id`, `evidence_hash`),
+  CONSTRAINT `fk_fair_request_run` FOREIGN KEY (`run_id`) REFERENCES `fair_runs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_request_user` FOREIGN KEY (`asked_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='The evidence behind each request of a simulation';
+
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fair_scenarios' AND COLUMN_NAME = 'review_request_id');
+SET @s = IF(@c = 0, 'ALTER TABLE `fair_scenarios` ADD COLUMN `review_request_id` int(10) unsigned DEFAULT NULL COMMENT ''The evidence the decision was based on''', 'DO 0');
+PREPARE st FROM @s;
+EXECUTE st;
+DEALLOCATE PREPARE st;
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_assessments' AND COLUMN_NAME = 'first_completed_at');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_assessments` ADD COLUMN `first_completed_at` datetime DEFAULT NULL COMMENT ''First completion, when it was completed again''', 'DO 0');
+PREPARE st FROM @s;
+EXECUTE st;
+DEALLOCATE PREPARE st;

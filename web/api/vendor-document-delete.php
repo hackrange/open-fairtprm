@@ -53,7 +53,7 @@ $db = Database::getInstance();
 
 try {
     $doc = $db->fetchOne(
-        'SELECT id, original_filename, document_type FROM vendor_documents WHERE id = :id',
+        'SELECT id, vendor_request_id, original_filename, document_type FROM vendor_documents WHERE id = :id',
         [':id' => $documentId]
     );
 
@@ -84,6 +84,7 @@ try {
 
     // Delete the document record
     $db->delete('vendor_documents', 'id = :id', [':id' => $documentId]);
+    (new CertificateEvidence($db))->refresh((int)$doc['vendor_request_id'], (int)$user['id']); // a confirmation holds only for the certificate as it was confirmed
 
     $db->commit();
 

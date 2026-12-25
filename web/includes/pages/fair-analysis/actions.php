@@ -17,12 +17,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
         // An amount that cannot be read for certain is asked for, not guessed: the rule of the import
         $unclear = array_filter(['business_impact', 'vendor_cyber_insurance_coverage'], fn($f) => trim((string)($_POST[$f] ?? '')) !== '' && FairCalculator::plainAmount((string)$_POST[$f]) === null);
 
+        // A blank grade is taken from the vendor's own scores, never assumed
+        if (!isset($_POST['save_draft'])) $_POST['security_score'] = FairCalculator::gradeFor($_POST['security_score'] ?? null, FairCalculator::vendorIdByName((string)$vendorName)) ?? '';
+        $isoRefused = isset($_POST['iso_27001_certified']) && !isset($_POST['save_draft']) && !FairEvidence::isoBoxCounts($db, FairCalculator::vendorIdByName((string)$vendorName));
         if (empty($vendorName)) {
             $error = t('fair-analysis.vendor_name_required');
         } elseif (!isset($_POST['save_draft']) && in_array(null, $counts, true)) {
             $error = t('fair-analysis.counts_required');
         } elseif (!isset($_POST['save_draft']) && !in_array($_POST['security_score'] ?? '', ['A', 'B', 'C', 'D', 'F'], true)) {
-            $error = t('fair_import-analysis.valid_score_required');
+            $error = t('fair-analysis.grade_required');
+        } elseif ($isoRefused) {
+            $error = t('fair-analysis.iso_not_confirmed');
         } elseif (!isset($_POST['save_draft']) && FairCalculator::lossUnknown($counts + $_POST)) {
             $error = t('fair-analysis.impact_required');
         } elseif ($unclear) {

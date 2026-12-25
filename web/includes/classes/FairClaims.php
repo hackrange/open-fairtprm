@@ -34,32 +34,36 @@ final class FairClaims
     public function collect(int $vendorId, string $asOf): array
     {
         $utc = fn($t): ?string => $t ? gmdate('Y-m-d H:i:s', strtotime((string)$t)) : null; // PHP writes these in application time; what the database fills in itself is UTC
-        $claims = $gaps = [];
+        $claims = $gaps = []; $source = SrsRatingProviders::active($this->db);
+        if (($this->db->fetchOne('SELECT config_value FROM app_config WHERE config_key = ?', [$source . '_enabled'])['config_value'] ?? '0') !== '1') $source = ''; // no outside rating in use
         $base = ['service' => '', 'supersedes' => null, 'event' => 'claim', 'valid_from' => null, 'valid_until' => null, 'verified' => true, 'covers' => null];
-        foreach ($this->db->fetchAll("SELECT va.id, va.completed_at, va.updated_at, t.slug FROM vendor_assessments va JOIN assessment_templates t ON t.id = va.template_id
+        foreach ($this->db->fetchAll("SELECT va.id, va.completed_at, va.first_completed_at, t.slug FROM vendor_assessments va JOIN assessment_templates t ON t.id = va.template_id
                 WHERE va.vendor_request_id = ? AND va.status = 'completed' AND va.completed_at IS NOT NULL ORDER BY va.id", [$vendorId]) as $a) {
-            // The last change is in application time when PHP wrote it and in UTC when the database did: the same moment is no change
-            $done = strtotime($a['completed_at']); $same = abs(strtotime($a['updated_at']) - $done) <= 300 || abs(strtotime($a['updated_at'] . ' UTC') - $done) <= 300;
-            if (!$same && $utc($a['completed_at']) <= $asOf && max($utc($a['updated_at']), $a['updated_at']) > $asOf) $gaps[] = 'assessment';
-            foreach ($this->db->fetchAll('SELECT q.id, q.question_text, r.response_value FROM vendor_assessment_responses r JOIN assessment_questions q ON q.id = r.question_id
+            $done = $utc($a['completed_at']); $before = [];
+            if ($a['first_completed_at'] && $asOf >= $utc($a['first_completed_at']) && $asOf < $done) $gaps[] = 'assessment'; // completed again since
+            foreach ($this->db->fetchAll('SELECT question_id, old_value, old_since, replaced_at FROM vendor_answer_versions WHERE assessment_id = ? ORDER BY id', [$a['id']]) as $v) {
+                if ($v['replaced_at'] >= $done) $before[$v['question_id']][] = $v; elseif ($asOf < $done) $gaps[] = 'assessment'; // completed a second time
+            }
+            foreach ($this->db->fetchAll('SELECT q.id, q.question_text, r.response_value, r.created_at, r.updated_at FROM vendor_assessment_responses r JOIN assessment_questions q ON q.id = r.question_id
                     WHERE r.assessment_id = ? ORDER BY q.id', [$a['id']]) as $q) {
                 foreach (self::QUESTIONS[$a['slug']] ?? [] as $words => $control) {
                     if (stripos($q['question_text'], $words) === false) continue;
-                    $claims[] = ['id' => "assessment:{$a['id']}:{$q['id']}", 'root' => "assessment:{$a['id']}:{$q['id']}", 'control' => $control, 'family' => 'assessment',
-                        'finding' => self::answer((string)$q['response_value']), 'observed_at' => $utc($a['completed_at']), 'known_at' => $utc($a['completed_at']),
-                        'observation' => "template:{$a['slug']}:{$q['id']}"] + $base;
+                    // One claim for each answer it had since the questionnaire was completed, each known from its own moment
+                    $id = "assessment:{$a['id']}:{$q['id']}"; $from = $done; $n = 0;
+                    $say = function (?string $value) use (&$claims, &$from, &$n, $id, $control, $a, $q, $base): void {
+                        $claims[] = ['id' => $n ? "$id:$n" : $id, 'root' => $n ? "$id:$n" : $id, 'control' => $control, 'family' => 'assessment', 'finding' => self::answer((string)$value),
+                            'observed_at' => $from, 'known_at' => $from, 'observation' => "template:{$a['slug']}:{$q['id']}"] + $base; $n++;
+                    };
+                    // Changed without the one before being kept (by an older version): what it said until then is not known
+                    $lost = function (?string $changed) use (&$from, &$gaps, $done, $asOf): void { if ($changed > $done) { $from = $changed; if ($asOf >= $done && $asOf < $changed) $gaps[] = 'assessment'; } };
+                    foreach ($before[$q['id']] ?? [] as $i => $v) { if (!$i) $lost($v['old_since']); $say($v['old_value']); $from = $v['replaced_at']; }
+                    if (!$n) $lost($q['updated_at'] === $q['created_at'] ? $q['updated_at'] : $utc($q['updated_at'])); // the database fills both in UTC
+                    $say($q['response_value']);
                     break;
                 }
             }
         }
-        foreach ($this->db->fetchAll("SELECT id, certification_valid_from, certification_expiration_date, certification_covers_service, created_at, updated_at, is_active, SHA2(CONCAT(original_filename, file_size), 256) AS h
-                FROM vendor_documents WHERE vendor_request_id = ? AND certification_type LIKE '%ISO%27001%' ORDER BY id", [$vendorId]) as $c) {
-            if ($c['created_at'] <= $asOf && $c['updated_at'] > $asOf && strtotime($c['updated_at']) - strtotime($c['created_at']) > 300) $gaps[] = 'certificate';
-            if (!$c['is_active']) continue;
-            $claims[] = ['id' => 'document:' . $c['id'], 'root' => 'document:' . $c['h'], 'control' => 'iso_27001', 'family' => 'certificate', 'finding' => 'good',
-                'observed_at' => $c['created_at'], 'known_at' => $c['created_at'], 'valid_from' => $c['certification_valid_from'],
-                'valid_until' => $c['certification_expiration_date'], 'covers' => $c['certification_covers_service'] === null ? null : (int)$c['certification_covers_service']] + $base;
-        }
+        $certificates = (new CertificateEvidence($this->db))->claims($vendorId); $claims = array_merge($claims, $certificates['claims']); if ($certificates['gap']) $gaps[] = 'certificate';
         if ($this->db->fetchOne("SELECT id FROM vendor_assessments WHERE vendor_request_id = ? AND status <> 'completed' AND completed_at IS NOT NULL LIMIT 1", [$vendorId])) $gaps[] = 'assessment'; // opened again
         foreach ([['vendor_srs_scores', 'rating', 'outside_rating', 'source, max_score'], ['vendor_shodan_scores', 'scan', 'outside_scan', "'scanner' AS source, 100 AS max_score"]] as [$table, $family, $control, $scale]) {
             $rows = $this->db->fetchAll("SELECT id, score, scored_at, $scale FROM $table WHERE vendor_onboarding_id = ? ORDER BY scored_at, id", [$vendorId]);
@@ -67,15 +71,26 @@ final class FairClaims
             if (count($rows) >= 10 && $utc($rows[0]['scored_at']) > $asOf) $gaps[] = $family;
             // The scanner's past scores are worked out again when its rules or a waiver change
             if ($family === 'scan' && $rows && $utc($rows[0]['scored_at']) <= $asOf) $gaps[] = $family;
-            foreach ($rows as $r) $claims[] = ['id' => "$table:{$r['id']}", 'root' => "$table:{$r['id']}", 'control' => $control, 'family' => $family, 'observed_at' => $utc($r['scored_at']),
+            // A source that is switched off says nothing about today. For a past day it counts when it still gave scores after that day.
+            $live = array_filter($rows, fn($r) => $family === 'scan' || ($source !== '' && in_array((string)$r['source'], ['', $source], true)));
+            $past = $asOf < gmdate('Y-m-d H:i:s', time() - 60);
+            if ($past && ($gone = array_diff_key($rows, $live)) && max(array_map(fn($r) => $utc($r['scored_at']), $gone)) <= $asOf) $gaps[] = $family;
+            foreach ($rows as $k => $r) $claims[] = ['off' => !$past && !isset($live[$k]), 'id' => "$table:{$r['id']}", 'root' => "$table:{$r['id']}", 'control' => $control, 'family' => $family, 'observed_at' => $utc($r['scored_at']),
                 'known_at' => $utc($r['scored_at']), 'observation' => $family . ':' . $r['source'], 'series' => (string)$r['source']] + self::score($r['score'], $r['max_score'], $family) + $base;
         }
         foreach ($this->db->fetchAll('SELECT * FROM fair_claims WHERE vendor_request_id = ? ORDER BY known_at, id', [$vendorId]) as $r) {
+            if (self::ofCertificate($r) && (int)$r['verified'] !== 2) $r['verified'] = 0; // from before certificates were confirmed by certain people only
             $claims[] = ['id' => 'claim:' . $r['id'], 'root' => $r['root'], 'control' => $r['control'], 'family' => $r['family'], 'finding' => $r['finding'], 'service' => $r['service'],
                 'observed_at' => $r['observed_at'], 'known_at' => $r['known_at'], 'valid_from' => $r['valid_from'], 'valid_until' => $r['valid_until'], 'verified' => (bool)$r['verified'],
                 'covers' => null, 'event' => $r['event'], 'supersedes' => $r['supersedes'] ?: null, 'observation' => $r['supersedes'] ? null : 'claim:' . $r['id']];
         }
         return ['claims' => $claims, 'gaps' => $gaps];
+    }
+
+    /** Does the claim speak of a certificate? The caller lets only those who confirm certificates mark one as checked (2). */
+    public static function ofCertificate(array $c): bool
+    {
+        return $c['event'] === 'claim' && ($c['family'] === 'certificate' || $c['control'] === 'iso_27001');
     }
 
     /** 'good', 'weak' or 'unknown'. Only a plain answer is one. */
@@ -131,6 +146,7 @@ final class FairClaims
         foreach ($byId as $id => $c) {
             if (isset($leftOut[$id])) continue;
             $why = match (true) {
+                !empty($c['off']) => 'SWITCHED_OFF',
                 $c['service'] !== '' && mb_strtolower($c['service']) !== $service => 'OTHER_SERVICE',
                 ($c['finding'] ?? 'unknown') === 'unknown' => ($c['state'] ?? '') === 'OBSERVED' ? 'MIDDLE_GRADE' : ($c['state'] ?? 'NO_CLEAR_ANSWER'),
                 $c['valid_from'] !== null && $c['valid_from'] > $day => 'NOT_STARTED',
@@ -245,7 +261,7 @@ final class FairClaims
         $now = gmdate('Y-m-d H:i:s');
         $id = (int)$this->db->insert('fair_claims', ['vendor_request_id' => $vendorId, 'service' => $row['service'], 'root' => $row['root'] ?: 'new', 'control' => $row['control'], 'family' => $row['family'],
             'finding' => $row['finding'], 'event' => $row['event'], 'supersedes' => $row['supersedes'], 'observed_at' => $row['observed_at'] ?? $now, 'known_at' => $now, 'valid_from' => $row['valid_from'] ?? null,
-            'valid_until' => $row['valid_until'] ?? null, 'verified' => $row['verified'] ? 1 : 0, 'note' => $row['note'] !== '' ? $this->encryption->encrypt($row['note']) : null, 'entered_by' => $userId]);
+            'valid_until' => $row['valid_until'] ?? null, 'verified' => !$row['verified'] ? 0 : (self::ofCertificate($row) ? 2 : 1), 'note' => $row['note'] !== '' ? $this->encryption->encrypt($row['note']) : null, 'entered_by' => $userId]);
         if (!$row['root']) $this->db->update('fair_claims', ['root' => 'claim:' . $id], 'id = :id', [':id' => $id]); // its own first observation
         return $id;
     }

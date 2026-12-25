@@ -77,7 +77,7 @@ if (empty($vendorName)) {
 require_once __DIR__ . '/../includes/FairCalculator.php';
 // Form field values (already decrypted since they come from the browser form)
 $formData = [
-    'security_score' => $input['security_score'] ?? 'C',
+    'security_score' => FairCalculator::gradeFor($input['security_score'] ?? null, FairCalculator::vendorIdByName($vendorName)),
     'iso_27001_certified' => !empty($input['iso_27001_certified']),
     'pii_record_count' => FairCalculator::recordCount($input['pii_record_count'] ?? null),
     'spii_record_count' => FairCalculator::recordCount($input['spii_record_count'] ?? null),
@@ -95,6 +95,14 @@ $formData = [
 // The same three counts the form needs to submit; without them the figure would not be the one that is saved
 if (in_array(null, [$formData['pii_record_count'], $formData['spii_record_count'], $formData['sox_record_count']], true)) {
     echo json_encode(['error' => t('fair-analysis.counts_required'), 'csrf_token' => $newCsrfToken]);
+    exit;
+}
+if ($formData['iso_27001_certified'] && !FairEvidence::isoBoxCounts($db, FairCalculator::vendorIdByName($vendorName))) {
+    echo json_encode(['error' => t('fair-analysis.iso_not_confirmed'), 'csrf_token' => $newCsrfToken]);
+    exit;
+}
+if ($formData['security_score'] === null) {
+    echo json_encode(['error' => t('fair-analysis.grade_required'), 'csrf_token' => $newCsrfToken]);
     exit;
 }
 if (FairCalculator::lossUnknown($formData)) {

@@ -37,8 +37,12 @@ trait VendorAssessmentServiceResponses
         if ($autoComplete) {
             $data['status'] = 'completed';
             $data['completed_at'] = date('Y-m-d H:i:s');
+            $this->keepFirstCompletion((int)$assessmentId);
         }
-        return $this->db->update('vendor_assessments', $data, 'id = :id', [':id' => $assessmentId]);
+        $saved = $this->db->update('vendor_assessments', $data, 'id = :id', [':id' => $assessmentId]);
+        $a = $this->db->fetchOne('SELECT vendor_request_id FROM vendor_assessments WHERE id = :id', [':id' => $assessmentId]);
+        if (!empty($a['vendor_request_id'])) (new CertificateEvidence($this->db))->refresh((int)$a['vendor_request_id'], null); // a new file needs its own check
+        return $saved;
     }
 
     /**
@@ -97,9 +101,10 @@ trait VendorAssessmentServiceResponses
         }
         // Check if we already have a response for this question
         $existing = $this->db->fetchOne(
-            'SELECT id FROM vendor_assessment_responses WHERE assessment_id = :aid AND question_id = :qid',
+            'SELECT id, response_value, created_at, updated_at FROM vendor_assessment_responses WHERE assessment_id = :aid AND question_id = :qid',
             [':aid' => $assessmentId, ':qid' => $questionId]
         );
+        $this->keepAnswer((int)$assessmentId, (int)$questionId, $existing ?: null, is_array($value) ? json_encode($value) : $value);
 
         if ($existing) {
             // Update existing response
@@ -133,6 +138,31 @@ trait VendorAssessmentServiceResponses
         }
 
         return $result;
+    }
+
+    /** Completed a second time: the first time stays on record, so that a past moment in between is known to have had answers. */
+    private function keepFirstCompletion(int $assessmentId): void
+    {
+        try {
+            $this->db->query('UPDATE vendor_assessments SET first_completed_at = completed_at WHERE id = ? AND first_completed_at IS NULL AND completed_at IS NOT NULL', [$assessmentId]);
+        } catch (Throwable $e) {
+            error_log('First completion not kept: ' . $e->getMessage()); // until the database update has run
+        }
+    }
+
+    /** An answer changed after the questionnaire was completed: the one before is kept, so that a past moment can be read again. */
+    private function keepAnswer(int $assessmentId, int $questionId, ?array $old, $new): void
+    {
+        if ((string)($old['response_value'] ?? '') === (string)$new) return;
+        $a = $this->db->fetchOne('SELECT completed_at FROM vendor_assessments WHERE id = :id', [':id' => $assessmentId]);
+        if (empty($a['completed_at'])) return;
+        // The database fills both times in UTC; a change is written in application time
+        $since = $old ? ($old['updated_at'] === $old['created_at'] ? $old['created_at'] : gmdate('Y-m-d H:i:s', strtotime((string)$old['updated_at']))) : null;
+        try {
+            $this->db->insert('vendor_answer_versions', ['assessment_id' => $assessmentId, 'question_id' => $questionId, 'old_value' => $old['response_value'] ?? null, 'old_since' => $since, 'replaced_at' => gmdate('Y-m-d H:i:s')]);
+        } catch (Throwable $e) {
+            error_log('Earlier answer not kept: ' . $e->getMessage()); // until the database update has run; the history then has a gap
+        }
     }
 
     /**

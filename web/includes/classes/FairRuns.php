@@ -90,7 +90,7 @@ final class FairRuns
      */
     public function start(array $scenarioIds, array $options = [], ?int $userId = null): array
     {
-        $now = gmdate('Y-m-d H:i:s'); $asOf = $options['as_of'] ?? $now; $past = $asOf < gmdate('Y-m-d H:i:s', time() - 60);
+        $now = gmdate('Y-m-d H:i:s'); $asOf = $options['as_of'] ?? $now; $past = $asOf < $now;
         $items = $evidence = $errors = [];
         foreach ($scenarioIds as $sid) {
             $s = $this->scenario((int)$sid);
@@ -111,6 +111,11 @@ final class FairRuns
         $this->db->query('INSERT IGNORE INTO fair_snapshots (content_hash, as_of, content, created_at) VALUES (?, ?, ?, ?)', [$hash, $asOf, $this->seal($content), $now]);
         $snapshot = (int)$this->db->fetchOne('SELECT id FROM fair_snapshots WHERE content_hash = ?', [$hash])['id'];
         $r = $this->request($snapshot, $hash, $c['set'], $options, count($scenarioIds) === 1 ? (int)$scenarioIds[0] : null, null, null, $userId);
+        // The same figures can rest on other evidence, or on that of another scenario: what each request was made with is kept
+        $seen = hash('sha256', FairScenario::canonical([$past ? $asOf : '', array_map(fn($e) => [$e['scenario'], array_column($e['used'], 'id'), $e['left_out'], $e['conflicts']], $evidence)]));
+        $this->db->query('INSERT INTO fair_run_requests (run_id, scenario_id, evidence_hash, as_of, evidence, asked_by, asked_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE as_of = VALUES(as_of), asked_at = VALUES(asked_at)',
+            [$r['run'], count($scenarioIds) === 1 ? (int)$scenarioIds[0] : null, $seen, $asOf, $this->seal($evidence), $userId, $now]);
+        $r['request'] = (int)$this->db->fetchOne('SELECT id FROM fair_run_requests WHERE run_id = ? AND evidence_hash = ?', [$r['run'], $seen])['id'];
         // The same run can be the newest again: evidence that went back to what it was
         $asked = $past ? $asOf : (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
         foreach ($scenarioIds as $sid) $this->db->query('INSERT INTO fair_run_scenarios (run_id, scenario_id, asked_for) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE asked_for = GREATEST(asked_for, VALUES(asked_for))', [$r['run'], (int)$sid, $asked]);
@@ -146,12 +151,20 @@ final class FairRuns
         return ['run' => $id, 'new' => $made];
     }
 
-    /** A run with its frozen inputs, contracts and result, or null. */
-    public function run(int $id): ?array
+    /**
+     * A run with its frozen inputs, contracts and result, or null; with the evidence of one request, or of the newest one.
+     * Request 0 stands for the evidence of the very first request, for decisions made before requests were kept.
+     */
+    public function run(int $id, ?int $request = null): ?array
     {
         $r = $this->db->fetchOne('SELECT r.*, s.content, s.as_of FROM fair_runs r JOIN fair_snapshots s ON s.id = r.snapshot_id WHERE r.id = ?', [$id]);
         if (!$r) return null;
         $r['snapshot'] = $this->open($r['content']); unset($r['content']);
+        $of = $r['parent_run_id'] ?: $id;
+        $q = $request === 0 ? null : $this->db->fetchOne('SELECT id, as_of, evidence FROM fair_run_requests WHERE run_id = ?' . ($request ? ' AND id = ?' : ' ORDER BY as_of DESC, id DESC LIMIT 1'), $request ? [$of, $request] : [$of]);
+        if ($request && !$q) return null;
+        $r['request'] = $q ? (int)$q['id'] : null;
+        if ($q) { $r['snapshot']['evidence'] = $this->open($q['evidence']); $r['as_of'] = $q['as_of']; }
         $r['result'] = $r['result'] ? $this->open($r['result']) : null; $r['contracts'] = $r['contracts'] ? $this->open($r['contracts']) : null;
         return $r;
     }
@@ -309,17 +322,17 @@ final class FairRuns
      * Approve or reject a version together with the run it was judged by. Approving needs a finished run of this very
      * version and no open disagreement in its evidence. The version approved before stays readable, with its run.
      */
-    public function review(int $scenarioId, int $runId, bool $approve, string $reason, int $userId): ?string
+    public function review(int $scenarioId, int $runId, bool $approve, string $reason, int $userId, ?int $request = null): ?string
     {
-        $s = $this->scenario($scenarioId); $r = $this->run($runId); $reason = mb_substr(trim($reason), 0, 1000);
+        $s = $this->scenario($scenarioId); $r = $this->run($runId, $request); $reason = mb_substr(trim($reason), 0, 1000);
         if (!$s || $s['status'] !== 'draft') return 'not_open';
         if ($reason === '') return 'reason_required';
-        if (!$r || count($r['snapshot']['evidence']) !== 1 || !$this->db->fetchOne('SELECT run_id FROM fair_run_scenarios WHERE run_id = ? AND scenario_id = ?', [$runId, $scenarioId]) || $r['kind'] !== 'gross' || $r['status'] !== 'complete') return 'needs_run';
+        if (!$r || count($r['snapshot']['evidence']) !== 1 || (int)$r['snapshot']['evidence'][0]['scenario'] !== $scenarioId || !$this->db->fetchOne('SELECT run_id FROM fair_run_scenarios WHERE run_id = ? AND scenario_id = ?', [$runId, $scenarioId]) || $r['kind'] !== 'gross' || $r['status'] !== 'complete') return 'needs_run';
         foreach ($approve ? $r['snapshot']['evidence'] : [] as $e) foreach ($e['conflicts'] as $c) if ($c['decided'] === null) return 'conflict_open';
         $this->db->beginTransaction();
         try {
-            $n = $this->db->query("UPDATE fair_scenarios SET status = ?, reviewed_by = ?, reviewed_at = UTC_TIMESTAMP(), review_reason = ?, review_run_id = ? WHERE id = ? AND status = 'draft'",
-                [$approve ? 'approved' : 'rejected', $userId, $this->encryption->encrypt($reason), $runId, $scenarioId])->rowCount();
+            $n = $this->db->query("UPDATE fair_scenarios SET status = ?, reviewed_by = ?, reviewed_at = UTC_TIMESTAMP(), review_reason = ?, review_run_id = ?, review_request_id = ? WHERE id = ? AND status = 'draft'",
+                [$approve ? 'approved' : 'rejected', $userId, $this->encryption->encrypt($reason), $runId, $r['request'], $scenarioId])->rowCount();
             if ($n === 1 && $approve) $this->db->query("UPDATE fair_scenarios SET status = 'replaced' WHERE chain = ? AND status = 'approved' AND id <> ?", [$s['chain'], $scenarioId]);
             $this->db->commit();
         } catch (Throwable $e) {

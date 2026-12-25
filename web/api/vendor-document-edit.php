@@ -49,7 +49,7 @@ $db = Database::getInstance();
 
 try {
     $doc = $db->fetchOne(
-        "SELECT id, document_type FROM vendor_documents WHERE id = ?",
+        "SELECT id, vendor_request_id, document_type FROM vendor_documents WHERE id = ?",
         [$documentId]
     );
 
@@ -183,6 +183,7 @@ try {
     $db->update('vendor_documents', $updates, 'id = :doc_id', [':doc_id' => $documentId]);
 
     $user = $auth->getUser();
+    (new CertificateEvidence($db))->refresh((int)$doc['vendor_request_id'], (int)$user['id']); // a confirmation holds only for the certificate as it was confirmed
     $auth->audit($user['id'], 'document_edit', 'vendor_documents', $documentId, [
         'old' => $oldDoc,
         'new' => $updates

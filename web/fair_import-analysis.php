@@ -96,8 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                             throw new Exception(t('fair_import-analysis.vendor_name_required'));
                         }
 
-                        // security_score must be a letter grade (A through F, just like school)
-                        if (empty($row['security_score']) || !in_array($row['security_score'], ['A', 'B', 'C', 'D', 'F'])) {
+                        // A letter grade; a blank one is taken from the vendor's own scores, never assumed
+                        $row['security_score'] = FairCalculator::gradeFor($row['security_score'] ?? null, FairCalculator::vendorIdByName($row['vendor_name']));
+                        if ($row['security_score'] === null) {
                             throw new Exception(t('fair_import-analysis.valid_score_required'));
                         }
 
@@ -113,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         // Read once, so that the saved box and the calculation cannot differ
                         $iso = FairCalculator::yesNo($row['iso_27001_certified'] ?? '');
                         if ($iso === null) throw new Exception(t('fair_import-analysis.yes_no_unclear', 'iso_27001_certified', mb_substr((string)$row['iso_27001_certified'], 0, 60)));
+                        if ($iso && !FairEvidence::isoBoxCounts($db, FairCalculator::vendorIdByName($row['vendor_name']))) throw new Exception(t('fair-analysis.iso_not_confirmed'));
                         $row['iso_27001_certified'] = $iso ? 1 : 0;
 
                         // A count that is not there is asked for: 0 says the vendor holds none

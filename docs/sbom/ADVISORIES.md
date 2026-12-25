@@ -5,10 +5,10 @@
 | Item | Value |
 |---|---|
 | Image | `fairtprm:v3.1.0` |
-| Image digest | `sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4` |
-| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4` |
+| Image digest | `sha256:be4e51352eb81f50bd93560203f54f020a1c05ad63d7a165c2ea08373a243ef8` |
+| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:be4e51352eb81f50bd93560203f54f020a1c05ad63d7a165c2ea08373a243ef8` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-25T17:32:05Z / 2026-12-25T17:33:40Z |
+| Image built / assessed (UTC) | 2026-12-25T20:43:27Z / 2026-12-25T20:45:01Z |
 | Advisory database | built 2026-12-25T06:20:05Z (grype 0.124.0) |
 | Policy revision | 2026-12-21.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
@@ -62,7 +62,7 @@ Checks marked *enforced* decide the release. Checks marked *reporting only* are 
 | G07 | Inventory, scan and image identity agree | reporting only, not yet enforced | PASS | 0 | SBOM, reachability report, archive components and the local image name the same image | none |
 | G08 | No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads | reporting only, not yet enforced | REVIEW | 8 | 0 KEV matches with applicability not yet decided; 8 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 41 more with the risk accepted for a limited time (see the exception register) | none |
 | G09 | Mandatory intelligence complete and component coverage known | reporting only, not yet enforced | REVIEW | 1 | used packages without distribution security updates: libzip5 | none |
-| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 49 now, 49 at 20261225T164406Z-f9d94405c3ae (image changed (same tag, new digest)) | none |
+| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 49 now, 49 at 20261225T200048Z-9e8625f668ed (image changed (same tag, new digest)) | none |
 | G11 | No component within 180 days of support end, no exception within 30 days of expiry | reporting only, not yet enforced | WARN | 19 | exception RA-001, exception RA-002, exception RA-003, exception RA-004, exception RA-005, exception RA-006, exception RA-007, exception RA-008, exception RA-009, exception RA-010, exception RA-011, exception RA-012, exception RA-013, exception RA-014, exception RA-015, exception RA-016, exception RA-017, exception RA-018, exception RA-019 | none |
 | G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-25 | none |
 | G13 | ModSecurity (built from source) is the newest upstream 2.9.x release | enforced | PASS | 0 | installed 2.9.17, newest upstream 2.9.17 | none |
@@ -245,7 +245,7 @@ Remediation: a fixed package from Ubuntu is installed by rebuilding the image, w
 
 ## 8. Changes since the last assessment
 
-Compared with snapshot `20261225T164406Z-f9d94405c3ae` (assessed 2026-12-25T16:44:06Z). Basis: **image changed (same tag, new digest)**.
+Compared with snapshot `20261225T200048Z-9e8625f668ed` (assessed 2026-12-25T20:00:48Z). Basis: **image changed (same tag, new digest)**.
 
 | Change | Package matches | Unique CVEs |
 |---|---|---|
@@ -265,11 +265,11 @@ Check that the image you run is the image assessed here:
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bddb70bd87bd3f1ac4`. If it does not, this report describes a different build.
+The output must contain `sha256:be4e51352eb81f50bd93560203f54f020a1c05ad63d7a165c2ea08373a243ef8`. If it does not, this report describes a different build.
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `13b4adc5f4a3950f8884`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `2ed589dbf0b2150d5db8`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -280,7 +280,7 @@ The output must contain `sha256:04033e6eaf87182fdaa22b922f6127a0cdbdf0ca428580bd
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-25T17:33:40Z | 2026-12-25T06:20:05Z | - | - |
+| Advisory database | retrieved 2026-12-25T20:45:01Z | 2026-12-25T06:20:05Z | - | - |
 | CISA KEV | retrieved 2026-12-25T16:40:06Z | 2026.12.23 | 1867 | `a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b` |
 | FIRST EPSS | retrieved 2026-12-25T16:40:06Z | 2026-12-25 | 216 | `524ae60d71571856f1198b00d56aa98143f36e31d0e25a45b0f8e8c4b330c626` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |

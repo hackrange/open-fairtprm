@@ -13,6 +13,8 @@ trait FairCalculatorModel
 
     public static function calculate(array $data, ?int $vendorOnboardingId = null): array
     {
+        $data['security_score'] = self::gradeFor($data['security_score'] ?? null, $vendorOnboardingId)
+            ?? throw new DomainException('A FAIR analysis needs a security score grade'); // unknown is not a C
         // Step 1: Pull real security intelligence if we have a vendor ID
         $shodanIntel = ['available' => false];
         $upguardIntel = ['available' => false];
@@ -136,7 +138,19 @@ trait FairCalculatorModel
         $row = Database::getInstance()->fetchOne(
             'SELECT current_srs_score, current_shodan_score, custom_score FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vendorOnboardingId]
         );
+        // The score a switched-off rating source left behind is no score of today
+        $source = SrsRatingProviders::active(Database::getInstance());
+        $on = Database::getInstance()->fetchOne('SELECT config_value FROM app_config WHERE config_key = :k', [':k' => $source . '_enabled'])['config_value'] ?? '0';
+        if ($row && $on !== '1') $row['current_srs_score'] = null;
         return $row ? (new SRSService())->getCombinedScore($row)['grade'] : null;
+    }
+
+    /** The grade to work with: the one given, else the one the vendor's own scores give. Null when nobody knows it. */
+    public static function gradeFor(mixed $given, ?int $vendorOnboardingId): ?string
+    {
+        $given = is_string($given) ? strtoupper(trim($given)) : '';
+        if (in_array($given, ['A', 'B', 'C', 'D', 'F'], true)) return $given;
+        return $given === '' && $vendorOnboardingId ? self::gradeOnFile($vendorOnboardingId) : null;
     }
 
     /** The onboarding record an analysis belongs to, found by the vendor's name. */
@@ -219,7 +233,7 @@ trait FairCalculatorModel
         $vulnerability = self::VULN_BASELINE;
 
         // Factor 1: Security Score (the big one)
-        $securityScore = strtoupper($data['security_score'] ?? 'C');
+        $securityScore = strtoupper((string)($data['security_score'] ?? '')); // blank only in a figure saved by an old version
         $scoreMultipliers = [
             'A' => self::VULN_GRADE_A,
             'B' => self::VULN_GRADE_B,

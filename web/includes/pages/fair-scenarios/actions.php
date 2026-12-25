@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s = $runs->start($ids, $o, $uid);
             if ($s['errors']) $go($back, $lines($s['errors']), false);
             $auth->audit($uid, 'fair_simulation_start', 'fair_runs', $s['run'], ['scenarios' => $ids, 'new' => $s['new']]);
-            $go('?run=' . $s['run'], t($s['new'] ? 'fair-scenarios.run_made' : 'fair-scenarios.run_known'));
+            $go('?run=' . $s['run'] . '&request=' . $s['request'], t($s['new'] ? 'fair-scenarios.run_made' : 'fair-scenarios.run_known'));
 
         case 'net':
             $all = $runs->contracts(); $g = $runs->run((int)$post('run'));
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'review':
             if (!$mayApprove) { http_response_code(403); $go('', t('fair-scenarios.not_allowed'), false); }
             $sid = (int)$post('scenario'); $yes = $post('decision') === 'approve';
-            $no = $runs->review($sid, (int)$post('run'), $yes, $post('reason'), $uid);
+            $no = $runs->review($sid, (int)$post('run'), $yes, $post('reason'), $uid, (int)$post('request') ?: null);
             if ($no === null) $auth->audit($uid, $yes ? 'fair_scenario_approve' : 'fair_scenario_reject', 'fair_scenarios', $sid, ['run' => (int)$post('run')]);
             $go('?id=' . $sid, t('fair-scenarios.' . ($no === null ? ($yes ? 'approved_ok' : 'rejected_ok') : 'review_' . $no)), $no === null);
 
@@ -63,6 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isset($vendorNames[$vid])) $go('', t('fair-scenarios.not_found'), false);
             $c = $claims->check($vid, $_POST, $service); $back = '?evidence=' . $vid . '&service=' . rawurlencode($service);
             if ($c['errors']) $go($back, $lines($c['errors']), false);
+            // A certificate is confirmed by the same people here as on the Documents tab
+            if (!$mayApprove && $c['row']['verified'] && FairClaims::ofCertificate($c['row'])) $go($back, t('fair-scenarios.certificate_people'), false);
             $cid = $claims->add($vid, $c['row'], $uid);
             $auth->audit($uid, 'fair_evidence_' . $c['row']['event'], 'fair_claims', $cid, ['vendor_request' => $vid, 'control' => $c['row']['control']]);
             $go($back, t('fair-scenarios.evidence_saved'));

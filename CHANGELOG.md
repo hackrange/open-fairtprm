@@ -56,6 +56,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **The AI no longer sets FAIR figures.** Analyses that were saved with an AI
   estimate keep their figure and are listed on the FAIR dashboard. Submit them
   again for the calculated one; it is usually lower.
+- **Confirm your vendors' ISO 27001 certificates.** One that nobody confirmed no
+  longer lowers a new FAIR figure, so new figures of these vendors are higher
+  until Cyber TPRM or an administrator confirms it on the vendor's Documents
+  tab. The ISO 27001 box on the form and in an import file counts only with a
+  confirmed certificate, unless one of these two roles sets it. Saved results
+  stay as they are.
 - **Expired ISO 27001 certificates no longer lower a FAIR figure.** Saved
   results stay as they are. Open and submit an analysis again and the yearly
   loss of a vendor with an expired certificate is higher.
@@ -66,6 +72,11 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **ISO 27001 certificates are confirmed by a person.** The Documents tab lists
+  the vendor's certificates, those sent with a questionnaire included. Cyber
+  TPRM and administrators confirm one after checking it, or take that back;
+  others read who did. Changing, switching off or deleting it ends the
+  confirmation. Every decision is kept.
 - **Loss scenarios (off by default).** A second way to look at vendor risk,
   separate from the FAIR analysis, whose figures it does not change. Switch it
   on under Admin > FAIR Defaults. A scenario says what could happen at one
@@ -921,6 +932,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **FAIR: a certificate no longer answers for single controls.** It used to fill
+  eleven other security answers of a new analysis. Renamed copies of one file
+  now count as one certificate.
+- **FAIR: no grade is assumed.** The assisted analysis took grade C when none
+  was given. The form, the import and the assistant now take the grade of the
+  vendor's own scores, and ask when there is none.
+- **Loss scenarios: past dates.** A run for a past date could use answers that
+  were changed after the questionnaire was completed. Replaced answers are now
+  kept, and where an older one is gone the page says so.
+- **Loss scenarios: switched-off ratings.** A score left by a rating source that
+  is switched off no longer counts in new results.
+- **Loss scenarios: evidence of each request.** Two requests with the same
+  figures share one result; each now keeps its own evidence, and an approval
+  names the one it was based on.
 - **GRC drafts come back.** Policy, risk and control forms saved drafts but never
   offered them. Reopening the form now offers to restore or discard the draft.
 - **A self-assessment no longer reads like an audit opinion.** The first section

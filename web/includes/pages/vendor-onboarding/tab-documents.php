@@ -13,7 +13,7 @@
                             <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.csv,.xls,.xlsx,.html,.htm" style="display: none;">
                         </div>
 
-                        <?php require __DIR__ . '/registries-card.php'; ?>
+                        <?php require __DIR__ . '/registries-card.php'; require __DIR__ . '/certificates-card.php'; ?>
                         <?php if (!empty($vendorRestricted)): ?>
                         <div id="restrictedContracts" style="margin-bottom: 20px;">
                             <h4 style="margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #333;"><?php echo e(t('vendor-onboarding.rc_heading')); ?></h4>

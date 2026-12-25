@@ -14,11 +14,6 @@ class FairEvidence
     /** Longest text the summaries may add to a note (the columns hold 64 KB, encrypted). */
     private const SUMMARY_LIMIT = 24000;
 
-    /** Fields a valid ISO 27001 certificate describes when no answer does. */
-    private const ISO_FIELDS = ['certifications', 'compliance', 'security_governance', 'incident_response_plan', 'continuous_monitoring',
-        'supply_chain_risk_mgmt', 'security_awareness_training', 'vulnerability_management', 'patch_management', 'access_controls',
-        'data_encryption', 'network_security'];
-
     /** The newest completed assessment of each template; certificates of insurance are read by VendorCoiService. */
     private array $assessments = [];
     private array $answers = [];
@@ -47,42 +42,20 @@ class FairEvidence
             );
         }
         // An upload and a document on file are the same kind of proof; any one that is valid today counts
-        $this->certificates = array_merge(
-            $db->fetchAll(
-                "SELECT va.certificate_expiry AS expiry, va.certificate_valid_from AS starts, NULL AS covers FROM vendor_assessments va JOIN assessment_templates t ON t.id = va.template_id
-                  WHERE va.vendor_request_id = :v AND va.status = 'completed' AND va.certificate_uploaded = 1 AND t.slug = 'iso-27001-2022'",
-                [':v' => $vendorId]
-            ),
-            $db->fetchAll(
-                "SELECT certification_expiration_date AS expiry, certification_valid_from AS starts, certification_covers_service AS covers FROM vendor_documents
-                  WHERE vendor_request_id = :v AND is_active = 1 AND certification_type LIKE '%ISO%27001%'",
-                [':v' => $vendorId]
-            )
-        );
+        $this->certificates = (new CertificateEvidence($db))->all($vendorId);
     }
 
     /**
-     * The ISO 27001 certificate on file: state 'valid', 'future' (starts later), 'scope' (does not cover the service we
-     * use), 'undated' (no expiry date recorded), 'expired' or 'none', with its dates. Only 'valid' lowers a figure by
-     * itself. The last day of a certificate still counts. scope_known: somebody recorded that it covers the service.
+     * The ISO 27001 certificate on file that says the most: its state (CertificateEvidence::all, or 'none') and dates. Only
+     * 'valid', which a person has confirmed, lowers a figure by itself.
      */
     public function isoCertificate(): array
     {
-        $day = fn($v): ?string => ($d = substr((string)$v, 0, 10)) > '0000-00-00' ? $d : null;
-        $today = date('Y-m-d');
-        $best = ['state' => 'none', 'expiry' => null, 'starts' => null, 'scope_known' => false];
-        $rank = array_flip(['valid', 'future', 'scope', 'undated', 'expired', 'none']);
+        $best = ['state' => 'none', 'expiry' => null, 'starts' => null];
+        $rank = array_flip(['valid', 'unconfirmed', 'future', 'scope', 'undated', 'expired', 'none']);
         foreach ($this->certificates as $c) {
-            [$expiry, $starts] = [$day($c['expiry']), $day($c['starts'])];
-            $state = match (true) {
-                $expiry !== null && $expiry < $today => 'expired',
-                $c['covers'] !== null && !(int)$c['covers'] => 'scope',
-                $expiry === null => 'undated',
-                $starts !== null && $starts > $today => 'future',
-                default => 'valid',
-            };
-            $one = ['state' => $state, 'expiry' => $expiry, 'starts' => $starts, 'scope_known' => (int)$c['covers'] === 1];
-            if (($rank[$state] <=> $rank[$best['state']] ?: $best['scope_known'] <=> $one['scope_known'] ?: (string)$best['expiry'] <=> (string)$expiry) < 0) $best = $one;
+            $one = ['state' => $c['state'], 'expiry' => $c['expiry'], 'starts' => $c['starts']];
+            if (($rank[$one['state']] <=> $rank[$best['state']] ?: (string)$best['expiry'] <=> (string)$one['expiry']) < 0) $best = $one;
         }
         return $best;
     }
@@ -96,9 +69,20 @@ class FairEvidence
             'undated' => t('fair-analysis.iso_undated'),
             'future' => t('fair-analysis.iso_future', $on($iso['starts'])),
             'scope' => t('fair-analysis.iso_scope'),
-            'valid' => $iso['scope_known'] ? '' : t('fair-analysis.iso_scope_unknown'),
+            'unconfirmed' => t('fair-analysis.iso_unconfirmed'),
+            'cleared' => t('fair-analysis.iso_cleared'),
+            'kept' => t('fair-analysis.iso_kept'),
             default => '',
         };
+    }
+
+    /**
+     * May a ticked ISO 27001 box count? Yes with a confirmed certificate on file, or when the person who ticks it is one of
+     * those who confirm certificates: Cyber TPRM and administrators.
+     */
+    public static function isoBoxCounts(Database $db, ?int $vendorId): bool
+    {
+        return Auth::getInstance()->isAdmin() || hasGroup(['administrator', 'cyber_tprm']) || ($vendorId && (new self($db, $vendorId))->isoCertificate()['state'] === 'valid');
     }
 
     /** Values for the form's fields, from the answers first and then from a valid certificate. */
@@ -110,7 +94,8 @@ class FairEvidence
         }
         $iso = $this->isoCertificate();
         if ($iso['state'] === 'valid') {
-            $out += array_fill_keys(self::ISO_FIELDS, 'Valid ISO 27001:2022 Certificate (Expires: ' . date('M j, Y', strtotime($iso['expiry'])) . ')');
+            // It says that a certificate exists, not how a single control works
+            $out += ['certifications' => 'Valid ISO 27001:2022 Certificate (Expires: ' . date('M j, Y', strtotime($iso['expiry'])) . ')'];
         }
         return $out;
     }

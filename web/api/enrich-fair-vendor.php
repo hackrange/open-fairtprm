@@ -339,26 +339,6 @@ try {
         } catch (Exception $e) {
             // Shodan/UpGuard data is optional
         }
-
-        // ---------------------------------------------------------------
-        // 7. ISO 27001 INFERRED FIELDS
-        // If vendor has valid ISO 27001 cert, we can infer a bunch of
-        // security controls are in place based on the standard's Annex A
-        // ---------------------------------------------------------------
-        if (!empty($data['has_valid_iso_27001'])) {
-            $data['iso_inferred_fields'] = [
-                'vulnerability_management' => 'Yes - ISO 27001 certified (A.12.6)',
-                'compliance' => 'Yes - ISO 27001:2022 certified',
-                'security_governance' => 'Yes - ISO 27001 ISMS in place',
-                'incident_response_plan' => 'Yes - ISO 27001 (A.16)',
-                'continuous_monitoring' => 'Yes - ISO 27001 (A.12.4)',
-                'security_awareness_training' => 'Yes - ISO 27001 (A.7.2.2)',
-                'patch_management' => 'Yes - ISO 27001 (A.12.6)',
-                'access_controls' => 'Yes - ISO 27001 (A.9)',
-                'data_encryption' => 'Yes - ISO 27001 (A.10)',
-                'network_security' => 'Yes - ISO 27001 (A.13)',
-            ];
-        }
     }
 
     echo json_encode(['success' => true, 'data' => $data]);

@@ -48,7 +48,7 @@
                 csrf_token: fairAiCsrf,
                 vendor_name: (document.getElementById('vendor_name') || {}).value || '',
                 vendor_domain: (document.getElementById('vendor_domain') || {}).value || '',
-                security_score: (document.getElementById('security_score') || {}).value || 'C',
+                security_score: (document.getElementById('security_score') || {}).value || '',
                 iso_27001_certified: (document.getElementById('iso_27001_certified') || {}).checked ? 1 : 0,
                 pii_record_count: (document.getElementById('pii_record_count') || {}).value || '',
                 spii_record_count: (document.getElementById('spii_record_count') || {}).value || '',

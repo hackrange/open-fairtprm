@@ -35,11 +35,12 @@ require __DIR__ . '/includes/pages/vendor-onboarding/post-cases-actions.php';
 require __DIR__ . '/includes/pages/vendor-onboarding/post-cases-tier.php';
 require __DIR__ . '/includes/pages/vendor-onboarding/post-contract-access.php';
 require __DIR__ . '/includes/pages/vendor-onboarding/post-registry-match.php';
+require __DIR__ . '/includes/pages/vendor-onboarding/post-certificate-check.php';
 
 // Administrative action handlers -- delete, deactivate, status transitions
 // Each action in post-form.php checks its own right again; this only decides who gets that far.
 $canProcessForm = $canEdit || $canDeactivate || $canDelete || !empty($canEditProcurementFields) || $canAssignStakeholders;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['update_tier']) && !isset($_POST['update_ccpa_flag']) && !isset($_POST['ask_contract_access']) && !isset($_POST['registry_entry'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canProcessForm && !isset($_POST['update_tier']) && !isset($_POST['update_ccpa_flag']) && !isset($_POST['ask_contract_access']) && !isset($_POST['registry_entry']) && !isset($_POST['certificate_check'])) {
     // CSRF check first -- always. No token, no service.
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $error = t('vendor-onboarding.err_csrf_retry');

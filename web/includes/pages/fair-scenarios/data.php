@@ -21,7 +21,7 @@ if (isset($_GET['edit'])) {
 } elseif (isset($_GET['id'])) {
     $fsView = 'scenario'; $scenario = $runs->scenario($fsId('id'));
 } elseif (isset($_GET['run'])) {
-    $fsView = 'run'; $run = $runs->run($fsId('run'));
+    $fsView = 'run'; $run = $runs->run($fsId('run'), isset($_GET['request']) ? $fsId('request') : null);
 } elseif (isset($_GET['evidence'])) {
     $fsView = 'evidence';
 } elseif (isset($_GET['contracts'])) {

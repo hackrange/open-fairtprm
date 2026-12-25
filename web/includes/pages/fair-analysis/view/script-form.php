@@ -158,7 +158,7 @@
             }
 
             // Apply enrichment data from the API
-            function applyEnrichmentData(data) {
+            function applyEnrichmentData(data, picked) {
                 let fieldsPopulated = 0;
 
                 // Helper: set a textarea/input value if it's currently empty
@@ -181,12 +181,13 @@
                     setGrade(data.security_score); fieldsPopulated++;
                 }
 
-                // ISO 27001
-                if (iso27001Input && !iso27001Input.checked && data.has_valid_iso_27001) {
-                    iso27001Input.checked = true; fieldsPopulated++;
+                // ISO 27001: follows the vendor somebody picks. On opening, the page has already set the box and its note.
+                if (picked && iso27001Input && 'has_valid_iso_27001' in data) {
+                    if (!iso27001Input.checked && data.has_valid_iso_27001) fieldsPopulated++;
+                    iso27001Input.checked = !!data.has_valid_iso_27001; // a confirmed certificate, nothing else
                 }
                 var isoNote = document.getElementById('isoCertNote');
-                if (isoNote) {
+                if (picked && isoNote) {
                     isoNote.hidden = !data.iso_note;
                     isoNote.textContent = data.iso_note || '';
                 }
@@ -248,30 +249,6 @@
                 if (insuranceInput && (!insuranceInput.value || insuranceInput.value === '0') && data.vendor_cyber_insurance_coverage) {
                     insuranceInput.value = data.vendor_cyber_insurance_coverage;
                     fieldsPopulated++;
-                }
-
-                // ISO 27001 inferred fields -- only fill empty fields (after assessment fields,
-                // so assessment-specific data takes priority over generic ISO inferences)
-                if (data.iso_inferred_fields) {
-                    var inferredMap = {
-                        'vulnerability_management': 'vulnerability_management',
-                        'compliance': 'compliance',
-                        'security_governance': 'security_governance',
-                        'incident_response_plan': 'incident_response_plan',
-                        'continuous_monitoring': 'continuous_monitoring',
-                        'security_awareness_training': 'security_awareness_training',
-                        'patch_management': 'patch_management',
-                        'access_controls': 'access_controls',
-                        'data_encryption': 'data_encryption',
-                        'network_security': 'network_security'
-                    };
-                    for (var key in inferredMap) {
-                        var el = document.getElementById(inferredMap[key]);
-                        if (el && !el.value && data.iso_inferred_fields[key]) {
-                            el.value = data.iso_inferred_fields[key];
-                            fieldsPopulated++;
-                        }
-                    }
                 }
 
                 // Populate Security Intelligence Summary card
@@ -369,9 +346,6 @@
                 if (securityScoreInput && !securityScoreInput.value && vendor.security_score) {
                     setGrade(vendor.security_score);
                 }
-                if (iso27001Input && vendor.iso_27001_certified) {
-                    iso27001Input.checked = vendor.iso_27001_certified == 1;
-                }
                 if (scopeOfWorkInput && !scopeOfWorkInput.value && vendor.scope_of_work) {
                     scopeOfWorkInput.value = vendor.scope_of_work;
                 }
@@ -386,7 +360,7 @@
                     .then(function(r) { return r.json(); })
                     .then(function(result) {
                         if (result.success && result.data) {
-                            var count = applyEnrichmentData(result.data);
+                            var count = applyEnrichmentData(result.data, true);
                             showEnrichmentResult(count);
                         } else {
                             showEnrichmentResult(0);

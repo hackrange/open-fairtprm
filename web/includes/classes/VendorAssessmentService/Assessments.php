@@ -413,6 +413,7 @@ trait VendorAssessmentServiceAssessments
             }
         } elseif ($status === 'completed') {
             $updateData['completed_at'] = date('Y-m-d H:i:s');
+            $this->keepFirstCompletion((int)$assessmentId);
         }
 
         $result = $this->db->update('vendor_assessments', $updateData, 'id = :id', [':id' => $assessmentId]);
