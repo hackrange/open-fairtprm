@@ -94,16 +94,16 @@ $maxRows = 1000;
  * Rows from $since on (newest first, at most $maxRows + 1) plus the newest row
  * before it, returned oldest first and capped at $maxRows (newest kept).
  */
-$history = function (string $table, string $timeCol, string $scoreFilter, int $vid, string $bound) use ($db, $maxRows): array {
+$history = function (string $table, string $timeCol, string $scoreFilter, int $vid, string $bound, string $more = '') use ($db, $maxRows): array {
     $fetch = $maxRows + 1;
     $inRange = $db->fetchAll(
-        "SELECT id, score, {$timeCol} AS t FROM {$table}
+        "SELECT id, score, {$timeCol} AS t{$more} FROM {$table}
           WHERE vendor_onboarding_id = :v AND {$timeCol} >= :b{$scoreFilter}
           ORDER BY {$timeCol} DESC, id DESC LIMIT {$fetch}", [':v' => $vid, ':b' => $bound]);
     $rows = $inRange;
     if (count($rows) <= $maxRows) {
         $before = $db->fetchOne(
-            "SELECT id, score, {$timeCol} AS t FROM {$table}
+            "SELECT id, score, {$timeCol} AS t{$more} FROM {$table}
               WHERE vendor_onboarding_id = :v AND {$timeCol} < :b{$scoreFilter}
               ORDER BY {$timeCol} DESC, id DESC LIMIT 1", [':v' => $vid, ':b' => $bound]);
         if ($before) $rows[] = $before;
@@ -118,7 +118,7 @@ $intOrNull = fn($v) => ($v === null || $v === '') ? null : (int)$v;
 $data = [];
 foreach ($vendors as $v) {
     $vid = (int)$v['id'];
-    [$ug, $ugT] = $history('vendor_srs_scores', 'scored_at', ' AND score > 0', $vid, $sinceLocal);
+    [$ug, $ugT] = $history('vendor_srs_scores', 'scored_at', ' AND score > 0', $vid, $sinceLocal, ', max_score, source');
     [$sh, $shT] = $history('vendor_shodan_scores', 'scored_at', ' AND (coverage IS NULL OR coverage >= ' . ShodanClient::MIN_COVERAGE . ')', $vid, $sinceLocal);
     [$cu, $cuT] = $history('vendor_custom_score_history', 'changed_at', '', $vid, $sinceUtc);
     $combined = $srs->getCombinedScore($v);
@@ -134,7 +134,7 @@ foreach ($vendors as $v) {
             'combined_pct' => $combined['score'],
             'grade'        => $combined['grade'],
         ],
-        'upguard' => array_map(fn($r) => ['score' => (int)$r['score'], 'scored_at' => $r['t']], $ug),
+        'upguard' => array_map(fn($r) => ['score' => (int)$r['score'], 'scored_at' => $r['t'], 'max_score' => $intOrNull($r['max_score']), 'source' => $r['source']], $ug), // each on its own scale
         'shodan'  => array_map(fn($r) => ['score' => (int)$r['score'], 'scored_at' => $r['t']], $sh),
         'custom'  => array_map(fn($r) => ['score' => $intOrNull($r['score']), 'changed_at' => $toServerTime($r['t'])], $cu),
     ];

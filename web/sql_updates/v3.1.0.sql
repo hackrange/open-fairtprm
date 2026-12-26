@@ -1803,6 +1803,16 @@ SET @s = IF(@c = 0, 'ALTER TABLE `vendor_shodan_scores` ADD COLUMN `coverage` ti
 PREPARE st FROM @s;
 EXECUTE st;
 DEALLOCATE PREPARE st;
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_shodan_scores' AND COLUMN_NAME = 'domain_coverage');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_shodan_scores` ADD COLUMN `domain_coverage` text DEFAULT NULL COMMENT ''JSON: percent checked for each domain of the vendor'' AFTER `coverage`', 'DO 0');
+PREPARE st FROM @s;
+EXECUTE st;
+DEALLOCATE PREPARE st;
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_shodan_scores' AND COLUMN_NAME = 'not_applicable');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_shodan_scores` ADD COLUMN `not_applicable` varchar(120) DEFAULT NULL COMMENT ''Areas that do not apply, comma separated: email of a domain without MX record'' AFTER `domain_coverage`', 'DO 0');
+PREPARE st FROM @s;
+EXECUTE st;
+DEALLOCATE PREPARE st;
 CREATE TABLE IF NOT EXISTS `vendor_shodan_waivers` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_onboarding_id` int(10) unsigned NOT NULL,
@@ -5641,6 +5651,33 @@ SET @sql = IF(
   'DO 0'
 );
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+-- Billing contact, shown with the primary contact on the vendor page.
+SET @sql = IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'billing_contact_name') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `billing_contact_name` VARCHAR(255) DEFAULT NULL COMMENT ''Billing contact full name'' AFTER `primary_contact_phone`',
+  'DO 0'
+);
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'billing_contact_email') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `billing_contact_email` VARCHAR(255) DEFAULT NULL COMMENT ''Billing email address'' AFTER `billing_contact_name`',
+  'DO 0'
+);
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'vendor_onboarding_requests' AND column_name = 'billing_contact_phone') = 0,
+  'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `billing_contact_phone` VARCHAR(50) DEFAULT NULL COMMENT ''Billing phone number'' AFTER `billing_contact_email`',
+  'DO 0'
+);
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+INSERT IGNORE INTO `field_references` (`field_name`, `column_type`, `section`, `category`, `description`, `is_builtin`) VALUES
+  ('billing_contact_name', 'VARCHAR(255)', 'Vendor Information', 'onboarding', 'Billing contact full name', 1),
+  ('billing_contact_email', 'VARCHAR(255)', 'Vendor Information', 'onboarding', 'Billing email address', 1),
+  ('billing_contact_phone', 'VARCHAR(50)', 'Vendor Information', 'onboarding', 'Billing phone number', 1);
 
 -- Document vat_number in the field-reference UI so it can be mapped from templates.
 INSERT IGNORE INTO `field_references` (`field_name`, `column_type`, `section`, `category`, `description`, `is_builtin`) VALUES
@@ -9979,6 +10016,11 @@ EXECUTE st;
 DEALLOCATE PREPARE st;
 
 -- How much of the outside scan could be checked. Under 80% of the weight there is no grade, no green light and no current score
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_onboarding_requests' AND COLUMN_NAME = 'critical_domains');
+SET @s = IF(@c = 0, 'ALTER TABLE `vendor_onboarding_requests` ADD COLUMN `critical_domains` text DEFAULT NULL COMMENT ''Domains marked as business-critical, one per line''', 'DO 0');
+PREPARE st FROM @s;
+EXECUTE st;
+DEALLOCATE PREPARE st;
 SET @w = (SELECT MAX(config_value) FROM app_config WHERE config_key = 'shodan_category_weights' AND JSON_VALID(config_value));
 SET @w1 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.tls_crypto')), 25) AS SIGNED));
 SET @w2 = GREATEST(0, CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(@w, '$.network_security')), 20) AS SIGNED));
@@ -9992,6 +10034,10 @@ UPDATE vendor_shodan_scores SET coverage = FLOOR((IF(EXISTS (SELECT 1 FROM vendo
     IF(EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'email_security' AND f.points IS NOT NULL), @w5, 0)) * 100 / GREATEST(1, @w1 + @w2 + @w3 + @w4 + @w5))
   WHERE coverage IS NULL AND category_scores IS NOT NULL
     AND EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.points IS NOT NULL);
+-- A scan that found nothing at all: its 50 was the starting value, not a result
+UPDATE vendor_shodan_scores SET coverage = 0
+  WHERE coverage IS NULL AND score = 50 AND category_scores IS NOT NULL AND positive_count = 0 AND negative_count = 0 AND open_ports_count = 0 AND vuln_count = 0
+    AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id);
 UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.tls_crypto')
   WHERE coverage < 100 AND JSON_EXTRACT(category_scores, '$.tls_crypto') = 50 AND NOT EXISTS (SELECT 1 FROM vendor_shodan_findings f WHERE f.shodan_score_id = vendor_shodan_scores.id AND f.category = 'tls_crypto' AND f.points IS NOT NULL);
 UPDATE vendor_shodan_scores SET category_scores = JSON_REMOVE(category_scores, '$.network_security')

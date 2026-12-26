@@ -118,6 +118,7 @@ trait FairCalculatorControlNotes
             'ale_before_rules' => $results['ale_before_rules'] ?? null,
             'grade_used' => $results['grade_used'] ?? null,
             'grade_on_file' => $results['grade_on_file'] ?? null,
+            'grade_reason' => $results['grade_reason'] ?? null, // why another grade was used: text, by, at (UTC)
             'impact_given' => $results['impact_given'] ?? null,
             'low_exposure_cap' => !empty($results['low_exposure_cap_applied']),
             'factors' => $results['control_factors'] ?? [],
@@ -218,6 +219,18 @@ trait FairCalculatorControlNotes
         if (!$extra || empty($rating['available'])) return false;
         $scan = self::getShodanIntel($vendorId);
         return abs(self::calculateVulnerability($analysis, $scan, $rating, $extra) - self::calculateVulnerability($analysis, $scan, $rating)) > 0.0001;
+    }
+
+    /** The result with the reason for another grade than the one on file, and who gave it. */
+    public static function withGradeReason(array $results, string $reason, array $user): array
+    {
+        if (empty($results['grade_on_file']) || $results['grade_on_file'] === $results['grade_used']) return $results;
+        return ['grade_reason' => ['text' => self::reasonText($reason), 'user' => (int)$user['id'], 'by' => (string)(($user['full_name'] ?? '') ?: ($user['username'] ?? '')), 'at' => gmdate('Y-m-d H:i:s')]] + $results;
+    }
+
+    public static function reasonText(mixed $reason): string
+    {
+        return mb_substr(trim(is_string($reason) ? $reason : ''), 0, 500);
     }
 
     /** Every calculated column of an analysis, encrypted, ready to save. The form and the import both store this. */

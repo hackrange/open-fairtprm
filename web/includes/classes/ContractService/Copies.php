@@ -20,7 +20,23 @@ trait ContractServiceCopies
         return mb_substr($base, 0, $max) . '_v' . $next . '.docx';
     }
 
-    /** Clause keys added as protections (or replaced from the AI review), by the version number they were added in. */
+    /** Version numbers whose content a later restore of an earlier version left behind. */
+    public function droppedVersions(int $contractId): array
+    {
+        $from = [];
+        foreach ($this->db->fetchAll("SELECT detail FROM contract_events WHERE contract_id = :c AND event = 'version_restored' ORDER BY id", [':c' => $contractId]) as $r) {
+            $d = json_decode((string)$r['detail'], true);
+            $a = (int)($d['from'] ?? 0); $b = (int)($d['version'] ?? 0);
+            if ($a > 0 && $a < $b) $from[$b] = $a;
+        }
+        if (!$from) return [];
+        // Back from the newest version; a restored one continues at the version it was made from.
+        $newest = (int)($this->db->fetchOne("SELECT MAX(version_no) n FROM contract_versions WHERE contract_id = :c", [':c' => $contractId])['n'] ?? 0);
+        $kept = [];
+        for ($n = $newest; $n > 0; $n = $from[$n] ?? $n - 1) $kept[$n] = true;
+        return array_values(array_filter(range(1, max(1, $newest)), fn($n) => !isset($kept[$n])));
+    }
+
     /**
      * The newest AI draft per playbook clause: key => [question_id, version (drafted on), edits (applicable),
      * applied (version it went into, 0 if not applied)]. Built from the hash-chained activity log.
@@ -38,11 +54,13 @@ trait ContractServiceCopies
             if ($k === '' || !$qid) continue;
             $out[$k] = ['question_id' => $qid, 'version' => (int)($d['version'] ?? 0), 'edits' => (int)($d['applicable'] ?? 0), 'applied' => 0];
         }
-        foreach ($out as &$o) $o['applied'] = $applied[$o['question_id']] ?? 0;
+        $gone = $this->droppedVersions($contractId);
+        foreach ($out as &$o) $o['applied'] = in_array($applied[$o['question_id']] ?? 0, $gone, true) ? 0 : ($applied[$o['question_id']] ?? 0);
         unset($o);
         return $out;
     }
 
+    /** Clause keys added as protections (or replaced from the AI review), by the version number they were added in. */
     public function protectionsAdded(int $contractId): array
     {
         $out = [];
@@ -63,7 +81,8 @@ trait ContractServiceCopies
             }
             foreach ($r['event'] === 'clause_replaced' ? [(string)($d['key'] ?? '')] : (array)($d['keys'] ?? []) as $k) if ($k !== '') $out[(string)$k] = (int)($d['version'] ?? 0);
         }
-        return $out;
+        $gone = $this->droppedVersions($contractId);
+        return array_filter($out, fn($v) => !in_array($v, $gone, true));
     }
 
     /**

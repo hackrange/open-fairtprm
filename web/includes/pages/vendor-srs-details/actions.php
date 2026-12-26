@@ -13,6 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isStakeholderView && !$isAuditor)
         $error = t('vendor-srs-details.err_invalid_request');
     } elseif (isset($_POST['update_tier'])) {
         require __DIR__ . '/actions/update-tier.php';
+    } elseif (isset($_POST['update_critical_domains'])) {
+        require __DIR__ . '/actions/critical-domains.php';
     } elseif (isset($_POST['update_vendor_name'])) {
         // Vendor name update -- sometimes you just need to fix a typo
         $newVendorName = trim($_POST['new_vendor_name'] ?? '');

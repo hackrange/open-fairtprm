@@ -15,6 +15,7 @@
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../includes/init.php';
+require_once __DIR__ . '/../includes/FairCalculator.php';
 
 if (!Auth::getInstance()->isAuthenticated()) {
     http_response_code(401);
@@ -133,7 +134,7 @@ try {
         // 3. COMBINED SRS SCORE
         // ---------------------------------------------------------------
         $srsService = new SRSService();
-        $combined = $srsService->getCombinedScore($onboarding);
+        $combined = $srsService->getCombinedScore(FairCalculator::scoresOfToday($onboarding));
         $data['security_score'] = $combined['grade'];
         $data['combined_score_pct'] = $combined['score'];
 

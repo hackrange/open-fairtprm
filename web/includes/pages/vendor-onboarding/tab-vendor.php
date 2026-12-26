@@ -156,7 +156,8 @@
                     // Fields that procurement-only users are allowed to edit
                     $procurementEditableFields = ['vendor_name', 'vendor_type', 'vendor_id',
                         'primary_contact_details', 'primary_contact_email',
-                        'primary_contact_title', 'primary_contact_phone', 'vsu_onboarded'];
+                        'primary_contact_title', 'primary_contact_phone', 'vsu_onboarded',
+                        'billing_contact_name', 'billing_contact_email', 'billing_contact_phone'];
                     // Helper: render a dual-mode field (display + edit input)
                     function dualField($request, $field, $label, $type = 'text', $options = []) {
                         global $canEdit, $canEditProcurementFields, $procurementEditableFields, $hiddenOnboardingFields;
@@ -357,6 +358,9 @@
                             <?php dualField($request, 'primary_contact_email', t('vendor-onboarding.field_email'), 'email'); ?>
                             <?php dualField($request, 'primary_contact_title', t('vendor-onboarding.field_title')); ?>
                             <?php dualField($request, 'primary_contact_phone', t('vendor-onboarding.field_phone'), 'phone'); ?>
+                            <?php dualField($request, 'billing_contact_name', t('vendor-onboarding.field_billing_name')); ?>
+                            <?php dualField($request, 'billing_contact_email', t('vendor-onboarding.field_billing_email'), 'email'); ?>
+                            <?php dualField($request, 'billing_contact_phone', t('vendor-onboarding.field_billing_phone'), 'phone'); ?>
                         </div>
                     </div>
 
@@ -422,6 +426,8 @@
                             $ccpaByRow = $db->fetchOne('SELECT full_name, username FROM users WHERE id = :id', [':id' => (int)$request['ccpa_flag_updated_by']]);
                             $ccpaBy = $ccpaByRow ? ($ccpaByRow['full_name'] ?: $ccpaByRow['username']) : '';
                         }
+                        $ccpaWhy = $ccpaSrc === 'manual' ? $db->fetchOne("SELECT new_values FROM audit_log WHERE action = 'vendor_ccpa_update' AND table_name = 'vendor_onboarding_requests' AND record_id = :id ORDER BY id DESC LIMIT 1", [':id' => (int)$request['id']]) : null;
+                        $ccpaWhy = trim((string)(json_decode((string)($ccpaWhy['new_values'] ?? ''), true)['reason'] ?? ''));
                     ?>
                     <!-- California Privacy (CCPA) Card (full-width) -->
                     <div class="vendor-card vendor-card-full" id="ccpaCard">
@@ -446,6 +452,12 @@
                                     </span>
                                 </span>
                             </div>
+                            <?php if ($ccpaWhy !== ''): ?>
+                            <div class="vendor-field-row" id="ccpaReason">
+                                <span class="vendor-field-label"><?php echo e(t('ccpa.label_reason')); ?></span>
+                                <span class="vendor-field-value"><?php echo e($ccpaWhy); ?></span>
+                            </div>
+                            <?php endif; ?>
                             <?php if (!empty($ccpaScopeView['roles'])): ?>
                             <div class="vendor-field-row">
                                 <span class="vendor-field-label"><?php echo e(t('ccpa.label_provisional_role')); ?></span>

@@ -24,11 +24,13 @@ require_once __DIR__ . '/ShodanService/CveWaivers.php';
 require_once __DIR__ . '/ShodanService/Store.php';
 require_once __DIR__ . '/ShodanService/History.php';
 require_once __DIR__ . '/ShodanService/Technologies.php';
+require_once __DIR__ . '/ShodanService/CriticalDomains.php';
 
 
 class ShodanService
 {
     use ShodanServiceConfig,
+        ShodanServiceCriticalDomains,
         ShodanServiceScoring,
         ShodanServiceWaivers,
         ShodanServiceCveWaivers,

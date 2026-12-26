@@ -15,6 +15,9 @@ $calc = json_decode((string)($analysis['calc_factors'] ?? ''), true);
                     <?php if (($calc['impact_given'] ?? null) === false): ?><p class="result-warning"><?php echo e(t('view-result.impact_missing')); ?></p><?php endif; ?>
                     <?php if (!empty($calc['grade_on_file']) && !empty($calc['grade_used']) && $calc['grade_on_file'] !== $calc['grade_used']): ?>
                     <p class="result-warning"><?php echo e(t('view-result.grade_differs', (string)$calc['grade_used'], (string)$calc['grade_on_file'])); ?></p>
+                    <?php if (!empty($calc['grade_reason']['text'])): $why = $calc['grade_reason']; ?>
+                    <p class="field-note" id="gradeReason"><?php echo e(t('view-result.grade_reason', (string)$why['text'], (string)$why['by'], date('M j, Y', strtotime($why['at'] . ' UTC')))); ?></p>
+                    <?php endif; ?>
                     <?php endif; ?>
                     <?php $conflicts = array_filter($calc['factors'] ?? [], fn($f) => !empty($f['conflict'])); $calc['factors'] = array_udiff($calc['factors'] ?? [], $conflicts, fn($a, $b) => strcmp($a['effect'] ?? '', $b['effect'] ?? ''));
                     foreach ($conflicts as $f): ?>

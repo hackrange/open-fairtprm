@@ -354,7 +354,9 @@ final class ContractVendorRisk
         }
         if (ContractReviewService::optionOn()) {
             $latest = $ai->latestByVersion($cid);
+            $gone = $svc->droppedVersions($cid);
             foreach ($versions as $v) {
+                if (in_array((int)$v['version_no'], $gone, true)) continue; // a restore left this text behind
                 $lr = $latest[(int)$v['id']] ?? null;
                 if ($lr && $lr['status'] === 'completed') {
                     $out['review'] = $ai->get($cid, (int)$lr['id']);

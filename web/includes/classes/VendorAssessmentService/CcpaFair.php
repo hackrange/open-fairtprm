@@ -140,6 +140,7 @@ trait VendorAssessmentServiceCcpaFair
                 'product_service_description', 'target_user_count',
                 'primary_contact_email', 'primary_contact_details',
                 'primary_contact_title', 'primary_contact_phone', 'vat_number',
+                'billing_contact_name', 'billing_contact_email', 'billing_contact_phone',
                 'nda_in_place', 'vendor_competitors', 'vsu_onboarded',
                 'confidential_info_shared', 'confidential_info_justification',
                 'cross_border_transfer', 'cross_border_justification',
@@ -187,16 +188,21 @@ trait VendorAssessmentServiceCcpaFair
             } elseif ($field === 'vendor_domain') {
                 // Store just the domain even if the vendor pasted a full URL
                 $normalized = normalizeVendorDomain($value);
+            } elseif ($field === 'billing_contact_email') {
+                $normalized = trim($value);
+                if (!filter_var($normalized, FILTER_VALIDATE_EMAIL)) return;
             } else {
                 $normalized = trim($value);
             }
 
-            $this->db->update(
-                'vendor_onboarding_requests',
-                [$field => $normalized],
-                'id = :id',
-                [':id' => $assessment['vendor_request_id']]
-            );
+            $id = (int)$assessment['vendor_request_id'];
+            $isDomain = in_array($field, ['vendor_domain', 'vendor_sisterdomains'], true);
+            $before = $isDomain ? $this->db->fetchOne('SELECT vendor_domain, vendor_sisterdomains FROM vendor_onboarding_requests WHERE id = :id', [':id' => $id]) : null;
+            $this->db->update('vendor_onboarding_requests', [$field => $normalized], 'id = :id', [':id' => $id]);
+            if ($isDomain) {
+                require_once __DIR__ . '/../ShodanService.php';
+                (new ShodanService())->domainsChanged($id, null, $before ?: []);
+            }
         } catch (Exception $e) {
             error_log('Failed to sync field to vendor record: ' . $e->getMessage());
         }

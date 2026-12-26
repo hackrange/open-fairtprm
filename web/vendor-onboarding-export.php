@@ -155,6 +155,9 @@ $headers = [
     'Primary Contact Full Name',
     'Primary Contact Title',
     'Primary Contact Phone',
+    'Billing Contact Name',
+    'Billing Email',
+    'Billing Phone',
     'NDA In Place',
     'Vendor Competitors',
     // Data & Security Questions -- the fun part
@@ -230,6 +233,9 @@ foreach ($requests as $req) {
         $req['primary_contact_details'] ?? '',
         $req['primary_contact_title'] ?? '',
         $req['primary_contact_phone'] ?? '',
+        $req['billing_contact_name'] ?? '',
+        $req['billing_contact_email'] ?? '',
+        $req['billing_contact_phone'] ?? '',
         $req['nda_in_place'] ?? '',
         $req['vendor_competitors'] ?? '',
         // Data & Security Questions

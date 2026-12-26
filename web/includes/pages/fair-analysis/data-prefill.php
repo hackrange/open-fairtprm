@@ -21,7 +21,7 @@ if ($onboardingId > 0 && !$analysisId) {
             ] + FairCalculator::storedCounts($onboardingSource);
 
             // Pre-populate security score grade from combined score if available
-            $combined = $srsService->getCombinedScore($onboardingSource);
+            $combined = $srsService->getCombinedScore(FairCalculator::scoresOfToday($onboardingSource));
             if ($combined['grade']) {
                 $analysis['security_score'] = $combined['grade'];
             }

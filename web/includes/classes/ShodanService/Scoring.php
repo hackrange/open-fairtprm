@@ -47,7 +47,7 @@ trait ShodanServiceScoring
             }
         }
 
-        $allScores = [$scoreData];
+        $allScores = [$scoreData]; $domainCoverage = [strtolower(trim($domain)) => $scoreData['coverage'] ?? 0];
         foreach ($sisterDomains as $sister) {
             $sister = strtolower(trim($sister));
             if (empty($sister) || $sister === strtolower($domain)) {
@@ -55,7 +55,7 @@ trait ShodanServiceScoring
             }
             $sisterScore = $this->scoreSingleDomain($vendorOnboardingId, $sister);
             if ($sisterScore) {
-                $allScores[] = $sisterScore;
+                $allScores[] = $sisterScore; $domainCoverage[$sister] = $sisterScore['coverage'] ?? 0;
             }
         }
 
@@ -77,10 +77,6 @@ trait ShodanServiceScoring
                     $allSubdomains[] = $sd;
                 }
             }
-
-            // Average score across all domains
-            $totalScore = array_sum(array_column($allScores, 'score'));
-            $avgScore = (int)round($totalScore / count($allScores));
 
             // Merge all findings, ports, vulns, services, IPs
             $mergedFindings = [];
@@ -193,7 +189,11 @@ trait ShodanServiceScoring
             foreach ($categoryTotals as $cat => $total) {
                 $avgCategories[$cat] = (int)round($total / $categoryCounts[$cat]); // over the domains where it was looked at
             }
-            $coverage = $this->shodan->coverageOf($avgCategories); // an area counts when any of the domains showed it
+            // The main domain decides whether enough was seen: other domains cannot fill its gaps, nor take its grade away.
+            // The score comes from the areas, so what a domain did not show lowers nothing.
+            $coverage = $scoreData['coverage'] ?? 0;
+            $notApplicable = array_values(array_diff($scoreData['not_applicable'] ?? [], array_keys($avgCategories)));
+            $avgScore = $this->shodan->computeWeightedScore($avgCategories, $mergedFindings, $notApplicable);
 
             // The same rule as a single scan: the share of passed checks
             $trafficLight = ShodanClient::trafficLightFor((int)$totalPositive, (int)$totalNegative, (int)$totalCritical, $coverage);
@@ -203,6 +203,8 @@ trait ShodanServiceScoring
                 'score' => $avgScore,
                 'traffic_light' => $trafficLight,
                 'coverage' => $coverage,
+                'domain_coverage' => $domainCoverage,
+                'not_applicable' => $notApplicable,
                 'category_scores' => $avgCategories,
                 'positive_count' => $totalPositive,
                 'negative_count' => $totalNegative,
@@ -222,6 +224,8 @@ trait ShodanServiceScoring
             ];
 
         }
+
+        if ($sourceTable === 'vendor_onboarding_requests') $scoreData['traffic_light'] = $this->criticalDomainLight($scoreData['traffic_light'] ?? null, $vendorOnboardingId, $scoreData);
 
         // Too little seen: no grade, and the vendor has no current scanner score, so nothing is averaged or priced from it
         $scoreData['grade'] = $this->gradeOf($scoreData);

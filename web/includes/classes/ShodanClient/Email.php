@@ -17,6 +17,14 @@ trait ShodanClientEmail
         $findings = [];
         $c = 'email_security';
 
+        // Only a domain with an MX record takes email. Without one, no email signal counts, good or bad: the area does
+        // not apply. When the lookup failed the area counts as not checked instead.
+        if (!($dnsData['mx_records'] ?? [])) {
+            return ['score' => $score, 'findings' => [], 'applies' => !($dnsData['mx_known'] ?? true)];
+        }
+        // A failed SPF or DMARC lookup is not a missing record: the area counts as not checked.
+        if (!($dnsData['policy_known'] ?? true)) return ['score' => $score, 'findings' => [], 'applies' => true];
+
         if ($allIpsBehindCdn) {
             // CDN providers proxy web traffic only -- they don't handle email.
             // Skip port-based checks (SMTP) but still run DNS-based checks
@@ -24,16 +32,6 @@ trait ShodanClientEmail
             $ports = [];
             $banners = [];
         }
-
-        // Determine if Shodan has positive evidence that a mail server is running.
-        // Only flag missing SPF/DMARC if we can confirm mail services are present.
-        // MX records alone are NOT sufficient -- they're inherited from the apex domain
-        // and don't indicate that a specific subdomain actually sends/receives email.
-        // We need SMTP ports (25, 587, 465) to be open as positive evidence.
-        $hasSmtpPort = in_array(25, $ports) || in_array(587, $ports) || in_array(465, $ports);
-
-        // Only consider it a mail server if SMTP ports are actually open
-        $hasMailServerEvidence = $hasSmtpPort;
 
         // SPF analysis using configurable points
         $spf = $dnsData['spf'] ?? null;
@@ -51,8 +49,7 @@ trait ShodanClientEmail
                 $score += $p;
                 $findings[] = $this->makeFinding($c, 'spf_soft_fail', 'negative', $p, 'medium', 'SPF Soft Fail (~all)', 'SPF record uses soft fail (~all) instead of hard fail (-all) -- mail servers may still accept spoofed email', null, null, null, ['SPF Record' => $spf]);
             }
-        } elseif ($hasMailServerEvidence) {
-            // Only flag missing SPF if SMTP ports are open (positive evidence subdomain handles mail)
+        } else {
             $p = $this->pts($c, 'no_spf');
             $score += $p;
             $findings[] = $this->makeFinding($c, 'no_spf', 'negative', $p, 'high', 'No SPF Record', 'No SPF record found -- domain vulnerable to email spoofing', null, null, null, ['DNS Query' => 'No TXT record containing v=spf1 found']);
@@ -74,8 +71,7 @@ trait ShodanClientEmail
                 $score += $p;
                 $findings[] = $this->makeFinding($c, 'dmarc_none', 'positive', $p, 'high', 'DMARC Monitor-Only', 'DMARC policy set to none (monitoring only)', null, null, null, ['DMARC Record' => $dmarc]);
             }
-        } elseif ($hasMailServerEvidence) {
-            // Only flag missing DMARC if SMTP ports are open (positive evidence subdomain handles mail)
+        } else {
             $p = $this->pts($c, 'no_dmarc');
             $score += $p;
             $findings[] = $this->makeFinding($c, 'no_dmarc', 'negative', $p, 'high', 'No DMARC Record', 'No DMARC record found -- domain lacks email authentication policy', null, null, null, ['DNS Query' => 'No TXT record found at _dmarc subdomain']);
@@ -155,6 +151,6 @@ trait ShodanClientEmail
             $findings[] = $this->makeFinding($c, 'open_smtp', 'negative', $p, 'high', 'Open SMTP (Port 25)', 'SMTP port 25 is open -- potential for email relay abuse', null, null, null, $smtpProof);
         }
 
-        return ['score' => max(0, min(100, $score)), 'findings' => $findings];
+        return ['score' => max(0, min(100, $score)), 'findings' => $findings, 'applies' => true];
     }
 }

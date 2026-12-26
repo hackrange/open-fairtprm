@@ -162,6 +162,7 @@
                 'product_service_description', 'target_user_count',
                 'primary_contact_email', 'primary_contact_details',
                 'primary_contact_title', 'primary_contact_phone', 'vat_number',
+                'billing_contact_name', 'billing_contact_email', 'billing_contact_phone',
                 'nda_in_place', 'vendor_competitors',
                 'cost_center', 'project',
                 'pii_record_count', 'spii_record_count', 'sox_record_count',
@@ -196,6 +197,7 @@
                 'primary_contact_details' => 'Contact Name',
                 'primary_contact_title' => 'Contact Title',
                 'primary_contact_phone' => 'Contact Phone', 'vat_number' => 'VAT Number',
+                'billing_contact_name' => 'Billing Contact Name', 'billing_contact_email' => 'Billing Email', 'billing_contact_phone' => 'Billing Phone',
                 'nda_in_place' => 'NDA in Place', 'vendor_competitors' => 'Competitors',
                 'pii_record_count' => 'PII Records', 'spii_record_count' => 'SPII Records',
                 'sox_record_count' => 'SOX Records', 'business_impact' => 'Business Impact (USD)',
@@ -225,7 +227,8 @@
             if ($canEditProcurementFields && !$canEdit) {
                 $allowedFields = ['vendor_name', 'vendor_type', 'vendor_id',
                     'primary_contact_details', 'primary_contact_email',
-                    'primary_contact_title', 'primary_contact_phone', 'vsu_onboarded'];
+                    'primary_contact_title', 'primary_contact_phone', 'vsu_onboarded',
+                    'billing_contact_name', 'billing_contact_email', 'billing_contact_phone'];
             }
 
             // CCPA scoping answers are editable here like any other vendor field
@@ -271,14 +274,14 @@
                     }
 
                     // Validate email
-                    if ($field === 'primary_contact_email' && $val !== '' && !filter_var($val, FILTER_VALIDATE_EMAIL)) {
+                    if (in_array($field, ['primary_contact_email', 'billing_contact_email'], true) && $val !== '' && !filter_var($val, FILTER_VALIDATE_EMAIL)) {
                         $validationErrors[] = "$label must be a valid email address.";
                         continue;
                     }
 
                     // Canonicalise the phone number to E.164 ("+13144445544") so it
                     // is stored uniformly regardless of how it was typed.
-                    if ($field === 'primary_contact_phone') {
+                    if (in_array($field, ['primary_contact_phone', 'billing_contact_phone'], true)) {
                         $val = phone_normalize_e164($val);
                     }
 
@@ -323,7 +326,9 @@
                 }
             } elseif (!empty($updateData)) {
                 try {
+                    $before = $db->fetchOne('SELECT vendor_domain, vendor_sisterdomains FROM vendor_onboarding_requests WHERE id = :id', [':id' => $requestId]) ?: [];
                     $db->update('vendor_onboarding_requests', $updateData, 'id = :id', [':id' => $requestId]);
+                    if (array_intersect_key($updateData, ['vendor_domain' => 1, 'vendor_sisterdomains' => 1])) $shodanService->domainsChanged($requestId, (int)$user['id'], $before);
                     $auth->audit($user['id'], 'vendor_fields_update', 'vendor_onboarding_requests', $requestId, [
                         'fields' => array_keys($updateData)
                     ]);

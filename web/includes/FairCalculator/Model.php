@@ -138,11 +138,15 @@ trait FairCalculatorModel
         $row = Database::getInstance()->fetchOne(
             'SELECT current_srs_score, current_shodan_score, custom_score FROM vendor_onboarding_requests WHERE id = :id', [':id' => $vendorOnboardingId]
         );
-        // The score a switched-off rating source left behind is no score of today
-        $source = SrsRatingProviders::active(Database::getInstance());
-        $on = Database::getInstance()->fetchOne('SELECT config_value FROM app_config WHERE config_key = :k', [':k' => $source . '_enabled'])['config_value'] ?? '0';
-        if ($row && $on !== '1') $row['current_srs_score'] = null;
-        return $row ? (new SRSService())->getCombinedScore($row)['grade'] : null;
+        return $row ? (new SRSService())->getCombinedScore(self::scoresOfToday($row))['grade'] : null;
+    }
+
+    /** A vendor row without the score that a switched-off rating source left behind. The form fills in its grade from this. */
+    public static function scoresOfToday(array $vendor): array
+    {
+        $db = Database::getInstance();
+        $on = $db->fetchOne('SELECT config_value FROM app_config WHERE config_key = :k', [':k' => SrsRatingProviders::active($db) . '_enabled'])['config_value'] ?? '0';
+        return $on === '1' ? $vendor : ['current_srs_score' => null] + $vendor;
     }
 
     /** The grade to work with: the one given, else the one the vendor's own scores give. Null when nobody knows it. */
@@ -151,6 +155,13 @@ trait FairCalculatorModel
         $given = is_string($given) ? strtoupper(trim($given)) : '';
         if (in_array($given, ['A', 'B', 'C', 'D', 'F'], true)) return $given;
         return $given === '' && $vendorOnboardingId ? self::gradeOnFile($vendorOnboardingId) : null;
+    }
+
+    /** The grade on file when the given one is another; null when they agree or none is on file. */
+    public static function gradeReplaced(mixed $given, ?int $vendorOnboardingId): ?string
+    {
+        $onFile = $vendorOnboardingId ? self::gradeOnFile($vendorOnboardingId) : null;
+        return $onFile !== null && $onFile !== strtoupper(trim((string)$given)) ? $onFile : null;
     }
 
     /** The onboarding record an analysis belongs to, found by the vendor's name. */

@@ -60,6 +60,7 @@ trait VendorAssessmentServiceVendorSync
                 'product_service_description', 'target_user_count',
                 'primary_contact_email', 'primary_contact_details',
                 'primary_contact_title', 'primary_contact_phone', 'vat_number',
+                'billing_contact_name', 'billing_contact_email', 'billing_contact_phone',
                 'nda_in_place', 'vendor_competitors', 'vsu_onboarded',
                 'confidential_info_shared', 'confidential_info_justification',
                 'cross_border_transfer', 'cross_border_justification',
@@ -132,6 +133,9 @@ trait VendorAssessmentServiceVendorSync
                     // Store just the domain even if the vendor pasted a full URL
                     $value = normalizeVendorDomain($value);
                     if ($value === '') continue;
+                } elseif ($field === 'billing_contact_email') {
+                    $value = trim($value);
+                    if (!filter_var($value, FILTER_VALIDATE_EMAIL)) continue;
                 } else {
                     $value = trim($value);
                 }
@@ -142,7 +146,7 @@ trait VendorAssessmentServiceVendorSync
             // When the assessment is completed, also transition the onboarding
             // request from draft to submitted so it enters the review workflow.
             $currentRequest = $this->db->fetchOne(
-                'SELECT status, vendor_name FROM vendor_onboarding_requests WHERE id = :id',
+                'SELECT status, vendor_name, vendor_domain, vendor_sisterdomains FROM vendor_onboarding_requests WHERE id = :id',
                 [':id' => $assessment['vendor_request_id']]
             );
             // Only onboarding-category assessments should advance the request
@@ -168,6 +172,10 @@ trait VendorAssessmentServiceVendorSync
                     'id = :id',
                     [':id' => $assessment['vendor_request_id']]
                 );
+                if (array_intersect_key($updateData, ['vendor_domain' => 1, 'vendor_sisterdomains' => 1])) {
+                    require_once __DIR__ . '/../ShodanService.php';
+                    (new ShodanService())->domainsChanged((int)$assessment['vendor_request_id'], null, $currentRequest ?: []);
+                }
             }
             if ($template['category'] === 'onboarding') {
                 self::recomputeCcpaFlag($this->db, (int)$assessment['vendor_request_id'], null);

@@ -102,6 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                             throw new Exception(t('fair_import-analysis.valid_score_required'));
                         }
 
+                        // Another grade than the one on file needs a reason, as on the form
+                        $gradeReason = FairCalculator::reasonText($row['grade_reason'] ?? '');
+                        $onFile = FairCalculator::gradeReplaced($row['security_score'], FairCalculator::vendorIdByName($row['vendor_name']));
+                        if ($gradeReason === '' && $onFile !== null) throw new Exception(t('fair-analysis.grade_reason_required', $onFile, $row['security_score']) . ' (grade_reason)');
+
                         // An amount that cannot be read for certain is asked for, not guessed
                         foreach (['business_impact', 'vendor_cyber_insurance_coverage'] as $f) {
                             $text = trim((string)($row[$f] ?? ''));
@@ -165,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         // This is where the actual math happens -- loss event frequency,
                         // loss magnitude, annualized loss expectancy, the whole nine yards.
                         $importVendorId = FairCalculator::vendorIdByName($row['vendor_name']);
-                        $fairResults = FairCalculator::calculate($row, $importVendorId);
+                        $fairResults = FairCalculator::withGradeReason(FairCalculator::calculate($row, $importVendorId), $gradeReason, $user);
 
                         // The same columns the form saves; the calculated amounts replace any in the file
                         $encryptedData = array_replace($encryptedData, FairCalculator::savedResults($fairResults, $encryption));
@@ -324,6 +329,7 @@ render:
                                 <ul style="color: #666; line-height: 1.8;">
                                     <li><strong>vendor_name</strong> - <?php echo e(t('fair_import-analysis.req_vendor_name')); ?></li>
                                     <li><strong>security_score</strong> - <?php echo e(t('fair_import-analysis.req_security_score')); ?></li>
+                                    <li><strong>grade_reason</strong> - <?php echo e(t('fair-analysis.grade_reason_help')); ?></li>
                                 </ul>
 
                                 <h5 style="font-size: 16px; margin-bottom: 10px; margin-top: 25px;">⚠️ <?php echo e(t('fair_import-analysis.notes_title')); ?></h5>

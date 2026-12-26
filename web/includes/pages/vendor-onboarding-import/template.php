@@ -26,6 +26,9 @@ if (isset($_GET['download_template'])) {
         'primary_contact_details',
         'primary_contact_title',
         'primary_contact_phone',
+        'billing_contact_name',
+        'billing_contact_email',
+        'billing_contact_phone',
         'nda_in_place',
         'vendor_competitors',
         'pii_phi_exchange',
@@ -85,6 +88,9 @@ if (isset($_GET['download_template'])) {
         'Jane Doe',                           // primary_contact_details
         'VP Sales',                           // primary_contact_title
         '555-123-4567',                       // primary_contact_phone
+        'Sam Lee',                            // billing_contact_name
+        'billing@acmecloud.com',              // billing_contact_email
+        '555-123-4568',                       // billing_contact_phone
         'yes',                                // nda_in_place
         'CloudCorp, DataSafe Inc',        // vendor_competitors
         'yes',                            // pii_phi_exchange

@@ -21,6 +21,7 @@ header('Content-Type: application/json');
 
 // Initialize the app -- configs, autoloading, session, the whole enchilada
 require_once '../includes/init.php';
+require_once __DIR__ . '/../includes/FairCalculator.php';
 
 // ---------------------------------------------------------------
 // AUTHENTICATION WALL
@@ -211,7 +212,7 @@ try {
             if (!$customColExists) {
                 $v['custom_score'] = null;
             }
-            $combined = $srsService->getCombinedScore($v);
+            $combined = $srsService->getCombinedScore(FairCalculator::scoresOfToday($v));
             $results[] = [
                 'source' => 'onboarding',
                 'onboarding_id' => (int)($v['id'] ?? 0),

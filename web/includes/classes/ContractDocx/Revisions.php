@@ -339,14 +339,47 @@ trait ContractDocxRevisions
     }
 
     /**
+     * Where the signature block starts: "IN WITNESS WHEREOF" or a signature field anywhere, else a blank "Signature: ____"
+     * or "By:" line with the short lines right above it (the "Signatures" heading, the party's name). Null when none.
+     */
+    private static function signatureStart(DOMXPath $x, array $paras): ?DOMNode
+    {
+        $lines = [];
+        foreach ($paras as $p) if (($t = self::squash(self::paraText($x, $p))) !== '') $lines[] = [$p, $t];
+        foreach ($lines as [$p, $t]) if (preg_match('/^IN WITNESS WHEREOF/i', $t) || self::isSignaturePlaceholder($t)) return $p;
+        // Contract text: numbered clauses, or long sentences where nothing is numbered
+        $clause = fn(DOMNode $p, string $t): bool => (bool)preg_match('/^(?:\d{1,3}(?:\.\d{1,3})*[.)]|\d{1,3}(?:\.\d{1,3})+ |\([a-z0-9]{1,4}\)|[a-z0-9]{1,2}\)|(?:section|article) \d)/i', $t)
+            || $x->query('./w:pPr/w:numPr', $p)->length > 0;
+        $isText = array_map(fn($l) => $clause($l[0], $l[1]), $lines);
+        if (!in_array(true, $isText, true)) $isText = array_map(fn($l) => mb_strlen($l[1]) > 90, $lines);
+        $last = array_keys($isText, true, true); $last = $last ? end($last) : -1;
+        $prev = []; $head = null; $sentences = 0; $seen = false;
+        foreach ($lines as $i => [$p, $t]) {
+            if (preg_match('/^(?:(?:authori[sz]ed )?signature|signed(?: by)?|by|sign here) ?:? ?(?:[_.\x{2026}]{3,}.*)?$/iu', $t)
+                && (str_contains($t, ':') || str_contains($t, '__'))) {
+                // A signature line on a front page, with all the clauses after it, is not the end of the contract
+                if ($seen || $last < $i) return $head ?? $prev[0] ?? $p;
+                $prev = []; $head = null; continue;
+            }
+            $sentence = mb_strlen($t) > 90 || preg_match('/[.;]$/', preg_replace('/\b(?:inc|ltd|co|corp|llc|l\.p|n\.a|s\.a)\.$/i', '', $t));
+            if ($isText[$i]) $seen = true;
+            // A clause ends the run. A sentence does too, but may stand under the "Signatures" heading.
+            if ($clause($p, $t) || ($sentence && $head && ++$sentences > 2)) { $prev = []; $head = null; }
+            elseif (preg_match('/^signatures?(?: page| block)?:?$/i', $t)) { $prev = []; $head = $p; $sentences = 0; }
+            elseif ($sentence) $prev = [];
+            else { $prev[] = $p; $prev = array_slice($prev, -4); }
+        }
+        return null;
+    }
+
+    /**
      * Insert whole clauses as new paragraphs, each a tracked insertion by
      * $author (the paragraph mark too), so the other party can accept or
      * reject each one in Word. Each clause: ['heading' => 'Title', 'text' =>
      * '...'] -> one paragraph "Title. text" with the title in bold.
      *
      * $after: visible text of the paragraph to insert after ('' = before the
-     * signature block: the "IN WITNESS WHEREOF" line or the first signature
-     * line, else after the last paragraph). A paragraph inside a table puts
+     * signature block, see signatureStart(), else after the last paragraph). A paragraph inside a table puts
      * the clauses after (or before) the whole table. Returns
      * [bytes, [visible text of each inserted paragraph]].
      */
@@ -370,10 +403,8 @@ trait ContractDocxRevisions
                 if (count($hits) !== 1) throw new ContractDocxException('contracts.err_apply_not_found');
                 $ref = $hits[0];
             } else {
-                foreach ($paras as $p) {
-                    $t = self::squash(self::paraText($x, $p));
-                    if ($t !== '' && (preg_match('/^IN WITNESS WHEREOF/i', $t) || self::isSignaturePlaceholder($t))) { $ref = $p; $before = true; break; }
-                }
+                $ref = self::signatureStart($x, $paras);
+                $before = $ref !== null;
                 if (!$ref) {
                     foreach (array_reverse($paras) as $p) if (self::squash(self::paraText($x, $p)) !== '') { $ref = $p; break; }
                 }

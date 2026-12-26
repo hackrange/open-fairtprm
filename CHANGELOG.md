@@ -61,7 +61,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   evidence" instead, usually because only its email settings could be seen, and
   counts as not scored. The update applies this to stored results. A vendor with
   an open critical vulnerability is no longer green. Shadow SaaS apps keep the
-  score of their last scan until they are scanned again.
+  score of their last scan until they are scanned again. For a vendor with
+  several domains the main domain has to reach the 80%; this takes effect with
+  the next scan.
 - **Confirm your vendors' ISO 27001 certificates.** One that nobody confirmed no
   longer lowers a new FAIR figure, so new figures of these vendors are higher
   until Cyber TPRM or an administrator confirms it on the vendor's Documents
@@ -78,6 +80,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Billing contact.** The Primary Contact card of a vendor also holds the name,
+  email and phone number of the billing contact. They are in the vendor import
+  and export, in `PUT /vendors/{id}`, and can be filled from a questionnaire.
+- **CCPA: the reason is shown.** The CCPA card of a vendor shows the reason that
+  was given when its scope or risk was last set.
+- **Business-critical domains.** Administrators can mark other domains of a
+  vendor on its score page. The light is not green until enough of each marked
+  domain could be checked.
+- **FAIR: a reason for another grade.** Submitting or importing an analysis with
+  a grade that differs from the one the vendor's scores give now asks for a
+  reason. The result page shows it with the analyst and the date. Import files
+  can carry it in the new column `grade_reason`.
+- **API: each past rating with its own scale.** `GET /vendors/score-history`
+  returns `max_score` and `source` with every outside rating, so a change of
+  rating company no longer distorts older scores.
 - **Outside scan: how much was checked.** The score card, the vendor list and the
   history show what share of the checks could be made, and the areas that were
   not looked at.
@@ -636,6 +653,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- **Outside scan: email counts only where email is received.** SPF, DMARC, DKIM
+  and the other email checks apply to a domain with an MX record. There, a
+  missing SPF or DMARC record now always lowers the score. For a domain without
+  one the email area does not apply and is left out. Scores change with the next
+  scan.
+- **Breach monitor: shared subprocessors.** The monitor now follows a
+  subprocessor when at least two active vendors use it, so long imported lists
+  do not flood the alerts.
 - **Contract risk card names the parties as the document does.** The guidance
   lines (what to include, fallback, red line) now use the document's own word
   for the vendor, as the clause text already did.
@@ -941,10 +966,22 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Contracts: added clauses land above the signatures.** A clause added to a
+  contract with a plain signature block ("Signatures", "Signature: ____") was
+  placed after it.
+- **Contracts: AI edits that only delete text.** An edit that removes a sentence
+  was dropped without a word although the summary announced it.
+- **Contracts: clauses after a restore.** Once an earlier version was restored,
+  the vendor risk card still counted the clauses and the review of the versions
+  left behind.
+- **Former domains.** Changing the domains of a vendor now removes the hosts that
+  were found for a domain it no longer has.
+- **To-do list: overdue days.** In the evening an annual review could show one
+  day too many, because the day was counted in UTC.
 - **Outside scan: areas nobody saw counted as 50 out of 100.** A vendor whose
   hosts could not be seen got a low grade, or a green light from its email
   settings alone, and the grade went into FAIR. Unseen areas are now shown as
-  not checked.
+  not checked and are left out of the score.
 - **Outside scan: green with an open critical vulnerability.** Enough passed
   checks could outweigh one. The light is now yellow at best until it is closed
   or waived.

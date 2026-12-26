@@ -119,9 +119,8 @@
                         <?php endif; ?>
                         <?php if ($shodanGrade !== null): ?>
                         <div class="score-label">percentage score (<?php echo e($shodanName); ?>)</div>
-                        <?php endif; if (isset($shodanLatestScore['coverage'])): ?>
-                        <div style="font-size: 11px; color: #6b7280; margin-top: 2px;" data-coverage="<?php echo (int)$shodanLatestScore['coverage']; ?>"><?php echo e(t('vendor-srs-details.checked_share', (int)$shodanLatestScore['coverage'])); if ($shodanGrade === null) echo '<br>' . e(t('vendor-srs-details.not_enough_why', ShodanClient::MIN_COVERAGE)); ?></div>
-                        <?php endif; ?>
+                        <?php endif; $scanVendor = $vendor; require __DIR__ . '/../../../partials/scan-coverage.php'; ?>
+                        <?php require __DIR__ . '/critical-domains.php'; ?>
                         <div class="score-date"><?php echo e(t('vendor-srs-details.scored_on_prefix')); ?> <?php echo date('M j, Y g:i A', strtotime($shodanLatestScore['scored_at'])); ?></div>
                     </div>
 
@@ -166,7 +165,7 @@
                                 <span style="color: #999; font-size: 9px;">(<?php echo e($categoryWeights[$catKey] ?? ''); ?>)</span>
                             </div>
                             <?php if ($catScore === null): ?>
-                            <div style="flex: 1; font-size: 11px; color: #6b7280;"><?php echo e(t('vendor-srs-details.area_unchecked')); ?></div>
+                            <div style="flex: 1; font-size: 11px; color: #6b7280;"><?php echo e(t(in_array($catKey, explode(',', (string)($shodanLatestScore['not_applicable'] ?? '')), true) ? 'vendor-srs-details.area_no_email' : 'vendor-srs-details.area_unchecked')); ?></div>
                             <?php else: ?>
                             <div style="flex: 1; background: #f3f4f6; border-radius: 4px; height: 16px; overflow: hidden;">
                                 <div style="width: <?php echo $catScoreInt; ?>%; height: 100%; background: <?php echo $barColor; ?>; border-radius: 4px; transition: width 0.5s;"></div>

@@ -1,8 +1,8 @@
 {
  "summary": {
-  "checked": "2026-12-25T21:33:16Z",
+  "checked": "2026-12-26T01:25:38Z",
   "database_built": "2026-12-25T06:20:05Z",
-  "image": "sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8af62565ea6c6f12d1",
+  "image": "sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044",
   "version": "v3.1.0",
   "result": "pass",
   "problems": [],
@@ -41,8 +41,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261225T213316Z-a792e0a6870b",
-  "snapshot_id": "208dfb0ea1b5c1f841d4",
+  "scan_id": "20261226T012538Z-cf3dc973137f",
+  "snapshot_id": "6de256d26783b254991c",
   "unique_cves": 217
  },
  "advisories": [
@@ -32810,18 +32810,18 @@
   }
  ],
  "snapshot": {
-  "id": "208dfb0ea1b5c1f841d4",
-  "scan_id": "20261225T213316Z-a792e0a6870b",
+  "id": "6de256d26783b254991c",
+  "scan_id": "20261226T012538Z-cf3dc973137f",
   "product": "fairtprm",
   "version": "v3.1.0",
-  "image_id": "sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8af62565ea6c6f12d1",
+  "image_id": "sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8af62565ea6c6f12d1"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "image_built": "2026-12-25T21:31:44Z",
-  "scanned": "2026-12-25T21:33:16Z",
+  "image_built": "2026-12-26T01:24:05Z",
+  "scanned": "2026-12-26T01:25:38Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
@@ -33061,7 +33061,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-25T21:33:16Z",
+   "retrieved": "2026-12-26T01:25:38Z",
    "published": "2026-12-25T06:20:05Z",
    "records": null,
    "sha256": null,
@@ -33071,7 +33071,7 @@
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-25T16:40:06Z",
+   "retrieved": "2026-12-26T00:33:34Z",
    "published": "2026-12-23T17:48:01Z",
    "version": "2026.12.23",
    "records": 1867,
@@ -33083,7 +33083,7 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-25T16:40:06Z",
+   "retrieved": "2026-12-26T00:33:34Z",
    "published": "2026-12-25",
    "version": null,
    "records": 216,
@@ -33192,7 +33192,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 49 now, 49 at 20261225T204501Z-be4e51352eb8 (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 49 now, 49 at 20261226T003334Z-e060857ba541 (image changed (same tag, new digest))",
    "exceptions": []
   },
   {
@@ -33234,7 +33234,7 @@
  ],
  "kev": {
   "status": "ok",
-  "retrieved": "2026-12-25T16:40:06Z",
+  "retrieved": "2026-12-26T00:33:34Z",
   "published": "2026-12-23T17:48:01Z",
   "version": "2026.12.23",
   "records": 1867,
@@ -33246,7 +33246,7 @@
  },
  "epss": {
   "status": "ok",
-  "retrieved": "2026-12-25T16:40:06Z",
+  "retrieved": "2026-12-26T00:33:34Z",
   "published": "2026-12-25",
   "records": 216,
   "sha256": "524ae60d71571856f1198b00d56aa98143f36e31d0e25a45b0f8e8c4b330c626",
@@ -34435,7 +34435,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": "standard security maintenance; paid extended maintenance runs to 2036-04-23"
@@ -34447,7 +34447,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": "php8.5-intl, php8.5-xsl, php8.5-zip from universe, built from the same source as the main packages and updated with it"
@@ -34459,7 +34459,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34471,7 +34471,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34483,7 +34483,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34495,7 +34495,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34507,7 +34507,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34519,7 +34519,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34531,7 +34531,7 @@
     "maintainer": "Canonical (Ubuntu Security Team)",
     "support_end": "2031-05-29",
     "evidence": "archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok)",
-    "days_left": 1616,
+    "days_left": 1615,
     "warning": false,
     "ended": false,
     "note": ""
@@ -34960,9 +34960,9 @@
   "expired": 0
  },
  "changes": {
-  "baseline": "20261225T204501Z-be4e51352eb8",
-  "baseline_image": "sha256:be4e51352eb81f50bd93560203f54f020a1c05ad63d7a165c2ea08373a243ef8",
-  "baseline_checked": "2026-12-25T20:45:01Z",
+  "baseline": "20261226T003334Z-e060857ba541",
+  "baseline_image": "sha256:e060857ba541842ede0579acb99cb0d29b079a4e0fa3840a418084af2b51e662",
+  "baseline_checked": "2026-12-26T00:33:34Z",
   "basis": "image changed (same tag, new digest)",
   "comparable": true,
   "image_changed": true,
@@ -34998,7 +34998,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261225T213316Z-a792e0a6870b.json",
+  "record": "history/20261226T012538Z-cf3dc973137f.json",
   "repeat_of_recorded_snapshot": false
  }
 }

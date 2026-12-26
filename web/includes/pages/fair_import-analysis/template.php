@@ -22,7 +22,7 @@ if (isset($_GET['download_template'])) {
         'third_party_risk_assessment', 'third_party_security_questionnaire',
         'third_party_compliance_questionnaire', 'vendor_cyber_insurance_coverage',
         'cost_of_breach', 'cost_of_outage', 'sec_fines', 'compliance_fines',
-        'insurance_premiums'
+        'insurance_premiums', 'grade_reason'
     ];
 
     fputcsv($output, $headers, ',', '"', '');
@@ -46,7 +46,7 @@ if (isset($_GET['download_template'])) {
         'Completed - Compliant', 'Confidential', 'Yes', '100000',
         'Good - 99.9% uptime', 'AWS, Google Cloud', 'Subcontractors assessed',
         'Security questionnaires completed', 'Compliance verified',
-        '5000000', '250000', '100000', '50000', '75000', '25000'
+        '5000000', '250000', '100000', '50000', '75000', '25000', ''
     ];
 
     fputcsv($output, $sampleData, ',', '"', '');

@@ -57,7 +57,7 @@ if ($editMode = ($analysisId > 0)) {
 
             // Get combined score and set security_score if empty
             if (empty($analysis['security_score'])) {
-                $combined = $srsService->getCombinedScore($vendorOnboarding);
+                $combined = $srsService->getCombinedScore(FairCalculator::scoresOfToday($vendorOnboarding));
                 if ($combined['grade']) {
                     $analysis['security_score'] = $combined['grade'];
                 }

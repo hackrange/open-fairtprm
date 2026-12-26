@@ -101,8 +101,11 @@ trait BreachAlertServiceScans
     // VENDOR / TECHNOLOGY CONTEXT GATHERING
     // =========================================================================
 
+    /** A subprocessor is watched when at least this many active vendors use it; one vendor's own list can hold hundreds. */
+    public const SUBPROCESSOR_MIN_VENDORS = 2;
+
     /**
-     * Build context for AI prompt: active vendors, subprocessors, and technologies.
+     * Build context for AI prompt: active vendors, shared subprocessors, and technologies.
      */
     public function gatherMonitoringContext(): array {
         $vendors = $this->db->fetchAll(
@@ -113,9 +116,13 @@ trait BreachAlertServiceScans
         );
 
         $subprocessors = $this->db->fetchAll(
-            "SELECT DISTINCT subprocessor_name, subprocessor_domain
-             FROM vendor_subprocessors
-             ORDER BY subprocessor_name"
+            "SELECT s.subprocessor_name, s.subprocessor_domain
+               FROM vendor_subprocessors s
+               JOIN vendor_subprocessor_mappings m ON m.subprocessor_id = s.id
+               JOIN vendor_onboarding_requests v ON v.id = m.vendor_onboarding_id AND v.status NOT IN ('rejected','inactive','draft')
+              GROUP BY s.id, s.subprocessor_name, s.subprocessor_domain
+             HAVING COUNT(DISTINCT v.id) >= " . self::SUBPROCESSOR_MIN_VENDORS . "
+              ORDER BY s.subprocessor_name"
         );
 
         $technologies = $this->db->fetchAll(

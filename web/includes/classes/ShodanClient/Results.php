@@ -12,24 +12,19 @@ trait ShodanClientResults
      * Computes weighted final score from category scores.
      * Uses configurable weights (integer percentages that sum to 100).
      */
-    public function computeWeightedScore(array $categoryScores, array $findings = []): int
+    public function computeWeightedScore(array $categoryScores, array $findings = [], array $notApplicable = []): int
     {
         $weights = $this->loadCategoryWeights();
-        $totalWeight = array_sum($weights);
-        if ($totalWeight <= 0) {
-            $totalWeight = 100;
-        }
-
+        // Only the areas that were looked at count: one without a score is neither good nor bad
+        $seen = array_intersect_key($weights, $categoryScores);
         $weighted = 0;
-        foreach ($weights as $category => $weight) {
-            $weighted += ($categoryScores[$category] ?? 50) * ($weight / $totalWeight);
-        }
-        $score = (int)round($weighted);
+        foreach ($seen as $category => $weight) $weighted += $categoryScores[$category] * $weight;
+        $score = array_sum($seen) > 0 ? (int)round($weighted / array_sum($seen)) : 50;
 
         // Clean posture bonus: if every category >= 70 and no negative findings, add +8
         if (!empty($findings)) {
             $allAbove70 = true;
-            foreach ($weights as $category => $weight) {
+            foreach (array_diff_key($weights, array_flip($notApplicable)) as $category => $weight) {
                 if (($categoryScores[$category] ?? 50) < 70) {
                     $allAbove70 = false;
                     break;
@@ -59,10 +54,10 @@ trait ShodanClientResults
         return array_intersect_key($categoryScores, array_flip(array_filter(array_column($findings, 'category'))));
     }
 
-    /** How much was checked, in percent of the weights. */
-    public function coverageOf(array $checkedCategories): int
+    /** How much was checked, in percent of the weights of the areas that apply to the domain. */
+    public function coverageOf(array $checkedCategories, array $notApplicable = []): int
     {
-        $weights = array_map(fn($w) => max(0, (int)$w), $this->loadCategoryWeights());
+        $weights = array_map(fn($w) => max(0, (int)$w), array_diff_key($this->loadCategoryWeights(), array_flip($notApplicable)));
         return array_sum($weights) > 0 ? (int)floor(array_sum(array_intersect_key($weights, $checkedCategories)) * 100 / array_sum($weights)) : 0;
     }
 

@@ -30,13 +30,14 @@ trait ShodanClientNoData
             'email_security'   => $emailResult['score'],
         ];
 
-        $finalScore = $this->computeWeightedScore($categoryScores, $emailResult['findings']);
+        $categoryScores = $this->checkedCategories($categoryScores, $emailResult['findings']);
+        $notApplicable = $emailResult['applies'] ? [] : ['email_security'];
+        $finalScore = $this->computeWeightedScore($categoryScores, $emailResult['findings'], $notApplicable);
 
         $positiveCount = count(array_filter($emailResult['findings'], fn($f) => $f['type'] === 'positive'));
         $negativeCount = count(array_filter($emailResult['findings'], fn($f) => $f['type'] === 'negative'));
 
-        $categoryScores = $this->checkedCategories($categoryScores, $emailResult['findings']);
-        $coverage = $this->coverageOf($categoryScores);
+        $coverage = $this->coverageOf($categoryScores, $notApplicable);
         $trafficLight = $this->determineTrafficLight($emailResult['findings'], 0, $coverage);
 
         // Extract technologies from DNS data even with no host data
@@ -46,6 +47,7 @@ trait ShodanClientNoData
             'score'              => $finalScore,
             'traffic_light'      => $trafficLight,
             'coverage'           => $coverage,
+            'not_applicable'     => $notApplicable,
             'category_scores'    => $categoryScores,
             'positive_count'     => $positiveCount,
             'negative_count'     => $negativeCount,

@@ -183,12 +183,13 @@ trait CyberTodoServiceSources
         $items = [];
         $due = 'DATE(COALESCE(r.last_annual_review_due, DATE_ADD(COALESCE(r.last_annual_review, r.submitted_at, r.created_at),'
              . ' INTERVAL 365 DAY)))';
+        $today = date('Y-m-d'); // the application's day; the database counts in UTC
         $needsReview = $this->db->fetchAll("
             SELECT r.id, r.vendor_name, r.created_at, r.last_annual_review,
                    MAX(COALESCE(stakeholder_user.full_name, owner_user.full_name, creator.full_name)) as stakeholder_name,
                    MAX(COALESCE(stakeholder_user.email, owner_user.email, creator.email)) as stakeholder_email,
                    {$due} as due_date,
-                   DATEDIFF(CURDATE(), {$due}) as days_overdue
+                   DATEDIFF(:today, {$due}) as days_overdue
             FROM vendor_onboarding_requests r
             LEFT JOIN users creator ON r.created_by = creator.id
             LEFT JOIN vendor_onboarding_stakeholders vos_stakeholder
@@ -198,11 +199,11 @@ trait CyberTodoServiceSources
                 ON r.id = vos_owner.request_id AND vos_owner.role = 'owner'
             LEFT JOIN users owner_user ON vos_owner.user_id = owner_user.id
             WHERE r.status IN ('approved', 'submitted', 'in_review')
-              AND {$due} <= CURDATE()
+              AND {$due} <= :today2
             GROUP BY r.id, r.vendor_name, r.created_at, r.submitted_at, r.last_annual_review, r.last_annual_review_due
             ORDER BY days_overdue DESC
             LIMIT 100
-        ");
+        ", [':today' => $today, ':today2' => $today]);
 
         foreach ($needsReview as $vendor) {
             $late = (int)$vendor['days_overdue'];

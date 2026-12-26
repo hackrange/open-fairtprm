@@ -291,9 +291,8 @@ try {
                     $input['erp_supplier_id'] = $erpId === '' ? null : $erpId;
                 }
                 if (array_key_exists('vendor_domain', $input) && $input['vendor_domain'] !== null) $input['vendor_domain'] = normalizeVendorDomain($input['vendor_domain']);
-                if (array_key_exists('primary_contact_email', $input) && $input['primary_contact_email'] !== null && $input['primary_contact_email'] !== ''
-                    && !filter_var((string)$input['primary_contact_email'], FILTER_VALIDATE_EMAIL)) {
-                    apiError(400, 'Invalid primary_contact_email');
+                foreach (['primary_contact_email', 'billing_contact_email'] as $f) {
+                    if ((string)($input[$f] ?? '') !== '' && !filter_var((string)$input[$f], FILTER_VALIDATE_EMAIL)) apiError(400, 'Invalid ' . $f);
                 }
 
                 // Validate enum fields before touching the DB
@@ -316,6 +315,7 @@ try {
                 $allowed = ['vendor_name', 'vendor_domain', 'status', 'vendor_tier', 'vendor_type',
                             'relationship_manager', 'product_service_description', 'primary_contact_email',
                             'primary_contact_details', 'primary_contact_title', 'primary_contact_phone',
+                            'billing_contact_name', 'billing_contact_email', 'billing_contact_phone',
                             'nda_in_place', 'business_impact', 'additional_information', 'status_notes', 'erp_supplier_id'];
                 $update = [];
                 foreach ($allowed as $f) {
@@ -324,6 +324,7 @@ try {
                 if (empty($update)) apiError(400, 'No valid fields to update');
                 $update['updated_at'] = date('Y-m-d H:i:s');
                 $db->update('vendor_onboarding_requests', $update, 'id = :id', [':id' => $resourceId]);
+                if (array_key_exists('vendor_domain', $update)) (new ShodanService())->domainsChanged((int)$resourceId, null, $vendor);
                 // Audit every API vendor change with old and new values; a tier
                 // change gets the same vendor_tier_update event the UI writes.
                 $auditOld = [];

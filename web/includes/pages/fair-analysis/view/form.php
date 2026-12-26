@@ -212,6 +212,12 @@
                                     <span style="color: #28a745;"><?php echo e(t('fair-analysis.hint_srs_active')); ?></span>
                                     <?php endif; ?>
                                 </small>
+                                <?php // An old reason stands only while the grade on file is the one it was given for
+                                $saved = json_decode((string)($analysis['calc_factors'] ?? ''), true) ?: [];
+                                $savedReason = !empty($saved['grade_reason']) && ($saved['grade_on_file'] ?? '') === FairCalculator::gradeReplaced('', FairCalculator::vendorIdByName((string)($analysis['vendor_name'] ?? ''))) ? $saved['grade_reason']['text'] : ''; ?>
+                                <label for="grade_reason" style="margin-top: 8px; font-size: 13px; font-weight: normal;"><?php echo e(t('fair-analysis.grade_reason')); ?></label>
+                                <input type="text" id="grade_reason" name="grade_reason" class="form-control" maxlength="500" value="<?php echo e((string)($analysis['grade_reason'] ?? $savedReason)); ?>">
+                                <small style="color: #666; font-size: 12px;"><?php echo e(t('fair-analysis.grade_reason_help')); ?></small>
                             </div>
                             <div class="form-group">
                                 <label for="iso_27001_certified"><?php echo e(t('fair-analysis.lbl_iso_cert')); ?></label>

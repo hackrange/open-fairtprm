@@ -26,6 +26,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
             $error = t('fair-analysis.counts_required');
         } elseif (!isset($_POST['save_draft']) && !in_array($_POST['security_score'] ?? '', ['A', 'B', 'C', 'D', 'F'], true)) {
             $error = t('fair-analysis.grade_required');
+        } elseif (!isset($_POST['save_draft']) && FairCalculator::reasonText($_POST['grade_reason'] ?? '') === '' && ($onFile = FairCalculator::gradeReplaced($_POST['security_score'], FairCalculator::vendorIdByName((string)$vendorName))) !== null) {
+            $error = t('fair-analysis.grade_reason_required', $onFile, $_POST['security_score']);
         } elseif ($isoRefused) {
             $error = t('fair-analysis.iso_not_confirmed');
         } elseif (!isset($_POST['save_draft']) && FairCalculator::lossUnknown($counts + $_POST)) {
@@ -94,7 +96,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$acl->hasPermission("analysis.crea
                     $vendorOnboardingId = FairCalculator::vendorIdByName((string)$vendorName);
 
                     // Calculate FAIR metrics with real security intelligence
-                    $fairResults = FairCalculator::calculate($decryptedData, $vendorOnboardingId);
+                    $fairResults = FairCalculator::withGradeReason(FairCalculator::calculate($decryptedData, $vendorOnboardingId), FairCalculator::reasonText($_POST['grade_reason'] ?? ''), $user);
 
                     $encryptedData = array_replace($encryptedData, FairCalculator::savedResults($fairResults, $encryption));
                 }

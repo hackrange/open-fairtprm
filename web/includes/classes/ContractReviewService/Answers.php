@@ -127,12 +127,13 @@ trait ContractReviewServiceAnswers
         // paragraph named, or the suggestion is shown but cannot be applied.
         $suggestions = [];
         foreach (array_slice(is_array($d['suggestions'] ?? null) ? $d['suggestions'] : [], 0, $maxSug) as $sg) {
-            if (!is_array($sg) || !is_string($sg['after'] ?? null) || trim($sg['after']) === '') continue;
+            if (!is_array($sg) || !is_string($sg['after'] ?? null)) continue;
             $before = is_string($sg['before'] ?? null) ? mb_substr(trim($sg['before']), 0, 600) : '';
+            if ($before === '' && trim($sg['after']) === '') continue; // no new text is a deletion, which needs the old text
             $after = mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $sg['after']) ?? ''), 0, 2000);
             $n = (int)($sg['paragraph'] ?? $sg['after_paragraph'] ?? 0);
             $para = ($n >= 1 && $n <= $maxN) ? (string)$paras[$n - 1]['text'] : '';
-            $applicable = $after !== '' && $para !== '' && ($before === '' || (!preg_match('/\.\.\.|\x{2026}/u', $before) && mb_substr_count($para, $before) === 1));
+            $applicable = $para !== '' && ($before === '' || (!preg_match('/\.\.\.|\x{2026}/u', $before) && mb_substr_count($para, $before) === 1));
             $suggestions[] = ['paragraph' => $para !== '' ? $n : 0, 'before' => $before, 'after' => $after,
                               'why' => is_string($sg['why'] ?? null) ? mb_substr(trim($sg['why']), 0, 500) : '',
                               'applicable' => $applicable];

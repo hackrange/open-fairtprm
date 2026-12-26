@@ -231,12 +231,15 @@ trait ShodanClientResolve
             'dkim_found' => false,
             'dkim_selector' => null,
             'mx_records' => [],
+            'mx_known' => true, // false: the lookup failed, so nobody knows whether the domain takes email
+            'policy_known' => true, // the same for the SPF and DMARC lookups
             'ns_records' => [],
             'has_mta_sts' => false,
         ];
 
         // Query TXT records for SPF
         $txtRecords = @dns_get_record($domain, DNS_TXT);
+        if ($txtRecords === false) $txtRecords = @dns_get_record($domain, DNS_TXT);
         if ($txtRecords) {
             foreach ($txtRecords as $record) {
                 $txt = $record['txt'] ?? '';
@@ -248,6 +251,8 @@ trait ShodanClientResolve
 
         // Query DMARC
         $dmarcRecords = @dns_get_record('_dmarc.' . $domain, DNS_TXT);
+        if ($dmarcRecords === false) $dmarcRecords = @dns_get_record('_dmarc.' . $domain, DNS_TXT);
+        $result['policy_known'] = $txtRecords !== false && $dmarcRecords !== false;
         if ($dmarcRecords) {
             foreach ($dmarcRecords as $record) {
                 $txt = $record['txt'] ?? '';
@@ -274,10 +279,11 @@ trait ShodanClientResolve
 
         // Query MX records
         $mxRecords = @dns_get_record($domain, DNS_MX);
-        if ($mxRecords) {
-            foreach ($mxRecords as $record) {
-                $result['mx_records'][] = $record['target'] ?? '';
-            }
+        if ($mxRecords === false) $mxRecords = @dns_get_record($domain, DNS_MX);
+        $result['mx_known'] = $mxRecords !== false;
+        foreach ($mxRecords ?: [] as $record) {
+            $target = rtrim((string)($record['target'] ?? ''), '.');
+            if ($target !== '') $result['mx_records'][] = $target; // "MX 0 ." says: no email here (RFC 7505)
         }
 
         // Query NS records

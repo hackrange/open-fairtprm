@@ -24,6 +24,16 @@
                 securityScoreInput.dispatchEvent(new Event('change', {bubbles: true}));
             }
 
+            // A reason was given for one grade; it does not carry over to another
+            const gradeReason = document.getElementById('grade_reason');
+            if (securityScoreInput && gradeReason) {
+                const reasonFor = securityScoreInput.value, reasonText = gradeReason.value;
+                securityScoreInput.addEventListener('change', () => {
+                    if (securityScoreInput.value !== reasonFor && gradeReason.value === reasonText) gradeReason.value = '';
+                    else if (securityScoreInput.value === reasonFor && gradeReason.value === '') gradeReason.value = reasonText;
+                });
+            }
+
             let currentResults = [];
             let selectedIndex = -1;
             let activeResultsContainer = null;

@@ -494,8 +494,10 @@ trait ShodanClientScoring
         }
         unset($f);
 
-        // Step 7: Compute weighted final score (with clean posture bonus)
-        $finalScore = $this->computeWeightedScore($categoryScores, $allFindings);
+        // Step 7: Compute weighted final score of the areas that were looked at (with clean posture bonus)
+        $categoryScores = $this->checkedCategories($categoryScores, $allFindings);
+        $notApplicable = $emailResult['applies'] ? [] : ['email_security'];
+        $finalScore = $this->computeWeightedScore($categoryScores, $allFindings, $notApplicable);
 
         // Count positives/negatives
         $positiveCount = count(array_filter($allFindings, fn($f) => $f['type'] === 'positive'));
@@ -510,9 +512,8 @@ trait ShodanClientScoring
             }
         }
 
-        // Step 8: What was looked at, and the traffic light
-        $categoryScores = $this->checkedCategories($categoryScores, $allFindings);
-        $coverage = $this->coverageOf($categoryScores);
+        // Step 8: How much was looked at, and the traffic light
+        $coverage = $this->coverageOf($categoryScores, $notApplicable);
         $trafficLight = $this->determineTrafficLight($allFindings, $vulnCounts['critical'], $coverage);
 
         // Step 9: Extract technology fingerprints for 4th Party Risk
@@ -522,6 +523,7 @@ trait ShodanClientScoring
             'score'              => $finalScore,
             'traffic_light'      => $trafficLight,
             'coverage'           => $coverage,
+            'not_applicable'     => $notApplicable,
             'category_scores'    => $categoryScores,
             'positive_count'     => $positiveCount,
             'negative_count'     => $negativeCount,

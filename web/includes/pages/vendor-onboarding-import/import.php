@@ -168,6 +168,14 @@
                             'status' => $row['status']
                         ];
 
+                        // Only when the file has the column: a file made from an older template must not empty them
+                        foreach (['billing_contact_name', 'billing_contact_email', 'billing_contact_phone'] as $f) {
+                            if (!array_key_exists($f, $row)) continue;
+                            $v = trim((string)$row[$f]);
+                            if ($f === 'billing_contact_email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) continue;
+                            $insertData[$f] = $v === '' ? null : $v;
+                        }
+
                         // If status is anything other than draft, set the submitted timestamp
                         if ($row['status'] !== 'draft') {
                             $insertData['submitted_at'] = date('Y-m-d H:i:s');

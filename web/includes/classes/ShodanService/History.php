@@ -313,7 +313,7 @@ trait ShodanServiceHistory
         }
 
         // Recompute weighted final score and traffic light
-        $newScore = $this->shodan->computeWeightedScore($categoryScores, $findingsForCompute);
+        $newScore = $this->shodan->computeWeightedScore($categoryScores, $findingsForCompute, array_filter(explode(',', (string)($latestScore['not_applicable'] ?? ''))));
         $coverage = isset($latestScore['coverage']) ? (int)$latestScore['coverage'] : null;
         $trafficLight = $this->shodan->computeTrafficLight($findingsForCompute, $criticalVulns, $coverage);
         $grade = $this->gradeOf(['score' => $newScore, 'coverage' => $coverage]);
@@ -344,6 +344,8 @@ trait ShodanServiceHistory
                 $updateData['category_scores'] = json_encode($categoryScores);
                 $updateData['traffic_light'] = $trafficLight;
             }
+
+            if (isset($updateData['traffic_light'])) $updateData['traffic_light'] = $this->criticalDomainLight($updateData['traffic_light'], $vendorOnboardingId, $latestScore);
 
             $this->db->update(
                 'vendor_shodan_scores',

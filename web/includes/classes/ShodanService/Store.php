@@ -38,6 +38,10 @@ trait ShodanServiceStore
             if (isset($scoreData['coverage'])) {
                 $scoreRow['coverage'] = $scoreData['coverage'];
             }
+            $scoreRow['not_applicable'] = implode(',', $scoreData['not_applicable'] ?? []) ?: null;
+            if (isset($scoreData['domain_coverage'])) {
+                $scoreRow['domain_coverage'] = json_encode($scoreData['domain_coverage']);
+            }
             if (isset($scoreData['positive_count'])) {
                 $scoreRow['positive_count'] = $scoreData['positive_count'];
             }

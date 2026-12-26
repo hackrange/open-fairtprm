@@ -5,16 +5,16 @@
 | Item | Value |
 |---|---|
 | Image | `fairtprm:v3.1.0` |
-| Image digest | `sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8af62565ea6c6f12d1` |
-| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8af62565ea6c6f12d1` |
+| Image digest | `sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044` |
+| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-25T21:31:44Z / 2026-12-25T21:33:16Z |
+| Image built / assessed (UTC) | 2026-12-26T01:24:05Z / 2026-12-26T01:25:38Z |
 | Advisory database | built 2026-12-25T06:20:05Z (grype 0.124.0) |
 | Policy revision | 2026-12-21.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
 | Checks in reporting mode | REVIEW: 3 checks that are not yet enforced ask for attention (G08, G09, G11); they do not change the decision |
 | Patches available today | 0 package matches have a fixed package published by Ubuntu and not installed |
-| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.23, retrieved 2026-12-25T16:40:06Z) |
+| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.23, retrieved 2026-12-26T00:33:34Z) |
 | Open advisories | 1092 package matches, 217 unique CVEs, none with an applicable fix to install |
 | Exceptions in use | 17 |
 | Next customer action | None required. Confirm that your installed image digest is the one above (section 9). |
@@ -32,10 +32,10 @@
 | Direct or loaded OS packages | 853 package matches, 207 unique CVEs (NVD: 5 Critical, 44 High) |
 | Fix available and not installed | 0 package matches, 0 unique CVEs, 0 package upgrades |
 | Known exploited (CISA KEV) | 0 unique CVEs, 0 in direct or loaded packages |
-| EPSS above 1% / 10% / 50% | 13 / 0 / 0 of 216 scored CVEs (retrieved 2026-12-25T16:40:06Z) |
+| EPSS above 1% / 10% / 50% | 13 / 0 / 0 of 216 scored CVEs (retrieved 2026-12-26T00:33:34Z) |
 | PHP and front-end library matches | 0 PHP, 0 front-end |
 | Exceptions | 17 in use, 2 unused, 19 expiring within 30 days, 0 expired |
-| Evidence freshness | advisory database built 2026-12-25T06:20:05Z; KEV retrieved 2026-12-25T16:40:06Z; EPSS retrieved 2026-12-25T16:40:06Z |
+| Evidence freshness | advisory database built 2026-12-25T06:20:05Z; KEV retrieved 2026-12-26T00:33:34Z; EPSS retrieved 2026-12-26T00:33:34Z |
 
 ## 3. How to read this report
 
@@ -62,7 +62,7 @@ Checks marked *enforced* decide the release. Checks marked *reporting only* are 
 | G07 | Inventory, scan and image identity agree | reporting only, not yet enforced | PASS | 0 | SBOM, reachability report, archive components and the local image name the same image | none |
 | G08 | No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads | reporting only, not yet enforced | REVIEW | 8 | 0 KEV matches with applicability not yet decided; 8 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 41 more with the risk accepted for a limited time (see the exception register) | none |
 | G09 | Mandatory intelligence complete and component coverage known | reporting only, not yet enforced | REVIEW | 1 | used packages without distribution security updates: libzip5 | none |
-| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 49 now, 49 at 20261225T204501Z-be4e51352eb8 (image changed (same tag, new digest)) | none |
+| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 49 now, 49 at 20261226T003334Z-e060857ba541 (image changed (same tag, new digest)) | none |
 | G11 | No component within 180 days of support end, no exception within 30 days of expiry | reporting only, not yet enforced | WARN | 19 | exception RA-001, exception RA-002, exception RA-003, exception RA-004, exception RA-005, exception RA-006, exception RA-007, exception RA-008, exception RA-009, exception RA-010, exception RA-011, exception RA-012, exception RA-013, exception RA-014, exception RA-015, exception RA-016, exception RA-017, exception RA-018, exception RA-019 | none |
 | G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-25 | none |
 | G13 | ModSecurity (built from source) is the newest upstream 2.9.x release | enforced | PASS | 0 | installed 2.9.17, newest upstream 2.9.17 | none |
@@ -74,11 +74,11 @@ Decision under the enforced checks: **PASS**. With the reporting-only checks cou
 
 ### CISA Known Exploited Vulnerabilities
 
-Catalog version 2026.12.23, released 2026-12-23T17:48:01Z, 1867 records, retrieved 2026-12-25T16:40:06Z. Matched by CVE id against all 217 unique CVEs of this image: **0** known-exploited CVEs.
+Catalog version 2026.12.23, released 2026-12-23T17:48:01Z, 1867 records, retrieved 2026-12-26T00:33:34Z. Matched by CVE id against all 217 unique CVEs of this image: **0** known-exploited CVEs.
 
 ### FIRST EPSS
 
-Scores dated 2026-12-25 (retrieved 2026-12-25T16:40:06Z). 216 of 217 unique CVEs have a score; without a score: 1.
+Scores dated 2026-12-25 (retrieved 2026-12-26T00:33:34Z). 216 of 217 unique CVEs have a score; without a score: 1.
 
 | Probability | Unique CVEs above it |
 |---|---|
@@ -203,15 +203,15 @@ A support end date is printed only when it was read from the distribution's own 
 
 | Component | Installed | Source | Security updates by | Support end | Evidence | Note |
 |---|---|---|---|---|---|---|
-| Operating system (Ubuntu 26.04) | base-files 14ubuntu6.3 | Ubuntu main | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | standard security maintenance; paid extended maintenance runs to 2036-04-23 |
-| PHP runtime and extensions | libapache2-mod-php8.5 8.5.4-0ubuntu1.9 | Ubuntu main (11) and Ubuntu universe (3) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | php8.5-intl, php8.5-xsl, php8.5-zip from universe, built from the same source as the main packages and updated with it |
-| Apache HTTP Server | apache2-bin 2.4.66-2ubuntu2.10 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| MariaDB | mariadb-server 1:11.8.6-5ubuntu0.1 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| OpenSSL | libssl3t64 3.5.5-1ubuntu3.8 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| LibreOffice | libreoffice-core 4:26.2.7.3-0ubuntu0.26.04.1 | Ubuntu main (14) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| Python and UNO bridge | python3.14-minimal 3.14.4-1ubuntu0.2 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| ClamAV | clamav-daemon 1.5.5+dfsg-0ubuntu0.26.04.1 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
-| Poppler PDF utilities | poppler-utils 26.01.0-2ubuntu0.3 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1616 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| Operating system (Ubuntu 26.04) | base-files 14ubuntu6.3 | Ubuntu main | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | standard security maintenance; paid extended maintenance runs to 2036-04-23 |
+| PHP runtime and extensions | libapache2-mod-php8.5 8.5.4-0ubuntu1.9 | Ubuntu main (11) and Ubuntu universe (3) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | php8.5-intl, php8.5-xsl, php8.5-zip from universe, built from the same source as the main packages and updated with it |
+| Apache HTTP Server | apache2-bin 2.4.66-2ubuntu2.10 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| MariaDB | mariadb-server 1:11.8.6-5ubuntu0.1 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| OpenSSL | libssl3t64 3.5.5-1ubuntu3.8 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| LibreOffice | libreoffice-core 4:26.2.7.3-0ubuntu0.26.04.1 | Ubuntu main (14) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| Python and UNO bridge | python3.14-minimal 3.14.4-1ubuntu0.2 | Ubuntu main (6) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| ClamAV | clamav-daemon 1.5.5+dfsg-0ubuntu0.26.04.1 | Ubuntu main (4) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
+| Poppler PDF utilities | poppler-utils 26.01.0-2ubuntu0.3 | Ubuntu main (2) | Canonical (Ubuntu Security Team) | 2031-05-29 (1615 days left) | archive component in components.json; date from distro-info-data 2026.10.12-0ubuntu0.26.04.1, ubuntu.csv (ok) | - |
 | ModSecurity (WAF module) | 2.9.17 | upstream release, built from source in the image build | OWASP ModSecurity project | not verified | not verified | newest upstream 2.9.x release at the check: 2.9.17 |
 | PHP libraries (Composer, 9) | dompdf/dompdf v3.1.6, dompdf/php-font-lib 1.0.2, dompdf/php-svg-lib 1.0.2, masterminds/html5 2.10.0, onelogin/php-saml 4.3.2, phpmailer/phpmailer v7.5.0, robrichards/xmlseclibs 3.1.5, sabberworm/php-css-parser v9.3.0, thecodingmachine/safe v3.4.0 | Composer (Packagist) | each upstream project | not verified | not verified | covered by release check G02: no Critical or High advisory may ship |
 
@@ -245,7 +245,7 @@ Remediation: a fixed package from Ubuntu is installed by rebuilding the image, w
 
 ## 8. Changes since the last assessment
 
-Compared with snapshot `20261225T204501Z-be4e51352eb8` (assessed 2026-12-25T20:45:01Z). Basis: **image changed (same tag, new digest)**.
+Compared with snapshot `20261226T003334Z-e060857ba541` (assessed 2026-12-26T00:33:34Z). Basis: **image changed (same tag, new digest)**.
 
 | Change | Package matches | Unique CVEs |
 |---|---|---|
@@ -265,11 +265,11 @@ Check that the image you run is the image assessed here:
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8af62565ea6c6f12d1`. If it does not, this report describes a different build.
+The output must contain `sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044`. If it does not, this report describes a different build.
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `208dfb0ea1b5c1f841d4`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `6de256d26783b254991c`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -280,9 +280,9 @@ The output must contain `sha256:a792e0a6870b394353ac8179960f625c8ccab1352de1bf8a
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-25T21:33:16Z | 2026-12-25T06:20:05Z | - | - |
-| CISA KEV | retrieved 2026-12-25T16:40:06Z | 2026.12.23 | 1867 | `a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b` |
-| FIRST EPSS | retrieved 2026-12-25T16:40:06Z | 2026-12-25 | 216 | `524ae60d71571856f1198b00d56aa98143f36e31d0e25a45b0f8e8c4b330c626` |
+| Advisory database | retrieved 2026-12-26T01:25:38Z | 2026-12-25T06:20:05Z | - | - |
+| CISA KEV | retrieved 2026-12-26T00:33:34Z | 2026.12.23 | 1867 | `a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b` |
+| FIRST EPSS | retrieved 2026-12-26T00:33:34Z | 2026-12-25 | 216 | `524ae60d71571856f1198b00d56aa98143f36e31d0e25a45b0f8e8c4b330c626` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |
 
 The published image and its CycloneDX file are signed with the release key; how to check: [docs/signing](../signing/README.md). The other files here are not signed: the checksums in `manifest.json` detect an altered file, not a replaced set of files. Not done: no build attestation is published.

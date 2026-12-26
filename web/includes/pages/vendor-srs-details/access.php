@@ -5,6 +5,7 @@
 $canView = $acl->hasGroup('administrator') || $acl->hasGroup('cyber_tprm') || $acl->hasGroup('auditor') || $session->get('is_super_admin');
 $isAuditor = $acl->hasGroup('auditor');
 $isStakeholderView = false;
+$isFullAdmin = $session->get('is_super_admin') || $auth->isAdmin() || $acl->hasGroup('administrator');
 
 if (!$canView) {
     if ($acl->hasGroup('stakeholder') && $vendorId) {
