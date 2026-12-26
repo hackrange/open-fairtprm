@@ -181,13 +181,14 @@
     ?>
     <?php if ($_legalNav): ?>
     <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts', 'legal_clm_dashboard']) ? ' open' : ''; ?>>
-        <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?><?php echo navSettingsGear('nav.section.legal'); ?></summary>
+        <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?><?php if (($_ctReview ?? 0) > 0): ?><span class="nav-inside" data-n="<?php echo (int)$_ctReview; ?>" title="<?php echo e(t('nav.contracts_waiting', $_ctReview)); ?>"></span><?php endif; ?><?php echo navSettingsGear('nav.section.legal'); ?></summary>
         <ul class="sidebar-nav">
             <?php if ($_legalClmOn): ?>
             <li>
                 <a href="legal-contracts.php"<?php echo $_isActive('legal_contracts') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/file-07.svg" alt="" width="18" height="18"></span>
                     <span><?php echo e(t('nav.contracts_clm')); ?></span>
+                    <?php if (($_ctReview ?? 0) > 0): ?><span class="badge" id="navContractsCount" title="<?php echo e(t('nav.contracts_waiting', $_ctReview)); ?>"><?php echo (int)$_ctReview; ?></span><?php endif; ?>
                 </a>
             </li>
             <li>

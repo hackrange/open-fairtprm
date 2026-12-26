@@ -368,20 +368,21 @@ final class ContractVendorRisk
         $out['prot'] = self::protections($out['profile'], $ai->playbook(true, (string)$contract['contract_type']),
                                          $out['review']['result'] ?? null, $svc->protectionsAdded($cid), $out['review_version_no']);
         $out['gaps'] = array_values(array_filter($out['prot'], [self::class, 'isGap']));
-        $out['prot'] = self::withDrafts($out['prot'], $svc->draftsByClause($cid), $newest ? (int)$newest['version_no'] : 0);
+        $out['prot'] = self::withDrafts($out['prot'], $svc->draftsByClause($cid), $newest ? (int)$newest['version_no'] : 0,
+                                        $ai->pendingDrafts($cid));
         return $out;
     }
 
     /**
      * Where each protection stands for legal: 'todo', 'progress' (added and waiting on the vendor, AI edits drafted on
      * the newest version and not applied yet, or the draft found nothing to change) or 'done' (meets or fallback).
-     * Drafts on older versions no longer apply and are ignored.
+     * A draft on an older version counts only while it still fits ($waiting, see pendingDrafts()).
      */
-    public static function withDrafts(array $prot, array $drafts, int $newestNo): array
+    public static function withDrafts(array $prot, array $drafts, int $newestNo, array $waiting = []): array
     {
         foreach ($prot as &$p) {
             $d = $drafts[$p['key']] ?? null;
-            $p['draft'] = ($d && $d['version'] === $newestNo && !$d['applied'] && $p['status'] !== 'added'
+            $p['draft'] = ($d && (($d['version'] === $newestNo && !$d['edits']) || isset($waiting[$p['key']])) && !$d['applied'] && $p['status'] !== 'added'
                            && !in_array($p['status'], ['meets', 'fallback'], true)) ? $d : null;
             if (in_array($p['status'], ['meets', 'fallback'], true)) $p['phase'] = 'done';
             elseif ($p['draft'] || $p['status'] === 'added') $p['phase'] = 'progress';

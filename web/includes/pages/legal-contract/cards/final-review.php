@@ -6,13 +6,16 @@
                     <?php if (!$clmAiOn): ?>
                     <p class="clm-small" id="frOff"><?php echo e(t('contracts.ai_not_configured')); ?></p>
                     <?php elseif ($clmAiCanRun && !$frDone): ?>
-                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="frRunForm" data-disable-on-submit style="margin-bottom:12px;">
+                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="frRunForm" data-disable-on-submit data-ai-run="<?php echo e(t('contracts.pg_title_final', $frNewestNo)); ?>" data-ai-to="finalReview" style="margin-bottom:12px;">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="final_review">
                         <button type="submit" class="clm-btn" id="frRun"><?php echo e(t('contracts.fr_run', $frNewestNo)); ?></button>
                         <span class="clm-small"><?php echo e(t('contracts.fr_run_help')); ?></span>
                     </form>
                     <?php endif; ?>
+
+                    <?php if ($clmPortalCan && $clmVersions && !$frDone && $clm['status'] !== 'ready_for_signature'): ?><p style="margin:0 0 12px;"><a class="clm-btn clm-btn-outline" href="#p_email" id="frSendVendor"><?php echo e(t('contracts.send_vendor')); ?></a> <span class="clm-small"><?php echo e(t('contracts.send_vendor_help')); ?></span></p><?php endif; ?>
+                    <?php require __DIR__ . '/sign-as-is.php'; ?>
 
                     <?php if ($clmFr): $frRes = $clmFr['result'] ?? null; $frVno = (int)($clmById[(int)$clmFr['version_id']]['version_no'] ?? 0); ?>
                     <p class="clm-small" id="frMeta"><?php echo e(t('contracts.fr_meta', $frVno, $clmFr['requested_by_name'] ?: '-', ContractService::localTime($clmFr['created_at']), $clmFr['model'])); ?>
@@ -30,7 +33,7 @@
                     </div>
                     <?php if ($frRes['summary'] !== ''): ?><div class="clm-ai-summary" id="frSummary"><?php echo nl2br(e($frRes['summary'])); ?></div><?php endif; ?>
                     <?php if ($frRes['items']): ?>
-                    <h3 style="margin:16px 0 8px;"><?php echo e(t('contracts.fr_list_heading', count($frRes['items']))); ?></h3>
+                    <h3 style="margin:16px 0 8px; font-size:15px; font-weight:600;"><?php echo e(t('contracts.fr_list_heading', count($frRes['items']))); ?></h3>
                     <table class="vendor-table clm-ai-table" id="frItems" style="box-shadow:none;">
                         <thead><tr><th>#</th><th><?php echo e(t('contracts.fr_col_item')); ?></th><th><?php echo e(t('contracts.ai_col_finding')); ?></th></tr></thead>
                         <tbody>
@@ -57,7 +60,7 @@
                                 <?php if ($it['source'] === 'open'): ?><div class="clm-small"><a href="<?php echo $it['code'] === 'contracts.final_comments' ? '#comments' : '#versions'; ?>"><?php echo e(t('contracts.fr_open_link')); ?></a></div><?php endif; ?>
                                 <?php if (!empty($it['draftable']) && $frCanDraft && $clmFr['status'] === 'completed'): $frId = 'fr_' . (int)$clmFr['id'] . '_' . preg_replace('/[^A-Za-z0-9]/', '', (string)$it['id']); ?>
                                 <details class="clm-fr-draft" data-item="<?php echo e($it['id']); ?>" style="margin-top:6px;"><summary class="clm-small"><?php echo e(t('contracts.fr_draft_summary')); ?></summary>
-                                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-fr-form" data-disable-on-submit>
+                                    <form data-ai-wait="<?php echo e(t('contracts.pg_drafting')); ?>" method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-fr-form" data-disable-on-submit>
                                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                         <input type="hidden" name="op" value="final_draft">
                                         <input type="hidden" name="final_id" value="<?php echo (int)$clmFr['id']; ?>">

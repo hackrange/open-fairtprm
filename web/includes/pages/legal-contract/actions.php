@@ -9,6 +9,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $session->set('contracts_sign_new', array_map(fn($l) => ['name' => $l['name'], 'email' => $l['email'],
             'url' => $enc->encrypt($l['url']), 'emailed' => (bool)$l['emailed']], $links));
     };
+    // A review goes on when the page is closed; a waiting page sends a run id to follow its steps.
+    $clmAiRun = function (callable $do) use ($db, $clmCtx, $clmId) {
+        ignore_user_abort(true);
+        $svc = new ContractReviewService($db);
+        $svc->progress = ContractReviewProgress::start((int)$clmCtx['uid'], $clmId, is_string($_POST['progress'] ?? null) ? $_POST['progress'] : '');
+        try { $do($svc); } finally { $svc->progress?->end(); }
+    };
     if (!isset($_POST['csrf_token']) || !$security->validateCSRFToken($_POST['csrf_token'])) {
         $flash = ['err', 'contracts.err_csrf'];
     } elseif ($clmInactive) {
@@ -72,6 +79,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                           ((int)($_POST['signature_version_id'] ?? 0)) ?: null, (string)($_POST['status_note'] ?? ''), (string)($_POST['final_override'] ?? ''),
                                           null, (string)($_POST['exec_reason'] ?? ''));
                     $flash = ['ok', 'contracts.status_saved'];
+                    break;
+                case 'sign_as_is':
+                    $clmSvc->signAsIs($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['reason'] ?? ''), !empty($_POST['accept_changes']));
+                    $flash = ['ok', 'contracts.sas_done'];
                     break;
                 case 'exec_review':
                     (new ContractExecutionService($db))->review($clmCtx, $clmSvc, $clmId, (int)($_POST['evidence_id'] ?? 0), (string)($_POST['review_note'] ?? ''));
@@ -229,12 +240,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'ai_review':
                     @set_time_limit(1200); // a review is several AI calls (batches sized to the platform)
                     $clmAiVersion = (int)($_POST['version_id'] ?? 0);
-                    (new ContractReviewService($db))->run($clmCtx, $clmId, $clmAiVersion);
+                    $clmAiRun(fn($s) => $s->run($clmCtx, $clmId, $clmAiVersion));
                     $flash = ['ok', 'contracts.ai_done'];
                     break;
                 case 'final_review':
                     @set_time_limit(1500); // a clause review (unless one can be reused) plus the consistency check
-                    (new ContractReviewService($db))->finalReview($clmCtx, $clmId);
+                    $clmAiRun(fn($s) => $s->finalReview($clmCtx, $clmId));
                     $flash = ['ok', 'contracts.fr_done'];
                     break;
                 case 'final_draft':
@@ -345,6 +356,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'ai_apply':
                     (new ContractReviewService($db))->applySuggestions($clmCtx, $clmId, (int)($_POST['question_id'] ?? 0), (array)($_POST['suggestion'] ?? []), (array)($_POST['after'] ?? []));
                     $flash = ['ok', 'contracts.applied'];
+                    break;
+                case 'ai_apply_drafts':
+                    $apPick = array_intersect_key((array)($_POST['pick'] ?? []), array_flip(array_filter((array)($_POST['use'] ?? []), 'is_string')));
+                    [, , $apLeft] = (new ContractReviewService($db))->applyDrafts($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $apPick, array_filter((array)($_POST['after'] ?? []), 'is_array'));
+                    $flash = $apLeft ? ['ok', 'contracts.dr_partly', implode(', ', $apLeft)] : ['ok', 'contracts.applied'];
                     break;
                 case 'ai_ask':
                     @set_time_limit(600); // one answer, retried once shorter if it was cut off
@@ -504,7 +520,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ((str_starts_with($clmOp, 'm365_') && !($clmOp === 'm365_return' && $flash[0] === 'ok')) || ($clmOp === 'review_return' && $flash[0] !== 'ok') ? '#m365'
                : ($clmOp === 'pqc_check' || ($clmOp === 'protections_add' && ($_POST['mode'] ?? '') === 'runbook') ? '#runbooks'
                : (in_array($clmOp, ['portal_create', 'portal_revoke', 'portal_reveal', 'protections_add'], true) ? ($clmOp === 'protections_add' ? '#vendorRisk' : '#portal')
-               : ($clmOp === 'sign_layout_save' ? '#signDesign'
+               : ($clmOp === 'sign_layout_save' ? ($flash[0] === 'ok' ? '#signSend' : '#signDesign')
                : ($clmOp === 'sign_external' && $flash[0] !== 'ok' ? '#signExternal'
                : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'
                : ($flash[0] === 'ok' && in_array($clmOp, ['upload', 'restore', 'ai_apply', 'ai_insert', 'comment_add', 'resolve', 'm365_return', 'review_return'], true) ? '#versions' : '')))))))))))));
@@ -515,6 +531,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if (str_starts_with($clmOp, 'exec_')) $clmAnchor = '#execution';
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
+    if ($clmOp === 'ai_apply_drafts') $clmAnchor = $flash[0] === 'ok' ? '#versions' : '#aiDrafts';
+    if ($clmOp === 'sign_as_is' && $flash[0] === 'err') $clmAnchor = '#finalReview';
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';

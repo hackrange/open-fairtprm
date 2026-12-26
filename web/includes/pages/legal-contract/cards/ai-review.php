@@ -16,7 +16,7 @@
                             <button type="submit" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.ai_show')); ?></button>
                         </form>
                         <?php if ($clmAiCanRun): ?>
-                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="aiRunForm" data-disable-on-submit>
+                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="aiRunForm" data-disable-on-submit data-ai-run="<?php echo e(t('contracts.pg_title', (int)($clmById[$clmAiVid]['version_no'] ?? 0))); ?>" data-ai-to="aiReview">
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="ai_review">
                             <input type="hidden" name="version_id" value="<?php echo (int)$clmAiVid; ?>">
@@ -95,7 +95,7 @@
                                                 <option value="internal"><?php echo e(t('contracts.vr_comment_internal')); ?></option>
                                             </select>
                                             <?php if ((int)$rv['version_id'] !== (int)$sgLatest['id']): ?><div class="clm-small"><?php echo e(t('contracts.sug_ins_newer', (int)($clmById[(int)$rv['version_id']]['version_no'] ?? 0), (int)$sgLatest['version_no'])); ?></div><?php endif; ?>
-                                            <div style="margin-top:6px;"><button type="submit" class="clm-btn" name="draft" value="1" data-sug-draft><?php echo e(t('contracts.draft_btn')); ?></button>
+                                            <div style="margin-top:6px;"><button type="submit" class="clm-btn" name="draft" value="1" data-sug-draft data-ai-wait="<?php echo e(t('contracts.pg_drafting')); ?>"><?php echo e(t('contracts.draft_btn')); ?></button>
                                                 <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
                                             <?php if (ContractReviewService::looksLikeInstruction($cl['suggestion'])): ?>
                                             <p class="clm-small" data-sug-instruction style="margin:6px 0 0;"><?php echo e(t('contracts.err_text_instruction')); ?></p>

@@ -71,6 +71,7 @@ trait LockdownSafePaths
         '/contract-sign.php',
         '/api/contract-file.php',
         '/api/contract-edit.php',
+        '/api/contract-ai-progress.php',
         '/api/docusign-connect.php',
         '/api/adobesign-webhook.php',
         '/api/contract-vendor-search.php',

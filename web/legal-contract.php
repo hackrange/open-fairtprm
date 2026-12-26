@@ -291,6 +291,7 @@ $clmRiskGaps = $clmRiskSt['gaps'];
 $clmRiskNewest = $clmRiskSt['newest'];
 $clmRiskCanAdd = $clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] !== ContractService::PDF;
 $clmRiskAddable = array_values(array_filter($clmRiskProt, fn($p) => ContractVendorRisk::addable($p) && ($w = ContractVendorRisk::defaultWording($p, $clmRiskSt['terms'])) !== '' && !ContractReviewService::looksLikeInstruction($w)));
+$clmDrafts = $clmAiOn && $clmLegalSide && $clmCanUpload ? $clmAiSvc->pendingDrafts($clmId) : [];
 $clmRunbooks = ContractRunbooks::forContract($db, $clmSvc, $clmRiskSt, $clm);
 $clmRbDomain = $clmRunbooks ? ContractRunbooks::vendorDomain($db, $clm) : '';
 $clmRiskAfterOpts = function (string $id) use ($clmRiskSt) {
@@ -379,6 +380,8 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     <h1 class="page-title"><?php echo e($clm['title']); ?>
                         <span class="clm-pill clm-st-<?php echo e($clm['status']); ?>" id="clmStatus"><?php echo e(t('contracts.status_' . $clm['status'])); ?></span><?php if ($clmExec && in_array($clm['status'], ['executed', 'expired'], true)): ?> <a href="#execution" class="clm-pill <?php echo e(ContractExecutionService::tone((string)$clmExec['assurance'])); ?>" id="clmExecPill"><?php echo e(t('contracts.exec_a_' . $clmExec['assurance'])); ?></a><?php endif; ?>
                     </h1>
+                    <?php if ($clmSigCan && $clmSigBlock === ''): ?><a class="clm-btn" href="#signSend" id="clmSendSign"><?php echo e(t('contracts.sign_send_btn')); ?></a>
+                    <?php elseif ($clmPortalCan && $clmVersions && $clm['status'] !== 'ready_for_signature'): ?><a class="clm-btn" href="#p_email" id="clmSendVendor"><?php echo e(t('contracts.send_vendor')); ?></a><?php endif; ?>
                 </div>
 
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/timeline.php'; ?>
@@ -485,6 +488,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/runbooks.php'; ?>
                 <?php endif; ?>
 
+                <?php if ($clmDrafts) require __DIR__ . '/includes/pages/legal-contract/cards/ai-drafts.php'; ?>
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/vendor-risk.php'; ?>
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/insurance.php'; ?>
 
@@ -545,7 +549,8 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
 <?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
-    <script src="app/js/contract-sign-designer.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/contract-sign-designer.js?v=6" nonce="<?php echo cspNonce(); ?>"></script>
+    <?php if ($clmAiCanRun) require __DIR__ . '/includes/pages/legal-contract/cards/ai-progress.php'; ?>
     <script src="app/js/vendor-picker.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
 </body>

@@ -9,7 +9,7 @@ if ($_saOn) {
 ?>
 <?php
 // My CLM tasks: for everyone who works in contracts, and for anyone else while something waits for them.
-[$_ctCount, $_ctOn] = isset($user['id']) && class_exists('ContractTasks') ? ContractTasks::forMenu(Database::getInstance()) : [0, false];
+[$_ctCount, $_ctOn, $_ctReview] = isset($user['id']) && class_exists('ContractTasks') ? ContractTasks::forMenu(Database::getInstance()) : [0, false, 0];
 $_ctOn = $_ctOn || $_ctCount > 0;
 ?>
 <?php if ($_saOn || $_ctOn): ?>

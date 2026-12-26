@@ -320,7 +320,11 @@ class ContractApprovalService
         }
         $ok = $p['status'] === 'approved' && hash_equals((string)$p['sha256'], (string)$p['version_sha256'])
             && ((int)$p['version_id'] === $versionId || ($coveredBy && (int)$p['version_id'] === $coveredBy));
-        if (!$ok) throw new RuntimeException($p['status'] === 'approved' ? 'contracts.err_ap_gate_version' : 'contracts.err_ap_gate');
+        if (!$ok && $p['status'] === 'approved') {
+            $no = (int)($this->db->fetchOne("SELECT version_no FROM contract_versions WHERE id = :v AND contract_id = :c", [':v' => $versionId, ':c' => $contractId])['version_no'] ?? 0);
+            throw new ContractApprovalRuleError('contracts.err_ap_gate_version', t('contracts.ap_gate_versions', (int)$p['version_no'], $no));
+        }
+        if (!$ok) throw new RuntimeException('contracts.err_ap_gate');
         if ($p['superseded']) throw new RuntimeException($k && $routing->matched($k) ? 'contracts.err_ap_required_rule' : 'contracts.err_ap_gate');
         if ($k && ($why = $routing->standing($k, $p)) !== '') throw new RuntimeException($why);
         return ['state' => 'approved', 'package' => (int)$p['id'], 'version' => (int)$p['version_no'], 'sha256' => (string)$p['sha256']];

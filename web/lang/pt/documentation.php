@@ -1587,9 +1587,9 @@
     <h3>Revisão com IA</h3>
     <p>Um administrador ativa <span class="field-label">Revisão de contratos com IA</span> em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Recursos</span>, com uma plataforma de IA configurada em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Integração de IA</span>. O texto do contrato é então enviado a essa plataforma.</p>
     <ul>
-        <li><strong>Revisar uma versão:</strong> cada cláusula do playbook recebe um resultado (Atende à nossa posição, Alternativa aceitável, Pior que nossa alternativa ou Ausente) com a citação em que se baseia. As alterações desde a última versão são explicadas em linguagem simples.</li>
+        <li><strong>Revisar uma versão:</strong> cada cláusula do playbook recebe um resultado (Atende à nossa posição, Alternativa aceitável, Pior que nossa alternativa ou Ausente) com a citação em que se baseia. As alterações desde a última versão são explicadas em linguagem simples. Uma janela mostra cada etapa e cláusula durante a revisão.</li>
         <li><strong>Perguntar sobre este contrato:</strong> digite uma pergunta como "O fornecedor pode alterar os preços sem o nosso consentimento?". A resposta vem somente do contrato, com citações.</li>
-        <li><strong>Redigir as alterações:</strong> a IA transforma uma sugestão em alterações exatas. Você as confere, e as que você mantiver tornam-se alterações controladas em uma nova versão.</li>
+        <li><strong>Redigir as alterações:</strong> a IA transforma uma sugestão em alterações exatas. Você as confere, e as que você mantiver tornam-se alterações controladas em uma nova versão. Quando várias cláusulas têm rascunhos, <strong>Alterações redigidas prontas para aplicar</strong> aplica juntos os marcados, em uma única versão.</li>
     </ul>
     <p>Cada citação é conferida com o documento, o texto oculto nunca é enviado, e um texto no contrato que tente dar instruções à IA não é seguido, mas sim informado a você. A Revisão com IA não é aconselhamento jurídico e pode deixar passar ou interpretar mal algum termo.</p><p>As alterações controladas feitas pelo seu lado são marcadas como nossas. Você pode mantê-las, retirá-las ou reescrevê-las.</p>
     <h3>Risco de fornecedores e "Adicionar ao documento"</h3>
@@ -1636,7 +1636,7 @@
 
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revisão final antes da assinatura</h2>
-    <p>O cartão <span class="field-label">Revisão final</span> é a última verificação da versão mais recente antes de ela sair para concordância ou assinatura. Ele exige que a Revisão com IA esteja ativada. Procura alterações e comentários não resolvidos, marcadores de posição e notas de redação deixados no texto, cláusulas do playbook ausentes ou que pioraram, e valores, datas, definições, referências cruzadas e nomes das partes que não conferem entre si.</p>
+    <p>O cartão <span class="field-label">Revisão final</span> é a última verificação da versão mais recente antes de ela sair para concordância ou assinatura. Ele exige que a Revisão com IA esteja ativada. Procura alterações e comentários não resolvidos, marcadores de posição e notas de redação deixados no texto, cláusulas do playbook ausentes ou que pioraram, e valores, datas, definições, referências cruzadas e nomes das partes que não conferem entre si. O jurídico também pode pulá-la: abra <strong>Pular a revisão final e enviar vN para assinatura como está</strong>, informe um motivo e a versão mais recente é bloqueada para assinatura. As alterações controladas são aceitas em uma cópia limpa. As aprovações exigidas continuam necessárias e o motivo fica no histórico.</p>
     <ol class="steps">
         <li>Execute a revisão final na versão mais recente. Pode levar alguns minutos.</li>
         <li>Trabalhe na lista de devolução. Cada item pode ser transformado em alterações controladas com <span class="btn-label">Redigir as alterações</span>.</li>
@@ -1648,7 +1648,7 @@
     <p>Você pode alterar texto e formatação, adicionar e resolver comentários e ver as alterações da outra parte. Aceite ou rejeite as alterações na página do contrato. Imagens, links, novas tabelas, novas listas e notas de rodapé não são possíveis aqui; use o Word para isso. Se alguém adicionar uma versão enquanto você edita, o salvamento é recusado e nada se perde: escolha File &gt; Create a Copy para guardar seu trabalho. Seus comentários ficam internos até que você os compartilhe.</p>
     <h3>Linha do tempo &amp; Minhas tarefas de CLM</h3>
     <p>Abaixo do título de um contrato, <strong>Linha do tempo</strong> mostra cada etapa com a data e a duração, e quem o contrato aguarda agora: pessoas da sua equipe, a outra parte ou ambos. A foto de perfil é exibida quando a pessoa tem uma. A outra parte nunca vê isso.</p>
-    <p><strong>Minhas tarefas de CLM</strong>, na barra lateral, lista o que aguarda você nos contratos: aprovações, assinaturas, respostas a revisar, próximos passos dos contratos sob sua responsabilidade e renovações a decidir em até 30 dias. Funciona sem e-mail. Abra uma tarefa para realizá-la; ela sai da lista quando o trabalho é concluído. Quem gerencia contratos também vê o trabalho sem responsável ativo.</p>
+    <p><strong>Minhas tarefas de CLM</strong>, na barra lateral, lista o que aguarda você nos contratos: aprovações, assinaturas, respostas a revisar, próximos passos dos contratos sob sua responsabilidade e renovações a decidir em até 30 dias. Funciona sem e-mail. Abra uma tarefa para realizá-la; ela sai da lista quando o trabalho é concluído. Quem gerencia contratos também vê o trabalho sem responsável ativo. O número ao lado de <span class="menu-label">Contratos (CLM)</span> no menu mostra quantos contratos aguardam sua aprovação ou revisão.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">

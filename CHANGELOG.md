@@ -92,6 +92,36 @@ project adheres to [Semantic Versioning](https://semver.org/).
   it was made from and refuses anything that is not a tracked change or a
   comment. Each save is a new version. Only people assigned to the contract can
   use it, never the other party. The menus of the editor itself are in English.
+  With the web firewall's lockdown in enforcing mode the editor did not load,
+  because its files were not on the list of allowed ones; they are now.
+  Contracts longer than the window can be scrolled; only the first page showed.
+- **Apply several drafted edits at once.** The AI edits drafted for different
+  clauses are listed together on the contract page and go into one new version.
+  Before, applying one made a new version and the other drafts could no longer
+  be used. Drafts from an earlier version of yours still work while their
+  paragraphs are unchanged.
+- **Signers for both sides.** The signature form now has a row for the vendor and
+  one for our side, with **Use my details**, and says when nobody signs for us.
+  It says when nothing has been sent yet, and saving the field positions keeps
+  the signers already typed.
+- **Fixed: an approved clean copy was not used.** Prepare for signature made
+  another copy each time it was pressed, so the approval never matched. It now
+  locks the approved copy, and says which versions differ when it cannot.
+- **Vendor's reply: one form.** On the secure link page the file and the message
+  now go together with one **Send reply** button. Before, a chosen file was lost
+  when the vendor pressed Send message.
+- **Send to vendor.** A button at the top of a contract and in its Final review
+  card leads straight to the form that shares a version with the vendor. Once the
+  contract is locked, the button at the top is **Send for signature**.
+- **Legal can skip the final review.** The Final review card can lock the newest
+  version for signature as it is, for a reason that stays in the history. Tracked
+  changes are accepted in a clean copy; required approvals still apply.
+- **Contracts that wait for you.** A number beside **Contracts (CLM)** in the
+  menu shows how many contracts wait for your approval or review.
+- **See what an AI review is doing.** Running an AI review or a final review
+  opens a window with every step and every clause: waiting, working, and what
+  was found. A review now goes on when the page is closed. Drafting edits and
+  asking a question show a window too.
 - **Contract timeline.** Every contract shows its steps with dates and how long
   each took, and who it waits on: your team, the other party, or both, with
   their profile pictures. It is internal; the other party never sees it.

@@ -59,7 +59,11 @@ $edData = [
         .ed-error[hidden] { display:none; }
         /* The editor's own save message repeats ours; its command search and list buttons offer what cannot be tracked. */
         #edBox .odx-savenote, #edBox .odx-cmdsearch, #edBox [title^="Bullet"], #edBox [title^="Numbering"], #edBox [title^="Multilevel"] { display:none !important; }
-        #edBox { flex:1; min-height:300px; overflow:hidden; background:#fff; color:#111827; }
+        /* The document area takes the height that is left and scrolls; the navigation pane stands beside it. */
+        #edBox { flex:1; min-height:300px; overflow:hidden; background:#fff; color:#111827; display:grid; grid-template:auto auto auto auto minmax(0, 1fr) / auto minmax(0, 1fr); }
+        #edBox > * { grid-column:1 / -1; }
+        #edBox > .odx-nav { grid-area:5 / 1; }
+        #edBox > .odx-canvas { grid-area:5 / 2; }
     </style>
 </head>
 <body>

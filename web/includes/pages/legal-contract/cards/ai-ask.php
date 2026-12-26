@@ -3,6 +3,7 @@
                     <h2><?php echo e(t('contracts.ask_heading')); ?></h2>
                     <p class="clm-small"><?php echo e(t('contracts.ask_help', $askV)); ?></p>
                     <?php
+                    if ($clmDrafts): ?><p class="clm-small" id="askDrafts"><a href="#aiDrafts"><?php echo e(t('contracts.dr_link', count($clmDrafts))); ?></a></p><?php endif;
                     // The newest draft per clause is current; older ones for the same clause are folded away.
                     $askNewest = [];
                     foreach ($clmAsk as $q) if (is_array($q['answer']) && is_string($q['answer']['draft']['key'] ?? null)) $askNewest[$q['answer']['draft']['key']] = max($askNewest[$q['answer']['draft']['key']] ?? 0, (int)$q['id']);
@@ -64,7 +65,7 @@
                     <?php endforeach; ?>
                     <?php if (!$clmAsk): ?><p class="clm-small" id="askNone"><?php echo e(t('contracts.ask_none', $askV)); ?></p><?php endif; ?>
                     <?php if ($clmAiOn): ?>
-                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="askForm" data-disable-on-submit>
+                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="askForm" data-disable-on-submit data-ai-wait="<?php echo e(t('contracts.pg_asking')); ?>">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="ai_ask">
                         <input type="hidden" name="version_id" value="<?php echo (int)$clmAiVid; ?>">

@@ -75,6 +75,7 @@ class LockdownService
         '/app/flags/',
         '/app/docs/',
         '/app/vendor/jodit/',
+        '/app/vendor/open-docx-editor/',
         '/errors/',
         '/app/template/',
     ];

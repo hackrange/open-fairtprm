@@ -5,6 +5,7 @@ require_once __DIR__ . '/ContractService/Compare.php';
 require_once __DIR__ . '/ContractService/Records.php';
 require_once __DIR__ . '/ContractService/Comments.php';
 require_once __DIR__ . '/ContractService/Copies.php';
+require_once __DIR__ . '/ContractService/SignAsIs.php';
 require_once __DIR__ . '/ContractService/BrowserEdit.php';
 require_once __DIR__ . '/ContractService/Lifecycle.php';
 
@@ -44,7 +45,7 @@ class ContractService
         ContractServiceCompare,
         ContractServiceRecords,
         ContractServiceComments,
-        ContractServiceCopies,
+        ContractServiceCopies, ContractServiceSignAsIs,
         ContractServiceBrowserEdit,
         ContractServiceLifecycle;
 

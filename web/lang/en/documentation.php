@@ -1587,9 +1587,9 @@
     <h3>AI review</h3>
     <p>An administrator turns on <span class="field-label">AI review of contracts</span> under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span>, with an AI platform set up under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">AI Integration</span>. Contract text is then sent to that platform.</p>
     <ul>
-        <li><strong>Review a version:</strong> each playbook clause gets a result (Meets our position, Acceptable fallback, Worse than our fallback, or Missing) with the quote it is based on. Changes since the last version are explained in plain words.</li>
+        <li><strong>Review a version:</strong> each playbook clause gets a result (Meets our position, Acceptable fallback, Worse than our fallback, or Missing) with the quote it is based on. Changes since the last version are explained in plain words. A window shows each step and clause while the review runs.</li>
         <li><strong>Ask about this contract:</strong> type a question such as "Can the vendor change its prices without our consent?". The answer comes only from the contract, with quotes.</li>
-        <li><strong>Draft the edits:</strong> the AI turns a suggestion into exact edits. You check them, and the ones you keep become tracked changes in a new version.</li>
+        <li><strong>Draft the edits:</strong> the AI turns a suggestion into exact edits. You check them, and the ones you keep become tracked changes in a new version. When several clauses have drafts, <strong>Drafted edits ready to apply</strong> applies the ones you tick together, in one version.</li>
     </ul>
     <p>Every quote is checked against the document, hidden text is never sent, and text in a contract that tries to instruct the AI is not followed but reported to you. AI review is not legal advice and can miss or misread terms.</p><p>Tracked changes made by your own side are marked as our change. You can keep, withdraw or reword them.</p>
     <h3>Vendor risk and "Add to document"</h3>
@@ -1636,7 +1636,7 @@
 
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Final Review Before Signature</h2>
-    <p>The <span class="field-label">Final review</span> card is the last check of the newest version before it goes out for agreement or signature. It needs AI review to be on. It looks for unresolved changes and comments, placeholders and drafting notes left in the text, playbook clauses that are missing or got worse, and amounts, dates, definitions, cross-references and party names that do not match each other.</p>
+    <p>The <span class="field-label">Final review</span> card is the last check of the newest version before it goes out for agreement or signature. It needs AI review to be on. It looks for unresolved changes and comments, placeholders and drafting notes left in the text, playbook clauses that are missing or got worse, and amounts, dates, definitions, cross-references and party names that do not match each other. Legal can also skip it: open <strong>Skip the final review and send vN for signature as it is</strong>, give a reason, and the newest version is locked for signature. Tracked changes are accepted in a clean copy. Approvals that are required still apply, and the reason stays in the history.</p>
     <ol class="steps">
         <li>Run the final review on the newest version. It can take a few minutes.</li>
         <li>Work through the send-back list. Each item can be turned into tracked changes with <span class="btn-label">Draft the edits</span>.</li>
@@ -1648,7 +1648,7 @@
     <p>You can change text and formatting, add and resolve comments, and see the changes of the other party. Accept or reject changes on the contract page. Pictures, links, new tables, new lists and footnotes are not possible here; use Word for those. If someone adds a version while you edit, your save is refused and nothing is lost: choose File &gt; Create a Copy to keep your work. Your comments stay internal until you share them.</p>
     <h3>Timeline &amp; My CLM Tasks</h3>
     <p>Below a contract's title, <strong>Timeline</strong> shows each step with its date and how long it took, and who the contract waits on now: people on your team, the other party, or both. A profile picture is shown when the person has one. The other party never sees it.</p>
-    <p><strong>My CLM Tasks</strong> in the sidebar lists what waits for you in contracts: approvals, signatures, replies to review, next steps on contracts you own, and renewals to decide within 30 days. It works without email. Open a task to do it; it leaves the list when the work is done. People who manage contracts also see work that has no active owner.</p>
+    <p><strong>My CLM Tasks</strong> in the sidebar lists what waits for you in contracts: approvals, signatures, replies to review, next steps on contracts you own, and renewals to decide within 30 days. It works without email. Open a task to do it; it leaves the list when the work is done. People who manage contracts also see work that has no active owner. The number beside <span class="menu-label">Contracts (CLM)</span> in the menu shows how many contracts wait for your approval or review.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">

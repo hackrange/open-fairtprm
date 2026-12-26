@@ -30,7 +30,7 @@
                                         <label for="<?php echo e($fid); ?>_cm"><?php echo e(t('contracts.vr_comment')); ?></label>
                                         <textarea id="<?php echo e($fid); ?>_cm" name="comment" rows="2" maxlength="2000" placeholder="<?php echo e(t('contracts.vr_comment_ph')); ?>"></textarea>
                                         <select name="comment_vis" aria-label="<?php echo e(t('contracts.vr_comment')); ?>"><option value="shared"><?php echo e(t('contracts.vr_comment_shared')); ?></option><option value="internal"><?php echo e(t('contracts.vr_comment_internal')); ?></option></select>
-                                        <div style="margin-top:8px;"><button type="submit" class="clm-btn" name="draft" value="1" data-vr-draft><?php echo e(t('contracts.draft_btn')); ?></button>
+                                        <div style="margin-top:8px;"><button type="submit" class="clm-btn" name="draft" value="1" data-vr-draft data-ai-wait="<?php echo e(t('contracts.pg_drafting')); ?>"><?php echo e(t('contracts.draft_btn')); ?></button>
                                             <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>
                                         <?php // The suggestion is directions to an editor: it can be drafted, not inserted (style.php swaps the two). ?>
                                         <?php if ($sugIns): ?><p class="clm-small" data-vr-instruction><?php echo e(t('contracts.err_text_instruction')); ?></p><?php endif; ?>

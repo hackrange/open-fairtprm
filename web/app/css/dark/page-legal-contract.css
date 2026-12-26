@@ -22,7 +22,15 @@ html[data-theme="dark"] .clm-tl strong { color: #c5cbd8 }
 html[data-theme="dark"] .clm-tl .ahead strong { color: #9a9ea7 }
 html[data-theme="dark"] .clm-wait li { border-top: 1px solid #363739 }
 html[data-theme="dark"] .clm-wait .who { color: #c5cbd8 }
+html[data-theme="dark"] #clmFlash { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) }
 html[data-theme="dark"] .clm-warn { background: #1d1919; color: #ff9386 }
+html[data-theme="dark"] .clm-sign-side th { background: #1a1a1b; color: #c5cbd8 }
+html[data-theme="dark"] .clm-ap { background: #161616; color: #c5cbd8; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) }
+html[data-theme="dark"] .clm-ap::backdrop { background: rgba(17, 24, 39, 0.5) }
+html[data-theme="dark"] .clm-ap-lines li { border-bottom: 1px solid #313233 }
+html[data-theme="dark"] .clm-ap-lines li[data-state="wait"] { color: #9a9ea7 }
+html[data-theme="dark"] .clm-ap-lines li[data-state="run"] .clm-pill { background: #1a2028; color: #8dc0ff }
+html[data-theme="dark"] .clm-ap-lines li[data-state="fail"] .clm-pill { background: #1d1919; color: #ff9386 }
 html[data-theme="dark"] .clm-good { background: #121f17; color: #88d39b }
 html[data-theme="dark"] .clm-banner-lock { background: #1a1a1e; border-color: #3c384b; color: #d8b8ff }
 html[data-theme="dark"] .clm-banner-sign { background: #191812; border-color: #3e371f; color: #ffb48f }

@@ -25,20 +25,28 @@ class ContractTasks
         return self::$kept[$uid] ??= $this->collect($c, $uid);
     }
 
-    /** For the sidebar and the dashboard: [how many tasks, may work in contracts]. Leaves the reader of the page as set. */
+    /** For the sidebar and the dashboard: [how many tasks, may work in contracts, contracts to approve or review]. Leaves the reader of the page as set. */
     public static function forMenu(Database $db): array
     {
-        if (!ContractService::enabled()) return [0, false];
+        if (!ContractService::enabled()) return [0, false, 0];
         $reader = ContractPolicy::actor();
         try {
             $c = ContractService::ctx();
-            return [count((new self($db))->forUser($c)['mine']), ContractPolicy::roleCan($c, 'view')];
+            $mine = (new self($db))->forUser($c)['mine'];
+            return [count($mine), ContractPolicy::roleCan($c, 'view'), self::toReview($mine)];
         } catch (Throwable $e) {
             error_log('CLM tasks: ' . $e->getMessage());
-            return [0, false];
+            return [0, false, 0];
         } finally {
             ContractPolicy::setActor($reader);
         }
+    }
+
+    /** How many contracts wait for this person's approval, or for them to read a version. A contract counts once. */
+    private static function toReview(array $tasks): int
+    {
+        $review = fn($k) => in_array($k['kind'], ['approve', 'reply'], true) || ($k['kind'] === 'next' && $k['status'] === 'legal_review');
+        return count(array_unique(array_map(fn($k) => strtok($k['href'], '#'), array_filter($tasks, $review))));
     }
 
     private function collect(array $c, int $uid): array

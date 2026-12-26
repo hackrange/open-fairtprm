@@ -21,7 +21,25 @@
         .clm-st-executed { background:#dcfce7; color:#166534; }
         .clm-st-expired, .clm-st-terminated { background:#f3f4f6; color:#6b7280; }
 <?php require __DIR__ . '/timeline-style.php'; ?>
+        /* What the last action did stays in sight for a while: the page opens at the card it was about, not at the top. */
+        #clmFlash { position:fixed; top:12px; left:0; right:0; width:fit-content; max-width:min(760px, calc(100vw - 32px)); margin:0 auto; box-sizing:border-box; z-index:2000; box-shadow:0 4px 16px rgba(0,0,0,.2); animation:clm-flash 0s 20s forwards; }
+        @keyframes clm-flash { to { position:static; width:auto; max-width:none; margin:0 0 16px; box-shadow:none; } }
         .clm-warn { background:#fef2f2; color:#991b1b; }
+        #p_email { scroll-margin-top:200px; } /* the Send to vendor buttons lead here: keep the card's title in sight */
+        .clm-sign-side th { background:#f3f4f6; color:#111827; font-size:13px; font-weight:600; text-align:left; text-transform:none; letter-spacing:0; }
+        .clm-sign-side .clm-btn { margin-left:12px; padding:4px 10px; font-size:12px; }
+        .clm-ap { width:min(640px, calc(100vw - 32px)); max-height:85vh; box-sizing:border-box; border:0; border-radius:10px; padding:20px 24px; background:#fff; color:#111827; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+        .clm-ap[open] { display:flex; flex-direction:column; }
+        .clm-ap::backdrop { background:rgba(17,24,39,.5); }
+        .clm-ap h2 { font-size:16px; font-weight:600; margin:0 0 10px; }
+        .clm-ap-top { display:flex; gap:12px; align-items:center; }
+        .clm-ap progress { flex:1; height:8px; }
+        .clm-ap-lines { list-style:none; margin:12px 0; padding:0; overflow:auto; font-size:13px; }
+        .clm-ap-lines li { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:6px 4px; border-bottom:1px solid #f3f4f6; }
+        .clm-ap-lines li[data-state="wait"] { color:#6b7280; }
+        .clm-ap-lines li[data-state="run"] { font-weight:600; }
+        .clm-ap-lines li[data-state="run"] .clm-pill { background:#dbeafe; color:#1e40af; }
+        .clm-ap-lines li[data-state="fail"] .clm-pill { background:#fef2f2; color:#991b1b; }
         .clm-good { background:#dcfce7; color:#166534; }
         .clm-banner { padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; border:1px solid; }
         .clm-banner-lock { background:#f5f3ff; border-color:#ddd6fe; color:#4c1d95; }

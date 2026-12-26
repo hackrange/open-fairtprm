@@ -24,6 +24,7 @@ html[data-theme="dark"] iframe { color-scheme: light; }
 
 html[data-theme="dark"] .sidebar .sb-group-head { color: var(--nav-font-color) }
 html[data-theme="dark"] .sidebar .sb-group-head:hover { background: rgba(255, 255, 255, 0.1) }
+html[data-theme="dark"] .sidebar .nav-inside::after, html[data-theme="dark"] .sidebar .sidebar-nav li a #navContractsCount { background: #dc2626; color: #ffffff }
 html[data-theme="dark"] .sidebar-module + .sidebar-module { border-top: 2px solid var(--theme-button-color, #3c3c39) }
 html[data-theme="dark"] .sidebar-module { border-top: 1px solid rgba(46, 46, 46, 0.08) }
 html[data-theme="dark"] .sidebar-module-header .module-label { color: var(--theme-button-color, #ff6543) }

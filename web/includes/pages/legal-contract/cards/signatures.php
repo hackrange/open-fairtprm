@@ -182,6 +182,7 @@
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="signForm" data-disable-on-submit>
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="sign_create">
+                            <p class="clm-banner clm-banner-sign" id="signNotSent"><?php echo e(t('contracts.sign_not_sent')); ?></p>
                             <?php $clmViaDs = ContractDocuSignService::ready(); $clmViaAs = ContractAdobeSignService::ready(); if ($clmViaDs || $clmViaAs): ?>
                             <fieldset id="signVia" style="border:0; padding:0; margin:6px 0;"><legend style="font-size:13px; font-weight:500;"><?php echo e(t('contracts.ds_via_label')); ?></legend>
                                 <label style="font-weight:normal; margin-right:14px;"><input type="radio" name="via" value="builtin" id="signViaBuiltin" checked> <?php echo e(t('contracts.ds_via_builtin')); ?></label>
@@ -194,32 +195,7 @@
                             <p class="clm-small" style="margin:6px 0;" id="signRowsHelp"><?php echo e(t('contracts.sign_rows_help')); ?></p>
                             <?php $clmAuthorities = (new ContractSigningAuthority($db))->authorities(); ?>
                             <?php if ($clmAuthorities): ?><p class="clm-small" style="margin:6px 0;" id="signAuthorityHelp"><?php echo e(t('contracts.sign_authority_help')); ?></p><?php endif; ?>
-                            <table class="vendor-table clm-sign-rows" style="box-shadow:none;">
-                                <thead><tr><th>#</th><th><?php echo e(t('contracts.sign_f_name')); ?></th><th><?php echo e(t('contracts.sign_f_email')); ?></th><th><?php echo e(t('contracts.sign_f_title')); ?></th><th><?php echo e(t('contracts.sign_f_company')); ?></th><th><?php echo e(t('contracts.sign_f_party')); ?></th><?php if ($clmAuthorities): ?><th><?php echo e(t('contracts.sign_f_authority')); ?></th><?php endif; ?></tr></thead>
-                                <tbody>
-                                <?php for ($i = 0; $i < 6; $i++): ?>
-                                <tr>
-                                    <td><?php echo $i + 1; ?></td>
-                                    <td><input name="signers[<?php echo $i; ?>][name]" id="s_name_<?php echo $i; ?>" maxlength="200" aria-label="<?php echo e(t('contracts.sign_f_name')); ?> <?php echo $i + 1; ?>"<?php echo $i === 0 ? ' required' : ''; ?>></td>
-                                    <td><input name="signers[<?php echo $i; ?>][email]" id="s_email_<?php echo $i; ?>" type="email" maxlength="254" aria-label="<?php echo e(t('contracts.sign_f_email')); ?> <?php echo $i + 1; ?>"<?php echo $i === 0 ? ' required' : ''; ?>></td>
-                                    <td><input name="signers[<?php echo $i; ?>][title]" id="s_title_<?php echo $i; ?>" maxlength="200" aria-label="<?php echo e(t('contracts.sign_f_title')); ?> <?php echo $i + 1; ?>"></td>
-                                    <td><input name="signers[<?php echo $i; ?>][company]" id="s_company_<?php echo $i; ?>" maxlength="200" aria-label="<?php echo e(t('contracts.sign_f_company')); ?> <?php echo $i + 1; ?>"></td>
-                                    <td><select name="signers[<?php echo $i; ?>][party]" id="s_party_<?php echo $i; ?>" aria-label="<?php echo e(t('contracts.sign_f_party')); ?> <?php echo $i + 1; ?>">
-                                        <option value="theirs"><?php echo e(t('contracts.sign_party_theirs')); ?></option>
-                                        <option value="ours"><?php echo e(t('contracts.sign_party_ours')); ?></option>
-                                    </select></td>
-                                    <?php if ($clmAuthorities): ?>
-                                    <td><select name="signers[<?php echo $i; ?>][authority]" id="s_authority_<?php echo $i; ?>" class="clm-sign-authority" aria-label="<?php echo e(t('contracts.sign_f_authority')); ?> <?php echo $i + 1; ?>">
-                                        <option value=""><?php echo e(t('contracts.sign_authority_none')); ?></option>
-                                        <?php foreach ($clmAuthorities as $au): ?>
-                                        <option value="<?php echo (int)$au['id']; ?>" data-name="<?php echo e($au['full_name']); ?>" data-email="<?php echo e($au['email']); ?>" data-title="<?php echo e($au['job_title']); ?>"><?php echo e($au['full_name']); ?></option>
-                                        <?php endforeach; ?>
-                                    </select></td>
-                                    <?php endif; ?>
-                                </tr>
-                                <?php endfor; ?>
-                                </tbody>
-                            </table>
+<?php require __DIR__ . '/signers.php'; ?>
                             <div class="clm-grid">
                                 <div><label for="sign_days"><?php echo e(t('contracts.sign_f_days')); ?></label><input id="sign_days" name="days" type="number" min="<?php echo ContractSignatureService::MIN_DAYS; ?>" max="<?php echo ContractSignatureService::MAX_DAYS; ?>" value="<?php echo ContractSignatureService::DEFAULT_DAYS; ?>" required></div>
                                 <div><label style="font-weight:normal; margin-top:24px;"><input type="checkbox" name="sequential" value="1" id="sign_sequential"> <?php echo e(t('contracts.sign_f_sequential')); ?></label></div>

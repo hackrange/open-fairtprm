@@ -49,13 +49,24 @@ if ($state === 'open' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $r = $portal->verifyCode($link, (string)($_POST['code'] ?? ''));
                     $flash = $r === 'ok' ? ['ok', 'contract-portal.verified'] : ['err', 'contract-portal.code_' . $r];
                     break;
+                case 'reply': // the file, the message or both, from one form: a chosen file is never left behind
                 case 'upload':
                     $f = $_FILES['reply_file'] ?? null;
+                    $text = (string)($_POST['body'] ?? $_POST['note'] ?? '');
+                    if (($_POST['op'] === 'reply') && (int)($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                        if (trim($text) === '') throw new InvalidArgumentException('contract-portal.err_reply_empty');
+                        $portal->post($link, 'message', $text);
+                        $flash = ['ok', isset($_POST['can_attach']) ? 'contract-portal.message_no_file' : 'contract-portal.message_sent'];
+                        $anchor = '#reply';
+                        break;
+                    }
                     if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
                         throw new InvalidArgumentException(in_array($f['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
                             ? 'contracts.err_too_large' : 'contracts.err_file');
                     }
-                    $portal->upload($link, $f['tmp_name'], (string)$f['name'], (string)($_POST['note'] ?? ''));
+                    $portal->upload($link, $f['tmp_name'], (string)$f['name'], $text);
+                    // The note on a version is short: a longer message is also kept whole.
+                    if (mb_strlen(trim($text)) > 1000) $portal->post($link, 'message', $text);
                     $flash = ['ok', 'contract-portal.uploaded'];
                     $anchor = '#reply';
                     break;
@@ -221,29 +232,21 @@ $hidden = function () use ($csrfToken, $token) {
 
         <div class="cp-card" id="reply">
             <h2><?php echo e(t('contract-portal.reply_heading')); ?></h2>
-            <?php if ($view['can_upload']): ?>
-            <form method="post" action="contract-portal.php" enctype="multipart/form-data" id="uploadForm">
+            <form method="post" action="contract-portal.php" enctype="multipart/form-data" id="replyForm">
                 <?php echo $hidden(); ?>
-                <input type="hidden" name="op" value="upload">
+                <input type="hidden" name="op" value="reply">
+                <?php if ($view['can_upload']): ?>
+                <input type="hidden" name="can_attach" value="1">
                 <h3><?php echo e(t('contract-portal.upload_heading')); ?></h3>
                 <p class="cp-small"><?php echo e(t('contract-portal.upload_help')); ?></p>
                 <label for="reply_file"><?php echo e(t('contract-portal.file_label')); ?></label>
-                <input type="file" id="reply_file" name="reply_file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
-                <label for="note"><?php echo e(t('contract-portal.note_label')); ?></label>
-                <textarea id="note" name="note" rows="2" maxlength="1000"></textarea>
-                <div class="cp-row"><button type="submit" class="cp-btn" id="uploadSubmit"><?php echo e(t('contract-portal.upload_btn')); ?></button></div>
-            </form>
-            <?php elseif ($view['upload_blocked']): ?>
-            <p class="cp-sub" id="uploadClosed"><?php echo e(t('contract-portal.upload_closed')); ?></p>
-            <?php endif; ?>
-
-            <form method="post" action="contract-portal.php" id="messageForm" style="margin-top:18px;">
-                <?php echo $hidden(); ?>
-                <input type="hidden" name="op" value="message">
-                <h3><?php echo e(t('contract-portal.message_heading')); ?></h3>
-                <label for="body"><?php echo e(t('contract-portal.message_label')); ?></label>
-                <textarea id="body" name="body" rows="4" maxlength="<?php echo ContractPortalService::MESSAGE_MAX; ?>" required></textarea>
-                <div class="cp-row"><button type="submit" class="cp-btn cp-btn-outline" id="messageSubmit"><?php echo e(t('contract-portal.message_btn')); ?></button></div>
+                <input type="file" id="reply_file" name="reply_file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                <?php elseif ($view['upload_blocked']): ?>
+                <p class="cp-sub" id="uploadClosed"><?php echo e(t('contract-portal.upload_closed')); ?></p>
+                <?php endif; ?>
+                <label for="body"><?php echo e(t($view['can_upload'] ? 'contract-portal.message_optional' : 'contract-portal.message_label')); ?></label>
+                <textarea id="body" name="body" rows="4" maxlength="<?php echo ContractPortalService::MESSAGE_MAX; ?>"<?php echo $view['can_upload'] ? '' : ' required'; ?>></textarea>
+                <div class="cp-row"><button type="submit" class="cp-btn" id="replySubmit"><?php echo e(t('contract-portal.reply_btn')); ?></button></div>
             </form>
 
             <form method="post" action="contract-portal.php" id="agreeForm" style="margin-top:18px;">

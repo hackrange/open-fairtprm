@@ -47,7 +47,7 @@
                     <?php
                     $vrPhases = ['todo' => [], 'progress' => [], 'done' => []];
                     foreach ($clmRiskProt as $pr) $vrPhases[$pr['phase'] ?? 'todo'][] = $pr;
-                    $vrDraftUrl = fn(array $d) => 'legal-contract.php?id=' . (int)$clmId . '&ai=' . (int)$clmRiskNewest['id'] . '#aiq-' . (int)$d['question_id'];
+                    $vrDraftUrl = fn(array $d) => $d['edits'] > 0 && $clmDrafts ? '#aiDrafts' : 'legal-contract.php?id=' . (int)$clmId . '&ai=' . (int)$clmRiskNewest['id'] . '#aiq-' . (int)$d['question_id'];
                     ?>
                     <p class="clm-vr-progress" id="vrProgress"><?php echo e(t('contracts.vr_progress', count($vrPhases['todo']), count($vrPhases['progress']), count($vrPhases['done']))); ?></p>
                     <div id="vrProtections">

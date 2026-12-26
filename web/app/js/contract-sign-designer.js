@@ -367,3 +367,62 @@
     });
   });
 })();
+
+// Send form: the heading of each side, our signer's details in one click, further rows on request, and a reminder
+// when nobody signs for our side.
+(function () {
+  'use strict';
+  var form = document.getElementById('signForm'), add = document.getElementById('signAddRow'), me = document.getElementById('signUseMe'), warn = document.getElementById('signNoOurs');
+  if (!form || !add || !me || !warn) return;
+  var el = function (k, n) { return document.getElementById('s_' + k + '_' + n); };
+  var more = Array.prototype.slice.call(form.querySelectorAll('.clm-sign-more'));
+  // Saving the field positions loads the page again: the signers typed so far are kept for that one load.
+  var KEY = 'clmSigners' + (new URL(form.action).searchParams.get('id') || ''), layout = document.getElementById('sdForm');
+  var kept = function () { return Array.prototype.filter.call(form.elements, function (x) { return x.id && x.type !== 'hidden' && x.type !== 'submit' && x.type !== 'button'; }); };
+  if (layout) layout.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
+    var d = {};
+    kept().forEach(function (x) { d[x.id] = x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value; });
+    try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch (err) { /* no storage: they are typed again */ }
+  });
+  try {
+    var old = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    sessionStorage.removeItem(KEY);
+    if (old) kept().forEach(function (x) {
+      if (!(x.id in old)) return;
+      if (typeof old[x.id] === 'boolean') x.checked = old[x.id]; else x.value = old[x.id];
+      if (x.className === 'clm-sign-authority' && x.value) x.dispatchEvent(new Event('change'));
+    });
+  } catch (err) { /* nothing kept */ }
+  more.forEach(function (tr) { tr.hidden = !tr.querySelector('input[id^="s_name_"]').value; });
+  function refresh() {
+    var filled = 0, ours = 0;
+    for (var n = 0; el('name', n); n++) {
+      var side = el('party', n).value, h = el('side', n);
+      if (h) h.firstElementChild.textContent = h.getAttribute('data-' + side);
+      if (el('name', n).value.trim()) { filled++; if (side === 'ours') ours++; }
+    }
+    // One signer is needed, on any row.
+    ['name', 'email'].forEach(function (k) { el(k, 0).required = !filled || !!el('name', 0).value.trim(); });
+    warn.hidden = !filled || ours > 0;
+    add.hidden = !more.some(function (tr) { return tr.hidden; });
+  }
+  add.addEventListener('click', function () {
+    var tr = more.filter(function (r) { return r.hidden; })[0];
+    if (tr) { tr.hidden = false; tr.querySelector('input').focus(); }
+    refresh();
+  });
+  me.addEventListener('click', function () {
+    var pick = el('authority', 1);
+    if (pick && pick.value) { pick.value = ''; pick.dispatchEvent(new Event('change')); }
+    ['name', 'email', 'title'].forEach(function (k) { el(k, 1).value = me.getAttribute('data-' + k) || ''; });
+    el('party', 1).value = 'ours';
+    el('name', 1).dispatchEvent(new Event('input', { bubbles: true }));
+    el('party', 1).dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  form.addEventListener('input', refresh);
+  form.addEventListener('change', refresh);
+  me.hidden = false;
+  refresh();
+  form.dispatchEvent(new Event('change', { bubbles: true })); // the designer's list shows the names again
+})();

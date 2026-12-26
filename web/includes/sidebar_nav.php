@@ -37,6 +37,11 @@ require __DIR__ . '/sidebar/setup.php';
     .sidebar .sb-sub { margin: 0; padding: 0; }
     .sidebar .sb-sub > li > a, .sidebar .sb-sub .sb-group-head { padding-left: 50px; }
     .sidebar .sb-sub .sb-sub > li > a { padding-left: 64px; }
+    /* On a closed section: the number waiting inside it. Drawn from the attribute, so the title's text stays the title. */
+    .sidebar .nav-inside { margin: 0 auto 0 8px; }
+    .sidebar .nav-inside::after { content: attr(data-n); }
+    .sidebar .nav-inside::after, .sidebar .sidebar-nav li a #navContractsCount { display: inline-block; padding: 1px 7px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0; }
+    .sidebar details[open] > summary > .nav-inside { display: none; }
 </style>
 <aside class="sidebar">
     <div class="sidebar-brand">

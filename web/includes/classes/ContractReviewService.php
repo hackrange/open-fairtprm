@@ -5,6 +5,8 @@ require_once __DIR__ . '/ContractReviewService/Run.php';
 require_once __DIR__ . '/ContractReviewService/FinalReview.php';
 require_once __DIR__ . '/ContractReviewService/Drafts.php';
 require_once __DIR__ . '/ContractReviewService/Answers.php';
+require_once __DIR__ . '/ContractReviewService/ApplyDrafts.php';
+require_once __DIR__ . '/ContractReviewService/Progress.php';
 
 /**
  * ContractReviewService - AI review of contract versions against legal's
@@ -48,7 +50,8 @@ class ContractReviewService
         ContractReviewServiceRun,
         ContractReviewServiceFinalReview,
         ContractReviewServiceDrafts,
-        ContractReviewServiceAnswers;
+        ContractReviewServiceAnswers,
+        ContractReviewServiceApplyDrafts;
 
     const SEVERITIES = ['low', 'medium', 'high'];
     const CLAUSE_STATUS = ['meets', 'fallback', 'deviates', 'missing', 'not_applicable'];

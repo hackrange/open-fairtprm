@@ -352,11 +352,7 @@ trait ContractServiceCopies
               WHERE m.contract_id = :c AND m.kind = 'agreed' ORDER BY m.id DESC LIMIT 1", [':c' => (int)$contract['id']]);
         if (!$a) return null;
         // The clean copy made of the version they agreed to is not a newer one.
-        $made = [];
-        foreach ($this->db->fetchAll("SELECT detail FROM contract_events WHERE contract_id = :c AND event = 'agreed_prepared'", [':c' => (int)$contract['id']]) as $ev) {
-            $d = json_decode((string)$ev['detail'], true);
-            if (is_array($d) && (int)($d['from'] ?? 0) === (int)$a['version_no']) $made[(int)($d['version'] ?? 0)] = true;
-        }
+        $made = $this->cleanCopyNumbers((int)$contract['id'], (int)$a['version_no']);
         $later = $this->db->fetchAll("SELECT version_no FROM contract_versions WHERE contract_id = :c AND version_no > :n",
                                      [':c' => (int)$contract['id'], ':n' => (int)$a['version_no']]);
         $a['newer'] = count(array_filter($later, fn($r) => !isset($made[(int)$r['version_no']])));
@@ -368,7 +364,8 @@ trait ContractServiceCopies
      * step: a clean copy of it (every tracked change accepted, every Word
      * comment removed, change tracking off) is added as a new internal version
      * based on it, and the contract moves to Ready for Signature with that copy
-     * locked. A PDF is locked as it is. The agreed version itself is kept as
+     * locked. A copy made earlier is used again: a new one would need its own
+     * approval. A PDF is locked as it is. The agreed version itself is kept as
      * received. Legal side only (Ready for Signature is theirs to set).
      */
     public function prepareAgreed(array $c, int $id, int $agreementId, ?string $finalOverride = null): int
@@ -390,21 +387,15 @@ trait ContractServiceCopies
             $this->changeStatus($c, $id, 'ready_for_signature', (int)$v['id'], t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride);
             return (int)$v['id'];
         }
-        $bytes = $this->versionBytes($v);
-        if (!hash_equals((string)$v['sha256'], hash('sha256', $bytes))) throw new RuntimeException('contracts.err_integrity');
-        $flat = ContractDocx::flatten($bytes);
-        $ids = array_column(ContractDocx::listComments($flat), 'id');
-        if ($ids) [$flat] = ContractDocx::removeComments($flat, $ids);
-        $tmp = tempnam(sys_get_temp_dir(), 'cag_');
-        try {
-            file_put_contents($tmp, $flat);
-            $vid = $this->addVersion($c, $id, $tmp, $this->versionName($id, (string)$v['original_filename'], 190), 'internal', (int)$v['id'],
-                                     t('contracts.agreed_clean_note', (int)$v['version_no'], $who));
-        } finally {
-            @unlink($tmp);
+        if ($vid = $this->earlierCleanCopy($contract, (int)$v['version_no'])) {
+            $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id']);
+            return $vid;
         }
+        // Refused for a missing approval: say so before a copy is made that nobody asked for.
+        if (($issue = $this->approvalIssue($contract, $v)) !== null) throw $issue;
+        [$vid, $removed] = $this->addCleanCopy($c, $id, $v, t('contracts.agreed_clean_note', (int)$v['version_no'], $who));
         $this->logEvent($id, $c, 'agreed_prepared', ['from' => (int)$v['version_no'], 'version' => (int)$this->version($id, $vid)['version_no'],
-                        'agreement' => (int)$a['id'], 'comments_removed' => count($ids)]);
+                        'agreement' => (int)$a['id'], 'comments_removed' => $removed]);
         // Anything a clean copy cannot fix (hidden text, outside content) still stops the lock, with the reasons shown.
         $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id']);
         return $vid;

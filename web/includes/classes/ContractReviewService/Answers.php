@@ -68,33 +68,18 @@ trait ContractReviewServiceAnswers
             $after = (string)$sg['after'];
             // A drafted edit's new text may be changed by legal before applying; where it goes never can.
             if (!empty($answer['draft']) && isset($afters[$i]) && is_string($afters[$i])) {
-                $after = mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', preg_replace('/\s+/u', ' ', mb_scrub($afters[$i], 'UTF-8')) ?? '') ?? ''), 0, 2000);
-                if ($after === '' && (string)$sg['before'] === '') throw new InvalidArgumentException('contracts.err_sug_empty');
-                if (self::looksLikeInstruction($after)) throw new InvalidArgumentException('contracts.err_text_instruction');
+                $after = $this->draftWording($afters[$i], (string)$sg['before']);
                 if ($after !== (string)$sg['after']) $answer['suggestions'][$i]['after_applied'] = $after;
             }
             $edits[] = ['paragraph' => $para, 'before' => (string)$sg['before'], 'after' => $after];
         }
         $author = mb_substr((string)($c['name'] ?? '') ?: 'Legal', 0, 120);
         $bytes = ContractDocx::applyEdits($this->contracts->versionBytes($v), $edits, $author, gmdate('Y-m-d\TH:i:s\Z'));
-        $tmp = tempnam(sys_get_temp_dir(), 'cas_');
-        try {
-            file_put_contents($tmp, $bytes);
-            $vid = $this->contracts->addVersion($c, $contractId, $tmp, $this->contracts->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                                t('contracts.applied_note', count($edits), (int)$v['version_no']));
-        } finally {
-            @unlink($tmp);
-        }
-        $this->contracts->copyCommentFlags((int)$v['id'], $vid);
-        $new = $this->contracts->version($contractId, $vid);
-        foreach ($indexes as $i) $answer['suggestions'][$i]['applied_version'] = (int)$new['version_no'];
-        $this->db->query("UPDATE contract_ai_questions SET answer = :a WHERE id = :id", [':a' => $this->enc()->encrypt($answer), ':id' => $questionId]);
-        // A drafted edit names its playbook clause, so the vendor risk card can show it as added.
+        $vid = $this->saveApplied($c, $contractId, $v, $bytes, count($edits));
+        $no = (int)$this->contracts->version($contractId, $vid)['version_no'];
+        foreach ($indexes as $i) $answer['suggestions'][$i]['applied_version'] = $no;
         $draftKey = is_string($answer['draft']['key'] ?? null) && preg_match('/^[a-z0-9_]{1,64}$/', $answer['draft']['key']) ? $answer['draft']['key'] : null;
-        $this->contracts->logEvent($contractId, $c, 'ai_suggestions_applied', ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'],
-                                   'question_id' => $questionId, 'count' => count($edits)] + ($draftKey ? ['key' => $draftKey] : []));
-        Auth::recordEvent($c['uid'] ?: null, 'contract_ai_suggestions_applied', 'contracts', $contractId,
-                          ['new' => ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'question_id' => $questionId, 'count' => count($edits)]]);
+        $this->markApplied($c, $contractId, $questionId, $answer, $no, (int)$v['version_no'], count($edits), $draftKey);
         return $vid;
     }
 

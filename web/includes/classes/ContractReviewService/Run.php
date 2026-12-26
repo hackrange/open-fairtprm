@@ -4,6 +4,9 @@
 
 trait ContractReviewServiceRun
 {
+    /** Where the steps of a run are shown, when a page waits for them. */
+    public ?ContractReviewProgress $progress = null;
+
     /**
      * Run a review of one version. Returns the review id. A failed AI call or
      * an unusable answer is stored as a failed review and rethrown as an
@@ -29,6 +32,7 @@ trait ContractReviewServiceRun
         $docChars = array_sum(array_map(fn($p) => mb_strlen($p['text']), $paras));
         if (!$paras) throw new RuntimeException('contracts.err_ai_empty');
         if ($docChars > self::MAX_DOC_CHARS) throw new RuntimeException('contracts.err_ai_too_long');
+        $this->progress?->lines(['read' => [t('contracts.pg_read', (int)$v['version_no'], count($paras)), 'done']]);
 
         // Changes from the base version, both sides as a reader sees them.
         $base = $this->baseVersion($contractId, $v);
@@ -66,6 +70,12 @@ trait ContractReviewServiceRun
             if ($because) $item['required_because'] = ContractVendorRisk::promptLabels($because);
             return $item;
         }, $playbook);
+        // Every step of this run in order, the ones ahead as waiting.
+        $steps = $base ? ['compare' => [t('contracts.pg_compare', (int)$base['version_no'], count($changes)), 'done']] : [];
+        if ($riskKeys) $steps['risk'] = [t('contracts.pg_risk', count($riskKeys)), 'done'];
+        foreach ($pbItems as $p) $steps['c:' . $p['key']] = [$p['title'], 'wait'];
+        if ($changes) $steps['changes'] = [t('contracts.pg_changes', count($changes)), 'wait'];
+        $this->progress?->lines($steps + ['overview' => [t('contracts.pg_overview'), 'wait'], 'quotes' => [t('contracts.pg_quotes'), 'wait']]);
         $injection = self::injectionScan($view);
         $row = [
             'contract_id' => $contractId, 'version_id' => $versionId, 'base_version_id' => $base ? (int)$base['id'] : null,
@@ -110,13 +120,15 @@ trait ContractReviewServiceRun
             $queue = array_chunk($items, max(1, $size));
             while ($queue) {
                 $batch = array_shift($queue);
+                $this->batchProgress($task, $batch, null, count($out), count($items));
                 $d = $ask($task, [$task === 'clauses' ? 'playbook' : 'changes' => $batch]);
                 if ($d !== null) {
                     $want = array_flip(array_column($batch, $idKey));
                     foreach ($d[$task] as $x) if (is_array($x) && isset($want[(string)($x[$task === 'clauses' ? 'key' : 'id'] ?? '')])) $out[] = $x;
+                    $this->batchProgress($task, $batch, $d[$task], count($out), count($items));
                     continue;
                 }
-                if (count($batch) === 1) { $failedItems[$task][] = (string)$batch[0][$idKey]; continue; }
+                if (count($batch) === 1) { $failedItems[$task][] = (string)$batch[0][$idKey]; $this->batchProgress($task, $batch, [], count($out), count($items)); continue; }
                 $half = (int)ceil(count($batch) / 2);
                 $split = $split ? min($split, $half) : $half;
                 array_unshift($queue, array_slice($batch, 0, $half), array_slice($batch, $half));
@@ -142,8 +154,10 @@ trait ContractReviewServiceRun
                             'favors' => (string)($x['favors'] ?? ''), 'effect' => mb_substr((string)($x['effect'] ?? ''), 0, 400)];
                 }, $gotChanges),
             ];
+            $this->progress?->lines(['overview' => [null, 'run']]);
             $ov = $ask('overview', ['playbook_titles' => array_column($pbItems, 'title'), 'findings' => $findings]);
             if ($ov === null) $overviewFailed = true;
+            $this->progress?->lines(['overview' => [null, $ov === null ? 'fail' : 'done'], 'quotes' => [null, 'run']]);
             if ($ok === 0) throw new RuntimeException('contracts.err_ai_parse');
         } catch (RuntimeException $e) {
             $row['cost_usd'] = $cost;
@@ -201,8 +215,27 @@ trait ContractReviewServiceRun
             $this->db->rollback();
             throw $e;
         }
+        $this->progress?->lines(['quotes' => [null, 'done']]);
         Auth::recordEvent($c['uid'] ?: null, 'contract_ai_review', 'contracts', $contractId,
                           ['new' => ['version' => (int)$v['version_no'], 'review_id' => $id, 'model' => $row['model'], 'high' => $high]]);
         return $id;
+    }
+
+    /** Show a batch as being checked ($found null), or what came back for it. */
+    private function batchProgress(string $task, array $batch, ?array $found, int $done, int $of): void
+    {
+        if (!$this->progress) return;
+        if ($task === 'changes') {
+            $this->progress->lines(['changes' => [null, $found !== null && $done >= $of ? 'done' : 'run', "$done / $of"]]);
+            return;
+        }
+        $status = $found === null ? [] : array_column(array_filter($found, 'is_array'), 'status', 'key');
+        $steps = [];
+        foreach ($batch as $p) {
+            $s = $status[$p['key']] ?? null;
+            $steps['c:' . $p['key']] = $found === null ? [null, 'run']
+                : (is_string($s) && in_array($s, self::CLAUSE_STATUS, true) ? [null, 'done', t('contracts.ai_status_' . $s), ['meets' => 'good', 'fallback' => 'good', 'deviates' => 'warn', 'missing' => 'warn'][$s] ?? ''] : [null, 'fail']);
+        }
+        $this->progress->lines($steps);
     }
 }
