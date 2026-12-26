@@ -136,13 +136,22 @@ class ContractApprovalRouting
     }
 
     /**
+     * Do the rules hold this package to its terms? When one applies now, and when one was behind the package: a value
+     * lowered out of the rule's reach, or a rule switched off since, does not make the approval one for other terms.
+     */
+    public function bound(array $contract, int $packageId): bool
+    {
+        return $this->matched($contract) || $this->db->fetchOne("SELECT 1 FROM contract_approvals WHERE package_id = :p AND rule_id IS NOT NULL LIMIT 1", [':p' => $packageId]);
+    }
+
+    /**
      * Why an approved package no longer counts for this contract: '' (it counts), or an error key.
      * $p: the package row. Packages from before the rules existed carry no terms fingerprint and are not judged on it.
      */
     public function standing(array $contract, array $p): string
     {
         // With no rule in play the legal side chose the approvers freely: nothing to hold the package to.
-        if (!$this->matched($contract)) return '';
+        if (!$this->bound($contract, (int)$p['id'])) return '';
         if (($p['terms_hash'] ?? null) !== null && $p['terms_hash'] !== '' && !hash_equals((string)$p['terms_hash'], self::termsHash($contract))) return 'contracts.err_ap_stale_terms';
         if ($this->gaps($contract, (int)$p['id'])) return 'contracts.err_ap_rule_gap';
         return '';

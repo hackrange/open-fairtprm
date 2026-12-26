@@ -137,10 +137,12 @@ trait APIServiceSwaggerPaths
             '/contracts/renewals' => [
                 'get' => [
                     'summary' => 'Contracts coming up for renewal',
-                    'description' => 'Signed contracts whose notice deadline or expiration falls within within_days, or has passed, soonest first.',
+                    'description' => 'Signed contracts whose notice deadline or expiration falls within within_days, or has passed, soonest first. total counts them all; next_offset is the offset of the next page, or null.',
                     'tags' => ['CLM'],
-                    'parameters' => [['name' => 'within_days', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 120, 'minimum' => 1, 'maximum' => 365]]],
-                    'responses' => ['200' => ['description' => 'data[]']],
+                    'parameters' => [['name' => 'within_days', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 120, 'minimum' => 1, 'maximum' => 365]],
+                                     ['name' => 'limit', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 500, 'minimum' => 1, 'maximum' => 500]],
+                                     ['name' => 'offset', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 0, 'minimum' => 0]]],
+                    'responses' => ['200' => ['description' => 'data[], total, next_offset']],
                 ],
             ],
             '/contracts/{id}' => [

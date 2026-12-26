@@ -62,7 +62,7 @@ trait ContractServiceVersions
                   LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                   LEFT JOIN users o ON o.id = c.legal_owner_id"
              . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
-             . " ORDER BY c.updated_at DESC LIMIT 1000";
+             . " ORDER BY c.updated_at DESC, c.id DESC";
         return $this->db->fetchAll($sql, $p);
     }
 

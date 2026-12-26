@@ -35,6 +35,8 @@ require __DIR__ . '/users/actions.php';
 $allUsers = $db->fetchAll('SELECT id, username, email, full_name, is_active, is_admin, is_super_admin, totp_enabled, last_login,
     account_locked_until FROM users
     WHERE departed_at IS NULL ORDER BY id');
+$umPictures = new UserPicture($db);
+$umPictures->preload(array_column($allUsers, 'id'));
 $umHandoverOpen = (new UserDepartureService($db))->openCount();
 // One account per email is a database rule; shared addresses left from before it are named until fixed.
 $umEmailRule = $acl->emailUniqueState();
@@ -136,7 +138,7 @@ $userGroupAssignments = $acl->getAllUserGroups();
         <tbody id="usersTableBody">
             <?php foreach ($allUsers as $u): ?>
             <tr class="user-row" data-username="<?php echo e(strtolower($u['username'])); ?>" data-fullname="<?php echo e(strtolower($u['full_name'])); ?>" data-email="<?php echo e(strtolower($u['email'])); ?>" data-groups="<?php echo e(strtolower(implode(' ', $userGroupAssignments[$u['id']] ?? []))); ?>" data-superadmin="<?php echo $u['is_super_admin'] ? '1' : '0'; ?>" data-active="<?php echo $u['is_active'] ? '1' : '0'; ?>">
-                <td><strong><?php echo e($u['username']); ?></strong></td>
+                <td><?php echo $umPictures->circle((int)$u['id']); ?><strong><?php echo e($u['username']); ?></strong></td>
                 <td><?php echo e($u['full_name']); ?></td>
                 <td><?php echo e($u['email']); ?></td>
                 <td>

@@ -36,49 +36,81 @@ trait ContractImportActivate
     /**
      * Activate imported contracts: from now on they are like any other contract (lists, renewals, notices, the
      * API), and their signed copies are filed with the vendor. A contract under a master that stays inactive is not
-     * activated. Returns [activated ids, [id => error key]].
+     * activated. The chosen agreements that belong together (a master and what is under it) are activated in one
+     * step: all of them or none. Returns [activated ids, [id => error key]].
      */
     public function activate(array $c, array $ids): array
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         if (!$ids) throw new InvalidArgumentException('contracts.act_err_none');
-        $parent = [];
-        foreach ($this->db->fetchAll("SELECT id, parent_contract_id p FROM contracts WHERE id IN (" . implode(',', $ids) . ")") as $r) $parent[(int)$r['id']] = (int)$r['p'];
-        // Masters first, so their orders can be activated in the same step.
-        $depth = function (int $id) use ($parent): int { $d = 0; $seen = []; while (!empty($parent[$id]) && isset($parent[$parent[$id]]) && !isset($seen[$id])) { $seen[$id] = 1; $id = $parent[$id]; $d++; } return $d; };
-        usort($ids, fn($a, $b) => $depth($a) <=> $depth($b) ?: $a <=> $b);
         $done = []; $err = [];
-        $sig = new ContractSignatureService($this->db, $this->svc);
-        foreach ($ids as $id) {
+        foreach ($this->families($ids) as $family) {
+            $at = 0;
             $this->db->beginTransaction();
             try {
-                $k = $this->db->fetchOne("SELECT id, title, restricted, legal_owner_id, requested_by, inactive, parent_contract_id FROM contracts WHERE id = :c FOR UPDATE", [':c' => $id]);
-                if (!$k || !ContractPolicy::handlesInactive($c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
-                if (empty($k['inactive'])) throw new RuntimeException('contracts.act_err_active');
-                if ($k['parent_contract_id'] && (int)($this->db->fetchOne("SELECT inactive FROM contracts WHERE id = :p", [':p' => (int)$k['parent_contract_id']])['inactive'] ?? 0) === 1) {
-                    throw new RuntimeException('contracts.act_err_parent');
-                }
-                $this->db->query("UPDATE contracts SET inactive = 0, activated_by = :u, activated_at = UTC_TIMESTAMP() WHERE id = :c", [':u' => (int)$c['uid'], ':c' => $id]);
-                $this->svc->logEvent($id, $c, 'activated', []);
+                $in = implode(',', $family);
+                // Locked in one order, so that two people activating at once wait for each other
+                $this->db->fetchAll("SELECT id FROM contracts WHERE id IN ($in) ORDER BY id FOR UPDATE");
+                $was = [];
+                foreach ($family as $at) if (!$this->activateOne($c, $at)) $was[] = $at;
+                // Checked at the end: a master of the family is active by now, whatever the order
+                $bad = $this->db->fetchOne("SELECT k.id FROM contracts k JOIN contracts m ON m.id = k.parent_contract_id WHERE k.id IN ($in) AND m.inactive = 1 ORDER BY k.id LIMIT 1");
+                if ($bad) { $at = (int)$bad['id']; throw new RuntimeException('contracts.act_err_parent'); }
                 $this->db->commit();
-                $done[] = $id;
+                // Active before: said, and no reason to hold back the others
+                foreach ($was as $id) $err[$id] = 'contracts.act_err_active';
+                $family = array_values(array_diff($family, $was));
             } catch (Throwable $e) {
-                $this->db->rollback();
+                if ($this->db->inTransaction()) $this->db->rollback();
                 $m = $e->getMessage();
-                if (!str_starts_with($m, 'contracts.')) { error_log('contract activate ' . $id . ': ' . $m); $m = 'contracts.err_generic'; }
-                $err[$id] = $m;
+                if (!str_starts_with($m, 'contracts.')) { error_log('contract activate ' . $at . ': ' . $m); $m = 'contracts.err_generic'; }
+                // The one that failed first, so that its reason is the one shown
+                if ($at) $err[$at] = $m;
+                foreach ($family as $id) $err[$id] ??= $at ? 'contracts.act_err_family' : $m;
                 continue;
             }
-            Auth::recordEvent((int)$c['uid'], 'contract_activated', 'contracts', $id, ['old' => ['inactive' => 1], 'new' => ['inactive' => 0]]);
-            foreach ($this->db->fetchAll("SELECT id FROM contract_signature_requests WHERE contract_id = :c AND status = 'completed' AND vendor_document_id IS NULL", [':c' => $id]) as $s) {
-                try {
-                    $sig->fileWithVendor($c, $id, (int)$s['id']);
-                } catch (Throwable $e) {
-                    if ($e->getMessage() !== 'contracts.err_file_no_vendor') error_log('contract activate ' . $id . ': copy not filed: ' . $e->getMessage());
-                }
-            }
+            foreach ($family as $id) { $done[] = $id; $this->afterActivation($c, $id); }
         }
         return [$done, $err];
+    }
+
+    /** The chosen contracts in groups that hang together by their master agreements; ids ascending in each. */
+    private function families(array $ids): array
+    {
+        sort($ids);
+        $of = array_combine($ids, $ids);
+        $root = function (int $x) use (&$of): int { while ($of[$x] !== $x) $x = $of[$x]; return $x; };
+        foreach ($this->db->fetchAll("SELECT id, parent_contract_id p FROM contracts WHERE parent_contract_id IS NOT NULL AND id IN (" . implode(',', $ids) . ")") as $r) {
+            if (isset($of[(int)$r['p']])) $of[$root((int)$r['id'])] = $root((int)$r['p']);
+        }
+        $out = [];
+        foreach ($ids as $id) $out[$root($id)][] = $id;
+        return array_values($out);
+    }
+
+    /** Inside the caller's transaction. False when it was active already. */
+    private function activateOne(array $c, int $id): bool
+    {
+        $k = $this->db->fetchOne("SELECT id, title, restricted, legal_owner_id, requested_by, inactive FROM contracts WHERE id = :c", [':c' => $id]);
+        if (!$k || !ContractPolicy::handlesInactive($c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
+        if (empty($k['inactive'])) return false;
+        $this->db->query("UPDATE contracts SET inactive = 0, activated_by = :u, activated_at = UTC_TIMESTAMP() WHERE id = :c", [':u' => (int)$c['uid'], ':c' => $id]);
+        $this->svc->logEvent($id, $c, 'activated', []);
+        return true;
+    }
+
+    /** What follows once it is saved: the audit log, and the signed copies go to the vendor's documents. */
+    private function afterActivation(array $c, int $id): void
+    {
+        Auth::recordEvent((int)$c['uid'], 'contract_activated', 'contracts', $id, ['old' => ['inactive' => 1], 'new' => ['inactive' => 0]]);
+        $sig = new ContractSignatureService($this->db, $this->svc);
+        foreach ($this->db->fetchAll("SELECT id FROM contract_signature_requests WHERE contract_id = :c AND status = 'completed' AND vendor_document_id IS NULL", [':c' => $id]) as $s) {
+            try {
+                $sig->fileWithVendor($c, $id, (int)$s['id']);
+            } catch (Throwable $e) {
+                if ($e->getMessage() !== 'contracts.err_file_no_vendor') error_log('contract activate ' . $id . ': copy not filed: ' . $e->getMessage());
+            }
+        }
     }
 }

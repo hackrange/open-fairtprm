@@ -290,6 +290,8 @@
     </ul>
     <h3>浅色或深色</h3>
     <p>在 <span class="field-label">外观</span> 卡片上选择 <span class="field-label">跟随系统</span>（默认，跟随您的设备）、<span class="field-label">浅色</span> 或 <span class="field-label">深色</span>，然后点击 <span class="btn-label">保存外观</span>。</p>
+    <h3>个人资料图片</h3>
+    <p>在 <span class="field-label">个人资料图片</span> 卡片上，您可以添加不超过 10 MB 的 JPEG、PNG 或 WebP 图片。图片会裁剪成小正方形，照片中隐藏的信息（例如地点）会被删除，已登录的人员会在您的姓名旁看到圆形图片。您可以随时将其移除。</p>
 </div>
 
 

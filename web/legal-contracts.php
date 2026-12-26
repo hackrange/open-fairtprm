@@ -80,6 +80,10 @@ if ($clmView === 'renewals') {
         $clmRenewals = array_values(array_filter($clmRenewals, fn($r) => mb_stripos($r['title'] . ' ' . $r['vendor_name'] . ' ' . $r['counterparty_name'] . ' ' . $r['external_ref'], $clmSearch) !== false));
     }
 }
+// The page shows 200 at a time; the CSV holds all of them
+$clmPages = max(1, (int)ceil(count($clmView === 'renewals' ? $clmRenewals : $clmRows) / 200));
+$clmPage = is_string($_GET['page'] ?? null) && ctype_digit($_GET['page']) ? min($clmPages, max(1, (int)$_GET['page'])) : 1;
+$clmFrom = ($clmPage - 1) * 200;
 // CSV of the list as filtered (spreadsheet formulas neutralized).
 if (($_GET['export'] ?? '') === 'csv') {
     $cell = function ($v): string {
@@ -338,7 +342,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                         <th><?php echo e(t('contracts.col_owners')); ?></th>
                     </tr></thead>
                     <tbody>
-                    <?php foreach ($clmRenewals as $r): $sd = $r['standing']; ?>
+                    <?php foreach (array_slice($clmRenewals, $clmFrom, 200) as $r): $sd = $r['standing']; ?>
                         <tr data-contract-id="<?php echo (int)$r['id']; ?>" data-level="<?php echo e($sd['level']); ?>">
                             <td><a href="legal-contract.php?id=<?php echo (int)$r['id']; ?>#renewal"><?php echo e($r['title']); ?></a><div class="clm-sub"><?php echo e(t('contracts.type_' . $r['contract_type'])); ?><?php echo $r['external_ref'] ? ' · ' . e($r['external_ref']) : ''; ?></div></td>
                             <td><?php echo e($r['vendor_name'] ?: $r['counterparty_name']); ?></td>
@@ -370,7 +374,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                         <th><?php echo e(t('contracts.col_expires')); ?></th>
                     </tr></thead>
                     <tbody>
-                    <?php foreach ($clmRows as $r): ?>
+                    <?php foreach (array_slice($clmRows, $clmFrom, 200) as $r): ?>
                         <tr data-contract-id="<?php echo (int)$r['id']; ?>">
                             <td><a href="legal-contract.php?id=<?php echo (int)$r['id']; ?>"><?php echo e($r['title']); ?></a><?php if (!empty($r['restricted'])): ?> <span class="clm-pill clm-st-terminated" data-restricted="1"><?php echo e(t('contracts.acc_restricted_pill')); ?></span><?php endif; ?></td>
                             <td><?php echo e(t('contracts.type_' . $r['contract_type'])); ?></td>
@@ -392,6 +396,13 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?php endif; ?>
+                <?php if ($clmPages > 1): ?>
+                <nav id="clmPages" style="display:flex; gap:14px; align-items:center; margin-top:12px;">
+                    <?php if ($clmPage > 1): ?><a class="clm-tab" rel="prev" href="legal-contracts.php?<?php echo e($clmQs . '&page=' . ($clmPage - 1)); ?>"><?php echo e(t('admin_activity-log.previous')); ?></a><?php endif; ?>
+                    <span><?php echo e(t('admin_activity-log.page_of', $clmPage, $clmPages)); ?></span>
+                    <?php if ($clmPage < $clmPages): ?><a class="clm-tab" rel="next" href="legal-contracts.php?<?php echo e($clmQs . '&page=' . ($clmPage + 1)); ?>"><?php echo e(t('admin_activity-log.next')); ?></a><?php endif; ?>
+                </nav>
                 <?php endif; ?>
             </main>
         </div>

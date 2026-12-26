@@ -290,6 +290,8 @@
     </ul>
     <h3>Claro ou escuro</h3>
     <p>No cartão <span class="field-label">Aparência</span>, escolha <span class="field-label">Igual ao sistema</span> (o padrão, segue o seu dispositivo), <span class="field-label">Claro</span> ou <span class="field-label">Escuro</span> e clique em <span class="btn-label">Salvar aparência</span>.</p>
+    <h3>Foto do perfil</h3>
+    <p>No cartão <span class="field-label">Foto do perfil</span>, você pode adicionar uma imagem JPEG, PNG ou WebP de até 10 MB. Ela é recortada em um pequeno quadrado, os dados ocultos da foto, como o local, são removidos, e as pessoas conectadas a veem como um círculo ao lado do seu nome. Você pode removê-la a qualquer momento.</p>
 </div>
 
 

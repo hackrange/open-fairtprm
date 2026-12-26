@@ -252,14 +252,19 @@ if ($method === 'GET' && $sub === null) {
 if ($method === 'GET' && $sub === 'renewals') {
     $within = $_GET['within_days'] ?? '120';
     if (!is_string($within) || !ctype_digit($within) || (int)$within < 1 || (int)$within > 365) apiError(400, 'Invalid within_days (1 to 365)');
-    $ids = array_map(fn($r) => (int)$r['id'], $clmRenew->upcoming((int)$within));
+    foreach (['limit' => '500', 'offset' => '0'] as $k => $d) if (!is_string($_GET[$k] ?? $d) || !ctype_digit($_GET[$k] ?? $d)) apiError(400, 'Invalid ' . $k);
+    $limit = min(500, max(1, (int)($_GET['limit'] ?? 500)));
+    $offset = min(1000000, (int)($_GET['offset'] ?? 0));
+    $all = array_map(fn($r) => (int)$r['id'], $clmRenew->upcoming((int)$within));
+    $ids = array_slice($all, $offset, $limit);
     $rows = [];
     if ($ids) {
         [$vis, $vp] = ContractPolicy::actorScope('c');
         $byId = array_column($db->fetchAll(API_CLM_SELECT . ' WHERE c.id IN (' . implode(',', $ids) . ") AND $vis", $vp), null, 'id');
         foreach ($ids as $id) if (isset($byId[$id])) $rows[] = apiClmOut($byId[$id]);
     }
-    apiSuccess(['data' => $rows, 'total' => count($rows), 'within_days' => (int)$within]);
+    apiSuccess(['data' => $rows, 'total' => count($all), 'within_days' => (int)$within, 'limit' => $limit, 'offset' => $offset,
+                'next_offset' => $offset + $limit < count($all) ? $offset + $limit : null]);
 }
 
 if ($sub !== null && !ctype_digit((string)$sub)) apiError(404, 'Contract resource not found');

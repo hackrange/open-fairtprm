@@ -41,6 +41,22 @@
                             </form>
                         </div>
 
+                        <div class="card" id="pictureCard">
+                            <h3><?php echo e(t('profile.picture_title')); ?></h3>
+                            <p style="color: #666; margin-bottom: 15px;"><?php echo e(t('profile.picture_intro')); ?></p>
+                            <?php $myPicture = (new UserPicture($db))->circle((int)$user['id'], 96); ?>
+                            <form method="POST" action="profile.php" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                <?php if ($myPicture): ?><div style="margin-bottom: 15px;"><?php echo $myPicture; ?></div><?php endif; ?>
+                                <div class="form-group">
+                                    <label for="picture"><?php echo e(t('profile.picture_label')); ?></label>
+                                    <input type="file" id="picture" name="picture" class="form-control" accept="image/jpeg,image/png,image/webp">
+                                </div>
+                                <button type="submit" name="save_picture" class="btn btn-primary"><?php echo e(t('profile.picture_save')); ?></button>
+                                <?php if ($myPicture): ?><button type="submit" name="remove_picture" class="btn btn-secondary"><?php echo e(t('profile.picture_remove')); ?></button><?php endif; ?>
+                            </form>
+                        </div>
+
                         <div class="card">
                             <h3><?php echo e(t('profile.lang.title')); ?></h3>
                             <p style="color: #666; margin-bottom: 15px;"><?php echo e(t('profile.lang.intro')); ?></p>

@@ -8991,6 +8991,16 @@ CREATE TABLE IF NOT EXISTS `user_signatures` (
     CONSTRAINT `fk_usig_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The picture a person puts on their profile. It goes with the account.
+CREATE TABLE IF NOT EXISTS `user_pictures` (
+    `user_id` INT(10) UNSIGNED NOT NULL,
+    `picture` MEDIUMBLOB NOT NULL COMMENT 'encrypted JPEG, 256 x 256',
+    `version` CHAR(32) NOT NULL COMMENT 'random, part of the address',
+    `updated_at` DATETIME NOT NULL COMMENT 'UTC',
+    PRIMARY KEY (`user_id`),
+    CONSTRAINT `fk_user_pictures_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- An our-side signer who is a signing authority in the app (signs from Pending Signatures, not an emailed link).
 SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
    AND table_name = 'contract_signers' AND column_name = 'user_id') = 0,

@@ -54,12 +54,18 @@ class ContractApprovalService
         return $this->db->fetchOne("SELECT id, version_no, sha256 FROM contract_versions WHERE contract_id = :c ORDER BY version_no DESC LIMIT 1", [':c' => $contractId]) ?: null;
     }
 
-    /** The package that counts for the gate: the newest one not withdrawn. */
+    /**
+     * The package in play for the gate: the newest one not withdrawn. 'superseded' = a newer request was made and
+     * withdrawn: this one still holds the contract back, but its approval no longer counts.
+     */
     public function current(int $contractId): ?array
     {
-        return $this->db->fetchOne(
-            "SELECT p.*, v.version_no, v.sha256 AS version_sha256 FROM contract_approval_packages p JOIN contract_versions v ON v.id = p.version_id
-              WHERE p.contract_id = :c AND p.status <> 'withdrawn' ORDER BY p.id DESC LIMIT 1", [':c' => $contractId]) ?: null;
+        $p = $this->db->fetchOne(
+            "SELECT p.*, v.version_no, v.sha256 AS version_sha256,
+                    EXISTS (SELECT 1 FROM contract_approval_packages n WHERE n.contract_id = p.contract_id AND n.id > p.id) AS superseded
+               FROM contract_approval_packages p JOIN contract_versions v ON v.id = p.version_id
+              WHERE p.contract_id = :c AND p.status <> 'withdrawn' ORDER BY p.id DESC LIMIT 1", [':c' => $contractId]);
+        return $p ?: null;
     }
 
     /** Every package of a contract, newest first, each with its approvers. */
@@ -162,9 +168,9 @@ class ContractApprovalService
         // The approval is for one file: it must still be the newest version, byte for byte.
         $new = $this->newestVersion($contractId);
         if (!$new || (int)$new['id'] !== (int)$p['version_id'] || !hash_equals((string)$p['sha256'], (string)$p['version_sha256'])) throw new RuntimeException('contracts.err_ap_stale');
-        // And for the terms the approval rules look at: a changed value or type means asking again.
+        // And for the terms it was asked for: a changed value or type means asking again.
         $routing = new ContractApprovalRouting($this->db);
-        if ($routing->matched($kk) && (string)($p['terms_hash'] ?? '') !== '' && !hash_equals((string)$p['terms_hash'], ContractApprovalRouting::termsHash($kk))) {
+        if ($routing->bound($kk, $packageId) && (string)($p['terms_hash'] ?? '') !== '' && !hash_equals((string)$p['terms_hash'], ContractApprovalRouting::termsHash($kk))) {
             throw new RuntimeException('contracts.err_ap_stale_terms');
         }
         $ask = [];
@@ -315,6 +321,7 @@ class ContractApprovalService
         $ok = $p['status'] === 'approved' && hash_equals((string)$p['sha256'], (string)$p['version_sha256'])
             && ((int)$p['version_id'] === $versionId || ($coveredBy && (int)$p['version_id'] === $coveredBy));
         if (!$ok) throw new RuntimeException($p['status'] === 'approved' ? 'contracts.err_ap_gate_version' : 'contracts.err_ap_gate');
+        if ($p['superseded']) throw new RuntimeException($k && $routing->matched($k) ? 'contracts.err_ap_required_rule' : 'contracts.err_ap_gate');
         if ($k && ($why = $routing->standing($k, $p)) !== '') throw new RuntimeException($why);
         return ['state' => 'approved', 'package' => (int)$p['id'], 'version' => (int)$p['version_no'], 'sha256' => (string)$p['sha256']];
     }
@@ -330,19 +337,21 @@ class ContractApprovalService
               WHERE a.user_id = :u AND a.status = 'pending' AND $w
                 AND a.step_no = (SELECT MIN(a2.step_no) FROM contract_approvals a2 WHERE a2.package_id = a.package_id
                                   AND (a2.status = 'pending' OR (a2.status = 'reassigned' AND a2.replaced_by IS NULL)))
-              ORDER BY p.created_at LIMIT 100", [':u' => $uid] + $p);
+              ORDER BY p.created_at, p.id", [':u' => $uid] + $p);
     }
 
     /**
-     * Checked when a locked version is sent for signature: '' or why not (i18n key). With a rule that applies, the
-     * newest approved package must still stand for the contract's terms and the rules as they are now.
+     * Checked when a locked version is sent for signature: '' or why not (i18n key). The package in play must still
+     * stand for the contract's terms and the rules as they are now. An older approval never stands in for one that was
+     * rejected or is still open.
      */
     public function dispatchIssue(array $contract): string
     {
         $routing = new ContractApprovalRouting($this->db);
-        if (!$routing->matched($contract)) return '';
-        $p = $this->db->fetchOne("SELECT * FROM contract_approval_packages WHERE contract_id = :c AND status = 'approved' ORDER BY id DESC LIMIT 1", [':c' => (int)$contract['id']]);
-        return $p ? $routing->standing($contract, $p) : 'contracts.err_ap_required_rule';
+        $p = $this->current((int)$contract['id']);
+        if (!$p || $p['superseded']) return $routing->matched($contract) ? 'contracts.err_ap_required_rule' : ($p ? 'contracts.err_ap_gate' : '');
+        if ($p['status'] !== 'approved') return 'contracts.err_ap_gate';
+        return $routing->standing($contract, $p);
     }
 
     /** Best effort: the request stands even when the email cannot be sent. */

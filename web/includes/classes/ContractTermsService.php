@@ -56,12 +56,18 @@ class ContractTermsService
         return $out;
     }
 
-    /** Does the parent line of this contract go on past the DEPTH agreements that lineage() reads? */
+    /** Is the parent line not complete: longer than the DEPTH agreements that lineage() reads, or running in a circle? */
     private function lineCut(array $lineage): bool
     {
-        if (count($lineage) < self::DEPTH) return false;
-        $up = (int)($this->db->fetchOne("SELECT parent_contract_id p FROM contracts WHERE id = :id", [':id' => (int)end($lineage)])['p'] ?? 0);
-        return $up > 0 && !in_array($up, $lineage, true);
+        if (!$lineage) return false;
+        return (int)($this->db->fetchOne("SELECT parent_contract_id p FROM contracts WHERE id = :id", [':id' => (int)end($lineage)])['p'] ?? 0) > 0;
+    }
+
+    /** Do agreements that reach this contract amend or supersede each other in a circle? Then none of them governs. */
+    private static function circle(array $reach, array $rels, int $contractId): bool
+    {
+        foreach ($reach as $id) if (self::actsOn((int)$id, (int)$id, $rels, $contractId)) return true;
+        return false;
     }
 
     /** Are more agreements stacked above this one than can be read? Then no term of it can be answered. */
@@ -143,7 +149,7 @@ class ContractTermsService
             $cand[(int)$r['id']] = $r;
         }
         $out = $none; $out['unconfirmed'] = $unconfirmed;
-        $out['cut'] = $this->lineCut($lineage);
+        $out['cut'] = $this->lineCut($lineage) || self::circle($reach, $rels, $contractId);
         if (!$cand && !$out['cut']) return $out;
         foreach ($cand as $r) {
             if (!ContractPolicy::sees($this->db, $ctx, ['id' => (int)$r['contract_id'], 'restricted' => (int)$r['restricted'], 'legal_owner_id' => $r['legal_owner_id']])) {
@@ -168,7 +174,7 @@ class ContractTermsService
         $out['standing'] = $standing;
         $out['overridden'] = array_values(array_intersect_key($cand, $over));
         $sig = array_unique(array_map(fn($r) => self::valueKey($r), $standing));
-        // The line of agreements is longer than what was read: whatever was found may not be the whole answer.
+        // The line of agreements is not complete or runs in a circle: whatever was found may not be the whole answer.
         if ($out['cut']) $out['state'] = 'conflict';
         elseif (count($sig) === 1) { $out['state'] = 'ok'; $out['value'] = $standing[0]; }
         else $out['state'] = 'conflict';

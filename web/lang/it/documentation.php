@@ -290,6 +290,8 @@
     </ul>
     <h3>Chiaro o scuro</h3>
     <p>Nel riquadro <span class="field-label">Aspetto</span> scegli <span class="field-label">Come il sistema</span> (impostazione predefinita, segue il dispositivo), <span class="field-label">Chiaro</span> o <span class="field-label">Scuro</span>, quindi fai clic su <span class="btn-label">Salva aspetto</span>.</p>
+    <h3>Foto del profilo</h3>
+    <p>Nel riquadro <span class="field-label">Foto del profilo</span> puoi aggiungere un'immagine JPEG, PNG o WebP fino a 10 MB. Viene ritagliata in un piccolo quadrato, i dati nascosti nella foto, come il luogo, vengono rimossi e chi ha effettuato l'accesso la vede come un cerchio accanto al tuo nome. Puoi rimuoverla in qualsiasi momento.</p>
 </div>
 
 

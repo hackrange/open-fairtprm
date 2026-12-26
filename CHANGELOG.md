@@ -86,6 +86,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Profile picture.** Everyone can add a picture on the Profile page. It shows
+  as a small circle beside the name in user management. The picture is redrawn
+  small, without the place and other data hidden in a photo, stored encrypted,
+  shown only to people who are signed in, and deleted when the person leaves.
 - **FAIR: clean up duplicate analyses.** The FAIR dashboard lists vendors with
   more than one analysis for administrators. The ones that are not kept become
   part of the history of the one that is.
@@ -1013,6 +1017,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Contract approvals hold when the terms change.** A contract whose value or
+  type changed after a rule asked for approval needs a new approval, also when
+  no rule fits the new terms. An older approval no longer counts after a newer
+  request was withdrawn.
+- **Imported contracts that belong together are activated together.** When one
+  of them cannot be activated, none of that family is, and the page says so.
+- **Agreements linked in a circle.** The terms card shows a conflict instead of
+  an answer when parents or amendments point at each other.
+- **Complete contract lists.** Renewals, the contract list, its CSV file and
+  the list of approvals no longer stop at a fixed number of rows. The API for
+  renewals has `limit` and `offset` and returns the true `total`.
 - **Undoing a user import kept no FAIR analyses.** The analyses of the removed
   users were deleted with them. They now stay, with the administrator who undid
   the import as the author.

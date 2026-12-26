@@ -290,6 +290,8 @@
     </ul>
     <h3>Clair ou sombre</h3>
     <p>Sur la carte <span class="field-label">Apparence</span>, choisissez <span class="field-label">Comme le système</span> (option par défaut, suit votre appareil), <span class="field-label">Clair</span> ou <span class="field-label">Sombre</span>, puis cliquez sur <span class="btn-label">Enregistrer l'apparence</span>.</p>
+    <h3>Photo de profil</h3>
+    <p>Sur la carte <span class="field-label">Photo de profil</span>, vous pouvez ajouter une image JPEG, PNG ou WebP de 10 Mo au maximum. Elle est recadrée en un petit carré, les données cachées de la photo, comme le lieu, sont supprimées, et les personnes connectées la voient sous forme de cercle à côté de votre nom. Vous pouvez la supprimer à tout moment.</p>
 </div>
 
 

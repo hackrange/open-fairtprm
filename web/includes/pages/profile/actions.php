@@ -49,6 +49,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $error = $result['message'];
         }
+    } elseif (isset($_POST['save_picture'])) {
+        try {
+            (new UserPicture($db))->save((int)$user['id'], is_array($_FILES['picture'] ?? null) ? $_FILES['picture'] : []);
+            $success = t('profile.picture_saved');
+        } catch (Throwable $e) {
+            $error = t(str_starts_with($e->getMessage(), 'profile.') ? $e->getMessage() : 'profile.picture_failed');
+            if (!str_starts_with($e->getMessage(), 'profile.')) error_log('Profile picture: ' . $e->getMessage());
+        }
+    } elseif (isset($_POST['remove_picture'])) {
+        if ((new UserPicture($db))->remove((int)$user['id'])) $auth->audit($user['id'], 'profile_picture_removed', 'users', $user['id']);
+        $success = t('profile.picture_removed');
     } elseif (isset($_POST['update_profile'])) {
         $fullName = trim($_POST['full_name'] ?? '');
         // The email is the sign-in identity (SAML matches accounts on it): a user never changes their own. An

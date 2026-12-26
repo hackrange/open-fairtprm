@@ -102,6 +102,7 @@ trait LockdownSafePaths
         '/api/nav-index.php',
         '/api/signature-pending-file.php',
         '/api/my-signature.php',
+        '/api/user-picture.php',
         '/api/vat-validate.php',
         '/reports.php',
         '/download-pdf.php',

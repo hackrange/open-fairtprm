@@ -290,6 +290,8 @@
     </ul>
     <h3>Light or dark</h3>
     <p>On the <span class="field-label">Appearance</span> card choose <span class="field-label">Match system</span> (the default, follows your device), <span class="field-label">Light</span> or <span class="field-label">Dark</span>, and click <span class="btn-label">Save appearance</span>.</p>
+    <h3>Profile picture</h3>
+    <p>On the <span class="field-label">Profile picture</span> card you can add a JPEG, PNG or WebP picture of up to 10 MB. It is cut to a small square, details hidden in the photo such as the place are removed, and people who are signed in see it as a circle beside your name. You can remove it at any time.</p>
 </div>
 
 

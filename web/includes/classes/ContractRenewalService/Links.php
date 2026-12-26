@@ -11,12 +11,14 @@ trait ContractRenewalServiceLinks
 
     /**
      * Contracts to work on: in force (executed) with a notice deadline or
-     * expiration within $within days, or already past one, soonest first.
+     * expiration within $within days, or already past one, soonest first. All of them: the page and the API cut them
+     * into pages themselves and say how many there are.
      */
     public function upcoming(int $within = self::WINDOW_DAYS, ?string $today = null): array
     {
         $today = $today ?: self::today();
         $until = (new DateTime($today))->modify('+' . max(0, $within) . ' days')->format('Y-m-d');
+        [$due, $dp] = self::due($until);
         [$vis, $vp] = ContractPolicy::actorScope('c');
         $rows = $this->db->fetchAll("SELECT c.id, c.title, c.contract_type, c.status, c.counterparty_name, c.contract_value, c.currency,
                        c.effective_date, c.expiration_date, c.renewal_type, c.renewal_term_months, c.notice_period_days, c.notice_deadline,
@@ -26,11 +28,8 @@ trait ContractRenewalServiceLinks
                   LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                   LEFT JOIN users o ON o.id = c.legal_owner_id
                   LEFT JOIN users po ON po.id = c.procurement_owner_id
-                 WHERE c.status = 'executed' AND $vis
-                   AND ((c.expiration_date IS NOT NULL AND c.expiration_date <= :u1)
-                     OR (c.notice_deadline IS NOT NULL AND c.notice_deadline <= :u2))
-                 ORDER BY LEAST(COALESCE(c.notice_deadline, '9999-12-31'), COALESCE(c.expiration_date, '9999-12-31')), c.id
-                 LIMIT 2000", [':u1' => $until, ':u2' => $until] + $vp);
+                 WHERE $due AND $vis
+                 ORDER BY LEAST(COALESCE(c.notice_deadline, '9999-12-31'), COALESCE(c.expiration_date, '9999-12-31')), c.id", $dp + $vp);
         foreach ($rows as &$r) $r['standing'] = self::standing($r, $today);
         unset($r);
         usort($rows, fn($a, $b) => [$a['standing']['days'] ?? PHP_INT_MAX, (int)$a['id']] <=> [$b['standing']['days'] ?? PHP_INT_MAX, (int)$b['id']]);
@@ -39,7 +38,15 @@ trait ContractRenewalServiceLinks
 
     public function countUpcoming(?string $today = null): int
     {
-        return count($this->upcoming(self::WINDOW_DAYS, $today));
+        [$due, $dp] = self::due((new DateTime($today ?: self::today()))->modify('+' . self::WINDOW_DAYS . ' days')->format('Y-m-d'));
+        [$vis, $vp] = ContractPolicy::actorScope('c');
+        return (int)($this->db->fetchOne("SELECT COUNT(*) n FROM contracts c WHERE $due AND $vis", $dp + $vp)['n'] ?? 0);
+    }
+
+    /** In force, with a notice deadline or expiration up to this day. */
+    private static function due(string $until): array
+    {
+        return ["c.status = 'executed' AND (c.expiration_date <= :u1 OR c.notice_deadline <= :u2)", [':u1' => $until, ':u2' => $until]];
     }
 
     /** The parent agreement and the agreements under this one. */
