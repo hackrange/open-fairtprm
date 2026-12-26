@@ -378,6 +378,12 @@ trait CyberTodoServiceScheduledActions
         try {
             if ($activity['todo_type'] === 'user_import' && !empty($metadata['user_ids'])) {
                 foreach ($metadata['user_ids'] as $uid) {
+                    // Vendors and documents go with the account they belong to: not when a legal hold protects one.
+                    if (ContractHoldService::userHeld($this->db, (int)$uid)) {
+                        ContractHoldService::refused($userId, 'users', (int)$uid);
+                        $revertErrors[] = "User ID {$uid}: " . t('contracts.hold_err_user');
+                        continue;
+                    }
                     try {
                         $this->db->query("DELETE FROM user_acl_groups WHERE user_id = :user_id", [':user_id' => $uid]);
                         $stmt = $this->db->query("DELETE FROM users WHERE id = :user_id", [':user_id' => $uid]);
@@ -392,6 +398,11 @@ trait CyberTodoServiceScheduledActions
                 }
             } elseif ($activity['todo_type'] === 'vendor_import' && !empty($metadata['vendor_ids'])) {
                 foreach ($metadata['vendor_ids'] as $vid) {
+                    if (ContractHoldService::vendorHeld($this->db, (int)$vid)) {
+                        ContractHoldService::refused($userId, 'vendor_onboarding_requests', (int)$vid);
+                        $revertErrors[] = "Vendor ID {$vid}: " . t('contracts.hold_err_vendor');
+                        continue;
+                    }
                     try {
                         $this->db->query("DELETE FROM vendor_onboarding_stakeholders WHERE request_id = :id", [':id' => $vid]);
                         $stmt = $this->db->query("DELETE FROM vendor_onboarding_requests WHERE id = :id", [':id' => $vid]);

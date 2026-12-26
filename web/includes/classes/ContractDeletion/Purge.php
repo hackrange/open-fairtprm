@@ -29,6 +29,7 @@ trait ContractDeletionPurge
                                   ['old' => ['title' => (string)$k['title'], 'status' => (string)$k['status']], 'new' => ['disclaimer' => self::DISCLAIMER]]);
             } catch (Throwable $e) {
                 $this->db->rollback();
+                $this->noteHold($c, $id, $e);
                 $m = $e->getMessage();
                 $err[$id] = str_starts_with($m, 'contracts.') ? $m : 'contracts.err_generic';
                 if (!str_starts_with($m, 'contracts.')) error_log('contract delete (inactive) ' . $id . ': ' . $m);
@@ -79,6 +80,11 @@ trait ContractDeletionPurge
     {
         $k = $this->db->fetchOne("SELECT c.*, v.vendor_name FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id WHERE c.id = :c", [':c' => $id]);
         if (!$k) throw new InvalidArgumentException('contracts.err_not_found');
+        // The last word on legal holds: read with a lock, so a hold placed a moment ago counts.
+        if (ContractHoldService::active($this->db, $id, true)) throw new RuntimeException(ContractHoldService::ERR_DELETE);
+        if (!empty($m['deleted_by']) && $this->db->fetchOne("SELECT id FROM contract_holds WHERE contract_id = :c AND released_by = :u LIMIT 1", [':c' => $id, ':u' => (int)$m['deleted_by']])) {
+            throw new RuntimeException('contracts.hold_err_releaser');
+        }
         $files = [];
         foreach ($this->db->fetchAll("SELECT version_no, original_filename, file_size, sha256 FROM contract_versions WHERE contract_id = :c ORDER BY version_no", [':c' => $id]) as $v) {
             $files[] = ['version' => (int)$v['version_no'], 'name' => (string)$v['original_filename'], 'size' => (int)$v['file_size'], 'sha256' => (string)$v['sha256']];
@@ -105,7 +111,15 @@ trait ContractDeletionPurge
         // An import row keeps its failure message; a row whose contract was deleted later says so.
         $this->db->query("UPDATE contract_import_rows SET contract_id = NULL" . ($kind === 'import_failed' ? '' : ", message = 'contracts.imp_row_deleted'")
                          . " WHERE contract_id = :c", [':c' => $id]);
+        // Released holds stay as a record (contract_ref keeps the number of the contract).
+        $this->db->query("UPDATE contract_holds SET contract_id = NULL WHERE contract_id = :c AND status = 'released'", [':c' => $id]);
         $this->db->query("DELETE FROM contracts WHERE id = :c", [':c' => $id]);
+    }
+
+    /** A deletion stopped by a legal hold goes on the audit log. */
+    private function noteHold(array $c, int $cid, Throwable $e): void
+    {
+        if ($cid > 0 && $e->getMessage() === ContractHoldService::ERR_DELETE) ContractHoldService::refused((int)($c['uid'] ?? 0), 'contracts', $cid);
     }
 
     /** Email about a request: 'requested' to the people who may decide it, 'approved' or 'rejected' to its requester. */

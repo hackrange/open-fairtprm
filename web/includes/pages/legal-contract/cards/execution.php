@@ -32,7 +32,7 @@ $ceTone = ContractExecutionService::tone($ceA);
         <tr><th><?php echo e(t('contracts.exec_reviewed_by')); ?></th><td id="execReviewed"><?php echo e($ceWho($clmExec['reviewed_name'])); ?>, <?php echo e(ContractService::localTime($clmExec['reviewed_at'])); ?><?php if ($clmExec['review_note'] !== ''): ?>: <?php echo e($clmExec['review_note']); ?><?php endif; ?></td></tr>
         <?php endif; ?>
         <?php if (($clmExec['request_method'] ?? '') === 'external'): ?>
-        <tr><th><?php echo e(t('contracts.exec_signed_on')); ?></th><td id="execSignedOn"><?php echo e((string)$clmExec['external_signed_on']); ?></td></tr>
+        <tr><th><?php echo e(t('contracts.exec_signed_on')); ?></th><td id="execSignedOn"><?php echo e((string)($clmExec['external_signed_on'] ?? t('contracts.signed_unknown'))); ?></td></tr>
         <tr><th><?php echo e(t('contracts.exec_signers')); ?></th><td id="execSigners"><?php echo e((string)$clmExec['external_signers']); ?></td></tr>
         <?php if ((string)$clmExec['external_ref'] !== ''): ?><tr><th><?php echo e(t('contracts.exec_reference')); ?></th><td id="execRef"><?php echo e((string)$clmExec['external_ref']); ?></td></tr><?php endif; ?>
         <?php endif; ?>

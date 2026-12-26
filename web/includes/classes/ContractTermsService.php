@@ -56,6 +56,20 @@ class ContractTermsService
         return $out;
     }
 
+    /** Does the parent line of this contract go on past the DEPTH agreements that lineage() reads? */
+    private function lineCut(array $lineage): bool
+    {
+        if (count($lineage) < self::DEPTH) return false;
+        $up = (int)($this->db->fetchOne("SELECT parent_contract_id p FROM contracts WHERE id = :id", [':id' => (int)end($lineage)])['p'] ?? 0);
+        return $up > 0 && !in_array($up, $lineage, true);
+    }
+
+    /** Are more agreements stacked above this one than can be read? Then no term of it can be answered. */
+    public function tooDeep(int $contractId): bool
+    {
+        return $this->lineCut($this->lineage($contractId));
+    }
+
     /** Standing relations in effect on the day, of the given kinds. */
     private function relations(string $asOf, array $kinds): array
     {
@@ -72,8 +86,8 @@ class ContractTermsService
     private function reaching(int $contractId, array $lineage, array $rels): array
     {
         $reach = array_fill_keys($lineage, true);
-        // An amendment of an amendment reaches as well: repeat until nothing is added.
-        for ($i = 0; $i < self::DEPTH; $i++) {
+        // An amendment of an amendment reaches as well: repeat until nothing is added (each round adds at least one).
+        do {
             $added = false;
             foreach ($rels as $r) {
                 $s = (int)$r['s'];
@@ -81,8 +95,7 @@ class ContractTermsService
                 if ($r['sc'] !== null && (int)$r['sc'] !== $contractId) continue;
                 $reach[$s] = true; $added = true;
             }
-            if (!$added) break;
-        }
+        } while ($added);
         return array_keys($reach);
     }
 
@@ -106,7 +119,7 @@ class ContractTermsService
     /**
      * The governing value of one term for a contract on a day, as seen by $ctx (null = system).
      * Returns ['state' => ok|conflict|restricted|none, 'value' => row|null, 'standing' => rows, 'overridden' => rows,
-     *          'unconfirmed' => n]. Rows carry the term and its source agreement's id, title and status.
+     *          'unconfirmed' => n, 'cut' => true when the parent line is too long to read (then never 'ok')]. Rows carry the term and its source agreement's id, title and status.
      */
     public function resolve(?array $ctx, int $contractId, string $key, ?string $asOf = null): array
     {
@@ -130,7 +143,8 @@ class ContractTermsService
             $cand[(int)$r['id']] = $r;
         }
         $out = $none; $out['unconfirmed'] = $unconfirmed;
-        if (!$cand) return $out;
+        $out['cut'] = $this->lineCut($lineage);
+        if (!$cand && !$out['cut']) return $out;
         foreach ($cand as $r) {
             if (!ContractPolicy::sees($this->db, $ctx, ['id' => (int)$r['contract_id'], 'restricted' => (int)$r['restricted'], 'legal_owner_id' => $r['legal_owner_id']])) {
                 return ['state' => self::toldRestricted($ctx) ? 'restricted' : 'hidden'] + $out;
@@ -154,7 +168,9 @@ class ContractTermsService
         $out['standing'] = $standing;
         $out['overridden'] = array_values(array_intersect_key($cand, $over));
         $sig = array_unique(array_map(fn($r) => self::valueKey($r), $standing));
-        if (count($sig) === 1) { $out['state'] = 'ok'; $out['value'] = $standing[0]; }
+        // The line of agreements is longer than what was read: whatever was found may not be the whole answer.
+        if ($out['cut']) $out['state'] = 'conflict';
+        elseif (count($sig) === 1) { $out['state'] = 'ok'; $out['value'] = $standing[0]; }
         else $out['state'] = 'conflict';
         return $out;
     }

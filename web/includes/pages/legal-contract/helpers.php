@@ -100,6 +100,8 @@ function clmEventText(array $ev, array $userNames): string
         case 'access_unrestricted': return t('contracts.ev_acc_unrestricted', (string)($d['reason'] ?? ''));
         case 'activated': return t('contracts.ev_activated');
         case 'vendor_attributed': return t('contracts.ev_vendor_attributed', (string)($d['reason'] ?? '') !== '' ? (string)$d['reason'] : '-');
+        case 'hold_placed': return t('contracts.ev_hold_placed');
+        case 'hold_released': return t('contracts.ev_hold_released');
         case 'delete_requested': return t('contracts.ev_delete_requested', (string)($d['reason'] ?? ''));
         case 'delete_rejected': return t('contracts.ev_delete_rejected', (string)($d['note'] ?? ''));
         case 'delete_cancelled': return t('contracts.ev_delete_cancelled');

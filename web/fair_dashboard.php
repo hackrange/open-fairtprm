@@ -90,28 +90,20 @@ $csrfToken = $security->getCSRFToken() ?? $security->generateCSRFToken();
     </div>
     <script nonce="<?php echo cspNonce(); ?>">
     (function() {
-        var input = document.getElementById('recentAnalysesSearch'), tabs = document.getElementById('fdTabs');
-        if (!input || !tabs) return;
-        var rows = [].slice.call(document.querySelectorAll('#fdTable tbody tr')), status = '';
-        function show() {
+        var input = document.getElementById('recentAnalysesSearch');
+        if (!input) return;
+        var rows = [].slice.call(document.querySelectorAll('#fdTable tbody tr'));
+        input.addEventListener('input', function() {
             var text = input.value.trim().toLowerCase(), any = false;
             rows.forEach(function(row) {
-                var hit = (!status || row.dataset.status === status) && row.cells[0].textContent.toLowerCase().indexOf(text) !== -1;
-                row.hidden = !hit;
-                any = any || hit;
+                row.hidden = row.cells[0].textContent.toLowerCase().indexOf(text) === -1;
+                any = any || !row.hidden;
             });
             document.getElementById('fdNoMatch').hidden = any;
-        }
-        input.addEventListener('input', show);
-        tabs.addEventListener('click', function(e) {
-            var tab = e.target.closest('button');
-            if (!tab) return;
-            status = tab.dataset.status;
-            tabs.querySelectorAll('button').forEach(function(b) { b.setAttribute('aria-pressed', String(b === tab)); });
-            show();
         });
     })();
     </script>
+    <script src="app/js/table-sort.js?v=1"></script>
     <script src="app/js/vendor-search.js?v=3.1.0"></script>
     <script src="app/js/mobile-nav.js?v=3"></script>
     <script src="app/js/event-handlers.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>

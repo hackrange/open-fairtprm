@@ -7,6 +7,9 @@
         if ($action === 'delete' && $canDelete && $editMode && $requestId > 0) {
             if (!$canDeleteAll && $request['status'] !== 'draft') {
                 $error = t('vendor-onboarding.err_delete_draft_only');
+            } elseif (ContractHoldService::vendorHeld($db, $requestId)) {
+                ContractHoldService::refused((int)$user['id'], 'vendor_onboarding_requests', $requestId);
+                $error = t('contracts.hold_err_vendor');
             } else {
             try {
                 $vendorName = $request['vendor_name'] ?? '';

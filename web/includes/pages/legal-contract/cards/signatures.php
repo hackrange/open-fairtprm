@@ -32,7 +32,7 @@
                             $extName = in_array($extSvc, ['wet_ink', 'other'], true) ? t('contracts.ext_service_' . $extSvc) : $extSvc; ?>
                         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;" class="clm-sign-external" data-service="<?php echo e($sr['external_service']); ?>">
                             <span class="clm-pill clm-sign-state"><?php echo e(t('contracts.ext_state', $extName)); ?></span>
-                            <span class="clm-small"><?php echo e(t('contracts.ext_line', (string)$sr['external_signed_on'], (string)$sr['external_signers'], isset($clmConnReq[(int)$sr['id']]) ? t('contracts.ext_by_connector', $extName) : (string)($sr['created_by_name'] ?? '-'), ContractService::localTime($sr['created_at']))); ?></span>
+                            <span class="clm-small"><?php echo e(t('contracts.ext_line', (string)($sr['external_signed_on'] ?? t('contracts.signed_unknown')), (string)$sr['external_signers'], isset($clmConnReq[(int)$sr['id']]) ? t('contracts.ext_by_connector', $extName) : (string)($sr['created_by_name'] ?? '-'), ContractService::localTime($sr['created_at']))); ?></span>
                         </div>
                         <?php if ($sr['external_ref'] !== ''): ?><div class="clm-small"><?php echo e(t('contracts.ext_ref', (string)$sr['external_ref'])); ?></div><?php endif; ?>
                         <?php $extChk = json_decode((string)$sr['external_check'], true) ?: []; ?>

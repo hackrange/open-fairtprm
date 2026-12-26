@@ -16,6 +16,9 @@ trait ContractImportRun
         $this->recount($batchId);
         $b = $this->batchFor($c, $batchId);
         if (!$b || $b['status'] !== 'preview') throw new RuntimeException('contracts.imp_err_state');
+        foreach ($this->db->fetchAll("SELECT fields FROM contract_import_rows WHERE batch_id = :b AND status = 'ready'", [':b' => $batchId]) as $r) {
+            if ((json_decode((string)$r['fields'], true)['rules'] ?? 0) !== self::RULES) throw new RuntimeException('contracts.imp_err_rules');
+        }
         if ((int)$b['ready_count'] === 0) throw new RuntimeException('contracts.imp_err_none_ready');
         $st = $this->db->query("UPDATE contract_import_batches SET status = 'queued', imported_by = :u, imported_at = :t WHERE id = :b AND status = 'preview' AND created_by = :c",
                                [':u' => (int)$c['uid'], ':t' => gmdate('Y-m-d H:i:s'), ':b' => $batchId, ':c' => (int)$c['uid']]);
@@ -110,6 +113,7 @@ trait ContractImportRun
         $cid = 0;
         $tmp = null;
         try {
+            if (($f['rules'] ?? 0) !== self::RULES) throw new RuntimeException('contracts.imp_err_rules');
             $vendor = (int)$row['vendor_request_id'];
             $party = $f['counterparty_name'];
             if ($party === '' && $vendor) $party = (string)($this->db->fetchOne("SELECT vendor_name FROM vendor_onboarding_requests WHERE id = :v", [':v' => $vendor])['vendor_name'] ?? '');
@@ -136,7 +140,8 @@ trait ContractImportRun
                 $sha = hash('sha256', $bytes);
                 $this->svc->addVersion($c, $cid, $tmp, (string)$row['file_name'], 'internal', null, 'Executed copy imported from a legacy system (' . $tag . ')');
                 (new ContractSignatureService($this->db, $this->svc))->recordExternal($c, $cid, $tmp, (string)$row['file_name'], [
-                    'service' => $f['signing_service'], 'reference' => $f['signature_reference'], 'signed_on' => $f['signed_date'],
+                    'service' => $f['signing_service'], 'reference' => $f['signature_reference'], 'signed_on' => $f['signed_date'] === self::UNKNOWN ? '' : $f['signed_date'],
+                    'signed_unknown' => $f['signed_date'] === self::UNKNOWN,
                     'signers' => $f['signed_by'] !== '' ? $f['signed_by'] : self::SIGNERS_DEFAULT,
                     'note' => 'Imported from a legacy system (' . $tag . ')', 'override' => $f['override_reason']]);
             } else {
@@ -145,7 +150,7 @@ trait ContractImportRun
             if ($f['status'] !== 'executed') $this->svc->changeStatus($c, $cid, $f['status'], null, 'Imported as ' . $f['status'] . ' (' . $tag . ')');
             if ($f['restricted']) (new ContractAccessService($this->db, $this->svc))->restrict($c, $cid, 'Restricted when imported from a legacy system (' . $tag . ')');
             $this->svc->logEvent($cid, $c, 'imported', ['batch' => $batchId, 'row' => $rowNo, 'external_ref' => $f['external_ref'],
-                'vendor_match' => (string)$row['vendor_match'], 'sha256' => $sha, 'status' => $f['status']]);
+                'vendor_match' => (string)$row['vendor_match'], 'sha256' => $sha, 'status' => $f['status'], 'answered' => $f['answered'] ?? []]);
             $this->db->query("UPDATE contract_import_rows SET status = 'imported', staged_data = NULL, message = '' WHERE id = :r", [':r' => $rowId]);
             return $cid;
         } catch (Throwable $e) {

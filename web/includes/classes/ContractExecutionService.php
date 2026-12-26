@@ -176,7 +176,8 @@ class ContractExecutionService
         $reason = self::plainReason($reason);
         $on = (string)($in['signed_on'] ?? '');
         $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $on) ? DateTime::createFromFormat('!Y-m-d', $on) : false;
-        if (!$d || $d->format('Y-m-d') !== $on || $on < '2000-01-01' || $on > date('Y-m-d')) throw new InvalidArgumentException('contracts.err_ext_date');
+        // Blank only when the date is recorded as unknown (checked below).
+        if ($on !== '' && (!$d || $d->format('Y-m-d') !== $on || $on < '2000-01-01' || $on > date('Y-m-d'))) throw new InvalidArgumentException('contracts.err_ext_date');
         $signers = trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($in['signers'] ?? ''))));
         $ref = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($in['reference'] ?? '')));
         if ($signers === '') throw new InvalidArgumentException('contracts.err_ext_signers');
@@ -187,10 +188,11 @@ class ContractExecutionService
             $r = $ev['signature_request_id'] ? $this->db->fetchOne("SELECT id, method, external_signed_on, external_signers, external_ref FROM contract_signature_requests
                                                                    WHERE id = :id AND contract_id = :c FOR UPDATE", [':id' => (int)$ev['signature_request_id'], ':c' => $contractId]) : null;
             if (!$r || $r['method'] !== 'external') throw new RuntimeException('contracts.err_exec_correct_kind');
+            if ($on === '' && $r['external_signed_on'] !== null) throw new InvalidArgumentException('contracts.err_ext_date');
             $old = ['signed_on' => (string)$r['external_signed_on'], 'signers' => (string)$r['external_signers'], 'reference' => (string)$r['external_ref']];
             $new = ['signed_on' => $on, 'signers' => $signers, 'reference' => $ref];
             if ($old === $new) throw new InvalidArgumentException('contracts.err_exec_correct_same');
-            $this->db->update('contract_signature_requests', ['external_signed_on' => $on, 'external_signers' => $signers, 'external_ref' => $ref], 'id = :id', [':id' => (int)$r['id']]);
+            $this->db->update('contract_signature_requests', ['external_signed_on' => $on === '' ? null : $on, 'external_signers' => $signers, 'external_ref' => $ref], 'id = :id', [':id' => (int)$r['id']]);
             $svc->logEvent($contractId, $c, 'execution_corrected', ['evidence' => $evidenceId, 'request' => (int)$r['id'], 'old' => $old, 'new' => $new, 'reason' => $reason]);
             $this->db->commit();
         } catch (Throwable $e) {

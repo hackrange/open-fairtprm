@@ -31,6 +31,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   are still an old shipped default are set once to what was really in force (1
   hour, 5 attempts, 30 minutes). Any other saved value now takes effect and
   overrides `config.php`, so check that page after the upgrade.
+- **Old FAIR drafts are deleted.** Drafts that were never completed and not
+  changed for 5 days are deleted by a daily job, starting the first night after
+  the upgrade.
 - **New emails.** Owners of GRC policies are reminded of a review that is due
   within 30 days, at most once a week. The job can be switched off under Admin
   > Scheduler.
@@ -80,6 +83,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Subprocessors: click the vendor count.** On 4th Party Risk the count opens the
+  list of vendors that use the subprocessor, each with a link to its record and
+  what the subprocessor does for it.
+- **Subprocessors from a CSV file.** The Subprocessors tab of a vendor has an
+  Import CSV button with a template to download (Subprocessor name, Domain,
+  Description). A subprocessor whose domain is already known is linked to the
+  vendor instead of being added again. The result lists every row.
+- **Legal hold on contracts.** Legal and administrators can place a contract on
+  hold with a matter and a reason. While it is on hold, the contract, its vendor
+  and its signed copy cannot be deleted. Another person in Legal or another
+  administrator releases the hold with a written reason, and whoever released it
+  cannot delete that contract. Refused attempts are on the audit log.
+- **FAIR dashboard: sort by any column.** Risk levels sort by severity, amounts
+  and dates by value; rows without a value stay at the end.
 - **Billing contact.** The Primary Contact card of a vendor also holds the name,
   email and phone number of the billing contact. They are in the vendor import
   and export, in `PUT /vendors/{id}`, and can be filled from a questionnaire.
@@ -653,6 +670,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- **Contract import never guesses.** Every contract needs a start and an end
+  date. Dates may be written as 2027-01-01, 1/1/2027 or Jan 01, 2027; when day
+  and month could be swapped, the page asks which comes first. Any other fact
+  the file leaves out is asked, and the contract waits until it is answered or
+  marked as unknown. Previews made before this update must be uploaded again.
+- **FAIR: old drafts are deleted.** A draft that was never completed is deleted
+  once it has not been changed for 5 days. The first run deletes every such
+  draft on file, so open and save the ones you still need before you upgrade. An
+  analysis that was completed before is kept. The daily job FAIR Draft Cleanup
+  can be switched off under Admin > Scheduler.
+- **FAIR dashboard: completed analyses only.** Drafts are listed under Reports.
+  A newer draft no longer hides the completed analysis of a vendor.
+- **Contract terms: long chains are reported.** When a chain of amendments is
+  too long to follow to its end, the terms card says so.
 - **Outside scan: email counts only where email is received.** SPF, DMARC, DKIM
   and the other email checks apply to a domain with an MX record. There, a
   missing SPF or DMARC record now always lowers the score. For a domain without
@@ -966,6 +997,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **FAIR: every administrator can delete an analysis.** Members of the
+  Administrators group and super admins could only delete their own. The result
+  page of an analysis has a Delete button for its author and administrators,
+  and the Draft filter under Reports also lists drafts that are older than a
+  completed analysis of the same vendor.
+- **CLM dashboard: steady order.** Vendors with equal contract value no longer
+  change places in the list of the largest vendors.
 - **Documents: "Expired on %s".** The document list and the vendor report showed
   this raw text for an expired contract or certification instead of "Expired".
 - **Contracts: added clauses land above the signatures.** A clause added to a

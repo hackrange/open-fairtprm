@@ -66,7 +66,11 @@
                                 </td>
                                 <td style="font-size: 13px; color: #6b7280;"><?php echo e($sp['subprocessor_domain'] ?? ''); ?></td>
                                 <td style="font-size: 13px; color: #6b7280;"><?php echo e($sp['country'] ?? ''); ?></td>
-                                <td style="text-align: right; font-weight: 700; font-size: 15px; color: <?php echo (int)$sp['vendor_count'] > 1 ? '#7c3aed' : 'var(--theme-header-color, #2563eb)'; ?>;"><?php echo (int)$sp['vendor_count']; ?></td>
+                                <td style="text-align: right; font-weight: 700; font-size: 15px; color: <?php echo (int)$sp['vendor_count'] > 1 ? '#7c3aed' : 'var(--theme-header-color, #2563eb)'; ?>;">
+                                    <button type="button" class="sp-count-btn" aria-expanded="false" aria-controls="sp-vendors-<?php echo (int)$sp['id']; ?>"
+                                            title="<?php echo e(t('fourth-party-risk.vendors_using') . ' ' . $sp['subprocessor_name']); ?>"
+                                            style="background: none; border: none; padding: 4px 6px; font: inherit; color: inherit; cursor: pointer; text-decoration: underline;"><?php echo (int)$sp['vendor_count']; ?></button>
+                                </td>
                                 <td style="font-size: 12px; color: #6b7280; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?php echo e($sp['vendor_names']); ?>"><?php echo e($sp['vendor_names']); ?></td>
                                 <?php if (!$isAuditor): ?>
                                 <td style="text-align: right; white-space: nowrap;">
@@ -78,6 +82,21 @@
                                     </button>
                                 </td>
                                 <?php endif; ?>
+                            </tr>
+                            <tr id="sp-vendors-<?php echo (int)$sp['id']; ?>" class="sp-vendors-row" hidden>
+                                <td colspan="<?php echo $isAuditor ? 5 : 6; ?>" style="padding: 12px 16px;">
+                                    <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;"><?php echo e(t('fourth-party-risk.vendors_using') . ' ' . $sp['subprocessor_name']); ?></div>
+                                    <ul style="list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto;">
+                                        <?php foreach ($spVendorsBySub[(int)$sp['id']] ?? [] as $spVendor): $spService = $spServices[(int)$sp['id']][$spVendor['id']] ?? ''; ?>
+                                        <li style="padding: 6px 0; font-size: 13px;">
+                                            <a href="vendor-onboarding.php?id=<?php echo $spVendor['id']; ?>" style="font-weight: 600;"><?php echo e($spVendor['name']); ?></a>
+                                            <?php if ($spService !== ''): ?>
+                                            <div style="font-size: 12px; color: #6b7280; white-space: pre-line; overflow-wrap: anywhere;"><?php echo e($spService); ?></div>
+                                            <?php endif; ?>
+                                        </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </td>
                             </tr>
                             <?php endforeach; ?>
                             <?php if (empty($spConcentrationPage)): ?>

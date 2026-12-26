@@ -18,15 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_id"]) && $acl-
     $db = Database::getInstance();
     $deleteId = intval($_POST['delete_id']);
 
-    // Permission check: you can only delete your own stuff (or everything if you're admin)
-    $analysis = $db->fetchOne(
-        "SELECT id, user_id FROM tprm_results WHERE id = :id",
-        [':id' => $deleteId]
-    );
-
-    if ($analysis && ($auth->isAdmin() || $analysis['user_id'] == $user['id'])) {
-        $auth->audit($user['id'], 'fair_analysis_delete', 'tprm_results', $deleteId);
-        $db->delete('tprm_results', 'id = :id', [':id' => $deleteId]);
+    if (FairAnalysisAccess::delete($db, $deleteId, (int)$user['id'])) {
         $_SESSION['success_message'] = t('fair_dashboard.delete_success');
     } else {
         $_SESSION['error_message'] = t('fair_dashboard.delete_no_permission');

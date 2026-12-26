@@ -179,23 +179,27 @@ if ($searchMode === 'subprocessors') {
     $spConcPg = Pagination::paginate(count($spConcentration), $spConcParams['per_page'], $spConcParams['page']);
     $spConcentrationPage = array_slice($spConcentration, $spConcPg['offset'], $spConcParams['per_page']);
 
-    // Per-subprocessor vendor lists (id + name) for the "Send Assessment" selector.
+    // Per-subprocessor vendor lists (id + name) for the vendor count's list and the "Send Assessment" selector.
     // Built once and keyed by subprocessor id; the bulk_assign_assessment POST handler
-    // re-validates every vendor id, so this is only used to populate the selection UI.
+    // re-validates every vendor id, so this is only used for display.
     $spVendorsBySub = [];
+    $spServices = [];
     if (!empty($spConcentrationPage)) {
         try {
             $spVendorRows = $db->fetchAll(
-                "SELECT DISTINCT m.subprocessor_id, v.id AS vendor_id, v.vendor_name
+                "SELECT m.subprocessor_id, v.id AS vendor_id, v.vendor_name, m.service_description
                  FROM vendor_subprocessor_mappings m
                  JOIN vendor_onboarding_requests v ON m.vendor_onboarding_id = v.id
-                 ORDER BY v.vendor_name ASC"
+                 WHERE m.subprocessor_id IN (" . implode(',', array_fill(0, count($spConcentrationPage), '?')) . ")
+                 ORDER BY v.vendor_name ASC",
+                array_map('intval', array_column($spConcentrationPage, 'id'))
             );
             foreach ($spVendorRows as $vr) {
                 $spVendorsBySub[(int)$vr['subprocessor_id']][] = [
                     'id'   => (int)$vr['vendor_id'],
                     'name' => $vr['vendor_name'],
                 ];
+                $spServices[(int)$vr['subprocessor_id']][(int)$vr['vendor_id']] = trim((string)$vr['service_description']);
             }
         } catch (Exception $e) {
             $spVendorsBySub = [];

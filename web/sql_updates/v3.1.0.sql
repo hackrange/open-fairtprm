@@ -9519,6 +9519,46 @@ CREATE TABLE IF NOT EXISTS `contract_deletions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Permanent record of deleted contracts; rows are never changed or removed';
 
+-- Legal holds: a contract with an active hold cannot be deleted (ContractHoldService). The foreign key has no
+-- ON DELETE action on purpose: the database itself refuses to remove a contract a hold points to. When a contract is
+-- deleted after its holds were released, contract_id is emptied and contract_ref keeps its number.
+CREATE TABLE IF NOT EXISTS `contract_holds` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned DEFAULT NULL,
+  `contract_ref` int(10) unsigned NOT NULL COMMENT 'id of the contract, kept after it is deleted',
+  `contract_title` varchar(255) NOT NULL DEFAULT '',
+  `matter` varchar(120) NOT NULL COMMENT 'name or number of the matter',
+  `reason` text NOT NULL,
+  `status` enum('active','released') NOT NULL DEFAULT 'active',
+  `placed_by` int(10) unsigned NOT NULL,
+  `placed_at` datetime NOT NULL,
+  `released_by` int(10) unsigned DEFAULT NULL,
+  `released_at` datetime DEFAULT NULL,
+  `release_reason` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_chold_contract` (`contract_id`, `status`),
+  KEY `idx_chold_ref` (`contract_ref`),
+  CONSTRAINT `fk_chold_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- What a held contract keeps from being deleted besides itself: its vendor and its signed copies in the vendor's
+-- documents. No ON DELETE action on purpose: the database refuses to delete them, by whatever way (also when a user
+-- account they belong to is deleted). Rows go when the last hold of the contract is released.
+CREATE TABLE IF NOT EXISTS `contract_hold_items` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `vendor_request_id` int(10) unsigned DEFAULT NULL,
+  `vendor_document_id` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_choldi_vendor` (`contract_id`, `vendor_request_id`),
+  UNIQUE KEY `uq_choldi_document` (`contract_id`, `vendor_document_id`),
+  KEY `idx_choldi_vendor` (`vendor_request_id`),
+  KEY `idx_choldi_document` (`vendor_document_id`),
+  CONSTRAINT `fk_choldi_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_choldi_vendor` FOREIGN KEY (`vendor_request_id`) REFERENCES `vendor_onboarding_requests` (`id`),
+  CONSTRAINT `fk_choldi_document` FOREIGN KEY (`vendor_document_id`) REFERENCES `vendor_documents` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- People who left: an account removed by an administrator or by SCIM is kept as "departed" (no sign-in, no contact
 -- details) so every record still names who did it. What the person was responsible for, and the access they held,
 -- is written to a permanent handover ledger; responsibilities wait there as unassigned until an administrator

@@ -327,7 +327,7 @@
                             <h3 style="margin: 0 0 4px 0; font-size: 16px; color: #1f2937;"><?php echo e(t('vendor-onboarding.section_subprocessors')); ?></h3>
                             <p style="margin: 0; font-size: 13px; color: #6b7280;"><?php echo e(t('vendor-onboarding.subprocessors_intro')); ?></p>
                         </div>
-                        <?php if ($isAdmin || $isCyberTPRM || $isProcurement): ?>
+                        <?php if ($isAdmin || $isCyberTPRM || $isProcurement): require __DIR__ . '/subprocessor-import.php'; ?>
                         <button type="button" id="addSubprocessorBtn"
                                 style="padding: 8px 16px; background: #7c3aed; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;">
                             <?php echo e(t('vendor-onboarding.btn_add_subprocessor')); ?>

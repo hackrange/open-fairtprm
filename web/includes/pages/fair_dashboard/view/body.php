@@ -76,49 +76,42 @@
 
                 <section class="fd-panel">
                     <div class="fd-tools">
-                        <div class="fd-tabs" id="fdTabs">
-                            <?php foreach (['' => ['filter_all', $vendorCount], 'completed' => ['status_completed', $completedCount], 'draft' => ['status_draft', $draftCount]] as $value => [$label, $n]): ?>
-                            <button type="button" data-status="<?php echo $value; ?>" aria-pressed="<?php echo $value === '' ? 'true' : 'false'; ?>"><?php echo e(t('fair_dashboard.' . $label)); ?> <span><?php echo (int)$n; ?></span></button>
-                            <?php endforeach; ?>
-                        </div>
                         <input type="search" id="recentAnalysesSearch" class="fd-search" autocomplete="off"
                                placeholder="<?php echo e(t('fair_dashboard.filter_placeholder')); ?>"
                                aria-label="<?php echo e(t('fair_dashboard.filter_placeholder')); ?>">
                     </div>
                     <div class="fd-scroll">
-                    <table class="fd-table" id="fdTable">
+                    <table class="fd-table" id="fdTable" data-sortable>
                         <thead>
                             <tr>
-                                <th><?php echo e(t('fair_dashboard.th_vendor_name')); ?></th>
-                                <th><?php echo e(t('fair_dashboard.th_risk_level')); ?></th>
-                                <th class="num"><?php echo e(t('fair_dashboard.th_ale')); ?></th>
-                                <th><?php echo e(t('fair_dashboard.th_grade')); ?></th>
-                                <th><?php echo e(t('fair_dashboard.th_vendor_status')); ?></th>
-                                <th><?php echo e(t('fair_dashboard.th_status')); ?></th>
-                                <?php if ($companyWide): ?><th><?php echo e(t('fair_dashboard.th_author')); ?></th><?php endif; ?>
-                                <th><?php echo e(t('fair_dashboard.th_updated')); ?></th>
+                                <th data-sort="text" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_vendor_name')); ?></button></th>
+                                <th data-sort="num" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_risk_level')); ?></button></th>
+                                <th class="num" data-sort="num" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_ale')); ?></button></th>
+                                <th data-sort="num" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_grade')); ?></button></th>
+                                <th data-sort="text" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_vendor_status')); ?></button></th>
+                                <?php if ($companyWide): ?><th data-sort="text" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_author')); ?></button></th><?php endif; ?>
+                                <th data-sort="num" aria-sort="none"><button type="button"><?php echo e(t('fair_dashboard.th_updated')); ?></button></th>
                                 <th><span class="sr-only"><?php echo e(t('fair_dashboard.th_actions')); ?></span></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($recentAnalyses as $row): $done = $row['status'] === 'completed'; ?>
-                            <tr data-status="<?php echo e($row['status']); ?>">
-                                <td>
+                            <?php foreach ($recentAnalyses as $row): ?>
+                            <tr>
+                                <td data-v="<?php echo e($row['vendor_name']); ?>">
                                     <a class="fd-vendor" href="view-result.php?id=<?php echo (int)$row['id']; ?>"><?php echo e($row['vendor_name']); ?></a>
                                     <?php if (!empty($row['vendor_domain'])): ?><div class="fd-note"><?php echo e($row['vendor_domain']); ?></div><?php endif; ?>
                                 </td>
-                                <td><?php if ($done && $row['risk_output']): ?><span class="risk-mark <?php echo fairRiskClass($row['risk_output']); ?>"><?php echo e($row['risk_output']); ?></span><?php else: ?><span class="fd-none">-</span><?php endif; ?></td>
-                                <td class="num"><?php echo $row['ale_value'] === null ? '<span class="fd-none">-</span>' : '$' . number_format($row['ale_value']); ?></td>
-                                <td><?php echo $row['security_score'] ? e($row['security_score']) : '<span class="fd-none">-</span>'; ?></td>
+                                <td data-v="<?php echo fairDashboardRank('risk', (string)$row['risk_output']); ?>"><?php if ($row['risk_output']): ?><span class="risk-mark <?php echo fairRiskClass($row['risk_output']); ?>"><?php echo e($row['risk_output']); ?></span><?php else: ?><span class="fd-none">-</span><?php endif; ?></td>
+                                <td class="num" data-v="<?php echo e((string)$row['ale_value']); ?>"><?php echo $row['ale_value'] === null ? '<span class="fd-none">-</span>' : '$' . number_format($row['ale_value']); ?></td>
+                                <td data-v="<?php echo fairDashboardRank('grade', (string)$row['security_score']); ?>"><?php echo $row['security_score'] ? e($row['security_score']) : '<span class="fd-none">-</span>'; ?></td>
                                 <td><?php echo e(match ($row['vendor_status']) { '' => t('fair_dashboard.vendor_none'), 'approved' => t('fair_dashboard.vendor_active'), default => t('vendor-onboarding-list.status_' . $row['vendor_status']) }); ?></td>
-                                <td><span class="status-badge status-<?php echo $done ? 'completed' : 'draft'; ?>"><?php echo e(t($done ? 'fair_dashboard.status_completed' : 'fair_dashboard.status_draft')); ?></span></td>
                                 <?php if ($companyWide): ?><td><?php echo e((string)$row['author']); ?></td><?php endif; ?>
-                                <td class="fd-date"><?php echo date('M j, Y', strtotime($row['updated_at'])); ?></td>
+                                <td class="fd-date" data-v="<?php echo (int)strtotime($row['updated_at']); ?>"><?php echo date('M j, Y', strtotime($row['updated_at'])); ?></td>
                                 <td class="fd-actions">
                                     <?php if ($row['mine']): // others' analyses open read-only ?>
                                     <?php if ($canCreate): ?>
                                     <a href="fair-analysis.php?id=<?php echo (int)$row['id']; ?>"><?php echo e(t('fair_dashboard.edit')); ?></a>
-                                    <?php endif; ?>
+                                    <?php endif; endif; if (FairAnalysisAccess::mayDelete((int)$row['user_id'], (int)$user['id'])): ?>
                                     <form method="POST" data-confirm="<?php echo e(t('fair_dashboard.confirm_delete', $row['vendor_name'])); ?>">
                                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                         <input type="hidden" name="delete_id" value="<?php echo (int)$row['id']; ?>">

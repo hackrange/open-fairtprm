@@ -94,6 +94,11 @@ trait ContractServiceRecords
         if (!$changed) return;
         $this->db->beginTransaction();
         try {
+            // On legal hold the vendor stays: another one would leave the first without protection.
+            if (array_key_exists('vendor_request_id', $changed)) {
+                $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $id]);
+                if (ContractHoldService::active($this->db, $id, true)) throw new RuntimeException('contracts.hold_err_change');
+            }
             $this->db->update('contracts', $changed, 'id = :id', [':id' => $id]);
             if (array_key_exists('expiration_date', $changed)) (new ContractRenewalService($this->db, $this))->syncNoticeDeadline($id);
             $this->logEvent($id, $c, 'details_updated', ['old' => array_intersect_key($old, $changed), 'new' => $changed]);

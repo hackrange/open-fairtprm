@@ -17,6 +17,8 @@ require_once __DIR__ . '/ContractDeletion/Purge.php';
  * disclaimer. Every deletion leaves a permanent record in contract_deletions (who, why, the checksum of every file;
  * never the content) and an audit line; the signed copy filed in the vendor's documents stays with the vendor.
  *
+ * A contract on legal hold is never deleted (ContractHoldService): every way ends in purge(), which checks again.
+ *
  * A super administrator deletes an active contract at once, without a second person (deleteNow): the same
  * disclaimer, reason, dependency check and permanent record. Every other administrator follows the two person rule.
  */
@@ -80,6 +82,7 @@ class ContractDeletionService
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
+            $this->noteHold($c, $cid, $e);
             throw $e;
         }
         Auth::recordEvent((int)$c['uid'], 'contract_deleted_super_admin', 'contracts', $cid, ['old' => ['title' => (string)$k['title'], 'status' => (string)$k['status']],
@@ -99,6 +102,7 @@ class ContractDeletionService
     /** Why this contract cannot be deleted now (an error key), or '' when nothing depends on it. */
     public function blocker(int $cid): string
     {
+        if (ContractHoldService::active($this->db, $cid)) return ContractHoldService::ERR_DELETE;
         if ($this->db->fetchOne("SELECT id FROM contracts WHERE parent_contract_id = :c LIMIT 1", [':c' => $cid])) return 'contracts.del_err_children';
         $rel = $this->db->fetchOne("SELECT id FROM contract_relations WHERE (target_contract_id = :c1 OR scope_contract_id = :c2) AND source_contract_id <> :c3
                                        AND voided_at IS NULL LIMIT 1", [':c1' => $cid, ':c2' => $cid, ':c3' => $cid]);
@@ -166,6 +170,7 @@ class ContractDeletionService
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
+            $this->noteHold($c, $cid, $e);
             throw $e;
         }
         Auth::recordEvent((int)$c['uid'], 'contract_delete_requested', 'contracts', $cid,
@@ -191,6 +196,7 @@ class ContractDeletionService
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
+            $this->noteHold($c, (int)($k['id'] ?? 0), $e);
             throw $e;
         }
         Auth::recordEvent((int)$c['uid'], 'contract_deleted', 'contracts', (int)$k['id'], ['old' => ['title' => (string)$k['title'], 'status' => (string)$k['status']],

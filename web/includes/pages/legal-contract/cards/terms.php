@@ -32,6 +32,7 @@ $tmVersions = $clmLegalSide ? $clmSvc->versions($clmId) : [];
         <input id="tm_asof" type="date" name="asof" value="<?php echo e($tmAsOf); ?>">
         <button type="submit" class="clm-btn clm-btn-outline clm-btn-sm"><?php echo e(t('contracts.tm_show')); ?></button>
     </form>
+    <?php if ($tmSvc->tooDeep($clmId)): ?><div class="clm-banner clm-banner-err" id="tmCut"><?php echo e(t('contracts.tm_cut', ContractTermsService::DEPTH)); ?></div><?php endif; ?>
     <?php if (!$tmPanel): ?>
     <p class="clm-small" id="tmNone"><?php echo e(t('contracts.tm_none')); ?></p>
     <?php else: ?>
@@ -47,7 +48,7 @@ $tmVersions = $clmLegalSide ? $clmSvc->versions($clmId) : [];
                 <?php if ((string)$v['source_quote'] !== ''): ?><details class="clm-small"><summary><?php echo e(t('contracts.tm_quote')); ?></summary><blockquote style="margin:4px 0;"><?php echo e($v['source_quote']); ?></blockquote></details><?php endif; ?>
                 <?php foreach ($r['overridden'] as $o): ?><div class="clm-small" data-overridden="<?php echo (int)$o['id']; ?>"><?php echo e(t('contracts.tm_replaces', $tmVal($o))); ?> <?php echo $tmSrc($o); ?></div><?php endforeach; ?></td>
             <?php elseif ($r['state'] === 'conflict'): ?>
-            <td colspan="2"><div class="clm-banner clm-banner-err" style="margin:0;"><strong><?php echo e(t('contracts.tm_conflict')); ?></strong>
+            <td colspan="2"><div class="clm-banner clm-banner-err" style="margin:0;"><strong><?php echo e(t(!empty($r['cut']) ? 'contracts.tm_cut' : 'contracts.tm_conflict', ContractTermsService::DEPTH)); ?></strong>
                 <?php foreach ($r['standing'] as $o): ?><div><?php echo e($tmVal($o)); ?>: <?php echo $tmSrc($o); ?></div><?php endforeach; ?></div></td>
             <?php elseif ($r['state'] === 'restricted'): ?>
             <td colspan="2"><span class="clm-pill clm-warn"><?php echo e(t('contracts.tm_restricted')); ?></span></td>

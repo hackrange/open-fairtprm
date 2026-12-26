@@ -41,6 +41,9 @@ if (isset($_GET['success'])) {
 }
 if (isset($_GET['error'])) {
     switch ($_GET['error']) {
+        case 'legal_hold':
+            $error = t('contracts.hold_err_vendor');
+            break;
         case 'not_found':
             $error = t('vendor-onboarding-list.error_not_found');
             break;

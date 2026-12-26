@@ -13,8 +13,14 @@
  * (no contract ever is): a batch that is not wanted is discarded before it runs, and importing the same file again
  * skips every row whose legacy reference (external_ref) is already on a contract.
  *
+ * Every contract needs a start and an end date (an evergreen contract has no end date). Dates: ContractImportDates.
+ *
+ * Nothing is assumed for a blank start or end date, currency (of a contract with a value), renewal type, status, access or date
+ * signed: the row waits until the person who uploaded it answers in the preview (settle()).
+ *
  * Vendor match, first key that is filled in: vendor_id (FairTPRM vendor ID), erp_supplier_id, vendor_domain (also
- * a vendor's sister domains), vendor_name (exact, case and spacing ignored). Two or more vendors for the same key:
+ * a vendor's sister domains), vendor_name (exact, case and spacing ignored). Two or more vendors for the same key, or keys
+ * that point to different vendors:
  * the row waits for a person to choose. No vendor: the row is imported with its counterparty name only.
  */
 require_once __DIR__ . '/ContractImport/Reader.php';
@@ -23,10 +29,13 @@ require_once __DIR__ . '/ContractImport/Run.php';
 require_once __DIR__ . '/ContractImport/Template.php';
 require_once __DIR__ . '/ContractImport/Activate.php';
 require_once __DIR__ . '/ContractImport/Attribution.php';
+require_once __DIR__ . '/ContractImport/Settle.php';
+require_once __DIR__ . '/ContractImport/Dates.php';
 
 class ContractImportService
 {
-    use ContractImportReader, ContractImportCheck, ContractImportRun, ContractImportTemplate, ContractImportActivate, ContractImportAttribution;
+    use ContractImportReader, ContractImportCheck, ContractImportRun, ContractImportTemplate, ContractImportActivate, ContractImportAttribution,
+        ContractImportSettle, ContractImportDates;
 
     // Auto Attribution: rows per click, rows per AI call, characters of contract text, candidate vendors per row.
     const ATTRIBUTE_MAX = 20;
@@ -45,6 +54,12 @@ class ContractImportService
         'counterparty_name', 'effective_date', 'expiration_date', 'status', 'contract_value', 'currency', 'renewal_type',
         'renewal_term_months', 'notice_period_days', 'legal_owner_email', 'procurement_owner_email', 'parent_external_ref',
         'restricted', 'description', 'file', 'signed_date', 'signed_by', 'signing_service', 'signature_reference', 'override_reason'];
+    // How dates such as 3/4/2027 are written in a file: month first or day first.
+    const DATE_ORDERS = ['mdy', 'dmy'];
+    // signed_date of a contract whose date signed nobody knows.
+    const UNKNOWN = 'unknown';
+    // Rows checked under older rules (which assumed blank facts) are not imported: the file is uploaded again.
+    const RULES = 2;
     const STATUSES = ['executed', 'expired', 'terminated'];
     // Stored on a contract imported without a list of signers.
     const SIGNERS_DEFAULT = 'Not recorded in the legacy system';
@@ -78,17 +93,19 @@ class ContractImportService
 
     /**
      * Check an upload and keep it as a batch to preview. $path: the uploaded file; $name: its name as uploaded.
+     * $dateOrder: how 3/4/2027 is meant, one of DATE_ORDERS, or '' when nobody said.
      * Returns the batch id. Errors of the whole upload (not a ZIP or CSV, no contracts.csv, too many rows, no title
      * column) are thrown; errors of single rows are kept on the rows.
      */
-    public function preview(array $c, string $path, string $name): int
+    public function preview(array $c, string $path, string $name, string $dateOrder = ''): int
     {
         $this->must($c);
+        if (!in_array($dateOrder, self::DATE_ORDERS, true)) $dateOrder = '';
         $name = mb_substr(basename(str_replace(["\0", '\\'], ['', '/'], $name)), 0, 255) ?: 'upload';
         $src = $this->openUpload($path, $name);
         try {
             [$head, $rows, $unknown] = $this->parseCsv($src['csv']);
-            $checked = $this->checkRows($c, $rows, $src);
+            $checked = $this->checkRows($c, $rows, $src, $dateOrder);
         } finally {
             if ($src['zip']) $src['zip']->close();
         }
@@ -117,7 +134,7 @@ class ContractImportService
             throw $e;
         }
         Auth::recordEvent((int)$c['uid'], 'contract_import_preview', 'contract_import_batches', $bid,
-            ['new' => ['file' => $name, 'rows' => count($checked), 'ready' => $ready, 'ignored_columns' => $unknown]]);
+            ['new' => ['file' => $name, 'rows' => count($checked), 'ready' => $ready, 'date_order' => $dateOrder, 'ignored_columns' => $unknown]]);
         return $bid;
     }
 

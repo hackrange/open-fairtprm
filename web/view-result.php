@@ -40,6 +40,7 @@ require __DIR__ . '/includes/pages/view-result/access.php';
 if (!$analysis) {
     redirect('fair_results.php');
 }
+require __DIR__ . '/includes/pages/view-result/actions.php';
 // The saved states; ?version=N shows one of them in place of the current one, under the same access rule
 $versions = new FairAnalysisVersions($db, $encryption);
 $versionRows = $versions->all($analysisId);
@@ -105,6 +106,13 @@ if ($shownVersion) $analysis = $shownVersion['analysis'] + $analysis;
                         <a href="fair-analysis.php?id=<?php echo $analysisId; ?>" class="btn btn-primary"><?php echo e(t('view-result.edit')); ?></a>
                         <?php endif; ?>
                         <a href="download-pdf.php?id=<?php echo $analysisId; ?>" class="btn btn-secondary" target="_blank"><?php echo e(t('view-result.download_pdf')); ?></a>
+                        <?php endif; ?>
+                        <?php if ($mayDelete && !$shownVersion): ?>
+                        <form method="POST" id="deleteAnalysis" style="display:inline;" data-confirm="<?php echo e(t('fair_dashboard.confirm_delete', $analysis['vendor_name'])); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo e(Security::getInstance()->getCSRFToken()); ?>">
+                            <input type="hidden" name="delete_id" value="<?php echo $analysisId; ?>">
+                            <button type="submit" class="btn btn-secondary" style="color:#b91c1c;"><?php echo e(t('fair_dashboard.delete')); ?></button>
+                        </form>
                         <?php endif; ?>
                         <button type="button" class="btn btn-secondary" data-print><?php echo e(t('view-result.print')); ?></button>
                         <?php if ($legalVendorId): ?>

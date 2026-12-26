@@ -70,6 +70,12 @@ try {
     }
 
     $user = $auth->getUser();
+    if (ContractHoldService::documentHeld($db, $documentId)) {
+        ContractHoldService::refused((int)$user['id'], 'vendor_documents', $documentId);
+        echo json_encode(['success' => false, 'message' => t('contracts.hold_err_document'), 'csrf_token' => $security->getCSRFToken()]);
+        exit;
+    }
+
     $auth->audit($user['id'], 'document_delete', 'vendor_documents', $documentId, [
         'old' => ['filename' => $doc['original_filename'], 'document_type' => $doc['document_type']]
     ]);

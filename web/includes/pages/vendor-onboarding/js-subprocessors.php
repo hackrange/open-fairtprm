@@ -299,6 +299,46 @@
                 document.getElementById('editSpLinkedVendorClear')
             );
 
+            // Import from a CSV file
+            var impBtn = document.getElementById('importSpBtn');
+            if (impBtn) {
+                var impModal = document.getElementById('importSpModal'), impFile = document.getElementById('importSpFile');
+                var impOut = document.getElementById('importSpResult'), impGo = document.getElementById('importSpSubmit'), impChanged = false;
+                var impSay = function(text, ok) {
+                    var d = document.createElement('div'); d.textContent = text; d.style.color = ok ? '#065f46' : '#991b1b'; impOut.appendChild(d); return d;
+                };
+                impBtn.addEventListener('click', function() { impOut.textContent = ''; impFile.value = ''; impModal.style.display = 'flex'; impFile.focus(); });
+                document.getElementById('importSpClose').addEventListener('click', function() {
+                    if (impChanged) window.location.href = 'vendor-onboarding.php?id=<?php echo (int)$requestId; ?>&tab=subprocessors';
+                    else impModal.style.display = 'none';
+                });
+                impGo.addEventListener('click', function() {
+                    impOut.textContent = '';
+                    if (!impFile.files.length) { impSay(<?php echo json_encode(t('vendor-onboarding.spi_err_file')); ?>, false); return; }
+                    impGo.disabled = true;
+                    var fd = new FormData();
+                    fd.append('csrf_token', csrfToken);
+                    fd.append('vendor_onboarding_id', '<?php echo (int)$requestId; ?>');
+                    fd.append('csv_file', impFile.files[0]);
+                    var xhr = new XMLHttpRequest();
+                    xhr.addEventListener('load', function() {
+                        impGo.disabled = false;
+                        try {
+                            var resp = JSON.parse(xhr.responseText);
+                            if (resp.csrf_token) updateAllCsrfTokens(resp.csrf_token);
+                            if (!resp.success) { impSay(resp.message, false); return; }
+                            impChanged = impChanged || resp.changed;
+                            impSay(resp.summary, true).style.fontWeight = '600';
+                            resp.lines.forEach(function(l) { impSay(l.text, l.ok).setAttribute('data-result', l.result); });
+                            impFile.value = '';
+                        } catch (e) { impSay(xhr.status === 403 ? <?php echo json_encode(t('vendor-onboarding.js_page_expired')); ?> : <?php echo json_encode(t('vendor-onboarding.spi_err_failed')); ?>, false); }
+                    });
+                    xhr.addEventListener('error', function() { impGo.disabled = false; impSay(<?php echo json_encode(t('vendor-onboarding.js_network_error')); ?>, false); });
+                    xhr.open('POST', 'api/vendor-subprocessor-import.php');
+                    xhr.send(fd);
+                });
+            }
+
             // Add subprocessor submit
             var addSubmit = document.getElementById('addSpSubmit');
             if (addSubmit) {

@@ -8,7 +8,7 @@
         <div class="top-bar">
             <span style="color: #666; margin-right: 15px;"><?php echo e(t('chrome.welcome')); ?> <?php echo e($user['full_name']); ?></span>
             <div class="user-menu">
-                <?php if ($auth->isAdmin()): ?>
+                <?php if ($seesAll): ?>
                     <a href="admin.php"><?php echo e(t('chrome.admin')); ?></a>
                 <?php endif; ?>
                 <a href="profile.php"><?php echo e(t('chrome.profile')); ?></a>
@@ -24,9 +24,9 @@
             <main class="main-content">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
                     <h1 class="page-title"><?php echo e(t('reports.heading')); ?></h1>
-                    <?php if (!$auth->isAdmin()): ?><p style="margin: 4px 0 0; color: #666; font-size: 14px;"><?php echo e(t('fair_results.own_only')); ?></p><?php endif; ?>
+                    <?php if (!$seesAll): ?><p style="margin: 4px 0 0; color: #666; font-size: 14px;"><?php echo e(t('fair_results.own_only')); ?></p><?php endif; ?>
                     <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
-                        <?php if ($auth->isAdmin() || hasGroup('cyber_tprm')): ?>
+                        <?php if ($seesAll || hasGroup('cyber_tprm')): ?>
                         <div class="vendor-search-container" style="position: relative; min-width: 300px;">
                             <input
                                 type="text"
@@ -261,7 +261,7 @@
                                     <td><?php echo date('M d, Y', strtotime($analysis['created_at'])); ?></td>
                                     <td style="white-space: nowrap;">
                                         <a href="view-result.php?id=<?php echo $analysis['id']; ?>" style="color: #ff6543; text-decoration: none; font-weight: 500; margin-right: 12px;"><?php echo e(t('reports.view')); ?> →</a>
-                                        <?php if ($auth->isAdmin() || $analysis['user_id'] == $user['id']): ?>
+                                        <?php if (FairAnalysisAccess::mayDelete((int)$analysis['user_id'], (int)$user['id'])): ?>
                                         <form method="POST" style="display: inline;" data-confirm="Are you sure you want to delete this analysis for <?php echo e($analysis['vendor_name']); ?>? This action cannot be undone.">
                                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                             <input type="hidden" name="delete_id" value="<?php echo $analysis['id']; ?>">

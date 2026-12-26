@@ -220,7 +220,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     cp -p  $pp/errors/403.html $pp/errors/404.html /var/www/html/errors/; \
     rm -f  /var/www/html/includes/admin/ai-platform.php; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/vendor-picker.js $pp/app/js/vendor-search.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/event-handlers.js $pp/app/js/core.min.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/vendor-picker.js $pp/app/js/vendor-search.js $pp/app/js/table-sort.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/event-handlers.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     # The email template editor: Jodit (MIT), served from the webroot. It replaces
     # TinyMCE 6.8.5, whose open advisories are fixed only in the GPL-licensed 7.x.
     rm -rf /var/www/html/app/vendor/tinymce; \
@@ -750,7 +750,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/app/js/contract-sign.js \
         /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js /var/www/html/app/js/event-handlers.js /var/www/html/includes/classes/SignInRules.php /var/www/html/includes/classes/ScoreGrade.php /var/www/html/includes/classes/CertificateReminders.php /var/www/html/includes/classes/AssessmentNotice.php /var/www/html/includes/classes/DashboardData.php /var/www/html/cron/certificate-reminders.php \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
-        /var/www/html/app/js/vat-input.js /var/www/html/app/js/vendor-search.js \
+        /var/www/html/app/js/vat-input.js /var/www/html/app/js/vendor-search.js /var/www/html/app/js/table-sort.js \
         /var/www/html/api/vat-validate.php \
         /var/www/html/api/template-question-save.php \
         /var/www/html/sql_updates/v3.1.0.sql \

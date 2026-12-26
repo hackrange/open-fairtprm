@@ -23,14 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_id"]) && $acl-
     }
     $deleteId = intval($_POST['delete_id']);
 
-    // Check if user owns this analysis or is admin
-    $analysis = $db->fetchOne(
-        "SELECT id, user_id FROM tprm_results WHERE id = :id",
-        [':id' => $deleteId]
-    );
-
-    if ($analysis && ($auth->isAdmin() || $analysis['user_id'] == $user['id'])) {
-        $db->delete('tprm_results', 'id = :id', [':id' => $deleteId]);
+    if (FairAnalysisAccess::delete($db, $deleteId, (int)$user['id'])) {
         $_SESSION['success_message'] = t('reports.deleted_success');
     } else {
         $_SESSION['error_message'] = t('reports.no_delete_permission');
@@ -43,8 +36,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_id"]) && $acl-
 
 // Admins see everything, mortals see only their own work.
 // The classic "WHERE 1=1" trick makes it easy to chain conditions later.
-$whereClause = $auth->isAdmin() ? '1=1' : 'user_id = :user_id';
-$params = $auth->isAdmin() ? [] : [':user_id' => $user['id']];
+$seesAll = FairAnalysisAccess::isAdministrator();
+$whereClause = $seesAll ? '1=1' : 'user_id = :user_id';
+$params = $seesAll ? [] : [':user_id' => $user['id']];
 
 // Grab all the search/filter/sort/pagination params from the query string.
 // There's a lot of state to track here but it all flows through GET params
@@ -67,16 +61,18 @@ if (!in_array($sortBy, $allowedSortColumns)) {
 // Validate sort order
 $sortOrder = strtoupper($sortOrder) === 'ASC' ? 'ASC' : 'DESC';
 
-// Get only the most recent analysis per vendor (distinct by vendor_name)
+// Get only the most recent analysis per vendor (distinct by vendor_name); the draft filter adds the drafts behind it
+$orDraft = $statusFilter === 'draft' ? " OR (r.status = 'draft' AND " . ($seesAll ? '1=1' : 'r.user_id = :user_id2') . ')' : '';
+if ($orDraft !== '' && !$seesAll) $params[':user_id2'] = $user['id'];
 $analyses = $db->fetchAll(
-    "SELECT r.id, r.vendor_name, r.status, r.security_score, r.user_id,
+    "SELECT r.id, r.vendor_name, r.status, r.security_score, r.user_id, latest.max_id IS NOT NULL AS is_latest,
             r.iso_27001_certified, r.risk_output, r.ale, r.loss_event_frequency,
             r.primary_loss_magnitude, r.secondary_loss_magnitude, r.loss_magnitude, r.recommended_liability,
             r.created_at, r.completed_at,
             MAX(COALESCE(stakeholder_user.full_name, owner_user.full_name, creator.full_name)) as stakeholder_name,
             MAX(COALESCE(stakeholder_user.email, owner_user.email, creator.email)) as stakeholder_email
      FROM tprm_results r
-     INNER JOIN (
+     LEFT JOIN (
          SELECT vendor_name, MAX(id) as max_id
          FROM tprm_results
          WHERE $whereClause
@@ -90,10 +86,11 @@ $analyses = $db->fetchAll(
      LEFT JOIN vendor_onboarding_stakeholders vos_owner
          ON vor.id = vos_owner.request_id AND vos_owner.role = 'owner'
      LEFT JOIN users owner_user ON vos_owner.user_id = owner_user.id
+     WHERE latest.max_id IS NOT NULL{$orDraft}
      GROUP BY r.id, r.vendor_name, r.status, r.security_score, r.user_id,
               r.iso_27001_certified, r.risk_output, r.ale, r.loss_event_frequency,
               r.primary_loss_magnitude, r.secondary_loss_magnitude, r.loss_magnitude, r.recommended_liability,
-              r.created_at, r.completed_at
+              latest.max_id, r.created_at, r.completed_at
      ORDER BY r.created_at DESC",
     $params
 );
@@ -130,9 +127,10 @@ foreach ($analyses as &$analysis) {
 unset($analysis); // Break reference
 
 // Totals and risk levels describe every analysis, whatever the filters below show
-$statsTotal = count($analyses);
-$completedAnalyses = count(array_filter($analyses, fn($a) => $a['status'] === 'completed'));
-$draftAnalyses = count(array_filter($analyses, fn($a) => $a['status'] === 'draft'));
+$latest = array_filter($analyses, fn($a) => (bool)$a['is_latest']);
+$statsTotal = count($latest);
+$completedAnalyses = count(array_filter($latest, fn($a) => $a['status'] === 'completed'));
+$draftAnalyses = count(array_filter($latest, fn($a) => $a['status'] === 'draft'));
 
 // Risk level distribution
 $riskLevels = [
@@ -144,7 +142,7 @@ $riskLevels = [
     'Critical' => 0
 ];
 
-foreach ($analyses as $analysis) {
+foreach ($latest as $analysis) {
     if (!empty($analysis['risk_output']) && isset($riskLevels[$analysis['risk_output']])) {
         $riskLevels[$analysis['risk_output']]++;
     }

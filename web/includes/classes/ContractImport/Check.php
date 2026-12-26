@@ -9,7 +9,7 @@ trait ContractImportCheck
     private array $vendorIndex = [];
 
     /** Checked rows: row_no, status ready|error, fields, errors [[key, args...]], vendor and file facts, bytes. */
-    private function checkRows(array $c, array $rows, array $src): array
+    private function checkRows(array $c, array $rows, array $src, string $dateOrder): array
     {
         $this->indexVendors();
         $owners = [];
@@ -28,7 +28,7 @@ trait ContractImportCheck
             $v = $r['values'] + array_fill_keys(self::COLUMNS, '');
             $err = [];
             if ($r['extra']) $err[] = ['imp_err_extra_cells'];
-            $f = $this->cleanFields($v, $err, $owners, $procs, (int)$c['uid']);
+            $f = $this->cleanFields($v, $err, $owners, $procs, (int)$c['uid'], $dateOrder);
             if ($f['external_ref'] !== '') {
                 if ($refsInFile[$f['external_ref']] > 1) $err[] = ['imp_err_ref_dup', $f['external_ref']];
                 $have = $this->db->fetchOne("SELECT id FROM contracts WHERE external_ref = :r", [':r' => $f['external_ref']]);
@@ -67,10 +67,10 @@ trait ContractImportCheck
         return $out;
     }
 
-    private function cleanFields(array $v, array &$err, array $owners, array $procs, int $uid): array
+    private function cleanFields(array $v, array &$err, array $owners, array $procs, int $uid, string $dateOrder): array
     {
         $txt = fn(string $s, int $max) => mb_substr(trim((string)preg_replace('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u', '', $s)), 0, $max);
-        $f = [];
+        $f = ['rules' => self::RULES];
         $f['external_ref'] = $txt($v['external_ref'], 101);
         if (mb_strlen($f['external_ref']) > 100) $err[] = ['imp_err_ref_long'];
         $f['title'] = $txt($v['title'], 201);
@@ -78,35 +78,47 @@ trait ContractImportCheck
         $f['contract_type'] = strtolower($v['contract_type']) ?: 'other';
         if (!in_array($f['contract_type'], ContractService::TYPES, true)) $err[] = ['imp_err_type', $v['contract_type'], implode(', ', ContractService::TYPES)];
         foreach (['effective_date', 'expiration_date', 'signed_date'] as $k) {
-            $f[$k] = $v[$k];
-            if ($f[$k] === '') continue;
-            $dt = DateTime::createFromFormat('!Y-m-d', $f[$k]);
-            if (!$dt || $dt->format('Y-m-d') !== $f[$k]) { $err[] = ['imp_err_date', $k, $v[$k]]; $f[$k] = ''; }
+            $raw = trim($v[$k]);
+            $f[$k] = '';
+            if ($raw === '') continue;
+            if ($k === 'signed_date' && strtolower($raw) === self::UNKNOWN) { $f[$k] = self::UNKNOWN; continue; }
+            $d = self::readDate($raw, $dateOrder);
+            if (is_string($d)) $f[$k] = $d;
+            else $err[] = [$d === false ? 'imp_err_date_pick' : 'imp_err_date', $k, $raw];
         }
         if ($f['effective_date'] !== '' && $f['expiration_date'] !== '' && $f['expiration_date'] < $f['effective_date']) $err[] = ['imp_err_date_order'];
         $st = strtolower($v['status']);
-        if ($st === '') $st = ($f['expiration_date'] !== '' && $f['expiration_date'] < date('Y-m-d')) ? 'expired' : 'executed';
-        if (!in_array($st, self::STATUSES, true)) $err[] = ['imp_err_status', $v['status']];
+        // Blank: asked in the preview, never assumed (ContractImportSettle).
+        if ($st === '') $err[] = ['imp_ask_status'];
+        elseif (!in_array($st, self::STATUSES, true)) $err[] = ['imp_err_status', $v['status']];
         $f['status'] = $st;
         $val = str_replace(' ', '', $v['contract_value']);
         if (preg_match('/^\d{1,3}(,\d{3})+(\.\d+)?$/', $val)) $val = str_replace(',', '', $val);
         if ($val !== '' && (!is_numeric($val) || (float)$val < 0 || (float)$val > 1e13)) { $err[] = ['imp_err_value', $v['contract_value']]; $val = ''; }
         $f['contract_value'] = $val;
-        $f['currency'] = strtoupper($v['currency']) ?: 'USD';
-        if (!preg_match('/^[A-Z]{3}$/', $f['currency'])) $err[] = ['imp_err_currency', $v['currency']];
-        $f['renewal_type'] = strtolower($v['renewal_type']) ?: 'fixed';
-        if (!in_array($f['renewal_type'], ContractRenewalService::RENEWAL_TYPES, true)) $err[] = ['imp_err_renewal_type', $v['renewal_type']];
+        // The currency only matters with a value; without one the column's default is stored.
+        $f['currency'] = strtoupper($v['currency']) ?: ($val === '' ? 'USD' : '');
+        if ($f['currency'] === '') $err[] = ['imp_ask_currency'];
+        elseif (!preg_match('/^[A-Z]{3}$/', $f['currency'])) $err[] = ['imp_err_currency', $v['currency']];
+        $f['renewal_type'] = strtolower($v['renewal_type']);
+        if ($f['renewal_type'] === '') $err[] = ['imp_ask_renewal'];
+        elseif (!in_array($f['renewal_type'], ContractRenewalService::RENEWAL_TYPES, true)) $err[] = ['imp_err_renewal_type', $v['renewal_type']];
+        // Start and end are needed; an evergreen contract has no end date.
+        if (trim($v['effective_date']) === '') $err[] = ['imp_ask_start'];
+        if (trim($v['expiration_date']) === '' && $f['renewal_type'] !== 'evergreen') $err[] = ['imp_ask_end'];
         foreach (['renewal_term_months' => [1, 120], 'notice_period_days' => [1, 730]] as $k => [$lo, $hi]) {
             $f[$k] = $v[$k];
             if ($f[$k] !== '' && (!ctype_digit($f[$k]) || (int)$f[$k] < $lo || (int)$f[$k] > $hi)) $err[] = ['imp_err_range', $k, $lo, $hi];
         }
-        if ($f['renewal_type'] !== 'auto') $f['renewal_term_months'] = '';
+        if (!in_array($f['renewal_type'], ['', 'auto'], true)) $f['renewal_term_months'] = '';
         $f['legal_owner_id'] = $this->userByEmail($v['legal_owner_email'], $owners, 'legal_owner_email', $err) ?? (isset($owners[$uid]) ? $uid : 0);
         $f['procurement_owner_id'] = $this->userByEmail($v['procurement_owner_email'], $procs, 'procurement_owner_email', $err) ?? 0;
         $f['parent_external_ref'] = $txt($v['parent_external_ref'], 100);
         $rs = strtolower($v['restricted']);
         if (!in_array($rs, ['', 'yes', 'no', 'true', 'false', '1', '0', 'y', 'n'], true)) $err[] = ['imp_err_restricted', $v['restricted']];
-        $f['restricted'] = in_array($rs, ['yes', 'true', '1', 'y'], true);
+        if ($rs === '') $err[] = ['imp_ask_restricted'];
+        // Treated as restricted until someone says it is not.
+        $f['restricted'] = in_array($rs, ['', 'yes', 'true', '1', 'y'], true);
         $f['counterparty_name'] = $txt($v['counterparty_name'], 255);
         $f['description'] = $txt($v['description'], 5000);
         $f['file'] = trim($v['file']);
@@ -118,9 +130,8 @@ trait ContractImportCheck
         $f['signature_reference'] = $txt($v['signature_reference'], 200);
         $f['override_reason'] = $txt(preg_replace('/\s+/u', ' ', $v['override_reason']), 1000);
         if ($f['file'] !== '') {
-            if ($f['signed_date'] === '') $f['signed_date'] = $f['effective_date'];
-            if ($f['signed_date'] === '') $err[] = ['imp_err_signed_date'];
-            elseif ($f['signed_date'] < '2000-01-01' || $f['signed_date'] > date('Y-m-d')) $err[] = ['imp_err_signed_range', $f['signed_date']];
+            if (trim($v['signed_date']) === '') $err[] = ['imp_ask_signed'];
+            elseif ($f['signed_date'] !== '' && $f['signed_date'] !== self::UNKNOWN && ($f['signed_date'] < '2000-01-01' || $f['signed_date'] > date('Y-m-d'))) $err[] = ['imp_err_signed_range', $f['signed_date']];
         }
         return $f;
     }
@@ -161,7 +172,10 @@ trait ContractImportCheck
         return mb_strtolower(trim((string)preg_replace('/\s+/u', ' ', $n)), 'UTF-8');
     }
 
-    /** [vendor id or null, how, candidates]. The first key that is filled in decides; a given ID that matches nothing is an error. */
+    /**
+     * [vendor id or null, how, candidates]. The first key that is filled in decides; a given ID that matches nothing
+     * is an error, and so is a later key that points to other vendors only: then a person chooses.
+     */
     private function matchVendor(array $v, array &$err): array
     {
         foreach (['vendor_id', 'erp_supplier_id', 'vendor_domain', 'vendor_name'] as $k) {
@@ -169,11 +183,27 @@ trait ContractImportCheck
             if ($raw === '' || ($k === 'vendor_id' && $raw === self::NO_VENDOR_ID)) continue;
             $key = $k === 'vendor_domain' ? normalizeVendorDomain($raw) : ($k === 'vendor_name' ? self::nameKey($raw) : strtolower($raw));
             $ids = array_keys($this->vendorIndex[$k][$key] ?? []);
-            if (count($ids) === 1) return [(int)$ids[0], $k, []];
+            if (count($ids) === 1) {
+                $other = $this->otherVendors($v, $k, (int)$ids[0]);
+                if ($other) { $err[] = ['imp_err_vendor_choose']; return [null, 'ambiguous', array_merge([(int)$ids[0]], $other)]; }
+                return [(int)$ids[0], $k, []];
+            }
             if (count($ids) > 1) { $err[] = ['imp_err_vendor_choose']; return [null, 'ambiguous', array_map('intval', $ids)]; }
             if ($k === 'vendor_id' || $k === 'erp_supplier_id') { $err[] = ['imp_err_vendor_unknown', $k, $raw]; return [null, 'none', []]; }
         }
         return [null, 'none', []];
+    }
+
+    /** Vendors named by the IDs or the domain after key $after when those do not include $id (names are too loose to object). */
+    private function otherVendors(array $v, string $after, int $id): array
+    {
+        $keys = ['vendor_id', 'erp_supplier_id', 'vendor_domain'];
+        foreach (array_slice($keys, (int)array_search($after, array_merge($keys, ['vendor_name']), true) + 1) as $k) {
+            $raw = trim((string)$v[$k]);
+            $ids = $raw === '' ? [] : array_keys($this->vendorIndex[$k][$k === 'vendor_domain' ? normalizeVendorDomain($raw) : strtolower($raw)] ?? []);
+            if ($ids && !in_array($id, $ids, true)) return array_map('intval', $ids);
+        }
+        return [];
     }
 
     /** The row's file, checked: a PDF, within the size limit, clean, and its digital signatures inspected. */

@@ -1,6 +1,7 @@
 <?php
 // fair_dashboard.php: The latest analysis of each vendor and the figures above the list. Administrators, Cyber TPRM and
-// Legal see the whole company; anyone else their own analyses. Included in place; runs in the page's scope.
+// Legal see the whole company; anyone else their own analyses. Drafts are not listed here (Reports lists them).
+// Included in place; runs in the page's scope.
 require_once __DIR__ . '/../../FairCalculator.php';
 $companyWide = $isAdmin || hasGroup(['cyber_tprm', 'legal']);
 // Legal opens other people's analyses only when the vendor is on file (view-result/access.php): same here
@@ -11,9 +12,9 @@ $recentAnalyses = $completedRows = [];
 try {
     // One row for each vendor and author, so that nobody's analysis hides behind another person's
     $recentAnalyses = Database::getInstance()->fetchAll(
-        "SELECT r.id, r.user_id, r.vendor_name, r.vendor_domain, r.status, r.risk_output, r.security_score, r.ale, r.updated_at, u.full_name AS author
+        "SELECT r.id, r.user_id, r.vendor_name, r.vendor_domain, r.risk_output, r.security_score, r.ale, r.updated_at, u.full_name AS author
            FROM tprm_results r
-           JOIN (SELECT MAX(id) AS max_id FROM tprm_results{$ownOnly} GROUP BY vendor_name, user_id) latest ON r.id = latest.max_id
+           JOIN (SELECT MAX(id) AS max_id FROM tprm_results" . ($ownOnly ?: ' WHERE 1 = 1') . " AND status = 'completed' GROUP BY vendor_name, user_id) latest ON r.id = latest.max_id
            LEFT JOIN users u ON u.id = r.user_id
           ORDER BY r.updated_at DESC, r.id DESC",
         $ownParam
@@ -56,12 +57,22 @@ $aleOf = function (array $row) use ($encryption): ?float {
     $plain = !empty($row['ale']) ? $encryption->decrypt($row['ale']) : false;
     return is_numeric($plain) ? (float)$plain : null;
 };
-$completedCount = 0;
+/** Where a risk level or a grade stands when the table is sorted: higher is more risk or a better grade; '' for none. */
+function fairDashboardRank(string $kind, string $value): string
+{
+    $value = trim($value);
+    if ($kind === 'risk') {
+        $at = array_search(strtolower($value), ['very low', 'low', 'medium', 'high', 'very high', 'critical'], true);
+        return $at === false ? '' : (string)$at;
+    }
+    if (is_numeric($value)) return (string)(float)$value;
+    if (!preg_match('/^([A-F])([+-]?)/i', $value, $m)) return '';
+    return (string)((ord('G') - ord(strtoupper($m[1]))) * 10 + ['+' => 3, '' => 0, '-' => -3][$m[2]]);
+}
+
 foreach ($recentAnalyses as &$row) {
     $row += $stageOf($row) + ['mine' => (int)$row['user_id'] === (int)$user['id']];
-    // A draft has no figure of its own, even when it was completed once before
-    $row['ale_value'] = $row['status'] === 'completed' ? $aleOf($row) : null;
-    if ($row['status'] === 'completed') $completedCount++;
+    $row['ale_value'] = $aleOf($row);
 }
 unset($row);
 
@@ -78,8 +89,6 @@ foreach (array_filter($completedRows, $mayList) as $done) {
     $totals[$stage]['ale'] += $aleOf($done) ?? 0.0;
     if (isset($emptyMix[$done['risk_output']])) $totals[$stage]['mix'][$done['risk_output']]++;
 }
-$vendorCount = count($recentAnalyses);
-$draftCount = $vendorCount - $completedCount;
 $canCreate = hasPermission('analysis.create');
 
 // Analyses whose figure would come out differently today: the latest of each vendor, everyone's for the oversight roles

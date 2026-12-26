@@ -123,6 +123,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '30 6 * * *',
             'history_key'     => 'coi-reminders',
         ],
+        'fair_draft_cleanup' => [
+            'name'            => 'FAIR Draft Cleanup',
+            'description'     => 'Deletes FAIR analyses that were never completed and not changed for 5 days',
+            'script'          => 'fair-draft-cleanup.php',
+            'log'             => '/var/log/php/cron-fair-draft-cleanup.log',
+            'default_schedule' => '20 4 * * *',
+            'history_key'     => 'fair-draft-cleanup',
+        ],
         'fair_simulation' => [
             'name'            => 'Loss Scenarios',
             'description'     => 'Finishes large loss simulations and runs approved scenarios again once a month. Does nothing while loss scenarios are switched off',

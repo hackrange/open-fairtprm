@@ -190,8 +190,10 @@ trait ContractSignFinalize
         if (mb_strlen($ref) > 200 || mb_strlen($signers) > 1000 || mb_strlen($note) > 2000) throw new InvalidArgumentException('contracts.err_ext_long');
         if ($signers === '') throw new InvalidArgumentException('contracts.err_ext_signers');
         $on = (string)($f['signed_on'] ?? '');
+        // Only the import of legacy contracts says that nobody knows the date; it stays unknown (null).
+        $unknown = !empty($f['signed_unknown']) && $on === '';
         $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $on) ? DateTime::createFromFormat('!Y-m-d', $on) : false;
-        if (!$d || $d->format('Y-m-d') !== $on || $on < '2000-01-01' || $on > date('Y-m-d')) throw new InvalidArgumentException('contracts.err_ext_date');
+        if (!$unknown && (!$d || $d->format('Y-m-d') !== $on || $on < '2000-01-01' || $on > date('Y-m-d'))) throw new InvalidArgumentException('contracts.err_ext_date');
         $size = @filesize($path);
         if ($size === false || $size <= 0) throw new InvalidArgumentException('contracts.err_file');
         if ($size > ContractService::MAX_BYTES) throw new InvalidArgumentException('contracts.err_too_large');
@@ -230,7 +232,7 @@ trait ContractSignFinalize
             $enc = $this->enc()->encryptRaw($pdf);
             $rid = (int)$this->db->insert('contract_signature_requests', [
                 'contract_id' => $contractId, 'version_id' => $vid, 'status' => 'completed', 'method' => 'external',
-                'external_service' => $service, 'external_ref' => $ref, 'external_signed_on' => $on, 'external_signers' => $signers,
+                'external_service' => $service, 'external_ref' => $ref, 'external_signed_on' => $unknown ? null : $on, 'external_signers' => $signers,
                 'external_has_signature' => $hasSig ? 1 : 0, 'external_verdict' => $chk['verdict'],
                 'external_check' => json_encode(['signatures' => $chk['signatures'], 'envelope_id' => $chk['envelope_id']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 'external_override' => $override, 'signing_order' => 'parallel',
@@ -352,8 +354,8 @@ trait ContractSignFinalize
                 if ($u > 0 && $this->db->fetchOne("SELECT id FROM users WHERE id = :u", [':u' => $u])) { $by = $u; break; }
             }
             if (!$by) throw new RuntimeException('contracts.err_file_no_user');
-            // The date it was signed: as recorded for a copy signed elsewhere, else when the last person signed here.
-            $signed = $req['external_signed_on'] !== null ? new DateTime((string)$req['external_signed_on'])
+            // The date it was signed: as recorded for a copy signed elsewhere (null: unknown), else when the last person signed here.
+            $signed = $req['method'] === 'external' ? ($req['external_signed_on'] === null ? null : new DateTime((string)$req['external_signed_on']))
                 : (new DateTime((string)$req['completed_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone(date_default_timezone_get()));
             $b = random_bytes(16); $b[6] = chr((ord($b[6]) & 0x0f) | 0x40); $b[8] = chr((ord($b[8]) & 0x3f) | 0x80);
             $docId = $this->db->insert('vendor_documents', [
@@ -362,7 +364,7 @@ trait ContractSignFinalize
                 'document_type' => 'contract',
                 'contract_name' => mb_substr((string)$contract['title'], 0, 240) . ' (signed)',
                 'contract_type' => self::VENDOR_DOC_TYPES[$contract['contract_type']] ?? 'Other',
-                'contract_creation_date' => $signed->format('Y-m-d'),
+                'contract_creation_date' => $signed?->format('Y-m-d'),
                 'contract_expiration_date' => $contract['expiration_date'] ?: null,
                 'is_active' => 1,
                 'original_filename' => $this->fileName($req, 'executed'),
@@ -372,6 +374,7 @@ trait ContractSignFinalize
                 'uploaded_by' => $by,
             ]);
             $this->db->query("UPDATE contract_signature_requests SET vendor_document_id = :d WHERE id = :id", [':d' => $docId, ':id' => $requestId]);
+            ContractHoldService::protect($this->db, $contractId);
             $this->svc->logEvent((int)$contract['id'], $c, 'executed_filed', ['request' => $requestId, 'vendor_document' => (int)$docId,
                                  'vendor_request' => $vid, 'executed_sha256' => (string)$req['executed_sha256']]);
             $this->db->commit();
@@ -399,6 +402,8 @@ trait ContractSignFinalize
             $doc = (int)$r['vendor_document_id'];
             $this->db->query("UPDATE contract_signature_requests SET vendor_document_id = NULL WHERE id = :id", [':id' => (int)$r['id']]);
             $this->db->query("DELETE FROM vendor_contract_reminders WHERE vendor_document_id = :d", [':d' => $doc]);
+            // Also on legal hold: the signed PDF stays with the contract, only the copy open to whole roles goes.
+            $this->db->query("DELETE FROM contract_hold_items WHERE vendor_document_id = :d", [':d' => $doc]);
             $this->db->query("DELETE FROM vendor_documents WHERE id = :d", [':d' => $doc]);
             $ids[] = $doc;
         }

@@ -8,6 +8,15 @@
         window.location.href = '?mode=technology&q=' + encodeURIComponent(techName);
     };
 
+    // The vendor count of a subprocessor opens the list of its vendors under the row
+    document.querySelectorAll('.sp-count-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var row = document.getElementById(btn.getAttribute('aria-controls'));
+            row.hidden = !row.hidden;
+            btn.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
+        });
+    });
+
     // Toggle blast radius vendor detail (works for blastVendorN and cveVendorN)
     window.toggleBlastVendor = function(id) {
         var body = document.getElementById(id);

@@ -1,14 +1,15 @@
 {
  "summary": {
-  "checked": "2026-12-26T02:10:16Z",
-  "database_built": "2026-12-25T06:20:05Z",
-  "image": "sha256:89d44b40a07b2354f92e84d7eb847bb7fb6afa05c374cbf5bd8871af620ebd29",
+  "checked": "2026-12-26T12:40:35Z",
+  "database_built": "2026-12-26T06:18:44Z",
+  "image": "sha256:9eb00d25816afeae55b7320bd9ed447adf3de56f001aae9ef9dfb7eebdb0c64d",
   "version": "v3.1.0",
   "result": "pass",
   "problems": [],
-  "advisories": 1092,
+  "advisories": 1095,
   "exceptions_in_use": [],
   "exceptions_unused": [
+   "expat CVE-2026-154165",
    "glibc CVE-2026-146837",
    "glibc CVE-2026-146838",
    "krb5 CVE-2026-144713",
@@ -41,9 +42,9 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261226T021016Z-89d44b40a07b",
-  "snapshot_id": "e9d6ac967c7bc59e993a",
-  "unique_cves": 217
+  "scan_id": "20261226T124035Z-9eb00d25816a",
+  "snapshot_id": "b7fb5eb2b90e1b31ac94",
+  "unique_cves": 218
  },
  "advisories": [
   {
@@ -2356,36 +2357,6 @@
    },
    "epss": 0.00217,
    "epss_percentile": 0.12495,
-   "kev": false,
-   "source_package": "expat",
-   "purl": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&upstream=expat",
-   "gate": null,
-   "gate_id": null,
-   "status": "affected-no-fix"
-  },
-  {
-   "id": "CVE-2026-154165",
-   "severity": "Medium",
-   "component": "libexpat1",
-   "version": "2.7.4-1ubuntu0.6",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "not-fixed",
-   "title": "",
-   "url": "https://ubuntu.com/security/CVE-2026-154165",
-   "cve": "CVE-2026-154165",
-   "severity_source": "ubuntu:distro:ubuntu:26.04",
-   "nvd_severity": "High",
-   "nvd_cvss": {
-    "version": "4.0",
-    "score": 8.8,
-    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
-    "source": "disclosure@vulncheck.com",
-    "type": "Secondary"
-   },
-   "epss": 0.00742,
-   "epss_percentile": 0.56583,
    "kev": false,
    "source_package": "expat",
    "purl": "pkg:deb/ubuntu/libexpat1@2.7.4-1ubuntu0.6?arch=amd64&distro=ubuntu-26.04&upstream=expat",
@@ -4996,6 +4967,66 @@
    },
    "epss": 0.00097,
    "epss_percentile": 0.00681,
+   "kev": false,
+   "source_package": "poppler",
+   "purl": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler",
+   "gate": null,
+   "gate_id": null,
+   "status": "affected-no-fix"
+  },
+  {
+   "id": "CVE-2026-158800",
+   "severity": "Medium",
+   "component": "libpoppler156",
+   "version": "26.01.0-2ubuntu0.3",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "",
+   "url": "https://ubuntu.com/security/CVE-2026-158800",
+   "cve": "CVE-2026-158800",
+   "severity_source": "ubuntu:distro:ubuntu:26.04",
+   "nvd_severity": "Medium",
+   "nvd_cvss": {
+    "version": "4.0",
+    "score": 5.3,
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "source": "disclosure@vulncheck.com",
+    "type": "Secondary"
+   },
+   "epss": 0.00654,
+   "epss_percentile": 0.53017,
+   "kev": false,
+   "source_package": "poppler",
+   "purl": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler",
+   "gate": null,
+   "gate_id": null,
+   "status": "affected-no-fix"
+  },
+  {
+   "id": "CVE-2026-158801",
+   "severity": "Medium",
+   "component": "libpoppler156",
+   "version": "26.01.0-2ubuntu0.3",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "",
+   "url": "https://ubuntu.com/security/CVE-2026-158801",
+   "cve": "CVE-2026-158801",
+   "severity_source": "ubuntu:distro:ubuntu:26.04",
+   "nvd_severity": "Medium",
+   "nvd_cvss": {
+    "version": "4.0",
+    "score": 5.3,
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "source": "disclosure@vulncheck.com",
+    "type": "Secondary"
+   },
+   "epss": 0.00599,
+   "epss_percentile": 0.5028,
    "kev": false,
    "source_package": "poppler",
    "purl": "pkg:deb/ubuntu/libpoppler156@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler",
@@ -27462,6 +27493,66 @@
    "status": "affected-no-fix"
   },
   {
+   "id": "CVE-2026-158800",
+   "severity": "Medium",
+   "component": "poppler-utils",
+   "version": "26.01.0-2ubuntu0.3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "",
+   "url": "https://ubuntu.com/security/CVE-2026-158800",
+   "cve": "CVE-2026-158800",
+   "severity_source": "ubuntu:distro:ubuntu:26.04",
+   "nvd_severity": "Medium",
+   "nvd_cvss": {
+    "version": "4.0",
+    "score": 5.3,
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "source": "disclosure@vulncheck.com",
+    "type": "Secondary"
+   },
+   "epss": 0.00654,
+   "epss_percentile": 0.53017,
+   "kev": false,
+   "source_package": "poppler",
+   "purl": "pkg:deb/ubuntu/poppler-utils@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler",
+   "gate": null,
+   "gate_id": null,
+   "status": "affected-no-fix"
+  },
+  {
+   "id": "CVE-2026-158801",
+   "severity": "Medium",
+   "component": "poppler-utils",
+   "version": "26.01.0-2ubuntu0.3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "",
+   "url": "https://ubuntu.com/security/CVE-2026-158801",
+   "cve": "CVE-2026-158801",
+   "severity_source": "ubuntu:distro:ubuntu:26.04",
+   "nvd_severity": "Medium",
+   "nvd_cvss": {
+    "version": "4.0",
+    "score": 5.3,
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:L/VI:L/VA:N/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+    "source": "disclosure@vulncheck.com",
+    "type": "Secondary"
+   },
+   "epss": 0.00599,
+   "epss_percentile": 0.5028,
+   "kev": false,
+   "source_package": "poppler",
+   "purl": "pkg:deb/ubuntu/poppler-utils@26.01.0-2ubuntu0.3?arch=amd64&distro=ubuntu-26.04&upstream=poppler",
+   "gate": null,
+   "gate_id": null,
+   "status": "affected-no-fix"
+  },
+  {
    "id": "CVE-2026-93311",
    "severity": "Medium",
    "component": "poppler-utils",
@@ -32810,24 +32901,24 @@
   }
  ],
  "snapshot": {
-  "id": "e9d6ac967c7bc59e993a",
-  "scan_id": "20261226T021016Z-89d44b40a07b",
+  "id": "b7fb5eb2b90e1b31ac94",
+  "scan_id": "20261226T124035Z-9eb00d25816a",
   "product": "fairtprm",
   "version": "v3.1.0",
-  "image_id": "sha256:89d44b40a07b2354f92e84d7eb847bb7fb6afa05c374cbf5bd8871af620ebd29",
+  "image_id": "sha256:9eb00d25816afeae55b7320bd9ed447adf3de56f001aae9ef9dfb7eebdb0c64d",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:89d44b40a07b2354f92e84d7eb847bb7fb6afa05c374cbf5bd8871af620ebd29"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:9eb00d25816afeae55b7320bd9ed447adf3de56f001aae9ef9dfb7eebdb0c64d"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "image_built": "2026-12-26T02:08:43Z",
-  "scanned": "2026-12-26T02:10:16Z",
+  "image_built": "2026-12-26T12:38:58Z",
+  "scanned": "2026-12-26T12:40:35Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
   },
   "database": {
-   "built": "2026-12-25T06:20:05Z",
+   "built": "2026-12-26T06:18:44Z",
    "schema": "v6.1.11",
    "age_days": 0
   },
@@ -32843,11 +32934,11 @@
    "front_end": 43,
    "total": 393
   },
-  "package_matches": 1092,
-  "unique_cves": 217,
+  "package_matches": 1095,
+  "unique_cves": 218,
   "non_cve_ids": [],
   "matches_by_kind": {
-   "os": 1092,
+   "os": 1095,
    "php": 0,
    "web": 0
   },
@@ -32861,7 +32952,7 @@
     "unique_cves": {
      "Critical": 0,
      "High": 0,
-     "Medium": 204,
+     "Medium": 205,
      "Low": 10,
      "Negligible": 3,
      "Unknown": 0
@@ -32869,7 +32960,7 @@
     "package_matches": {
      "Critical": 0,
      "High": 0,
-     "Medium": 1067,
+     "Medium": 1070,
      "Low": 20,
      "Negligible": 5,
      "Unknown": 0
@@ -32880,16 +32971,16 @@
    "nvd": {
     "unique_cves": {
      "Critical": 5,
-     "High": 44,
-     "Medium": 142,
+     "High": 43,
+     "Medium": 144,
      "Low": 24,
      "Negligible": 1,
      "Unknown": 1
     },
     "package_matches": {
      "Critical": 28,
-     "High": 220,
-     "Medium": 736,
+     "High": 219,
+     "Medium": 740,
      "Low": 101,
      "Negligible": 5,
      "Unknown": 2
@@ -32901,11 +32992,11 @@
     ]
    }
   },
-  "critical_high_nvd_unique": 49,
+  "critical_high_nvd_unique": 48,
   "usage": {
    "direct": {
-    "package_matches": 727,
-    "unique_cves": 123,
+    "package_matches": 729,
+    "unique_cves": 125,
     "distribution": {
      "critical": 0,
      "high": 0,
@@ -32920,8 +33011,8 @@
     }
    },
    "loaded": {
-    "package_matches": 126,
-    "unique_cves": 102,
+    "package_matches": 127,
+    "unique_cves": 103,
     "distribution": {
      "critical": 0,
      "high": 0,
@@ -32930,9 +33021,9 @@
     },
     "nvd": {
      "critical": 0,
-     "high": 18,
-     "critical_high_unique": 18,
-     "critical_high_matches": 22
+     "high": 17,
+     "critical_high_unique": 17,
+     "critical_high_matches": 21
     }
    },
    "dependency": {
@@ -32968,8 +33059,8 @@
     }
    },
    "direct_or_loaded": {
-    "package_matches": 853,
-    "unique_cves": 207,
+    "package_matches": 856,
+    "unique_cves": 208,
     "distribution": {
      "critical": 0,
      "high": 0,
@@ -32978,9 +33069,9 @@
     },
     "nvd": {
      "critical": 5,
-     "high": 44,
-     "critical_high_unique": 49,
-     "critical_high_matches": 194
+     "high": 43,
+     "critical_high_unique": 48,
+     "critical_high_matches": 193
     }
    }
   },
@@ -32993,8 +33084,8 @@
    },
    "affected-no-fix": {
     "meaning": "no fixed package published by the distribution yet",
-    "package_matches": 1061,
-    "unique_cves": 209,
+    "package_matches": 1064,
+    "unique_cves": 210,
     "packages": 86
    },
    "vendor-wont-fix": {
@@ -33061,17 +33152,17 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-26T02:10:16Z",
-   "published": "2026-12-25T06:20:05Z",
+   "retrieved": "2026-12-26T12:40:35Z",
+   "published": "2026-12-26T06:18:44Z",
    "records": null,
    "sha256": null,
-   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:54Z_1798179605.tar.zst"
+   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:54Z_1798265924.tar.zst"
   },
   {
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-26T00:33:34Z",
+   "retrieved": "2026-12-26T11:13:12Z",
    "published": "2026-12-23T17:48:01Z",
    "version": "2026.12.23",
    "records": 1867,
@@ -33083,11 +33174,11 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-26T00:33:34Z",
+   "retrieved": "2026-12-26T11:13:12Z",
    "published": "2026-12-25",
    "version": null,
-   "records": 216,
-   "sha256": "524ae60d71571856f1198b00d56aa98143f36e31d0e25a45b0f8e8c4b330c626",
+   "records": 217,
+   "sha256": "c5bf9dc6f9ed69e9eb725407b3736941e17e8f154dd63bd3be9f47030ec43a95",
    "url": "https://api.first.org/data/v1/epss",
    "error": null
   },
@@ -33129,7 +33220,7 @@
    "mode": "enforced",
    "result": "pass",
    "count": 0,
-   "detail": "17 in use, 2 unused, 0 expired",
+   "detail": "16 in use, 3 unused, 0 expired",
    "exceptions": []
   },
   {
@@ -33138,7 +33229,7 @@
    "mode": "enforced",
    "result": "pass",
    "count": 0,
-   "detail": "built 2026-12-25T06:20:05Z, 0 whole days before the check",
+   "detail": "built 2026-12-26T06:18:44Z, 0 whole days before the check",
    "exceptions": []
   },
   {
@@ -33174,7 +33265,7 @@
    "mode": "reporting",
    "result": "review",
    "count": 8,
-   "detail": "0 KEV matches with applicability not yet decided; 8 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 41 more with the risk accepted for a limited time (see the exception register)",
+   "detail": "0 KEV matches with applicability not yet decided; 8 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 40 more with the risk accepted for a limited time (see the exception register)",
    "exceptions": []
   },
   {
@@ -33192,7 +33283,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 49 now, 49 at 20261226T012538Z-cf3dc973137f (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 48 now, 48 at 20261226T121717Z-e2fe40d60342 (image changed (same tag, new digest))",
    "exceptions": []
   },
   {
@@ -33234,7 +33325,7 @@
  ],
  "kev": {
   "status": "ok",
-  "retrieved": "2026-12-26T00:33:34Z",
+  "retrieved": "2026-12-26T11:13:12Z",
   "published": "2026-12-23T17:48:01Z",
   "version": "2026.12.23",
   "records": 1867,
@@ -33246,13 +33337,13 @@
  },
  "epss": {
   "status": "ok",
-  "retrieved": "2026-12-26T00:33:34Z",
+  "retrieved": "2026-12-26T11:13:12Z",
   "published": "2026-12-25",
-  "records": 216,
-  "sha256": "524ae60d71571856f1198b00d56aa98143f36e31d0e25a45b0f8e8c4b330c626",
+  "records": 217,
+  "sha256": "c5bf9dc6f9ed69e9eb725407b3736941e17e8f154dd63bd3be9f47030ec43a95",
   "error": null,
-  "unique_cves": 217,
-  "scored": 216,
+  "unique_cves": 218,
+  "scored": 217,
   "unscored": 1,
   "unscored_cves": [
    "CVE-2026-141999"
@@ -33669,27 +33760,6 @@
    ],
    "accepted_until": "2027-01-20",
    "exception": "RA-016"
-  },
-  {
-   "cve": "CVE-2026-154165",
-   "kev": false,
-   "nvd_severity": "High",
-   "nvd_score": 8.8,
-   "distribution_severity": "Medium",
-   "epss": 0.00742,
-   "usage": "loaded",
-   "status": [
-    "affected-no-fix"
-   ],
-   "next_action": "no distribution fix to install; risk accepted until 2027-01-20 (RA-005)",
-   "packages": [
-    "libexpat1 2.7.4-1ubuntu0.6"
-   ],
-   "source_packages": [
-    "expat"
-   ],
-   "accepted_until": "2027-01-20",
-   "exception": "RA-005"
   },
   {
    "cve": "CVE-2026-144663",
@@ -34706,8 +34776,8 @@
     "gate": "G08",
     "reason": "No fixed package is published by the distribution. The likelihood of exploitation and the risk to this application are judged low. The risk is accepted for 30 days and reviewed again then; a fixed package is installed as soon as one is published.",
     "expires": "2027-01-20",
-    "state": "in use",
-    "in_use": true,
+    "state": "unused",
+    "in_use": false,
     "expired": false,
     "expiring_soon": true
    },
@@ -34954,25 +35024,25 @@
     "expiring_soon": true
    }
   ],
-  "in_use": 17,
-  "unused": 2,
+  "in_use": 16,
+  "unused": 3,
   "expiring_within_30_days": 19,
   "expired": 0
  },
  "changes": {
-  "baseline": "20261226T012538Z-cf3dc973137f",
-  "baseline_image": "sha256:cf3dc973137f106a8323167be887824be6e9613ffa43a41176b8fdcb97557044",
-  "baseline_checked": "2026-12-26T01:25:38Z",
+  "baseline": "20261226T121717Z-e2fe40d60342",
+  "baseline_image": "sha256:e2fe40d60342db951e6bf32573e73a4a009ae84661e1dff95630337673fc3014",
+  "baseline_checked": "2026-12-26T12:17:17Z",
   "basis": "image changed (same tag, new digest)",
   "comparable": true,
   "image_changed": true,
   "decision_reused": false,
   "new": 0,
   "removed": 0,
-  "unchanged": 1092,
+  "unchanged": 1095,
   "new_unique_cves": 0,
   "removed_unique_cves": 0,
-  "baseline_critical_high_nvd": 49,
+  "baseline_critical_high_nvd": 48,
   "note": "The image changed. New and removed rows mix software changes with advisory changes; the earlier image was not rescanned with today's data."
  },
  "reachability_classes": {
@@ -34991,14 +35061,14 @@
  "vex": {
   "published": true,
   "statements": {
-   "under_investigation": 49,
+   "under_investigation": 48,
    "not_affected": 2
   },
   "format": "OpenVEX 0.2.0",
   "reason": null
  },
  "history": {
-  "record": "history/20261226T021016Z-89d44b40a07b.json",
+  "record": "history/20261226T124035Z-9eb00d25816a.json",
   "repeat_of_recorded_snapshot": false
  }
 }

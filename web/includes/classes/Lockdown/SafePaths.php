@@ -148,6 +148,7 @@ trait LockdownSafePaths
         '/api/vendor-document-upload.php',
         '/api/vendor-favicon.php',
         '/api/vendor-subprocessor-add.php',
+        '/api/vendor-subprocessor-import.php',
         '/api/vendor-subprocessor-remove.php',
         '/api/vendor-subprocessor-edit.php',
         '/api/search-subprocessors.php',

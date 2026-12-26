@@ -76,12 +76,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!$up || !is_array($up) || (int)$up['error'] !== UPLOAD_ERR_OK || !is_uploaded_file((string)$up['tmp_name'])) {
                         throw new InvalidArgumentException((int)($up['error'] ?? 0) === UPLOAD_ERR_INI_SIZE ? 'contracts.imp_err_upload_size' : 'contracts.imp_err_upload');
                     }
-                    $impBatch = $impSvc->preview($clmCtx, (string)$up['tmp_name'], (string)$up['name']);
+                    $impBatch = $impSvc->preview($clmCtx, (string)$up['tmp_name'], (string)$up['name'], (string)($_POST['date_order'] ?? ''));
                     $flash = ['ok', 'contracts.imp_previewed'];
                     break;
                 case 'choose':
                     $impSvc->chooseVendor($clmCtx, $impBatch, (int)($_POST['row_id'] ?? 0), (int)($_POST['vendor_id'] ?? 0));
                     $flash = ['ok', 'contracts.imp_chosen'];
+                    break;
+                case 'settle':
+                    $flash = ['ok', 'contracts.imp_settled', $impSvc->settle($clmCtx, $impBatch, (int)($_POST['row_id'] ?? 0), $_POST, !empty($_POST['all']))];
                     break;
                 case 'queue':
                     if (empty($_POST['confirm'])) throw new InvalidArgumentException('contracts.imp_err_confirm');

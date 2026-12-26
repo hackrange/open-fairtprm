@@ -64,7 +64,7 @@ if ($clmLegalSide):
             <input type="hidden" name="op" value="exec_correct">
             <input type="hidden" name="evidence_id" value="<?php echo (int)$clmExec['id']; ?>">
             <div class="clm-grid">
-                <div><label for="ec_signed_on"><?php echo e(t('contracts.ext_signed_on')); ?></label><input type="date" id="ec_signed_on" name="signed_on" required max="<?php echo e(date('Y-m-d')); ?>" value="<?php echo e((string)$clmExec['external_signed_on']); ?>"></div>
+                <div><label for="ec_signed_on"><?php echo e(t('contracts.ext_signed_on')); ?></label><input type="date" id="ec_signed_on" name="signed_on"<?php echo $clmExec['external_signed_on'] !== null ? ' required' : ''; ?> max="<?php echo e(date('Y-m-d')); ?>" value="<?php echo e((string)$clmExec['external_signed_on']); ?>"></div>
                 <div><label for="ec_reference"><?php echo e(t('contracts.ext_reference')); ?></label><input id="ec_reference" name="reference" maxlength="200" value="<?php echo e((string)$clmExec['external_ref']); ?>"></div>
                 <div class="wide"><label for="ec_signers"><?php echo e(t('contracts.ext_signers')); ?></label>
                     <input id="ec_signers" name="signers" maxlength="1000" required value="<?php echo e((string)$clmExec['external_signers']); ?>"></div>

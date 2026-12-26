@@ -56,6 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $isReqOwner = $req && intval($req['created_by']) === intval($user['id']);
             $canDeleteThis = $canDelete || ($isReqOwner && $req['status'] === 'draft');
+            if ($req && $req['status'] === 'draft' && $canDeleteThis && ContractHoldService::vendorHeld($db, $requestId)) {
+                ContractHoldService::refused((int)$user['id'], 'vendor_onboarding_requests', $requestId);
+                redirect('vendor-onboarding-list.php?error=legal_hold');
+            }
             if ($req && $req['status'] === 'draft' && $canDeleteThis) {
                 try {
                     $auth->audit($user['id'], 'vendor_delete', 'vendor_onboarding_requests', $requestId, [
@@ -84,6 +88,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         [':id' => $delId, ':status' => 'draft']
                     );
                     if (!$req) continue;
+                    if (ContractHoldService::vendorHeld($db, $delId)) {
+                        ContractHoldService::refused((int)$user['id'], 'vendor_onboarding_requests', $delId);
+                        continue;
+                    }
                     try {
                         $auth->audit($user['id'], 'vendor_delete', 'vendor_onboarding_requests', $delId, [
                             'old' => ['vendor_name' => $req['vendor_name'], 'status' => 'draft', 'bulk_delete' => true]

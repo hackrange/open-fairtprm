@@ -76,6 +76,12 @@
                         <input type="hidden" name="op" value="upload">
                         <div><label for="import_file"><?php echo e(t('contracts.imp_file')); ?></label>
                             <input type="file" id="import_file" name="import_file" accept=".zip,.csv,application/zip,text/csv" required></div>
+                        <div><label for="date_order"><?php echo e(t('contracts.imp_date_order')); ?></label>
+                            <select id="date_order" name="date_order">
+                                <option value=""><?php echo e(t('contracts.imp_date_order_none')); ?></option>
+                                <option value="mdy"><?php echo e(t('contracts.imp_date_order_mdy')); ?></option>
+                                <option value="dmy"><?php echo e(t('contracts.imp_date_order_dmy')); ?></option>
+                            </select></div>
                         <button type="submit" class="clm-btn" id="impUploadBtn"><?php echo e(t('contracts.imp_check')); ?></button>
                     </form>
                 </div>
@@ -103,7 +109,8 @@
                             <td><?php echo (int)$r['row_no']; ?></td>
                             <td><?php if ($r['contract_id'] && $r['contract_visible']): ?><a href="legal-contract.php?id=<?php echo (int)$r['contract_id']; ?>"><?php echo e((string)($f['title'] ?? '')); ?></a><?php else: ?><?php echo e((string)($f['title'] ?? '')); ?><?php endif; ?>
                                 <?php if (($f['external_ref'] ?? '') !== ''): ?><div class="clm-small"><?php echo e($f['external_ref']); ?></div><?php endif; ?>
-                                <div class="clm-small"><?php echo e(t('contracts.type_' . (in_array($f['contract_type'] ?? '', ContractService::TYPES, true) ? $f['contract_type'] : 'other'))); ?> &middot; <?php echo e(t('contracts.imp_st_row_' . (in_array($f['status'] ?? '', ContractImportService::STATUSES, true) ? $f['status'] : 'executed'))); ?></div></td>
+                                <div class="clm-small imp-dates"><?php echo e(t('contracts.imp_dates', ($f['effective_date'] ?? '') ?: '?', ($f['expiration_date'] ?? '') ?: (($f['renewal_type'] ?? '') === 'evergreen' ? t('contracts.imp_no_end') : '?'))); ?></div>
+                                <div class="clm-small"><?php echo e(t('contracts.type_' . (in_array($f['contract_type'] ?? '', ContractService::TYPES, true) ? $f['contract_type'] : 'other'))); ?> &middot; <?php echo e(in_array($f['status'] ?? '', ContractImportService::STATUSES, true) ? t('contracts.imp_st_row_' . $f['status']) : '?'); ?></div></td>
                             <td>
                                 <?php if ($impSt === 'preview' && in_array($r['vendor_match'], ['ambiguous', 'chosen'], true) && $r['vendor_candidates']): ?>
                                 <form method="post" action="legal-contract-import.php" class="imp-row imp-choose">
@@ -131,7 +138,8 @@
                             <td><?php if ($r['errors'] || $r['message'] !== ''): ?><ul class="imp-errors">
                                 <?php foreach ($r['errors'] as $er): ?><li><?php echo e(impErr((array)$er)); ?></li><?php endforeach; ?>
                                 <?php if ($r['message'] !== ''): ?><li><?php echo e(t((string)$r['message'])); ?></li><?php endif; ?>
-                            </ul><?php endif; ?></td>
+                            </ul><?php endif; ?>
+<?php $impAsks = $impSt === 'preview' ? ContractImportService::asks($r['errors']) : []; require __DIR__ . '/questions.php'; ?></td>
                         </tr>
                         <?php endforeach; ?>
                         </tbody>

@@ -36,6 +36,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractDeletionService($db, $clmSvc))->reject($clmCtxFull, (int)($_POST['request_id'] ?? 0), (string)($_POST['decision_note'] ?? ''));
                     $flash = ['ok', 'contracts.del_rejected'];
                     break;
+                case 'hold_place':
+                    (new ContractHoldService($db, $clmSvc))->place($clmCtxFull, $clmId, (string)($_POST['hold_matter'] ?? ''), (string)($_POST['hold_reason'] ?? ''));
+                    $flash = ['ok', 'contracts.hold_placed'];
+                    break;
+                case 'hold_release':
+                    (new ContractHoldService($db, $clmSvc))->release($clmCtxFull, $clmId, (int)($_POST['hold_id'] ?? 0), (string)($_POST['hold_reason'] ?? ''));
+                    $flash = ['ok', 'contracts.hold_released'];
+                    break;
                 case 'delete_cancel':
                     (new ContractDeletionService($db, $clmSvc))->cancel($clmCtxFull, (int)($_POST['request_id'] ?? 0));
                     $flash = ['ok', 'contracts.del_cancelled'];
@@ -510,6 +518,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';
+    if (str_starts_with($clmOp, 'hold_')) $clmAnchor = '#hold';
     if (str_starts_with($clmOp, 'delete_')) $clmAnchor = '#deletion';
     // Deleted: the contract page is gone, the list says so.
     if (in_array($clmOp, ['delete_approve', 'delete_now'], true) && $flash[0] === 'ok') { header('Location: legal-contracts.php'); exit; }

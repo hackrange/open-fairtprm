@@ -5,6 +5,9 @@
         // delete them before removing the vendor record.
         if (!$canDelete) {
             $error = t('vendor-srs-details.err_no_delete_permission');
+        } elseif (ContractHoldService::vendorHeld($db, (int)$vendorId)) {
+            ContractHoldService::refused((int)$user['id'], 'vendor_onboarding_requests', (int)$vendorId);
+            $error = t('contracts.hold_err_vendor');
         } else {
             try {
                 $auth->audit($user['id'], 'vendor_delete', 'vendor_onboarding_requests', $vendorId, [

@@ -165,7 +165,7 @@ class ContractInsightsService
             $this->db->fetchAll("SELECT c.vendor_request_id vid, COALESCE(v.vendor_name, c.counterparty_name) name, SUM(c.contract_value) v
                    FROM contracts c LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
                   WHERE c.status = 'executed' AND c.currency = :c AND c.contract_value IS NOT NULL AND $tw
-                  GROUP BY c.vendor_request_id, COALESCE(v.vendor_name, c.counterparty_name) ORDER BY v DESC LIMIT 10", [':c' => $cur] + $twp));
+                  GROUP BY c.vendor_request_id, COALESCE(v.vendor_name, c.counterparty_name) ORDER BY v DESC, name, vid LIMIT 10", [':c' => $cur] + $twp));
 
         // ---- playbook deviations: the latest completed AI review of each open or in-force contract ----
         $dev = [];

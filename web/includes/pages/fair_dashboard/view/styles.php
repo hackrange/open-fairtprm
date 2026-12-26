@@ -27,13 +27,8 @@
         .fd-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: #374151; }
 
         .fd-tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 24px; border-bottom: 1px solid #e5e7eb; }
-        .fd-tabs { display: flex; gap: 4px; }
-        .fd-tabs button { background: none; border: 0; border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 13px; color: #4b5563; cursor: pointer; }
-        .fd-tabs button:hover { background: #f3f4f6; }
-        .fd-tabs button span { color: #6b7280; margin-left: 4px; }
-        .fd-tabs button[aria-pressed="true"] { background: #f3f4f6; color: #1f2937; font-weight: 600; }
         .fd-search { width: 260px; max-width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; color: #1f2937; }
-        .fd-search:focus-visible, .fd-tabs button:focus-visible { outline: 2px solid var(--theme-button-color); outline-offset: 1px; }
+        .fd-search:focus-visible { outline: 2px solid var(--theme-button-color); outline-offset: 1px; }
 
         .fd-find { position: relative; }
         .fd-found { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 400px; overflow-y: auto; z-index: 1000; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
@@ -41,6 +36,10 @@
         .fd-scroll { overflow-x: auto; }
         .fd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
         .fd-table th { padding: 11px 12px; text-align: left; font-size: 12px; font-weight: 500; color: #6b7280; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+        .fd-table th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+        .fd-table th button::after { content: ' \2195'; opacity: .45; }
+        .fd-table th[aria-sort="ascending"] button::after { content: ' \2191'; opacity: 1; }
+        .fd-table th[aria-sort="descending"] button::after { content: ' \2193'; opacity: 1; }
         .fd-table td { padding: 12px; color: #374151; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
         .fd-table th:first-child, .fd-table td:first-child { padding-left: 24px; }
         .fd-table th:last-child, .fd-table td:last-child { padding-right: 24px; }

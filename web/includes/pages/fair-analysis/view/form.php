@@ -440,6 +440,7 @@
                     <?php endif; ?>
 
                     <!-- Form Actions -->
+                    <p class="form-help" id="draftNote"><?php echo e(t('fair-analysis.draft_note', FairAnalysisAccess::DRAFT_DAYS)); ?></p>
                     <div class="form-actions">
                         <a href="fair_results.php" class="btn btn-outline"><?php echo e(t('fair-analysis.btn_cancel')); ?></a>
                         <button type="submit" name="save_draft" formnovalidate class="btn btn-secondary"><?php echo e(t('fair-analysis.btn_save_draft')); ?></button>

@@ -15,22 +15,22 @@ trait ContractImportTemplate
             array_merge($blank, ['external_ref' => 'LEG-1001', 'title' => 'Master Services Agreement', 'contract_type' => 'msa',
                 'vendor_domain' => 'example.com', 'counterparty_name' => 'Example Supplier Inc.', 'effective_date' => '2024-01-15',
                 'expiration_date' => '2027-01-14', 'contract_value' => '120000', 'currency' => 'USD', 'renewal_type' => 'auto',
-                'renewal_term_months' => '12', 'notice_period_days' => '60', 'restricted' => 'no',
+                'renewal_term_months' => '12', 'notice_period_days' => '60', 'restricted' => 'no', 'status' => 'executed',
                 'description' => 'Master agreement for managed services, imported from the legacy contract system.',
                 'file' => 'files/Example-MSA.pdf', 'signed_date' => '2024-01-10',
                 'signed_by' => 'Jane Doe (Example Supplier Inc.); John Roe (Your Company)', 'signing_service' => 'wet_ink']),
             array_merge($blank, ['external_ref' => 'LEG-1002', 'title' => 'Order Form 2024', 'contract_type' => 'order_form',
                 'vendor_domain' => 'example.com', 'counterparty_name' => 'Example Supplier Inc.', 'effective_date' => '2024-02-01',
                 'expiration_date' => '2025-01-31', 'contract_value' => '45000.00', 'currency' => 'USD', 'renewal_type' => 'fixed',
-                'parent_external_ref' => 'LEG-1001', 'file' => 'files/Example-Order-Form-2024.pdf', 'signed_date' => '2024-01-29',
+                'status' => 'expired', 'restricted' => 'no', 'parent_external_ref' => 'LEG-1001', 'file' => 'files/Example-Order-Form-2024.pdf', 'signed_date' => '2024-01-29',
                 'signed_by' => 'Jane Doe (Example Supplier Inc.)', 'signing_service' => 'other']),
             array_merge($blank, ['external_ref' => 'LEG-1003', 'title' => 'Mutual Non-Disclosure Agreement', 'contract_type' => 'nda',
                 'vendor_name' => 'Example Supplier Inc.', 'counterparty_name' => 'Example Supplier Inc.', 'effective_date' => '2023-11-01',
-                'expiration_date' => '2028-10-31', 'status' => 'executed', 'renewal_type' => 'fixed',
+                'expiration_date' => '2028-10-31', 'status' => 'executed', 'renewal_type' => 'fixed', 'restricted' => 'no',
                 'description' => 'No signed copy in the legacy system: imported without a file; one can be added later.']),
             array_merge($blank, ['external_ref' => 'LEG-1004', 'title' => 'Data Processing Agreement', 'contract_type' => 'dpa',
                 'vendor_domain' => 'www.example.com', 'counterparty_name' => 'Example Supplier Inc.', 'effective_date' => '2024-01-15',
-                'renewal_type' => 'evergreen', 'notice_period_days' => '90', 'parent_external_ref' => 'LEG-1001', 'restricted' => 'yes',
+                'renewal_type' => 'evergreen', 'notice_period_days' => '90', 'parent_external_ref' => 'LEG-1001', 'restricted' => 'yes', 'status' => 'executed',
                 'file' => 'files/Example-MSA.pdf', 'signed_date' => '2024-01-10', 'signed_by' => 'Jane Doe; John Roe']),
         ];
     }
@@ -109,13 +109,25 @@ Either a ZIP file with contracts.csv at the top level and the contract files in 
 contracts.csv: UTF-8, first row the column names below (in any order; columns you do
 not need can be left out, unknown columns are ignored and listed in the preview).
 Comma, semicolon or tab separated. At most {$rows} rows per upload; split larger
-exports into several uploads. Dates are YYYY-MM-DD.
+exports into several uploads.
+
+Dates may be written as 2027-01-31, 1/31/2027, 31.1.2027, Jan 31, 2027 or 31-Jan-2027
+(month names in English, years with four digits). A date such as 3/4/2027 can be read
+two ways: choose the order (month first or day first) when you upload. Without a
+choice, such a row is an error. The preview shows the dates as they were read.
 
 Nothing is created when you upload. The preview shows every row, the vendor it
 matched, and anything that must be fixed. Only after you confirm are the ready rows
 imported, in the background, as you. Rows with errors are left out: fix them in the
 file and upload it again; rows already imported are recognized by external_ref and
 not imported twice.
+
+Every contract needs a start date (effective_date) and an end date (expiration_date;
+an evergreen contract has none). Some more facts are never guessed when the cell is
+empty: currency (of a contract with a
+value), renewal_type, status, restricted, and signed_date of a contract with a file.
+The preview asks you for them, for one row or (except dates) for all rows with the
+same question. A row with an open question is not imported.
 
 Files
 -----
@@ -142,29 +154,31 @@ vendor_name          The vendor's name, matched exactly (case and spaces ignored
                      The first of these four columns that is filled in decides. A
                      vendor_id or erp_supplier_id that matches no vendor is an error;
                      a domain or name that matches none leaves the contract unlinked.
-                     When two vendors match, the preview asks you to choose.
+                     When two vendors match, or an ID and the domain point to
+                     different vendors, the preview asks you to choose.
 counterparty_name    The other party as named in the contract. Required when no vendor
                      matches; default: the matched vendor's name.
-effective_date       YYYY-MM-DD.
-expiration_date      YYYY-MM-DD, not before effective_date.
-status               executed, expired or terminated. Default: executed, or expired
-                     when expiration_date is in the past.
+effective_date       Required: the day the contract starts.
+expiration_date      Required unless renewal_type is evergreen: the day the contract
+                     ends, not before effective_date.
+status               executed, expired or terminated. Asked for when empty.
 contract_value       A number (1234.50 or 1,234.50).
-currency             Three letters. Default: USD.
-renewal_type         fixed, auto or evergreen. Default: fixed.
+currency             Three letters, such as USD. Asked for when empty and the
+                     contract has a value.
+renewal_type         fixed, auto or evergreen. Asked for when empty.
 renewal_term_months  1 to 120; only for auto.
 notice_period_days   1 to 730. The notice deadline is worked out from it.
 legal_owner_email    A person who manages contracts. Default: you.
 procurement_owner_email  A person in Procurement (or who manages contracts).
 parent_external_ref  external_ref of the master agreement this one belongs to: in the
                      same file (it is imported first) or already in FairTPRM.
-restricted           yes or no. Default: no. Yes: only the legal owner and the people
+restricted           yes or no. Asked for when empty. Yes: only the legal owner and the people
                      on the contract's access list can open it.
 description          At most 5000 characters.
 file                 Path of the file inside the ZIP (for example files/MSA.pdf), or an
                      https URL. Empty: no signed copy.
-signed_date          YYYY-MM-DD, not in the future. Default: effective_date. Needed
-                     when there is a file.
+signed_date          A date not in the future, or the word unknown. Asked for
+                     when empty and there is a file.
 signed_by            Who signed, as free text. Default: "Not recorded in the legacy
                      system".
 signing_service      How it was signed: {$services}.
