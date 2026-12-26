@@ -1643,6 +1643,9 @@
         <li>Téléversez ou créez une nouvelle version et relancez la revue jusqu'à ce que la carte indique que la version est prête.</li>
     </ol>
     <p>Sous <span class="menu-label">Paramètres CLM</span>, le service juridique peut exiger une revue finale réussie avant le statut Prêt pour signature. Elle peut tout de même être ignorée avec un motif écrit, qui est consigné dans le journal d'activité.</p>
+    <h3>Chronologie &amp; Mes tâches CLM</h3>
+    <p>Sous le titre d'un contrat, <strong>Chronologie</strong> montre chaque étape avec sa date et sa durée, et qui le contrat attend maintenant : des personnes de votre équipe, l'autre partie ou les deux. La photo de profil est affichée si la personne en a une. L'autre partie ne la voit jamais.</p>
+    <p><strong>Mes tâches CLM</strong>, dans la barre latérale, liste ce qui vous attend dans les contrats : approbations, signatures, réponses à examiner, prochaines étapes des contrats dont vous êtes responsable et renouvellements à décider dans les 30 jours. Cela fonctionne sans e-mail. Ouvrez une tâche pour la réaliser ; elle quitte la liste une fois le travail fait. Les personnes qui gèrent les contrats voient aussi le travail sans responsable actif.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
@@ -1716,6 +1719,7 @@
         <li>Saisissez votre mot de passe, et votre code d'authentification si vous en utilisez un, puis cliquez sur <span class="btn-label">Signer le contrat</span>. Vous pouvez aussi refuser.</li>
     </ol>
     <p>Vous ne voyez que les contrats qui vous ont été attribués. Des mots de passe erronés répétés bloquent la demande ; le service juridique peut la renvoyer.</p>
+    <p><strong>Contrats que vous avez signés</strong> liste tous les contrats que vous avez signés dans l'application. Ouvrez-y la copie finale ; tant que tout le monde n'a pas signé, vous obtenez le document que vous avez signé. Chaque ouverture est notée dans le journal d'activité du contrat.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-docusign">

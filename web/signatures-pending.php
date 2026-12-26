@@ -34,6 +34,7 @@ $csrfToken = $security->generateCSRFToken();
 $saFlash = $session->get('sa_flash');
 if ($saFlash) $session->set('sa_flash', null);
 $saPending = $saSvc->pending($saUid);
+$saSigned = $saSvc->signed($saUid);
 $saSig = $saSvc->signature($saUid);
 $saView = null;
 $saOpen = (int)($_GET['s'] ?? 0);
@@ -85,6 +86,7 @@ $saJobTitle = (string)($saMe['job_title'] ?? '');
                 <?php endif; ?>
                 <?php if ($saView): require __DIR__ . '/includes/pages/signatures-pending/cards/sign.php'; endif; ?>
                 <?php require __DIR__ . '/includes/pages/signatures-pending/cards/list.php'; ?>
+                <?php require __DIR__ . '/includes/pages/signatures-pending/cards/signed.php'; ?>
                 <?php require __DIR__ . '/includes/pages/signatures-pending/cards/my-signature.php'; ?>
             </main>
         </div>

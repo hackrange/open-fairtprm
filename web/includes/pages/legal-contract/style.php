@@ -20,6 +20,7 @@
         .clm-st-ready_for_signature { background:#fef3c7; color:#92400e; }
         .clm-st-executed { background:#dcfce7; color:#166534; }
         .clm-st-expired, .clm-st-terminated { background:#f3f4f6; color:#6b7280; }
+<?php require __DIR__ . '/timeline-style.php'; ?>
         .clm-warn { background:#fef2f2; color:#991b1b; }
         .clm-good { background:#dcfce7; color:#166534; }
         .clm-banner { padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; border:1px solid; }

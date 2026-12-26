@@ -65,6 +65,7 @@ trait LockdownSafePaths
         '/legal-clm-settings.php',
         '/legal-clm-dashboard.php',
         '/signatures-pending.php',
+        '/my-clm-tasks.php',
         '/contract-portal.php',
         '/contract-sign.php',
         '/api/contract-file.php',

@@ -132,7 +132,7 @@
         <tr><td><strong>Auditor</strong></td><td><strong>Accesso in sola lettura</strong> a entrambi i moduli TPRM e GRC &mdash; può visualizzare tutto, scaricare prove e generare report, ma non può creare, modificare o eliminare. Nella pagina di un fornitore sono compresi documenti, valutazioni e gestione dei casi; ogni download viene registrato.</td></tr>
         <tr><td><strong>Procurement</strong></td><td>Creare e gestire le richieste di onboarding dei fornitori, caricare documenti dei fornitori, seguire la revisione cyber e presentare richieste di contratto per l'ufficio Legale</td></tr>
         <tr><td><strong>Legal</strong></td><td>Lo stesso accesso ai fornitori del gruppo Procurement, più i fornitori CCPA, l'invio delle valutazioni legali e la revisione delle relative lacune, la gestione dei contratti (CLM) la lettura dei dettagli FAIR e SRS di un fornitore per le negoziazioni e l'esecuzione di analisi FAIR dei fornitori (ognuno modifica solo le proprie)</td></tr>
-        <tr><td><strong>Signing Authorities</strong></td><td>Solo mentre il CLM è attivo: firmare nell'app i contratti per conto dell'azienda quando l'ufficio Legale glieli assegna. Vedi <a href="#legal-clm-signing-authorities">Firmatari autorizzati</a></td></tr>
+        <tr><td><strong>Authorized Signers</strong></td><td>Solo mentre il CLM è attivo: firmare nell'app i contratti per conto dell'azienda quando l'ufficio Legale glieli assegna. Vedi <a href="#legal-clm-signing-authorities">Firmatari autorizzati</a></td></tr>
         <tr><td><strong>Stakeholder</strong></td><td>Visualizzare le proprie richieste di fornitori e rispondere alle attività assegnate. Nella pagina di un fornitore non hanno le schede Valutazioni, Rischi, Documenti e Subprocessor.</td></tr>
         <tr><td><strong>Posture Management</strong></td><td>Solo mentre Grip è connesso: vedere <strong>Gestione della postura</strong> e <strong>ITDR</strong> di Shadow SaaS per i tenant SaaS connessi concessi da un amministratore, e <strong>richiedere</strong> esenzioni per i relativi risultati. Vedi <a href="#posture-management-role">Ruolo Posture Management</a>.</td></tr>
     </table>
@@ -1643,6 +1643,9 @@
         <li>Carica o crea una nuova versione ed esegui di nuovo la revisione finché il riquadro non indica che la versione è pronta.</li>
     </ol>
     <p>In <span class="menu-label">Impostazioni CLM</span> l'ufficio Legale può richiedere una revisione finale superata prima di Pronto per la firma. È comunque possibile saltarla indicando un motivo scritto, che viene registrato nel registro attività.</p>
+    <h3>Cronologia &amp; Le mie attività CLM</h3>
+    <p>Sotto il titolo di un contratto, <strong>Cronologia</strong> mostra ogni passaggio con la data e la durata, e chi attende ora il contratto: persone del tuo team, l'altra parte o entrambi. Se la persona ha un'immagine del profilo, viene mostrata. L'altra parte non la vede mai.</p>
+    <p><strong>Le mie attività CLM</strong>, nella barra laterale, elenca ciò che ti attende nei contratti: approvazioni, firme, risposte da esaminare, prossimi passi dei contratti di cui sei responsabile e rinnovi da decidere entro 30 giorni. Funziona senza e-mail. Apri un'attività per svolgerla; lascia l'elenco quando il lavoro è fatto. Chi gestisce i contratti vede anche il lavoro senza un responsabile attivo.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
@@ -1705,7 +1708,7 @@
     <p>Un <strong>firmatario autorizzato</strong> firma i contratti per la tua azienda all'interno dell'app, senza link via email. Il gruppo esiste solo mentre il CLM è attivo.</p>
     <h3>Configurazione</h3>
     <ol class="steps">
-        <li>Un amministratore aggiunge la persona al gruppo <strong>Signing Authorities</strong> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span> con il pulsante <span class="btn-label">Gruppi</span>.</li>
+        <li>Un amministratore aggiunge la persona al gruppo <strong>Authorized Signers</strong> in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Utenti</span> con il pulsante <span class="btn-label">Gruppi</span>.</li>
         <li>Quando l'ufficio Legale invia un contratto per la firma, sceglie la persona nell'elenco <span class="field-label">Firmatario autorizzato</span> di un firmatario della nostra parte.</li>
     </ol>
     <h3>Firmare un contratto</h3>
@@ -1716,6 +1719,7 @@
         <li>Inserisci la tua password, e il codice dell'app di autenticazione se ne usi una, quindi fai clic su <span class="btn-label">Firma il contratto</span>. Puoi anche rifiutare.</li>
     </ol>
     <p>Vedi solo i contratti che ti sono stati assegnati. Ripetute password errate bloccano la richiesta; l'ufficio Legale può inviarla di nuovo.</p>
+    <p><strong>Contratti che hai firmato</strong> elenca tutti i contratti che hai firmato nell'app. Apri lì la copia finale; finché non hanno firmato tutti, ottieni il documento che hai firmato. Ogni apertura viene annotata nel registro attività del contratto.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-docusign">
@@ -2017,7 +2021,7 @@
 
 <div class="doc-section" id="admin-acl-groups">
     <h2>Gruppi ACL &amp; Controllo Accessi Personalizzato</h2>
-    <p>La piattaforma include gruppi integrati: Administrator, Cyber TPRM, Procurement, Stakeholder, Auditor, Cyber GRC, GRC Contributors, Legal, Posture Management (usato con Grip) e Signing Authorities (usato con il CLM). I <strong>super amministratori</strong> possono anche creare gruppi propri e definire esattamente cosa può fare ciascuno. Apri <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Gruppi ACL</span>. Qualsiasi amministratore può visualizzare questa pagina; solo i super amministratori vedono i comandi per creare, modificare e gestire le autorizzazioni.</p>
+    <p>La piattaforma include gruppi integrati: Administrator, Cyber TPRM, Procurement, Stakeholder, Auditor, Cyber GRC, GRC Contributors, Legal, Posture Management (usato con Grip) e Authorized Signers (usato con il CLM). I <strong>super amministratori</strong> possono anche creare gruppi propri e definire esattamente cosa può fare ciascuno. Apri <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Gruppi ACL</span>. Qualsiasi amministratore può visualizzare questa pagina; solo i super amministratori vedono i comandi per creare, modificare e gestire le autorizzazioni.</p>
 
     <h3>I gruppi predefiniti sono protetti</h3>
     <p>I gruppi integrati sono contrassegnati come <strong>Sistema</strong>. Non possono essere eliminati né rinominati e le loro autorizzazioni sono di sola lettura: puoi aprire <span class="btn-label">Visualizza autorizzazioni</span> per vedere esattamente cosa concedono, ma non modificarle. In questo modo le impostazioni predefinite su cui tutti fanno affidamento restano stabili.</p>

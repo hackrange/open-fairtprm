@@ -1643,6 +1643,9 @@
         <li>Suba o cree una versión nueva y ejecútela de nuevo hasta que la tarjeta indique que la versión está lista.</li>
     </ol>
     <p>En <span class="menu-label">Configuración de CLM</span>, Legal puede exigir una revisión final superada antes de Listo para firma. Aun así, se puede omitir con un motivo por escrito, que va al registro de actividad.</p>
+    <h3>Cronología &amp; Mis tareas de CLM</h3>
+    <p>Bajo el título de un contrato, <strong>Cronología</strong> muestra cada paso con su fecha y su duración, y a quién espera ahora el contrato: personas de su equipo, la otra parte o ambas. Si la persona tiene foto de perfil, se muestra. La otra parte nunca lo ve.</p>
+    <p><strong>Mis tareas de CLM</strong>, en la barra lateral, muestra lo que espera por usted en los contratos: aprobaciones, firmas, respuestas por revisar, próximos pasos de los contratos de los que es responsable y renovaciones por decidir en un plazo de 30 días. Funciona sin correo electrónico. Abra una tarea para realizarla; sale de la lista cuando el trabajo está hecho. Quienes gestionan contratos también ven el trabajo sin responsable activo.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
@@ -1716,6 +1719,7 @@
         <li>Introduzca su contraseña, y su código de autenticador si usa uno, y haga clic en <span class="btn-label">Firmar el contrato</span>. También puede rechazar la firma.</li>
     </ol>
     <p>Usted ve solo los contratos que se le han asignado. Las contraseñas incorrectas repetidas bloquean la solicitud; Legal puede volver a enviarla.</p>
+    <p><strong>Contratos que ha firmado</strong> muestra todos los contratos que firmó en la aplicación. Abra allí la copia final; hasta que todos hayan firmado, verá el documento que usted firmó. Cada apertura queda anotada en el registro de actividad del contrato.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-docusign">

@@ -132,7 +132,7 @@
         <tr><td><strong>Auditor</strong></td><td><strong>Read-only access</strong> to both TPRM and GRC modules &mdash; can view everything, download evidence, and generate reports, but cannot create, edit, or delete. On a vendor page this includes Documents, Assessments and Case Management; every download is logged.</td></tr>
         <tr><td><strong>Procurement</strong></td><td>Create and manage vendor onboarding requests, upload vendor documents, follow the cyber review, and file contract requests for Legal</td></tr>
         <tr><td><strong>Legal</strong></td><td>Procurement's access to vendors, plus CCPA vendors, sending legal assessments and reviewing their gaps, managing contracts (CLM), reading a vendor's FAIR and SRS details for negotiations, and performing FAIR analyses of vendors (each person edits only their own)</td></tr>
-        <tr><td><strong>Signing Authorities</strong></td><td>Only while CLM is on: sign contracts for the company in the app when Legal assigns them. See <a href="#legal-clm-signing-authorities">Signing Authorities</a></td></tr>
+        <tr><td><strong>Authorized Signers</strong></td><td>Only while CLM is on: sign contracts for the company in the app when Legal assigns them. See <a href="#legal-clm-signing-authorities">Authorized Signers</a></td></tr>
         <tr><td><strong>Stakeholder</strong></td><td>View their own vendor requests and respond to tasks assigned to them. On a vendor's page they do not get the Assessments, Risks, Documents or Subprocessors tabs.</td></tr>
         <tr><td><strong>Posture Management</strong></td><td>Only while Grip is connected: see Shadow SaaS <strong>Posture Management</strong> and <strong>ITDR</strong> for the connected SaaS tenants an administrator grants, and <strong>request</strong> waivers for their findings. See <a href="#posture-management-role">Posture Management Role</a>.</td></tr>
     </table>
@@ -1480,7 +1480,7 @@
         <tr><td><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contracts (CLM)</span></td><td>The contract list, new contracts, renewals, approvals waiting for you. It links to the dashboard, the playbook, the import page and the settings</td><td>Legal, Procurement, Cyber TPRM, Administrators *</td></tr>
         <tr><td><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">Contract dashboard</span></td><td>Charts and a list of contracts that need attention</td><td>The same people</td></tr>
         <tr><td><span class="menu-label">TPRM Module</span> &rarr; <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span></td><td>Vendors in scope for the CCPA, their questionnaire and their gaps</td><td>Legal, Cyber TPRM, Administrators</td></tr>
-        <tr><td><span class="menu-label">Pending Signatures</span> (top of the sidebar)</td><td>Contracts waiting for your signature</td><td>Signing Authorities</td></tr>
+        <tr><td><span class="menu-label">Pending Signatures</span> (top of the sidebar)</td><td>Contracts waiting for your signature</td><td>Authorized Signers</td></tr>
         <tr><td><span class="menu-label">CLM Settings</span> (on the Contracts page, or <span class="menu-label">Admin</span> &rarr; <span class="menu-label">CLM settings</span>)</td><td>Access policy, approval rules, alerts, and the connections to Microsoft 365, DocuSign and Acrobat Sign</td><td>The people who manage contracts; connections are for administrators</td></tr>
     </table>
     <p>* This is the default. The <a href="#legal-clm-access">Contract Access Policy</a> can change who reads and who manages contracts.</p>
@@ -1643,6 +1643,9 @@
         <li>Upload or create a new version and run it again until the card says the version is ready.</li>
     </ol>
     <p>Under <span class="menu-label">CLM Settings</span> Legal can require a passing final review before Ready for Signature. It can still be skipped with a written reason, which goes to the activity log.</p>
+    <h3>Timeline &amp; My CLM Tasks</h3>
+    <p>Below a contract's title, <strong>Timeline</strong> shows each step with its date and how long it took, and who the contract waits on now: people on your team, the other party, or both. A profile picture is shown when the person has one. The other party never sees it.</p>
+    <p><strong>My CLM Tasks</strong> in the sidebar lists what waits for you in contracts: approvals, signatures, replies to review, next steps on contracts you own, and renewals to decide within 30 days. It works without email. Open a task to do it; it leaves the list when the work is done. People who manage contracts also see work that has no active owner.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
@@ -1668,10 +1671,10 @@
 
 <div class="doc-section" id="legal-contract-signature">
     <h2>Electronic Signature</h2>
-    <p>When a contract is <strong>Ready for Signature</strong>, legal can send the locked version to everyone who signs, on our side and the other party's. Signers do not need an account. The one exception is a signer picked as a signing authority, who signs in and confirms with their password. When the last person signs, FairTPRM adds a certificate of completion, seals the PDF and moves the contract to <strong>Executed</strong>.</p>
+    <p>When a contract is <strong>Ready for Signature</strong>, legal can send the locked version to everyone who signs, on our side and the other party's. Signers do not need an account. The one exception is a signer picked as an authorized signer, who signs in and confirms with their password. When the last person signs, FairTPRM adds a certificate of completion, seals the PDF and moves the contract to <strong>Executed</strong>.</p>
     <ol class="steps">
         <li>Move the contract to <span class="field-label">Ready for Signature</span>. This locks the version to be signed (it must have no tracked changes, comments or hidden text).</li>
-        <li>In the <span class="field-label">Signatures</span> card, add each signer: name, email, and optionally title, company and side (ours or the other party). For our side you can pick a <a href="#legal-clm-signing-authorities">signing authority</a> instead. Up to 10 signers.</li>
+        <li>In the <span class="field-label">Signatures</span> card, add each signer: name, email, and optionally title, company and side (ours or the other party). For our side you can pick an <a href="#legal-clm-signing-authorities">authorized signer</a> instead. Up to 10 signers.</li>
         <li>Choose whether they sign <strong>one after another</strong> in the order listed, or all at once; how many days the request stays open (1 to 60, default 30); and an optional message.</li>
         <li>Click <span class="btn-label">Send for signature</span>. Each signer whose turn it is gets an email with their own link. The links are also shown to you <strong>once</strong>, to copy if an email does not arrive.</li>
     </ol>
@@ -1701,12 +1704,12 @@
 </div>
 
 <div class="doc-section" id="legal-clm-signing-authorities">
-    <h2>Signing Authorities and Pending Signatures</h2>
-    <p>A <strong>signing authority</strong> signs contracts for your company inside the app, without email links. The group exists only while CLM is on.</p>
+    <h2>Authorized Signers and Pending Signatures</h2>
+    <p>An <strong>authorized signer</strong> signs contracts for your company inside the app, without email links. The group exists only while CLM is on.</p>
     <h3>Setting it up</h3>
     <ol class="steps">
-        <li>An administrator adds the person to the <strong>Signing Authorities</strong> group under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> with the <span class="btn-label">Groups</span> button.</li>
-        <li>When Legal sends a contract for signature, they pick the person in the <span class="field-label">Signing authority</span> list of a signer on our side.</li>
+        <li>An administrator adds the person to the <strong>Authorized Signers</strong> group under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Users</span> with the <span class="btn-label">Groups</span> button.</li>
+        <li>When Legal sends a contract for signature, they pick the person in the <span class="field-label">Authorized signer</span> list of a signer on our side.</li>
     </ol>
     <h3>Signing a contract</h3>
     <ol class="steps">
@@ -1716,6 +1719,7 @@
         <li>Enter your password, and your authenticator code if you use one, then click <span class="btn-label">Sign the contract</span>. You can also decline.</li>
     </ol>
     <p>You see only the contracts you were assigned. Repeated wrong passwords lock the request; Legal can send it again.</p>
+    <p><strong>Contracts you signed</strong> lists every contract you signed in the app. Open the final copy there; until everyone has signed, you get the document you signed. Each time you open one, it is noted in the activity log of the contract.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-docusign">
@@ -2017,7 +2021,7 @@
 
 <div class="doc-section" id="admin-acl-groups">
     <h2>ACL Groups &amp; Custom Access Control</h2>
-    <p>The platform ships with built-in groups: Administrator, Cyber TPRM, Procurement, Stakeholder, Auditor, Cyber GRC, GRC Contributors, Legal, Posture Management (used with Grip) and Signing Authorities (used with CLM). <strong>Super administrators</strong> can also create their own groups and tune exactly what each one can do. Open <span class="menu-label">Admin</span> &rarr; <span class="menu-label">ACL Groups</span>. Any administrator can view this page; only super administrators see the create, edit, and permission controls.</p>
+    <p>The platform ships with built-in groups: Administrator, Cyber TPRM, Procurement, Stakeholder, Auditor, Cyber GRC, GRC Contributors, Legal, Posture Management (used with Grip) and Authorized Signers (used with CLM). <strong>Super administrators</strong> can also create their own groups and tune exactly what each one can do. Open <span class="menu-label">Admin</span> &rarr; <span class="menu-label">ACL Groups</span>. Any administrator can view this page; only super administrators see the create, edit, and permission controls.</p>
 
     <h3>The shipped groups are protected</h3>
     <p>The built-in groups are marked <strong>System</strong>. They cannot be deleted or renamed, and their permissions are read-only: you can open <span class="btn-label">View Permissions</span> to see exactly what they grant, but not change them. This keeps the defaults everyone relies on stable.</p>
@@ -2293,7 +2297,7 @@
             <div class="faq-body"><p>Look at the <strong>California Privacy (CCPA)</strong> card on the vendor's page, or open <span class="menu-label">Legal</span> &rarr; <span class="menu-label">CCPA Vendors</span>. The status comes from the onboarding answers or was set by hand. See <a href="#legal-ccpa">CCPA Vendors</a>.</p></div></details>
 
         <details class="faq-item"><summary>Where do I sign a contract?<span class="faq-tag">Legal</span></summary>
-            <div class="faq-body"><p>If you are a signing authority, open <span class="menu-label">Pending Signatures</span> at the top of the sidebar. Everyone else signs through the link in their email. See <a href="#legal-clm-signing-authorities">Signing Authorities</a> and <a href="#legal-contract-signature">Electronic Signature</a>.</p></div></details>
+            <div class="faq-body"><p>If you are an authorized signer, open <span class="menu-label">Pending Signatures</span> at the top of the sidebar. Everyone else signs through the link in their email. See <a href="#legal-clm-signing-authorities">Authorized Signers</a> and <a href="#legal-contract-signature">Electronic Signature</a>.</p></div></details>
 
         <details class="faq-item"><summary>What does "AI Review" mean for a vendor?<span class="faq-tag">AI Review</span></summary>
             <div class="faq-body"><p>It is a separate review status for vendors whose services use AI, so they can be tracked apart from ordinary reviews. A Cyber TPRM user or admin moves a vendor into it with the <strong>Force AI Review</strong> link. See <a href="#ai-review">AI Review for Vendors</a>.</p></div></details>
@@ -2432,7 +2436,7 @@
         <tr><td><strong>Runbook</strong></td><td>A checklist on a contract page for a special topic, such as the CCPA</td></tr>
         <tr><td><strong>SaaS</strong></td><td>Software as a Service &mdash; cloud applications accessed over the web</td></tr>
         <tr><td><strong>Shadow SaaS</strong></td><td>SaaS apps used in the organization that were never formally approved or assessed</td></tr>
-        <tr><td><strong>Signing authority</strong></td><td>A person who signs contracts for the company inside the app</td></tr>
+        <tr><td><strong>Authorized signer</strong></td><td>A person who signs contracts for the company inside the app</td></tr>
         <tr><td><strong>SOC 2</strong></td><td>Service Organization Control Type 2 &mdash; trust services criteria for service organizations</td></tr>
         <tr><td><strong>SPII</strong></td><td>Sensitive PII (SSNs, financial data, health records)</td></tr>
         <tr><td><strong>SRS</strong></td><td>Security Rating Service &mdash; the platform's external security rating/grade for a vendor</td></tr>
@@ -2523,7 +2527,7 @@
                     <a href="#legal-clm-final-review">Final Review</a>
                     <a href="#legal-clm-approval-rules">Approval Rules</a>
                     <a href="#legal-contract-signature">Electronic Signature</a>
-                    <a href="#legal-clm-signing-authorities">Signing Authorities</a>
+                    <a href="#legal-clm-signing-authorities">Authorized Signers</a>
                     <a href="#legal-clm-docusign">DocuSign Connector</a>
                     <a href="#legal-clm-acrobat-sign">Acrobat Sign Connector</a>
                     <a href="#legal-clm-execution-evidence">Execution Evidence</a>

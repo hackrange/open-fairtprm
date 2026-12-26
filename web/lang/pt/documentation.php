@@ -1643,6 +1643,9 @@
         <li>Envie ou crie uma nova versão e execute a revisão novamente até o cartão informar que a versão está pronta.</li>
     </ol>
     <p>Em <span class="menu-label">Configurações de CLM</span>, o Jurídico pode exigir uma revisão final aprovada antes de Pronto para assinatura. Ela ainda pode ser dispensada com um motivo por escrito, que vai para o registro de atividades.</p>
+    <h3>Linha do tempo &amp; Minhas tarefas de CLM</h3>
+    <p>Abaixo do título de um contrato, <strong>Linha do tempo</strong> mostra cada etapa com a data e a duração, e quem o contrato aguarda agora: pessoas da sua equipe, a outra parte ou ambos. A foto de perfil é exibida quando a pessoa tem uma. A outra parte nunca vê isso.</p>
+    <p><strong>Minhas tarefas de CLM</strong>, na barra lateral, lista o que aguarda você nos contratos: aprovações, assinaturas, respostas a revisar, próximos passos dos contratos sob sua responsabilidade e renovações a decidir em até 30 dias. Funciona sem e-mail. Abra uma tarefa para realizá-la; ela sai da lista quando o trabalho é concluído. Quem gerencia contratos também vê o trabalho sem responsável ativo.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-approval-rules">
@@ -1716,6 +1719,7 @@
         <li>Informe sua senha e o código do autenticador, se usar um, e clique em <span class="btn-label">Assinar o contrato</span>. Você também pode recusar.</li>
     </ol>
     <p>Você vê somente os contratos que foram atribuídos a você. Senhas erradas repetidas bloqueiam a solicitação; o Jurídico pode enviá-la novamente.</p>
+    <p><strong>Contratos que você assinou</strong> lista todos os contratos que você assinou no aplicativo. Abra ali a cópia final; até que todos tenham assinado, você recebe o documento que assinou. Cada abertura fica anotada no registro de atividades do contrato.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-docusign">

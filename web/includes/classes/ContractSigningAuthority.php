@@ -1,6 +1,6 @@
 <?php
 /**
- * Signing authorities: people who sign contracts for the company, in the app.
+ * Authorized signers (group signing_authorities): people who sign contracts for the company, in the app.
  *
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
@@ -8,6 +8,7 @@
  * The role (ACL group signing_authorities) exists only while the CLM module is on: switching CLM on creates or
  * re-activates it, switching it off deactivates it (hidden from role pickers, grants nothing). Legal assigns a
  * specific authority as an our-side signer when sending for signature; only that person sees and signs it.
+ * They see what waits for their signature and every contract they signed, nothing else.
  * An authority keeps one signature (typed, drawn or uploaded), stored encrypted with its SHA-256.
  */
 class ContractSigningAuthority
@@ -27,8 +28,8 @@ class ContractSigningAuthority
         $row = $db->fetchOne("SELECT id, is_active FROM acl_groups WHERE group_name = :g", [':g' => self::GROUP]);
         if (!$row) {
             if (!$on) return;
-            $db->insert('acl_groups', ['group_name' => self::GROUP, 'display_name' => 'Signing Authorities',
-                'description' => 'Signs contracts for the company in the app, when Legal assigns them as a signer (CLM)',
+            $db->insert('acl_groups', ['group_name' => self::GROUP, 'display_name' => 'Authorized Signers',
+                'description' => 'Signs contracts for the company in the app when Legal assigns them, and sees the contracts they signed (CLM)',
                 'is_active' => 1, 'is_system' => 1]);
             return;
         }
@@ -135,6 +136,20 @@ class ContractSigningAuthority
             $out[] = $r;
         }
         return $out;
+    }
+
+    /** Every contract this user signed in the app, the newest first, whatever became of it since. */
+    public function signed(int $uid): array
+    {
+        if (!$this->isAuthority($uid)) return [];
+        return $this->db->fetchAll(
+            "SELECT s.id AS signer_id, s.signed_at, IF(r.status = 'out' AND r.expires_at <= UTC_TIMESTAMP(), 'expired', r.status) AS request_status,
+                    r.status = 'completed' AND r.certificate_sha256 IS NOT NULL AS has_certificate, c.title, c.contract_type, c.status, COALESCE(v.vendor_name, c.counterparty_name) AS party
+               FROM contract_signers s
+               JOIN contract_signature_requests r ON r.id = s.request_id
+               JOIN contracts c ON c.id = r.contract_id
+               LEFT JOIN vendor_onboarding_requests v ON v.id = c.vendor_request_id
+              WHERE s.user_id = :u AND s.signed_at IS NOT NULL ORDER BY s.signed_at DESC, s.id DESC", [':u' => $uid]);
     }
 
     public function pendingCount(int $uid): int

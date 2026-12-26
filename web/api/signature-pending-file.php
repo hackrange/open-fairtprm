@@ -6,13 +6,15 @@
  * Disclaimer: Use this software at your own risk. No warranty provided.
  *
  *   GET ?s=<signer id>   the signer row must be assigned to the logged-in user, who must be a signing authority.
+ *   GET ?s=<signer id>&signed=1             a contract this user signed (signed=certificate: its certificate).
  */
 require_once __DIR__ . '/../includes/init.php';
 if (!Auth::getInstance()->isAuthenticated()) { http_response_code(401); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') { http_response_code(405); header('Allow: GET'); exit; }
 $uid = (int)(Auth::getInstance()->getUser()['id'] ?? 0);
 try {
-    [$pdf, $name] = (new ContractSignatureService())->authorityDocument($uid, (int)($_GET['s'] ?? 0));
+    $svc = new ContractSignatureService(); $s = (int)($_GET['s'] ?? 0);
+    [$pdf, $name] = isset($_GET['signed']) ? $svc->authoritySigned($uid, $s, $_GET['signed'] === 'certificate') : $svc->authorityDocument($uid, $s);
 } catch (InvalidArgumentException $e) {
     http_response_code(404); exit;
 } catch (Throwable $e) {

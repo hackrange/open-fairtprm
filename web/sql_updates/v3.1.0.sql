@@ -8972,11 +8972,15 @@ CREATE TABLE IF NOT EXISTS contract_notice_letters (
 -- The role exists only while the CLM module is on (Admin > Features creates or re-activates it, and
 -- deactivates it when CLM is switched off); here it is created only when CLM is already on.
 INSERT INTO `acl_groups` (`group_name`, `display_name`, `description`, `is_active`, `is_system`)
-SELECT 'signing_authorities', 'Signing Authorities',
-       'Signs contracts for the company in the app, when Legal assigns them as a signer (CLM)', 1, 1
+SELECT 'signing_authorities', 'Authorized Signers',
+       'Signs contracts for the company in the app when Legal assigns them, and sees the contracts they signed (CLM)', 1, 1
   FROM DUAL
  WHERE EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'clm_module_enabled' AND `config_value` = '1')
    AND NOT EXISTS (SELECT 1 FROM `acl_groups` WHERE `group_name` = 'signing_authorities');
+-- Its earlier name, unless someone chose another one.
+UPDATE `acl_groups` SET `display_name` = 'Authorized Signers',
+       `description` = 'Signs contracts for the company in the app when Legal assigns them, and sees the contracts they signed (CLM)'
+ WHERE `group_name` = 'signing_authorities' AND `display_name` = 'Signing Authorities';
 
 -- A signing authority's one stored signature (the image is encrypted; the hash is of the decrypted PNG).
 CREATE TABLE IF NOT EXISTS `user_signatures` (

@@ -13,6 +13,15 @@ html[data-theme="dark"] .clm-st-legal_review, html[data-theme="dark"] .clm-st-ne
 html[data-theme="dark"] .clm-st-ready_for_signature { background: #201b09; color: #f89c70 }
 html[data-theme="dark"] .clm-st-executed { background: #121f17; color: #88d39b }
 html[data-theme="dark"] .clm-st-expired, html[data-theme="dark"] .clm-st-terminated { background: #1a1a1b; color: #9a9ea7 }
+html[data-theme="dark"] .clm-tl li::before { background: #0f766e }
+html[data-theme="dark"] .clm-tl li:not(:last-child)::after { background: #3d4046 }
+html[data-theme="dark"] .clm-tl li.live::before { box-shadow: 0 0 0 4px #002a24 }
+html[data-theme="dark"] .clm-tl li.ahead::before { background: #161616; border: 2px solid #50545a }
+html[data-theme="dark"] .clm-tl li.ahead { color: #9a9ea7 }
+html[data-theme="dark"] .clm-tl strong { color: #c5cbd8 }
+html[data-theme="dark"] .clm-tl .ahead strong { color: #9a9ea7 }
+html[data-theme="dark"] .clm-wait li { border-top: 1px solid #363739 }
+html[data-theme="dark"] .clm-wait .who { color: #c5cbd8 }
 html[data-theme="dark"] .clm-warn { background: #1d1919; color: #ff9386 }
 html[data-theme="dark"] .clm-good { background: #121f17; color: #88d39b }
 html[data-theme="dark"] .clm-banner-lock { background: #1a1a1e; border-color: #3c384b; color: #d8b8ff }

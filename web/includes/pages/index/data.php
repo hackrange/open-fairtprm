@@ -182,6 +182,9 @@ $dashShow = fn(string $k): bool => in_array($k, $dashModules, true);
 $_signing = new ContractSigningAuthority();
 $signaturesWaiting = $_signing->isAuthority((int)$user['id']) ? $_signing->pendingCount((int)$user['id']) : null;
 
+// My CLM tasks card, while something waits for this person
+$clmTasksWaiting = ContractTasks::forMenu($db)[0];
+
 // The usual intro speaks of managing vendors and risk: wrong for someone who only has tasks or signatures here.
 $homeIntroKey = $dashModules === [] && ($signaturesWaiting !== null || hasGroup('grc_contributors'))
     ? 'index.intro_tasks_only' : 'index.dashboard_intro';

@@ -381,6 +381,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     </h1>
                 </div>
 
+<?php require __DIR__ . '/includes/pages/legal-contract/cards/timeline.php'; ?>
                 <?php if ($clmFlash): ?>
                 <div class="clm-banner <?php echo $clmFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" role="<?php echo $clmFlash[0] === 'ok' ? 'status' : 'alert'; ?>" id="clmFlash"><?php echo e(t((string)$clmFlash[1])); ?><?php if (!empty($clmFlash[2])): ?> (<?php echo e((string)$clmFlash[2]); ?>)<?php endif; ?></div>
                 <?php endif; ?>

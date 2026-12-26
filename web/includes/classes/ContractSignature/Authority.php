@@ -89,6 +89,25 @@ trait ContractSignAuthority
         return [$pdf, $this->fileName($req, 'to-sign')];
     }
 
+    /**
+     * [bytes, filename] of a contract this user signed: the final copy once everyone signed, before that (or when the
+     * request ended) the document they signed. $certificate: the separate Certificate of Completion.
+     */
+    public function authoritySigned(int $uid, int $signerId, bool $certificate = false): array
+    {
+        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
+        if (!(new ContractSigningAuthority($this->db))->isAuthority($uid)) throw new RuntimeException('contracts.err_denied');
+        $s = $this->db->fetchOne("SELECT * FROM contract_signers WHERE id = :id AND user_id = :u AND signed_at IS NOT NULL", [':id' => $signerId, ':u' => $uid]);
+        $req = $s ? $this->request((int)$s['request_id']) : null;
+        $done = $req && $req['status'] === 'completed';
+        if (!$req || ($certificate && (!$done || empty($req['certificate_sha256'])))) throw new InvalidArgumentException('contracts.err_not_found');
+        $which = $certificate ? 'certificate' : ($done && !empty($req['executed_sha256']) ? 'executed' : 'document');
+        $pdf = $this->pdfFor($req, $which);
+        $this->svc->logEvent((int)$req['contract_id'], self::authorityCtx($s, $uid), ['certificate' => 'sign_certificate_download', 'executed' => 'sign_executed_download', 'document' => 'sign_viewed'][$which],
+                             ['request' => (int)$req['id'], 'signer' => (int)$s['id'], $which . '_sha256' => (string)$req[$which . '_sha256'], 'in_app' => true]);
+        return [$pdf, $this->fileName($req, ['certificate' => 'certificate of completion', 'executed' => 'executed', 'document' => 'signed-document'][$which])];
+    }
+
     /** What the in-app signing view shows. */
     public function authorityView(int $uid, int $signerId): array
     {

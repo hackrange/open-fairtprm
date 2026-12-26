@@ -273,6 +273,14 @@
                     </a>
                     <?php endif; ?>
 <?php require __DIR__ . '/grc-contributor-card.php'; ?>
+                    <?php if ($clmTasksWaiting > 0): ?>
+                    <a href="my-clm-tasks.php" class="module-card" id="clm-tasks-card">
+                        <div class="icon"><img src="app/icons/file-07.svg" alt="" width="32" height="32"></div>
+                        <h3><?php echo e(t('nav.my_clm_tasks')); ?></h3>
+                        <p><?php echo e(t('contracts.tk_card')); ?></p>
+                        <span class="tag"><?php echo e(t('index.signatures_waiting', $clmTasksWaiting)); ?></span>
+                    </a>
+                    <?php endif; ?>
                     <?php if ($signaturesWaiting !== null): ?>
                     <a href="signatures-pending.php" class="module-card" id="signatures-card">
                         <div class="icon"><img src="app/icons/edit-04.svg" alt="" width="32" height="32"></div>

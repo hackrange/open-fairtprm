@@ -86,6 +86,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Contract timeline.** Every contract shows its steps with dates and how long
+  each took, and who it waits on: your team, the other party, or both, with
+  their profile pictures. It is internal; the other party never sees it.
+- **My CLM Tasks.** One list of what waits for you in contracts: approvals,
+  signatures, replies, next steps and renewals to decide. In the sidebar and on
+  the dashboard; it works without email.
+- **Authorized Signers.** The Signing Authorities group is now called
+  Authorized Signers. Pending Signatures also lists every contract the person
+  signed, with the final copy and its certificate; opening one is recorded in
+  the contract's activity.
 - **Profile picture.** Everyone can add a picture on the Profile page. It shows
   as a small circle beside the name in user management. The picture is redrawn
   small, without the place and other data hidden in a photo, stored encrypted,
