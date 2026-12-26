@@ -59,8 +59,23 @@
                     <div class="alert alert-success"><?php echo e($success); ?></div>
                 <?php endif; ?>
 
+                <?php if ($pendingDraft): ?>
+                <form method="POST" action="fair-analysis.php?id=<?php echo $analysisId; ?>" id="pendingDraft" class="alert alert-info" data-confirm="<?php echo e(t('fair-analysis.draft_discard_confirm')); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                    <?php echo e(t('fair-analysis.draft_banner', $pendingDraft['by'] ?: '-', date('M d, Y H:i', strtotime($pendingDraft['at'])))); ?>
+                    <button type="submit" name="discard_draft" value="1" class="btn btn-sm btn-secondary"><?php echo e(t('fair-analysis.draft_discard')); ?></button>
+                </form>
+                <?php endif; ?>
+
                 <form method="POST" action="fair-analysis.php<?php echo $editMode ? '?id=' . $analysisId : ''; ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                    <?php if ($editMode): ?><input type="hidden" name="seen" value="<?php echo e($pendingDrafts->stamp($analysisId)); ?>"><?php endif; ?>
+                    <?php if ($vendorHasOne): ?>
+                    <p id="vendorHasOne" class="alert alert-info">
+                        <label><input type="checkbox" name="update_existing" value="<?php echo $vendorHasOne; ?>"> <?php echo e(t('fair-analysis.save_over')); ?></label>
+                        <a href="view-result.php?id=<?php echo $vendorHasOne; ?>" target="_blank" rel="noopener"><?php echo e(t('fair-analysis.save_over_open')); ?></a>
+                    </p>
+                    <?php endif; ?>
 
 
                     <!-- Vendor Information -->

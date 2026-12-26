@@ -98,6 +98,7 @@ $onboardingSource = null;
 // status, and even questionnaire responses from completed assessments.
 // It's basically copy-paste but automated. You're welcome, analysts.
 // ============================================================================
+require __DIR__ . '/includes/pages/fair-analysis/one-per-vendor.php';
 require __DIR__ . '/includes/pages/fair-analysis/data-prefill.php';
 
 require __DIR__ . '/includes/pages/fair-analysis/data-edit.php';

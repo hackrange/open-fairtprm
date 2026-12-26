@@ -71,7 +71,7 @@ function fairDashboardRank(string $kind, string $value): string
 }
 
 foreach ($recentAnalyses as &$row) {
-    $row += $stageOf($row) + ['mine' => (int)$row['user_id'] === (int)$user['id']];
+    $row += $stageOf($row) + ['may_edit' => FairAnalysisAccess::mayEdit((int)$row['user_id'], (int)$user['id'])];
     $row['ale_value'] = $aleOf($row);
 }
 unset($row);
@@ -90,6 +90,9 @@ foreach (array_filter($completedRows, $mayList) as $done) {
     if (isset($emptyMix[$done['risk_output']])) $totals[$stage]['mix'][$done['risk_output']]++;
 }
 $canCreate = hasPermission('analysis.create');
+
+// Vendors with several analyses from before there was one for each: an administrator picks the one to keep
+$duplicates = FairAnalysisAccess::isAdministrator() && !hasGroup('auditor') ? (new FairOnePerVendor(Database::getInstance(), $encryption))->duplicates() : [];
 
 // Analyses whose figure would come out differently today: the latest of each vendor, everyone's for the oversight roles
 $recheck = [];
@@ -110,7 +113,7 @@ try {
         }
         if ($why = FairCalculator::recheckReasons($row)) {
             $recheck[] = ['id' => (int)$row['id'], 'vendor' => $row['vendor_name'], 'ale' => (float)$row['ale'], 'why' => $why,
-                'mine' => (int)$row['user_id'] === (int)$user['id']];
+                'may_edit' => FairAnalysisAccess::mayEdit((int)$row['user_id'], (int)$user['id'])];
         }
     }
 } catch (Throwable $e) {

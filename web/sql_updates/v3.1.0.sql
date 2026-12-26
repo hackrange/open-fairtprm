@@ -9797,6 +9797,18 @@ CREATE TABLE IF NOT EXISTS `fair_analysis_versions` (
   CONSTRAINT `fk_fair_versions_user` FOREIGN KEY (`saved_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Saved states of FAIR analyses';
 
+-- Changes to a completed FAIR analysis that are not submitted yet: the completed result stays until they are.
+CREATE TABLE IF NOT EXISTS `fair_analysis_drafts` (
+  `analysis_id` int(10) unsigned NOT NULL,
+  `saved_by` int(10) unsigned DEFAULT NULL,
+  `saved_at` datetime NOT NULL COMMENT 'Application time zone, like tprm_results',
+  `revision` int(10) unsigned NOT NULL DEFAULT 1,
+  `fields` longtext NOT NULL COMMENT 'Encrypted JSON: the form as it was saved',
+  PRIMARY KEY (`analysis_id`),
+  CONSTRAINT `fk_fair_drafts_analysis` FOREIGN KEY (`analysis_id`) REFERENCES `tprm_results` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_fair_drafts_user` FOREIGN KEY (`saved_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Unsubmitted changes to completed FAIR analyses';
+
 -- Which rating source gave a score, and that source's highest score: scales differ, so scores compare only within one.
 SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vendor_srs_scores' AND COLUMN_NAME = 'source');
 SET @s = IF(@c = 0, 'ALTER TABLE `vendor_srs_scores` ADD COLUMN `source` varchar(30) DEFAULT NULL COMMENT ''Rating source of this score'',

@@ -12,3 +12,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     redirect('fair_dashboard.php');
 }
 $mayDelete = !$legalVendorId && FairAnalysisAccess::mayDelete((int)$analysis['user_id'], (int)$user['id']);
+$mayEdit = !$legalVendorId && hasPermission('analysis.create') && FairAnalysisAccess::mayEdit((int)$analysis['user_id'], (int)$user['id']);

@@ -75,9 +75,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
 
             // Wrap everything in a transaction. If something catastrophic happens,
             // we can roll the whole thing back instead of leaving half-baked data.
-            $db->beginTransaction();
+            $onePerVendor = new FairOnePerVendor($db, $encryption);
+            $inFile = []; // analyses this file has written already
 
             try {
+                $onePerVendor->lock();
+                $db->beginTransaction();
                 // Process each row in the CSV
                 while (($data = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
                     $rowNumber++;
@@ -95,6 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         if (empty($row['vendor_name'])) {
                             throw new Exception(t('fair_import-analysis.vendor_name_required'));
                         }
+
+                        // One analysis for each vendor: the one it has is updated
+                        $vendorHas = $onePerVendor->existing((string)$row['vendor_name'], (string)($row['vendor_domain'] ?? ''));
+                        if ($vendorHas && isset($inFile[$vendorHas['id']])) throw new Exception(t('fair_import-analysis.twice_in_file'));
+                        if ($vendorHas && !FairAnalysisAccess::mayEdit((int)$vendorHas['user_id'], (int)$user['id'])) throw new Exception(t('fair-analysis.one_exists_not_yours'));
 
                         // A letter grade; a blank one is taken from the vendor's own scores, never assumed
                         $row['security_score'] = FairCalculator::gradeFor($row['security_score'] ?? null, FairCalculator::vendorIdByName($row['vendor_name']));
@@ -177,15 +185,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
                         $encryptedData['completed_at'] = date('Y-m-d H:i:s');
 
                         // Shove it into the database
-                        $newId = (int)$db->insert('tprm_results', $encryptedData);
-                        (new FairAnalysisVersions($db, $encryption))->record($newId, (int)$user['id'], 'imported', FairCalculator::basis($fairResults, $importVendorId));
+                        $versions = new FairAnalysisVersions($db, $encryption);
+                        if ($vendorHas) {
+                            $newId = (int)$vendorHas['id'];
+                            $versions->keepOriginal($newId);
+                            unset($encryptedData['user_id']); // the author stays; the version says who saved
+                            $db->update('tprm_results', $encryptedData, 'id = :id', [':id' => $newId]);
+                            (new FairPendingDrafts($db, $encryption))->drop($newId);
+                        } else $newId = (int)$db->insert('tprm_results', $encryptedData);
+                        $inFile[$newId] = true;
+                        $versions->record($newId, (int)$user['id'], 'imported', FairCalculator::basis($fairResults, $importVendorId));
 
                         $successCount++;
                         $importResults[] = [
                             'row' => $rowNumber,
                             'vendor' => $row['vendor_name'],
                             'status' => 'success',
-                            'message' => t('fair_import-analysis.imported_successfully')
+                            'message' => t($vendorHas ? 'fair_import-analysis.updated_existing' : 'fair_import-analysis.imported_successfully')
                         ];
 
                     } catch (Exception $e) {
@@ -202,6 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
 
                 // If we got this far, commit everything that worked
                 $db->commit();
+                $onePerVendor->unlock();
 
                 $auth->audit($user['id'], 'fair_analysis_import', 'tprm_results', null, [
                     'new' => ['imported' => $successCount, 'errors' => $errorCount]
@@ -214,7 +231,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['csv_file'])) {
 
             } catch (Exception $e) {
                 // Something went really wrong -- roll back the whole transaction
-                $db->rollback();
+                if ($db->inTransaction()) $db->rollback();
+                $onePerVendor->unlock();
                 $error = 'Import failed: ' . $e->getMessage();
             }
 

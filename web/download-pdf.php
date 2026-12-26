@@ -51,7 +51,7 @@ $result = $db->fetchOne(
 );
 
 // If it doesn't exist or the user doesn't own it (and isn't admin), back to the results list
-if (!$result || ($result['user_id'] != $user['id'] && !$auth->isAdmin())) {
+if (!$result || ($result['user_id'] != $user['id'] && !$auth->isAdmin() && !(canUseFair() && FairAnalysisAccess::mayEdit((int)$result['user_id'], (int)$user['id'])))) {
     header('Location: fair_results.php');
     exit;
 }

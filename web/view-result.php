@@ -102,7 +102,7 @@ if ($shownVersion) $analysis = $shownVersion['analysis'] + $analysis;
                     </div>
                     <div class="result-actions no-print">
                         <?php if (!$legalVendorId && !$shownVersion): ?>
-                        <?php if ((int)$analysis['user_id'] === (int)$user['id']): // only its author can change an analysis ?>
+                        <?php if ($mayEdit): ?>
                         <a href="fair-analysis.php?id=<?php echo $analysisId; ?>" class="btn btn-primary"><?php echo e(t('view-result.edit')); ?></a>
                         <?php endif; ?>
                         <a href="download-pdf.php?id=<?php echo $analysisId; ?>" class="btn btn-secondary" target="_blank"><?php echo e(t('view-result.download_pdf')); ?></a>

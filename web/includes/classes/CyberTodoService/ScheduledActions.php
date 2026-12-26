@@ -384,7 +384,10 @@ trait CyberTodoServiceScheduledActions
                         $revertErrors[] = "User ID {$uid}: " . t('contracts.hold_err_user');
                         continue;
                     }
+                    $this->db->query('SAVEPOINT revert_user');
                     try {
+                        // A vendor has one FAIR analysis, on which others work too: it stays, with who reverts the import
+                        $this->db->query('UPDATE tprm_results SET user_id = :me, updated_at = updated_at WHERE user_id = :user_id', [':me' => $userId, ':user_id' => $uid]);
                         $this->db->query("DELETE FROM user_acl_groups WHERE user_id = :user_id", [':user_id' => $uid]);
                         $stmt = $this->db->query("DELETE FROM users WHERE id = :user_id", [':user_id' => $uid]);
                         if ($stmt->rowCount() > 0) {
@@ -393,6 +396,7 @@ trait CyberTodoServiceScheduledActions
                             $alreadyDeletedCount++;
                         }
                     } catch (\Exception $e) {
+                        $this->db->query('ROLLBACK TO SAVEPOINT revert_user');
                         $revertErrors[] = "User ID {$uid}: " . $e->getMessage();
                     }
                 }

@@ -135,7 +135,7 @@ $csrfToken = $security->generateCSRFToken();
                     <h3 style="margin: 0;"><?php echo e(t('vendor-srs-details.fair_analysis')); ?></h3>
                     <div style="display: flex; gap: 8px;">
                         <a href="download-pdf.php?id=<?php echo intval($fairAnalysis['id']); ?>" target="_blank" class="btn btn-secondary" style="padding: 5px 14px; font-size: 12px; text-decoration: none;"><?php echo e(t('vendor-srs-details.view_pdf')); ?></a>
-                        <?php if (!$isStakeholderView && !$isAuditor): ?><a href="fair-analysis.php?id=<?php echo intval($fairAnalysis['id']); ?>" target="_blank" class="btn btn-secondary" style="padding: 5px 14px; font-size: 12px; text-decoration: none;"><?php echo e(t('vendor-srs-details.edit')); ?></a><?php endif; ?>
+                        <?php if (!$isStakeholderView && canUseFair() && FairAnalysisAccess::mayEdit((int)$fairAnalysis['user_id'], (int)$user['id'])): ?><a href="fair-analysis.php?id=<?php echo intval($fairAnalysis['id']); ?>" target="_blank" class="btn btn-secondary" style="padding: 5px 14px; font-size: 12px; text-decoration: none;"><?php echo e(t('vendor-srs-details.edit')); ?></a><?php endif; ?>
                     </div>
                 </div>
                 <table style="font-size: 12px; margin-top: 12px;">

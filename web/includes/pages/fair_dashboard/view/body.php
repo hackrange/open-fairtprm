@@ -33,6 +33,7 @@
                 <?php endif; ?>
                 <?php endforeach; ?>
 
+<?php require __DIR__ . '/duplicates.php'; ?>
 <?php require __DIR__ . '/recheck.php'; ?>
                 <?php if (!$recentAnalyses): ?>
                 <div class="fd-panel fd-empty">
@@ -108,7 +109,7 @@
                                 <?php if ($companyWide): ?><td><?php echo e((string)$row['author']); ?></td><?php endif; ?>
                                 <td class="fd-date" data-v="<?php echo (int)strtotime($row['updated_at']); ?>"><?php echo date('M j, Y', strtotime($row['updated_at'])); ?></td>
                                 <td class="fd-actions">
-                                    <?php if ($row['mine']): // others' analyses open read-only ?>
+                                    <?php if ($row['may_edit']): // otherwise read-only ?>
                                     <?php if ($canCreate): ?>
                                     <a href="fair-analysis.php?id=<?php echo (int)$row['id']; ?>"><?php echo e(t('fair_dashboard.edit')); ?></a>
                                     <?php endif; endif; if (FairAnalysisAccess::mayDelete((int)$row['user_id'], (int)$user['id'])): ?>

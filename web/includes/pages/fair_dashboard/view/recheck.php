@@ -9,7 +9,7 @@
                     <ul>
                         <?php foreach ($recheck as $row): ?>
                         <li>
-                            <a href="<?php echo $row['mine'] && $canCreate ? 'fair-analysis.php' : 'view-result.php'; ?>?id=<?php echo $row['id']; ?>"><?php echo e($row['vendor']); ?></a>
+                            <a href="<?php echo $row['may_edit'] && $canCreate ? 'fair-analysis.php' : 'view-result.php'; ?>?id=<?php echo $row['id']; ?>"><?php echo e($row['vendor']); ?></a>
                             <strong>$<?php echo number_format($row['ale']); ?></strong>
                             <span class="fd-note"><?php echo e(implode(' ', array_map(fn($w) => t($w === 'cap' ? 'view-result.old_cap' : 'fair_dashboard.recheck_' . $w), $row['why']))); ?></span>
                         </li>

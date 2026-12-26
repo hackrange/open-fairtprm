@@ -24,6 +24,7 @@ html[data-theme="dark"] .btn-secondary:hover { background: #5a6268 }
 html[data-theme="dark"] .btn-outline { background: #161616; color: #ff6543; border: 2px solid #ff6543 }
 html[data-theme="dark"] .btn-outline:hover { background: #ff6543; color: #ffffff }
 html[data-theme="dark"] .alert-danger { background: #2c1f20; color: #ffb1b0; border: 1px solid #4e383a }
+html[data-theme="dark"] .alert-info { background: #191d21; color: #b2d4ff; border: 1px solid #353f49 }
 html[data-theme="dark"] .alert-success { background: #1a241c; color: #9ee0a5; border: 1px solid #2f4034 }
 html[data-theme="dark"] .required::after { color: #ff636b }
 html[data-theme="dark"] .autocomplete-results { background: #161616; border: 1px solid #3b3b3b; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) }

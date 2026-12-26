@@ -123,7 +123,7 @@ $fairAnalysis = null;
 $encryption = new Encryption();
 if (!$stakeholderOnlyView && !empty($vendor['vendor_name'])) {
     $fairAnalysis = $db->fetchOne(
-        "SELECT id, vendor_name, status, risk_output, loss_event_frequency, ale,
+        "SELECT id, user_id, vendor_name, status, risk_output, loss_event_frequency, ale,
                 primary_loss_magnitude, secondary_loss_magnitude, loss_magnitude, recommended_liability,
                 vendor_cyber_insurance_coverage, scope_of_work, iso_27001_certified, created_at
          FROM tprm_results

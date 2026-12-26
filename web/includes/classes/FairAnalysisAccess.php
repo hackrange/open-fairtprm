@@ -1,6 +1,7 @@
 <?php
 /**
- * Who may delete a FAIR analysis: its author, and administrators. Auditors only read.
+ * Who may change a FAIR analysis: its author, administrators and Cyber TPRM. Who may delete it: its author and
+ * administrators. Legal changes only its own; auditors only read.
  *
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
@@ -14,6 +15,11 @@ class FairAnalysisAccess
     public static function isAdministrator(): bool
     {
         return Auth::getInstance()->isAdmin() || (bool)Session::getInstance()->get('is_super_admin') || hasGroup('administrator');
+    }
+
+    public static function mayEdit(int $authorId, int $userId): bool
+    {
+        return !hasGroup('auditor') && ($authorId === $userId || self::isAdministrator() || hasGroup('cyber_tprm'));
     }
 
     public static function mayDelete(int $authorId, int $userId): bool
@@ -37,8 +43,9 @@ class FairAnalysisAccess
     {
         $old = "status = 'draft' AND completed_at IS NULL AND updated_at < NOW() - INTERVAL " . self::DRAFT_DAYS . ' DAY';
         $rows = $db->fetchAll("SELECT id, user_id, vendor_name, updated_at FROM tprm_results WHERE $old ORDER BY id");
-        if ($dryRun) return count($rows);
-        $n = 0;
+        // Changes to a completed analysis that were never submitted follow the same rule
+        $n = (new FairPendingDrafts($db, new Encryption()))->purge(self::DRAFT_DAYS, $dryRun);
+        if ($dryRun) return $n + count($rows);
         foreach ($rows as $r) {
             // Checked again here: someone may have saved or submitted it meanwhile
             if ($db->query("DELETE FROM tprm_results WHERE id = :id AND $old", [':id' => $r['id']])->rowCount() !== 1) continue;

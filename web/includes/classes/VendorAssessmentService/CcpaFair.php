@@ -250,28 +250,42 @@ trait VendorAssessmentServiceCcpaFair
                 return; // Need at least a name to create the analysis
             }
 
-            // Check for existing recent FAIR analysis -- no point creating duplicates
-            $thirtyDaysAgo = date('Y-m-d H:i:s', strtotime('-30 days'));
-            $recentFair = $this->db->fetchOne(
-                "SELECT id FROM tprm_results
-                 WHERE vendor_name = :vendor_name
-                   AND created_at >= :since
-                 ORDER BY created_at DESC
-                 LIMIT 1",
-                [':vendor_name' => $vendorName, ':since' => $thirtyDaysAgo]
-            );
-
-            if ($recentFair) {
-                return; // Already got a recent one -- skip it
+            // A vendor has one analysis: a completed one gets a draft of changes, a draft is left to who works on it
+            $encryption = new Encryption();
+            $onePerVendor = new FairOnePerVendor($this->db, $encryption);
+            $onePerVendor->lock();
+            try {
+                $has = $onePerVendor->existing((string)$vendorName, (string)$vendorDomain);
+                if (!$has) $this->createDraftFairAnalysis($assessment);
+                elseif ($has['status'] === 'completed') $this->draftFairChanges((int)$has['id'], $assessment, $encryption);
+            } finally {
+                $onePerVendor->unlock();
             }
-
-            // All clear -- create the draft FAIR analysis
-            $this->createDraftFairAnalysis($assessment);
 
         } catch (Exception $e) {
             // Don't let a failed auto-create ruin the assessment completion party
             error_log('Failed to auto-create FAIR analysis: ' . $e->getMessage());
         }
+    }
+
+    /** What the assessment and the vendor record say now, as a draft on the completed analysis. A draft of a person is left alone. */
+    private function draftFairChanges(int $id, array $assessment, Encryption $encryption): void
+    {
+        $drafts = new FairPendingDrafts($this->db, $encryption);
+        if ($drafts->get($id)) return;
+        $row = $this->db->fetchOne('SELECT * FROM tprm_results WHERE id = :id', [':id' => $id]);
+        $fields = [];
+        foreach (array_diff_key($row, array_flip(['id', 'user_id', 'status', 'risk_output', 'executive_summary', 'created_at', 'updated_at', 'completed_at'])) as $k => $v) {
+            $fields[$k] = $v === null || $v === '' || in_array($k, FairAnalysisVersions::PLAIN, true) ? $v : $encryption->decrypt($v);
+        }
+        $combined = (new SRSService())->getCombinedScore($assessment);
+        if (!empty($combined['grade'])) $fields['security_score'] = $combined['grade'];
+        // An empty value or a 0 of the vendor record does not replace what the analysis says
+        foreach (['pii_record_count', 'spii_record_count', 'sox_record_count', 'business_impact'] as $k) if (!empty($assessment[$k])) $fields[$k] = $assessment[$k];
+        $fields['vendor_risk_assessment'] = trim(($fields['vendor_risk_assessment'] ?? '') . "\nVendor assessment {$assessment['id']} completed on " . date('Y-m-d') . '.');
+        $by = (int)($assessment['created_by'] ?? 0) ?: null;
+        $drafts->save($id, $by, $fields);
+        Auth::recordEvent($by, 'fair_analysis_draft', 'tprm_results', $id, ['vendor_name' => $row['vendor_name'], 'assessment_id' => (int)$assessment['id']]);
     }
 
     /**

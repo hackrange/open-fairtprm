@@ -42,7 +42,7 @@ class FairAnalysisVersions
     {
         $rows = $this->db->fetchAll(
             'SELECT v.*, u.full_name FROM fair_analysis_versions v LEFT JOIN users u ON u.id = v.saved_by
-              WHERE v.analysis_id = :a ORDER BY v.id DESC LIMIT 100', [':a' => $analysisId]
+              WHERE v.analysis_id = :a ORDER BY v.saved_at DESC, v.id DESC LIMIT 100', [':a' => $analysisId]
         );
         foreach ($rows as &$r) {
             $s = json_decode((string)$this->encryption->decrypt($r['snapshot']), true) ?: [];

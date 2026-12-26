@@ -3,11 +3,11 @@
 // scope.
 if ($editMode = ($analysisId > 0)) {
     $analysis = $db->fetchOne(
-        'SELECT * FROM tprm_results WHERE id = :id AND user_id = :user_id',
-        [':id' => $analysisId, ':user_id' => $user['id']]
+        'SELECT * FROM tprm_results WHERE id = :id',
+        [':id' => $analysisId]
     );
 
-    if (!$analysis) {
+    if (!$analysis || !FairAnalysisAccess::mayEdit((int)$analysis['user_id'], (int)$user['id'])) {
         redirect('fair_results.php');
     }
 
@@ -19,6 +19,9 @@ if ($editMode = ($analysisId > 0)) {
             $analysis[$key] = $encryption->decrypt($value);
         }
     }
+
+    // Changes that were saved and not submitted: the form goes on from there
+    if ($pendingDraft = $pendingDrafts->get($analysisId)) $analysis = array_replace($analysis, $pendingDraft['fields']);
 
     // In edit mode, check for completed vendor assessments and populate empty fields
     if (!empty($analysis['vendor_name']) || !empty($analysis['vendor_domain'])) {

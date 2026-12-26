@@ -116,6 +116,7 @@
         .btn-outline:hover { background: #ff6543; color: white; }
         .alert { padding: 15px 20px; margin-bottom: 20px; border-radius: 6px; font-size: 14px; }
         .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-info { background: #e8f1fb; color: #1e3a5f; border: 1px solid #c5d9ee; }
         .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .required::after { content: " *"; color: #dc3545; }
 

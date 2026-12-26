@@ -28,3 +28,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["delete_id"]) && $acl-
     header('Location: fair_dashboard.php');
     exit;
 }
+// Keep one of several analyses of a vendor; the others join its history
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['keep_id'])) {
+    $token = $_POST['csrf_token'] ?? '';
+    $joined = null;
+    if (!is_string($token) || !$security->validateCSRFToken($token)) $_SESSION['error_message'] = t('fair_dashboard.invalid_request');
+    elseif (!FairAnalysisAccess::isAdministrator() || $acl->hasGroup('auditor')) $_SESSION['error_message'] = t('fair_dashboard.dup_not_allowed');
+    else {
+        try {
+            $joined = (new FairOnePerVendor(Database::getInstance(), new Encryption()))->keep((int)$_POST['keep_id'], (int)$user['id']);
+        } catch (Throwable $e) {
+            error_log('FAIR dashboard, keep one analysis: ' . $e->getMessage());
+        }
+        $_SESSION[$joined ? 'success_message' : 'error_message'] = $joined ? t('fair_dashboard.dup_done', $joined) : t('fair_dashboard.dup_failed');
+    }
+    header('Location: fair_dashboard.php');
+    exit;
+}

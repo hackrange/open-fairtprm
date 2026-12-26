@@ -31,6 +31,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   are still an old shipped default are set once to what was really in force (1
   hour, 5 attempts, 30 minutes). Any other saved value now takes effect and
   overrides `config.php`, so check that page after the upgrade.
+- **One FAIR analysis for each vendor.** Vendors that already have several keep
+  them until an administrator chooses the one to keep on the FAIR dashboard.
+  The upgrade itself deletes none.
 - **Old FAIR drafts are deleted.** Drafts that were never completed and not
   changed for 5 days are deleted by a daily job, starting the first night after
   the upgrade.
@@ -83,6 +86,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **FAIR: clean up duplicate analyses.** The FAIR dashboard lists vendors with
+  more than one analysis for administrators. The ones that are not kept become
+  part of the history of the one that is.
 - **Subprocessors: click the vendor count.** On 4th Party Risk the count opens the
   list of vendors that use the subprocessor, each with a link to its record and
   what the subprocessor does for it.
@@ -670,6 +676,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
     `rescind_*` columns (`v3.1.0.sql`).
 
 ### Changed
+- **FAIR: one analysis for each vendor.** Starting an analysis for a vendor that
+  has one opens it. A form, a CSV import or a completed questionnaire updates
+  the existing analysis instead of adding a second one, also when the vendor's
+  name is spelled differently but its domain is the same. Earlier results stay
+  in the history with who saved them.
+- **FAIR: administrators and Cyber TPRM can change any analysis.** Before, only
+  the author could. Legal still changes only its own.
+- **FAIR: a draft no longer replaces a completed result.** Changes saved as a
+  draft are kept beside the result, which stays in use until they are
+  submitted. If someone else saved the analysis meanwhile, the form says so.
 - **Contract import never guesses.** Every contract needs a start and an end
   date. Dates may be written as 2027-01-01, 1/1/2027 or Jan 01, 2027; when day
   and month could be swapped, the page asks which comes first. Any other fact
@@ -997,6 +1013,9 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Undoing a user import kept no FAIR analyses.** The analyses of the removed
+  users were deleted with them. They now stay, with the administrator who undid
+  the import as the author.
 - **FAIR: every administrator can delete an analysis.** Members of the
   Administrators group and super admins could only delete their own. The result
   page of an analysis has a Delete button for its author and administrators,
