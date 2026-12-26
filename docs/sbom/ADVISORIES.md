@@ -5,16 +5,16 @@
 | Item | Value |
 |---|---|
 | Image | `fairtprm:v3.1.0` |
-| Image digest | `sha256:6be438ba23a029d7d33c0126eb13db82ed053385c0152a5282942a4e76e04f30` |
-| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:6be438ba23a029d7d33c0126eb13db82ed053385c0152a5282942a4e76e04f30` |
+| Image digest | `sha256:1ee345789d7970418dc4d793b6ce6f0539f192905c4e0077951ec9a61562e495` |
+| Registry digest | `dockerregistry.fairtprm.com/fairtprm@sha256:1ee345789d7970418dc4d793b6ce6f0539f192905c4e0077951ec9a61562e495` |
 | Platform and OS | linux/amd64, Ubuntu 26.04 |
-| Image built / assessed (UTC) | 2026-12-26T15:49:53Z / 2026-12-26T15:51:29Z |
+| Image built / assessed (UTC) | 2026-12-26T18:16:52Z / 2026-12-26T18:18:29Z |
 | Advisory database | built 2026-12-26T06:18:44Z (grype 0.124.0) |
 | Policy revision | 2026-12-21.1 ([SECURITY-POLICY.md](SECURITY-POLICY.md)) |
 | **Decision** | **PASS** under the enforced release checks |
 | Checks in reporting mode | REVIEW: 3 checks that are not yet enforced ask for attention (G08, G09, G11); they do not change the decision |
 | Patches available today | 0 package matches have a fixed package published by Ubuntu and not installed |
-| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.23, retrieved 2026-12-26T11:13:12Z) |
+| Known exploited (CISA KEV) | 0 CVEs matched (catalog 2026.12.23, retrieved 2026-12-26T18:18:29Z) |
 | Open advisories | 1095 package matches, 218 unique CVEs, none with an applicable fix to install |
 | Exceptions in use | 16 |
 | Next customer action | None required. Confirm that your installed image digest is the one above (section 9). |
@@ -23,7 +23,7 @@
 
 | Measure | Value |
 |---|---|
-| Inventory components | 393 (341 OS packages, 9 PHP libraries, 43 front-end libraries and fonts) |
+| Inventory components | 409 (341 OS packages, 9 PHP libraries, 59 front-end libraries and fonts) |
 | Package advisory matches | 1095 |
 | Unique CVEs | 218 |
 | Advisories without a CVE id | 0 |
@@ -32,10 +32,10 @@
 | Direct or loaded OS packages | 856 package matches, 208 unique CVEs (NVD: 5 Critical, 43 High) |
 | Fix available and not installed | 0 package matches, 0 unique CVEs, 0 package upgrades |
 | Known exploited (CISA KEV) | 0 unique CVEs, 0 in direct or loaded packages |
-| EPSS above 1% / 10% / 50% | 13 / 0 / 0 of 217 scored CVEs (retrieved 2026-12-26T11:13:12Z) |
+| EPSS above 1% / 10% / 50% | 15 / 0 / 0 of 217 scored CVEs (retrieved 2026-12-26T18:18:29Z) |
 | PHP and front-end library matches | 0 PHP, 0 front-end |
 | Exceptions | 16 in use, 3 unused, 19 expiring within 30 days, 0 expired |
-| Evidence freshness | advisory database built 2026-12-26T06:18:44Z; KEV retrieved 2026-12-26T11:13:12Z; EPSS retrieved 2026-12-26T11:13:12Z |
+| Evidence freshness | advisory database built 2026-12-26T06:18:44Z; KEV retrieved 2026-12-26T18:18:29Z; EPSS retrieved 2026-12-26T18:18:29Z |
 
 ## 3. How to read this report
 
@@ -62,9 +62,9 @@ Checks marked *enforced* decide the release. Checks marked *reporting only* are 
 | G07 | Inventory, scan and image identity agree | reporting only, not yet enforced | PASS | 0 | SBOM, reachability report, archive components and the local image name the same image | none |
 | G08 | No unreviewed known-exploited match, and no unreviewed Critical or High (NVD) in packages the application runs or loads | reporting only, not yet enforced | REVIEW | 8 | 0 KEV matches with applicability not yet decided; 8 Critical or High CVEs (NVD) in direct or loaded packages without a recorded review; 40 more with the risk accepted for a limited time (see the exception register) | none |
 | G09 | Mandatory intelligence complete and component coverage known | reporting only, not yet enforced | REVIEW | 1 | used packages without distribution security updates: libzip5 | none |
-| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 48 now, 48 at 20261226T145925Z-73300cdbfba5 (image changed (same tag, new digest)) | none |
+| G10 | No jump in unique Critical and High CVEs against a comparable earlier build | reporting only, not yet enforced | PASS | 0 | Critical and High (NVD): 48 now, 48 at 20261226T155129Z-6be438ba23a0 (image changed (same tag, new digest)) | none |
 | G11 | No component within 180 days of support end, no exception within 30 days of expiry | reporting only, not yet enforced | WARN | 19 | exception RA-001, exception RA-002, exception RA-003, exception RA-004, exception RA-005, exception RA-006, exception RA-007, exception RA-008, exception RA-009, exception RA-010, exception RA-011, exception RA-012, exception RA-013, exception RA-014, exception RA-015, exception RA-016, exception RA-017, exception RA-018, exception RA-019 | none |
-| G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-25 | none |
+| G12 | EPSS available and at most 72 hours old | reporting only, not yet enforced | PASS | 0 | scores dated 2026-12-26 | none |
 | G13 | ModSecurity (built from source) is the newest upstream 2.9.x release | enforced | PASS | 0 | installed 2.9.17, newest upstream 2.9.17 | none |
 | G14 | Published SBOM and advisory report under 29 days old | enforced by the age check | PASS | 0 | image and SBOM are 0 days old at this check; the report is new | none |
 
@@ -74,15 +74,15 @@ Decision under the enforced checks: **PASS**. With the reporting-only checks cou
 
 ### CISA Known Exploited Vulnerabilities
 
-Catalog version 2026.12.23, released 2026-12-23T17:48:01Z, 1867 records, retrieved 2026-12-26T11:13:12Z. Matched by CVE id against all 218 unique CVEs of this image: **0** known-exploited CVEs.
+Catalog version 2026.12.23, released 2026-12-23T17:48:01Z, 1867 records, retrieved 2026-12-26T18:18:29Z. Matched by CVE id against all 218 unique CVEs of this image: **0** known-exploited CVEs.
 
 ### FIRST EPSS
 
-Scores dated 2026-12-25 (retrieved 2026-12-26T11:13:12Z). 217 of 218 unique CVEs have a score; without a score: 1.
+Scores dated 2026-12-26 (retrieved 2026-12-26T18:18:29Z). 217 of 218 unique CVEs have a score; without a score: 1.
 
 | Probability | Unique CVEs above it |
 |---|---|
-| greater than 1% | 13 |
+| greater than 1% | 15 |
 | greater than 10% | 0 |
 | greater than 50% | 0 |
 
@@ -103,18 +103,18 @@ Known-exploited CVEs first, then CVEs rated Critical or High by NVD in packages 
 | 5 | CVE-2026-97380 | no | High | 8.8 | Medium | 1.28% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
 | 6 | CVE-2026-107821 | no | High | 8 | Medium | 1.20% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
 | 7 | CVE-2026-85748 | no | Critical | 9.9 | Medium | 1.18% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-001) |
-| 8 | CVE-2026-157918 | no | High | 8.7 | Medium | 1.16% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 8 | CVE-2026-157918 | no | High | 8.7 | Medium | 1.14% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
 | 9 | CVE-2026-115557 | no | Critical | 9.4 | Medium | 1.03% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-002) |
-| 10 | CVE-2026-85746 | no | Critical | 9.9 | Medium | 0.97% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-001) |
-| 11 | CVE-2026-157917 | no | High | 8.8 | Medium | 0.86% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 12 | CVE-2026-86047 | no | High | 7.7 | Medium | 0.86% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
-| 13 | CVE-2026-147812 | no | High | 8.7 | Medium | 0.82% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-013) |
-| 14 | CVE-2021-25632 | no | High | 8.8 | Medium | 0.79% | `direct` | libreoffice | 15 | affected-no-fix | no distribution fix to install; applicability under investigation |
-| 15 | CVE-2026-107823 | no | High | 7.2 | Medium | 0.79% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
-| 16 | CVE-2026-102523 | no | High | 8 | Medium | 0.75% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
-| 17 | CVE-2026-11940 | no | High | 7.8 | Medium | 0.75% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
-| 18 | CVE-2026-144663 | no | High | 7.7 | Medium | 0.73% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
-| 19 | CVE-2026-136911 | no | High | 8.2 | Medium | 0.68% | `loaded` | boost1.90 | 2 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-004) |
+| 10 | CVE-2026-157917 | no | High | 8.8 | Medium | 1.03% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 11 | CVE-2026-147812 | no | High | 8.7 | Medium | 1.00% | `loaded` | openjpeg2 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-013) |
+| 12 | CVE-2026-85746 | no | Critical | 9.9 | Medium | 0.97% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-001) |
+| 13 | CVE-2026-86047 | no | High | 7.7 | Medium | 0.86% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 14 | CVE-2026-136911 | no | High | 8.2 | Medium | 0.83% | `loaded` | boost1.90 | 2 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-004) |
+| 15 | CVE-2021-25632 | no | High | 8.8 | Medium | 0.79% | `direct` | libreoffice | 15 | affected-no-fix | no distribution fix to install; applicability under investigation |
+| 16 | CVE-2026-107823 | no | High | 7.2 | Medium | 0.79% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 17 | CVE-2026-144663 | no | High | 7.7 | Medium | 0.78% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 18 | CVE-2026-102523 | no | High | 8 | Medium | 0.75% | `direct` | mariadb | 5 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-012) |
+| 19 | CVE-2026-11940 | no | High | 7.8 | Medium | 0.75% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
 | 20 | CVE-2026-7210 | no | High | 7.5 | Medium | 0.68% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-016) |
 | 21 | CVE-2026-19445 | no | Critical | 9.2 | Medium | 0.68% | `direct` | python3.14 | 1 | affected-no-fix | no distribution fix to install; risk accepted until 2027-01-20 (RA-002) |
 | 22 | CVE-2026-120664 | no | High | 7.5 | Medium | 0.64% | `direct` | openssl | 2 | affected-no-fix | no distribution fix to install; applicability under investigation |
@@ -191,7 +191,7 @@ Where the 341 packages come from in the Ubuntu archive: 335 from `main`, 6 from 
 
 ### Front-end libraries and fonts
 
-0 advisory matches in 43 components. These files are copied into the webroot and no package manager knows them, so coverage is limited: 31 of 43 have an exact version, and 20 of 43 carry a package identifier that an advisory database can match. A result of zero matches here covers only those.
+0 advisory matches in 59 components. These files are copied into the webroot and no package manager knows them, so coverage is limited: 47 of 59 have an exact version, and 36 of 59 carry a package identifier that an advisory database can match. A result of zero matches here covers only those.
 
 Without a version (11), not checked against any advisory database: UItoTop, dancing-script (font), device.js, flag-icons, jquery-resize (Ben Alman), jquery.cookie, line icons (SVG set), materialize parallax, rd-input-label, roboto (font), template theme (style.css, fonts.css, script.js).
 
@@ -245,7 +245,7 @@ Remediation: a fixed package from Ubuntu is installed by rebuilding the image, w
 
 ## 8. Changes since the last assessment
 
-Compared with snapshot `20261226T145925Z-73300cdbfba5` (assessed 2026-12-26T14:59:25Z). Basis: **image changed (same tag, new digest)**.
+Compared with snapshot `20261226T155129Z-6be438ba23a0` (assessed 2026-12-26T15:51:29Z). Basis: **image changed (same tag, new digest)**.
 
 | Change | Package matches | Unique CVEs |
 |---|---|---|
@@ -265,11 +265,11 @@ Check that the image you run is the image assessed here:
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:6be438ba23a029d7d33c0126eb13db82ed053385c0152a5282942a4e76e04f30`. If it does not, this report describes a different build.
+The output must contain `sha256:1ee345789d7970418dc4d793b6ce6f0539f192905c4e0077951ec9a61562e495`. If it does not, this report describes a different build.
 
 | File | Content |
 |---|---|
-| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `00c0be4d9fea009bfee4`) |
+| [advisories.json](advisories.json) | this assessment as data: every match, every count, the check results (snapshot `afc89e45fe28e68cd00e`) |
 | [manifest.json](manifest.json) | provenance, feed timestamps and checksums, SHA-256 of every file here |
 | [fairtprm-v3.1.0.cdx.json](fairtprm-v3.1.0.cdx.json), [fairtprm-v3.1.0.spdx.json](fairtprm-v3.1.0.spdx.json) | the inventory (SBOM) in CycloneDX and SPDX |
 | [reachability.json](reachability.json), [components.json](components.json) | usage class and evidence per component; archive component per OS package |
@@ -280,9 +280,9 @@ The output must contain `sha256:6be438ba23a029d7d33c0126eb13db82ed053385c0152a52
 
 | Source | State | Own date or version | Records | SHA-256 |
 |---|---|---|---|---|
-| Advisory database | retrieved 2026-12-26T15:51:29Z | 2026-12-26T06:18:44Z | - | - |
-| CISA KEV | retrieved 2026-12-26T11:13:12Z | 2026.12.23 | 1867 | `a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b` |
-| FIRST EPSS | retrieved 2026-12-26T11:13:12Z | 2026-12-25 | 217 | `c5bf9dc6f9ed69e9eb725407b3736941e17e8f154dd63bd3be9f47030ec43a95` |
+| Advisory database | retrieved 2026-12-26T18:18:29Z | 2026-12-26T06:18:44Z | - | - |
+| CISA KEV | retrieved 2026-12-26T18:18:29Z | 2026.12.23 | 1867 | `a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b` |
+| FIRST EPSS | retrieved 2026-12-26T18:18:29Z | 2026-12-26 | 217 | `61fabb83d9d4af09b4ff091ec0ae8940d941a138f31201187133c77830bfb7a6` |
 | Ubuntu release dates | retrieved 2026-12-20T23:49:19Z | 2026.10.12-0ubuntu0.26.04.1 | 46 | `4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358` |
 
 The published image and its CycloneDX file are signed with the release key; how to check: [docs/signing](../signing/README.md). The other files here are not signed: the checksums in `manifest.json` detect an altered file, not a replaced set of files. Not done: no build attestation is published.

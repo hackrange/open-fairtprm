@@ -1,0 +1,907 @@
+/* open-docx-editor: page and toolbar styles.
+
+   Custom properties, two kinds:
+
+   Theme (a host page may set these on the editor's container or anywhere above it; the defaults are in the Theme block below):
+     --odx-bar, --odx-bar-fg      ribbon background and text        --odx-line       ribbon and panel lines
+     --odx-field, --odx-field-line inputs and their border          --odx-hover      hovered control
+     --odx-on, --odx-on-line      a pressed toggle and its border   --odx-muted      secondary text
+     --odx-canvas                 behind the pages                  --odx-sheet      the page's own colour
+     --odx-page-color             the document's page colour (w:background)
+     --odx-markup                 the comments and changes column   --odx-accent     focus ring, current tab, chosen style
+
+   Layout (written by the editor on paragraphs, runs and cells; not for hosts):
+     --odx-lh            a font's line factor (line height per em, from its metrics); --odx-lh-minor/-major and
+                         --odx-font-minor/-major for the theme's fonts
+     --odx-mult          "multiple" line spacing (1.15 ...); --odx-runmult 0 under exact spacing (runs can't make the
+                         line taller), else 1; --odx-lhlen 1 when the spacing is a length (exact or at least);
+                         --odx-atleast that length; --odx-flh a tall font's own line factor on its run
+     --odx-bl, --odx-bla the print baseline shift of a paragraph (baseline.js); -bla for one holding anchored pictures
+     --odx-sb            space before (less the space after above it), where a paragraph-relative picture offset starts
+                         above the text; --odx-sbtop the most of it left above a page's top (pages.js); --odx-sbtb that space
+                         again under a top-and-bottom picture (none in a paragraph without text of its own)
+     --odx-mark          the paragraph mark's size, for an empty last line
+     --odx-hang, --odx-hangw, --odx-lsize, --odx-lfont, --odx-lbl-own   a list label: its indent (--odx-hangw: the
+                         room a label wider than it takes, to the next tab stop, lhfix.js), size, font, and
+                         the room a larger bullet adds above or below its line
+     --odx-lweight, --odx-lstyle, --odx-lcolor, --odx-ldeco   its bold, italic, colour and underline (labelFormat)
+     --odx-fx, --odx-fxt, --odx-fxl, --odx-fxr   a picture's effect extent (room for a shadow or glow) per side
+     --odx-band          a picture that takes a band of its own (text above and below)
+     --odx-lrel, --odx-ly, --odx-lyalign        a floating picture lifted out of the flow: what it's placed against
+     --odx-fy, --odx-fyt, --odx-fyb, --odx-fyrel  a floating table set down on its page
+     --odx-trh, --odx-trh-add   a table row's height and the room added to it (a page's push, a border below);
+                         --odx-pt, --odx-pb a cell's padding (pagination adds to it); --odx-lastadd the room a last exact
+                         row's border takes
+     --odx-bdb, --odx-bdl, --odx-bdr   border widths (bottom, left, right) taken out of a box's size or indent
+     --odx-tl            the widest top line over a table row's cells (pagination: a row at a page's foot)
+     --odx-bt            a cell's top line drawn as a CSS border (dotted, dashed): added to a minimum row height
+     --odx-page-left, --odx-page-right          the page's side margins */
+/* ==== Theme: the defaults of the colours a host may set (see the list above), on the root so that they also reach
+   what the editor puts on the body (print copies, field pickers). :where() gives them no specificity, so the
+   host's own declaration wins wherever it is. (--odx-muted and --odx-page-color are worked out from others, so
+   they keep their fallbacks where used: declared here they would ignore a host's colours set lower down.) ==== */
+:where(:root) {
+  --odx-bar: #f8f9fb;
+  --odx-bar-fg: #222;
+  --odx-line: #d9dde3;
+  --odx-field: #fff;
+  --odx-field-line: #7f8792;
+  --odx-hover: #e8ebf0;
+  --odx-on: #dbe6fb;
+  --odx-on-line: #a9c1f0;
+  --odx-canvas: #e9ebee;
+  --odx-sheet: #fff;
+  --odx-markup: #e4e4e4;
+  --odx-accent: #2b6cdf;
+}
+/* ==== The page and the document: sheets, paragraphs, runs, tables, fields, tracked changes in the text ==== */
+.odx-canvas { background: var(--odx-canvas); padding: 24px 16px; overflow: auto; }
+.odx-page { position: relative; margin: 0 auto; color: #000; isolation: isolate; }
+.odx-sheets { position: absolute; inset: 0; pointer-events: none; z-index: -100000; } /* below every drawing behind the text (z-index -1, reader.js anchorCss, or -1 down to -n when stackDrawings ranks them), which had been drawn under the sheet, unseen; the page its own stacking context, so it is above the canvas */
+.odx-hf { position: absolute; z-index: 0; opacity: .5; --odx-page-left: 0px; --odx-page-right: 0px; white-space: pre-wrap; word-wrap: break-word; } /* a word too long for its cell is broken, as in Word */
+/* Bold text is bold, not bolder than what it sits in (the browser's rule for <strong>): under a font drawn in its bold
+   face, "Arial Bold", it was set in Arial Black. */
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) strong { font-weight: bold; }
+.odx-content .odx-push { display: block; width: 0; pointer-events: none; }
+/* The room a split row's part takes to its minimum height, after its cell's last paragraph (pages.js splitRow): the
+   editor's end-of-paragraph hack after it would be a line of its own. */
+.odx-content .odx-push-end ~ :is(img.ProseMirror-separator, br.ProseMirror-trailingBreak) { display: none; }
+/* (Unless the paragraph is empty: that break is its one line, which the part holds too.) */
+.odx-content p:not(:has(> :not(.odx-push, img.ProseMirror-separator, br.ProseMirror-trailingBreak))) > .odx-push-end ~ br.ProseMirror-trailingBreak { display: inline; }
+/* A list item pushed whole to its row's next page (pages.js): the push is room above its label, the spacer laid over it. */
+/* (!important: a paragraph's own inline padding, 0 under a border between paragraphs, had cancelled the room, and the row was then measured that much short. Its own padding is kept in --odx-pushpad, pages.js.) */
+.odx-content p.odx-li[style*="--odx-pushed"] { padding-top: calc(var(--odx-pushed) + var(--odx-pushpad, 0px)) !important; position: relative; }
+.odx-content p.odx-li[style*="--odx-pushed"] > .odx-push:first-child { position: absolute; margin-top: calc(0px - var(--odx-pushed)); }
+.odx-repeats { position: absolute; inset: 0; pointer-events: none; z-index: 2; } /* above cell shading, so break borders show */
+.odx-gaps { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.odx-lnnums { position: absolute; inset: 0; pointer-events: none; color: #000; user-select: none; }
+.odx-lnnum { position: absolute; transform: translateX(-100%); white-space: nowrap; line-height: normal; }
+.odx-lnnum-rtl { transform: none; } /* right of a right-to-left column's text, from its left edge */
+.odx-gaps > div { position: absolute; left: -2px; right: -2px; background: var(--odx-canvas); }
+.odx-repeat table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.odx-repeat td { vertical-align: top; box-sizing: border-box; padding: 0 7px; }
+.odx-repeat { position: absolute; white-space: pre-wrap; word-wrap: break-word; font-variant-ligatures: none; font-kerning: none; }
+:where(.odx-repeat) p { min-height: calc(min(1.15, var(--odx-lh, 1.15)) * 1em); --odx-lhv: var(--odx-lh, 1.17); }
+.odx-hf p { margin: 0; }
+.odx-hf p.odx-tbline::after { content: "\200b"; display: block; } /* an empty paragraph's line under its picture wrapped top and bottom (hfstory.js underTopAndBottom) */
+/* An empty header line (or one holding only a floating picture) still takes a line, as in Word. */
+.odx-hf p:empty::after, .odx-hf p:has(> img[style*="position: absolute"]):not(:has(> :not(img[style*="position: absolute"])))::after { content: "\200b"; } /* (however many shapes it holds: Word's prints of 12 generated headers, a paragraph of two or three text boxes is a full line like one of one; it stood at the 1.15em floor, 1px short in Calibri, and moved the page's text) */
+.odx-content { position: relative; box-sizing: border-box; outline: none; white-space: pre-wrap; word-wrap: break-word; min-height: 1em; }
+/* (The floor is 1.15em, or the font's own single line where that is less: Word's prints of 18 generated documents in
+   Garamond, Georgia and Courier New, single spaced: one-line and empty paragraphs 1.125, 1.136 and 1.133em apart, the
+   fonts' own lines; at the 1.15em floor each was 0.2 to 0.4px too tall, 6 to 15px down a page.) */
+:where(.odx-content, .odx-hf, .odx-notes, .odx-noteedit) p { min-height: var(--odx-floor, calc(min(1.15, var(--odx-lh, 1.15)) * 1em)); --odx-lhv: var(--odx-lh, 1.17); } /* lowest priority: the document's own paragraph styles win */
+/* (Under a single line, a paragraph of text's floor is shorter by the same multiple, as an empty one's is: Word's lines
+   are that multiple of the font's single line however tall the text (sub-single: Calibri 11pt lines 8.96px apart at 0.5
+   lines, 13.44px at 0.75; 16pt headings at 0.5 lines under 12pt before, 29px apart). At the whole floor, each one-line
+   paragraph stood a full line tall: sample 3592's heading block at 0.5 lines 23px too low, its pages a paragraph off.) */
+:where(.odx-content, .odx-hf) p:where(:empty, :has(> br.ProseMirror-trailingBreak):not(:has(> :not(br.ProseMirror-trailingBreak, .odx-opaque-inline:empty)))) { min-height: var(--odx-floor, calc(min(1.15, var(--odx-lh, 1.15)) * 1em)); } /* an empty paragraph's floor: shorter under spacing below a single line (props.js) */
+.odx-hf p:where(:has(> img[style*="position:absolute"], > img[style*="position: absolute"]):not(:has(> :not(br.ProseMirror-trailingBreak, img.ProseMirror-separator, .odx-opaque-inline:empty, img[style*="position:absolute"], img[style*="position: absolute"])))) { min-height: var(--odx-floor, calc(min(1.15, var(--odx-lh, 1.15)) * 1em)); } /* one holding only shapes out of the flow is empty too: a form's footer of placed text boxes in one paragraph of a 14/240 line takes 1px in Word, not a line */
+/* Lines as tall as the text on them, as in Word (textspans.js): a paragraph's line height is carried in --odx-lhv, which
+   inherits as line-height does; the paragraph and the elements around its text have line-height 0 (no strut of their
+   own on each line), and the text (odx-t), content drawn as it is (fields, labels) and an empty paragraph's line take
+   --odx-lhv. Set line heights in document content with --odx-lhv, not line-height. */
+@property --odx-lhv { syntax: '<number> | <length> | normal'; inherits: true; initial-value: normal; }
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p { line-height: 0; }
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p :where(span, strong, em, s, u, a, del, ins, sup, sub):not(.odx-t, .odx-opaque-inline, .odx-opaque-inline *, .odx-math, .odx-math *) { line-height: 0; }
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p :is(span.odx-t, .odx-opaque-inline:not(:empty, [data-kind$="Ref"], [data-kind$="Reference"]), .odx-page-break, :where(span, strong, em, s, u, a, del, ins):has(> br)) { line-height: var(--odx-lhv); } /* (a line break counts as text for the element it's in, as in quirks mode) */
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p span.odx-t.odx-sp0 { line-height: 0; } /* spaces after text on their line don't size it (textspans.js) */
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p::before, :where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p::after { line-height: var(--odx-lhv); } /* (pseudo-elements can't go in :is) */
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p:has(> br.ProseMirror-trailingBreak):not(:has(> :not(br.ProseMirror-trailingBreak, .odx-opaque-inline:empty))) { line-height: var(--odx-lhv); } /* an empty paragraph: its line */
+/* (And one moved to its row's next page, behind a spacer (pages.js) and ProseMirror's separator after it. Without its line it measured a line short there, so the row seemed to fit, was put back whole, no longer fitted and split again: the layout flipped between the two at every pass, and a print came out by which it caught.) */
+:where(.odx-content) p:has(> .odx-push):has(> br.ProseMirror-trailingBreak):not(:has(> :not(.odx-push, img.ProseMirror-separator, br.ProseMirror-trailingBreak, .odx-opaque-inline:empty))) { line-height: var(--odx-lhv); }
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p[data-odx-mix="mark"] { line-height: var(--odx-lhv); } /* nothing but spaces: the mark's line, as an empty paragraph's (mixlines.js blankOnly) */
+/* Nothing but tabs: the same, its font's line times the paragraph's line spacing (Word's prints: Calibri 11pt at 1.15
+   lines 20.6px, where the tabs' boxes alone left the 1.15em floor, 17px). */
+:where(.odx-content, .odx-hf, .odx-repeat, .odx-notes, .odx-noteedit) p:has(.odx-tab):not(:has(span.odx-t, .odx-opaque-inline, img:not(.ProseMirror-separator), svg, br:not(.ProseMirror-trailingBreak))) { line-height: var(--odx-lhv); }
+/* A paragraph ending in a line break: its last line, empty, is as tall as the paragraph's font (quirks mode gave it the
+   paragraph's own strut). Drawn by a zero-width ::after in place of ProseMirror's trailing break, as odx-tailmark does (class: pararules.js). */
+.odx-content p.odx-endbreak::after { content: "\200b"; }
+.odx-content p.odx-tabend::after { content: "\2060"; } /* (text, then tabs to its end: a line the tabs run over onto is a line of the text's, pararules.js. A word joiner: no line break before it, after tabs that reach the margin) */
+.odx-hf p.odx-endbreak::after { content: "\200b"; font-size: var(--odx-endmark); } /* (a header's or footer's: hfstory.js sizeStoryLines) */
+.odx-content p.odx-endbreak[style*="--odx-endmark"]::after { font-size: var(--odx-endmark); } /* (in the paragraph mark's size and font: pararules.js) */
+.odx-content p.odx-endbreak[style*="--odx-endfont"]::after { font-family: var(--odx-endfont); line-height: calc(var(--odx-lhv) * var(--odx-endk)); }
+/* (The closing break's own run adds nothing to the line it ends: Word's prints of 48 generated documents, a 12pt break
+   after 10pt text the same as an unsized one. Its larger strut had made that line 3px taller.) */
+.odx-content p.odx-endbreak > span:last-of-type:not(.odx-page-break, :has(span.odx-t, img, .odx-opaque-inline, .odx-tab, .odx-page-break)):has(br:only-child) { font-size: 0 !important; } /* (over the run's own size, set inline) */
+/* Automatic hyphenation (hyphenate.js): the browser's own where it has it, else soft hyphens shown only at a line's end. */
+.odx-content p.odx-hyph { hyphens: auto; }
+.odx-content .odx-shy { hyphens: manual; }
+/* A word the hyphenation zone or the consecutive-hyphen limit leaves whole, where the browser hyphenates itself. */
+.odx-content p.odx-hyph .odx-nohyph { hyphens: manual; }
+/* AI writing's panel (toolbar.js aiPanel): the question box and Ask, the answer, what to do with it. */
+.odx-ai-ask { display: flex; gap: 6px; align-items: center; margin: 4px 0; } .odx-ai-q { flex: 0 0 160px; min-width: 0; } .odx-ai-ask > .odx-item { flex: 0 0 auto; width: auto; }
+.odx-ai-out { max-width: 380px; max-height: 240px; overflow: auto; white-space: pre-wrap; padding: 6px 8px; margin: 4px 0; border: 1px solid #c8c8c8; border-radius: 4px; background: #fafafa; color: #222; }
+.odx-ai-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Mail merge's Preview Results (mailmerge.js): a field's own content hidden, the record's value drawn in its place. */
+.odx-content .odx-mm-hide { display: none !important; }
+.odx-content p:is(.odx-endbreak, .odx-tabend) > br.ProseMirror-trailingBreak { display: none; }
+/* Word doesn't apply ligatures or kerning unless the document asks for them (w:kern). */
+.odx-content, .odx-hf, .odx-notes, .odx-noteedit { font-variant-ligatures: none; font-kerning: none; } /* (Notes, headers and footers too: footnote text kerned came out 0.6% narrow, corpus 3, taking a word Word wraps; sample S109's header cells; a header line of 30 letters 2.7px short, its words up to 1.3px left of Word's, whose letters there stand at their own widths.) */
+/* Stand-in for Consolas where it isn't installed, scaled to Consolas' narrower advance (0.55em vs 0.6em). */
+@font-face { font-family: 'odx-consolas'; src: local('Liberation Mono'), local('LiberationMono'), local('DejaVu Sans Mono'), local('Courier New'); size-adjust: 91.6%; }
+/* Aptos is an Office cloud font browsers rarely have. Its letters are drawn by the stand-in fonts at the end of this
+   list (each at Aptos's width, fitted to the words in Word's own PDFs); these faces, Arial at Aptos's average width
+   (96.25%; bold 96.1%, Aptos Display 91.45% and 92%), draw what those fonts lack (Latin Extended, Greek, Cyrillic...).
+   The overrides keep every face at 97% of Arial's line height and baseline (they scale with size-adjust). */
+@font-face { font-family: 'odx-aptos'; src: local('Arial'), local('Liberation Sans'), local('LiberationSans'); size-adjust: 96.25%; ascent-override: 91.21%; descent-override: 21.37%; line-gap-override: 3.30%; }
+@font-face { font-family: 'odx-aptos'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'); font-weight: 700; size-adjust: 96.1%; }
+/* Aptos Narrow stands in as Arial Narrow, every face with the same ascent and descent (its hhea's): the faces' own Windows
+   metrics round differently, so a line with an italic run in it came out a pixel taller (sample S093's tables). */
+@font-face { font-family: 'odx-aptos-narrow'; src: local('Arial Narrow'), local('ArialNarrow'); ascent-override: 93.55%; descent-override: 21.19%; line-gap-override: 0%; }
+@font-face { font-family: 'odx-aptos-narrow'; src: local('Arial Narrow Bold'), local('ArialNarrow-Bold'); font-weight: 700; ascent-override: 93.55%; descent-override: 21.19%; line-gap-override: 0%; }
+@font-face { font-family: 'odx-aptos-narrow'; src: local('Arial Narrow Italic'), local('ArialNarrow-Italic'); font-style: italic; ascent-override: 93.55%; descent-override: 21.19%; line-gap-override: 0%; }
+@font-face { font-family: 'odx-aptos-narrow'; src: local('Arial Narrow Bold Italic'), local('ArialNarrow-BoldItalic'); font-weight: 700; font-style: italic; ascent-override: 93.55%; descent-override: 21.19%; line-gap-override: 0%; }
+@font-face { font-family: 'odx-aptos-display'; src: local('Arial'), local('Liberation Sans'), local('LiberationSans'); size-adjust: 91.45%; }
+/* Open Sans (a free font Word fetches; rarely installed): Arial at Open Sans's average width (Word's PDFs: 105.4%, the
+   median over the ftd documents' ragged lines, refitted from 108.8%),
+   with Open Sans's own ascent and descent (1.069em, 0.293em). */
+@font-face { font-family: 'odx-open-sans'; src: local('Arial'), local('Liberation Sans'), local('LiberationSans'); size-adjust: 105.4%; ascent-override: 101.42%; descent-override: 27.8%; line-gap-override: 0%; }
+@font-face { font-family: 'odx-open-sans'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'); font-weight: 700; size-adjust: 105.4%; ascent-override: 101.42%; descent-override: 27.8%; line-gap-override: 0%; }
+@font-face { font-family: 'odx-aptos-display'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'); font-weight: 700; size-adjust: 92%; }
+
+/* Segoe UI Symbol for the characters its own map has, and no others: Word draws the rest in Calibri, or Arial (props.js
+   CHAR_FALLBACK), where the browser made letters it lacks from its own parts, c and a combining accent for ć, wider
+   than Calibri's (Word's prints of Segoe UI Symbol text: its Polish line broke a word early). Its combining accents
+   are left out for that: the browser builds a letter from any two characters in the range. Where it isn't installed
+   this face doesn't load and the next font in the stack draws the text. (The ranges: its cmap, Windows 11.) */
+@font-face { font-family: 'Segoe UI Symbol'; src: local('Segoe UI Symbol'), local('SegoeUISymbol'); unicode-range: U+C-D, U+20-7E, U+A0-FF, U+131, U+152-153, U+160-161, U+178, U+17D-17E, U+192, U+2C6-2C7, U+2DA, U+2DC, U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF, U+2000-2064, U+2066-2071, U+2074-208E, U+2090-209C, U+20AC, U+20D0-20F0, U+2100-214F, U+2190-2426, U+2440-244A, U+2460-2B73, U+2B76-2B95, U+2B97-2BFF, U+2C80-2CF3, U+2CF9-2CFF, U+2E00-2E5D, U+3020, U+3030, U+303D, U+3244-324F, U+3297, U+3299, U+3371, U+338F-3390, U+339D-339E, U+33A0-33A2, U+33A4-33A5, U+33CA, U+4DC0-4DFF, U+E000-E019, U+E052, U+E070-E072, U+E07D-E0B6, U+E0B8-E0BD, U+E0BF-E0FC, U+E100-E156, U+E158-E17F, U+E181-E1FE, U+E200-E236, U+E239-E23A, U+E241-E26C, U+E26E-E271, U+E27E-E292, U+E294-E299, U+E29B-E2FE, U+F006-F009, U+F010-F013, U+FE24-FE26, U+10400-1044F, U+1D100-1D126, U+1D129-1D1EA, U+1D300-1D356, U+1D400-1D454, U+1D456-1D49C, U+1D49E-1D49F, U+1D4A2, U+1D4A5-1D4AC, U+1D4AE-1D4B9, U+1D4BB, U+1D4BD-1D4C3, U+1D4C5-1D505, U+1D507-1D50A, U+1D50D-1D514, U+1D516-1D51C, U+1D51E-1D539, U+1D53B-1D53E, U+1D540-1D544, U+1D546, U+1D54A-1D550, U+1D552-1D6A5, U+1D6A8-1D7CB, U+1D7CE-1D7FF, U+1F000-1F02B, U+1F030-1F093, U+1F0A0-1F0AE, U+1F0B1-1F0BF, U+1F0C1-1F0CF, U+1F0D1-1F0F5, U+1F100-1F1AD, U+1F1E6-1F202, U+1F210-1F23B, U+1F240-1F248, U+1F250-1F251, U+1F260-1F265, U+1F300-1F54E, U+1F550-1F6D2, U+1F6E0-1F6EC, U+1F6F0-1F6F6, U+1F700-1F773, U+1F780-1F7D8, U+1F7E0-1F7EB, U+1F7F0, U+1F800-1F80B, U+1F810-1F847, U+1F850-1F859, U+1F860-1F887, U+1F890-1F8AD, U+1F8B0-1F8B1, U+1F910-1F91E, U+1F920-1F927, U+1F930, U+1F933-1F93E, U+1F940-1F945, U+1F947-1F94B, U+1F950-1F95E, U+1F980-1F991, U+1F9C0; }
+
+/* Skip layout and paint for blocks far off screen: large documents open and type fast. */
+.odx-large > .odx-content > p, .odx-large > .odx-content > table, .odx-large > .odx-content > .odx-opaque { content-visibility: auto; contain-intrinsic-size: auto 1.5em; overflow-clip-margin: 3in; }
+/* (content-visibility contains paint: what a block draws outside its box was cut off, a hanging number in the indent
+   and a page number at a stop past the end indent, a contents entry's both, shown only once the caret was in it. The
+   margin lets them be drawn, as far as a page's side margins and indents reach.) */
+.odx-large > .odx-content > .odx-active { content-visibility: visible; }
+.odx-large > .odx-content.odx-probes > * { content-visibility: visible; } /* the line-height probes (lhfix.js), off screen: laid out, or they measure nothing */
+/* Exporting a PDF (src/pdf.js) reads every page, as printing does. */
+.odx-exporting .odx-content > * { content-visibility: visible !important; }
+.odx-content { tab-size: 0.5in; }
+.odx-content .odx-page-break { display: inline; }
+/* A page or column break in a table cell does nothing in Word: not even a new line (the text after it goes on in the line). */
+:where(.odx-content, .odx-repeat) td .odx-page-break > br { display: none; }
+.odx-content img { max-width: 100%; vertical-align: bottom; }
+/* A picture's line: Word adds only the extra space of "multiple" line spacing below the picture (no font descent). */
+.odx-content p > img:not(.ProseMirror-separator):not([style*="position"]) { margin-bottom: calc((var(--odx-mult, 1) - 1) * var(--odx-lh, 1.17) * 1em + var(--odx-fx, 0px)); margin-top: calc(var(--odx-fxt, 0px) + var(--odx-picmt, 0px)); margin-left: var(--odx-fxl, 0px); margin-right: var(--odx-fxr, 0px); } /* --odx-fx, --odx-fxt, --odx-fxl, --odx-fxr: room for the picture's effect extent */
+/* On a line with text (editor.js odx-pictext): on the baseline (not raised by half the "multiple" extra, which put each
+   such line 0.7px low in Word terms once the print layer drew it exactly); the text's
+   descent and its share of the extra (the browser centres the leading) come under it, the print shift takes the half back. */
+.odx-content p.odx-pictext > img:not(.ProseMirror-separator):not([style*="position"]) { vertical-align: baseline; margin-bottom: var(--odx-fx, 0px); margin-top: calc(var(--odx-fxt, 0px) + var(--odx-picmt, 0px)); }
+/* Its picture's line the paragraph's last (pararules.js pictureLine): Word puts all of "multiple" spacing's extra under it, the
+   browser half (the other half above the text, which the print shift takes back): the rest under the paragraph. (Until
+   measured: picfix.js.) */
+.odx-content p.odx-pictext-end:not([style*="--odx-picb"]) { padding-bottom: calc((var(--odx-mult, 1) - 1) * var(--odx-lh, 1.17) * 0.5em); }
+/* Measured (picfix.js, by lhfix.js): what Word's lines holding a picture beside text take more (or less) than the
+   browser's, under the paragraph: Word's room under such a line is the font's descent and all of the "multiple" extra,
+   the browser's the descent and half the leading; a line of only a picture too. (--odx-picmt: at-least and exact lines'
+   pictures, their line's top.) */
+.odx-content p[style*="--odx-picb"]:not(.odx-mark, .odx-endbreak, .odx-tabend)::after { content: ''; display: block; height: max(0px, var(--odx-picb)); margin-top: min(0px, var(--odx-picb)); }
+.odx-content p[style*="--odx-picb"]:is(.odx-mark, .odx-endbreak, .odx-tabend) { padding-bottom: max(0px, var(--odx-picb)); }
+/* (A picture on an exact line taller than it: cut to the line, as Word draws it.) */
+.odx-content p > img[style*="--odx-picclip"] { clip-path: inset(var(--odx-picclip) 0 0 0); }
+.odx-hf img, .odx-content img[style*="position: absolute"] { max-width: none; }
+/* A header's or footer's line of a picture alone: as in the body, the extra of "multiple" spacing under the picture
+   (why-tests/fix2711 h1-h8, Word's prints: a 50.2pt logo in 11pt Arial at 1.15 puts the body 2.56px lower than at
+   single, at 1.5 8.48px; the line was the picture's alone, the body that much high on every page). */
+.odx-hf p:not(.odx-pictext) > img:not(.ProseMirror-separator):not([style*="position"]) { margin-bottom: calc((var(--odx-mult, 1) - 1) * var(--odx-lh, 1.17) * 1em); }
+/* (A picture wrapped top and bottom wider than the column too: Word draws it its own size, across the margins; squeezed
+   to the column, sample 1387's page-wide cover picture came out 3/4 as wide, as high.) */
+.odx-content img.odx-wrap-block { max-width: none; }
+/* A horizontal rule sits on its line's baseline; the zero-width text gives that line its height (a line of only a picture gets no height from its paragraph: textspans.js). */
+.odx-content p:has(> img[style*="vertical-align: baseline"]) { white-space: nowrap; }
+.odx-content p.odx-mark::after { content: "\200b"; font-size: var(--odx-mark); }
+/* (In the mark's font where it isn't the text's, pararules.js markLineFont; and on the line of the spaces, not after the
+   editor's end-of-paragraph break that a closing tab brings, a line of its own.) */
+.odx-content p.odx-mark[style*="--odx-endfont"]::after { font-family: var(--odx-endfont); line-height: calc(var(--odx-lhv) * var(--odx-endk)); }
+.odx-content p.odx-mark:not(.odx-tailmark) > br.ProseMirror-trailingBreak { display: none; }
+/* (After a closing break, the mark's character makes that empty line itself, in place of ProseMirror's trailing break.) */
+.odx-content p.odx-tailmark > br.ProseMirror-trailingBreak { display: none; }
+/* ProseMirror's separator between two line breaks is a zero-size image, which Edge doesn't count as content: the empty
+   line between them had no height (sample S067's "<w:br/><w:br/>" lost a line each). This gives it a line's height,
+   from its top (a line of only a picture gets no height from its paragraph: textspans.js). */
+.odx-content br + img.ProseMirror-separator, .odx-hf br + img.ProseMirror-separator { display: inline-block !important; width: 0; height: 1lh; vertical-align: top; }
+/* The separator before a paragraph's closing break (after a marker that ends it, a comment's reference): on the baseline
+   it makes the line a pixel taller (doc 16's commented "Product Group" rows, 0.75pt over Word's). */
+.odx-content img.ProseMirror-separator, .odx-hf img.ProseMirror-separator { vertical-align: top; }
+/* ProseMirror's separator after a zero-width marker (a field's begin and end, a bookmark) mid-text: an image, so the
+   browser may break the line there, inside what Word sees as one word ("R&D:«a.attrTO_RandD»" in sample S109's
+   narrow cells, which Word breaks within the field). Only the one before the paragraph's closing break is needed. */
+.odx-content .odx-opaque-inline + img.ProseMirror-separator:not(:has(+ br)), .odx-hf .odx-opaque-inline + img.ProseMirror-separator:not(:has(+ br)) { display: none !important; }
+/* A cell's empty last paragraph right after a nested table takes no room in Word (sample S125: its row is the nested
+   table's height, not that plus a 12pt-spaced empty line). */
+.odx-content td > .tableWrapper + p:last-child:has(> br.ProseMirror-trailingBreak:only-child) { margin-top: 0 !important; margin-bottom: 0 !important; height: 0 !important; min-height: 0 !important; overflow: hidden; }
+.odx-content p:has(> img[style*="vertical-align: baseline"])::before { content: "\200b"; }
+.odx-content img.ProseMirror-selectednode { outline: 2px solid var(--odx-accent); }
+.odx-content img.ProseMirror-selectednode.odx-sized { outline: none; } /* (the handles' box drawn instead: the drawing's own box, not its picture with the room round it; none for a line, as in Word) */
+/* An underline where its font puts it and as thick as the font makes it, as Word draws it (its prints of 84 lines: six
+   fonts, regular and bold, 8 to 24pt: the line's middle 0.15em under Arial's and Calibri's baseline, 0.09em under
+   Cambria's, 0.25em under Courier New's, 0.04 to 0.08em thick). The browser's own place is one for every font, a pixel
+   under the baseline and a pixel thick at 12pt: 0.7px above Word's under Calibri, 2.5px under Courier New. From the font
+   it still sets the line on whole pixels: within half a pixel of Word's.) */
+.odx-content, .odx-hf, .odx-pl-host { text-underline-position: from-font; }
+/* And through the letters that reach below it, where the browser leaves a gap round each (why-tests gen2.py utab:
+   Word's line under "Alpha" unbroken from the A's left to the tab after it, the browser's cut either side of the p). */
+.odx-content, .odx-hf, .odx-pl-host { text-decoration-skip-ink: none; }
+/* A block moved down to its page's top, or under something set on the page (pages.js): the room above it. */
+/* (Over every other top margin, the important ones too, as it was when set on the element itself: a section's kept
+   last paragraph and the paragraph after a floated table set theirs with more classes than this rule has. The
+   :not(#...) gives it an id's weight.) */
+.odx-content [style*="--odx-push:"]:not(#odx-no-such-id) { margin-top: var(--odx-push) !important; }
+/* (A floating table placed down from its text, moved to another page: the room above it, which the text after it fills, is all of its margin there. styles.js shape-outside.) */
+.odx-content [style*="--odx-push:"][style*="shape-outside"]:not(#odx-no-such-id) { shape-outside: inset(var(--odx-push) 0 0 0) !important; }
+/* Two characters Word never breaks a line between, where the browser would (textspans.js): ")(", "?a". */
+.odx-content .odx-nb, .odx-hf .odx-nb, .odx-pl-host .odx-nb { white-space: nowrap; }
+.odx-content :not(s, del), .odx-hf :not(s, del) { text-decoration-thickness: from-font; } /* (not struck-out text: its line's own thickness isn't measured) */
+.odx-content a.odx-link { color: #0563c1; text-decoration: underline; }
+/* Under a character style (Hyperlink, which Word gives every link it makes) the link has that style's look and what
+   its runs set over it (an automatic colour: black), as in Word, where a link has no look of its own. */
+.odx-content span[data-cstyle] a.odx-link { color: inherit; text-decoration: none; }
+/* (The style's line under text of another colour, a run's own or the automatic black, is in that colour, as Word draws
+   it: drawn again by the run's own element, over the style's.) */
+.odx-content span[data-cstyle] > span[style*="color:"] { text-decoration-line: inherit; }
+/* (And an underline's own, under text whose colour is set inside it, a colour that also names a theme's: the line is
+   the text's colour in Word, blue under a link's blue text, and was the black of what is round it. Each part of the
+   underlined text draws the line in its own colour, and the element round them draws none: drawn under them, its
+   black showed as a dark edge to the blue.) */
+.odx-content u:has(> span[style*="color:"]:not([style*="background-color:"])) { text-decoration-color: transparent; }
+.odx-content u:has(> span[style*="color:"]:not([style*="background-color:"])) > * { text-decoration-line: underline; }
+/* (A link whose runs are underlined by hand and carry no character style: as its runs, in Word's print black with its
+   line, not the editor's blue.) */
+.odx-content u a.odx-link { color: inherit; text-decoration: none; }
+/* A link the document came with has the look of its runs and no other: Word gives a link no colour or line of its own,
+   only the Hyperlink style it puts on the links it makes (Word's prints of eight generated documents, a link to a
+   bookmark and one to a web address with no style: plain runs black with no line, blue runs blue with none, underlined
+   runs with theirs; a document converted from a PDF, its contents pages 314 such links, printed black). A link made
+   here is given the Hyperlink style (commands.js setLink); the editor's blue is left for one pasted without it. */
+.odx-content a.odx-link.odx-link-doc { color: inherit; text-decoration: none; }
+/* A contents entry (a link to a _Toc bookmark) is drawn as its paragraph, without the Hyperlink style's colour and
+   line under it, as Word draws a table of contents (a sample's five contents pages, black in Word's print). */
+.odx-content a.odx-link[href^="#_Toc"] { color: inherit; text-decoration: none; }
+.odx-content span[data-cstyle]:has(a.odx-link[href^="#_Toc"]) { color: inherit !important; text-decoration: none !important; }
+.odx-all-markup .odx-content ins.odx-ins { color: #b5179e; text-decoration: underline; }
+.odx-content ins.odx-ins { text-decoration: none; }
+.odx-content del.odx-del, .odx-hf del.odx-del { color: #b5179e; text-decoration: line-through; }
+/* Moved text, as Word marks it: green, double underline where it went, double strike where it was. */
+.odx-all-markup .odx-content ins.odx-move { color: #2e7d32; text-decoration: underline double; }
+.odx-content del.odx-move, .odx-hf del.odx-move { color: #2e7d32; text-decoration: line-through double; }
+/* An inserted row (tracked): tinted, with all markup shown. A deleted one shows struck through only then (below). */
+.odx-all-markup .odx-content tr.odx-row-ins > td { box-shadow: inset 0 0 0 999px rgba(181, 23, 158, .07); }
+.odx-all-markup .odx-content tr.odx-row-del > td { box-shadow: inset 0 0 0 999px rgba(181, 23, 158, .07); text-decoration: line-through; }
+/* A tracked cell insertion or deletion (w:cellIns / w:cellDel), as Word tints it. */
+.odx-all-markup .odx-content td[data-odx-cell="ins"] { box-shadow: inset 0 0 0 999px rgba(80, 140, 255, .14); }
+.odx-all-markup .odx-content td[data-odx-cell="del"] { box-shadow: inset 0 0 0 999px rgba(255, 120, 120, .16); text-decoration: line-through; }
+.odx-page:not(.odx-all-markup) .odx-content del.odx-del, .odx-page:not(.odx-all-markup) .odx-hf del.odx-del, .odx-page:not(.odx-all-markup) .odx-hf p.odx-all-del,
+.odx-page:not(.odx-all-markup) .odx-content p.odx-all-del, .odx-page:not(.odx-all-markup) .odx-content tr.odx-row-del { display: none; }
+.odx-content .odx-fmt { background: rgba(181, 23, 158, .08); }
+/* Tracked changes: a change bar left of the paragraph (two shadows, so it never moves the text). */
+.odx-content p.odx-changed { box-shadow: -8px 0 0 -2px var(--odx-sheet), -10px 0 0 -2px #b5179e; }
+.odx-content .odx-opaque-inline[data-kind="oMath"]:not(.odx-math), .odx-content .odx-opaque-inline[data-kind="oMathPara"]:not(.odx-math) { font-family: 'Cambria Math', serif; font-style: italic; }
+/* Equations (MathML from ooxml/omml.js) in Word's equation font; a display equation (m:oMathPara) is a line of its own, centred. */
+.odx-math math { font-family: 'Cambria Math', 'STIX Two Math', math; font-size: 1em; }
+.odx-math[data-kind="oMathPara"] { display: block; text-align: center; margin: 0.25em 0; }
+/* A paragraph holding only empty markers (bookmarks, comment ranges), or opening with a bare line break, has a first line
+   of its full height, as in Word: the browser leaves such a line empty. A zero-width space before them makes the line. */
+.odx-content p.odx-markers:not(.odx-li)::before { content: "\200b"; }
+.odx-content .odx-opaque { background: repeating-linear-gradient(45deg, #f6f7f9, #f6f7f9 6px, #eef0f3 6px, #eef0f3 12px); border-left: 3px solid #c3c9d2; padding: 4px 8px; white-space: pre-wrap; color: #444; cursor: default; }
+/* Block-level markers Word doesn't show (bookmarks, proofing marks), in the text and in a header or footer (a bookmark's end
+   between two header paragraphs was drawn as an 18px block, every page that much low): kept in flow but take no space. */
+:is(.odx-content, .odx-hf) .odx-opaque[data-kind="bookmarkStart"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="bookmarkEnd"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="proofErr"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="permStart"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="permEnd"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="commentRangeStart"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="commentRangeEnd"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="moveFromRangeStart"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="moveFromRangeEnd"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="moveToRangeStart"], :is(.odx-content, .odx-hf) .odx-opaque[data-kind="moveToRangeEnd"] { display: none; } /* not even an empty box: one would stop the paragraph spacing around it from collapsing */
+.odx-content li, .odx-content p.odx-li { list-style: none; }
+.odx-content p.odx-bullet::before { font-family: Arial, 'Liberation Sans', sans-serif; }
+.odx-content p.odx-li::before { content: attr(data-label); font-family: var(--odx-lfont, inherit); display: inline-block; min-width: var(--odx-hangw, var(--odx-hang, 18pt)); text-indent: 0; text-align: start; white-space: pre; font-size: var(--odx-lsize, inherit); font-weight: var(--odx-lweight, inherit); font-style: var(--odx-lstyle, inherit); color: var(--odx-lcolor, inherit); text-decoration: var(--odx-ldeco, none); }
+/* Emphasis marks and run borders make their line taller in Word (schema.js rextraCss): a zero-width box of the line's
+   own height at the run's start, padded above or below by that much. */
+/* A complex-script run (w:rtl / w:cs: Hebrew, Arabic...) takes the complex-script members of its formatting, as in Word:
+   w:bCs, w:iCs, w:szCs and the w:cs font (set as custom properties by styles and direct formatting), not w:b, w:i, w:sz.
+   An unset size or font is the one around it. */
+.odx-cs { font-weight: var(--odx-bcs, normal); font-style: var(--odx-ics, normal); font-size: var(--odx-szcs); font-family: var(--odx-fcs); }
+:where(.odx-content, .odx-hf) .odx-grow::before { content: '\200b'; display: inline-block; width: 0; line-height: var(--odx-lhv); padding-top: max(var(--odx-grow-up, 0px), var(--odx-sh-up, 0px)); padding-bottom: max(var(--odx-grow-down, 0px), var(--odx-sh-down, 0px)); }
+/* A shadow's room (texteffects.js shadowRoom) on a run of nothing but spaces: none, as in Word (spaces don't size a line). */
+:where(.odx-content, .odx-hf) .odx-grow:not(:has(.odx-t:not(.odx-blank)))::before { --odx-sh-up: 0px; --odx-sh-down: 0px; }
+/* A reflection (w14:reflection, texteffects.js): each word of the run drawn again (textspans.js), flipped about its
+   baseline as Word does (algn="bl"), its gap below, fading from its start opacity to its end one, blurred as Word's.
+   Placed at the word's top (its font's ascent above the baseline) and trimmed to exactly that ascent (text-box), with
+   room below for its descenders (0.25em, past any font's 0.22em), so the flip's origin, that far above the box's foot,
+   is the baseline whatever the font. The descenders, flipped, rise above the copy's top, into its gap, as opaque as
+   its top (Word's print of wordart-leftovers/refl.docx, Reflections 1 to 9 on "Gypsy jig" at 36pt: a p's mirrored tail
+   fills the gap of Reflection 7; the copy's top as opaque as without descenders, within 0.06); the fade runs from the
+   baseline's mirror over the end position's share of the ascent. It takes no room (the line already has it:
+   --odx-grow-down) and isn't text: no alternative text for screen readers, no selection or clicks. */
+.odx-rf { position: relative; }
+.odx-rf::after { content: attr(data-odx-rf) / ""; position: absolute; left: 0; top: 0; white-space: pre; line-height: normal; text-box: trim-both text alphabetic; padding-bottom: 0.25em; transform-origin: 0 calc(100% - 0.25em); transform: translateY(var(--odx-rf-gap, 0)) scaleY(-1); filter: blur(var(--odx-rf-blur, 0)); -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / var(--odx-rf-a, 0.5)) 0.25em, rgb(0 0 0 / var(--odx-rf-b, 0)) calc(0.25em + (100% - 0.25em) * var(--odx-rf-k, 0.5))); mask-image: linear-gradient(to top, rgb(0 0 0 / var(--odx-rf-a, 0.5)) 0.25em, rgb(0 0 0 / var(--odx-rf-b, 0)) calc(0.25em + (100% - 0.25em) * var(--odx-rf-k, 0.5))); background-image: var(--odx-fill-bg, none); -webkit-background-clip: text; background-clip: text; pointer-events: none; user-select: none; }
+/* An inner shadow (a w14:shadow scaled to nothing, texteffects.js): each word of the run drawn again over itself
+   (textspans.js), placed as a reflection's copy is, through the shadow's SVG filter, which keeps only the shadow inside
+   the letters (the copy's own paint is only its letters' shape, so solid black, no outline or other effects). The words
+   under it stay the text: selected, copied, found and read out as ever; the copy takes no room and no clicks. (A
+   browser without CSS filters on HTML draws no shadow.) */
+.odx-is { position: relative; }
+.odx-is::before { content: attr(data-odx-is) / ""; position: absolute; left: 0; top: 0; white-space: pre; line-height: normal; text-box: trim-both text alphabetic; color: #000; -webkit-text-fill-color: #000; -webkit-text-stroke: 0; text-shadow: none; text-emphasis: none; background: none; filter: var(--odx-is, none); pointer-events: none; user-select: none; }
+.odx-content p.odx-li.odx-picbullet::before { content: var(--odx-picbullet); } /* a picture bullet, its foot on the baseline as in Word */
+.odx-content p.odx-li.odx-contlines::before { content: none; } /* a paragraph's lines going on in a column of another width (pages.js) */
+/* A list label has no box of its own, whatever its font's metrics. Where it reaches above the text (a Symbol bullet, a
+   label in a taller font: pararules.js labelLine, --odx-lbl-own), Word's line is taller by that much above the text: a
+   zero-width box before the paragraph's first text (textspans.js odx-first), in that text's own font and line height,
+   so the line is the text's plus exactly that. */
+.odx-content p.odx-li::before { line-height: 0; }
+/* A number under a highlighted paragraph mark (pararules.js --odx-lbg): its box, which has no height of its own, is
+   given the line's by padding and takes it back by its margins, and is filled. */
+.odx-content p.odx-li[style*="--odx-lbg:"]::before { background-color: var(--odx-lbg); padding-block: 0.55em 0.6em; margin-block: -0.55em -0.6em; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+/* A label raised or lowered by its level (w:position): off the baseline by that much; its line's room is --odx-lbl-own's. */
+.odx-content p.odx-li[style*="--odx-lraise"]::before { position: relative; top: calc(-1 * var(--odx-lraise)); }
+/* (Its level's own letter-spacing, pararules.js.) */
+.odx-content p.odx-li[style*="--odx-lsp"]::before { letter-spacing: var(--odx-lsp); }
+/* (The first piece of that text only: a text drawn in several spans, its closing spaces apart or a word at a time under
+   an effect, carries the class on each, and a second box at the paragraph's end made its last line taller too.) */
+.odx-content p.odx-li[style*="--odx-lbl-own"] span.odx-first:not(span.odx-first ~ *)::before { content: "\200b"; display: inline-block; width: 0; line-height: var(--odx-lhv); padding-top: var(--odx-lbl-own); }
+/* (In a line of mixed runs the room goes on the first text's own box, mixlines.js.) */
+.odx-content p.odx-li[data-odx-mix][style*="--odx-lbl-own"] span.odx-first:not(span.odx-first ~ *)::before, .odx-content p.odx-li[data-odx-mix][style*="--odx-lbl-own"] span.odx-first-live:not(span.odx-first-live ~ *)::before { line-height: inherit; }
+/* (With deletions hidden, on the first text that isn't one: textspans.js.) */
+.odx-page:not(.odx-all-markup):not(.odx-original) .odx-content p.odx-li[style*="--odx-lbl-own"] span.odx-first-live:not(span.odx-first-live ~ *)::before { content: "\200b"; display: inline-block; width: 0; line-height: var(--odx-lhv); padding-top: var(--odx-lbl-own); }
+/* (An empty item's label is its line, the only text on it: with no height the line fell to the 1.15em floor,
+   sample S065's empty bullet 16.9px where Word's is a full 19.3px line.) */
+.odx-content p.odx-li:has(> br.ProseMirror-trailingBreak:only-child)::before { line-height: var(--odx-lhv); padding-top: var(--odx-lbl-own, 0); }
+/* A cell of sideways text: its blocks as long as its rows are tall from their other cells, the text wrapping to that
+   (rowfit.js --odx-sideh; in a sideways cell a block's height is its line length). */
+.odx-content td[style*="--odx-sideh"] > * { max-height: var(--odx-sideh); }
+.odx-content table, .odx-hf table, .odx-notes table { border-collapse: collapse; table-layout: fixed; margin: 0; font: inherit; color: inherit; white-space: inherit; } /* (a quirks-mode page doesn't inherit fonts into tables) */
+.odx-content td, .odx-content th, .odx-hf td, .odx-hf th, .odx-notes td, .odx-notes th { padding: 0 7px; vertical-align: top; box-sizing: border-box; position: relative; overflow-x: clip; } /* headers, footers and notes too: Word puts cell text at the top */
+/* A cell centred or set at the bottom in a row that splits across pages: laid out from the row's top, its content put
+   where Word has it by a spacer (pages.js splitRow). */
+.odx-content td.odx-vtop, .odx-content th.odx-vtop { vertical-align: top !important; }
+.odx-content .selectedCell::after { content: ''; position: absolute; inset: 0; background: rgba(43,108,223,.15); pointer-events: none; }
+.odx-content .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: var(--odx-accent); pointer-events: none; }
+.odx-content.resize-cursor { cursor: col-resize; }
+.ProseMirror-gapcursor { display: none; }
+/* A picture with top-and-bottom wrapping sits at its offset from the paragraph
+   top; ProseMirror's cursor helpers around it would add empty lines Word doesn't. */
+.odx-content p:has(> img.odx-wrap-block) > img.ProseMirror-separator,
+.odx-content p:has(> img.odx-wrap-block) > br.ProseMirror-trailingBreak { display: none; }
+.odx-content p:has(> img.odx-wrap-block) { display: flow-root; }
+/* (One drawn as a float shaped from its top down, a paragraph's text above it, reader.js bandFloats: not held, so the next
+   paragraphs' lines that fit above it stay there too, as in Word.) */
+.odx-content p:has(> img.odx-wrap-block[style*="--odx-shapeband"]) { display: block; }
+/* (An empty paragraph after it has something to fit on its line, so it goes under the picture where no line fits above
+   it, as Word has it; a line of no content would sit beside the float. As odx-fempty under a floating table.) */
+:is(.odx-content p:has(> img.odx-wrap-block[style*="--odx-shapeband"]) + p, .odx-content p:has(> img.odx-wrap-block[style*="--odx-shapeband"]) + p + p):not(.odx-li, :has(span.odx-t, .odx-tab, .odx-opaque-inline, img:not(.ProseMirror-separator)))::before { content: ''; display: inline-block; width: 1px; height: 0; }
+.odx-content p:has(> img.odx-wrap-block[style*="--odx-band"]) > br.ProseMirror-trailingBreak { display: inline; }
+/* Drawn up to its page's foot, out of the flow (pages.js tbPast): its paragraph keeps its own line, above it, as in Word. */
+.odx-content p:has(> img.odx-wrap-block[style*="position: absolute"]) > br.ProseMirror-trailingBreak { display: inline; }
+/* A text-less band wrapped top and bottom (reader.js readGraphic --odx-bandfloat): a float of no width at its place, its
+   paragraph holding it, so what follows starts under it, as in Word. */
+.odx-content p:has(> img[style*="--odx-bandfloat"]) { display: flow-root; }
+.odx-content p:has(> img.odx-wrap-block[style*="--odx-band"]) { line-height: var(--odx-lhv); } /* (that break's line under the picture: the paragraph's, as quirks mode gave it) */
+.odx-row, .odx-line { display: flex; align-items: center; gap: 2px; }
+/* (A paragraph whose text is all deleted keeps its line: the zero-width character gives it its height. A numbered one
+   keeps its number instead, as in Word's PDF of a built list whose second item's text is all deleted: "2." on its own.) */
+.odx-page:not(.odx-all-markup) .odx-content p.odx-del-text:not(.odx-li)::before { content: "\200b"; }
+.odx-content.odx-dim { opacity: .55; }
+/* Footnotes and endnotes */
+.odx-content { counter-reset: odx-fn odx-en; }
+.odx-content [data-kind="footnoteReference"]::after { counter-increment: odx-fn; content: counter(odx-fn); }
+.odx-content [data-kind="endnoteReference"]::after { counter-increment: odx-en; content: counter(odx-en, lower-roman); }
+/* (Their printed copies, numbered by the print layer: engine/printlines.js.) */
+.odx-pl-host [data-kind$="Reference"][data-n]::after { counter-increment: none; content: attr(data-n); }
+.odx-content [data-kind="footnoteReference"], .odx-content [data-kind="endnoteReference"],
+[data-kind="footnoteRef"], [data-kind="endnoteRef"] { vertical-align: super; font-size: .66em; line-height: 0; }
+.odx-notes { position: absolute; }
+/* Spaces kept as typed, as in the text and in Word: collapsed, a new note's space after its number had no width, and the
+   browser dropped it with the first letter typed ("¹Typed"). */
+.odx-notes, .odx-noteedit { white-space: pre-wrap; word-wrap: break-word; }
+.odx-note-sep { width: 192px; border-top: 1px solid currentColor; opacity: .6; margin: 3.6px 0 9.4px; } /* Word's: 2in, whatever the text's width, 17.1pt above the first note's baseline */
+.odx-note-sep-rtl { margin-left: auto; } /* at the right, its paragraph right to left */
+.odx-note p, .odx-note-content p { margin: 0; }
+/* The note's reference mark is raised text of its paragraph's size: Word's first line is as tall as that size's line (c3-01:
+   11pt marks over 10pt text, 18px lines, not 16). The mark itself has no line height here, and a paragraph
+   has no line height of its own on a line (textspans.js): a zero-width one in its place. */
+.odx-note p:has(> [data-kind="footnoteRef"]:first-child, > [data-kind="endnoteRef"]:first-child)::before { content: "\200b"; }
+.odx-noteedit { position: absolute; z-index: 3; background: var(--odx-sheet); outline: 1px dashed var(--odx-accent); outline-offset: 2px; }
+.odx-note-content { outline: none; }
+.odx-bmrow { display: flex; gap: 4px; align-items: center; padding: 2px 0; }
+.odx-bmrow span { flex: 1; }
+.odx-toolbar .odx-bmrow button { height: 24px; min-width: 0; border: 1px solid var(--odx-line); }
+.odx-rt { position: absolute; bottom: 5px; width: 1px; height: 3px; background: #888; }
+.odx-rt-h { height: 5px; }
+.odx-rt-n { height: auto; bottom: 3px; width: auto; background: none; transform: translateX(-50%); }
+.odx-rm { position: absolute; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; transform: translateX(-5px); cursor: ew-resize; }
+.odx-rm-first { top: -1px; border-top: 6px solid #5f6b7a; }
+.odx-rm-hang { bottom: 4px; border-bottom: 6px solid #5f6b7a; }
+.odx-rm-left { bottom: -2px; width: 10px; height: 5px; border: 0; background: #5f6b7a; transform: translateX(-5px); }
+.odx-rm-right { bottom: 0; border-bottom: 6px solid #5f6b7a; }
+.odx-sheet { position: absolute; left: 0; right: 0; overflow: clip; box-shadow: 0 1px 3px rgba(0,0,0,.2), 0 4px 16px rgba(0,0,0,.08); background: var(--odx-page-color, var(--odx-sheet)); }
+.odx-pgborder { position: absolute; pointer-events: none; }
+.odx-a11y { max-width: 340px; max-height: 60vh; overflow: auto; }
+.odx-a11y > b { display: block; padding: 4px 8px; }
+.odx-a11y-error::before { content: '⛔'; }
+.odx-a11y-warning::before { content: '⚠'; }
+.odx-a11y-tip::before { content: 'ℹ'; }
+.odx-darkpage .odx-page { filter: invert(.92) hue-rotate(180deg); }
+.odx-darkpage .odx-page img, .odx-darkpage .odx-page svg image { filter: invert(1) hue-rotate(180deg); }
+.odx-readonly .odx-content { caret-color: transparent; }
+/* Form fields (content controls) */
+.odx-forms .odx-field { background: rgba(43,108,223,.10); outline: 1px solid rgba(43,108,223,.35); border-radius: 2px; cursor: text; }
+.odx-forms .odx-field:hover { background: rgba(43,108,223,.18); }
+.odx-forms { caret-color: auto; }
+.odx-field-ph { color: #808080; }
+.odx-forms p[data-field] { background: rgba(43,108,223,.10); outline: 1px solid rgba(43,108,223,.35); border-radius: 2px; }
+.odx-tablist { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; } /* (a narrow window, 320px at 400% zoom: the tabs wrap, 1.4.10) */
+.odx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* File drop-down, as in Word for the web */
+.odx-filemenu { width: 250px; padding: 2px 0; }
+.odx-filemenu hr { border: 0; border-top: 1px solid var(--odx-line); margin: 4px 0; }
+/* Grid columns a row leaves empty (w:gridBefore/w:gridAfter): no borders, shading or text. */
+td[data-odx-phantom] { box-shadow: none !important; background: none !important; border: none !important; padding: 0 !important; }
+td[data-odx-phantom] > * { display: none; }
+/* Legacy form fields: Word's grey field shading on screen; in forms mode they look like the other fields. */
+@media screen { :not(.odx-no-ffshade) .odx-ff { background: #d9d9d9; } }
+/* Restrict Editing: the parts this user may still edit, highlighted as Word highlights them (on screen only). */
+@media screen { .odx-perm { background: rgba(255, 230, 80, .38); box-shadow: 0 0 0 1px rgba(200, 160, 0, .45); } }
+.odx-forms .odx-ff { background: rgba(43,108,223,.10); outline: 1px solid rgba(43,108,223,.35); border-radius: 2px; cursor: pointer; }
+/* A floating table between two paragraphs (editor.js): the space after the one before it and the space before the one
+   after it both kept, as in Word (the browser collapses the first into the second, across the float). Not once the
+   layout has put the table in the flow. */
+.odx-content > .tableWrapper[style*="--odx-fgap"]:not([style*="float:none"]):not([style*="float: none"]) + p { margin-top: calc(var(--odx-fgap) + var(--odx-fbefore, 0px)) !important; }
+/* The paragraph after a floating table placed down from it with no room beside it, when it doesn't fit above the table
+   (editor.js): under the table, its space before kept there, as in Word (the browser keeps the margin above, beside it). */
+.odx-content > .tableWrapper:not([style*="float:none"]):not([style*="float: none"]) + p.odx-funder { clear: both; padding-top: var(--odx-funder); }
+/* A table the layout splits over pages grows its rows by the room it leaves at each page's foot: a cell merged down over
+   such a row, centred or at the bottom, would go down with it (onto the next page). Word keeps its text where it was. */
+.odx-content > [class*="odx-sp"] td[rowspan]:not([rowspan="1"]) { vertical-align: top !important; }
+.odx-content table.odx-autofit { table-layout: auto; }
+/* In a cell of text turned on its side (w:textDirection btLr and tbRl, styles.js), a paragraph's space before and after lie
+   across the cell, before and after its line in the turned flow, as Word sets them: physical top and bottom margins
+   there went along the text instead (sample 1113's chemical tables, each turned heading 7px left of Word's). */
+/* (The physical top and bottom are the turned line's ends there, its indents' place: the space before and after came out
+   on them too, whichever the paragraph's style set last, and a turned heading started 22px off or lost its wrapped lines;
+   ..	urned-word t01, t02. So they are cleared and the indents, --odx-il and --odx-ir, set again after.) */
+.odx-content td[style*="sideways-lr"] > p { margin-top: 0 !important; margin-bottom: 0 !important; margin-inline-start: var(--odx-il, 0px) !important; margin-inline-end: var(--odx-ir, 0px) !important; margin-left: var(--odx-sb, 0px) !important; margin-right: var(--odx-sa, 0px) !important; }
+/* (Turned lines more than the cell is wide run on past it, as Word draws them: turned-word t02, a heading of six short
+   lines in a cell two lines wide.) */
+.odx-content td[style*="sideways-lr"], .odx-content td[style*="vertical-rl"] { overflow-x: visible; }
+.odx-content td[style*="vertical-rl"] > p { margin-top: 0 !important; margin-bottom: 0 !important; margin-inline-start: var(--odx-il, 0px) !important; margin-inline-end: var(--odx-ir, 0px) !important; margin-right: var(--odx-sb, 0px) !important; margin-left: var(--odx-sa, 0px) !important; }
+/* Word takes a paragraph's width on one line as at most 22in (31680tw, its widest page) when it shares out an autofit
+   table's width: columns of long paragraphs come out equal, as in Word, not in proportion to their lengths. */
+.odx-content table.odx-autofit > tbody > tr > td > p { max-width: 2112px; }
+/* Word's minimum row height (w:trHeight) leaves out the cell margins and borders. (.odx-repeat: a table's header row
+   drawn again at the top of a page: sample S057's 864-twip bottom-aligned header, 6.7px short.) */
+/* (The room added to a row is that row's: inherited, every row of a table in its cells that has a height of its own grew by it too, six of them 3,950px in one document, and the layout flipped between moving the table on and splitting it.) */
+.odx-content td table { --odx-trh-add: 0px; }
+.odx-content tr[style*="--odx-trh"] > td, .odx-hf tr[style*="--odx-trh"] > td, .odx-repeat tr[style*="--odx-trh"] > td { height: calc(var(--odx-trh) + var(--odx-pt, 0px) + var(--odx-pb, 0px) + var(--odx-bt, 0px) + var(--odx-trh-add, 0px)); }
+/* An exact row height clips what doesn't fit, as in Word (a two-line placeholder in a one-line header row): each paragraph
+   is cut at the row's height, so the row keeps it and centred text starts at the top like Word's. */
+.odx-content tr[data-exact] > td > p, .odx-hf tr[data-exact] > td > p, .odx-repeat tr[data-exact] > td > p { max-height: calc(var(--odx-trh) - var(--odx-pt, 0px) - var(--odx-pb, 0px) - var(--odx-sb, 0px)); min-height: 0; box-sizing: border-box; overflow-y: visible; }
+/* (An empty paragraph's floor too: an 11pt one in a 12pt row made the row 0.9px taller than Word's.) */
+.odx-content tr[data-exact] > td > p:where(:empty, :has(> br.ProseMirror-trailingBreak):not(:has(> :not(br.ProseMirror-trailingBreak, .odx-opaque-inline:empty)))), .odx-hf tr[data-exact] > td > p:where(:empty, :has(> br.ProseMirror-trailingBreak):not(:has(> :not(br.ProseMirror-trailingBreak, .odx-opaque-inline:empty)))), .odx-repeat tr[data-exact] > td > p:where(:empty, :has(> br.ProseMirror-trailingBreak):not(:has(> :not(br.ProseMirror-trailingBreak, .odx-opaque-inline:empty)))) { min-height: min(var(--odx-floor, 1.15em), calc(var(--odx-trh) - var(--odx-pt, 0px) - var(--odx-pb, 0px))); }
+/* The last paragraph's space after in an exact row: part of what Word centres or sets at the bottom of the cell while
+   it all fits the row; when it doesn't fit, the text starts at the row's top and the space is clipped (Word's prints of
+   60 generated documents: one and two lines, centred and at the bottom, 0 to 6pt before and after, in rows of 250 to
+   820 twips). As a margin it would make the row taller, so it's the paragraph's own padding (--odx-sa, props.js), the
+   paragraph no taller than the row's room under its space before (above): one that fits is placed with its space, one
+   that doesn't fills the row from its top. */
+.odx-content tr[data-exact] > td > p:last-child, .odx-hf tr[data-exact] > td > p:last-child, .odx-repeat tr[data-exact] > td > p:last-child { margin-bottom: 0 !important; padding-bottom: var(--odx-sa, 0px); }
+/* A cell holding more than its exact row has room for, over several paragraphs (marked by lhfix.js): from the top, and
+   no taller for it (the last paragraph's margin takes back all the cell holds, so the cell is its set height). */
+.odx-content tr[data-exact] > td.odx-exover { vertical-align: top !important; }
+.odx-content tr[data-exact] > td.odx-exover > :last-child { margin-bottom: -100000px !important; }
+/* The row's own edge clips (Word shows text into the cell's bottom margin, not past the row). */
+.odx-content tr[data-exact] > td, .odx-hf tr[data-exact] > td, .odx-repeat tr[data-exact] > td { overflow: clip; }
+/* (A bottom border doesn't lift an exact row's centred text in Word, as a top one lowers it: sample S108's "PLAN RV:" row,
+   over a 1.5pt rule, sits as the rows above it.) */
+.odx-content tr[data-exact] > td, .odx-hf tr[data-exact] > td, .odx-repeat tr[data-exact] > td { padding-bottom: 0 !important; }
+/* An exact height is the whole row's, its borders and cell margins in it (a minimum leaves them out, above). */
+.odx-content tr[data-exact] > td, .odx-hf tr[data-exact] > td, .odx-repeat tr[data-exact] > td { height: calc(var(--odx-trh) + var(--odx-trh-add, 0px)); }
+/* (The room the table's last line adds under its last row is no part of the row's own: text centred or set at the bottom
+   of that row sits as in the rows above, the 60 documents' last rows.) */
+.odx-content table[style*="--odx-lastadd"] > tbody > tr[data-exact]:last-child > td { height: calc(var(--odx-trh) + var(--odx-trh-add, 0px) + var(--odx-lastadd)); padding-bottom: var(--odx-lastadd) !important; }
+.odx-txbxedit .odx-hf { position: static; opacity: 1; }
+/* Superscript and subscript text doesn't make its line taller in Word (sample S062® on every line stays 18.7px apart). */
+:where(.odx-content, .odx-hf) sup, :where(.odx-content, .odx-hf) sub { line-height: 0; --odx-lhv: 0; font-size: 65%; font-size: round(down, calc(2em / 3 + 0.01pt), 0.5pt); } /* Word's size for raised and lowered text: two thirds, down to the half point (6.5pt from 10pt, 7pt from 11pt, 8pt from 12pt) */
+/* Raised by about a third of the text's size, lowered by a fifteenth (Word's PDFs at 10 to 18pt: 3-6pt up, 0.5-2pt down), in the raised text's own ems. */
+:where(.odx-content, .odx-hf) sup { vertical-align: 0.51em; }
+:where(.odx-content, .odx-hf) sub { vertical-align: -0.1em; }
+/* Paragraphs joined by a deleted paragraph mark (joins.js): in Word's final view the text runs on into the next paragraph. */
+.odx-content .odx-joined { display: none; }
+/* Style separators (hidden paragraph marks, joins.js): the next paragraph's text runs on in the first one. */
+.odx-content p.odx-sep-away { display: none; }
+/* Other hidden paragraph marks (joins.js): the paragraph runs on into the next one in every view. Its text there is
+   odx-joined in the final view; odx-hjoined with all markup shown and in the Original view. */
+.odx-content p.odx-hjoined-away { display: none !important; }
+.odx-content .odx-hjoined { display: none; }
+.odx-all-markup .odx-content .odx-hjoined, .odx-original .odx-content .odx-hjoined { display: inline; }
+/* (Run into from a paragraph without a number: no number, the text where it would be. joins.js) */
+.odx-content p.odx-li.odx-hjoin-nolabel::before { content: none !important; }
+.odx-fm { position: absolute; color: var(--odx-accent); font-family: system-ui, sans-serif; pointer-events: none; user-select: none; white-space: nowrap; }
+.odx-show-marks .odx-page-break::after { content: "Page Break"; position: absolute; left: 0; right: 0; margin-top: 0.2em; text-align: center; font: 9px system-ui, sans-serif; color: var(--odx-accent); border-top: 1px dotted var(--odx-accent); pointer-events: none; }
+/* A float placed against its page or margins, drawn again at that page's first paragraph (pages.js liftFloats). */
+.odx-content img.odx-lifted { display: none !important; }
+.odx-lift { display: contents; }
+/* A tall font's run (a font mark with its own line height: Segoe UI's 1.33) under exact or at-least spacing. A
+   paragraph's own line height gives its lines no floor (textspans.js): under exact spacing the run's
+   line height of 0 left the paragraph 0px tall, its lines on top of one another; under at least 18pt its 1.33em (19.5px)
+   made the line, not the 24px (corpus 2's Segoe UI paragraphs). Exact: the paragraph's line. At least: the larger. */
+/* A font whose italic face has a line of its own (--odx-ilh, props.js italicLine): its italic text takes that line, as
+   Word's does. (Segoe UI Semibold Italic's line gap: Word's prints of italic Semibold text, its lines 0.07px apart more
+   each, 2-3px by a page's foot.) */
+.odx-content span[style*="--odx-ilh"] em, .odx-hf span[style*="--odx-ilh"] em { --odx-lhv: calc(var(--odx-ilh) * var(--odx-runmult, 1)); --odx-flh: var(--odx-ilh); }
+@container style(--odx-runmult: 0) { .odx-content span[style*="--odx-flh"], .odx-hf span[style*="--odx-flh"], .odx-content span[style*="--odx-ilh"] em, .odx-hf span[style*="--odx-ilh"] em { --odx-lhv: inherit !important; } }
+@container style(--odx-lhlen: 1) and style(--odx-runmult: 1) { .odx-content span[style*="--odx-flh"], .odx-hf span[style*="--odx-flh"], .odx-content span[style*="--odx-ilh"] em, .odx-hf span[style*="--odx-ilh"] em { --odx-lhv: max(var(--odx-atleast, 0px), calc(var(--odx-flh) * 1em)) !important; } }
+/* The empty paragraph carrying a section break into newspaper columns (editor.js): no room, as in Word. */
+.odx-content > p.odx-collapse { display: none; }
+/* The empty paragraph carrying a continuous section break (editor.js): no room and no spacing of its own; a block of its
+   own, so the space after the paragraph above and the space before the one below don't run into one; the next one's
+   space before less this one's own space after (--odx-sectpull). First in the document or under a table it keeps its line. */
+.odx-content > p.odx-sectnone { display: flow-root; height: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; margin-top: 0 !important; margin-bottom: calc(0px - var(--odx-sectpull, 0px)) !important; }
+.odx-content > p.odx-sectkept { margin-top: 0 !important; }
+/* An empty paragraph after a table placed down from the text with no room beside it (editor.js): a sliver on its line, so
+   the line goes under the table, as Word's does (a line with nothing on it fits beside a float in no room). */
+.odx-content > p.odx-fempty::before { content: ''; display: inline-block; width: 1px; height: 0; }
+
+/* ==== Comments and changes: the markup column and its balloons ==== */
+/* Markup area: deletions and formatting changes in balloons beside the page, as in Word. */
+.odx-page.odx-has-markup { left: var(--odx-markup-left, -140px); } /* (room for the markup column: zoom.js works it out) */
+.odx-markup { position: absolute; top: 0; left: 100%; width: 280px; background: var(--odx-markup); border-left: 1px solid #b8b8b8; box-shadow: 0 1px 3px rgba(0,0,0,.2); font: 11px/1.35 system-ui, sans-serif; color: #222; }
+.odx-balloon { position: absolute; left: 10px; right: 10px; padding: 3px 6px; border-left: 3px solid #b5179e; background: var(--odx-sheet); }
+.odx-balloon-del { border-left-color: #c00; }
+.odx-balloon > b { display: block; }
+/* No markup: show the document as if all changes were accepted */
+.odx-no-markup del.odx-del, .odx-no-markup p.odx-all-del, .odx-no-markup tr.odx-row-del, .odx-no-markup .odx-markup { display: none !important; }
+.odx-no-markup ins { text-decoration: none !important; color: inherit !important; background: none !important; }
+.odx-no-markup p.odx-changed { box-shadow: none !important; }
+/* Original: the document as it was before its tracked changes (with .odx-no-markup): insertions left out, deletions as
+   plain text, paragraphs split by an inserted paragraph mark joined again and those joined by a deleted one apart
+   (joins.js). */
+.odx-original ins.odx-ins, .odx-original p.odx-all-ins, .odx-original tr.odx-row-ins, .odx-original .odx-content p.odx-ojoined-away { display: none !important; }
+.odx-original del.odx-del { display: inline !important; text-decoration: none !important; color: inherit !important; background: none !important; }
+.odx-original p.odx-all-del, .odx-original .odx-content p.odx-joined-away { display: block !important; }
+.odx-original tr.odx-row-del { display: table-row !important; }
+.odx-original tr.odx-row-del > td { text-decoration: none !important; }
+.odx-original .odx-content .odx-joined { display: none !important; }
+.odx-page:not(.odx-original) .odx-ojoined { display: none; }
+/* Comments */
+.odx-cmt { background: rgba(255, 213, 79, .35); border-bottom: 1px solid rgba(214, 160, 0, .7); }
+.odx-cmt-done { background: rgba(160, 160, 160, .18); border-bottom-color: rgba(140, 140, 140, .5); }
+.odx-cmt-active { background: rgba(255, 196, 0, .55); }
+.odx-balloon-comment { border-left-color: #c9a400; cursor: pointer; font-size: 12px; padding: 6px 8px; }
+.odx-balloon-comment.odx-active { box-shadow: 0 2px 8px rgba(0,0,0,.25); left: 2px; cursor: default; }
+.odx-balloon-comment.odx-resolved { opacity: .7; border-left-color: #999; }
+.odx-cmt-entry + .odx-cmt-entry { margin-top: 6px; padding-top: 6px; border-top: 1px solid #e5e5e5; }
+.odx-cmt-head { display: flex; align-items: center; gap: 6px; }
+.odx-cmt-head small { color: #777; margin-left: auto; font-size: 10px; }
+.odx-cmt-avatar { width: 20px; height: 20px; border-radius: 50%; background: #6b5ea8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; flex: none; }
+.odx-cmt-text { margin-top: 3px; white-space: pre-wrap; word-wrap: break-word; }
+.odx-cmt-note { margin-top: 3px; color: #777; font-style: italic; }
+.odx-cmt-actions { display: flex; gap: 4px; margin-top: 4px; }
+.odx-no-markup .odx-cmt, .odx-cmt-hidden .odx-cmt { background: none; border-bottom: 0; }
+.odx-reading-doc .odx-markup { display: none; }
+/* Comment balloons keep light colors in dark mode (the markup column is light). */
+.odx-cmt-actions button { font: 11px system-ui, sans-serif; padding: 2px 8px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; color: #222; }
+.odx-cmt-actions .odx-cmt-post { background: var(--odx-accent); border-color: var(--odx-accent); color: #fff; }
+.odx-cmt-compose textarea { width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; resize: vertical; border: 1px solid #bbb; border-radius: 4px; padding: 4px; color: #222; background: #fff; color-scheme: light; }
+/* Read-only and feature switches (mountDocxEditor options) */
+.odx-readonly .odx-cmt-actions, .odx-readonly .odx-cmt-compose { display: none; }
+.odx-no-comments .odx-balloon-comment { display: none; }
+.odx-no-comments .odx-cmt { background: none; border-bottom: 0; }
+/* Keyboard focus is always visible (WCAG 2.4.7). */
+.odx-toolbar button:focus-visible, .odx-toolbar select:focus-visible, .odx-toolbar input:focus-visible, .odx-pop button:focus-visible, .odx-balloons button:focus-visible { outline: 2px solid var(--odx-accent) !important; outline-offset: 1px; }
+.odx-page:not(.odx-all-markup) .odx-content .odx-joined, .odx-no-markup .odx-content .odx-joined { display: inline; }
+.odx-page:not(.odx-all-markup) .odx-content p.odx-joined-away, .odx-no-markup .odx-content p.odx-joined-away { display: none; }
+
+/* ==== The ribbon: tabs, groups, buttons, menus, galleries, the find bar and the context menu ==== */
+/* The spaces that end a centred or right-aligned paragraph (textspans.js, --odx-trail from the paragraph's alignment): no
+   width, so the line is centred or set right by its text alone, as Word sets it. No height either: under an exact line
+   (a px line-height) the empty box stood that line's half under the baseline, a centred title's line 6.1px too tall. */
+@container style(--odx-trail: 1) { .odx-trail { font-size: 0; letter-spacing: 0; line-height: 0 !important; } } /* (over the text spans' own line-height) */
+.odx-content .odx-tab { white-space: pre; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+/* A tab that goes to the next line with the word after it (tabs.js): a line break, then its width there. */
+:where(.odx-content, .odx-hf, .odx-repeat) .odx-tab.odx-tabnl { display: inline !important; width: auto !important; }
+:where(.odx-content, .odx-hf, .odx-repeat) .odx-tab.odx-tabnl::before { content: "\A"; white-space: pre; }
+:where(.odx-content, .odx-hf, .odx-repeat) .odx-tab.odx-tabnl::after { content: ""; display: inline-block; width: var(--odx-tabnl, 0px); }
+/* (As wide as its room and no wider, the number set against the room's end and running out of its start when it is
+   wider, then the whole moved back by the room: it ends at its place whatever its width, as Word sets it, and its
+   text starts where the room ends. A box that grew with a wide number pushed the text on and ended past its place.) */
+.odx-content p.odx-li.odx-lbl-right::before { display: inline-flex; justify-content: flex-end; min-width: 0; width: var(--odx-hangw, var(--odx-hang, 18pt)); text-align: right; position: relative; left: calc(-1 * var(--odx-hangw, var(--odx-hang, 18pt))); }
+.odx-group { display: flex; gap: 2px; align-items: center; padding-right: 6px; border-right: 1px solid var(--odx-line); }
+.odx-group:last-child { border-right: 0; }
+.odx-toolbar button { font: inherit; min-width: 28px; height: 28px; padding: 0 7px; border: 1px solid transparent; border-radius: 4px; background: transparent; cursor: pointer; color: inherit; }
+.odx-toolbar button:hover { background: var(--odx-hover); }
+.odx-toolbar button.on { background: var(--odx-on); border-color: var(--odx-on-line); }
+.odx-toolbar select { height: 28px; font: inherit; color: var(--odx-bar-fg); border: 1px solid var(--odx-field-line); border-radius: 4px; background: var(--odx-field); }
+.odx-toolbar option { color: var(--odx-bar-fg); background: var(--odx-field); }
+.odx-toolbar .odx-style { width: 130px; }
+.odx-toolbar .odx-font { width: 120px; }
+.odx-toolbar .odx-size { width: 62px; }
+.odx-toolbar input[type=color] { width: 28px; height: 28px; padding: 2px; border: 1px solid var(--odx-field-line); border-radius: 4px; background: var(--odx-field); }
+.odx-toolbar .odx-link-input { height: 26px; width: 200px; color: var(--odx-bar-fg); background: var(--odx-field); border: 1px solid var(--odx-accent); border-radius: 4px; padding: 0 6px; }
+.odx-toolbar [hidden] { display: none !important; }
+/* Word-style ribbon */
+.odx-toolbar { background: var(--odx-bar); color: var(--odx-bar-fg); border-bottom: 1px solid var(--odx-line); font: 13px system-ui, sans-serif; position: sticky; top: 0; z-index: 2; display: block; padding: 0; gap: 0; }
+.odx-toolbar button.odx-rtab { height: 30px; padding: 0 12px; border-radius: 0; border-bottom: 3px solid transparent; }
+.odx-toolbar button.odx-rtab.on { background: transparent; border-color: transparent; border-bottom-color: var(--odx-accent); font-weight: 600; }
+.odx-ribbon { padding: 4px 8px 6px; position: relative; }
+.odx-panel { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 4px; overflow: hidden; position: relative; }
+.odx-panel > .odx-group.odx-cut { visibility: hidden; }
+.odx-ribbon.odx-expand .odx-panel { flex-wrap: wrap; row-gap: 6px; padding-right: 36px; }
+.odx-toolbar .odx-more { position: absolute; right: 8px; top: 6px; min-width: 28px; height: 28px; font-size: 16px; line-height: 1; z-index: 1; }
+.odx-ribbon.odx-expand .odx-more { background: var(--odx-on); }
+.odx-panel > .odx-group { flex: none; }
+.odx-panel > .odx-group[data-feature="styles"] { flex: 0 1 auto; min-width: 140px; overflow: hidden; }
+.odx-panel > .odx-group[data-feature="styles"] > .odx-row, .odx-stylegal, .odx-panel .odx-stiles { min-width: 0; overflow: hidden; }
+.odx-panel .odx-stiles > * { flex: none; }
+.odx-panel .odx-group { flex-direction: column; align-items: stretch; justify-content: space-between; padding: 0 8px 0 4px; }
+.odx-panel .odx-group > :not(.odx-glabel) { flex: 1; display: flex; align-items: center; gap: 2px; }
+.odx-col { display: flex; flex-direction: column; gap: 2px; }
+.odx-glabel { font-size: 11px; color: var(--odx-muted, color-mix(in srgb, var(--odx-bar-fg) 75%, transparent)); text-align: center; padding-top: 2px; }
+.odx-toolbar button.odx-big { height: auto; min-height: 56px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px 6px; }
+.odx-big .odx-ico { font-size: 20px; line-height: 1; }
+/* Ribbon glyphs drawn from data-ico (ribbonkit.js ico): not text in the button, so not read as part of its name. */
+.odx-ico[data-ico]::before, .odx-ico [data-ico]::before, .odx-caret[data-ico]::before { content: attr(data-ico); }
+.odx-lbl { font-size: 12px; white-space: nowrap; }
+.odx-caret { font-size: 9px; margin-left: 2px; opacity: .7; }
+.odx-toolbar button:disabled { opacity: .45; cursor: default; }
+.odx-pop { position: absolute; z-index: 20; min-width: 160px; padding: 4px; background: var(--odx-field); color: var(--odx-bar-fg); border: 1px solid var(--odx-line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.odx-item { display: block; width: 100%; text-align: left; }
+.odx-swatches, .odx-symbols { display: grid; grid-template-columns: repeat(8, 28px); gap: 2px; }
+.odx-findbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-top: 1px solid var(--odx-line); }
+.odx-findbar label { display: inline-flex; align-items: center; gap: 4px; }
+.odx-findbar input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(--odx-accent); } /* (24px targets, WCAG 2.5.8) */
+/* Unsaved changes kept in the browser, offered back on opening (index.js drafts). */
+.odx-draftnote, .odx-protectnote, .odx-savenote { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 10px; font: 13px system-ui, sans-serif; color: var(--odx-bar-fg); background: var(--odx-on); border-bottom: 1px solid var(--odx-on-line); }
+.odx-draftnote > span, .odx-protectnote > span, .odx-savenote > span { flex: 1 1 20em; }
+.odx-draftnote > button, .odx-protectnote > button, .odx-savenote > button, .odx-protectnote > input { font: inherit; min-height: 28px; color: var(--odx-bar-fg); background: var(--odx-field); border: 1px solid var(--odx-field-line); border-radius: 4px; padding: 3px 12px; cursor: pointer; } /* (at least 24px in any font, WCAG 2.5.8) */
+.odx-draftnote > button:focus-visible, .odx-protectnote > button:focus-visible, .odx-savenote > button:focus-visible, .odx-protectnote > input:focus-visible { outline: 2px solid var(--odx-accent); outline-offset: 1px; }
+.odx-findbar input[type=text], .odx-findbar input[type=search], .odx-num { height: 26px; color: var(--odx-bar-fg); background: var(--odx-field); border: 1px solid var(--odx-field-line); border-radius: 4px; padding: 0 6px; }
+.odx-cap { font-size: 12px; }
+.odx-quick { display: flex; gap: 2px; }
+.odx-toolbar .odx-col > button { height: 24px; font-size: 12px; text-align: left; }
+.odx-num { width: 52px; }
+.odx-stats { padding: 6px 10px; line-height: 1.6; min-width: 230px; }
+.odx-stats > b { display: block; margin-bottom: 4px; }
+.odx-stats > div { display: flex; justify-content: space-between; gap: 24px; }
+.odx-stats > div > span:last-child { font-variant-numeric: tabular-nums; }
+body.odx-painting .odx-content { cursor: copy; }
+.odx-gallery { display: grid; grid-template-columns: repeat(4, 64px); gap: 4px; padding: 4px; }
+/* Drawing a shape (drawshape.js): a crosshair over the window, the shape's outline as it's dragged. */
+.odx-draw { position: fixed; inset: 0; z-index: 2147483000; cursor: crosshair; touch-action: none; }
+.odx-draw-shape { position: fixed; overflow: visible; pointer-events: none; }
+.odx-draw-shape path { fill: none; stroke: #4472c4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* Insert > Shapes (toolbar.js): small pictures of the shapes, Word's gallery. */
+.odx-gallery.odx-shapes { grid-template-columns: repeat(8, 40px); gap: 2px; max-height: 320px; overflow: auto; }
+.odx-gallery.odx-wordart { grid-template-columns: repeat(5, 48px); gap: 4px; }
+.odx-toolbar .odx-gal.odx-wa { height: 48px; width: 48px; padding: 0; align-items: center; background: #fff; }
+.odx-toolbar .odx-gal.odx-wa span { font: 30px/1 Arial, sans-serif; }
+.odx-toolbar .odx-gal.odx-shape { height: 36px; width: 40px; padding: 2px; align-items: center; color: #2b579a; }
+.odx-toolbar .odx-gal { height: 56px; border: 1px solid var(--odx-line); font-size: 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 4px 8px; }
+.odx-toolbar .odx-gal div { font-size: 11px; line-height: 1.3; }
+/* Styles gallery */
+.odx-stylegal { display: flex; align-items: stretch; font-size: 12px; }
+.odx-stiles { display: flex; gap: 3px; }
+.odx-toolbar button.odx-stile { width: 84px; height: 50px; padding: 2px 6px; border: 1px solid var(--odx-line); background: #fff; overflow: hidden; text-align: left; color: #222; }
+/* Tiles preview the document styles, which are made for white paper, so they stay white in dark mode. */
+.odx-toolbar button.odx-stile.on { border-color: var(--odx-accent); box-shadow: inset 0 0 0 1px var(--odx-accent); }
+.odx-stile p { margin: 0 !important; padding: 0 !important; border: 0 !important; text-indent: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 44px; line-height: 1.2 !important; font-size: min(1em, 15px); }
+.odx-stylepop { display: grid; grid-template-columns: repeat(3, 96px); gap: 3px; max-height: 60vh; overflow: auto; padding: 2px; font-size: 12px; }
+.odx-stylepop .odx-stile { width: 96px; }
+.odx-bm { padding: 4px; min-width: 240px; }
+.odx-bm .odx-bmname { width: 160px; }
+.odx-bm .odx-item { width: auto; display: inline-block; }
+/* Simplified (single-line) ribbon */
+.odx-tabs { display: flex; gap: 2px; padding: 4px 8px 0; align-items: center; }
+.odx-tabs-fill { flex: 1; }
+.odx-toolbar .odx-ribbon-mode { min-width: 28px; font-size: 14px; }
+.odx-toolbar .odx-qsave { min-width: 28px; min-height: 28px; margin-right: 4px; }
+.odx-toolbar .odx-qsave:disabled { opacity: .5; cursor: progress; }
+.odx-simple .odx-ribbon { padding: 3px 8px; }
+.odx-simple .odx-panel { align-items: center; gap: 2px; }
+.odx-simple .odx-more { top: 3px; }
+.odx-simple .odx-panel .odx-group { flex-direction: row; align-items: center; padding: 0 6px 0 2px; }
+.odx-simple .odx-panel .odx-group > :not(.odx-glabel) { flex: none; }
+.odx-simple .odx-glabel { display: none; }
+.odx-simple .odx-col { flex-direction: row; align-items: center; }
+.odx-simple .odx-col > button .odx-lbl, .odx-simple .odx-col > .odx-cap { display: none; }
+.odx-simple .odx-col > button { height: 28px; }
+.odx-simple .odx-row, .odx-simple .odx-line { flex-wrap: nowrap; }
+.odx-toolbar.odx-simple button.odx-big { min-height: 28px; height: 28px; flex-direction: row; gap: 4px; padding: 0 6px; }
+.odx-simple .odx-big .odx-ico { font-size: 15px; }
+.odx-simple .odx-big .odx-caret { margin-left: 0; }
+.odx-simple .odx-stiles .odx-stile { height: 28px; width: 80px; }
+.odx-simple .odx-stile p { font-size: 12px !important; }
+.odx-simple .odx-group .odx-col label { white-space: nowrap; }
+.odx-a11y .odx-item { display: flex; flex-direction: column; align-items: flex-start; height: auto; padding: 4px 8px 4px 22px; position: relative; white-space: normal; }
+.odx-a11y .odx-item small { color: #666; }
+.odx-a11y .odx-item::before { position: absolute; left: 6px; top: 5px; font-size: 11px; }
+/* Reading view and dark page */
+.odx-reading .odx-ribbon, .odx-reading .odx-rtab, .odx-reading .odx-ribbon-mode { display: none; }
+.odx-toolbar .odx-exitread { background: var(--odx-accent); color: #fff; padding: 0 12px; }
+/* Right-click: mini toolbar + context menu, as in Word */
+.odx-ctx { position: absolute; z-index: 40; display: flex; flex-direction: column; gap: 6px; font: 14px 'Segoe UI', system-ui, sans-serif; }
+.odx-mini, .odx-ctxmenu { background: var(--odx-field); color: var(--odx-bar-fg); border: 1px solid var(--odx-line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+.odx-mini { display: flex; align-items: center; gap: 2px; padding: 4px 6px; align-self: flex-start; }
+.odx-mini select { height: 28px; font: inherit; color: inherit; background: transparent; border: 1px solid var(--odx-line); border-radius: 4px; }
+.odx-mini .odx-font { width: 110px; }
+.odx-mini .odx-size { width: 56px; }
+.odx-mini button { min-width: 30px; height: 30px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.odx-mini button:hover, .odx-mini button.on { background: var(--odx-hover); }
+.odx-mini button.odx-redline { border-bottom: 3px solid #f00; } /* the font colour button's sample */
+.odx-ctxmenu { width: 320px; padding: 4px 0; }
+.odx-ctxitem { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.odx-ctxitem:hover:not([disabled]), .odx-ctxitem:focus-visible { background: var(--odx-hover); }
+.odx-ctxico { width: 20px; text-align: center; }
+.odx-ctxlbl { flex: 1; }
+.odx-ctxitem small { opacity: .75; font-size: 12px; }
+.odx-ctxmenu hr { border: 0; border-top: 1px solid var(--odx-line); margin: 4px 0; }
+.odx-ctxhead { padding: 2px 12px; font-size: 12px; font-weight: 600; opacity: .8; } /* a heading in the menu: Wrap Text */
+.odx-ctxnote { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; padding: 8px 14px; border-radius: 6px; background: #323232; color: #fff; font: 13px system-ui, sans-serif; }
+.odx-mini button:focus-visible, .odx-mini select:focus-visible { outline: 2px solid var(--odx-accent); }
+.odx-pop .odx-fileitem { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; font-size: 14px; }
+.odx-pop .odx-fileitem span:nth-child(2) { flex: 1; text-align: left; }
+.odx-pop .odx-fileitem small { opacity: .7; font-size: 11px; }
+/* Disabled menu items stay legible (3:1 or better) */
+.odx-ctxitem[disabled] { cursor: default; opacity: .62; }
+.odx-mini select option, .odx-toolbar select option { color: var(--odx-bar-fg); background: var(--odx-field); }
+.odx-show-marks .odx-tab { position: relative; }
+.odx-show-marks .odx-tab::before { content: "\2192"; position: absolute; left: 50%; transform: translateX(-50%); color: var(--odx-accent); font-size: 0.8em; pointer-events: none; }
+/* An underlined tab has its line across its whole width, as Word draws it, and the spaces that end a paragraph have
+   none (why-tests gen2.py utab, Word's prints: a tab to a stop at 4in between two words underlined from the first
+   word's end to the stop, a centred stop's to its word's start; forty underlined spaces between words underlined, the
+   same forty at the paragraph's end not). The browser draws no line under an inline block, which a tab is: the tab
+   draws its own, under one no-break space spread across it and cut to its width like a leader's characters. */
+:where(.odx-content, .odx-hf) :is(u:not([style*="text-decoration:none"]), [style*="text-decoration-line:underline"]) .odx-tab:not([data-leader], .odx-tabnl) { text-decoration-line: underline; clip-path: inset(-0.5em 0); }
+:where(.odx-content, .odx-hf) :is(u:not([style*="text-decoration:none"]), [style*="text-decoration-line:underline"]) .odx-tab:not([data-leader], .odx-tabnl)::after { content: "\0000a0"; white-space: pre; letter-spacing: 3000px; }
+:where(.odx-content, .odx-hf) :is(u[style*="double"], [style*="text-decoration-style:double"]) .odx-tab:not([data-leader], .odx-tabnl) { text-decoration-style: double; }
+/* (And no line height of their own: a span of no size with its text's line height sits half of it under the
+   baseline, and made its line 5px taller: a bold underlined heading ending in a space.) */
+:where(.odx-content, .odx-hf) :is(u:not([style*="text-decoration:none"]), [style*="text-decoration-line:underline"]) .odx-trail { font-size: 0; letter-spacing: 0; line-height: 0; }
+/* Tab leaders made of characters, cut to the tab's width (a clip, not overflow: the line's baseline stays). */
+.odx-tab[data-leader] { clip-path: inset(-0.5em 0); }
+.odx-tab[data-leader]::after { white-space: pre; letter-spacing: 0; }
+.odx-tab[data-leader="dot"]::after { content: "........................................................................................................................................................................................................"; }
+.odx-tab[data-leader="middleDot"]::after { content: "························································································································"; }
+.odx-tab[data-leader="hyphen"]::after { content: "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"; }
+
+/* ==== Panels, small editors and dialogs: navigation, header/footer and note editing, ruler, picture handles, the chart dialog, field pickers ==== */
+.odx-nav { width: 240px; flex: none; overflow: auto; padding: 8px; background: var(--odx-bar); color: var(--odx-bar-fg); border-right: 1px solid var(--odx-line); font: 13px system-ui, sans-serif; }
+.odx-navitem { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; padding: 4px 6px; cursor: pointer; border-radius: 4px; }
+.odx-navitem:hover { background: var(--odx-hover); }
+/* Header & footer editing */
+.odx-hfedit { position: absolute; z-index: 3; background: var(--odx-sheet); outline: 1px dashed var(--odx-accent); outline-offset: 2px; min-height: 1.2em; }
+.odx-hfedit-content { outline: none; }
+.odx-hfedit-content p { margin: 0; }
+.odx-hfedit-header .odx-hfedit-tag { top: calc(100% + 4px); }
+.odx-hfedit-footer .odx-hfedit-tag { bottom: calc(100% + 4px); }
+.odx-hfedit-tag { position: absolute; left: -2px; display: flex; gap: 8px; align-items: center; font: 11px system-ui, sans-serif; color: #fff; background: var(--odx-accent); padding: 2px 6px; border-radius: 3px; }
+.odx-hfedit-tag button { font: inherit; color: var(--odx-accent); background: #fff; border: 0; border-radius: 3px; padding: 1px 6px; cursor: pointer; }
+.odx-hfedit-opt { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer; }
+.odx-hfedit-opt input { margin: 0; accent-color: #fff; }
+/* Ruler */
+.odx-ruler { position: sticky; top: 0; z-index: 4; height: 22px; margin: -24px -16px 8px; padding-top: 2px; background: var(--odx-canvas); }
+.odx-ruler-scale { position: relative; height: 18px; background: linear-gradient(to right, #d6d9de var(--ml), #fff var(--ml), #fff calc(100% - var(--mr)), #d6d9de calc(100% - var(--mr))); border: 1px solid #c4c8cf; box-sizing: border-box; font: 9px system-ui, sans-serif; color: #555; user-select: none; }
+.odx-fieldpick { position: fixed; z-index: 30; font: 13px system-ui, sans-serif; border: 1px solid #8aa; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.2); background: #fff; color: #222; }
+/* Picture resize handles (imgresize.js) */
+/* A line's jump over a shape with text on both sides (wrapboth.js). */
+.odx-wb { display: inline-block; height: 1px; vertical-align: baseline; }
+.odx-imgsize { position: absolute; z-index: 5; pointer-events: none; outline: 1px solid var(--odx-accent); }
+.odx-imgsize-h { position: absolute; width: 8px; height: 8px; margin: -5px 0 0 -5px; background: #fff; border: 1px solid var(--odx-accent); border-radius: 50%; pointer-events: auto; touch-action: none; }
+.odx-imgsize-nw { left: 0; top: 0; cursor: nwse-resize; }
+.odx-imgsize-n { left: 50%; top: 0; cursor: ns-resize; }
+.odx-imgsize-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.odx-imgsize-e { left: 100%; top: 50%; cursor: ew-resize; }
+.odx-imgsize-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.odx-imgsize-s { left: 50%; top: 100%; cursor: ns-resize; }
+.odx-imgsize-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.odx-imgsize-w { left: 0; top: 50%; cursor: ew-resize; }
+/* A floating shape is moved by dragging it (imgresize.js). */
+.odx-imgsize.odx-imgsize-move { pointer-events: auto; cursor: move; touch-action: none; }
+/* While a picture in line with the text is dragged: the caret where it will go (imgresize.js). */
+.odx-imgsize.odx-imgsize-dragging, .odx-imgsize.odx-imgsize-dragging * { opacity: .5; pointer-events: none !important; } /* (the text under it found, not the overlay: it keeps the pointer, captured) */
+.odx-dropcaret { position: fixed; z-index: 1000; width: 2px; margin-left: -1px; background: #2b579a; pointer-events: none; }
+/* A line: a handle at each end, no box. A shape's adjust handles: yellow, as Word's. */
+.odx-imgsize.odx-imgsize-line { outline: none; }
+.odx-imgsize-line > .odx-imgsize-h { display: none; }
+.odx-imgsize-end, .odx-imgsize-adj { position: absolute; width: 8px; height: 8px; margin: -5px 0 0 -5px; border: 1px solid var(--odx-accent); border-radius: 50%; background: #fff; pointer-events: auto; touch-action: none; cursor: crosshair; }
+.odx-imgsize-adj { background: #ffd400; border-color: #6b5800; cursor: pointer; z-index: 1; }
+.odx-imgsize-rot { display: none; position: absolute; left: 50%; top: -24px; width: 12px; height: 12px; margin-left: -7px; border: 1px solid var(--odx-accent); border-radius: 50%; background: #fff; pointer-events: auto; touch-action: none; cursor: grab; }
+.odx-imgsize-rot::after { content: ''; position: absolute; inset: 2px; border: 1.5px solid var(--odx-accent); border-top-color: transparent; border-radius: 50%; }
+.odx-imgsize-turns > .odx-imgsize-rot { display: block; }
+/* Text box editing (txbxedit.js) */
+.odx-txbxedit .odx-hfedit-tag { top: calc(100% + 4px); }
+/* Show/Hide ¶ (marks.js): drawn over the text, taking no room, never printed. */
+.odx-fm-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.odx-fm-sp { transform: translateX(-50%); }
+.odx-fm-sp::after { content: "\00b7"; }
+.odx-fm-para::after { content: "\00b6"; }
+.odx-fm-br::after { content: "\21b5"; }
+.odx-show-marks p.odx-fm-empty:not(.odx-li)::before { content: "\00b6"; position: absolute; color: var(--odx-accent); font-weight: normal; font-style: normal; pointer-events: none; line-height: normal; }
+/* The chart dialog (charts.js): title, type and the data grid, over a dimmed page. */
+.odx-chartdlg-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; }
+.odx-chartdlg { background: var(--odx-bar); color: var(--odx-bar-fg); border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, .3); padding: 16px 18px; max-width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); display: flex; flex-direction: column; gap: 10px; font: 14px/1.4 'Segoe UI', system-ui, sans-serif; }
+.odx-chartdlg h2 { margin: 0; font-size: 16px; }
+.odx-chartdlg label { display: flex; gap: 8px; align-items: center; }
+.odx-chartdlg input, .odx-chartdlg select { height: 28px; color: var(--odx-bar-fg); background: var(--odx-field); border: 1px solid var(--odx-field-line); border-radius: 4px; padding: 0 6px; font: inherit; min-width: 0; }
+.odx-chartdlg label input { flex: 1; }
+.odx-chartdlg-scroll { overflow: auto; border: 1px solid var(--odx-field-line); border-radius: 4px; }
+.odx-chartdlg-grid { border-collapse: collapse; }
+.odx-chartdlg-grid th, .odx-chartdlg-grid td { padding: 2px; }
+.odx-chartdlg-grid input { width: 96px; }
+.odx-chartdlg-grid input[aria-invalid="true"] { border-color: #c00; outline: 1px solid #c00; }
+.odx-chartdlg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.odx-chartdlg-end { justify-content: flex-end; }
+.odx-chartdlg button { min-height: 28px; padding: 0 12px; border: 1px solid var(--odx-field-line); border-radius: 4px; background: var(--odx-field); color: inherit; font: inherit; cursor: pointer; }
+.odx-chartdlg button.odx-primary { background: #2b579a; border-color: #2b579a; color: #fff; }
+.odx-chartdlg button:focus-visible, .odx-chartdlg input:focus-visible, .odx-chartdlg select:focus-visible { outline: 2px solid #2b579a; outline-offset: 1px; }
+
+/* ==== Print: the print layer and printing (last: it overrides the screen rules above) ==== */
+/* The print relayer's lines (src/engine/printlines.js), built for printing only, over their hidden paragraphs. */
+/* (Above the repeated header rows, z-index 2: their cells' shading is drawn with them, and covered their text, which is
+   drawn here: a table's header row at the top of its next page printed as an empty shaded band.) */
+.odx-printlines { position: absolute; inset: 0; pointer-events: none; font-kerning: none; font-variant-ligatures: none; z-index: 3; }
+.odx-printlines > .odx-pl-host { position: absolute; inset: 0; min-height: 0; }
+.odx-pl-hide { visibility: hidden !important; }
+/* Printing (and Save as PDF): only the pages, one sheet per printed page. */
+@media print {
+  .odx-toolbar, .odx-protectnote, .odx-draftnote, .odx-savenote { display: none !important; }
+  .odx-page { transform: none !important; } /* (printed at full size, whatever the zoom on screen: zoom.js) */
+  .odx-canvas { padding: 0 !important; background: none !important; overflow: visible !important; height: auto !important; }
+  /* One unbreakable (inline-block) box, sliced at each page edge: the layout already put content where each
+     page starts (block margins at a page break would otherwise be dropped by the browser). */
+  .odx-page { margin: 0 !important; display: inline-block; vertical-align: top; }
+  .odx-sheet { box-shadow: none !important; }
+  .odx-content { content-visibility: visible !important; }
+  .odx-content > * { content-visibility: visible !important; }
+  .odx-content .ProseMirror-selectednode, .odx-content .selectedCell::after { outline: none !important; background: none !important; }
+}
+@media print { .odx-markup { display: none; } .odx-page.odx-has-markup { left: 0; } }
+/* Tracked changes on paper (and in the PDF export, odx-exporting: pdf.js) as Word's print and PDF export give them by
+   default: the document as it stands with its changes, without the screen's change bars and formatting tints. Word's
+   default export leaves markup out whatever the document's revisionView or the view Word is in (a document of
+   tracked insertions, deletions and a tracked indent, exported with ExportAsFixedFormat's default item: final text,
+   new indent, nothing coloured). All Markup, chosen on purpose, still prints its markup. */
+@media print {
+  .odx-page:not(.odx-all-markup) .odx-content p.odx-changed { box-shadow: none !important; }
+  .odx-page:not(.odx-all-markup) .odx-fmt { background: none !important; }
+}
+.odx-page.odx-exporting:not(.odx-all-markup) .odx-content p.odx-changed { box-shadow: none !important; }
+.odx-page.odx-exporting:not(.odx-all-markup) .odx-fmt { background: none !important; }
+@media print { .odx-nav, .odx-findbar { display: none !important; } }
+@media print { .odx-cmt { background: none !important; border-bottom: 0 !important; } }
+@media print { .odx-content, .odx-hf, .odx-repeat, .odx-notes { --odx-hair: 0px; --odx-hairink: 100%; } } /* table lines under a pixel wide at their own width and full colour on paper (styles.js) */
+@media print { .odx-hfedit-tag { display: none; } .odx-hfedit { outline: 0; } .odx-hf { opacity: 1; } .odx-content.odx-dim { opacity: 1; } }
+@media print { .odx-ruler { display: none; } }
+/* (Edge prints the blinking caret of a focused document: none on paper.) */
+@media print { .odx-content, .odx-content * { caret-color: transparent !important; } }
+@media print { .odx-imgsize { display: none; } }
+@media print { .odx-fm-layer, .odx-show-marks p.odx-fm-empty::before, .odx-show-marks .odx-tab::before, .odx-show-marks .odx-page-break::after { display: none !important; } }
+.odx-protect { padding: 6px; min-width: 260px; display: flex; flex-direction: column; gap: 6px; }
+.odx-protect .odx-num { width: auto; }
+.odx-protect .odx-item { width: auto; }
+.odx-psrow { display: flex; align-items: center; gap: 6px; } .odx-psrow > span { min-width: 72px; } .odx-psrow[hidden] { display: none; } /* Page Setup's rows (pagesetup.js) */
+.odx-pagesetup .odx-num { width: 70px; }
+.odx-protect .odx-check { display: flex; gap: 6px; align-items: center; }
+.odx-protect .odx-check input { width: 24px; height: 24px; margin: 0; } /* (WCAG 2.5.8: at least 24px) */
+/* Command search (Alt+Q, cmdsearch.js): a box in the tab row, its matches in a list under it. */
+.odx-cmdbox { position: relative; margin: 0 8px; align-self: center; }
+.odx-cmdsearch { width: 200px; max-width: 40vw; min-height: 26px; box-sizing: border-box; font: 13px system-ui, sans-serif; padding: 3px 8px; color: var(--odx-bar-fg); background: var(--odx-field); border: 1px solid var(--odx-field-line); border-radius: 4px; }
+.odx-cmdsearch:focus-visible { outline: 2px solid var(--odx-accent); outline-offset: 1px; }
+.odx-cmdlist { position: absolute; top: calc(100% + 2px); left: 0; z-index: 20; min-width: 280px; max-height: 60vh; overflow: auto; background: var(--odx-field); border: 1px solid var(--odx-field-line); border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,.18); font: 13px system-ui, sans-serif; color: var(--odx-bar-fg); }
+.odx-cmdopt { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; min-height: 24px; box-sizing: border-box; cursor: pointer; }
+.odx-cmdopt small { opacity: .75; white-space: nowrap; }
+.odx-cmdopt.on, .odx-cmdopt:hover { background: var(--odx-on); }
+@media print { .odx-cmdbox { display: none; } }

@@ -1373,7 +1373,7 @@ docker_refactor_3.1.0/
     │   ├── icons/                    # Icon sets
     │   ├── images/                   # Logos, branding images
     │   ├── template/                 # HTML template sources (Pug/SCSS)
-    │   └── vendor/                   # Frontend libraries (Jodit editor)
+    │   └── vendor/                   # Frontend libraries (Jodit, open-docx-editor)
     │
     ├── config/                       # Application configuration
     │   ├── config.sample.php         # Config template (committed)

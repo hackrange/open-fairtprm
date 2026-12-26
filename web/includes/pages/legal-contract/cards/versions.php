@@ -109,6 +109,15 @@
                     <?php endforeach; ?>
                     <?php endif; ?>
 
+                    <?php if ($clmCanUpload && $clmVersions && $clmVersions[0]['mime_type'] === ContractDocx::MIME): ?>
+                    <div id="browserEdit" style="margin:12px 0;">
+                        <?php if ($clmSvc->canEditInBrowser($clmCtx, $clm)): ?>
+                        <a class="clm-btn" id="edOpen" href="legal-contract-edit.php?id=<?php echo (int)$clmId; ?>"><?php echo e(t('contracts.ed_open', (int)$clmVersions[0]['version_no'])); ?></a>
+                        <span class="clm-small"><?php echo e(t('contracts.ed_open_help')); ?></span>
+                        <?php else: ?><p class="clm-small" id="edNotAssigned"><?php echo e(t('contracts.ed_not_assigned')); ?></p><?php endif; ?>
+                    </div>
+                    <?php endif; ?>
+
                     <?php if ($clmLegalSide && ($clmM365Ready || $clmM365Open || $isAdmin || ($clmCanUpload && $clmM365Docx))): ?>
                     <div id="m365" class="clm-m365">
                         <h2 style="font-size:14px;"><?php echo e(t('contracts.m365_heading')); ?></h2>

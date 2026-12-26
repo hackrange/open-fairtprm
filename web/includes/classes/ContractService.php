@@ -5,6 +5,7 @@ require_once __DIR__ . '/ContractService/Compare.php';
 require_once __DIR__ . '/ContractService/Records.php';
 require_once __DIR__ . '/ContractService/Comments.php';
 require_once __DIR__ . '/ContractService/Copies.php';
+require_once __DIR__ . '/ContractService/BrowserEdit.php';
 require_once __DIR__ . '/ContractService/Lifecycle.php';
 
 /**
@@ -44,6 +45,7 @@ class ContractService
         ContractServiceRecords,
         ContractServiceComments,
         ContractServiceCopies,
+        ContractServiceBrowserEdit,
         ContractServiceLifecycle;
 
     const TYPES = ['msa', 'psa', 'sow', 'order_form', 'dpa', 'nda', 'baa', 'amendment', 'renewal', 'side_letter', 'license', 'other'];

@@ -86,6 +86,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Edit contracts in the browser.** The newest Word version of a contract opens
+  in an editor on the page; no Word license is needed. Track Changes is always
+  on and cannot be turned off. The server compares every save with the version
+  it was made from and refuses anything that is not a tracked change or a
+  comment. Each save is a new version. Only people assigned to the contract can
+  use it, never the other party. The menus of the editor itself are in English.
 - **Contract timeline.** Every contract shows its steps with dates and how long
   each took, and who it waits on: your team, the other party, or both, with
   their profile pictures. It is internal; the other party never sees it.
