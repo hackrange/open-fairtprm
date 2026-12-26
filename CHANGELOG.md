@@ -966,6 +966,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Documents: "Expired on %s".** The document list and the vendor report showed
+  this raw text for an expired contract or certification instead of "Expired".
 - **Contracts: added clauses land above the signatures.** A clause added to a
   contract with a plain signature block ("Signatures", "Signature: ____") was
   placed after it.

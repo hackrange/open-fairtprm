@@ -7,7 +7,7 @@ if ($vendorCertificates): $certDay = fn(string $d): string => date('M j, Y', str
                             <div class="reg-row" data-certificate="<?php echo e($cert['subject']); ?>" data-state="<?php echo e($cert['state']); ?>">
                                 <div>
                                     <div class="reg-name"><?php echo e($cert['name'] !== '' ? $cert['name'] : t('vendor-onboarding.cert_questionnaire')); ?></div>
-                                    <div><?php echo e(match ($cert['state']) { 'expired' => t('vendor-onboarding.cert_expired', $certDay($cert['expiry'])), 'scope' => t('vendor-onboarding.cert_scope'),
+                                    <div><?php echo e(match ($cert['state']) { 'expired' => t('vendor-onboarding.cert_expired_on', $certDay($cert['expiry'])), 'scope' => t('vendor-onboarding.cert_scope'),
                                         'undated' => t('vendor-onboarding.cert_undated'), 'future' => t('vendor-onboarding.cert_future', $certDay($cert['starts'])), default => t('vendor-onboarding.cert_until', $certDay($cert['expiry'])) }); ?></div>
                                     <?php if ($cert['changed'] && $cert['state'] === 'unconfirmed'): ?><div class="reg-changed"><?php echo e(t('vendor-onboarding.cert_changed')); ?></div><?php endif; ?>
                                     <div class="reg-meta"><?php
