@@ -62,16 +62,6 @@ class ContractAccessService
               ORDER BY g.kind, u.full_name, g.id", [':c' => $contractId]);
     }
 
-    /** Active users who could be added to an access list: id => row. */
-    public function candidates(): array
-    {
-        $out = [];
-        foreach ($this->db->fetchAll("SELECT id, full_name, username, email FROM users WHERE is_active = 1 ORDER BY full_name, username LIMIT 5000") as $u) {
-            $out[(int)$u['id']] = $u;
-        }
-        return $out;
-    }
-
     /** Put a user on the list if not there already. Returns true when a row was added. No permission check: callers decide. */
     public function ensureListed(int $contractId, int $userId, string $why, ?int $by): bool
     {

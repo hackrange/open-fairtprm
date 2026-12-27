@@ -61,6 +61,8 @@ class ContractService
 
     private Database $db;
     private ?Encryption $enc = null;
+    /** The contract whose browser edit by an asked approver is being saved right now (BrowserEdit.php), else 0. */
+    private int $savingReview = 0;
 
     public function __construct(?Database $db = null)
     {

@@ -50,14 +50,7 @@ trait ContractServiceRecords
     /** Legal owners: the people who manage contracts. Legal, plus administrators in the small-team preset. */
     public function ownerCandidates(): array
     {
-        $seen = [];
-        $small = ContractPolicy::preset() !== 'enterprise';
-        foreach ($small ? ['legal', 'administrator'] : ['legal'] as $g) {
-            foreach ($this->groupMembers($g) as $u) $seen[(int)$u['id']] = $u;
-        }
-        if ($small) foreach ($this->db->fetchAll("SELECT id, full_name, username FROM users WHERE is_admin = 1 AND is_active = 1") as $u) $seen[(int)$u['id']] = $u;
-        uasort($seen, fn($a, $b) => strcasecmp((string)$a['full_name'], (string)$b['full_name']));
-        return array_values($seen);
+        return array_values(ContractPeople::all($this->db, 'legal_owner'));
     }
 
     public function create(array $c, array $in): int
@@ -88,6 +81,8 @@ trait ContractServiceRecords
         $contract = $this->get($id);
         if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
         if (!$this->canEdit($c, $contract)) throw new RuntimeException('contracts.err_locked');
+        // An owner who has since left stays until someone else is chosen: saving other details neither fails nor drops them.
+        if (!empty($in['legal_owner_id']) && (int)$in['legal_owner_id'] === (int)$contract['legal_owner_id']) unset($in['legal_owner_id']);
         $row = $this->cleanDetails($c, $in, self::isLegalSide($c));
         $old = array_intersect_key($contract, $row);
         $changed = array_filter($row, fn($v, $k) => (string)($old[$k] ?? '') !== (string)($v ?? ''), ARRAY_FILTER_USE_BOTH);

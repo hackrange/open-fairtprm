@@ -160,6 +160,7 @@ function clmEventText(array $ev, array $userNames): string
         case 'portal_legal_notified': return t('contracts.ev_portal_notified', (int)($d['sent'] ?? 0));
         case 'version_restored': return t('contracts.ev_restored', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
         case 'review_copy_downloaded': return t('contracts.ev_rc_downloaded', (int)($d['version'] ?? 0));
+        case 'browser_viewed': return t('contracts.ev_rv_viewed', (int)($d['version'] ?? 0));
         case 'browser_edit_opened': return t('contracts.ev_ed_opened', (int)($d['version'] ?? 0));
         case 'browser_edit_saved': return t('contracts.ev_ed_saved', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0), (int)($d['changes'] ?? 0), (int)($d['comments'] ?? 0));
         case 'browser_edit_copied': return t('contracts.ev_ed_copied', (int)($d['version'] ?? 0));

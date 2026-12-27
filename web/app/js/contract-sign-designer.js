@@ -334,6 +334,35 @@
     changed();
   });
 
+  // One click: fields on the signature lines printed in the document. Places already used are left as they are.
+  var linesBtn = document.getElementById('sdLines');
+  if (linesBtn) linesBtn.addEventListener('click', function () {
+    var first = null;
+    (design.lines || []).forEach(function (f) {
+      var g = { p: f.p, x: f.x, y: f.y, w: f.w, h: f.h, k: f.k, s: f.s };
+      if (!pages[g.p] || fields.length >= MAX_FIELDS || fields.some(function (o) { return overlaps(o, g) && (o.k === g.k || o.k === 'signature'); })) return;
+      fields.push(g);
+      render(g);
+      first = first || g;
+    });
+    if (!first) return;
+    changed();
+    first.el.scrollIntoView({ block: 'nearest' });
+  });
+
+  // Sending takes the places as they are on the page now, saved or not. DocuSign and Acrobat Sign put a signer with no
+  // signature field at the foot of the last page, so that is asked first.
+  if (sendForm) sendForm.addEventListener('submit', function (e) {
+    var via = sendForm.querySelector('input[name="via"]:checked'), none = [];
+    if (via && via.value !== 'builtin' && !(design.tags || []).some(function (t) { return t.k === 'signature'; })) {
+      for (var n = 1; n <= 6; n++) if (rowOf(n).name && !fields.some(function (f) { return f.s === n && f.k === 'signature'; })) none.push(rowOf(n).name);
+    }
+    if (none.length && !confirm(fmt(L.nosign, { who: none.join(', ') }))) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    save();
+    document.getElementById('signLayout').value = layoutIn.value;
+    dirty = false;
+  }, true);
+
   form.addEventListener('submit', function (e) {
     save();
     if (markOverlaps() && !confirm(L.overlap_save || '')) { e.preventDefault(); return; }

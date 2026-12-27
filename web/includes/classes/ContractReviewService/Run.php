@@ -52,7 +52,7 @@ trait ContractReviewServiceRun
                     }
                 }
                 $changes[] = ['id' => 'C' . ($i + 1), 'kind' => $ch['kind'], 'tracked' => !$untracked,
-                              'before' => mb_substr($ch['before'], 0, 3000), 'after' => mb_substr($ch['after'], 0, 3000)];
+                              'before' => mb_substr($ch['before'], 0, self::EDIT_MAX), 'after' => mb_substr($ch['after'], 0, self::EDIT_MAX)];
             }
         }
 

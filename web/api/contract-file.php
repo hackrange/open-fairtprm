@@ -136,7 +136,8 @@ try {
             $mime = ContractService::PDF;
         } else {
             $bytes = $svc->versionBytes($v);
-            $svc->logEvent($cid, $ctx, 'downloaded', ['version' => (int)$v['version_no'], 'sha256' => $v['sha256']]);
+            // view=1: opened on the page (legal-contract-view.php), the same file under the same rules.
+            $svc->logEvent($cid, $ctx, !empty($_GET['view']) ? 'browser_viewed' : 'downloaded', ['version' => (int)$v['version_no'], 'sha256' => $v['sha256']]);
             $name = (string)$v['original_filename'];
             $mime = $v['mime_type'] === ContractService::PDF ? ContractService::PDF : ContractDocx::MIME;
         }

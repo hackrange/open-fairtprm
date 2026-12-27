@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/ContractSignature/AdobeFields.php';
+
 /**
  * CLM Acrobat Sign connector: send the locked version for signature through Adobe Acrobat Sign and bring the signed
  * copy back.
@@ -21,6 +23,8 @@
  */
 class ContractAdobeSignService
 {
+    use ContractAdobeSignFields;
+
     const OPEN = ['creating', 'sent'];
     const POLL_SECONDS = 900;
     /** The "Read the status now" button. */
@@ -116,12 +120,12 @@ class ContractAdobeSignService
      * Send the locked version through Acrobat Sign. $signers as for the built-in e-signature. Returns the row id.
      * The row and its external id exist before Acrobat Sign is called.
      */
-    public function send(array $c, int $contractId, array $signers, bool $sequential, int $days, string $message): int
+    public function send(array $c, int $contractId, array $signers, bool $sequential, int $days, string $message, array $spotChoice = []): int
     {
         if (!self::ready()) throw new RuntimeException('contracts.as_err_off');
         if ($days < self::MIN_DAYS || $days > self::MAX_DAYS) throw new InvalidArgumentException('contracts.err_sign_days');
         $sig = new ContractSignatureService($this->db, $this->svc);
-        $pk = $sig->signingPackage($c, $contractId, $signers);
+        $pk = $sig->signingPackage($c, $contractId, $signers, $spotChoice);
         foreach ($pk['signers'] as $s) {
             if (mb_strlen($s['name']) > 100 || strlen($s['email']) > 100) throw new InvalidArgumentException('contracts.as_err_signer_long');
         }
@@ -141,6 +145,9 @@ class ContractAdobeSignService
         $body = ['name' => $name, 'participantSetsInfo' => $sets, 'signatureType' => 'ESIGN', 'state' => 'IN_PROCESS',
                  'externalId' => ['id' => $ext], 'expirationTime' => gmdate('Y-m-d\TH:i:s\Z', time() + $days * 86400)];
         if ($message !== '') $body['message'] = $message;
+        // With fields placed: a draft first, sent by putting the fields on it (post()).
+        $fields = self::fieldList($pk);
+        if ($fields) $body = ['state' => 'AUTHORING', 'clm_fields' => $fields] + $body;
         $cfg = AdobeSignClient::config();
         $this->db->beginTransaction();
         try {
@@ -179,7 +186,10 @@ class ContractAdobeSignService
                 $this->db->update('contract_adobesign_agreements', ['transient_id' => $this->enc()->encrypt($tid), 'transient_at' => self::now()], 'id = :id', [':id' => $id]);
             }
             $body['fileInfos'] = [['transientDocumentId' => $tid]];
+            $fields = $body['clm_fields'] ?? [];
+            unset($body['clm_fields']);
             $agr = $this->as()->createAgreement($body);
+            if ($fields) $this->placeFields($agr, $fields, $this->hydrate($r)['signers']);
         } catch (AdobeSignException $e) {
             // Nothing reached Acrobat Sign, or it said no: final. Lost answer or server error: looked up later.
             $unknown = $e->status === 0 || $e->status >= 500 || $e->status === 429;
@@ -211,6 +221,15 @@ class ContractAdobeSignService
         if ($r['status'] !== 'creating') return (string)$r['status'];
         $found = $this->as()->findByExternalId((string)$r['external_id'], self::nameTag((string)$r['external_id']));
         if ($found) {
+            try {
+                $this->finishDraft($r, (string)$found['id']);
+            } catch (AdobeSignException $e) {
+                $final = $e->status >= 400 && $e->status < 500 && $e->status !== 429;
+                $this->db->update('contract_adobesign_agreements', ['error' => mb_substr($e->getMessage() . ' ' . $e->detail, 0, 200)]
+                                  + ($final ? ['status' => 'failed', 'request_body' => null, 'transient_id' => null] : []), 'id = :id', [':id' => $id]);
+                if ($final) $this->svc->logEvent((int)$r['contract_id'], self::sys(), 'adobesign_failed', ['row' => $id, 'error' => $e->detail]);
+                return $final ? 'failed' : 'creating';
+            }
             $this->adopt($id, (string)$found['id']);
             return 'sent';
         }

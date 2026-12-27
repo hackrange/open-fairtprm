@@ -179,6 +179,7 @@ class ContractApprovalRouting
         $step = (int)($in['step_no'] ?? 1);
         if ($step < 1 || $step > self::MAX_STEP) throw new InvalidArgumentException('contracts.err_apr_step');
         $ap = (string)($in['approver'] ?? '');
+        if ($ap === 'person') $ap = 'u:' . (is_scalar($in['approver_user'] ?? null) ? $in['approver_user'] : '');
         $group = null; $uid = null;
         if (preg_match('/^g:([a-z_]{1,50})$/', $ap, $m) && in_array($m[1], self::groups(), true)) $group = $m[1];
         elseif (preg_match('/^u:(\d{1,10})$/', $ap, $m) && isset($candidates[(int)$m[1]])) $uid = (int)$m[1];

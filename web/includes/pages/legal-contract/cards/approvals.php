@@ -54,6 +54,7 @@
                             <input type="hidden" name="op" value="approval_decide">
                             <input type="hidden" name="package_id" value="<?php echo (int)$ap['id']; ?>">
                             <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.ap_decide_help', (int)$ap['version_no'])); ?>
+                                <?php if (($clmById[(int)$ap['version_id']]['mime_type'] ?? '') === ContractDocx::MIME): ?><a class="clm-btn clm-btn-sm" data-ap-view href="legal-contract-view.php?id=<?php echo (int)$clmId; ?>&amp;version_id=<?php echo (int)$ap['version_id']; ?>"><?php echo e(t('contracts.rv_open')); ?></a><?php endif; ?>
                                 <a href="api/contract-file.php?contract_id=<?php echo (int)$clmId; ?>&amp;version_id=<?php echo (int)$ap['version_id']; ?>"><?php echo e(t('contracts.ap_download', (int)$ap['version_no'])); ?></a></p>
                             <label for="ap_comment_<?php echo (int)$ap['id']; ?>" style="display:block; font-size:12px; font-weight:600; color:#555;"><?php echo e(t('contracts.ap_comment')); ?></label>
                             <textarea id="ap_comment_<?php echo (int)$ap['id']; ?>" name="comment" maxlength="1000" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
@@ -92,22 +93,18 @@
                                 <div class="clm-small clm-ap-rule-nobody"><?php echo e(t('contracts.ap_rule_nobody')); ?></div>
                                 <?php else: ?>
                                 <label class="clm-small" for="ap_rule_<?php echo (int)$apR['id']; ?>"><?php echo e(t('contracts.ap_rule_pick')); ?></label>
-                                <select id="ap_rule_<?php echo (int)$apR['id']; ?>" name="rule_pick[<?php echo (int)$apR['id']; ?>]" required>
-                                    <option value=""></option>
-                                    <?php foreach ($apR['eligible'] as $apE): ?><option value="<?php echo (int)$apE['id']; ?>"><?php echo e($apE['full_name'] ?: $apE['username']); ?></option><?php endforeach; ?>
-                                </select>
+                                <?php
+                            $pp = ['id' => 'ap_rule_' . (int)$apR['id'], 'name' => 'rule_pick[' . (int)$apR['id'] . ']', 'role' => 'rule', 'contract' => $clmId, 'ref' => (int)$apR['id'], 'required' => true];
+                            require __DIR__ . '/../people-picker.php'; ?>
                                 <?php endif; ?>
                             </div>
                             <?php endforeach; ?>
                         </div>
                         <?php endif; ?>
-                        <?php if ($clmApCandidates): ?>
-                        <fieldset style="border:0; padding:0; margin:0 0 8px;"><legend class="clm-small"><?php echo e(t($clmApRules ? 'contracts.ap_extra_pick' : 'contracts.ap_pick')); ?></legend>
-                            <?php foreach ($clmApCandidates as $apU): ?>
-                            <label style="display:inline-block; margin:2px 14px 2px 0; font-size:13px;"><input type="checkbox" name="approvers[]" value="<?php echo (int)$apU['id']; ?>">
-                                <?php echo e($apU['full_name'] ?: $apU['username']); ?></label>
-                            <?php endforeach; ?>
-                        </fieldset>
+                        <?php if ($clmPeople->any($clmCtx, 'approver', $clm)): ?>
+                        <div style="margin:0 0 8px; max-width:520px;"><label class="clm-small" for="ap_people"><?php echo e(t($clmApRules ? 'contracts.ap_extra_pick' : 'contracts.ap_pick')); ?></label>
+                            <?php $pp = ['id' => 'ap_people', 'name' => 'approvers[]', 'role' => 'approver', 'contract' => $clmId, 'multi' => ContractApprovalService::MAX_APPROVERS, 'required' => !$clmApRules];
+                            require __DIR__ . '/../people-picker.php'; ?></div>
                         <label for="ap_note" style="display:block; font-size:12px; font-weight:600; color:#555;"><?php echo e(t('contracts.ap_note')); ?></label>
                         <textarea id="ap_note" name="note" maxlength="1000" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
                         <button type="submit" class="clm-btn" id="apRequestBtn"><?php echo e(t('contracts.ap_request_btn')); ?></button>

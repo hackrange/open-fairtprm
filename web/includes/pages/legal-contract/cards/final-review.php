@@ -66,7 +66,7 @@
                                         <input type="hidden" name="final_id" value="<?php echo (int)$clmFr['id']; ?>">
                                         <input type="hidden" name="item" value="<?php echo e($it['id']); ?>">
                                         <label class="clm-small" for="<?php echo e($frId); ?>_text"><?php echo e(t('contracts.fr_draft_label')); ?></label>
-                                        <textarea id="<?php echo e($frId); ?>_text" name="text" rows="4" maxlength="4000" required style="width:100%;"><?php echo e($it['fix'] !== '' ? $it['fix'] : ''); ?></textarea>
+                                        <textarea id="<?php echo e($frId); ?>_text" name="text" rows="4" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>" required style="width:100%;"><?php echo e($it['fix'] !== '' ? $it['fix'] : ''); ?></textarea>
                                         <?php if ((int)$clmFr['version_id'] !== $clmFrNewest): ?><div class="clm-small"><?php echo e(t('contracts.sug_ins_newer', $frVno, $frNewestNo)); ?></div><?php endif; ?>
                                         <div style="margin-top:6px;"><button type="submit" class="clm-btn" data-fr-draft><?php echo e(t('contracts.draft_btn')); ?></button>
                                             <span class="clm-small"><?php echo e(t('contracts.draft_help')); ?></span></div>

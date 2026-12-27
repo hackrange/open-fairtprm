@@ -97,9 +97,17 @@ trait ContractServiceComments
         return $rows;
     }
 
-    private static function cleanText(string $s, int $max): string
+    public static function cleanText(string $s, int $max): string
     {
         return mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', mb_scrub($s, 'UTF-8')) ?? ''), 0, $max);
+    }
+
+    /** Contract wording, cleaned. Never shortened: a sentence cut off in a contract is worse than an error. */
+    public static function wholeText(string $s, int $max): string
+    {
+        $s = self::cleanText($s, PHP_INT_MAX);
+        if (mb_strlen($s) > $max) throw new InvalidArgumentException('contracts.err_edit_long');
+        return $s;
     }
 
     /** Find the one visible paragraph of a version that contains $quote. */
@@ -161,6 +169,25 @@ trait ContractServiceComments
         return $newVid;
     }
 
+    /** The wording with the lead-in that puts it above conflicting terms, unless it has one. */
+    public static function withOverride(string $text, bool $override): string
+    {
+        return $override && !preg_match('/^notwithstanding\b/i', $text) ? 'Notwithstanding anything to the contrary in this Agreement, ' . $text : $text;
+    }
+
+    /** Record Word comments of ours as shared, and save notes that stay with us ([body, quote] each), on a version just made. */
+    public function attachNotes(array $c, int $contractId, int $versionId, array $shared, array $notes): void
+    {
+        foreach ($shared as $cid) {
+            $this->db->query("INSERT INTO contract_comment_visibility (version_id, comment_id, visibility, set_by) VALUES (:v, :c, 'shared', :u)
+                              ON DUPLICATE KEY UPDATE visibility = 'shared'", [':v' => $versionId, ':c' => $cid, ':u' => $c['uid'] ?: null]);
+        }
+        foreach ($notes as $n) {
+            $this->db->insert('contract_notes', ['contract_id' => $contractId, 'version_id' => $versionId, 'body' => $this->enc()->encrypt($n['body']),
+                'quote' => $this->enc()->encrypt(mb_substr($n['quote'], 0, 600)), 'created_by' => $c['uid'] ?: null]);
+        }
+    }
+
     /**
      * Add playbook protections to the latest Word version as tracked
      * insertions (the other party accepts, rejects or comments on each one in
@@ -172,7 +199,7 @@ trait ContractServiceComments
      * visible paragraph to insert after. Titles come from the playbook, never
      * from the form. Returns the new version id.
      */
-    public function addProtections(array $c, int $contractId, int $versionId, array $items, string $after): int
+    public function addProtections(array $c, int $contractId, int $versionId, array $items, string $after, ?array &$skipped = null): int
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         $contract = $this->get($contractId);
@@ -192,28 +219,28 @@ trait ContractServiceComments
         foreach ($items as $key => $it) {
             $key = (string)$key;
             if (!is_array($it) || !isset($pb[$key])) continue;
-            $text = self::cleanText(preg_replace('/\s+/u', ' ', (string)($it['text'] ?? '')) ?? '', 4000);
+            $text = self::wholeText(preg_replace('/\s+/u', ' ', (string)($it['text'] ?? '')) ?? '', ContractReviewService::EDIT_MAX);
             if ($text === '') continue;
             // An editor's instruction ("Replace the second sentence of para. 25 ...") is never pasted in as contract text.
             if (ContractReviewService::looksLikeInstruction($text)) throw new InvalidArgumentException('contracts.err_text_instruction');
-            if (!empty($it['override']) && !preg_match('/^notwithstanding\b/i', $text)) {
-                $text = 'Notwithstanding anything to the contrary in this Agreement, ' . $text;
-            }
+            $text = self::withOverride($text, !empty($it['override']));
             $comment = self::cleanText((string)($it['comment'] ?? ''), 2000);
             $vis = (string)($it['comment_vis'] ?? 'shared');
             if (!in_array($vis, ['shared', 'internal'], true)) throw new InvalidArgumentException('contracts.err_generic');
             $clauses[$key] = ['heading' => $pb[$key], 'text' => $text, 'quote' => (string)($it['quote'] ?? ''),
-                              'raw' => self::cleanText(preg_replace('/\s+/u', ' ', (string)($it['text'] ?? '')) ?? '', 4000), 'add_if_missing' => !empty($it['add_if_missing'])];
+                              'raw' => self::wholeText(preg_replace('/\s+/u', ' ', (string)($it['text'] ?? '')) ?? '', ContractReviewService::EDIT_MAX), 'add_if_missing' => !empty($it['add_if_missing']), 'after' => (string)($it['after'] ?? $after)];
             if ($comment !== '') $notes[$key] = ['body' => $comment, 'vis' => $vis];
         }
         if (!$clauses) throw new InvalidArgumentException('contracts.err_prot_none');
         if (count($clauses) > 30) throw new InvalidArgumentException('contracts.err_generic');
-        $anchor = '';
-        if ($after !== '') {
-            if (!ctype_digit($after)) throw new InvalidArgumentException('contracts.err_generic');
-            $paras = array_values(array_filter(array_map('strval', $this->versionText($v, 'accepted')), fn($t) => trim($t) !== ''));
-            if (!isset($paras[(int)$after])) throw new InvalidArgumentException('contracts.err_apply_not_found');
-            $anchor = $paras[(int)$after];
+        $anchors = ['' => ''];
+        foreach ($clauses as $cl) {
+            $at = $cl['after'];
+            if (isset($anchors[$at])) continue;
+            if (!ctype_digit($at)) throw new InvalidArgumentException('contracts.err_generic');
+            $paras ??= array_values(array_filter(array_map('strval', $this->versionText($v, 'accepted')), fn($t) => trim($t) !== ''));
+            if (!isset($paras[(int)$at])) throw new InvalidArgumentException('contracts.err_apply_not_found');
+            $anchors[$at] = $paras[(int)$at];
         }
         $author = mb_substr((string)($c['name'] ?? '') ?: 'Legal', 0, 120);
         $when = gmdate('Y-m-d\TH:i:s\Z');
@@ -234,15 +261,28 @@ trait ContractServiceComments
             $byKey[$key] = $at['prefix'] . $cl['raw'] . $at['suffix'];
         }
         $bytes = $this->versionBytes($v);
+        // Several clauses at once ($skipped is an array): one that cannot be rewritten is left out, not the whole batch.
+        foreach ($skipped === null ? [] : $edits as $key => $edit) {
+            try {
+                ContractDocx::applyEdits($bytes, [$edit], $author, $when);
+            } catch (ContractDocxException $e) {
+                if (!in_array($e->getMessage(), ['contracts.err_apply_complex', 'contracts.err_apply_not_found'], true)) throw $e;
+                $skipped[$key] = $e->getMessage();
+                unset($edits[$key], $clauses[$key], $notes[$key], $byKey[$key]);
+            }
+        }
+        if (!$clauses) return 0;
         if ($edits) $bytes = ContractDocx::applyEdits($bytes, array_values($edits), $author, $when);
-        $adds = array_diff_key($clauses, $edits);
-        if ($adds) {
+        // New clauses, one group for each place they go.
+        foreach ($anchors as $at => $anchor) {
+            $adds = array_filter(array_diff_key($clauses, $edits), fn($cl) => $cl['after'] === (string)$at);
+            if (!$adds) continue;
             [$bytes, $texts] = ContractDocx::insertClauses($bytes, $anchor, array_values(array_map(fn($cl) => ['heading' => $cl['heading'], 'text' => $cl['text']], $adds)), $author, $when);
             $byKey += array_combine(array_keys($adds), $texts);
         }
-        $shared = [];
+        $shared = []; $ours = [];
         foreach ($notes as $key => $n) {
-            if ($n['vis'] !== 'shared') continue;
+            if ($n['vis'] !== 'shared') { $ours[] = ['body' => $n['body'], 'quote' => $byKey[$key]]; continue; }
             [$bytes, $cid] = ContractDocx::addComment($bytes, $byKey[$key], $n['body'], $author, $when);
             $shared[] = $cid;
         }
@@ -255,15 +295,7 @@ trait ContractServiceComments
             @unlink($tmp);
         }
         $this->copyCommentFlags((int)$v['id'], $newVid);
-        foreach ($shared as $cid) {
-            $this->db->query("INSERT INTO contract_comment_visibility (version_id, comment_id, visibility, set_by) VALUES (:v, :c, 'shared', :u)
-                              ON DUPLICATE KEY UPDATE visibility = 'shared'", [':v' => $newVid, ':c' => $cid, ':u' => $c['uid'] ?: null]);
-        }
-        foreach ($notes as $key => $n) {
-            if ($n['vis'] !== 'internal') continue;
-            $this->db->insert('contract_notes', ['contract_id' => $contractId, 'version_id' => $newVid, 'body' => $this->enc()->encrypt($n['body']),
-                'quote' => $this->enc()->encrypt(mb_substr($byKey[$key], 0, 600)), 'created_by' => $c['uid'] ?: null]);
-        }
+        $this->attachNotes($c, $contractId, $newVid, $shared, $ours);
         $new = $this->version($contractId, $newVid);
         $detail = ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'keys' => array_keys($clauses),
                    'replaced' => array_keys($edits), 'comments' => count($shared), 'notes' => count($notes) - count($shared)];
@@ -290,7 +322,7 @@ trait ContractServiceComments
         if (!$v) throw new InvalidArgumentException('contracts.err_version');
         if ($v['mime_type'] === self::PDF) throw new InvalidArgumentException('contracts.err_prot_pdf');
         if (!in_array($vis, ['shared', 'internal'], true)) throw new InvalidArgumentException('contracts.err_generic');
-        $text = self::cleanText(preg_replace('/\s+/u', ' ', $text) ?? '', 4000);
+        $text = self::wholeText(preg_replace('/\s+/u', ' ', $text) ?? '', ContractReviewService::EDIT_MAX);
         if ($text === '') throw new InvalidArgumentException('contracts.err_sug_empty');
         if (ContractReviewService::looksLikeInstruction($text)) throw new InvalidArgumentException('contracts.err_text_instruction');
         $comment = self::cleanText($comment, 2000);

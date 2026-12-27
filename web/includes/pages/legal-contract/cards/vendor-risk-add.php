@@ -11,10 +11,10 @@
                                         <p class="clm-small"<?php if (!($clmRiskSt['terms']['us_known'] && $clmRiskSt['terms']['them_known'])) echo ' data-terms-unknown="1"'; ?>><?php echo e(t($clmRiskSt['terms']['us_known'] && $clmRiskSt['terms']['them_known'] ? 'contracts.vr_wording_help' : 'contracts.vr_wording_unknown', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?></p>
                                         <?php if ($std === ''): ?><p class="clm-small"><?php echo e(t('contracts.vr_no_wording')); ?></p><?php endif; ?>
                                         <label><input type="radio" name="wording" value="standard"<?php echo ($std !== '' || $sug === '') ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_standard')); ?></label>
-                                        <textarea name="text_standard" rows="5" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_standard')); ?>"><?php echo e($std); ?></textarea>
+                                        <textarea name="text_standard" rows="5" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>" aria-label="<?php echo e(t('contracts.vr_wording_standard')); ?>"><?php echo e($std); ?></textarea>
                                         <?php if ($sug !== ''): ?>
                                         <label><input type="radio" name="wording" value="ai"<?php echo $sugIns ? ' data-instruction="1"' : ''; ?><?php echo $std === '' ? ' checked' : ''; ?>> <?php echo e(t('contracts.vr_wording_ai')); ?></label>
-                                        <textarea name="text_ai" rows="4" maxlength="4000" aria-label="<?php echo e(t('contracts.vr_wording_ai')); ?>"><?php echo e($sug); ?></textarea>
+                                        <textarea name="text_ai" rows="4" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>" aria-label="<?php echo e(t('contracts.vr_wording_ai')); ?>"><?php echo e($sug); ?></textarea>
                                         <?php endif; ?>
                                         <?php $inPlace = $pr['verified'] && $pr['quote'] !== ''; ?>
                                         <?php if ($inPlace): ?>

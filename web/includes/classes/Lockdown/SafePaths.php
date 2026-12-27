@@ -63,6 +63,7 @@ trait LockdownSafePaths
         '/legal-contract-playbook.php',
         '/legal-contract-import.php',
         '/legal-contract-edit.php',
+        '/legal-contract-view.php',
         '/legal-clm-settings.php',
         '/legal-clm-dashboard.php',
         '/signatures-pending.php',
@@ -75,6 +76,7 @@ trait LockdownSafePaths
         '/api/docusign-connect.php',
         '/api/adobesign-webhook.php',
         '/api/contract-vendor-search.php',
+        '/api/contract-people-search.php',
         // Pages and endpoints added in 2.6.x that the list had missed
         '/breach-alerts.php',
         '/documentation.php',

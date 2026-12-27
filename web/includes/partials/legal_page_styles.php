@@ -362,4 +362,10 @@
         .clm-vp-status { font-size:12px; line-height:1.4; margin-top:3px; }
         .clm-vp-status[data-state="linked"] { color:#047857; }
         .clm-vp-status[data-state="unlinked"] { color:#b45309; }
+        .clm-pp { min-width:240px; }
+        .clm-pp-tags { list-style:none; margin:4px 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+        .clm-pp-tags[hidden] { display:none; }
+        .clm-pp-tags li { display:inline-flex; align-items:center; gap:4px; background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; border-radius:14px; padding:3px 6px 3px 10px; font-size:13px; }
+        .clm-pp-x { border:0; background:none; color:#1e3a8a; font-size:15px; line-height:1; padding:2px 4px; border-radius:10px; cursor:pointer; }
+        .clm-pp-x:hover { background:#dbeafe; }
     </style>

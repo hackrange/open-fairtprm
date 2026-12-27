@@ -21,6 +21,20 @@
         .clm-st-executed { background:#dcfce7; color:#166534; }
         .clm-st-expired, .clm-st-terminated { background:#f3f4f6; color:#6b7280; }
 <?php require __DIR__ . '/timeline-style.php'; ?>
+        .clm-next { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:0 0 12px; padding:10px 14px; border-left:4px solid #0f766e; border-radius:6px; background:#f0fdfa; font-size:14px; color:#134e4a; }
+        .clm-next a { margin-left:auto; font-weight:600; color:#0f766e; }
+        .clm-next-wait { border-left-color:#94a3b8; background:#f8fafc; color:#334155; }
+        .clm-next-wait a { color:#334155; }
+        .clm-tabs { position:sticky; top:0; z-index:40; display:flex; gap:4px; overflow-x:auto; background:#fff; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.1); padding:6px; margin:0 0 16px; }
+        .clm-tabs[hidden], .clm-tabs button[hidden], .clm-tab-off { display:none; }
+        .clm-tabs button { flex:none; border:0; border-radius:6px; background:none; padding:8px 14px; font:inherit; font-size:13px; font-weight:600; color:#374151; cursor:pointer; white-space:nowrap; }
+        .clm-tabs button:hover { background:#f3f4f6; }
+        .clm-tabs button[aria-current] { background:#0f766e; color:#fff; }
+        .clm-tabs button:focus-visible { outline:2px solid #0f766e; outline-offset:-2px; }
+        .clm-tabs .clm-tab-all { margin-left:auto; font-weight:500; }
+        .clm-tabbed [id] { scroll-margin-top:72px; }
+        @media (min-width: 769px) { .main-content.clm-tabbed { overflow:visible; } } /* else the bar scrolls away with the page */
+        @media print { .clm-tabs { display:none; } .clm-card.clm-tab-off { display:block; } }
         /* What the last action did stays in sight for a while: the page opens at the card it was about, not at the top. */
         #clmFlash { position:fixed; top:12px; left:0; right:0; width:fit-content; max-width:min(760px, calc(100vw - 32px)); margin:0 auto; box-sizing:border-box; z-index:2000; box-shadow:0 4px 16px rgba(0,0,0,.2); animation:clm-flash 0s 20s forwards; }
         @keyframes clm-flash { to { position:static; width:auto; max-width:none; margin:0 0 16px; box-shadow:none; } }
@@ -60,6 +74,7 @@
         .clm-btn-outline { background:#fff; color:#374151; border:1px solid #d1d5db; }
         .clm-small { font-size:12px; color:#6b7280; }
         .clm-sd-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; position:sticky; top:0; z-index:5; background:#fff; padding:6px 0; border-bottom:1px solid #e5e7eb; }
+        .clm-tabbed .clm-sd-bar { top:54px; } /* below the tab bar, which stays at the top too */
         .clm-sd-palette { display:flex; flex-wrap:wrap; gap:6px; }
         .clm-sd-tool { border:1px dashed #6b7280; background:#f9fafb; border-radius:4px; padding:4px 10px; font-size:13px; cursor:grab; touch-action:none; user-select:none; }
         .clm-sd-tool:focus-visible, .clm-sd-field:focus-visible { outline:2px solid #2563eb; outline-offset:1px; }
@@ -163,6 +178,10 @@
         .clm-vr-add-form { margin-top:8px; padding:10px; border:1px solid #e5e7eb; border-radius:8px; background:#fafafa; }
         .clm-vr-add-form textarea, .clm-vr-add-form select { width:100%; box-sizing:border-box; margin:4px 0 8px; font-size:13px; }
         .clm-vr-add-form label { display:block; font-size:13px; }
+        .clm-vb { margin:6px 0 14px; } .clm-vb h4 { margin:0; font-size:14px; } .clm-vb-tools { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; } .clm-vb-tools[hidden] { display:none; }
+        .clm-vb-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:4px 14px; margin:8px 0 12px; }
+        .clm-vb-opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px 18px; }
+        .clm-vb-go { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; } .clm-vb-go button:disabled { opacity:.5; cursor:not-allowed; }
         .clm-vr-add-form:not(:has([data-instruction]:checked)) [data-vr-instruction] { display:none; }
         .clm-vr-add-form:has([data-instruction]:checked) [data-vr-insert] { display:none; }
         .clm-fair { margin:10px 0; padding:10px 14px; border:1px solid #e5e7eb; border-radius:8px; }

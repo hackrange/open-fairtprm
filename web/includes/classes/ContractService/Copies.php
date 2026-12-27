@@ -44,6 +44,8 @@ trait ContractServiceCopies
     public function draftsByClause(int $contractId): array
     {
         $out = []; $applied = [];
+        // A draft that was withdrawn does not count; the one before it does again.
+        $gone = array_flip(array_column($this->db->fetchAll("SELECT id FROM contract_ai_questions WHERE contract_id = :c AND status <> 'answered'", [':c' => $contractId]), 'id'));
         foreach ($this->db->fetchAll("SELECT event, detail FROM contract_events WHERE contract_id = :c
                                         AND event IN ('ai_edits_drafted', 'ai_suggestions_applied') ORDER BY id", [':c' => $contractId]) as $r) {
             $d = json_decode((string)$r['detail'], true);
@@ -51,7 +53,7 @@ trait ContractServiceCopies
             $qid = (int)($d['question_id'] ?? 0);
             if ($r['event'] === 'ai_suggestions_applied') { if ($qid) $applied[$qid] = (int)($d['version'] ?? 0); continue; }
             $k = is_string($d['key'] ?? null) ? $d['key'] : '';
-            if ($k === '' || !$qid) continue;
+            if ($k === '' || !$qid || isset($gone[$qid])) continue;
             $out[$k] = ['question_id' => $qid, 'version' => (int)($d['version'] ?? 0), 'edits' => (int)($d['applicable'] ?? 0), 'applied' => 0];
         }
         $gone = $this->droppedVersions($contractId);
@@ -289,7 +291,7 @@ trait ContractServiceCopies
                 // One paragraph's worth of plain text: line breaks become spaces, control characters go.
                 $w = trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)($proposals[$i] ?? ''))));
                 if ($w === '') throw new InvalidArgumentException('contracts.err_propose_empty');
-                if (mb_strlen($w) > 4000) throw new InvalidArgumentException('contracts.err_propose_long');
+                if (mb_strlen($w) > ContractReviewService::EDIT_MAX) throw new InvalidArgumentException('contracts.err_propose_long');
                 $prop[(int)$i] = $w;
             }
         }

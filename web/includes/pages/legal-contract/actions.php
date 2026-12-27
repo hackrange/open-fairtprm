@@ -298,11 +298,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractSharePoint($db))->close($clmSvc, $clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
                     $flash = ['ok', 'contracts.m365_closed'];
                     break;
+                case 'clauses_batch':
+                    // Several clauses with the same settings: added in one version, or drafted one after another.
+                    $clmAiRun(function ($svc) use ($clmCtx, $clmId, &$flash) {
+                        if ($svc->drafts($_POST)) $_POST['draft'] = '1';
+                        [$baDone, $baLeft, $baStd] = $svc->batch($clmCtx, $clmId, $_POST);
+                        $baKey = !empty($_POST['draft']) ? 'contracts.ba_drafted' : 'contracts.ba_added';
+                        $flash = [$baDone ? 'ok' : 'err', $baDone ? $baKey . ($baLeft ? '_partly' : '') : 'contracts.ba_nothing', implode('; ', $baLeft) . ($baDone && $baStd ? ($baLeft ? '. ' : '') . t('contracts.ba_swapped', implode(', ', $baStd)) : '')];
+                    });
+                    break;
                 case 'protections_add':
                     if (!empty($_POST['draft'])) {
                         @set_time_limit(600);
                         $prChoice = (string)($_POST['wording'] ?? 'standard') === 'ai' ? 'ai' : 'standard';
-                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'risk', 0, (string)($_POST['clause'] ?? ''), (string)($_POST['text_' . $prChoice] ?? ''));
+                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'risk', 0, (string)($_POST['clause'] ?? ''),
+                            ContractService::withOverride((string)($_POST['text_' . $prChoice] ?? ''), !empty($_POST['override'])), ['body' => (string)($_POST['comment'] ?? ''), 'vis' => (string)($_POST['comment_vis'] ?? '')]);
                         $flash = ['ok', 'contracts.draft_done'];
                         break;
                     }
@@ -310,13 +320,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $prSt = ContractVendorRisk::forContract($db, $clmSvc, new ContractReviewService($db), $clm);
                     $prItems = [];
                     $prMode = (string)($_POST['mode'] ?? '');
-                    // A runbook adds only its own clauses.
-                    $prPrefix = $prMode === 'runbook' ? (ContractRunbooks::DEFS[(string)($_POST['runbook'] ?? '')]['prefix'] ?? null) : '';
-                    if ($prPrefix === null) throw new InvalidArgumentException('contracts.err_generic');
-                    if ($prMode === 'all' || $prMode === 'runbook') {
+                    if ($prMode === 'runbook') {
+                        // A runbook adds only its own clauses.
+                        $prPrefix = (string)(ContractRunbooks::DEFS[(string)($_POST['runbook'] ?? '')]['prefix'] ?? '');
+                        if ($prPrefix === '') throw new InvalidArgumentException('contracts.err_generic');
                         foreach ($prSt['prot'] as $pr) {
                             if (!ContractVendorRisk::addable($pr)) continue;
-                            if ($prPrefix !== '' && !str_starts_with((string)$pr['key'], $prPrefix)) continue;
+                            if (!str_starts_with((string)$pr['key'], $prPrefix)) continue;
                             $w = ContractVendorRisk::defaultWording($pr, $prSt['terms']);
                             // Found in the document: rewritten in place (added if it can no longer be found).
                             $q = ($pr['verified'] && $pr['quote'] !== '') ? $pr['quote'] : '';
@@ -345,7 +355,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!empty($_POST['draft'])) {
                         // Turn the (edited) suggestion into exact edits across the document, to review and apply.
                         @set_time_limit(600);
-                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'review', (int)($_POST['review_id'] ?? 0), (string)($_POST['clause'] ?? ''), (string)($_POST['text'] ?? ''));
+                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'review', (int)($_POST['review_id'] ?? 0), (string)($_POST['clause'] ?? ''), (string)($_POST['text'] ?? ''),
+                            ['body' => (string)($_POST['comment'] ?? ''), 'vis' => (string)($_POST['comment_vis'] ?? '')]);
                         $flash = ['ok', 'contracts.draft_done'];
                         break;
                     }
@@ -391,6 +402,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $spotMap = array_filter(array_map(fn($x) => is_string($x) ? $x : 'auto', (array)($_POST['spot_map'] ?? [])),
                                      fn($x, $k) => is_string($k) && preg_match('/^[A-Za-z0-9]{1,40}$/', $k) && preg_match('/^(auto|none|\d{1,2})$/', $x), ARRAY_FILTER_USE_BOTH);
+                    // The places as they are on the page: what was moved since they were last saved counts.
+                    if (is_string($_POST['layout'] ?? null) && $_POST['layout'] !== '') (new ContractSignatureService($db, $clmSvc))->saveLayoutIfChanged($clmCtx, $clmId, $_POST['layout']);
                     if (($_POST['via'] ?? '') === 'docusign') {
                         // Through the DocuSign connector. A lost answer is not an error to repeat: the envelope is looked up later.
                         try {
@@ -407,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Through the Acrobat Sign connector; a lost answer is looked up later, never sent again.
                         try {
                             (new ContractAdobeSignService($db, $clmSvc))->send($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1', (int)($_POST['days'] ?? 0),
-                                                                              (string)($_POST['message'] ?? ''));
+                                                                              (string)($_POST['message'] ?? ''), $spotMap);
                             $flash = ['ok', 'contracts.as_sent_flash'];
                         } catch (AdobeSignException $ax) {
                             if (!($ax->status === 0 || $ax->status >= 500 || $ax->status === 429) || !(new ContractSignatureService($db, $clmSvc))->connectorOpen($clmId)) throw $ax;
@@ -531,6 +544,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($flash[0] === 'err' && $flash[1] === 'contracts.err_exec_reason') $clmAnchor = '#statusCard';
     if (str_starts_with($clmOp, 'exec_')) $clmAnchor = '#execution';
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
+    if ($clmOp === 'clauses_batch') $clmAnchor = $flash[0] !== 'ok' ? '#vendorRisk' : (!empty($_POST['draft']) ? '#aiDrafts' : '#versions');
     if ($clmOp === 'ai_apply_drafts') $clmAnchor = $flash[0] === 'ok' ? '#versions' : '#aiDrafts';
     if ($clmOp === 'sign_as_is' && $flash[0] === 'err') $clmAnchor = '#finalReview';
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';

@@ -1,5 +1,5 @@
 {
- "image": "sha256:9e1b4f2a8f71b89eebd6c35905a731af8100966f3215009f02c4c5e752dd971a",
+ "image": "sha256:62b0bad0b002c9798072627b1134802d9bea74919fd1923b1582cb5ab4120135",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -2869,8 +2869,8 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js",
-    "called in app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js",
+    "called in app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js, app/vendor/open-docx-editor/open-docx-editor.css, app/vendor/open-docx-editor/LICENSE.txt, app/vendor/open-docx-editor/THIRD-PARTY-NOTICES.md"
   },
@@ -2880,7 +2880,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2890,7 +2890,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2900,7 +2900,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2910,7 +2910,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2920,7 +2920,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2930,7 +2930,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2940,7 +2940,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2950,7 +2950,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2960,7 +2960,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2970,7 +2970,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2980,7 +2980,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -2990,7 +2990,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -3000,7 +3000,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -3010,7 +3010,7 @@
    "license": "MIT AND Zlib",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },
@@ -3020,7 +3020,7 @@
    "license": "ISC",
    "class": "called",
    "evidence": [
-    "referenced by app/js/contract-edit.js"
+    "referenced by app/js/contract-edit.js, app/js/contract-view.js"
    ],
    "where": "app/vendor/open-docx-editor/open-docx-editor.js"
   },

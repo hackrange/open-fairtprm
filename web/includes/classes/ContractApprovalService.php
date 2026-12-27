@@ -35,18 +35,7 @@ class ContractApprovalService
     /** Active users who can open contracts: id => row. Enterprise preset: an administrator account alone does not count. */
     public function candidates(): array
     {
-        $ent = ContractPolicy::preset() === 'enterprise';
-        $in = "'" . implode("','", $ent ? ['legal', 'procurement', 'cyber_tprm'] : self::GROUPS) . "'";
-        $adm = $ent ? '0 = 1' : 'u.is_admin = 1 OR u.is_super_admin = 1';
-        $rows = $this->db->fetchAll(
-            "SELECT DISTINCT u.id, u.full_name, u.username, u.email FROM users u
-              WHERE u.is_active = 1 AND ($adm OR EXISTS (
-                    SELECT 1 FROM user_acl_groups ug JOIN acl_groups g ON g.id = ug.group_id
-                     WHERE ug.user_id = u.id AND g.is_active = 1 AND g.group_name IN ($in)))
-              ORDER BY u.full_name, u.username");
-        $out = [];
-        foreach ($rows as $r) $out[(int)$r['id']] = $r;
-        return $out;
+        return ContractPeople::all($this->db, 'approver');
     }
 
     private function newestVersion(int $contractId): ?array
@@ -94,6 +83,17 @@ class ContractApprovalService
             $p['steps'] = count(array_unique(array_map(fn($a) => (int)$a['step_no'], $p['approvers'])));
         }
         return $packs;
+    }
+
+    /** The open package that waits for this person's decision on this version (it must be the newest one), or 0. */
+    public function waitingFor(int $contractId, int $versionId, int $uid): int
+    {
+        if ((int)($this->newestVersion($contractId)['id'] ?? 0) !== $versionId) return 0;
+        foreach ($this->forContract($contractId) as $p) {
+            if ($p['status'] !== 'open' || (int)$p['version_id'] !== $versionId) continue;
+            foreach ($p['approvers'] as $a) if ((int)$a['user_id'] === $uid && $a['status'] === 'pending' && (int)$a['step_no'] <= (int)$p['active_step']) return (int)$p['id'];
+        }
+        return 0;
     }
 
     /** Ask for approval of the newest version. Legal side only; the requester is never one of the approvers. */

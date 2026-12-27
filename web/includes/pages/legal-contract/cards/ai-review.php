@@ -81,7 +81,7 @@
                                             <input type="hidden" name="review_id" value="<?php echo (int)$rv['id']; ?>">
                                             <input type="hidden" name="clause" value="<?php echo e($cl['key']); ?>">
                                             <label class="clm-small" for="<?php echo e($sgId); ?>_text"><?php echo e(t('contracts.sug_ins_edit')); ?></label>
-                                            <textarea id="<?php echo e($sgId); ?>_text" name="text" rows="5" maxlength="4000" required style="width:100%;"><?php echo e($cl['suggestion']); ?></textarea>
+                                            <textarea id="<?php echo e($sgId); ?>_text" name="text" rows="5" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>" required style="width:100%;"><?php echo e($cl['suggestion']); ?></textarea>
                                             <div class="clm-small" style="margin:4px 0;">
                                                 <?php if ($sgFound): ?>
                                                 <label><input type="radio" name="mode" value="replace" checked> <?php echo e(t('contracts.sug_ins_replace')); ?></label><br>

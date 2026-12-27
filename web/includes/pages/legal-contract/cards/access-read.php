@@ -56,9 +56,9 @@
                     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row" id="xrForm">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="access_read_give">
-                        <div><label for="xr_user"><?php echo e(t('contracts.xr_user')); ?></label><select id="xr_user" name="user_id">
-                            <?php foreach ($clmReadCandidates as $u): ?><option value="<?php echo (int)$u['id']; ?>"><?php echo e($u['full_name'] ?: $u['username']); ?></option><?php endforeach; ?>
-                        </select></div>
+                        <div><label for="xr_user"><?php echo e(t('contracts.xr_user')); ?></label><?php
+                            $pp = ['id' => 'xr_user', 'name' => 'user_id', 'role' => 'read', 'contract' => $clmId, 'required' => true];
+                            require __DIR__ . '/../people-picker.php'; ?></div>
                         <div><label for="xr_until"><?php echo e(t('contracts.xr_until')); ?></label><input type="date" id="xr_until" name="until" required
                             min="<?php echo e(date('Y-m-d')); ?>" max="<?php echo e(ContractAccessService::readMaxDate()); ?>" value="<?php echo e(date('Y-m-d', strtotime('+7 days'))); ?>"></div>
                         <div style="flex:1; min-width:220px;"><label for="xr_reason"><?php echo e(t('contracts.acc_reason')); ?></label><input id="xr_reason" name="reason" maxlength="1000" required minlength="<?php echo (int)ContractPolicy::REASON_MIN; ?>" style="width:100%;"></div>

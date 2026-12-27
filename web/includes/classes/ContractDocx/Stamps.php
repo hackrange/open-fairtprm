@@ -64,8 +64,9 @@ trait ContractDocxStamps
     /**
      * The tracked text changes in the body that can be decided one by one:
      * an insertion, a deletion, or a deletion directly followed by an
-     * insertion from the same author (a replacement). Moves, paragraph-mark,
-     * table-row and formatting changes, nested changes and changes in
+     * insertion from the same author (a replacement), also a deletion inside
+     * someone's insertion. Moves, paragraph-mark, table-row and formatting
+     * changes, other nested changes and changes in
      * headers, footers and notes are counted in 'other' and left for Word.
      * Returns ['groups' => [[kind, author, date, removed, added, paragraph]], 'other' => n].
      */
@@ -81,6 +82,8 @@ trait ContractDocxStamps
                 $removed = ''; $added = '';
                 foreach ($g['els'] as $e) {
                     foreach ($x->query('.//w:delText | .//w:t | .//w:tab', $e) as $t) {
+                        // Struck by someone inside this insertion: listed as that change, not as added text.
+                        if ($e->localName === 'ins' && $x->query('ancestor::w:del', $t)->length) continue;
                         $txt = $t->localName === 'tab' ? "\t" : $t->textContent;
                         if ($e->localName === 'del') $removed .= $txt; else $added .= $txt;
                     }
@@ -89,7 +92,7 @@ trait ContractDocxStamps
                 $ctx = '';
                 if ($p) foreach ($x->query('.//w:t | .//w:delText', $p) as $t) { if ($x->query('ancestor::w:del', $t)->length === 0) $ctx .= $t->textContent; }
                 $out['groups'][] = ['kind' => $g['kind'], 'author' => self::wattr($g['els'][0], 'author'), 'date' => self::wattr($g['els'][0], 'date'),
-                                    'removed' => mb_substr($removed, 0, 2000), 'added' => mb_substr($added, 0, 2000), 'paragraph' => mb_substr($ctx, 0, 600)];
+                                    'removed' => mb_substr($removed, 0, ContractReviewService::EDIT_MAX), 'added' => mb_substr($added, 0, ContractReviewService::EDIT_MAX), 'paragraph' => mb_substr($ctx, 0, 600)];
             }
             $out['other'] = $other;
             foreach (self::revisionParts($names) as $n) {
@@ -155,13 +158,15 @@ trait ContractDocxStamps
                     continue;
                 }
                 $p = $groups[$i]['els'][0]->parentNode;
-                $touched[spl_object_id($p)][0] = $p;
-                $touched[spl_object_id($p)][1][$what] = true;
+                if ($p instanceof DOMElement && $p->localName === 'ins') $p = $p->parentNode;
+                if ($p) { $touched[spl_object_id($p)][0] = $p; $touched[spl_object_id($p)][1][$what] = true; }
                 foreach ($groups[$i]['els'] as $e) {
+                    if (!($in = $e->parentNode)) continue; // went with the change around it
                     $keep = ($e->localName === 'ins') === ($what === 'accept');
                     if ($keep) {
                         // Becomes ordinary text: unwrap; deleted text becomes text again.
-                        foreach (iterator_to_array($x->query('.//w:delText | .//w:delInstrText', $e)) as $t) {
+                        // Someone's deletion inside an accepted insertion stays a tracked deletion.
+                        foreach ($e->localName === 'ins' ? [] : iterator_to_array($x->query('.//w:delText | .//w:delInstrText', $e)) as $t) {
                             $n = $d->createElementNS(self::W, $t->localName === 'delText' ? 'w:t' : 'w:instrText');
                             $n->setAttribute('xml:space', 'preserve');
                             $n->appendChild($d->createTextNode($t->textContent));
@@ -169,7 +174,8 @@ trait ContractDocxStamps
                         }
                         while ($e->firstChild) $e->parentNode->insertBefore($e->firstChild, $e);
                     }
-                    $e->parentNode->removeChild($e);
+                    $in->removeChild($e);
+                    if (self::isIns($in) && !$x->query('./*', $in)->length && $in->parentNode) $in->parentNode->removeChild($in);
                 }
                 if ($what === 'accept') $acc++; else $rej++;
             }
@@ -268,10 +274,11 @@ trait ContractDocxStamps
         foreach ($all as $e) {
             $ln = $e->localName;
             $ok = ($ln === 'ins' || $ln === 'del')
-               && $e->parentNode instanceof DOMElement && $e->parentNode->localName === 'p'
-               && $x->query('./w:r', $e)->length > 0
-               && $x->query('./*[not(self::w:r)]', $e)->length === 0
-               && $x->query('.//w:ins | .//w:del | .//w:fldChar | .//w:instrText | .//w:delInstrText | .//w:drawing | .//w:object', $e)->length === 0;
+               // In the paragraph itself, or a deletion inside someone's insertion there.
+               && ($x->query('parent::w:p', $e)->length || ($ln === 'del' && $x->query('parent::w:ins/parent::w:p', $e)->length))
+               && $x->query('./w:r | ./w:del/w:r', $e)->length > 0
+               && $x->query($ln === 'ins' ? './*[not(self::w:r or self::w:del)] | ./w:del/*[not(self::w:r)]' : './*[not(self::w:r)]', $e)->length === 0
+               && $x->query('.//w:ins | .//w:fldChar | .//w:instrText | .//w:delInstrText | .//w:drawing | .//w:object', $e)->length === 0;
             if ($ok) { $simple[] = $e; continue; }
             // A paragraph mark inserted / deleted with whole-paragraph text is
             // settled with that text (resolveRevisions); not counted twice.
@@ -284,7 +291,7 @@ trait ContractDocxStamps
             if (isset($skip[$k])) continue;
             $g = ['kind' => $e->localName === 'ins' ? 'insert' : 'delete', 'els' => [$e]];
             if ($e->localName === 'del' && isset($simple[$k + 1])) {
-                $n = $e->nextSibling;
+                $n = $e->nextSibling ?? (self::isIns($e->parentNode) ? $e->parentNode->nextSibling : null);
                 while ($n && ($n instanceof DOMText ? trim($n->data) === '' : in_array($n->localName, ['proofErr', 'bookmarkStart', 'bookmarkEnd', 'commentRangeStart', 'commentRangeEnd'], true))) $n = $n->nextSibling;
                 if ($n === $simple[$k + 1] && $n->localName === 'ins' && self::wattr($n, 'author') === self::wattr($e, 'author')) {
                     $g = ['kind' => 'replace', 'els' => [$e, $n]];
@@ -326,7 +333,7 @@ trait ContractDocxStamps
             foreach ($x->query('./w:t | ./w:tab', $r) as $t) $text .= $t->localName === 'tab' ? "\t" : $t->textContent;
             // Editable (true): a run straight in the paragraph, or in this
             // author's own pending insertion straight in the paragraph.
-            // 'theirs': in another author's insertion (decide it first).
+            // 'theirs': in another author's insertion (struck inside it, never removed).
             // false: links, fields, content controls, tabs.
             $par = $r->parentNode;
             $simple = $x->query('./w:tab | ./w:fldChar | ./w:instrText', $r)->length === 0;
@@ -341,6 +348,17 @@ trait ContractDocxStamps
     private static function isIns($n): bool
     {
         return $n instanceof DOMElement && $n->namespaceURI === self::W && $n->localName === 'ins';
+    }
+
+    /** Split someone's insertion after $node: what follows goes to a second one like it, so new text can go between. */
+    private static function splitInsAfter(DOMElement $ins, DOMNode $node, int $nextId): int
+    {
+        if (!$node->nextSibling) return $nextId;
+        $rest = $ins->cloneNode(false);
+        $rest->setAttributeNS(self::W, 'w:id', (string)$nextId++);
+        while ($node->nextSibling) $rest->appendChild($node->nextSibling);
+        $ins->parentNode->insertBefore($rest, $ins->nextSibling);
+        return $nextId;
     }
 
     /** Split $run after $at characters; $run keeps the head, the new run (returned) the tail. */

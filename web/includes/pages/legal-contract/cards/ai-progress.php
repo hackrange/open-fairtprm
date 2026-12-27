@@ -6,4 +6,4 @@
         <ul class="clm-ap-lines" data-ap="lines"></ul>
         <p class="clm-small" data-ap="note"></p>
     </dialog>
-    <script src="app/js/contract-ai-run.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/contract-ai-run.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>

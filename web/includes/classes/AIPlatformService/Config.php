@@ -232,6 +232,17 @@ trait AIPlatformServiceConfig
     }
 
     /**
+     * Opens the session again after an AI call, without sending its cookie: another tab may have been given a new ID
+     * meanwhile, and the old one would sign the user out. Then the request ends with the values it had, unsaved.
+     */
+    private static function reopenSession(string $id, array $values): void {
+        session_start(['cache_limiter' => '', 'use_cookies' => '0']);
+        if (session_id() === $id) return;
+        $_SESSION = $values;
+        register_shutdown_function(function () { if (session_status() === PHP_SESSION_ACTIVE) session_destroy(); });
+    }
+
+    /**
      * Send a chat completion request to the active AI platform.
      * This is the unified method that works with both OpenWebUI and LibreChat.
      *
@@ -257,11 +268,12 @@ trait AIPlatformServiceConfig
             return ['success' => false, 'content' => null, 'error' => $blocked, 'budget_blocked' => true];
         }
         $t0 = microtime(true);
+        $sid = (string)session_id(); $values = $_SESSION ?? [];
         $reopen = self::releaseSession();
         try {
             $res = $this->dispatchChatCompletion($messages, $options);
         } finally {
-            if ($reopen) session_start(['cache_limiter' => '']);
+            if ($reopen) self::reopenSession($sid, $values);
         }
         $res['cost_usd'] = $this->logUsage($feature, $options, $messages, $res, (int)round((microtime(true) - $t0) * 1000), false);
         return $res;

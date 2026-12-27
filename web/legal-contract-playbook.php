@@ -98,11 +98,11 @@ function pbForm(array $p, string $csrfToken): void
             <div style="display:flex; align-items:flex-end;"><label style="display:flex; gap:6px; align-items:center; font-weight:500;">
                 <input type="checkbox" name="is_active" value="1" style="width:auto;"<?php echo (!$id || !empty($p['is_active'])) ? ' checked' : ''; ?>> <?php echo e(t('contracts.pb_f_active')); ?></label></div>
             <div class="wide"><label for="<?php echo $pre; ?>preferred"><?php echo e(t('contracts.pb_f_preferred')); ?></label>
-                <textarea id="<?php echo $pre; ?>preferred" name="preferred" rows="3" maxlength="4000" required><?php echo e($p['preferred'] ?? ''); ?></textarea></div>
+                <textarea id="<?php echo $pre; ?>preferred" name="preferred" rows="3" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>" required><?php echo e($p['preferred'] ?? ''); ?></textarea></div>
             <div class="wide"><label for="<?php echo $pre; ?>fallback"><?php echo e(t('contracts.pb_f_fallback')); ?></label>
-                <textarea id="<?php echo $pre; ?>fallback" name="fallback" rows="2" maxlength="4000"><?php echo e($p['fallback'] ?? ''); ?></textarea></div>
+                <textarea id="<?php echo $pre; ?>fallback" name="fallback" rows="2" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>"><?php echo e($p['fallback'] ?? ''); ?></textarea></div>
             <div class="wide"><label for="<?php echo $pre; ?>red"><?php echo e(t('contracts.pb_f_red_line')); ?></label>
-                <textarea id="<?php echo $pre; ?>red" name="red_line" rows="2" maxlength="4000"><?php echo e($p['red_line'] ?? ''); ?></textarea></div>
+                <textarea id="<?php echo $pre; ?>red" name="red_line" rows="2" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>"><?php echo e($p['red_line'] ?? ''); ?></textarea></div>
             <div class="wide"><span class="pb-label"><?php echo e(t('contracts.pb_f_types')); ?></span>
                 <div class="pb-types">
                 <?php foreach (ContractService::TYPES as $tp): ?>
@@ -111,7 +111,7 @@ function pbForm(array $p, string $csrfToken): void
                 </div>
                 <div class="clm-small"><?php echo e(t('contracts.pb_types_help')); ?></div></div>
             <div class="wide"><label for="<?php echo $pre; ?>model"><?php echo e(t('contracts.pb_f_model')); ?></label>
-                <textarea id="<?php echo $pre; ?>model" name="model_clause" rows="4" maxlength="4000"><?php echo e($p['model_clause'] ?? ''); ?></textarea>
+                <textarea id="<?php echo $pre; ?>model" name="model_clause" rows="4" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>"><?php echo e($p['model_clause'] ?? ''); ?></textarea>
                 <div class="clm-small"><?php echo e(t('contracts.pb_model_help')); ?></div></div>
             <?php $trig = ContractVendorRisk::triggers($p); ?>
             <div class="wide"><span class="pb-label"><?php echo e(t('contracts.pb_f_triggers')); ?></span>

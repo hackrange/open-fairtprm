@@ -443,6 +443,7 @@ function csMsg(string $key, string $detail): string
         </div>
 <?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
+    <script src="app/js/people-picker.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
 </body>
 </html>

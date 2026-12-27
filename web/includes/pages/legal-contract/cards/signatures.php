@@ -154,6 +154,7 @@
                                 <button type="button" class="clm-sd-tool" data-kind="<?php echo e($k); ?>" title="<?php echo e(t('contracts.sd_tool_help')); ?>"><?php echo e(t('contracts.sd_kind_' . $k)); ?></button>
                                 <?php endforeach; ?>
                             </span>
+                            <?php if ($clmDesign['lines']): ?><button type="button" class="clm-btn clm-btn-outline clm-btn-sm" id="sdLines"><?php echo e(t('contracts.sd_lines')); ?></button><?php endif; ?>
                         </div>
                         <div class="clm-sd-legend clm-small"><span class="clm-sd-swatch clm-sd-tagsw"></span> <?php echo e(t('contracts.sd_tags_legend')); ?></div>
                         <div class="clm-sd-pages" id="sdPages"
@@ -164,7 +165,7 @@
                                  'side' => t('contracts.sd_signer_side', '{signer}', '{side}'), 'named' => t('contracts.sd_signer_named', '{signer}', '{name}'),
                                  'kinds' => array_combine(ContractSignSpots::KINDS, array_map(fn($k) => t('contracts.sd_kind_' . $k), ContractSignSpots::KINDS)),
                                  'remove' => t('contracts.sd_remove'), 'page' => t('contracts.sd_page', '{n}'), 'count' => t('contracts.sd_count', '{n}'),
-                                 'unsaved' => t('contracts.sd_unsaved'), 'overlap' => t('contracts.sd_overlap'), 'overlap_save' => t('contracts.sd_overlap_save'), 'tag' => t('contracts.sd_tag'), 'field' => t('contracts.sd_field_label', '{kind}', '{signer}'),
+                                 'unsaved' => t('contracts.sd_unsaved'), 'overlap' => t('contracts.sd_overlap'), 'overlap_save' => t('contracts.sd_overlap_save'), 'tag' => t('contracts.sd_tag'), 'nosign' => t('contracts.sd_nosign', '{who}'), 'field' => t('contracts.sd_field_label', '{kind}', '{signer}'),
                              ], JSON_UNESCAPED_UNICODE)); ?>"></div>
                         <noscript><p class="clm-small"><?php echo e(t('contracts.sd_noscript')); ?></p></noscript>
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="sdForm" class="clm-sd-save">
@@ -182,6 +183,7 @@
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="signForm" data-disable-on-submit>
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="sign_create">
+                            <input type="hidden" name="layout" id="signLayout" value="">
                             <p class="clm-banner clm-banner-sign" id="signNotSent"><?php echo e(t('contracts.sign_not_sent')); ?></p>
                             <?php $clmViaDs = ContractDocuSignService::ready(); $clmViaAs = ContractAdobeSignService::ready(); if ($clmViaDs || $clmViaAs): ?>
                             <fieldset id="signVia" style="border:0; padding:0; margin:6px 0;"><legend style="font-size:13px; font-weight:500;"><?php echo e(t('contracts.ds_via_label')); ?></legend>

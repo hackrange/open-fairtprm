@@ -55,11 +55,7 @@ trait ContractRenewalServiceTerms
     /** Procurement / sourcing owners: procurement members plus the legal-side owners. */
     public function procurementOwnerCandidates(): array
     {
-        $seen = [];
-        foreach ($this->svc->groupMembers('procurement') as $u) $seen[(int)$u['id']] = $u;
-        foreach ($this->svc->ownerCandidates() as $u) $seen[(int)$u['id']] = $u;
-        uasort($seen, fn($a, $b) => strcasecmp((string)$a['full_name'], (string)$b['full_name']));
-        return array_values($seen);
+        return array_values(ContractPeople::all($this->db, 'procurement_owner'));
     }
 
     /**
@@ -111,7 +107,8 @@ trait ContractRenewalServiceTerms
         if ($type !== 'auto') $out['renewal_term_months'] = null;
         if (array_key_exists('procurement_owner_id', $in)) {
             $o = (int)$in['procurement_owner_id'];
-            if ($o && !in_array($o, array_map(fn($u) => (int)$u['id'], $this->procurementOwnerCandidates()), true)) {
+            // An owner who has since left stays until someone else is chosen: saving other terms neither fails nor drops them.
+            if ($o && $o !== (int)($current['procurement_owner_id'] ?? 0) && !in_array($o, array_map(fn($u) => (int)$u['id'], $this->procurementOwnerCandidates()), true)) {
                 throw new InvalidArgumentException('contracts.err_owner');
             }
             $out['procurement_owner_id'] = $o ?: null;

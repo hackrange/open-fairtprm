@@ -1,7 +1,6 @@
 <?php // Legal contract page, card #timeline: steps with the time each took, and who the contract waits on. Page scope variables.
 $tlSvc = new ContractTimeline($db, $clmSvc);
 $tl = $tlSvc->history($clm);
-$tlWaits = $clmInactive ? [] : ($tlSvc->waits([$clm])[(int)$clmId] ?? []);
 $tlPic = new UserPicture($db);
 $tlPic->preload(array_column($tlWaits, 'user_id'));
 $tlParties = array_unique(array_column($tlWaits, 'party'));

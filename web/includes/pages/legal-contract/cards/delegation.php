@@ -17,20 +17,18 @@
                         <?php endforeach; ?>
                     </ul>
                     <?php endif; ?>
-                    <?php $delegatedIds = array_map(fn($d) => (int)$d['user_id'], $clmDelegates);
-                          $grantable = array_filter($clmProcurement, fn($u) => !in_array((int)$u['id'], $delegatedIds, true)); ?>
                     <?php if (in_array($clm['status'], ContractService::CLOSED, true)): ?>
                     <p class="clm-small" id="delegationClosed"><?php echo e(t('contracts.err_delegate_closed')); ?></p>
-                    <?php elseif ($grantable): ?>
+                    <?php elseif ($clmPeople->any($clmCtx, 'delegate', $clm)): ?>
                     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="delegate">
-                        <div><label for="g_user"><?php echo e(t('contracts.delegate_to')); ?></label><select id="g_user" name="user_id">
-                            <?php foreach ($grantable as $u): ?><option value="<?php echo (int)$u['id']; ?>"><?php echo e($u['full_name'] ?: $u['username']); ?></option><?php endforeach; ?>
-                        </select></div>
+                        <div><label for="g_user"><?php echo e(t('contracts.delegate_to')); ?></label><?php
+                            $pp = ['id' => 'g_user', 'name' => 'user_id', 'role' => 'delegate', 'contract' => $clmId, 'required' => true];
+                            require __DIR__ . '/../people-picker.php'; ?></div>
                         <button type="submit" class="clm-btn"><?php echo e(t('contracts.delegate_btn')); ?></button>
                     </form>
-                    <?php elseif (!$clmProcurement): ?>
+                    <?php elseif (!$clmDelegates): ?>
                     <p class="clm-small"><?php echo e(t('contracts.no_procurement')); ?></p>
                     <?php endif; ?>
                 </div>

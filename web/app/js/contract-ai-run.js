@@ -1,7 +1,7 @@
 /**
  * Contract page: a window that shows what the AI is doing.
  *
- * A form with data-ai-run (the AI review, the final review) is sent in the background; until its answer is in, the
+ * A form or button with data-ai-run (the AI review, the final review, several drafts) is sent in the background; until its answer is in, the
  * steps are read from api/contract-ai-progress.php and shown one per line. A button or form with data-ai-wait (drafting
  * edits, a question) is sent as usual, and the window shows its text until the next page loads.
  *
@@ -53,11 +53,13 @@
         part('bar').value = done;
     };
 
-    async function run(form) {
+    async function run(form, button) {
         const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
         const data = new FormData(form);
         data.append('progress', id);
-        open(form.dataset.aiRun, box.dataset.note);
+        const by = button && button.dataset.aiRun ? button : form;
+        if (by === button && button.name) data.append(button.name, button.value);
+        open(by.dataset.aiRun, box.dataset.note);
         let answered = false;
         let lost = false;
         fetch(form.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin', redirect: 'manual' })
@@ -76,7 +78,7 @@
         // Load the page again: it shows the result, or what went wrong.
         const to = new URL(form.action);
         if (data.get('version_id')) to.searchParams.set('ai', data.get('version_id'));
-        to.hash = form.dataset.aiTo;
+        to.hash = by.dataset.aiTo;
         window.history.replaceState(null, '', to);
         window.location.reload();
     }
@@ -87,7 +89,7 @@
     document.addEventListener('submit', (e) => {
         const form = e.target;
         if (e.defaultPrevented) return;
-        if (form.dataset.aiRun) { e.preventDefault(); run(form); return; }
+        if (form.dataset.aiRun || (e.submitter && e.submitter.dataset.aiRun)) { e.preventDefault(); run(form, e.submitter); return; }
         const wait = (e.submitter && e.submitter.dataset.aiWait) || form.dataset.aiWait;
         if (wait) open(wait, box.dataset.wait);
     });

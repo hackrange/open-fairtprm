@@ -236,8 +236,8 @@ trait ContractDocxRevisions
                     if ($len === 0) continue;
                     if ($re <= $start) { $insertAfter = $run; continue; }
                     if ($rs >= $end) break;
-                    if ($plain === 'theirs') throw new ContractDocxException('contracts.err_apply_theirs');
-                    if ($plain !== true) throw new ContractDocxException('contracts.err_apply_complex');
+                    // Inside someone else's insertion: struck there, as Word does; their change stays visible.
+                    if ($plain !== true && $plain !== 'theirs') throw new ContractDocxException('contracts.err_apply_complex');
                     $cut1 = max(0, $start - $rs); $cut2 = min($len, $end - $rs);
                     if ($cut1 > 0) { $run = self::splitRun($d, $run, $cut1, $text); $text = mb_substr($text, $cut1); $len = mb_strlen($text); $cut2 -= $cut1; }
                     if ($cut2 < $len) self::splitRun($d, $run, $cut2, $text);
@@ -312,6 +312,7 @@ trait ContractDocxRevisions
                 $top = function (DOMNode $n) use ($target) { while ($n->parentNode && $n->parentNode !== $target) $n = $n->parentNode; return $n; };
                 if ($covered) {
                     $anchor = $top(end($covered)->parentNode);
+                    if (self::isIns($anchor)) $nextId = self::splitInsAfter($anchor, end($covered)->parentNode, $nextId);
                     $target->insertBefore($ins, $anchor->nextSibling);
                 } elseif ($insertAfter) {
                     $anchor = $top($insertAfter);

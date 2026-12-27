@@ -220,7 +220,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
     cp -p  $pp/errors/403.html $pp/errors/404.html /var/www/html/errors/; \
     rm -f  /var/www/html/includes/admin/ai-platform.php; \
     mkdir -p /var/www/html/app/js; \
-    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/contract-ai-run.js $pp/app/js/contract-edit.js $pp/app/js/vendor-picker.js $pp/app/js/vendor-search.js $pp/app/js/table-sort.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/event-handlers.js $pp/app/js/core.min.js /var/www/html/app/js/; \
+    cp -p  $pp/app/js/phone-input.js $pp/app/js/vat-input.js $pp/app/js/template-builder.js $pp/app/js/mobile-nav.js $pp/app/js/contract-sign.js $pp/app/js/contract-sign-designer.js $pp/app/js/signatures-pending.js $pp/app/js/contract-import.js $pp/app/js/contract-ai-run.js $pp/app/js/contract-clause-batch.js $pp/app/js/contract-tabs.js $pp/app/js/contract-view.js $pp/app/js/contract-edit.js $pp/app/js/vendor-picker.js $pp/app/js/people-picker.js $pp/app/js/vendor-search.js $pp/app/js/table-sort.js $pp/app/js/domain-input.js $pp/app/js/clm-dashboard.js $pp/app/js/theme-mode.js $pp/app/js/command-palette.js $pp/app/js/event-handlers.js $pp/app/js/core.min.js /var/www/html/app/js/; \
     # The email template editor: Jodit (MIT), served from the webroot. It replaces
     # TinyMCE 6.8.5, whose open advisories are fixed only in the GPL-licensed 7.x.
     rm -rf /var/www/html/app/vendor/tinymce; \
@@ -300,7 +300,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
            $pp/grc-framework-report.php $pp/grc-frameworks.php $pp/grc-gaps.php \
            $pp/grc-monitors.php $pp/grc-policies.php $pp/grc-risks.php \
            $pp/grc-tasks.php $pp/admin.php $pp/index.php $pp/login.php $pp/profile.php \
-           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-import.php $pp/legal-contract-edit.php $pp/signatures-pending.php $pp/my-clm-tasks.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/legal-clm-dashboard.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
+           $pp/procurement-contracts.php $pp/procurement-cyber-status.php $pp/legal-ccpa-vendors.php $pp/legal-contracts.php $pp/legal-contract.php $pp/legal-contract-import.php $pp/legal-contract-edit.php $pp/legal-contract-view.php $pp/signatures-pending.php $pp/my-clm-tasks.php $pp/legal-contract-playbook.php $pp/legal-clm-settings.php $pp/legal-clm-dashboard.php $pp/contract-portal.php $pp/contract-sign.php $pp/shadow-saas.php $pp/shadow-saas-new.php $pp/shadow-saas-posture.php $pp/shadow-saas-itdr.php $pp/shadow-saas-ai-apps.php $pp/shadow-saas-ai-agents.php $pp/shadow-saas-ai-dashboard.php $pp/shadow-saas-compliance.php $pp/shadow-saas-requests.php $pp/shadow-saas-request.php $pp/grip-saas-users.php \
            $pp/vendor-assessment.php $pp/vendor-assessments.php \
            $pp/vendor-assessment-view.php $pp/vendor-detailed-summary.php \
            $pp/vendor-domains.php $pp/vendor-onboarding-list.php \
@@ -499,6 +499,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/ContractSignatureService.php \
         /var/www/html/includes/classes/ContractSignature/SignerFlow.php \
         /var/www/html/includes/classes/ContractSignature/Layout.php \
+        /var/www/html/includes/classes/ContractSignature/AdobeFields.php \
         /var/www/html/includes/classes/ContractSignature/Finalize.php \
         /var/www/html/includes/classes/ContractSeal.php \
         /var/www/html/includes/classes/ContractOtp.php \
@@ -522,6 +523,8 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/pages/legal-clm-settings/adobesign-card.php /var/www/html/includes/pages/legal-clm-settings/adobesign-actions.php /var/www/html/includes/pages/legal-clm-settings/adobesign-return.php \
         /var/www/html/includes/pages/legal-contract/cards/adobesign.php \
         /var/www/html/api/contract-vendor-search.php /var/www/html/app/js/vendor-picker.js /var/www/html/includes/pages/legal-contract/vendor-picker.php \
+        /var/www/html/api/contract-people-search.php /var/www/html/app/js/people-picker.js /var/www/html/includes/pages/legal-contract/people-picker.php /var/www/html/includes/classes/ContractPeople.php \
+        /var/www/html/includes/classes/ContractNextStep.php /var/www/html/includes/pages/legal-contract/next-step.php \
         /var/www/html/includes/classes/ContractFiledDates.php \
         /var/www/html/includes/classes/ContractNoticeService.php \
         /var/www/html/includes/classes/ContractVendorRisk.php /var/www/html/includes/classes/ContractSharePoint.php \
@@ -534,7 +537,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/classes/ContractRenewalService.php /var/www/html/includes/classes/ContractRunbooks.php /var/www/html/includes/classes/PqcProbe.php \
         /var/www/html/includes/classes/ContractInsightsService.php \
         /var/www/html/legal-clm-dashboard.php \
-        /var/www/html/my-clm-tasks.php /var/www/html/legal-contract-edit.php /var/www/html/api/contract-edit.php /var/www/html/api/contract-ai-progress.php /var/www/html/signatures-pending.php /var/www/html/includes/pages/signatures-pending/actions.php \
+        /var/www/html/my-clm-tasks.php /var/www/html/legal-contract-edit.php /var/www/html/legal-contract-view.php /var/www/html/api/contract-edit.php /var/www/html/api/contract-ai-progress.php /var/www/html/signatures-pending.php /var/www/html/includes/pages/signatures-pending/actions.php \
         /var/www/html/api/signature-pending-file.php /var/www/html/api/my-signature.php \
         /var/www/html/cron/clm-renewals.php \
         /usr/local/lib/fairtprm/clm_office.py \
@@ -750,7 +753,7 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/includes/contact-fields.php \
         /var/www/html/app/js/phone-input.js \
         /var/www/html/app/js/contract-sign.js \
-        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/contract-edit.js /var/www/html/app/js/contract-ai-run.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js /var/www/html/app/js/event-handlers.js /var/www/html/includes/classes/SignInRules.php /var/www/html/includes/classes/ScoreGrade.php /var/www/html/includes/classes/CertificateReminders.php /var/www/html/includes/classes/AssessmentNotice.php /var/www/html/includes/classes/DashboardData.php /var/www/html/cron/certificate-reminders.php \
+        /var/www/html/app/js/domain-input.js /var/www/html/app/js/contract-sign-designer.js /var/www/html/app/js/signatures-pending.js /var/www/html/app/js/contract-import.js /var/www/html/app/js/contract-edit.js /var/www/html/app/js/contract-ai-run.js /var/www/html/app/js/contract-clause-batch.js /var/www/html/app/js/contract-tabs.js /var/www/html/app/js/contract-view.js /var/www/html/app/js/clm-dashboard.js /var/www/html/app/js/theme-mode.js /var/www/html/app/js/command-palette.js /var/www/html/app/js/event-handlers.js /var/www/html/includes/classes/SignInRules.php /var/www/html/includes/classes/ScoreGrade.php /var/www/html/includes/classes/CertificateReminders.php /var/www/html/includes/classes/AssessmentNotice.php /var/www/html/includes/classes/DashboardData.php /var/www/html/cron/certificate-reminders.php \
         /var/www/html/app/css/dark/base.css /var/www/html/app/css/dark/bootstrap.css \
         /var/www/html/app/js/vat-input.js /var/www/html/app/js/vendor-search.js /var/www/html/app/js/table-sort.js \
         /var/www/html/api/vat-validate.php \

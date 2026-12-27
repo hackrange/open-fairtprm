@@ -68,10 +68,11 @@ $aprWhen = function (array $r): string {
                                     <optgroup label="<?php echo e(t('contracts.apr_opt_groups')); ?>">
                                         <?php foreach (ContractApprovalRouting::groups() as $ag): ?><option value="g:<?php echo e($ag); ?>"><?php echo e((string)($aprGroups[$ag] ?? $ag)); ?></option><?php endforeach; ?>
                                     </optgroup>
-                                    <optgroup label="<?php echo e(t('contracts.apr_opt_users')); ?>">
-                                        <?php foreach ($aprPeople as $au): ?><option value="u:<?php echo (int)$au['id']; ?>"><?php echo e($au['full_name'] ?: $au['username']); ?></option><?php endforeach; ?>
-                                    </optgroup>
+                                    <option value="person"><?php echo e(t('contracts.apr_opt_users')); ?></option>
                                 </select></div>
+                            <div data-pp-when="aprApprover=person" hidden><label for="aprPerson"><?php echo e(t('contracts.apr_opt_users')); ?></label>
+                                <?php $pp = ['id' => 'aprPerson', 'name' => 'approver_user', 'role' => 'rule_setting', 'required' => true];
+                                require __DIR__ . '/../legal-contract/people-picker.php'; ?></div>
                         </div>
                         <button type="submit" class="clm-btn" id="aprAdd"><?php echo e(t('contracts.apr_add_btn')); ?></button>
                     </form>

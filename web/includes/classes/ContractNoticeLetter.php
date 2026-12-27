@@ -172,6 +172,13 @@ class ContractNoticeLetter
         return $this->svc->groupMembers('procurement');
     }
 
+    /** Name of the procurement owner when they can take the letter, else ''. */
+    public function handoffSuggestion(array $k): string
+    {
+        foreach ($this->handoffCandidates() as $u) if ((int)$u['id'] === (int)($k['procurement_owner_id'] ?? 0)) return (string)($u['full_name'] ?: $u['username']);
+        return '';
+    }
+
     /** The letter as a PDF. Legal side any time; other viewers once it is handed off or sent. Logged, except draft previews. */
     public function pdf(array $c, int $contractId, int $letterId): array
     {

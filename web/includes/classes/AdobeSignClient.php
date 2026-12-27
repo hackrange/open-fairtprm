@@ -363,6 +363,14 @@ class AdobeSignClient
         return $id;
     }
 
+    /** Put the fields on a draft agreement. All of them in one call: it is this call that sends the agreement out. */
+    public function setFields(string $id, array $fields): void
+    {
+        if (!self::isId($id)) throw new AdobeSignException('contracts.as_err_request', 'id');
+        $r = $this->api('PUT', '/agreements/' . rawurlencode($id) . '/formFields', ['fields' => $fields]);
+        if (!in_array($r['status'], [200, 201, 204], true)) $this->fail($r);
+    }
+
     /**
      * The agreement created with this external id, if Acrobat Sign has one. Looks through the newest agreements of
      * the signed-in user (a few pages); matches the external id, or the reference written into the agreement name.

@@ -62,7 +62,7 @@ trait ContractReviewServiceAnswers
         $edits = [];
         foreach ($indexes as $i) {
             $sg = $sugs[$i] ?? null;
-            if (!is_array($sg) || empty($sg['applicable']) || !empty($sg['applied_version'])) throw new InvalidArgumentException('contracts.err_apply_none');
+            if (!is_array($sg) || empty($sg['applicable']) || !empty($sg['applied_version']) || self::cutEdit($sg)) throw new InvalidArgumentException('contracts.err_apply_none');
             $para = $paras[(int)$sg['paragraph'] - 1] ?? null;
             if ($para === null) throw new RuntimeException('contracts.err_apply_not_found');
             $after = (string)$sg['after'];
@@ -113,18 +113,21 @@ trait ContractReviewServiceAnswers
         $suggestions = [];
         foreach (array_slice(is_array($d['suggestions'] ?? null) ? $d['suggestions'] : [], 0, $maxSug) as $sg) {
             if (!is_array($sg) || !is_string($sg['after'] ?? null)) continue;
-            $before = is_string($sg['before'] ?? null) ? mb_substr(trim($sg['before']), 0, 600) : '';
+            $before = is_string($sg['before'] ?? null) ? trim($sg['before']) : '';
             if ($before === '' && trim($sg['after']) === '') continue; // no new text is a deletion, which needs the old text
-            $after = mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $sg['after']) ?? ''), 0, 2000);
+            $after = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $sg['after']) ?? '');
+            // Kept whole, or shown shortened and never applied.
+            $whole = mb_strlen($before) <= self::EDIT_MAX && mb_strlen($after) <= self::EDIT_MAX;
+            if (!$whole) [$before, $after] = array_map(fn($x) => mb_strlen($x) > self::EDIT_MAX ? mb_substr($x, 0, self::EDIT_MAX) . ' [...]' : $x, [$before, $after]);
             $n = (int)($sg['paragraph'] ?? $sg['after_paragraph'] ?? 0);
             $para = ($n >= 1 && $n <= $maxN) ? (string)$paras[$n - 1]['text'] : '';
-            $applicable = $para !== '' && ($before === '' || (!preg_match('/\.\.\.|\x{2026}/u', $before) && mb_substr_count($para, $before) === 1));
+            $applicable = $whole && $para !== '' && ($before === '' || (!preg_match('/\.\.\.|\x{2026}/u', $before) && mb_substr_count($para, $before) === 1));
             $suggestions[] = ['paragraph' => $para !== '' ? $n : 0, 'before' => $before, 'after' => $after,
                               'why' => is_string($sg['why'] ?? null) ? mb_substr(trim($sg['why']), 0, 500) : '',
-                              'applicable' => $applicable];
+                              'applicable' => $applicable, 'whole' => true];
         }
         $basis = in_array($d['basis'] ?? '', self::ASK_BASIS, true) ? $d['basis'] : 'partial';
-        return ['answer' => mb_substr(trim($d['answer']), 0, 4000), 'basis' => $basis, 'quotes' => $quotes, 'suggestions' => $suggestions];
+        return ['answer' => mb_substr(trim($d['answer']), 0, self::EDIT_MAX), 'basis' => $basis, 'quotes' => $quotes, 'suggestions' => $suggestions];
     }
 
     /** The JSON answer for one task, or null when it is missing or cut off. */
@@ -179,8 +182,8 @@ trait ContractReviewServiceAnswers
             $needsQuote = in_array($status, ['meets', 'fallback', 'deviates'], true);
             $verified = $quote === '' ? !$needsQuote : self::quoteFound($quote, $hay);
             $clauses[] = ['key' => $p['clause_key'], 'status' => $status, 'quote' => $quote, 'verified' => $verified,
-                          'paragraphs' => $nums($cl['paragraphs'] ?? []), 'analysis' => $str($cl['analysis'] ?? '', 2000),
-                          'suggestion' => $str($cl['suggestion'] ?? '', 3000)];
+                          'paragraphs' => $nums($cl['paragraphs'] ?? []), 'analysis' => $str($cl['analysis'] ?? '', self::EDIT_MAX),
+                          'suggestion' => mb_strlen($str($cl['suggestion'] ?? '', self::EDIT_MAX + 1)) > self::EDIT_MAX ? '' : $str($cl['suggestion'] ?? '', self::EDIT_MAX)];
         }
 
         $known = [];

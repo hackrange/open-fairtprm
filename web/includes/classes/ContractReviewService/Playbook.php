@@ -51,7 +51,7 @@ trait ContractReviewServicePlaybook
             if (!in_array($t, ContractService::TYPES, true)) throw new InvalidArgumentException('contracts.err_type');
             $types[] = $t;
         }
-        $txt = fn($k) => mb_substr(trim((string)($in[$k] ?? '')), 0, 4000);
+        $txt = fn($k) => ContractService::wholeText((string)($in[$k] ?? ''), self::EDIT_MAX);
         if ($txt('preferred') === '') throw new InvalidArgumentException('contracts.err_pb_preferred');
         $row = [
             'title' => $title, 'severity' => $sev, 'contract_types' => implode(',', array_unique($types)),

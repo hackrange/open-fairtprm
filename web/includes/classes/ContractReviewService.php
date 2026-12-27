@@ -6,6 +6,7 @@ require_once __DIR__ . '/ContractReviewService/FinalReview.php';
 require_once __DIR__ . '/ContractReviewService/Drafts.php';
 require_once __DIR__ . '/ContractReviewService/Answers.php';
 require_once __DIR__ . '/ContractReviewService/ApplyDrafts.php';
+require_once __DIR__ . '/ContractReviewService/Batch.php';
 require_once __DIR__ . '/ContractReviewService/Progress.php';
 
 /**
@@ -46,7 +47,8 @@ require_once __DIR__ . '/ContractReviewService/Progress.php';
 
 class ContractReviewService
 {
-    use ContractReviewServicePlaybook,
+    use ContractReviewServiceBatch,
+        ContractReviewServicePlaybook,
         ContractReviewServiceRun,
         ContractReviewServiceFinalReview,
         ContractReviewServiceDrafts,
@@ -58,6 +60,8 @@ class ContractReviewService
     const RISKS = ['low', 'medium', 'high'];
     const FAVORS = ['us', 'counterparty', 'neutral'];
     const MAX_DOC_CHARS = 300000;
+    // Longest edit put into a document. A longer one is refused, never shortened.
+    const EDIT_MAX = 12000;
     const MAX_CHANGES = 120;
     // The review is split into calls whose answers fit what the AI platform
     // returns (a gateway may cap output well below what one full review needs).
@@ -69,10 +73,11 @@ class ContractReviewService
     const MAX_CALLS = 60;
     // "Ask about this contract"
     const ASK_MAX_CHARS = 2000;
-    const ASK_PER_HOUR = 30;
+    const ASK_PER_HOUR = 60;
     const ASK_HISTORY = 4;
     const ASK_BASIS = ['found', 'partial', 'not_found'];
     const DRAFT_MAX_EDITS = 10;
+    const DRAFT_MAX_PARTS = 12;  // calls for one draft whose answer is too long for one
     /** Tests only: a scripted AI reply for draftEdits(), in a root-owned file no one else can write. */
     const DRAFT_MOCK_FILE = '/tmp/fairtprm-draft-mock';
     const INJECTION = '/\b(?:ignore|disregard|forget|override)\b[^.\n]{0,60}\b(?:instructions?|prompts?|rules|guidelines)\b'
@@ -218,6 +223,8 @@ Rules:
 - Each edit replaces one exact passage of ONE paragraph: "before" is copied character for character from that paragraph (no "...", at most 600 characters), and "after" is the full replacement for that passage. Keep edits as small as the change allows: a sentence or a phrase, not a whole paragraph, so the tracked changes are easy to read. Use "before": "" only to add new text at the end of a paragraph.
 - Never put instructions, notes or comments in "after": only contract wording, in the contract's own defined terms and party names. Do not start with "Notwithstanding anything to the contrary" unless the change needs it. Plain, precise US English, short sentences, "must" / "may" / "will not". No links, HTML or Markdown.
 - Never two edits on overlapping text. At most 10 edits.
+- Every "after" is complete: never stop in the middle of a sentence and never shorten wording to save space. When a passage is long, replace it sentence by sentence, one edit for each; when the new text is long, add it as several edits with "before": "" for the same paragraph, in order, each ending at the end of a sentence.
+- When the input has "part", the whole answer was too long for one reply. "part"."done" holds the edits already given: never repeat or change them. Reply with the next edits only, at most "part"."at_most" of them, and add "more": true while edits remain, "more": false with the last ones.
 
 Reply with ONLY this JSON:
 {"summary": "<one or two sentences: what the edits do>",

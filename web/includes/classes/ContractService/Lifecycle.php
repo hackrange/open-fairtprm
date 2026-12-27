@@ -24,7 +24,7 @@ trait ContractServiceLifecycle
             if (in_array((string)$contract['status'], self::NO_UPLOAD, true)) throw new RuntimeException('contracts.err_locked');
             $source = 'counterparty';
             $basedOn = null;
-        } elseif (!$this->canUpload($c, $contract)) {
+        } elseif (!$this->canUpload($c, $contract) && $this->savingReview !== $id) {
             throw new RuntimeException('contracts.err_locked');
         }
         if (!in_array($source, ['internal', 'counterparty'], true)) throw new InvalidArgumentException('contracts.err_source');

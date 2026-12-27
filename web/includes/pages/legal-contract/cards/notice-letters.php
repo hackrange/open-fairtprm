@@ -69,9 +69,10 @@ $nlEndBox = function (array $l) use ($nlOfferEnd) {
                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                                 <input type="hidden" name="op" value="letter_handoff"><input type="hidden" name="letter_id" value="<?php echo $lid; ?>">
                                 <div class="clm-grid">
-                                    <div><label for="nl_hu_<?php echo $lid; ?>"><?php echo e(t('contracts.nl_handoff_user')); ?></label><select id="nl_hu_<?php echo $lid; ?>" name="user_id" required>
-                                        <option value=""></option>
-                                        <?php foreach ($clmLetterUsers as $hu): ?><option value="<?php echo (int)$hu['id']; ?>"<?php echo (int)$hu['id'] === (int)$clm['procurement_owner_id'] ? ' selected' : ''; ?>><?php echo e($hu['full_name'] ?: $hu['username']); ?></option><?php endforeach; ?></select></div>
+                                    <div><label for="nl_hu_<?php echo $lid; ?>"><?php echo e(t('contracts.nl_handoff_user')); ?></label><?php
+                                        $pp = ['id' => 'nl_hu_' . $lid, 'name' => 'user_id', 'role' => 'handoff', 'contract' => $clmId, 'required' => true,
+                                               'value' => $clmLetterOwner ? (int)$clm['procurement_owner_id'] : 0, 'label' => $clmLetterOwner];
+                                        require __DIR__ . '/../people-picker.php'; ?></div>
                                     <div class="wide"><label for="nl_ht_<?php echo $lid; ?>"><?php echo e(t('contracts.nl_email_text')); ?></label><textarea id="nl_ht_<?php echo $lid; ?>" name="email_text" rows="6" maxlength="<?php echo ContractNoticeLetter::EMAIL_TEXT_MAX; ?>"><?php echo e($l['email_text']); ?></textarea></div>
                                 </div>
                                 <p class="clm-small" style="margin:6px 0 0;"><?php echo e(t('contracts.nl_handoff_help')); ?></p>

@@ -115,12 +115,9 @@ $clmReadOnly = !empty($clmCtx['read_only']);
 $clmMayGiveRead = ContractAccessService::mayDelegateRead($clmCtx);
 $clmReadMine = null;
 foreach ($clmReadList as $rg) if ((int)$rg['user_id'] === (int)$clmCtx['uid']) $clmReadMine = $rg;
-$clmAccListed = array_map(fn($g) => (int)$g['user_id'], $clmAccList);
 // Requests for read access made from the vendor's page: answered by whoever may give read access here.
 $clmReadRequests = ($clmMayGiveRead && !$clmReadOnly) ? $clmAccSvc->readRequests($clmId) : [];
-$clmReadCandidates = $clmMayGiveRead ? array_filter($clmAccSvc->candidates(), fn($u) => (int)$u['id'] !== (int)$clmCtx['uid']
-    && !in_array((int)$u['id'], array_map(fn($g) => (int)$g['user_id'], $clmReadList), true)) : [];
-$clmAccCandidates = $clmLegalSide ? array_filter($clmAccSvc->candidates(), fn($u) => !in_array((int)$u['id'], $clmAccListed, true) && (int)$u['id'] !== (int)$clm['legal_owner_id']) : [];
+$clmPeople = new ContractPeople($db, $clmSvc);
 $clmAccMine = null;
 foreach ($clmAccList as $ag) if ($ag['kind'] === 'exceptional' && (int)$ag['user_id'] === (int)$clmCtx['uid']) $clmAccMine = $ag;
 // Approval packages: who approved which exact version.
@@ -129,14 +126,11 @@ $clmApPackages = $clmApSvc->forContract($clmId);
 $clmApCurrent = $clmApSvc->current($clmId);
 $clmApNewest = $clmVersions ? $clmVersions[0] : null;
 $clmApCanManage = $clmLegalSide && !in_array($clm['status'], ContractService::NO_UPLOAD, true);
-$clmApCandidates = $clmApCanManage ? array_filter($clmApSvc->candidates(), fn($u) => (int)$u['id'] !== (int)$clmCtx['uid']) : [];
 // Approval rules: what applies to this contract, who can answer for each rule, and whether an approved package still stands.
 $clmApRouting = new ContractApprovalRouting($db);
-$clmApRules = $clmApCanManage ? $clmApRouting->choices($clm, $clmApCandidates) : [];
+$clmApRules = $clmApCanManage ? array_map(fn($r) => $r + ['eligible' => $clmPeople->find($clmCtx, 'rule', '', $clm, (int)$r['id'], 1)], $clmApRouting->matched($clm)) : [];
 $clmApNeed = (bool)$clmApRouting->matched($clm);
 $clmApStanding = ($clmApCurrent && $clmApCurrent['status'] === 'approved') ? $clmApRouting->standing($clm, $clmApCurrent) : '';
-$clmProcurement = $clmLegalSide ? $clmSvc->groupMembers('procurement') : [];
-$clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
 $clmPartyNames = $clmCanEdit ? $clmSvc->counterpartySuggestions() : [];
 $clmOffice = ContractOffice::available();
 // Renewal: key dates, the decision, and related agreements.
@@ -149,7 +143,6 @@ $clmRnDecLocked = !$clmRnLegal && $clm['renewal_decision'] && !empty($clm['renew
 $clmRnDecisions = $clmRnLegal ? ContractRenewalService::DECISIONS : array_values(array_diff(ContractRenewalService::DECISIONS, ['terminate']));
 $clmStanding = ContractRenewalService::standing($clm);
 $clmRelated = $clmRenewSvc->related($clmId);
-$clmProcOwners = $clmRenewCan ? $clmRenewSvc->procurementOwnerCandidates() : [];
 $clmParents = $clmRenewCan ? $clmRenewSvc->parentCandidates($clmId, $clm['vendor_request_id'] ? (int)$clm['vendor_request_id'] : null) : [];
 // The current parent is always offered, so saving the form never drops it silently.
 if ($clmRenewCan && $clm['parent_contract_id'] && !in_array((int)$clm['parent_contract_id'], array_map('intval', array_column($clmParents, 'id')), true)) {
@@ -249,7 +242,7 @@ $clmNoticeEnding = ContractNoticeService::ending($clmNotices);
 // Notice letters: drafts are legal only; hand-off targets and the mail switch matter only to the legal side.
 $clmLetterSvc = new ContractNoticeLetter($db, $clmSvc);
 $clmLetters = in_array($clm['status'], ContractService::CLOSED, true) ? $clmLetterSvc->forContract($clmCtx, $clmId) : [];
-$clmLetterUsers = $clmLegalSide ? $clmLetterSvc->handoffCandidates() : [];
+$clmLetterOwner = $clmLegalSide ? $clmLetterSvc->handoffSuggestion($clm) : '';
 $clmMailOn = $clmLegalSide && $clmLetterSvc->mailOn();
 
 // Word for the web: a version out for internal editing in SharePoint.
@@ -290,7 +283,7 @@ $clmRiskProt = $clmRiskSt['prot'];
 $clmRiskGaps = $clmRiskSt['gaps'];
 $clmRiskNewest = $clmRiskSt['newest'];
 $clmRiskCanAdd = $clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] !== ContractService::PDF;
-$clmRiskAddable = array_values(array_filter($clmRiskProt, fn($p) => ContractVendorRisk::addable($p) && ($w = ContractVendorRisk::defaultWording($p, $clmRiskSt['terms'])) !== '' && !ContractReviewService::looksLikeInstruction($w)));
+$clmRiskPick = ContractReviewService::pickable($clmRiskSt);
 $clmDrafts = $clmAiOn && $clmLegalSide && $clmCanUpload ? $clmAiSvc->pendingDrafts($clmId) : [];
 $clmRunbooks = ContractRunbooks::forContract($db, $clmSvc, $clmRiskSt, $clm);
 $clmRbDomain = $clmRunbooks ? ContractRunbooks::vendorDomain($db, $clm) : '';
@@ -384,9 +377,9 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                     <?php elseif ($clmPortalCan && $clmVersions && $clm['status'] !== 'ready_for_signature'): ?><a class="clm-btn" href="#p_email" id="clmSendVendor"><?php echo e(t('contracts.send_vendor')); ?></a><?php endif; ?>
                 </div>
 
-<?php require __DIR__ . '/includes/pages/legal-contract/cards/timeline.php'; ?>
+<?php require __DIR__ . '/includes/pages/legal-contract/next-step.php'; require __DIR__ . '/includes/pages/legal-contract/tabs.php'; require __DIR__ . '/includes/pages/legal-contract/cards/timeline.php'; ?>
                 <?php if ($clmFlash): ?>
-                <div class="clm-banner <?php echo $clmFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" role="<?php echo $clmFlash[0] === 'ok' ? 'status' : 'alert'; ?>" id="clmFlash"><?php echo e(t((string)$clmFlash[1])); ?><?php if (!empty($clmFlash[2])): ?> (<?php echo e((string)$clmFlash[2]); ?>)<?php endif; ?></div>
+                <div class="clm-banner <?php echo $clmFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" role="<?php echo $clmFlash[0] === 'ok' ? 'status' : 'alert'; ?>" id="clmFlash"><?php $clmFl = [t((string)$clmFlash[1]), (string)($clmFlash[2] ?? '')]; echo e(str_contains($clmFl[0], '%s') ? str_replace('%s', $clmFl[1], $clmFl[0]) : $clmFl[0] . ($clmFl[1] !== '' ? ' (' . $clmFl[1] . ')' : '')); ?></div>
                 <?php endif; ?>
 
                 <?php if ($clmAgreed && $clmAgreedV): $agWho = $clmAgreed['recipient_name'] !== '' ? $clmAgreed['recipient_name'] . ' (' . $clmAgreed['recipient_email'] . ')' : $clmAgreed['recipient_email']; ?>
@@ -423,7 +416,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <div class="clm-banner clm-banner-lock" id="clmLegalLock"><?php echo e($clmIsDelegate ? t('contracts.banner_delegate') : t('contracts.banner_view_only')); ?></div>
                 <?php endif; ?>
 
-                <div class="clm-card">
+                <div class="clm-card" id="details">
                     <dl class="clm-meta">
                         <div><dt><?php echo e(t('contracts.f_type')); ?></dt><dd><?php echo e(t('contracts.type_' . $clm['contract_type'])); ?></dd></div>
                         <div><dt><?php echo e(t('contracts.col_party')); ?></dt><dd>
@@ -462,16 +455,14 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                                 <div><label for="d_eff"><?php echo e(t('contracts.f_effective')); ?></label><input id="d_eff" type="date" name="effective_date" value="<?php echo e((string)$clm['effective_date']); ?>"></div>
                                 <div><label for="d_exp"><?php echo e(t('contracts.f_expiration')); ?></label><input id="d_exp" type="date" name="expiration_date" value="<?php echo e((string)$clm['expiration_date']); ?>"></div>
                                 <?php if ($clmLegalSide): ?>
-                                <div><label for="d_owner"><?php echo e(t('contracts.f_owner')); ?></label><select id="d_owner" name="legal_owner_id">
-                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
-                                    <?php foreach ($clmOwners as $ow): ?><option value="<?php echo (int)$ow['id']; ?>"<?php echo (int)$clm['legal_owner_id'] === (int)$ow['id'] ? ' selected' : ''; ?>><?php echo e($ow['full_name'] ?: $ow['username']); ?></option><?php endforeach; ?>
-                                </select></div>
+                                <div><label for="d_owner"><?php echo e(t('contracts.f_owner')); ?></label><?php
+                                $pp = ['id' => 'd_owner', 'name' => 'legal_owner_id', 'role' => 'legal_owner', 'contract' => $clmId, 'value' => (int)$clm['legal_owner_id'], 'label' => $clmPeople->name((int)$clm['legal_owner_id']), 'none' => t('contracts.f_owner_none')];
+                                require __DIR__ . '/includes/pages/legal-contract/people-picker.php'; ?></div>
                                 <?php endif; ?>
                                 <?php if ($clmRenewCan): ?>
-                                <div><label for="d_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label><select id="d_powner" name="procurement_owner_id">
-                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
-                                    <?php foreach ($clmProcOwners as $po): ?><option value="<?php echo (int)$po['id']; ?>"<?php echo (int)$clm['procurement_owner_id'] === (int)$po['id'] ? ' selected' : ''; ?>><?php echo e($po['full_name'] ?: $po['username']); ?></option><?php endforeach; ?>
-                                </select></div>
+                                <div><label for="d_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label><?php
+                                $pp = ['id' => 'd_powner', 'name' => 'procurement_owner_id', 'role' => 'procurement_owner', 'contract' => $clmId, 'value' => (int)$clm['procurement_owner_id'], 'label' => $clmPeople->name((int)$clm['procurement_owner_id']), 'none' => t('contracts.f_owner_none')];
+                                require __DIR__ . '/includes/pages/legal-contract/people-picker.php'; ?></div>
                                 <?php endif; ?>
                                 <div class="wide"><label for="d_desc"><?php echo e(t('contracts.f_description')); ?></label><textarea id="d_desc" name="description" rows="3" maxlength="5000"><?php echo e((string)$clm['description']); ?></textarea></div>
                             </div>
@@ -544,14 +535,17 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
                 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/activity.php'; ?>
+                <script src="app/js/contract-tabs.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
             </main>
         </div>
 <?php require __DIR__ . '/includes/partials/page_footer.php'; ?>
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
-    <script src="app/js/contract-sign-designer.js?v=6" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/contract-clause-batch.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/contract-sign-designer.js?v=7" nonce="<?php echo cspNonce(); ?>"></script>
     <?php if ($clmAiCanRun) require __DIR__ . '/includes/pages/legal-contract/cards/ai-progress.php'; ?>
     <script src="app/js/vendor-picker.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/people-picker.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
     <?php include __DIR__ . '/includes/csp_behaviors.php'; ?>
 </body>
 </html>

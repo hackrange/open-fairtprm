@@ -90,10 +90,9 @@
                                 </select></div>
                                 <div><label for="rn_term"><?php echo e(t('contracts.f_renewal_term')); ?></label><input id="rn_term" name="renewal_term_months" type="number" min="1" max="120"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?> value="<?php echo e((string)$clm['renewal_term_months']); ?>"></div>
                                 <div><label for="rn_notice"><?php echo e(t('contracts.f_notice_days')); ?></label><input id="rn_notice" name="notice_period_days" type="number" min="1" max="730"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?> value="<?php echo e((string)$clm['notice_period_days']); ?>"></div>
-                                <div><label for="rn_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label><select id="rn_powner" name="procurement_owner_id">
-                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
-                                    <?php foreach ($clmProcOwners as $po): ?><option value="<?php echo (int)$po['id']; ?>"<?php echo (int)$clm['procurement_owner_id'] === (int)$po['id'] ? ' selected' : ''; ?>><?php echo e($po['full_name'] ?: $po['username']); ?></option><?php endforeach; ?>
-                                </select></div>
+                                <div><label for="rn_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label><?php
+                                $pp = ['id' => 'rn_powner', 'name' => 'procurement_owner_id', 'role' => 'procurement_owner', 'contract' => $clmId, 'value' => (int)$clm['procurement_owner_id'], 'label' => $clmPeople->name((int)$clm['procurement_owner_id']), 'none' => t('contracts.f_owner_none')];
+                                require __DIR__ . '/../people-picker.php'; ?></div>
                                 <div class="wide"><label for="rn_parent"><?php echo e(t('contracts.f_parent')); ?></label><select id="rn_parent" name="parent_contract_id"<?php echo $clmRnSignedLock ? ' disabled' : ''; ?>>
                                     <option value=""><?php echo e(t('contracts.f_parent_none')); ?></option>
                                     <?php foreach ($clmParents as $pp): ?><option value="<?php echo (int)$pp['id']; ?>"<?php echo (int)$clm['parent_contract_id'] === (int)$pp['id'] ? ' selected' : ''; ?>><?php echo e($pp['title'] . ' (' . t('contracts.type_' . $pp['contract_type']) . ($pp['vendor_name'] ? ', ' . $pp['vendor_name'] : '') . ')'); ?></option><?php endforeach; ?>

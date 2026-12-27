@@ -151,8 +151,21 @@ trait ContractSignLayout
             if ($sp['kind'] === 'other') continue;
             $tags[] = ['p' => (int)$sp['page'], 'x' => round($sp['x1'], 2), 'y' => round($sp['y1'], 2), 'w' => round($sp['x2'] - $sp['x1'], 2), 'h' => round($sp['y2'] - $sp['y1'], 2), 'k' => $sp['kind']];
         }
-        return ['version' => (int)$v['version_no'], 'pages' => array_map(fn($z) => [round((float)$z[0], 2), round((float)$z[1], 2)], $cache['sizes']),
+        $lines = ContractSignSpots::lines((new ContractSeal($this->db))->words($cache['pdf']), $cache['sizes'], (string)($contract['vendor_name'] ?? '') . ' ' . (string)$contract['counterparty_name']);
+        return ['version' => (int)$v['version_no'], 'lines' => $lines, 'pages' => array_map(fn($z) => [round((float)$z[0], 2), round((float)$z[1], 2)], $cache['sizes']),
                 'fields' => $this->layoutFields($v, $cache['sizes']), 'tags' => $tags];
+    }
+
+    /** The places on the page as they are when sending: saved when they differ from the saved ones. True when saved. */
+    public function saveLayoutIfChanged(array $c, int $contractId, string $json): bool
+    {
+        require_once dirname(__DIR__) . '/ContractSignSpots.php';
+        [, $v] = $this->designable($c, $contractId);
+        $raw = strlen($json) <= 100000 ? json_decode($json, true, 8) : null;
+        $sizes = $this->signCache($v)['sizes'];
+        if (ContractSignSpots::layoutFields($raw, $sizes, self::MAX_SIGNERS) == $this->layoutFields($v, $sizes)) return false;
+        $this->saveLayout($c, $contractId, $json);
+        return true;
     }
 
     /** Save the designer's fields ($json: the list) for the version locked for signature. Returns the number saved. */

@@ -21,7 +21,7 @@
                             <label style="margin-left:12px;"><input type="radio" name="decision[<?php echo (int)$gi; ?>]" value="" checked> <?php echo e(t('contracts.rev_leave')); ?></label>
                             <div class="clm-propose">
                                 <label for="proposal_<?php echo (int)$gi; ?>" class="clm-small"><?php echo e(t('contracts.propose_label' . $rk)); ?></label>
-                                <textarea id="proposal_<?php echo (int)$gi; ?>" name="proposal[<?php echo (int)$gi; ?>]" rows="2" maxlength="4000"><?php echo e($g['added'] !== '' ? $g['added'] : $g['removed']); ?></textarea>
+                                <textarea id="proposal_<?php echo (int)$gi; ?>" name="proposal[<?php echo (int)$gi; ?>]" rows="2" maxlength="<?php echo ContractReviewService::EDIT_MAX; ?>"><?php echo e($g['added'] !== '' ? $g['added'] : $g['removed']); ?></textarea>
                                 <div class="clm-small"><?php echo e(t('contracts.propose_help' . $rk)); ?></div>
                             </div>
                         </div>

@@ -27,9 +27,9 @@
                     <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-row" id="accAddForm">
                         <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                         <input type="hidden" name="op" value="access_grant">
-                        <div><label for="acc_user"><?php echo e(t('contracts.acc_add_label')); ?></label><select id="acc_user" name="user_id">
-                            <?php foreach ($clmAccCandidates as $u): ?><option value="<?php echo (int)$u['id']; ?>"><?php echo e($u['full_name'] ?: $u['username']); ?></option><?php endforeach; ?>
-                        </select></div>
+                        <div><label for="acc_user"><?php echo e(t('contracts.acc_add_label')); ?></label><?php
+                            $pp = ['id' => 'acc_user', 'name' => 'user_id', 'role' => 'access', 'contract' => $clmId, 'required' => true];
+                            require __DIR__ . '/../people-picker.php'; ?></div>
                         <div style="flex:1; min-width:220px;"><label for="acc_reason"><?php echo e(t('contracts.acc_reason')); ?></label><input id="acc_reason" name="reason" maxlength="1000" required minlength="20" style="width:100%;"></div>
                         <button type="submit" class="clm-btn" id="accAddBtn"><?php echo e(t('contracts.acc_add_btn')); ?></button>
                     </form>

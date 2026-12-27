@@ -134,9 +134,9 @@ class Session {
         // Double-starting a session is a great way to get confusing warnings.
         if (!isset($_SESSION)) {
             session_start([
-                // Longer than the idle limit: the cookie is only sent again when the ID changes (every 5 minutes).
+                // Longer than the idle limit: the cookie is only sent again when the ID changes, on a page load.
                 // validateSession() enforces the limit itself.
-                'cookie_lifetime' => $lifetime + 600,
+                'cookie_lifetime' => $lifetime + 28800,
                 'cookie_secure'   => $secure,
                 'cookie_httponly' => $httponly,
                 'cookie_samesite' => $isEmbedRequest ? 'None' : $samesite,
@@ -157,7 +157,7 @@ class Session {
      * 1. New session? Regenerate the ID immediately and record the client's IP/UA
      * 2. IP changed since session started? Kill it. (Possible hijack attempt.)
      * 3. Session been idle too long? Kill it. (Stale sessions = risk.)
-     * 4. Session ID hasn't been regenerated in 5+ minutes? Regenerate it.
+     * 4. Session ID hasn't been regenerated in 5+ minutes and a page opens? Regenerate it.
      *    (Moving target = harder to hijack.)
      *
      * This runs on every single request. Yes, every one. Security isn't free.
@@ -196,11 +196,19 @@ class Session {
         $_SESSION['last_activity'] = time();
 
         // Regenerate session ID every 5 minutes to reduce hijacking window.
-        // This is like changing the locks regularly -- annoying but effective.
-        if (!isset($_SESSION['regenerated']) || time() - $_SESSION['regenerated'] > 300) {
+        // Only when a page opens: the browser learns the new ID with the answer. During a long form post its other
+        // requests would still send the old, deleted one and the user would be signed out.
+        if ((!isset($_SESSION['regenerated']) || time() - $_SESSION['regenerated'] > 300) && $this->isPageLoad()) {
             session_regenerate_id(true);
             $_SESSION['regenerated'] = time();
         }
+    }
+
+    /** A page opening in the browser, not a form being sent or a script asking an API in the background. */
+    private function isPageLoad(): bool {
+        $dest = $_SERVER['HTTP_SEC_FETCH_DEST'] ?? 'document';
+        return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && in_array($dest, ['document', 'iframe', 'frame'], true)
+            && !str_contains((string)($_SERVER['SCRIPT_NAME'] ?? ''), '/api/');
     }
 
     /**

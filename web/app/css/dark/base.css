@@ -120,6 +120,9 @@ html[data-theme="dark"] .clm-vp-name { color: #c5cbd8 }
 html[data-theme="dark"] .clm-vp-meta { color: #9a9ea7 }
 html[data-theme="dark"] .clm-vp-status[data-state="linked"] { color: #64c19c }
 html[data-theme="dark"] .clm-vp-status[data-state="unlinked"] { color: #ec864a }
+html[data-theme="dark"] .clm-pp-tags li { background: #181a1e; color: #a6cfff; border: 1px solid #303e4f }
+html[data-theme="dark"] .clm-pp-x { color: #a6cfff }
+html[data-theme="dark"] .clm-pp-x:hover { background: #1a2028 }
 html[data-theme="dark"] .detail-row > td { background: #181818; border-bottom: 1px solid #363739 }
 html[data-theme="dark"] .detail-grid .detail-label { color: #9a9ea7 }
 html[data-theme="dark"] .detail-grid .detail-value { color: #aeb6c1 }

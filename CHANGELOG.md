@@ -86,6 +86,23 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Contracts: tabs.** The contract page shows one part at a time: Overview,
+  Document, AI review and risk, Approve and sign, Terms and renewal, Access and
+  activity. Links and saved forms open the right tab; Show all shows the page
+  as before.
+- **Contracts: the next step.** A line above the tabs names the one thing to do
+  now, with a link to it, or says who the contract waits on.
+- **Contracts: people are found by typing.** Access, edit access, owners,
+  approvers, replacements, approval rules and the hand-off of a notice letter
+  no longer list every account. Type part of a name or email and pick from the
+  matches; several approvers are added one after another. Only people who may hold the role are offered, and
+  only to those who may assign it.
+- **Contracts: procurement edits what it is asked to approve.** A procurement
+  member asked to approve a contract can change the document in the browser,
+  with Track Changes on, until they decide. Saving makes a new version, so
+  Legal asks for approval again.
+  In Intake and Drafting, any procurement member who can open the contract can
+  edit it this way.
 - **Edit contracts in the browser.** The newest Word version of a contract opens
   in an editor on the page; no Word license is needed. Track Changes is always
   on and cannot be turned off. The server compares every save with the version
@@ -100,6 +117,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
   Before, applying one made a new version and the other drafts could no longer
   be used. Drafts from an earlier version of yours still work while their
   paragraphs are unchanged.
+- **Several contract clauses at once.** On the Vendor risk card, tick the
+  playbook clauses, choose the wording, place, override and comment once, and
+  add them all in one new version or let the AI draft the edits in one run. A
+  comment entered with a draft now goes in with its edits.
+- **Approvers review in the browser.** An approval request opens the exact
+  version to approve on a read-only page with its tracked changes and
+  comments, and the approver decides there. Word is not needed.
+- **Signature places with DocuSign and Acrobat Sign.** Fields placed on the
+  page go with the send even when they were not saved first. DocuSign
+  signatures land inside the box drawn instead of above it, and Acrobat Sign
+  gets the placed fields. A new button places fields on the signature lines.
+- **Long drafted edits were cut off.** An AI-drafted edit longer than 2,000
+  characters went into the contract without its end. Edits now go in whole. A
+  draft too long for one AI answer is fetched in parts, and a draft that was
+  cut before can no longer be applied.
 - **Signers for both sides.** The signature form now has a row for the vendor and
   one for our side, with **Use my details**, and says when nobody signs for us.
   It says when nothing has been sent yet, and saving the field positions keeps
@@ -1063,6 +1095,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Signed out during a long request.** The session ID could be renewed at the
+  start of a long request, such as an AI review, and the page then used the old
+  one. It is now renewed only when a page opens.
+- **Contracts: drafts that did not show.** Edits drafted for a clause that was
+  added to the contract earlier were saved but not listed. They now show.
+- **Contracts: an owner who left.** Saving a contract's details no longer clears
+  an owner whose account was switched off; they stay named until someone else
+  is chosen.
+- **Contracts: changes inside a tracked change.** Wording can be replaced where
+  someone else has a tracked change, as in Word. It was refused before.
+- **Contracts: several clauses at once.** One clause that cannot be placed no
+  longer stops the others, a clause without AI wording uses the playbook's
+  standard clause, and the AI review's wording is always drafted first.
 - **Contract approvals hold when the terms change.** A contract whose value or
   type changed after a rule asked for approval needs a new approval, also when
   no rule fits the new terms. An older approval no longer counts after a newer

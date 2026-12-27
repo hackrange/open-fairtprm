@@ -98,6 +98,46 @@ class ContractSignSpots
         return $out;
     }
 
+    /**
+     * Fields on the signature lines printed in a document ("By ____", "Name ____", ...), as designer fields. Each
+     * column of lines is one signer: the one under the other party's name is signer 1, as in the list of signers.
+     */
+    public static function lines(array $words, array $sizes, string $theirs): array
+    {
+        $kinds = ['by' => 'signature', 'signature' => 'signature', 'signed' => 'signature', 'name' => 'name', 'title' => 'title', 'date' => 'date'];
+        $cols = [];
+        foreach ($words as [$p, $x1, $y1, $x2, $y2, $t]) {
+            if (!preg_match('/^(by|signature|signed|name|title|date)\s*:?\s*(_{5,})?$/i', trim($t), $m)) continue;
+            $line = !empty($m[2]) ? [$x1 + ($x2 - $x1) * 0.12, $x2] : null;
+            if (!$line) foreach ($words as [$q, $a1, $b1, $a2, , $u]) {
+                if ($q === $p && abs($b1 - $y1) < 4 && $a1 >= $x2 - 1 && $a1 - $x2 < 40 && preg_match('/^:?_{5,}$/', $u)) { $line = [$a1, $a2]; break; }
+            }
+            if (!$line || !isset($sizes[$p])) continue;
+            $k = $kinds[strtolower($m[1])]; $h = $k === 'signature' ? 30.0 : 12.0;
+            $f = ['p' => (int)$p, 'x' => round($line[0], 2), 'y' => round(max(0.0, $y2 - $h), 2), 'w' => round(min(200.0, max(60.0, $line[1] - $line[0])), 2), 'h' => $h, 'k' => $k];
+            foreach ($cols as &$c) if ($c['p'] === (int)$p && abs($c['x'] - $x1) < 8 && $y1 - $c['y'] > 0 && $y1 - $c['y'] < 60 && !($k === 'signature' && $c['sig'])) {
+                $c['f'][] = $f; $c['y'] = $y1; $c['sig'] = $c['sig'] || $k === 'signature';
+                continue 2;
+            }
+            unset($c);
+            $cols[] = ['p' => (int)$p, 'x' => $x1, 'y' => $y1, 'top' => $y1, 'sig' => $k === 'signature', 'f' => [$f]];
+        }
+        unset($c);
+        $cols = array_slice(array_values(array_filter($cols, fn($c) => $c['sig'])), 0, 6);
+        // Whose column: a word of the other party's name above it, the closest one when several have it.
+        $name = array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($theirs)) ?: [], fn($w) => mb_strlen($w) > 3);
+        $is = [];
+        foreach ($cols as $i => $c) foreach ($words as [$p, $x1, $y1, , , $t]) {
+            if ($p === $c['p'] && $y1 < $c['top'] && $c['top'] - $y1 < 90 && $x1 >= $c['x'] - 10 && $x1 < $c['x'] + 200
+                && in_array(trim(mb_strtolower($t), " ,.;:"), $name, true)) $is[$i] = min($is[$i] ?? 90, (int)round($c['top'] - $y1));
+        }
+        asort($is);
+        $first = array_key_first($is) ?? 0;
+        $out = [];
+        foreach ($cols as $i => $c) foreach ($c['f'] as $f) $out[] = $f + ['s' => $i === $first ? 1 : ($i < $first ? $i + 2 : $i + 1)];
+        return $out;
+    }
+
     /** Designer fields as spots (see detect()). */
     public static function placedSpots(array $fields, array $sizes): array
     {

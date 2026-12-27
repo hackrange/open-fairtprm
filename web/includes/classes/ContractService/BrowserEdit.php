@@ -18,11 +18,33 @@ trait ContractServiceBrowserEdit
                 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()) LIMIT 1", [':c' => $id, ':u' => $uid]);
     }
 
-    /** May this person edit the contract's Word document in the browser? Assigned, and may add versions to it now. */
+    /**
+     * Procurement asked to approve the newest version, with the decision still open: may change it in the browser, also
+     * while the contract is with Legal. The new version ends that approval request, so nobody approves their own edit on it.
+     */
+    private function isAskedToReview(array $c, array $contract): bool
+    {
+        if (empty($c['procurement']) || (int)($c['uid'] ?? 0) <= 0 || in_array((string)$contract['status'], self::NO_UPLOAD, true)) return false;
+        if (!ContractPolicy::sees($this->db, $c, $contract) || !($v = $this->newestWord((int)$contract['id']))) return false;
+        if (!class_exists('ContractApprovalService')) require_once __DIR__ . '/../ContractApprovalService.php';
+        return (new ContractApprovalService($this->db, $this))->waitingFor((int)$contract['id'], (int)$v['id'], (int)$c['uid']) > 0;
+    }
+
+    /** In intake and drafting the contract is with procurement: its members may upload any version then, so also edit here. */
+    private static function isWithProcurement(array $c, array $contract): bool
+    {
+        return !empty($c['procurement']) && in_array((string)$contract['status'], ['intake', 'drafting'], true);
+    }
+
+    /**
+     * May this person edit the contract's Word document in the browser? Whoever may add versions and is assigned, or is
+     * in procurement while the contract is in intake or drafting; and procurement asked to review it.
+     */
     public function canEditInBrowser(array $c, array $contract): bool
     {
         return self::enabled() && empty($c['api']) && empty($c['impersonated']) && empty($c['read_only']) && empty($contract['inactive'])
-            && $this->canUpload($c, $contract) && !ContractPolicy::readOnly($this->db, $c, $contract) && $this->isAssigned($c, $contract);
+            && !ContractPolicy::readOnly($this->db, $c, $contract)
+            && (($this->canUpload($c, $contract) && ($this->isAssigned($c, $contract) || self::isWithProcurement($c, $contract))) || $this->isAskedToReview($c, $contract));
     }
 
     /** The newest version, if it is a Word file. */
@@ -117,6 +139,7 @@ trait ContractServiceBrowserEdit
             }
             if (!$changes && !$comments) throw new InvalidArgumentException('contracts.ed_err_nothing');
             file_put_contents($tmp, $bytes);
+            $this->savingReview = $contractId; // forBrowserEdit() above has checked the right to save
             $vid = $this->addVersion($c, $contractId, $tmp, $this->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
                                      t('contracts.ed_note', (int)$v['version_no']));
             $this->copyCommentFlags((int)$v['id'], $vid);
@@ -126,6 +149,7 @@ trait ContractServiceBrowserEdit
                               ['new' => ['version' => (int)$nv['version_no'], 'from' => (int)$v['version_no'], 'changes' => $changes, 'comments' => $comments]]);
             return $nv;
         } finally {
+            $this->savingReview = 0;
             @unlink($tmp);
             $this->db->query("SELECT RELEASE_LOCK(:l)", [':l' => $lock]);
         }

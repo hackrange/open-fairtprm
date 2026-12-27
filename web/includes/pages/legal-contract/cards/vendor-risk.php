@@ -31,18 +31,9 @@
                         elseif ($clmRiskReview) echo e(t('contracts.vr_protect_help_older', $clmRiskSt['review_version_no']));
                         elseif (!$clmAiOn) echo e(t('contracts.vr_protect_help_off'));
                         else echo e(t('contracts.vr_protect_help_none', (int)($clmVersions[0]['version_no'] ?? 0))); ?></p>
-                    <?php if ($clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] === ContractService::PDF && $clmRiskAddable): ?>
+                    <?php if ($clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] === ContractService::PDF && $clmRiskPick): ?>
                     <p class="clm-small" id="vrPdf"><?php echo e(t('contracts.vr_pdf')); ?></p>
-                    <?php elseif ($clmRiskCanAdd && $clmRiskAddable): ?>
-                    <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" id="vrAddAll" class="clm-row" data-disable-on-submit style="margin:6px 0 10px; align-items:flex-end;">
-                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                        <input type="hidden" name="op" value="protections_add">
-                        <input type="hidden" name="mode" value="all">
-                        <input type="hidden" name="version_id" value="<?php echo (int)$clmRiskNewest['id']; ?>">
-                        <div><?php echo $clmRiskAfterOpts('vrAddAllAfter'); ?></div>
-                        <button type="submit" class="clm-btn"><?php echo e(t('contracts.vr_add_all', count($clmRiskAddable))); ?></button>
-                        <p class="clm-small" style="flex-basis:100%; margin:4px 0 0;"><?php echo e(t('contracts.vr_add_all_help')); ?><?php if (!($clmRiskSt['terms']['us_known'] && $clmRiskSt['terms']['them_known'])): ?> <?php echo e(t('contracts.vr_wording_unknown', $clmRiskSt['terms']['us'], $clmRiskSt['terms']['them'])); ?><?php endif; ?></p>
-                    </form>
+                    <?php elseif ($clmRiskCanAdd && $clmRiskPick): require __DIR__ . '/vendor-risk-batch.php'; ?>
                     <?php endif; ?>
                     <?php
                     $vrPhases = ['todo' => [], 'progress' => [], 'done' => []];

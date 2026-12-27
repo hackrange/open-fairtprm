@@ -29,8 +29,9 @@ trait ContractReviewServiceApplyDrafts
             return $read[(int)$v['id']] ??= $this->paragraphs($this->contracts->version($contractId, (int)$v['id']));
         };
         foreach ($drafts as $key => $d) {
+            // In the document since this draft was made: done. Drafted again after that: a new draft that waits.
             $on = $byNo[$d['version']] ?? null;
-            if (!$on || $d['version'] < $since || in_array($d['version'], $gone, true) || isset($added[$key])) continue;
+            if (!$on || $d['version'] < $since || in_array($d['version'], $gone, true) || ($added[$key] ?? 0) > $d['version']) continue;
             $q = $this->draftAnswer($contractId, $d['question_id']);
             if (!$q || (int)$q['version_id'] !== (int)$on['id']) continue;
             $edits = [];
@@ -38,14 +39,16 @@ trait ContractReviewServiceApplyDrafts
                 $in = (int)($sg['applied_version'] ?? 0); // undone when that version was left behind by a restore
                 if (!is_array($sg) || empty($sg['applicable']) || ($in && !in_array($in, $gone, true))) continue;
                 $para = $paras($on)[(int)$sg['paragraph'] - 1] ?? '';
-                $edits[] = ['i' => (int)$i, 'paragraph' => $para, 'before' => (string)$sg['before'], 'after' => (string)$sg['after'], 'why' => (string)($sg['why'] ?? ''), 'not' => ''];
+                $edits[] = ['i' => (int)$i, 'paragraph' => $para, 'before' => (string)$sg['before'], 'after' => (string)$sg['after'], 'why' => (string)($sg['why'] ?? ''), 'not' => '', 'whole' => !empty($sg['whole'])];
             }
             $bytes ??= $this->contracts->versionBytes($this->contracts->version($contractId, (int)$versions[0]['id']));
             if (self::whyNot($bytes, $edits) !== '') foreach ($edits as &$e) $e['not'] = self::whyNot($bytes, [$e]);
             unset($e);
+            foreach ($edits as &$e) if (self::cutEdit($e)) $e['not'] = 'contracts.dr_cut';
+            unset($e);
             $fits = count(array_filter($edits, fn($e) => $e['not'] === ''));
             if ($fits) $out[$key] = ['key' => (string)$key, 'title' => (string)($q['answer']['draft']['title'] ?? $key), 'question_id' => $d['question_id'], 'version' => $d['version'],
-                                      'edits' => $edits, 'fits' => $fits];
+                                      'edits' => $edits, 'fits' => $fits, 'comment' => (string)($q['answer']['draft']['comment'] ?? ''), 'vis' => (string)($q['answer']['draft']['vis'] ?? 'internal')];
         }
         return $this->draftsRead[$contractId] = $out;
     }
@@ -93,7 +96,22 @@ trait ContractReviewServiceApplyDrafts
             $done[$key] = ['draft' => $d, 'edits' => $try];
         }
         if (!$done) throw new InvalidArgumentException($left ? 'contracts.dr_err_none_fit' : 'contracts.err_apply_none');
+        // The comment of each draft, on the paragraph its first edit changed; ours only when it cannot be placed in Word.
+        $shared = []; $notes = [];
+        foreach ($done as $x) {
+            if ($x['draft']['comment'] === '') continue;
+            $at = self::paragraphAfter($x['edits'][0]['paragraph'], $edits);
+            if ($x['draft']['vis'] === 'shared') {
+                try {
+                    [$bytes, $cid] = ContractDocx::addComment($bytes, $at, $x['draft']['comment'], $author, $when);
+                    $shared[] = $cid;
+                    continue;
+                } catch (ContractDocxException $e) { /* kept as a note of ours */ }
+            }
+            $notes[] = ['body' => $x['draft']['comment'], 'quote' => $at];
+        }
         $vid = $this->saveApplied($c, $contractId, $v, $bytes, count($edits));
+        $this->contracts->attachNotes($c, $contractId, $vid, $shared, $notes);
         $no = (int)$this->contracts->version($contractId, $vid)['version_no'];
         foreach ($done as $key => $x) {
             $qid = $x['draft']['question_id'];
@@ -119,10 +137,16 @@ trait ContractReviewServiceApplyDrafts
         }
     }
 
+    /** Was this wording cut off by an earlier release, which kept only the first 2,000 characters? */
+    public static function cutEdit(array $sg): bool
+    {
+        return empty($sg['whole']) && mb_strlen((string)($sg['after'] ?? '')) === 2000;
+    }
+
     /** Wording legal changed before applying: one line, no control characters, and not an instruction to an editor. */
     private function draftWording(string $text, string $before): string
     {
-        $after = mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', preg_replace('/\s+/u', ' ', mb_scrub($text, 'UTF-8')) ?? '') ?? ''), 0, 2000);
+        $after = ContractService::wholeText(preg_replace('/\s+/u', ' ', mb_scrub($text, 'UTF-8')) ?? '', self::EDIT_MAX);
         if ($after === '' && $before === '') throw new InvalidArgumentException('contracts.err_sug_empty');
         if (self::looksLikeInstruction($after)) throw new InvalidArgumentException('contracts.err_text_instruction');
         return $after;
@@ -170,6 +194,19 @@ trait ContractReviewServiceApplyDrafts
     private static function oneLine(string $s): string
     {
         return trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', $s)) ?? '');
+    }
+
+    /** A paragraph as it reads once these edits are in it. */
+    private static function paragraphAfter(string $paragraph, array $edits): string
+    {
+        $out = $paragraph;
+        foreach ($edits as $e) {
+            if (self::oneLine($e['paragraph']) !== self::oneLine($paragraph)) continue;
+            $at = $e['before'] === '' ? false : mb_strpos($out, $e['before']);
+            if ($at !== false) $out = mb_substr($out, 0, $at) . $e['after'] . mb_substr($out, $at + mb_strlen($e['before']));
+            elseif ($e['before'] === '') $out .= ' ' . $e['after'];
+        }
+        return $out;
     }
 
     /** Does this edit change words that one of $others changes too? */

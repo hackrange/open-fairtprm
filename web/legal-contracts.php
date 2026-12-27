@@ -107,8 +107,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     fclose($out);
     exit;
 }
-$clmOwners = $clmLegalSide ? $clmSvc->ownerCandidates() : [];
-$clmProcOwners = ContractRenewalService::canManage($clmCtx) ? (new ContractRenewalService($db, $clmSvc))->procurementOwnerCandidates() : [];
+$clmPeople = new ContractPeople($db, $clmSvc);
 $clmPartyNames = $clmSvc->counterpartySuggestions();
 $csrfToken = $security->generateCSRFToken();
 $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
@@ -273,23 +272,17 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                             <?php if ($clmLegalSide): ?>
                             <div>
                                 <label for="c_owner"><?php echo e(t('contracts.f_owner')); ?></label>
-                                <select id="c_owner" name="legal_owner_id">
-                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
-                                    <?php foreach ($clmOwners as $ow): ?>
-                                    <option value="<?php echo (int)$ow['id']; ?>"<?php echo $fv('legal_owner_id') === (string)$ow['id'] ? ' selected' : ''; ?>><?php echo e($ow['full_name'] ?: $ow['username']); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <?php
+                                $pp = ['id' => 'c_owner', 'name' => 'legal_owner_id', 'role' => 'legal_owner', 'value' => (int)$fv('legal_owner_id'), 'label' => $clmPeople->name((int)$fv('legal_owner_id')), 'none' => t('contracts.f_owner_none')];
+                                require __DIR__ . '/includes/pages/legal-contract/people-picker.php'; ?>
                             </div>
                             <?php endif; ?>
-                            <?php if ($clmProcOwners): ?>
+                            <?php if (ContractRenewalService::canManage($clmCtx)): ?>
                             <div>
                                 <label for="c_powner"><?php echo e(t('contracts.f_proc_owner')); ?></label>
-                                <select id="c_powner" name="procurement_owner_id">
-                                    <option value=""><?php echo e(t('contracts.f_owner_none')); ?></option>
-                                    <?php foreach ($clmProcOwners as $po): ?>
-                                    <option value="<?php echo (int)$po['id']; ?>"<?php echo $fv('procurement_owner_id') === (string)$po['id'] ? ' selected' : ''; ?>><?php echo e($po['full_name'] ?: $po['username']); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <?php
+                                $pp = ['id' => 'c_powner', 'name' => 'procurement_owner_id', 'role' => 'procurement_owner', 'value' => (int)$fv('procurement_owner_id'), 'label' => $clmPeople->name((int)$fv('procurement_owner_id')), 'none' => t('contracts.f_owner_none')];
+                                require __DIR__ . '/includes/pages/legal-contract/people-picker.php'; ?>
                             </div>
                             <?php endif; ?>
                             <div class="wide">
@@ -410,5 +403,6 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
     </div>
     <?php include __DIR__ . '/includes/scroll_to_top.php'; ?>
     <script src="app/js/vendor-picker.js?v=3" nonce="<?php echo cspNonce(); ?>"></script>
+    <script src="app/js/people-picker.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

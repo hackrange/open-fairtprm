@@ -109,7 +109,14 @@ class ContractDocuSignService
         // Our spots count pages from 0, DocuSign from 1.
         foreach ($spots as $s) {
             if (!isset($map[$s['kind']])) continue;
-            // A signature stands on the line: its top goes a little above the spot.
+            // DocuSign puts the top left corner of a signature (72 by 37 points) at the position. Drawn boxes: filled,
+            // standing on the foot of the box. A tag in the text: the signature stands on its line.
+            if (!empty($s['placed']) && in_array($s['kind'], ['signature', 'initials'], true)) {
+                $scale = max(0.5, min(2.0, ($s['y2'] - $s['y1']) / 37, ($s['x2'] - $s['x1']) / 72));
+                $tabs[$map[$s['kind']]][] = ['documentId' => '1', 'pageNumber' => (string)((int)$s['page'] + 1), 'scaleValue' => (string)round($scale, 2),
+                                             'xPosition' => (string)max(0, (int)round((float)$s['x1'])), 'yPosition' => (string)max(0, (int)round($s['y2'] - 37 * $scale))];
+                continue;
+            }
             $lift = in_array($s['kind'], ['signature', 'initials'], true) ? 22 : 2;
             $tabs[$map[$s['kind']]][] = ['documentId' => '1', 'pageNumber' => (string)((int)$s['page'] + 1),
                                          'xPosition' => (string)max(0, (int)round((float)$s['x1'])), 'yPosition' => (string)max(0, (int)round((float)$s['y1']) - $lift)];
