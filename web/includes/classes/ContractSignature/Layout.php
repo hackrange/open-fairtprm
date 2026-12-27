@@ -62,21 +62,33 @@ trait ContractSignLayout
     {
         require_once dirname(__DIR__) . '/ContractSignSpots.php';
         $meta = json_decode((string)($v['sign_spots'] ?? ''), true);
-        if (is_array($meta) && ($meta['sha256'] ?? '') === $v['sha256'] && isset($meta['sizes'], $meta['pdf_sha256']) && !empty($v['sign_pdf'])) {
+        if (is_array($meta) && ($meta['sha256'] ?? '') === $v['sha256'] && isset($meta['sizes'], $meta['pdf_sha256'], $meta['printed']) && !empty($v['sign_pdf'])) {
             $pdf = $this->enc()->decryptRaw($v['sign_pdf']);
             if (is_string($pdf) && hash_equals((string)$meta['pdf_sha256'], hash('sha256', $pdf))) {
-                return ['pdf' => $pdf, 'spots' => (array)($meta['spots'] ?? []), 'sizes' => (array)$meta['sizes']];
+                return ['pdf' => $pdf, 'spots' => (array)($meta['spots'] ?? []), 'sizes' => (array)$meta['sizes'], 'printed' => (array)json_decode((string)$this->enc()->decrypt((string)$meta['printed']), true)];
             }
         }
         $seal = new ContractSeal($this->db);
         $pdf = $seal->unite([$this->svc->versionPdf($v)]);
         if ($seal->pageCount($pdf) < 1) throw new RuntimeException('contracts.err_sign_pdf');
-        $spots = ContractSignSpots::detect($seal->words($pdf));
+        $words = $seal->words($pdf);
+        $spots = ContractSignSpots::detect($words);
         $sizes = $seal->pageSizes($pdf);
-        $meta = ['sha256' => $v['sha256'], 'pdf_sha256' => hash('sha256', $pdf), 'spots' => $spots, 'sizes' => $sizes];
+        // Words that only the PDF or only the Word file has: the sender confirms them.
+        $printed = $v['mime_type'] === ContractService::PDF ? [] : array_filter(ContractDocx::printedDiff($this->svc->versionBytes($v), array_column($words, 5)));
+        $meta = ['sha256' => $v['sha256'], 'pdf_sha256' => hash('sha256', $pdf), 'spots' => $spots, 'sizes' => $sizes,
+                 'printed' => $this->enc()->encrypt((string)json_encode($printed, JSON_UNESCAPED_UNICODE))];
         $this->db->update('contract_versions', ['sign_spots' => json_encode($meta, JSON_UNESCAPED_UNICODE), 'sign_pdf' => $this->enc()->encryptRaw($pdf)],
                           'id = :id', [':id' => (int)$v['id']]);
-        return ['pdf' => $pdf, 'spots' => $spots, 'sizes' => $sizes];
+        return ['pdf' => $pdf, 'spots' => $spots, 'sizes' => $sizes, 'printed' => $printed];
+    }
+
+    /** What the sender has to look at first: ['extra' | 'missing' | 'art' => phrases]. [] when there is nothing. */
+    public function toConfirm(array $contract): array
+    {
+        $v = $contract['signature_version_id'] ? $this->svc->version((int)$contract['id'], (int)$contract['signature_version_id']) : null;
+        if (!$v) return [];
+        try { return $this->signCache($v)['printed']; } catch (Throwable $e) { return []; }
     }
 
     /** The designer fields saved for this version (checked again against its pages). */

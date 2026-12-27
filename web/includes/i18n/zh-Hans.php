@@ -9034,4 +9034,10 @@ return [
     'contracts.ev_coi_req_created' => '已为供应商创建 COI 表单(电子邮件已关闭)。',
     'contracts.ev_coi_req_open' => '已有一份 COI 表单正在等待该供应商回复。',
     'contracts.ev_coi_req_failed' => '无法自动向供应商发出请求。',
+    'contracts.err_strict' => '此文件以“Strict Open XML”格式保存。请将其另存为普通 Word 文档 (.docx) 后重试。',
+    'contracts.printed_extra' => '以下文字仅出现在待签署的 PDF 中，例如来自域或列表标签：',
+    'contracts.printed_missing' => '以下文字在 Word 文件中，但待签署的 PDF 未显示：',
+    'contracts.printed_art' => '以图形绘制的文字，例如水印：',
+    'contracts.printed_confirm' => '我已与 PDF 核对，并希望按原样发送。',
+    'contracts.err_sign_printed' => '待签署的 PDF 与 Word 文件内容不完全一致。请查看发送按钮上方的列表并确认。',
 ];

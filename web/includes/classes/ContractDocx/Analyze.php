@@ -66,8 +66,18 @@ trait ContractDocxAnalyze
             if (in_array('word/vbaProject.bin', $names, true) || stripos($ct, 'macroEnabled') !== false) {
                 throw new ContractDocxException('contracts.err_macros');
             }
+            // The strict spelling of the format: Word and LibreOffice show such text, this class would not see it.
+            $imported = false;
+            foreach ($names as $n) {
+                if (!preg_match('~^word/.*\.xml$~i', $n)) continue;
+                $raw = str_replace("\0", '', (string)self::part($z, $n));
+                // Word writes UTF-8. In another encoding the checks on the bytes of a part would see nothing.
+                if (!preg_match('~^(?:\xEF\xBB\xBF|\xFF\xFE|\xFE\xFF)?\s*<(?!\?xml[^>]*\sencoding\s*=\s*["\'](?!(?:utf-8|utf-16(?:le|be)?|us-ascii)["\']))~i', $raw)) throw new ContractDocxException('contracts.err_corrupt');
+                $imported = $imported || stripos($raw, 'altChunk') !== false;
+                if (preg_match('~xmlns(?::[^\s=]+)?\s*=\s*["\'](?:\s*http://purl\.oclc\.org/ooxml|[^"\']*&)~i', $raw)) throw new ContractDocxException('contracts.err_strict');
+            }
             $docXml = self::part($z, 'word/document.xml');
-            if ($docXml === null) throw new ContractDocxException('contracts.err_corrupt');
+            if ($docXml === null || !self::readAsNamed($z)) throw new ContractDocxException('contracts.err_corrupt');
 
             $styles = self::styleMap(self::part($z, 'word/styles.xml'));
             $result = [
@@ -113,13 +123,37 @@ trait ContractDocxAnalyze
             }
 
             self::readComments(self::part($z, 'word/comments.xml'), $result);
-            self::readRisks($z, $names, $docXml, $result);
+            self::readRisks($z, $names, $imported, $result);
             self::readMeta(self::part($z, 'docProps/core.xml'), self::part($z, 'docProps/app.xml'), $result);
             $result['authors'] = array_values(array_unique($result['authors']));
             return $result;
         } finally {
             $z->close();
         }
+    }
+
+    /**
+     * Do we read what Word opens? Word follows the relationships of a file, this class the usual names. A file whose
+     * text, headers, footers or notes are somewhere else would show us one text and its reader another.
+     */
+    private static function readAsNamed(ZipArchive $z): bool
+    {
+        $own = ['officeDocument' => '~^word/document\.xml$~', 'header' => '~^word/header\d*\.xml$~', 'footer' => '~^word/footer\d*\.xml$~',
+                'footnotes' => '~^word/footnotes\d*\.xml$~', 'endnotes' => '~^word/endnotes\d*\.xml$~'];
+        $main = 0;
+        foreach (['_rels/.rels' => '', 'word/_rels/document.xml.rels' => 'word/'] as $n => $dir) {
+            if (($xml = self::part($z, $n)) === null) continue;
+            foreach (self::dom($xml)->documentElement->childNodes as $k) {
+                if (!$k instanceof DOMElement) continue;
+                $type = substr((string)strrchr($k->getAttribute('Type'), '/'), 1);
+                if (!isset($own[$type]) || ($type === 'officeDocument') !== ($dir === '')) continue;
+                $t = $k->getAttribute('Target');
+                $path = str_starts_with($t, '/') ? substr($t, 1) : $dir . preg_replace('~^(?:\./)+~', '', $t);
+                if (!preg_match($own[$type], $path) || strcasecmp($k->getAttribute('TargetMode'), 'External') === 0) return false;
+                if ($type === 'officeDocument') $main++;
+            }
+        }
+        return $main === 1;
     }
 
     private static function part(ZipArchive $z, string $name): ?string
@@ -135,7 +169,9 @@ trait ContractDocxAnalyze
 
     private static function dom(string $xml): DOMDocument
     {
-        if (stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
+        // Also when the file is written in another encoding, with a zero byte beside each letter.
+        $plain = str_contains($xml, "\0") ? str_replace("\0", '', $xml) : $xml;
+        if (stripos($plain, '<!DOCTYPE') !== false || stripos($plain, '<!ENTITY') !== false) {
             throw new ContractDocxException('contracts.err_corrupt');
         }
         $prev = libxml_use_internal_errors(true);
@@ -143,7 +179,7 @@ trait ContractDocxAnalyze
         $ok = $d->loadXML($xml, LIBXML_NONET | LIBXML_COMPACT);
         libxml_clear_errors();
         libxml_use_internal_errors($prev);
-        if (!$ok) throw new ContractDocxException('contracts.err_corrupt');
+        if (!$ok || $d->doctype) throw new ContractDocxException('contracts.err_corrupt');
         return $d;
     }
 
@@ -323,11 +359,11 @@ trait ContractDocxAnalyze
         }
     }
 
-    private static function readRisks(ZipArchive $z, array $names, string $docXml, array &$result): void
+    private static function readRisks(ZipArchive $z, array $names, bool $imported, array &$result): void
     {
         $emb = count(array_filter($names, fn($n) => str_starts_with($n, 'word/embeddings/')));
         if ($emb) $result['risks'][] = ['code' => 'embedded_objects', 'detail' => (string)$emb];
-        if (stripos($docXml, 'altChunk') !== false) $result['risks'][] = ['code' => 'alt_chunk', 'detail' => ''];
+        if ($imported) $result['risks'][] = ['code' => 'alt_chunk', 'detail' => ''];
         foreach ($names as $n) {
             if (!preg_match('#^word/_rels/[^/]+\.rels$#', $n)) continue;
             $xml = self::part($z, $n);

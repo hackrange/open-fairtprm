@@ -1,12 +1,12 @@
 {
  "summary": {
-  "checked": "2026-12-22T15:41:31Z",
-  "database_built": "2026-12-22T06:20:55Z",
-  "image": "sha256:48db85361411311e880cd73ad35dba548bfc01b233dc6750b6c926ca8824c23b",
+  "checked": "2026-12-27T17:28:28Z",
+  "database_built": "2026-12-27T06:18:46Z",
+  "image": "sha256:5f554901f67cb88f448c94d88d8582ba7e54789433b9df84e4437bda6e46cb90",
   "version": "v3.0.1",
   "result": "pass",
   "problems": [],
-  "advisories": 1766,
+  "advisories": 1799,
   "exceptions_in_use": [],
   "exceptions_unused": []
  },
@@ -1104,6 +1104,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-111951",
+   "severity": "High",
+   "component": "curl",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "present",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-12064",
    "severity": "High",
    "component": "curl",
@@ -1114,6 +1127,19 @@
    "fix_state": "wont-fix",
    "title": "When a user invokes curl using a schemeless URL combined with `--proto-default` sftp (or scp), a disconnect occurs between the tool layer and libcurl. The tool ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-12064",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-124334",
+   "severity": "High",
+   "component": "curl",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "present",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
    "gate": null
   },
   {
@@ -1871,6 +1897,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-111951",
+   "severity": "High",
+   "component": "libcurl3-gnutls",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-12064",
    "severity": "High",
    "component": "libcurl3-gnutls",
@@ -1881,6 +1920,19 @@
    "fix_state": "wont-fix",
    "title": "When a user invokes curl using a schemeless URL combined with `--proto-default` sftp (or scp), a disconnect occurs between the tool layer and libcurl. The tool ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-12064",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-124334",
+   "severity": "High",
+   "component": "libcurl3-gnutls",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
    "gate": null
   },
   {
@@ -2105,6 +2157,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-111951",
+   "severity": "High",
+   "component": "libcurl4",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-12064",
    "severity": "High",
    "component": "libcurl4",
@@ -2115,6 +2180,19 @@
    "fix_state": "wont-fix",
    "title": "When a user invokes curl using a schemeless URL combined with `--proto-default` sftp (or scp), a disconnect occurs between the tool layer and libcurl. The tool ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-12064",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-124334",
+   "severity": "High",
+   "component": "libcurl4",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
    "gate": null
   },
   {
@@ -2612,6 +2690,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-144715",
+   "severity": "High",
+   "component": "libgssapi-krb5-2",
+   "version": "1.20.1-2+deb12u5",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "In KDB in MIT krb5 (aka Kerberos 5) before 1.22.4, an attacker can possibly cause KDC or kadmind memory corruption when a database entry contains an oversized l",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-144715",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-125712",
    "severity": "High",
    "component": "libgstreamer-plugins-base1.0-0",
@@ -2716,6 +2807,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-137326",
+   "severity": "High",
+   "component": "libicu72",
+   "version": "72.1-3+deb12u1",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "ICU4C through 79.1 contains a use-after-free and double free vulnerability in the x11-compound-text converter because cloning shares the extraInfo block without",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-137326",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-107778",
    "severity": "High",
    "component": "libk5crypto3",
@@ -2859,6 +2963,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-144715",
+   "severity": "High",
+   "component": "libk5crypto3",
+   "version": "1.20.1-2+deb12u5",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "In KDB in MIT krb5 (aka Kerberos 5) before 1.22.4, an attacker can possibly cause KDC or kadmind memory corruption when a database entry contains an oversized l",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-144715",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-107778",
    "severity": "High",
    "component": "libkrb5-3",
@@ -3002,6 +3119,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-144715",
+   "severity": "High",
+   "component": "libkrb5-3",
+   "version": "1.20.1-2+deb12u5",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "In KDB in MIT krb5 (aka Kerberos 5) before 1.22.4, an attacker can possibly cause KDC or kadmind memory corruption when a database entry contains an oversized l",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-144715",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-107778",
    "severity": "High",
    "component": "libkrb5support0",
@@ -3142,6 +3272,19 @@
    "fix_state": "not-fixed",
    "title": "In MIT krb5 (aka Kerberos 5) before 1.22.4, an authenticated attacker can exhaust the memory resources of a KDC via a single request, due to quadratic memory co",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-144714",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-144715",
+   "severity": "High",
+   "component": "libkrb5support0",
+   "version": "1.20.1-2+deb12u5",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "In KDB in MIT krb5 (aka Kerberos 5) before 1.22.4, an attacker can possibly cause KDC or kadmind memory corruption when a database entry contains an oversized l",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-144715",
    "gate": null
   },
   {
@@ -4094,6 +4237,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-159452",
+   "severity": "High",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability in fts5PoslistFilterCallback() that allows attackers to corrupt heap memory v",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159452",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-107493",
    "severity": "High",
    "component": "libssl3",
@@ -4117,6 +4273,19 @@
    "fix_state": "not-fixed",
    "title": "Issue summary: Encrypting a CMS message to an EC certificate whose group order is 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely.  Impact su",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-107496",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-120664",
+   "severity": "High",
+   "component": "libssl3",
+   "version": "3.0.22-1~deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Issue summary: Verifying a certificate chain whose leaf carries an invalid RFC 3779 IPAddrBlocks extension, one that lists the same address family many times, m",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-120664",
    "gate": null
   },
   {
@@ -5225,6 +5394,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-120664",
+   "severity": "High",
+   "component": "openssl",
+   "version": "3.0.22-1~deb12u2",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Issue summary: Verifying a certificate chain whose leaf carries an invalid RFC 3779 IPAddrBlocks extension, one that lists the same address family many times, m",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-120664",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-84786",
    "severity": "High",
    "component": "openssl",
@@ -5885,6 +6067,19 @@
    "fix_state": "wont-fix",
    "title": "A flaw was found in util-linux. Improper hostname canonicalization in the `login(1)` utility, when invoked with the `-h` option, can modify the supplied remote ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-3184",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-111482",
+   "severity": "Medium",
+   "component": "curl",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "present",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
    "gate": null
   },
   {
@@ -7526,6 +7721,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-111482",
+   "severity": "Medium",
+   "component": "libcurl3-gnutls",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
+   "gate": null
+  },
+  {
    "id": "CVE-2026-1965",
    "severity": "Medium",
    "component": "libcurl3-gnutls",
@@ -7601,6 +7809,19 @@
    "fix_state": "wont-fix",
    "title": "libcurl might in some circumstances reuse the wrong connection when asked to do Negotiate-authenticated ones, even when they are set to use different \"services\"",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-8458",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-111482",
+   "severity": "Medium",
+   "component": "libcurl4",
+   "version": "7.88.1-10+deb12u15",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "wont-fix",
+   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
    "gate": null
   },
   {
@@ -7695,6 +7916,19 @@
    "gate": null
   },
   {
+   "id": "CVE-2026-129257",
+   "severity": "Medium",
+   "component": "libdbus-1-3",
+   "version": "1.14.10-1~deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "A flaw was found in dbus. A local attacker can cause a denial of service (DoS) by repeatedly sending unexpected control messages containing file descriptors dur",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-129257",
+   "gate": null
+  },
+  {
    "id": "CVE-2025-66382",
    "severity": "Medium",
    "component": "libexpat1",
@@ -7770,6 +8004,19 @@
    "fix_state": "wont-fix",
    "title": "A flaw was found in libstdc++. When a byte-by-byte write operation fails during file stream processing, the library may still append data into the internal memo",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-113626",
+   "severity": "Medium",
+   "component": "libglib2.0-0",
+   "version": "2.74.6-2+deb12u9",
+   "kind": "os",
+   "reachability": "dependency",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "A flaw was found in glib2. A time-of-check to time-of-use (TOCTOU) race condition exists in temporary file creation when replacing files. A local attacker can e",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-113626",
    "gate": null
   },
   {
@@ -9314,7 +9561,7 @@
    "kind": "os",
    "reachability": "dependency",
    "fixed_in": [],
-   "fix_state": "not-fixed",
+   "fix_state": "wont-fix",
    "title": "Poppler pdfdetach 24.03.0 through 26.11.0 contains a path traversal vulnerability in utils/pdfdetach.cc that allows attackers to write files outside the output ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131842",
    "gate": null
@@ -9327,7 +9574,7 @@
    "kind": "os",
    "reachability": "dependency",
    "fixed_in": [],
-   "fix_state": "not-fixed",
+   "fix_state": "wont-fix",
    "title": "Poppler 0.76.1 through 26.11.0 contains a heap-based buffer overflow in SplashOutputDev::iccTransform() that allows attackers to write out of bounds when render",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131846",
    "gate": null
@@ -9340,9 +9587,35 @@
    "kind": "os",
    "reachability": "dependency",
    "fixed_in": [],
-   "fix_state": "not-fixed",
+   "fix_state": "wont-fix",
    "title": "Poppler through 26.11.0 contains a use-after-free vulnerability in NSSCryptoSignBackend.cc that allows attackers to trigger reads of freed CMS arena memory duri",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131847",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-158800",
+   "severity": "Medium",
+   "component": "libpoppler126",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "dependency",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler pdftohtml through 26.12.0 contains a cross-site scripting vulnerability in HtmlFontAccu::CSStyle() that writes unescaped PDF /BaseFont names into genera",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-158800",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-158801",
+   "severity": "Medium",
+   "component": "libpoppler126",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "dependency",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler pdftohtml through 26.12.0 contains a cross-site scripting vulnerability because getInfoDate() returns unparseable ModDate or CreationDate strings writte",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-158801",
    "gate": null
   },
   {
@@ -12073,6 +12346,240 @@
    "fix_state": "not-fixed",
    "title": "SQLite before 3.55.0 built with SQLITE_ENABLE_HIDDEN_COLUMNS contains a heap buffer over-read in sqlite3Insert() caused by miscalculating the INTEGER PRIMARY KE",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-156335",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159445",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in decimal_new() in the decimal extension that allows attackers to crash the process by p",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159445",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159446",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.46.0 before 3.55.0 contains a heap buffer over-read vulnerability in intckSaveKey() of the incremental integrity-check extension used by sqlite3_intck ",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159446",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159447",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains an uncontrolled recursion vulnerability in re_subcompile_string() and re_subcompile_re() in the REGEXP extension, allowing stack e",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159447",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159448",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in ieee754func_from_blob() and ieee754func() because sqlite3_value_blob() results are not",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159448",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159449",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.40.0 before 3.55.0 contains an integer overflow vulnerability in kvvfsDecode() in the key-value VFS (src/os_kv.c) that allows attackers to bypass lengt",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159449",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159450",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 built with SQLITE_ENABLE_SORTER_REFERENCES contains a heap buffer over-read vulnerability because selectInnerLoop() raises the sorter KeyIn",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159450",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159451",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.31.0 before 3.55.0 contains an uncontrolled recursion vulnerability in sqlite3ExprCodeGeneratedColumn() that allows attackers to exhaust the call stack",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159451",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159453",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in pager_delsuper() that allows attackers executing SQL statements to crash the host proc",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159453",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159454",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.40.0 before 3.55.0 contains a NULL pointer dereference in recoverPageIsUsed() that allows attackers to cause crashes by supplying crafted database file",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159454",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159455",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a use-after-free vulnerability in the zipfile virtual table extension that allows attackers to read freed heap memory by renaming ",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159455",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159456",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 built with SQLITE_ENABLE_RBU contains an integer underflow in rbuEditErrmsg() that causes a heap buffer over-read on short SQLITE_CONSTRAIN",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159456",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159457",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.40.0 before 3.55.0 built with the kvvfs key-value VFS contains a heap buffer underwrite in kvvfsReadDb() in src/os_kv.c. Attackers who can write malfor",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159457",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159458",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability in sqlite3Fts5HashWrite() in ext/fts5/fts5_hash.c that allows a one-byte writ",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159458",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159459",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a heap buffer over-read in expertBestIndex() because expertConnect() binds every expert virtual table to the first table in the ad",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159459",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159460",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.54.0 before 3.55.0 contains a NULL pointer dereference in diskusedError() in ext/misc/diskused.c, used by the diskused() SQL function in the sqlite3 sh",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159460",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159502",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 contains a stack exhaustion vulnerability in selectExpander() because FROM-clause subqueries within view definitions bypass the SQLITE_LIMI",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159502",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159503",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite 3.13.0 before 3.55.0 built with the session extension contains a heap buffer over-read in sqlite3changeset_finalize() caused by a stale column count afte",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159503",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-159504",
+   "severity": "Medium",
+   "component": "libsqlite3-0",
+   "version": "3.40.1-2+deb12u2",
+   "kind": "os",
+   "reachability": "loaded",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "SQLite before 3.55.0 built with FTS5 contains an out-of-bounds read vulnerability that allows attackers able to execute SQL to read past position-list bounds by",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-159504",
    "gate": null
   },
   {
@@ -15684,7 +16191,7 @@
    "kind": "os",
    "reachability": "direct",
    "fixed_in": [],
-   "fix_state": "not-fixed",
+   "fix_state": "wont-fix",
    "title": "Poppler pdfdetach 24.03.0 through 26.11.0 contains a path traversal vulnerability in utils/pdfdetach.cc that allows attackers to write files outside the output ",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131842",
    "gate": null
@@ -15697,7 +16204,7 @@
    "kind": "os",
    "reachability": "direct",
    "fixed_in": [],
-   "fix_state": "not-fixed",
+   "fix_state": "wont-fix",
    "title": "Poppler 0.76.1 through 26.11.0 contains a heap-based buffer overflow in SplashOutputDev::iccTransform() that allows attackers to write out of bounds when render",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131846",
    "gate": null
@@ -15710,9 +16217,35 @@
    "kind": "os",
    "reachability": "direct",
    "fixed_in": [],
-   "fix_state": "not-fixed",
+   "fix_state": "wont-fix",
    "title": "Poppler through 26.11.0 contains a use-after-free vulnerability in NSSCryptoSignBackend.cc that allows attackers to trigger reads of freed CMS arena memory duri",
    "url": "https://security-tracker.debian.org/tracker/CVE-2026-131847",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-158800",
+   "severity": "Medium",
+   "component": "poppler-utils",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler pdftohtml through 26.12.0 contains a cross-site scripting vulnerability in HtmlFontAccu::CSStyle() that writes unescaped PDF /BaseFont names into genera",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-158800",
+   "gate": null
+  },
+  {
+   "id": "CVE-2026-158801",
+   "severity": "Medium",
+   "component": "poppler-utils",
+   "version": "22.12.0-2+deb12u3",
+   "kind": "os",
+   "reachability": "direct",
+   "fixed_in": [],
+   "fix_state": "not-fixed",
+   "title": "Poppler pdftohtml through 26.12.0 contains a cross-site scripting vulnerability because getInfoDate() returns unparseable ModDate or CreationDate strings writte",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-158801",
    "gate": null
   },
   {
@@ -22814,120 +23347,16 @@
    "gate": null
   },
   {
-   "id": "CVE-2026-111482",
+   "id": "CVE-2026-149235",
    "severity": "Unknown",
-   "component": "curl",
-   "version": "7.88.1-10+deb12u15",
+   "component": "libnss3",
+   "version": "2:3.87.1-1+deb12u4",
    "kind": "os",
-   "reachability": "present",
+   "reachability": "dependency",
    "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-111951",
-   "severity": "Unknown",
-   "component": "curl",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "present",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-124334",
-   "severity": "Unknown",
-   "component": "curl",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "present",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-111482",
-   "severity": "Unknown",
-   "component": "libcurl3-gnutls",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-111951",
-   "severity": "Unknown",
-   "component": "libcurl3-gnutls",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-124334",
-   "severity": "Unknown",
-   "component": "libcurl3-gnutls",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-111482",
-   "severity": "Unknown",
-   "component": "libcurl4",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "When curl is built with libssh2, its host-key type selection can match a `[host]:port` entry in the known hosts file against a longer URL hostname with the same",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111482",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-111951",
-   "severity": "Unknown",
-   "component": "libcurl4",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "When `curl -O -J` encounters a `Content-Disposition:` header lacking a usable `filename=`, it can prematurely open and truncate an existing file whose name matc",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-111951",
-   "gate": null
-  },
-  {
-   "id": "CVE-2026-124334",
-   "severity": "Unknown",
-   "component": "libcurl4",
-   "version": "7.88.1-10+deb12u15",
-   "kind": "os",
-   "reachability": "loaded",
-   "fixed_in": [],
-   "fix_state": "wont-fix",
-   "title": "With the libssh2 backend, an on-path attacker who holds no keys can cut the end off an SCP upload while curl `-T` still exits 0 and `curl_easy_perform()` return",
-   "url": "https://security-tracker.debian.org/tracker/CVE-2026-124334",
+   "fix_state": "not-fixed",
+   "title": "",
+   "url": "https://security-tracker.debian.org/tracker/CVE-2026-149235",
    "gate": null
   },
   {

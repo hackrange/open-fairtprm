@@ -233,6 +233,15 @@
                                 <?php endif; ?>
                             </div>
                             <p class="clm-small" style="margin:8px 0;"><?php echo e(t('contracts.sign_send_help')); ?></p>
+                            <?php if ($clmConfirm = $clmSigSvc->toConfirm($clm)): ?>
+                            <div class="clm-banner clm-banner-err" id="signPrinted">
+                                <?php foreach (['extra', 'missing', 'art'] as $pk): if (empty($clmConfirm[$pk])) continue; ?>
+                                <strong><?php echo e(t('contracts.printed_' . $pk)); ?></strong>
+                                <ul class="clm-small" data-printed="<?php echo $pk; ?>"><?php foreach ($clmConfirm[$pk] as $ph): ?><li><?php echo e($ph); ?></li><?php endforeach; ?></ul>
+                                <?php endforeach; ?>
+                                <label style="font-weight:normal;"><input type="checkbox" name="printed_read" value="1" id="printedRead" required> <?php echo e(t('contracts.printed_confirm')); ?></label>
+                            </div>
+                            <?php endif; ?>
                             <button type="submit" class="clm-btn" id="signSubmit"><?php echo e(t('contracts.sign_send_btn')); ?></button>
                         </form>
                     </details>

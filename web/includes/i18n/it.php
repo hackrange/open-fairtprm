@@ -9034,4 +9034,10 @@ Per visualizzare e conservare il contratto ti servono un dispositivo in grado di
     'contracts.ev_coi_req_created' => 'È stato creato un modulo COI per il fornitore (l\'email è disattivata).',
     'contracts.ev_coi_req_open' => 'Un modulo COI era già in attesa presso il fornitore.',
     'contracts.ev_coi_req_failed' => 'Non è stato possibile inviare la richiesta al fornitore automaticamente.',
+    'contracts.err_strict' => 'Questo file è salvato nel formato "Strict Open XML". Salvalo come normale documento Word (.docx) e riprova.',
+    'contracts.printed_extra' => 'Solo il PDF da firmare contiene queste parole, ad esempio da un campo o dall\'etichetta di un elenco:',
+    'contracts.printed_missing' => 'Queste parole sono nel file Word, ma il PDF da firmare non le contiene:',
+    'contracts.printed_art' => 'Testo disegnato come immagine, ad esempio una filigrana:',
+    'contracts.printed_confirm' => 'Li ho confrontati con il PDF e voglio inviarlo così com\'è.',
+    'contracts.err_sign_printed' => 'Il PDF da firmare non dice esattamente la stessa cosa del file Word. Guarda l\'elenco sopra il pulsante di invio e confermalo.',
 ];

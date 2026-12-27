@@ -1,5 +1,5 @@
 {
- "image": "sha256:48db85361411311e880cd73ad35dba548bfc01b233dc6750b6c926ca8824c23b",
+ "image": "sha256:5f554901f67cb88f448c94d88d8582ba7e54789433b9df84e4437bda6e46cb90",
  "version": "v3.0.1",
  "classes": {
   "direct": "started or called by the application",
@@ -2124,7 +2124,7 @@
    ]
   },
   "php-common": {
-   "version": "2:108+debsuryorg12.1+1",
+   "version": "2:109+debsuryorg12.1+1",
    "class": "direct",
    "evidence": [
     "part of the php runtime, loaded as plugins"

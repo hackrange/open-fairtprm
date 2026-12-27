@@ -9034,4 +9034,10 @@ Pour consulter et conserver le contrat, vous avez besoin d\'un appareil capable 
     'contracts.ev_coi_req_created' => 'Un formulaire COI a été créé pour le fournisseur (l\'e-mail est désactivé).',
     'contracts.ev_coi_req_open' => 'Un formulaire COI était déjà en attente auprès du fournisseur.',
     'contracts.ev_coi_req_failed' => 'Impossible de solliciter le fournisseur automatiquement.',
+    'contracts.err_strict' => 'Ce fichier est enregistré au format "Strict Open XML". Enregistrez-le comme document Word normal (.docx) et réessayez.',
+    'contracts.printed_extra' => 'Seul le PDF à signer contient ces mots, par exemple à partir d\'un champ ou d\'un libellé de liste :',
+    'contracts.printed_missing' => 'Ces mots figurent dans le fichier Word, mais le PDF à signer ne les contient pas :',
+    'contracts.printed_art' => 'Texte dessiné comme une image, par exemple un filigrane :',
+    'contracts.printed_confirm' => 'Je les ai comparés avec le PDF et je veux l\'envoyer tel quel.',
+    'contracts.err_sign_printed' => 'Le PDF à signer ne dit pas exactement la même chose que le fichier Word. Consultez la liste au-dessus du bouton d\'envoi et confirmez-la.',
 ];

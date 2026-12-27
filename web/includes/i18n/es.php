@@ -9090,4 +9090,10 @@ Para ver y conservar el contrato necesita un dispositivo que pueda abrir archivo
     'contracts.ev_coi_req_created' => 'Se creó un formulario COI para el proveedor (el correo electrónico está desactivado).',
     'contracts.ev_coi_req_open' => 'Ya había un formulario COI pendiente con el proveedor.',
     'contracts.ev_coi_req_failed' => 'No se pudo hacer la solicitud al proveedor automáticamente.',
+    'contracts.err_strict' => 'Este archivo está guardado en el formato "Strict Open XML". Guárdelo como documento normal de Word (.docx) e inténtelo de nuevo.',
+    'contracts.printed_extra' => 'Solo el PDF que se firma imprime estas palabras, por ejemplo de un campo o de la etiqueta de una lista:',
+    'contracts.printed_missing' => 'Estas palabras están en el archivo de Word, pero el PDF que se firma no las imprime:',
+    'contracts.printed_art' => 'Texto dibujado como imagen, por ejemplo una marca de agua:',
+    'contracts.printed_confirm' => 'Los comparé con el PDF y quiero enviarlo tal como está.',
+    'contracts.err_sign_printed' => 'El PDF que se firma no dice exactamente lo mismo que el archivo de Word. Revise la lista sobre el botón Enviar y confírmela.',
 ];

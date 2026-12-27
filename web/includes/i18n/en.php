@@ -9139,4 +9139,10 @@ To view and keep the contract you need a device that can open PDF files and an e
     'contracts.ev_coi_req_created' => 'A COI form was created for the vendor (email is off).',
     'contracts.ev_coi_req_open' => 'A COI form was already out with the vendor.',
     'contracts.ev_coi_req_failed' => 'The vendor could not be asked automatically.',
+    'contracts.err_strict' => 'This file is saved in the format "Strict Open XML". Save it as a normal Word document (.docx) and try again.',
+    'contracts.printed_extra' => 'Only the PDF that is signed prints these words, for example from a field or a list label:',
+    'contracts.printed_missing' => 'These words are in the Word file, but the PDF that is signed does not print them:',
+    'contracts.printed_art' => 'Text drawn as a picture, for example a watermark:',
+    'contracts.printed_confirm' => 'I compared these with the PDF and want to send it as it is.',
+    'contracts.err_sign_printed' => 'The PDF that is signed does not say exactly the same as the Word file. Look at the list above the Send button and confirm it.',
 ];

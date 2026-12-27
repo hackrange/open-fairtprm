@@ -251,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $sRes = (new ContractSignatureService($db, $clmSvc))->create($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1',
                         (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''),
                         array_filter(array_map(fn($x) => is_string($x) ? $x : 'auto', (array)($_POST['spot_map'] ?? [])),
-                                     fn($x, $k) => is_string($k) && preg_match('/^[A-Za-z0-9]{1,40}$/', $k) && preg_match('/^(auto|none|\d{1,2})$/', $x), ARRAY_FILTER_USE_BOTH));
+                                     fn($x, $k) => is_string($k) && preg_match('/^[A-Za-z0-9]{1,40}$/', $k) && preg_match('/^(auto|none|\d{1,2})$/', $x), ARRAY_FILTER_USE_BOTH), ($_POST['printed_read'] ?? '') === '1');
                     $clmSignLinks($sRes['links']);
                     $flash = ['ok', array_filter($sRes['links'], fn($l) => !$l['emailed']) ? 'contracts.sign_sent_email_failed' : 'contracts.sign_sent'];
                     break;

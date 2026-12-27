@@ -596,7 +596,7 @@ RUN set -e; \
         /var/www/html/includes/classes/GripService/Core.php /var/www/html/includes/classes/EmailService/Transport.php \
         /var/www/html/includes/classes/Email/VendorTemplates.php /var/www/html/includes/classes/ShodanService/Config.php \
         /var/www/html/includes/classes/LockdownService/Config.php /var/www/html/includes/classes/ContractService/Access.php \
-        /var/www/html/includes/classes/ContractDocx/Analyze.php /var/www/html/includes/classes/ContractReviewService/Run.php \
+        /var/www/html/includes/classes/ContractDocx/Analyze.php /var/www/html/includes/classes/ContractDocx/Printed.php /var/www/html/includes/classes/ContractReviewService/Run.php \
         /var/www/html/includes/classes/AIPlatformService/Config.php /var/www/html/includes/classes/BreachAlertService/Alerts.php \
         /var/www/html/includes/admin/email/data.php /var/www/html/includes/admin/version/helpers.php \
         /var/www/html/includes/pages/index/data.php /var/www/html/includes/pages/profile/actions.php \

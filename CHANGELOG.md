@@ -70,6 +70,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   carries attachments and a Reply-To address, as SMTP already did.
 
 ### Security
+- **Contracts: the signed PDF always says what the Word file says.** A Word file
+  could be built so that the PDF for signature showed text that was not listed
+  as a change. Such files are refused on upload where possible. Before a
+  contract goes out for signature, words that only the PDF or only the Word
+  file has are now listed above the Send button, and the sender confirms them.
+  Files saved as "Strict Open XML" are refused; save them as a normal Word
+  document.
 - **Security review of 2026-12-22 (source review and live testing of the whole
   application).** The fixes below came out of it and are the same fixes the
   current release received. Each has a regression test that was shown to

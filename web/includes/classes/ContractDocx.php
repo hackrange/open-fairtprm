@@ -35,6 +35,7 @@ require_once __DIR__ . '/ContractDocx/Revisions.php';
 require_once __DIR__ . '/ContractDocx/Comments.php';
 require_once __DIR__ . '/ContractDocx/Stamps.php';
 require_once __DIR__ . '/ContractDocx/Redline.php';
+require_once __DIR__ . '/ContractDocx/Printed.php';
 
 
 class ContractDocx
@@ -43,7 +44,8 @@ class ContractDocx
         ContractDocxRevisions,
         ContractDocxComments,
         ContractDocxStamps,
-        ContractDocxRedline;
+        ContractDocxRedline,
+        ContractDocxPrinted;
 
     const W  = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
     const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';

@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:1aa9cc09-d249-52ab-9bb2-dfdff7c2767e",
+ "serialNumber": "urn:uuid:702ac727-7ec0-51e7-94ba-adc2e5a61bf8",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-22T15:12:43Z",
+  "timestamp": "2026-12-27T17:24:14Z",
   "tools": {
    "components": [
     {
@@ -25,16 +25,16 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.0.1",
-   "purl": "pkg:oci/fairtprm@sha256%3A48db85361411311e880cd73ad35dba548bfc01b233dc6750b6c926ca8824c23b?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.0.1"
+   "purl": "pkg:oci/fairtprm@sha256%3A5f554901f67cb88f448c94d88d8582ba7e54789433b9df84e4437bda6e46cb90?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.0.1"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:48db85361411311e880cd73ad35dba548bfc01b233dc6750b6c926ca8824c23b"
+    "value": "sha256:5f554901f67cb88f448c94d88d8582ba7e54789433b9df84e4437bda6e46cb90"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "e49129b856d37c7166557d8cebf92d65aca73e2b7e93109b1da27b9ff5ae0e8d"
+    "value": "d3c4dc6b62ef4518da2b1033b06e9d8c3ecd6685a83616a138ff252c84bc8cfc"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
@@ -26451,11 +26451,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+   "bom-ref": "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
    "type": "library",
    "publisher": "Debian PHP Maintainers <team+pkg-php@tracker.debian.org>",
    "name": "php-common",
-   "version": "2:108+debsuryorg12.1+1",
+   "version": "2:109+debsuryorg12.1+1",
    "licenses": [
     {
      "license": {
@@ -26463,11 +26463,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:php-common:php-common:2\\:108\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+   "cpe": "cpe:2.3:a:php-common:php-common:2\\:109\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
    "externalReferences": [
     {
-     "url": "pkg:deb/debian/php-defaults@108%2Bdebsuryorg12.1%2B1?arch=source&distro=debian-12.15",
+     "url": "pkg:deb/debian/php-defaults@109%2Bdebsuryorg12.1%2B1?arch=source&distro=debian-12.15",
      "type": "source-distribution"
     }
    ],
@@ -26482,23 +26482,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php-common:php_common:2\\:108\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php-common:php_common:2\\:109\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php:php-common:2\\:108\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php:php-common:2\\:109\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php:php_common:2\\:108\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php:php_common:2\\:109\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php_common:php-common:2\\:108\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php_common:php-common:2\\:109\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:php_common:php_common:2\\:108\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:php_common:php_common:2\\:109\\+debsuryorg12.1\\+1:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -34174,7 +34174,7 @@
     "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&package-id=5a32e7d822381d5b&upstream=perl",
     "pkg:deb/debian/perl-modules-5.36@5.36.0-7%2Bdeb12u4?arch=all&distro=debian-12.15&package-id=ab813d7f861aa617&upstream=perl",
     "pkg:deb/debian/perl@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&package-id=1abbc10047509a69",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-cli@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=051f283b77cfcac5&upstream=php8.5",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/php8.5-curl@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=e79d2a16eaca94be&upstream=php8.5",
@@ -36737,7 +36737,7 @@
    ]
   },
   {
-   "ref": "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+   "ref": "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
    "dependsOn": [
     "pkg:deb/debian/procps@2%3A4.0.2-3?arch=amd64&distro=debian-12.15&package-id=145b97448d7e9318",
     "pkg:deb/debian/psmisc@23.6-1?arch=amd64&distro=debian-12.15&package-id=a22e0ee23fa2c95f"
@@ -36768,7 +36768,7 @@
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libffi8@3.4.4-1?arch=amd64&distro=debian-12.15&package-id=3d64cbaa76084dc4&upstream=libffi",
     "pkg:deb/debian/libssl3@3.0.22-1~deb12u2?arch=amd64&distro=debian-12.15&package-id=20c79449baf52d89&upstream=openssl",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
   },
@@ -36777,7 +36777,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libcurl4@7.88.1-10%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=a6e2427d3e834f56&upstream=curl",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36787,7 +36787,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libgd3@2.3.3-17%2Bdebsuryorg12.1%2Bphp%2B2?arch=amd64&distro=debian-12.15&package-id=6619dcddfb4b0bab&upstream=libgd2",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36799,7 +36799,7 @@
     "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=9454a77b5ea4561d&upstream=gcc-12",
     "pkg:deb/debian/libicu72@72.1-3%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=aa09d23b5280aaf0&upstream=icu",
     "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=c2f4fec51904a8ce&upstream=gcc-12",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36809,7 +36809,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libonig5@6.9.8-1?arch=amd64&distro=debian-12.15&package-id=d8becd88923d5904&upstream=libonig",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36819,7 +36819,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libssl3@3.0.22-1~deb12u2?arch=amd64&distro=debian-12.15&package-id=20c79449baf52d89&upstream=openssl",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80",
     "pkg:deb/debian/zlib1g@1%3A1.2.13.dfsg-1%2Bdeb12u1?arch=amd64&distro=debian-12.15&package-id=362417e022ce6173&upstream=zlib"
@@ -36830,7 +36830,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libedit2@3.1-20221030-2?arch=amd64&distro=debian-12.15&package-id=8f19d012fa950b7b&upstream=libedit",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36840,7 +36840,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15&package-id=3705ae977c727f09&upstream=sqlite3",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36851,7 +36851,7 @@
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libxml2@2.9.14%2Bdfsg-1.3~deb12u6?arch=amd64&distro=debian-12.15&package-id=dee83f732098ecac",
     "pkg:deb/debian/libxslt1.1@1.1.35-1%2Bdeb12u4?arch=amd64&distro=debian-12.15&package-id=127f2ae91adc51ae&upstream=libxslt",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
@@ -36868,7 +36868,7 @@
    "dependsOn": [
     "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&package-id=f3748c68b6eecdd6&upstream=glibc",
     "pkg:deb/debian/libzip4@1.7.3-1%2Bb1?arch=amd64&distro=debian-12.15&package-id=3046d8afd319f147&upstream=libzip%401.7.3-1",
-    "pkg:deb/debian/php-common@2%3A108%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=de9af9b4bbedad03&upstream=php-defaults%40108%2Bdebsuryorg12.1%2B1",
+    "pkg:deb/debian/php-common@2%3A109%2Bdebsuryorg12.1%2B1?arch=all&distro=debian-12.15&package-id=bfb848e940da5079&upstream=php-defaults%40109%2Bdebsuryorg12.1%2B1",
     "pkg:deb/debian/php8.5-common@8.5.14-1%2Bdebsuryorg12.1%2B1?arch=amd64&distro=debian-12.15&package-id=a658059231fba3a6&upstream=php8.5",
     "pkg:deb/debian/ucf@3.0043%2Bnmu1%2Bdeb12u1?arch=all&distro=debian-12.15&package-id=5dd44bcc6e492d80"
    ]
