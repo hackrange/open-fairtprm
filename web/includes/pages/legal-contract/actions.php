@@ -409,7 +409,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Through the DocuSign connector. A lost answer is not an error to repeat: the envelope is looked up later.
                         try {
                             (new ContractDocuSignService($db, $clmSvc))->send($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1', (int)($_POST['days'] ?? 0),
-                                                                             (string)($_POST['message'] ?? ''), $spotMap);
+                                                                             (string)($_POST['message'] ?? ''), $spotMap, ($_POST['printed_read'] ?? '') === '1');
                             $flash = ['ok', 'contracts.ds_sent_flash'];
                         } catch (DocuSignException $dx) {
                             if (!($dx->status === 0 || $dx->status >= 500 || $dx->status === 429) || !(new ContractSignatureService($db, $clmSvc))->connectorOpen($clmId)) throw $dx;
@@ -421,7 +421,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Through the Acrobat Sign connector; a lost answer is looked up later, never sent again.
                         try {
                             (new ContractAdobeSignService($db, $clmSvc))->send($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1', (int)($_POST['days'] ?? 0),
-                                                                              (string)($_POST['message'] ?? ''), $spotMap);
+                                                                              (string)($_POST['message'] ?? ''), $spotMap, ($_POST['printed_read'] ?? '') === '1');
                             $flash = ['ok', 'contracts.as_sent_flash'];
                         } catch (AdobeSignException $ax) {
                             if (!($ax->status === 0 || $ax->status >= 500 || $ax->status === 429) || !(new ContractSignatureService($db, $clmSvc))->connectorOpen($clmId)) throw $ax;
@@ -430,7 +430,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         break;
                     }
                     $sRes = (new ContractSignatureService($db, $clmSvc))->create($clmCtx, $clmId, $rows, ($_POST['sequential'] ?? '') === '1',
-                        (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''), $spotMap);
+                        (int)($_POST['days'] ?? 0), (string)($_POST['message'] ?? ''), $spotMap, ($_POST['printed_read'] ?? '') === '1');
                     $clmSignLinks($sRes['links']);
                     $flash = ['ok', array_filter($sRes['links'], fn($l) => !$l['emailed']) ? 'contracts.sign_sent_email_failed' : 'contracts.sign_sent'];
                     break;

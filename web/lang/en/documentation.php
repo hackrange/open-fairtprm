@@ -1634,6 +1634,23 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-nda">
+    <h2>Self-Service NDAs <span class="new-badge">New in 3.1.0</span></h2>
+    <p>Procurement, Cyber TPRM and Legal can invite another company to a mutual nondisclosure agreement (NDA) before it is a vendor. No vendor record and no account are needed. An administrator switches it on under <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Features</span> &rarr; <span class="field-label">Self-service NDAs</span>. The page opens from Contracts (CLM) with <span class="btn-label">NDAs</span>.</p>
+    <h3>Publishing a template (Legal)</h3>
+    <ol class="steps">
+        <li>Give the person who signs for your company the <strong>Authorized Signers</strong> role.</li>
+        <li>Add the recommended starting text, or your own Word file with the listed fields, for example <code>{{their_company}}</code>. Have your counsel review the text.</li>
+        <li>Another person in Legal opens the Word file and publishes it. Nobody can publish a template they added.</li>
+    </ol>
+    <p>A published text never changes; add a new revision instead. <strong>Retire</strong> stops new invitations and lets open ones finish. <strong>Withdraw</strong> stops open ones at once, and nothing more goes out for signature on that text.</p>
+    <h3>Inviting a company</h3>
+    <p>Enter the contact's name and work email, choose the purpose and create the invitation. It is emailed, and the link is shown once to copy. It works for 14 days and only with the code we email to the contact. You see your own invitations; Legal sees all.</p>
+    <h3>What the other company does</h3>
+    <p>They confirm the code, enter the legal name and address of their company, read the agreement and accept it. If the contact signs for the company and nothing was changed, the NDA goes straight to signing. Accepting the text is not a signature: each signer gets a separate link and code. Before our signer can sign, they confirm the details the other company typed.</p>
+    <p>Everything else goes to Legal first: a change, which they make in the browser or in Word, a question, or another signer. The same happens when an approval rule covers NDAs or a final review is required. A signed NDA is a contract like any other and can be linked to a vendor later.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Final Review Before Signature</h2>
     <p>The <span class="field-label">Final review</span> card is the last check of the newest version before it goes out for agreement or signature. It needs AI review to be on. It looks for unresolved changes and comments, placeholders and drafting notes left in the text, playbook clauses that are missing or got worse, and amounts, dates, definitions, cross-references and party names that do not match each other. Legal can also skip it: open <strong>Skip the final review and send vN for signature as it is</strong>, give a reason, and the newest version is locked for signature. Tracked changes are accepted in a clean copy. Approvals that are required still apply, and the reason stays in the history.</p>
@@ -1681,6 +1698,7 @@
         <li>Choose whether they sign <strong>one after another</strong> in the order listed, or all at once; how many days the request stays open (1 to 60, default 30); and an optional message.</li>
         <li>Click <span class="btn-label">Send for signature</span>. Each signer whose turn it is gets an email with their own link. The links are also shown to you <strong>once</strong>, to copy if an email does not arrive.</li>
     </ol>
+    <p><strong>Before sending,</strong> the app compares the PDF that is signed with the text of the Word file. Words that only one of them has, for example from a field or a list label, are listed above the Send button; check them and tick the box to send. Most contracts show no list.</p>
     <h3>What a signer does</h3>
     <ol class="steps">
         <li><strong>Confirms it is them:</strong> opening the link asks for a 6-digit code, which is emailed to them. A forwarded link is useless without access to their mailbox.</li>
@@ -2527,6 +2545,7 @@
                     <a href="#legal-clm-ai">Playbook, AI &amp; Runbooks</a>
                     <a href="#legal-clm-word">Word for the Web</a>
                     <a href="#legal-contract-portal">Secure Link</a>
+                    <a href="#legal-nda">Self-Service NDAs</a>
                     <a href="#legal-clm-final-review">Final Review</a>
                     <a href="#legal-clm-approval-rules">Approval Rules</a>
                     <a href="#legal-contract-signature">Electronic Signature</a>

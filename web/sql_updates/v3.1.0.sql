@@ -10168,3 +10168,76 @@ UPDATE vendor_shodan_scores SET traffic_light = NULL WHERE coverage < 80 AND (tr
 UPDATE vendor_onboarding_requests r JOIN vendor_shodan_scores s ON s.vendor_onboarding_id = r.id
     LEFT JOIN vendor_shodan_scores n ON n.vendor_onboarding_id = r.id AND (n.scored_at > s.scored_at OR (n.scored_at = s.scored_at AND n.id > s.id))
   SET r.current_shodan_score = NULL WHERE n.id IS NULL AND s.coverage < 80 AND r.current_shodan_score IS NOT NULL;
+
+-- Self-service NDAs: templates Legal publishes, and the requests sent to other companies. Off until clm_nda_enabled is 1.
+-- A published template never changes; an edit is a new revision.
+CREATE TABLE IF NOT EXISTS `nda_templates` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `family` varchar(20) NOT NULL DEFAULT 'vendor_mnda',
+  `name` varchar(150) NOT NULL,
+  `revision` int(10) unsigned NOT NULL DEFAULT 1,
+  `based_on_id` int(10) unsigned DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'draft' COMMENT 'draft, published, retired, withdrawn',
+  `document` longblob NOT NULL COMMENT 'encrypted .docx',
+  `sha256` char(64) NOT NULL COMMENT 'of the original bytes',
+  `purposes` text NOT NULL COMMENT 'JSON list of purposes a sender may choose',
+  `company_signer_id` int(10) unsigned DEFAULT NULL,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `published_by` int(10) unsigned DEFAULT NULL,
+  `published_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC, retired or withdrawn',
+  `close_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_nda_template` (`family`, `name`, `revision`),
+  KEY `idx_nda_template_status` (`family`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='NDA templates, one row per revision';
+
+CREATE TABLE IF NOT EXISTS `nda_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `template_id` int(10) unsigned NOT NULL,
+  `contract_id` int(10) unsigned DEFAULT NULL COMMENT 'set when the document becomes a contract',
+  `purpose` varchar(200) NOT NULL,
+  `sponsor_id` int(10) unsigned DEFAULT NULL,
+  `contact_name` varchar(200) NOT NULL DEFAULT '',
+  `contact_email` varchar(255) NOT NULL,
+  `state` varchar(20) NOT NULL DEFAULT 'invited' COMMENT 'invited, preview, accepted, review, signing, declined, cancelled',
+  `generation` int(10) unsigned NOT NULL DEFAULT 1 COMMENT 'raised by every change of the details',
+  `fields` mediumtext DEFAULT NULL COMMENT 'encrypted JSON',
+  `preview` longblob DEFAULT NULL COMMENT 'encrypted .docx made from the template and the fields',
+  `preview_digest` char(64) DEFAULT NULL,
+  `accepted_digest` char(64) DEFAULT NULL,
+  `accepted_generation` int(10) unsigned DEFAULT NULL,
+  `accepted_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `negotiated` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'a change, file or question was ever sent: never goes back to 0',
+  `authority_at` datetime DEFAULT NULL COMMENT 'UTC, the signer stated they may sign',
+  `decision` mediumtext DEFAULT NULL COMMENT 'JSON: route, reasons, time',
+  `token_hash` char(64) NOT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `sent_at` datetime NOT NULL COMMENT 'UTC, last invitation',
+  `sends` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `expires_at` datetime NOT NULL COMMENT 'UTC',
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_reason` varchar(500) NOT NULL DEFAULT '',
+  `first_opened_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `verified_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_hash` char(64) DEFAULT NULL,
+  `otp_expires_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_tries` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `otp_sent_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_window_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_sends` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `failed_total` smallint(5) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_nda_request_token` (`token_hash`),
+  UNIQUE KEY `uq_nda_request_contract` (`contract_id`),
+  KEY `idx_nda_request_sponsor` (`sponsor_id`, `state`),
+  CONSTRAINT `fk_nda_request_template` FOREIGN KEY (`template_id`) REFERENCES `nda_templates` (`id`),
+  CONSTRAINT `fk_nda_request_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='NDAs sent to other companies by invitation (token stored as SHA-256 only)';
+
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`) VALUES
+('clm_nda_enabled', '0', 'CLM: self-service NDAs for other companies, by invitation');

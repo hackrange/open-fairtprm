@@ -37,6 +37,8 @@ require_once __DIR__ . '/ContractDocx/Stamps.php';
 require_once __DIR__ . '/ContractDocx/Redline.php';
 require_once __DIR__ . '/ContractDocx/TrackedOnly.php';
 require_once __DIR__ . '/ContractDocx/Shape.php';
+require_once __DIR__ . '/ContractDocx/Fields.php';
+require_once __DIR__ . '/ContractDocx/Printed.php';
 
 
 class ContractDocx
@@ -44,6 +46,8 @@ class ContractDocx
     use ContractDocxAnalyze,
         ContractDocxTrackedOnly,
         ContractDocxShape,
+        ContractDocxFields,
+        ContractDocxPrinted,
         ContractDocxRevisions,
         ContractDocxComments,
         ContractDocxStamps,

@@ -70,6 +70,8 @@ trait LockdownSafePaths
         '/my-clm-tasks.php',
         '/contract-portal.php',
         '/contract-portal-edit.php',
+        '/nda.php',
+        '/legal-nda.php',
         '/contract-sign.php',
         '/api/contract-file.php',
         '/api/contract-edit.php',

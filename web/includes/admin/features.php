@@ -44,6 +44,10 @@ $featureModules = [
                 'title' => t('admin_features.clm_ai_title'),
                 'desc'  => t('admin_features.clm_ai_desc'),
             ],
+            'clm_nda_enabled' => [
+                'title' => t('nda.feature_title'),
+                'desc'  => t('nda.feature_desc'),
+            ],
         ],
     ],
 ];

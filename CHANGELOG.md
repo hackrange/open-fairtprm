@@ -86,6 +86,15 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Contracts: self-service NDAs for other companies.** Procurement, Cyber TPRM
+  and Legal invite a company to a mutual NDA before it is a vendor. The contact
+  confirms an emailed code, enters the company's name and address, reads the
+  agreement and accepts it. A text that is accepted unchanged goes straight to
+  signing, because Legal approved it in advance: one person adds a template,
+  another publishes it. A change, a question, another signer or a detail that
+  does not look like a name or address goes to Legal first. Withdrawing a
+  template ends its open invitations and signature requests. A recommended starting text is included as a draft; have your counsel
+  review it. Off until switched on under Admin > Features.
 - **Contracts: the other party can edit in the browser.** A secure link can now
   offer an editor on the page, so nobody needs a Word license to answer. The
   sender chooses: suggest changes and comment, comment only, or Word only; it
@@ -931,6 +940,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
   accepted as a signature. Copies recorded earlier keep their recorded result.
 
 ### Security
+- **Contracts: the PDF is compared with the Word file before signing.** Text
+  that a Word file only shows when it is laid out, for example from a field, a
+  list label, a chart or imported content, is now listed above the Send button.
+  The person who sends the contract confirms it, also for DocuSign and Acrobat
+  Sign. Most contracts show no list.
+- **Contracts: Word files must show everyone the same text.** A Word file that
+  is built so that Word or the PDF would show other text than the one checked
+  here is refused on upload. Until now such text could be in the PDF that is
+  signed without being listed as a change. Files saved as "Strict Open XML"
+  are refused too; save them as a normal Word document.
 - **Contracts: no hidden names in the copy for the other party.** A Word copy
   sent or downloaded for the other party no longer lists people whose comments
   were left out, their account addresses, or the file's author and company.

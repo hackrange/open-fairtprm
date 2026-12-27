@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $sid = (int)($_POST['signer_id'] ?? 0);
                     $back = '?s=' . $sid . '#saSign';
                     $r = $sigSvc->authoritySign($saUid, $sid, (string)($_POST['password'] ?? ''), (string)($_POST['otp'] ?? ''),
-                        (string)($_POST['doc_sha256'] ?? ''), ($_POST['intent'] ?? '') === '1', (string)($_POST['signed_title'] ?? ''), currentLanguage());
+                        (string)($_POST['doc_sha256'] ?? ''), ($_POST['intent'] ?? '') === '1', (string)($_POST['signed_title'] ?? ''), currentLanguage(), ($_POST['nda_read'] ?? '') === '1');
                     $flash = ['ok', $r === 'completed' ? 'contracts.sa_signed_all' : 'contracts.sa_signed'];
                     $back = '';
                     break;

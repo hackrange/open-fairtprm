@@ -1634,6 +1634,23 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-nda">
+    <h2>NDA en libre-service <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>Les achats, Cyber TPRM et le service juridique peuvent inviter une autre entreprise à conclure un accord de confidentialité (NDA) mutuel avant qu'elle ne soit fournisseur. Ni fiche fournisseur ni compte ne sont nécessaires. Un administrateur active cette fonction sous <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Fonctionnalités</span> &rarr; <span class="field-label">NDA en libre-service</span>. La page s'ouvre depuis Contrats (CLM) avec <span class="btn-label">Accords NDA</span>.</p>
+    <h3>Publier un modèle (service juridique)</h3>
+    <ol class="steps">
+        <li>Attribuez le rôle <strong>Signataires autorisés</strong> à la personne qui signe pour votre entreprise.</li>
+        <li>Ajoutez le texte de départ recommandé, ou votre propre fichier Word avec les champs indiqués, par exemple <code>{{their_company}}</code>. Faites relire le texte par vos juristes.</li>
+        <li>Une autre personne du service juridique ouvre le fichier Word et le publie. Personne ne peut publier un modèle qu'il a lui-même ajouté.</li>
+    </ol>
+    <p>Un texte publié ne change jamais ; ajoutez plutôt une nouvelle révision. <strong>Archiver</strong> empêche les nouvelles invitations et laisse aboutir celles en cours. <strong>Retirer</strong> arrête immédiatement celles en cours, et plus rien n'est envoyé pour signature avec ce texte.</p>
+    <h3>Inviter une entreprise</h3>
+    <p>Saisissez le nom et l'e-mail professionnel du contact, choisissez la finalité et créez l'invitation. Elle est envoyée par e-mail, et le lien est affiché une seule fois pour être copié. Il fonctionne pendant 14 jours et uniquement avec le code que nous envoyons par e-mail au contact. Vous voyez vos propres invitations ; le service juridique les voit toutes.</p>
+    <h3>Ce que fait l'autre entreprise</h3>
+    <p>Elle confirme le code, saisit sa dénomination sociale et son adresse, lit l'accord et l'accepte. Si le contact signe pour l'entreprise et que rien n'a été modifié, le NDA passe directement à la signature. Accepter le texte n'est pas une signature : chaque signataire reçoit un lien et un code distincts. Avant de signer, notre signataire confirme les informations saisies par l'autre entreprise.</p>
+    <p>Tout le reste passe d'abord par le service juridique : une modification, que l'autre entreprise fait dans le navigateur ou dans Word, une question ou un autre signataire. Il en va de même lorsqu'une règle d'approbation couvre les NDA ou qu'une revue finale est exigée. Un NDA signé est un contrat comme un autre et peut être lié plus tard à un fournisseur.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revue finale avant signature</h2>
     <p>La carte <span class="field-label">Revue finale</span> constitue le dernier contrôle de la version la plus récente avant son envoi pour accord ou signature. Elle nécessite que l'analyse IA soit activée. Elle recherche les modifications et commentaires non résolus, les espaces réservés et notes de rédaction restés dans le texte, les clauses du playbook manquantes ou devenues moins favorables, ainsi que les montants, dates, définitions, renvois et noms des parties qui ne concordent pas entre eux. Le service juridique peut aussi la passer : ouvrez <strong>Passer la revue finale et envoyer vN à la signature telle quelle</strong>, indiquez un motif, et la version la plus récente est verrouillée pour signature. Les modifications suivies sont acceptées dans une copie propre. Les approbations exigées restent nécessaires et le motif reste dans l'historique.</p>
@@ -1681,6 +1698,7 @@
         <li>Choisissez s'ils signent <strong>l'un après l'autre</strong> dans l'ordre indiqué ou tous en même temps, le nombre de jours pendant lesquels la demande reste ouverte (de 1 à 60, 30 par défaut), et un message facultatif.</li>
         <li>Cliquez sur <span class="btn-label">Envoyer pour signature</span>. Chaque signataire dont c'est le tour reçoit un e-mail contenant son propre lien. Les liens vous sont aussi affichés <strong>une seule fois</strong>, pour que vous les copiiez si un e-mail n'arrive pas.</li>
     </ol>
+    <p><strong>Avant l'envoi,</strong> l'application compare le PDF à signer avec le texte du fichier Word. Les mots présents dans un seul des deux, par exemple à partir d'un champ ou d'un libellé de liste, sont affichés au-dessus du bouton d'envoi ; vérifiez-les et cochez la case pour envoyer. La plupart des contrats n'affichent aucune liste.</p>
     <h3>Ce que fait un signataire</h3>
     <ol class="steps">
         <li><strong>Il confirme son identité :</strong> à l'ouverture du lien, un code à 6 chiffres lui est demandé, qui lui est envoyé par e-mail. Un lien transféré est inutilisable sans accès à sa boîte aux lettres.</li>
@@ -2527,6 +2545,7 @@
                     <a href="#legal-clm-ai">Playbook, IA &amp; runbooks</a>
                     <a href="#legal-clm-word">Word pour le web</a>
                     <a href="#legal-contract-portal">Lien sécurisé</a>
+                    <a href="#legal-nda">NDA en libre-service</a>
                     <a href="#legal-clm-final-review">Revue finale</a>
                     <a href="#legal-clm-approval-rules">Règles d'approbation</a>
                     <a href="#legal-contract-signature">Signature électronique</a>

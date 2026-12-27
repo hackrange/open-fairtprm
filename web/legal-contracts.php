@@ -182,6 +182,7 @@ $fv = fn(string $k, string $d = '') => (string)($clmForm[$k] ?? $d);
                     <h1 class="page-title"><?php echo e(t('contracts.heading')); ?></h1>
                     <a class="clm-tab" id="dashboardLink" href="legal-clm-dashboard.php" style="margin-left:auto;"><?php echo e(t('contracts.db_link')); ?></a>
                     <?php if ($clmLegalSide): ?><a class="clm-tab" id="playbookLink" href="legal-contract-playbook.php"><?php echo e(t('contracts.playbook_link')); ?></a><?php endif; ?>
+                    <?php if (NdaRequests::maySend($clmCtx)): ?><a class="clm-tab" id="ndaLink" href="legal-nda.php"><?php echo e(t('nda.list_title')); ?></a><?php endif; ?>
                     <?php if (ContractImportService::mayImport($clmCtx) || ($isAdmin && ContractService::enabled())): ?><a class="clm-tab" id="importLink" href="legal-contract-import.php"><?php echo e(t('contracts.imp_link')); ?></a><?php endif; ?>
                     <?php if ($isAdmin || ContractAccessService::mayConfigure($clmCtx)): ?><a class="clm-tab" id="clmSettingsLink" href="legal-clm-settings.php"><?php echo e(t('contracts.cs_link')); ?></a><?php endif; ?>
                 </div>

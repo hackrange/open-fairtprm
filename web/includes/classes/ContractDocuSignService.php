@@ -135,12 +135,12 @@ class ContractDocuSignService
      * Send the locked version through DocuSign. $signers as for the built-in e-signature. Returns the row id.
      * The row and its transaction id exist before DocuSign is called.
      */
-    public function send(array $c, int $contractId, array $signers, bool $sequential, int $days, string $message, array $spotChoice = []): int
+    public function send(array $c, int $contractId, array $signers, bool $sequential, int $days, string $message, array $spotChoice = [], bool $confirmed = false): int
     {
         if (!self::ready()) throw new RuntimeException('contracts.ds_err_off');
         if ($days < self::MIN_DAYS || $days > self::MAX_DAYS) throw new InvalidArgumentException('contracts.err_sign_days');
         $sig = new ContractSignatureService($this->db, $this->svc);
-        $pk = $sig->signingPackage($c, $contractId, $signers, $spotChoice);
+        $pk = $sig->signingPackage($c, $contractId, $signers, $spotChoice, $confirmed);
         foreach ($pk['signers'] as $s) {
             if (mb_strlen($s['name']) > 100 || strlen($s['email']) > 100) throw new InvalidArgumentException('contracts.ds_err_signer_long');
         }

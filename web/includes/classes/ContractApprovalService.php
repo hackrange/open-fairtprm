@@ -384,6 +384,9 @@ class ContractApprovalService
      */
     public function dispatchIssue(array $contract): string
     {
+        // A standard NDA goes out on its template: one that was withdrawn stops it.
+        if (!class_exists('NdaRequests')) require_once __DIR__ . '/NdaRequests.php';
+        if (($nda = NdaRequests::standingIssue($this->db, $contract)) !== '') return $nda;
         $routing = new ContractApprovalRouting($this->db);
         $p = $this->current((int)$contract['id']);
         if (!$p || $p['superseded']) return $routing->matched($contract) ? 'contracts.err_ap_required_rule' : ($p ? 'contracts.err_ap_gate' : '');

@@ -1634,6 +1634,23 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-nda">
+    <h2>NDAs de autoatendimento <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>Aquisições, Cyber TPRM e Jurídico podem convidar outra empresa para um acordo de confidencialidade (NDA) mútuo antes que ela seja fornecedora. Não é necessário ter registro de fornecedor nem conta. Um administrador ativa o recurso em <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Recursos</span> &rarr; <span class="field-label">NDAs de autoatendimento</span>. A página é aberta em Contratos (CLM) com <span class="btn-label">Acordos NDA</span>.</p>
+    <h3>Publicar um modelo (Jurídico)</h3>
+    <ol class="steps">
+        <li>Atribua a função <strong>Signatários autorizados</strong> à pessoa que assina pela sua empresa.</li>
+        <li>Adicione o texto inicial recomendado ou seu próprio arquivo do Word com os campos listados, por exemplo <code>{{their_company}}</code>. Peça que seus advogados revisem o texto.</li>
+        <li>Outra pessoa do Jurídico abre o arquivo do Word e o publica. Ninguém pode publicar um modelo que adicionou.</li>
+    </ol>
+    <p>Um texto publicado nunca muda; em vez disso, adicione uma nova revisão. <strong>Arquivar</strong> impede novos convites e deixa que os abertos sejam concluídos. <strong>Retirar</strong> interrompe imediatamente os abertos, e nada mais é enviado para assinatura com esse texto.</p>
+    <h3>Convidar uma empresa</h3>
+    <p>Informe o nome e o e-mail de trabalho do contato, escolha a finalidade e crie o convite. Ele é enviado por e-mail, e o link é mostrado uma única vez para ser copiado. O link funciona por 14 dias e somente com o código que enviamos por e-mail ao contato. Você vê seus próprios convites; o Jurídico vê todos.</p>
+    <h3>O que a outra empresa faz</h3>
+    <p>Ela confirma o código, informa sua razão social e seu endereço, lê o acordo e o aceita. Se o contato assina pela empresa e nada foi alterado, o NDA segue direto para assinatura. Aceitar o texto não é uma assinatura: cada signatário recebe um link e um código separados. Antes de assinar, nosso signatário confirma os dados digitados pela outra empresa.</p>
+    <p>Todo o resto passa primeiro pelo Jurídico: uma alteração, que a outra empresa faz no navegador ou no Word, uma pergunta ou outro signatário. O mesmo acontece quando uma regra de aprovação abrange NDAs ou uma revisão final é exigida. Um NDA assinado é um contrato como qualquer outro e pode ser vinculado a um fornecedor mais tarde.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revisão final antes da assinatura</h2>
     <p>O cartão <span class="field-label">Revisão final</span> é a última verificação da versão mais recente antes de ela sair para concordância ou assinatura. Ele exige que a Revisão com IA esteja ativada. Procura alterações e comentários não resolvidos, marcadores de posição e notas de redação deixados no texto, cláusulas do playbook ausentes ou que pioraram, e valores, datas, definições, referências cruzadas e nomes das partes que não conferem entre si. O jurídico também pode pulá-la: abra <strong>Pular a revisão final e enviar vN para assinatura como está</strong>, informe um motivo e a versão mais recente é bloqueada para assinatura. As alterações controladas são aceitas em uma cópia limpa. As aprovações exigidas continuam necessárias e o motivo fica no histórico.</p>
@@ -1681,6 +1698,7 @@
         <li>Escolha se eles assinam <strong>um após o outro</strong>, na ordem listada, ou todos ao mesmo tempo; por quantos dias a solicitação fica aberta (de 1 a 60, padrão 30); e uma mensagem opcional.</li>
         <li>Clique em <span class="btn-label">Enviar para assinatura</span>. Cada signatário cuja vez chegou recebe um e-mail com seu próprio link. Os links também são mostrados a você <strong>uma única vez</strong>, para copiar caso um e-mail não chegue.</li>
     </ol>
+    <p><strong>Antes do envio,</strong> o aplicativo compara o PDF a ser assinado com o texto do arquivo do Word. As palavras que só um deles tem, por exemplo de um campo ou rótulo de lista, aparecem acima do botão de envio; verifique-as e marque a caixa para enviar. A maioria dos contratos não mostra nenhuma lista.</p>
     <h3>O que o signatário faz</h3>
     <ol class="steps">
         <li><strong>Confirma sua identidade:</strong> ao abrir o link, é solicitado um código de 6 dígitos, enviado a ele por e-mail. Um link encaminhado não serve para nada sem acesso à caixa de correio dele.</li>
@@ -2527,6 +2545,7 @@
                     <a href="#legal-clm-ai">Playbook, IA e Runbooks</a>
                     <a href="#legal-clm-word">Word para a Web</a>
                     <a href="#legal-contract-portal">Link seguro</a>
+                    <a href="#legal-nda">NDAs de autoatendimento</a>
                     <a href="#legal-clm-final-review">Revisão final</a>
                     <a href="#legal-clm-approval-rules">Regras de aprovação</a>
                     <a href="#legal-contract-signature">Assinatura eletrônica</a>

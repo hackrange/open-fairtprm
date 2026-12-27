@@ -1634,6 +1634,23 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-nda">
+    <h2>NDA self-service <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Approvvigionamento, Cyber TPRM e ufficio legale possono invitare un'altra azienda a un accordo di riservatezza (NDA) reciproco prima che diventi un fornitore. Non servono né una scheda fornitore né un account. Un amministratore lo attiva in <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Funzionalità</span> &rarr; <span class="field-label">NDA self-service</span>. La pagina si apre da Contratti (CLM) con <span class="btn-label">Accordi NDA</span>.</p>
+    <h3>Pubblicare un modello (ufficio legale)</h3>
+    <ol class="steps">
+        <li>Assegna il ruolo <strong>Authorized Signers</strong> alla persona che firma per la tua azienda.</li>
+        <li>Aggiungi il testo iniziale consigliato, oppure un tuo file Word con i campi elencati, per esempio <code>{{their_company}}</code>. Fai esaminare il testo dai tuoi legali.</li>
+        <li>Un'altra persona dell'ufficio legale apre il file Word e lo pubblica. Nessuno può pubblicare un modello che ha aggiunto.</li>
+    </ol>
+    <p>Un testo pubblicato non cambia mai; aggiungi invece una nuova revisione. <strong>Archivia</strong> blocca i nuovi inviti e lascia concludere quelli aperti. <strong>Ritira</strong> ferma subito quelli aperti, e con quel testo non viene più inviato nulla per la firma.</p>
+    <h3>Invitare un'azienda</h3>
+    <p>Inserisci il nome e l'email di lavoro del referente, scegli lo scopo e crea l'invito. L'invito viene inviato via email, e il link viene mostrato una sola volta per copiarlo. Funziona per 14 giorni e solo con il codice che inviamo via email al referente. Tu vedi i tuoi inviti; l'ufficio legale li vede tutti.</p>
+    <h3>Che cosa fa l'altra azienda</h3>
+    <p>Conferma il codice, inserisce la propria ragione sociale e il proprio indirizzo, legge l'accordo e lo accetta. Se il referente firma per l'azienda e non è stato modificato nulla, l'NDA passa direttamente alla firma. Accettare il testo non è una firma: ogni firmatario riceve un link e un codice separati. Prima di firmare, il nostro firmatario conferma i dati inseriti dall'altra azienda.</p>
+    <p>Tutto il resto passa prima dall'ufficio legale: una modifica, che l'altra azienda fa nel browser o in Word, una domanda o un altro firmatario. Lo stesso accade quando una regola di approvazione riguarda gli NDA o è richiesta una revisione finale. Un NDA firmato è un contratto come ogni altro e può essere collegato a un fornitore in seguito.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revisione finale prima della firma</h2>
     <p>Il riquadro <span class="field-label">Revisione finale</span> è l'ultimo controllo della versione più recente prima che venga inviata per l'accordo o la firma. Richiede che la revisione con IA sia attiva. Cerca modifiche e commenti irrisolti, segnaposto e note di redazione rimasti nel testo, clausole del playbook mancanti o peggiorate, e importi, date, definizioni, riferimenti incrociati e nomi delle parti che non corrispondono tra loro. L'ufficio legale può anche saltarla: apra <strong>Saltare la revisione finale e inviare vN alla firma così com'è</strong>, indichi un motivo e la versione più recente viene bloccata per la firma. Le revisioni vengono accettate in una copia pulita. Le approvazioni richieste restano necessarie e il motivo resta nella cronologia.</p>
@@ -1681,6 +1698,7 @@
         <li>Scegli se devono firmare <strong>uno dopo l'altro</strong> nell'ordine indicato oppure tutti insieme, per quanti giorni la richiesta resta aperta (da 1 a 60, predefinito 30) e un messaggio facoltativo.</li>
         <li>Fai clic su <span class="btn-label">Invia per la firma</span>. Ogni firmatario di turno riceve un'email con il proprio link. I link vengono mostrati anche a te <strong>una sola volta</strong>, da copiare nel caso in cui un'email non arrivi.</li>
     </ol>
+    <p><strong>Prima dell'invio,</strong> l'app confronta il PDF da firmare con il testo del file Word. Le parole presenti solo in uno dei due, ad esempio da un campo o dall'etichetta di un elenco, sono elencate sopra il pulsante di invio; controllale e spunta la casella per inviare. La maggior parte dei contratti non mostra alcun elenco.</p>
     <h3>Cosa fa un firmatario</h3>
     <ol class="steps">
         <li><strong>Conferma la propria identità:</strong> all'apertura del link viene richiesto un codice di 6 cifre, inviato al firmatario via email. Un link inoltrato è inutile senza accesso alla sua casella di posta.</li>
@@ -2527,6 +2545,7 @@
                     <a href="#legal-clm-ai">Playbook, IA e runbook</a>
                     <a href="#legal-clm-word">Word per il Web</a>
                     <a href="#legal-contract-portal">Link sicuro</a>
+                    <a href="#legal-nda">NDA self-service</a>
                     <a href="#legal-clm-final-review">Revisione finale</a>
                     <a href="#legal-clm-approval-rules">Regole di approvazione</a>
                     <a href="#legal-contract-signature">Firma elettronica</a>

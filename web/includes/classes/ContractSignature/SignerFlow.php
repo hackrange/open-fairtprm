@@ -291,6 +291,9 @@ trait ContractSignerFlow
             $this->db->fetchOne("SELECT id FROM contract_signature_requests WHERE id = :id FOR UPDATE", [':id' => (int)$req['id']]);
             $fresh = $this->request((int)$req['id']);
             if ($this->requestState($fresh) !== 'out') throw new RuntimeException('contract-sign.err_closed');
+            // An NDA whose template Legal withdrew a moment ago is not signed any more.
+            if (!class_exists('NdaRequests')) require_once dirname(__DIR__) . '/NdaRequests.php';
+            if (NdaRequests::standingIssue($this->db, $contractRow) !== '') throw new RuntimeException('contract-sign.err_closed');
             $n = $this->db->query(
                 "UPDATE contract_signers SET signed_at = :n, signed_name = :nm, signed_title = :t, sign_ip = :ip, sign_user_agent = :ua,
                         sign_doc_sha256 = :sha, intent_text = :it, signature_kind = :sk, signature_png = :sp, signature_sha256 = :ss

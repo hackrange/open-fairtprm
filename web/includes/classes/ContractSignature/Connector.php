@@ -35,7 +35,7 @@ trait ContractSignConnector
      * Everything checked and prepared for sending the locked version: the same gates as create().
      * Returns ['contract', 'version', 'pdf', 'sha256', 'pages', 'signers' => [...], 'fields' => [signer position => [spot, ...]]].
      */
-    public function signingPackage(array $c, int $contractId, array $signers, array $spotChoice = []): array
+    public function signingPackage(array $c, int $contractId, array $signers, array $spotChoice = [], bool $confirmed = false): array
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!self::canManage($c)) throw new RuntimeException('contracts.err_denied');
@@ -48,6 +48,7 @@ trait ContractSignConnector
         if ($this->svc->finalityIssues($v)) throw new ContractNotFinalError($this->svc->finalityDetail($v));
         $seal = new ContractSeal($this->db);
         $cache = $this->signCache($v);
+        $this->heldBack($cache, $contractId, [['party' => 'ours']], $confirmed);
         $pdf = $cache['pdf'];
         $pages = $seal->pageCount($pdf);
         if ($pages < 1) throw new RuntimeException('contracts.err_sign_pdf');

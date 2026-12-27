@@ -113,11 +113,19 @@ trait ContractSignAuthority
     {
         $s = $this->authoritySigner($uid, $signerId);
         $this->requireState($s, ['open']);
-        return $this->view($s) + ['signer_id' => (int)$s['id'], 'name' => (string)$s['name'], 'title_given' => (string)$s['title']];
+        return $this->view($s) + ['signer_id' => (int)$s['id'], 'name' => (string)$s['name'], 'title_given' => (string)$s['title'],
+            'nda' => $this->ndaDetails((int)$s['contract_id'])];
+    }
+
+    /** Details the other side typed into a self-service NDA: our signer is the first of us to read them. */
+    private function ndaDetails(int $contractId): ?array
+    {
+        if (!class_exists('NdaRequests')) require_once dirname(__DIR__) . '/NdaRequests.php';
+        return NdaRequests::typedDetails($this->db, $contractId);
     }
 
     /** Sign with the stored signature. Returns 'signed' | 'completed'. */
-    public function authoritySign(int $uid, int $signerId, string $password, string $otp, string $docSha, bool $intent, string $title, string $language): string
+    public function authoritySign(int $uid, int $signerId, string $password, string $otp, string $docSha, bool $intent, string $title, string $language, bool $ndaRead = false): string
     {
         $s = $this->authoritySigner($uid, $signerId);
         $sa = new ContractSigningAuthority($this->db);
@@ -125,6 +133,7 @@ trait ContractSignAuthority
         if (!$sig) throw new RuntimeException('contracts.err_sa_no_signature');
         if ($s['viewed_at'] === null) throw new RuntimeException('contract-sign.err_view_first');
         if (!$intent) throw new InvalidArgumentException('contract-sign.err_intent');
+        if (!$ndaRead && $this->ndaDetails((int)$s['contract_id'])) throw new InvalidArgumentException('contracts.err_sa_nda');
         $this->stepUp($s, $uid, $password, $otp);
         if ($s['consent_at'] === null) {
             // The page shows the same consent text next to the sign button.
@@ -141,7 +150,8 @@ trait ContractSignAuthority
             $this->authorityForget($s);
         }
         $this->svc->logEvent((int)$s['contract_id'], self::authorityCtx($s, $uid), 'signed_in_app',
-                             ['request' => (int)$s['request_id'], 'signer' => (int)$s['id'], 'user' => $uid, 'signature_sha256' => (string)$sig['signature_sha256']]);
+                             ['request' => (int)$s['request_id'], 'signer' => (int)$s['id'], 'user' => $uid, 'signature_sha256' => (string)$sig['signature_sha256']]
+                             + ($ndaRead ? ['nda_details_confirmed' => true] : []));
         Auth::recordEvent($uid, 'contract_signed_in_app', 'contracts', (int)$s['contract_id'], ['new' => ['signer' => (int)$s['id'], 'result' => $res]]);
         return $res;
     }

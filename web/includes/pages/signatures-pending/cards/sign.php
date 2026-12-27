@@ -26,6 +26,9 @@
                         <input id="sa_title" name="signed_title" maxlength="200" value="<?php echo e((string)($saSig['title'] ?: $saView['title_given'])); ?>">
                         <p class="sa-consent"><?php echo e(ContractSignatureService::consentText()); ?></p>
                         <label class="sa-check"><input type="checkbox" name="intent" value="1" required id="sa_intent"> <?php echo e(t('contract-sign.intent', $saView['title'], substr($saView['sha256'], 0, 12))); ?></label>
+                        <?php if ($saView['nda']): ?>
+                        <label class="sa-check" id="saNda"><input type="checkbox" name="nda_read" value="1" required id="sa_nda"> <span><?php echo e(t('contracts.sa_nda_read')); ?><br><strong><?php echo nl2br(e(implode("\n", $saView['nda']))); ?></strong></span></label>
+                        <?php endif; ?>
                         <div class="sa-auth">
                             <div><label for="sa_pw"><?php echo e(t('contracts.sa_password')); ?></label><input id="sa_pw" type="password" name="password" required autocomplete="current-password"></div>
                             <?php if ($saTotp): ?><div><label for="sa_otp"><?php echo e(t('contracts.sa_otp')); ?></label><input id="sa_otp" name="otp" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" required autocomplete="one-time-code"></div><?php endif; ?>

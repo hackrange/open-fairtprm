@@ -148,7 +148,7 @@ class ContractSignatureService
      * $signers: [['name', 'email', 'title', 'company', 'party' => ours|theirs], ...] in signing order.
      * Returns ['id' => request id, 'links' => [['name', 'email', 'url', 'emailed'], ...]] (links shown once).
      */
-    public function create(array $c, int $contractId, array $signers, bool $sequential, int $days, string $message, array $spotChoice = []): array
+    public function create(array $c, int $contractId, array $signers, bool $sequential, int $days, string $message, array $spotChoice = [], bool $confirmed = false): array
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!self::canManage($c)) throw new RuntimeException('contracts.err_denied');
@@ -166,6 +166,7 @@ class ContractSignatureService
         // The same bytes the designer showed, so placed fields land where they were put.
         $seal = new ContractSeal($this->db);
         $cache = $this->signCache($v);
+        $this->heldBack($cache, $contractId, $list, $confirmed);
         $pdf = $cache['pdf'];
         $pages = $seal->pageCount($pdf);
         if ($pages < 1) throw new RuntimeException('contracts.err_sign_pdf');
@@ -180,7 +181,11 @@ class ContractSignatureService
         $this->db->beginTransaction();
         try {
             $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
-            if ($this->openRequest($contractId)) throw new RuntimeException('contracts.err_sign_open');
+            // The PDF took a while: everything that allowed this is asked again.
+            $contract = $this->svc->get($contractId) ?? ['status' => ''];
+            $block = $this->blocker($contract);
+            if ($block !== '') throw new RuntimeException($block);
+            if ((int)$contract['signature_version_id'] !== (int)$v['id']) throw new RuntimeException('contracts.err_signature_version');
             $rid = (int)$this->db->insert('contract_signature_requests', [
                 'contract_id' => $contractId, 'version_id' => (int)$v['id'], 'status' => 'out',
                 'signing_order' => $sequential ? 'sequential' : 'parallel',
@@ -204,7 +209,7 @@ class ContractSignatureService
                               'id = :id', [':id' => $rid]);
             $this->svc->logEvent($contractId, $c, 'sign_request_created', [
                 'request' => $rid, 'version' => (int)$v['version_no'], 'version_sha256' => (string)$v['sha256'],
-                'document_sha256' => $sha, 'pages' => $pages, 'order' => $sequential ? 'sequential' : 'parallel', 'expires' => $expires,
+                'document_sha256' => $sha, 'pages' => $pages, 'confirmed' => $confirmed, 'order' => $sequential ? 'sequential' : 'parallel', 'expires' => $expires,
                 'signers' => array_map(fn($s) => $s['email'], $list),
                 'spots' => array_map(fn($g) => ['spots' => $g['spots'], 'pages' => $g['pages'], 'signer' => $g['signer'] !== null ? ($list[$g['signer'] - 1]['email'] ?? null) : null], $groups),
             ]);

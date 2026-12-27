@@ -1634,6 +1634,23 @@
     </div>
 </div>
 
+<div class="doc-section" id="legal-nda">
+    <h2>自助式 NDA <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>采购、Cyber TPRM 和法务可以在其他公司成为供应商之前，邀请其签订双向保密协议 (NDA)。无需供应商记录，也无需账户。管理员在<span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> &rarr; <span class="field-label">自助式 NDA</span>下启用此功能。在“合同 (CLM)”中点击<span class="btn-label">保密协议 (NDA)</span>即可打开该页面。</p>
+    <h3>发布模板（法务）</h3>
+    <ol class="steps">
+        <li>为代表贵公司签署的人员授予<strong>签署授权人</strong>角色。</li>
+        <li>添加推荐的初始文本，或添加您自己的包含所列字段的 Word 文件，例如 <code>{{their_company}}</code>。请让您的法律顾问审阅该文本。</li>
+        <li>法务的另一位人员打开 Word 文件并将其发布。任何人都不能发布自己添加的模板。</li>
+    </ol>
+    <p>已发布的文本永不更改；如需更改，请添加新的修订版。<strong>停用</strong>会阻止新邀请，并允许进行中的邀请完成。<strong>撤回</strong>会立即停止进行中的邀请，并且不再以该文本发送任何签署。</p>
+    <h3>邀请公司</h3>
+    <p>输入联系人的姓名和工作邮箱，选择目的，然后创建邀请。邀请会通过邮件发送，链接只显示一次以供复制。链接有效期为 14 天，并且只能与我们通过邮件发送给联系人的代码一起使用。您可以看到自己的邀请；法务可以看到所有邀请。</p>
+    <h3>对方公司的操作</h3>
+    <p>对方确认代码，输入其公司的法定名称和地址，阅读协议并接受。如果由联系人代表公司签署且未作任何更改，NDA 将直接进入签署环节。接受文本并不构成签名：每位签署人都会收到单独的链接和代码。我方签署人在签署之前，须确认对方公司填写的信息。</p>
+    <p>其他所有情况都会先转交法务：对方在浏览器或 Word 中所作的更改、提出的问题，或改由其他签署人签署。当审批规则涵盖 NDA 或需要最终审查时，也同样如此。已签署的 NDA 与其他合同一样，之后可以关联到供应商。</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>签署前的最终审查</h2>
     <p><span class="field-label">最终审查</span> 卡片是最新版本在送出征得同意或签署之前的最后一次检查。它需要启用 AI 审查。它查找未处理的更改和批注、文本中遗留的占位符和起草备注、缺失或变差的手册条款，以及相互不一致的金额、日期、定义、交叉引用和当事方名称。法务也可以跳过它：打开<strong>跳过最终审查，按现状将 vN 送签</strong>，填写原因，最新版本即被锁定以供签署。修订会在干净副本中被接受。规定的审批仍然适用，原因会保留在历史记录中。</p>
@@ -1681,6 +1698,7 @@
         <li>选择签署人是按所列顺序<strong>依次</strong>签署还是同时签署；请求有效天数（1 到 60，默认 30）；以及可选的消息。</li>
         <li>点击 <span class="btn-label">发送签署</span>。轮到签署的每位签署人都会收到一封包含其专属链接的邮件。这些链接也会向您显示<strong>一次</strong>，以便在邮件未送达时复制。</li>
     </ol>
+    <p><strong>发送之前，</strong>应用会将待签署的 PDF 与 Word 文件的文字进行比较。仅出现在其中一方的文字（例如来自域或列表标签）会列在发送按钮上方；请核对后勾选复选框再发送。大多数合同不会显示任何列表。</p>
     <h3>签署人需要做什么</h3>
     <ol class="steps">
         <li><strong>确认身份：</strong>打开链接后需输入 6 位验证码，验证码会通过邮件发送给签署人。如果无法访问其邮箱，转发出去的链接毫无用处。</li>
@@ -2527,6 +2545,7 @@
                     <a href="#legal-clm-ai">手册、AI 与运行手册</a>
                     <a href="#legal-clm-word">Word 网页版</a>
                     <a href="#legal-contract-portal">安全链接</a>
+                    <a href="#legal-nda">自助式 NDA</a>
                     <a href="#legal-clm-final-review">最终审查</a>
                     <a href="#legal-clm-approval-rules">审批规则</a>
                     <a href="#legal-contract-signature">电子签名</a>
