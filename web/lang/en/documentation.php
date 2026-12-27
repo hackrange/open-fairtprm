@@ -1649,6 +1649,9 @@
     <h3>What the other company does</h3>
     <p>They confirm the code, enter the legal name and address of their company, read the agreement and accept it. If the contact signs for the company and nothing was changed, the NDA goes straight to signing. Accepting the text is not a signature: each signer gets a separate link and code. Before our signer can sign, they confirm the details the other company typed.</p>
     <p>Everything else goes to Legal first: a change, which they make in the browser or in Word, a question, or another signer. The same happens when an approval rule covers NDAs or a final review is required. A signed NDA is a contract like any other and can be linked to a vendor later.</p>
+    <h3>A reusable link</h3>
+    <p>An administrator can also switch on <span class="field-label">Reusable NDA link</span> under Features. Legal then creates one link on the NDAs page, for a website or an email signature. Any company can use it to ask for an NDA. The page shows no agreement and no names.</p>
+    <p>The visitor enters their name, work email, company and the work email of the person they talk to at your company, and confirms the code we email. The request then waits on the NDAs page. Legal sees all requests; the person they named sees it too, if that person may send NDAs. Check that you know the company: only the email address is confirmed. <span class="btn-label">Send the invitation</span> starts a normal invitation, and <span class="btn-label">Dismiss, send nothing</span> closes the request. New requests are emailed to the named person, or to Legal, at most once an hour. Email has to be on. The number of requests for each mailbox, each network address and each day is limited, and requests nobody confirmed are deleted after two days, handled ones after 90 days.</p>
 </div>
 
 <div class="doc-section" id="legal-clm-final-review">

@@ -12,6 +12,7 @@
 require_once 'includes/init.php';
 requireAuth();
 require_once __DIR__ . '/includes/classes/NdaRequests.php';
+require_once __DIR__ . '/includes/classes/NdaStart.php';
 require_once __DIR__ . '/includes/classes/NdaDefaultText.php';
 
 $auth = Auth::getInstance();
@@ -26,6 +27,7 @@ if (!NdaRequests::maySend($ndCtx)) accessDeniedPage(t('contracts.access_denied')
 $ndLegal = ContractService::isLegalSide($ndCtx);
 $ndReq = new NdaRequests($db);
 $ndTpl = new NdaTemplates($db);
+$ndStart = new NdaStart($db);
 
 if (isset($_GET['template']) && $ndLegal) {
     $ndT = $ndTpl->get((int)$_GET['template']);
@@ -55,6 +57,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             case 'cancel':
                 $ndReq->cancel($ndCtx, (int)$p('id'));
+                break;
+            case 'start_invite':
+                $r = $ndStart->invite($ndCtx, (int)$p('id'), (int)$p('template_id'), $p('purpose'));
+                $flash = ['ok', $r['emailed'] ? 'nda.saved_invite_mailed' : 'nda.saved_invite', $r['url']];
+                break;
+            case 'start_dismiss':
+                $ndStart->dismiss($ndCtx, (int)$p('id'));
+                break;
+            case 'start_dismiss_all':
+                $ndStart->dismissAll($ndCtx, $p('ids'));
+                break;
+            case 'start_link':
+                $ndStart->makeLink($ndCtx);
+                break;
+            case 'start_close':
+                $ndStart->closeLink($ndCtx);
                 break;
             case 'template_default':
                 $ndTpl->create($ndCtx, NdaDefaultText::NAME, NdaDefaultText::docx(), NdaDefaultText::PURPOSES, (int)$p('signer'));

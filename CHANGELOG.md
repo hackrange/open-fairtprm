@@ -95,6 +95,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   does not look like a name or address goes to Legal first. Withdrawing a
   template ends its open invitations and signature requests. A recommended starting text is included as a draft; have your counsel
   review it. Off until switched on under Admin > Features.
+- **Contracts: a reusable link to ask for an NDA.** Legal creates one link for a
+  website or an email signature. A company leaves its details and confirms an
+  emailed code; a person here checks the request before an invitation goes out.
+  The page shows no agreement and no names, and requests are limited for each
+  mailbox, network address and day. Off by default (Admin > Features, "Reusable
+  NDA link").
 - **Contracts: the other party can edit in the browser.** A secure link can now
   offer an editor on the page, so nobody needs a Word license to answer. The
   sender chooses: suggest changes and comment, comment only, or Word only; it

@@ -27,6 +27,7 @@ $ndSigner = function (string $id) use ($ndAuth) { ?>
                         <p><button type="submit" class="clm-btn"><?php echo e(t('nda.invite_btn')); ?></button></p></form>
                     <?php endforeach; ?>
                 </div>
+<?php require __DIR__ . '/start.php'; ?>
                 <div class="sa-card" id="requests">
                     <h2><?php echo e(t($ndLegal ? 'nda.all_h' : 'nda.mine_h')); ?> <span class="sa-count"><?php echo count($ndList); ?></span></h2>
                     <?php if (!$ndList): ?><p><?php echo e(t('nda.list_none')); ?></p><?php else: ?>

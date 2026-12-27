@@ -424,7 +424,7 @@ class NdaRequests
         return is_string($f) ? (array)json_decode($f, true) : (is_array($f) ? $f : []);
     }
 
-    private static function person(string $s): string
+    public static function person(string $s): string
     {
         // The name goes into emails: no web address in it.
         if (preg_match('~[/:#]|\.\p{L}{2}~u', $s)) throw new InvalidArgumentException('contracts.err_sign_name');

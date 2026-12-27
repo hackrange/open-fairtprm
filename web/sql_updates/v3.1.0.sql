@@ -10240,4 +10240,49 @@ CREATE TABLE IF NOT EXISTS `nda_requests` (
   COMMENT='NDAs sent to other companies by invitation (token stored as SHA-256 only)';
 
 INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`) VALUES
-('clm_nda_enabled', '0', 'CLM: self-service NDAs for other companies, by invitation');
+('clm_nda_enabled', '0', 'CLM: self-service NDAs for other companies, by invitation'),
+('clm_nda_start_enabled', '0', 'CLM: a reusable link with which other companies ask for an NDA');
+
+CREATE TABLE IF NOT EXISTS `nda_start_links` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `token_hash` char(64) NOT NULL,
+  `token_enc` text NOT NULL COMMENT 'encrypted, so that the legal side can copy the link again',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_nda_start_token` (`token_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Reusable NDA start links; one is open at a time';
+
+CREATE TABLE IF NOT EXISTS `nda_start_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `link_id` int(10) unsigned NOT NULL,
+  `contact_name` varchar(200) NOT NULL,
+  `contact_email` varchar(255) NOT NULL,
+  `email_key` varchar(255) NOT NULL COMMENT 'the mailbox behind the address, for the limits',
+  `company` varchar(200) NOT NULL,
+  `our_contact` varchar(255) NOT NULL COMMENT 'who they say they talk to, as typed',
+  `sponsor_id` int(10) unsigned DEFAULT NULL COMMENT 'set when that is a person who may invite',
+  `state` varchar(12) NOT NULL DEFAULT 'new' COMMENT 'new, waiting, invited, dismissed',
+  `request_id` int(10) unsigned DEFAULT NULL COMMENT 'nda_requests.id once invited',
+  `ip` varchar(50) NOT NULL DEFAULT '' COMMENT 'an IPv6 address as its /64',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `notified_at` datetime DEFAULT NULL COMMENT 'UTC, people here were told',
+  `handled_by` int(10) unsigned DEFAULT NULL,
+  `handled_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `verified_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_hash` char(64) DEFAULT NULL,
+  `otp_expires_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_tries` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `otp_sent_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_window_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_sends` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `failed_total` smallint(5) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_nda_start_state` (`state`, `created_at`),
+  KEY `idx_nda_start_created` (`created_at`),
+  CONSTRAINT `fk_nda_start_link` FOREIGN KEY (`link_id`) REFERENCES `nda_start_links` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Requests from the reusable link; unconfirmed ones are deleted after two days';

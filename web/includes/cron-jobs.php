@@ -107,6 +107,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '*/15 * * * *',
             'history_key'     => 'clm-adobesign',
         ],
+        'clm_nda_requests' => [
+            'name'            => 'CLM NDA Requests',
+            'description'     => 'Emails the named person or Legal about new requests from the reusable NDA link, and deletes old ones. Does nothing without requests',
+            'script'          => 'clm-nda-requests.php',
+            'log'             => '/var/log/php/cron-clm-nda-requests.log',
+            'default_schedule' => '*/15 * * * *',
+            'history_key'     => 'clm-nda-requests',
+        ],
         'clm_import' => [
             'name'            => 'CLM Contract Import',
             'description'     => 'Imports the executed contracts of an import batch confirmed on Legal > Contracts > Import executed contracts',

@@ -48,6 +48,10 @@ $featureModules = [
                 'title' => t('nda.feature_title'),
                 'desc'  => t('nda.feature_desc'),
             ],
+            'clm_nda_start_enabled' => [
+                'title' => t('nda.start_feature_title'),
+                'desc'  => t('nda.start_feature_desc'),
+            ],
         ],
     ],
 ];
