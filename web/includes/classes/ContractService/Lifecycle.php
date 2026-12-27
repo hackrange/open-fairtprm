@@ -142,6 +142,9 @@ trait ContractServiceLifecycle
                 'returned' => $an['returned']['status'] ?? null,
                 'portal_link' => $portalLink,
             ]);
+            // Whoever was here only to approve the version before this one is done.
+            if (!class_exists('ContractAccessService')) require_once __DIR__ . '/../ContractAccessService.php';
+            (new ContractAccessService($this->db, $this))->endTaskAccess($id, ['uid' => 0, 'name' => 'system']);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();

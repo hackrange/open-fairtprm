@@ -9337,6 +9337,19 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
   'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
+-- CLM: access given for an approval task ends when that task closes. Entries made that way before the column existed
+-- are marked once; the daily job then ends those whose task is over.
+SET @new_col = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_access_grants' AND column_name = 'ends_with_task') = 0;
+SET @sql = IF(@new_col,
+  'ALTER TABLE `contract_access_grants` ADD COLUMN `ends_with_task` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''given for an approval task, ends with it''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+SET @sql = IF(@new_col,
+  'UPDATE `contract_access_grants` g SET g.`ends_with_task` = 1 WHERE g.`kind` = ''grant'' AND g.`revoked_at` IS NULL AND g.`reason` LIKE ''Asked to approve version %'' AND EXISTS (SELECT 1 FROM `contract_approvals` a WHERE a.`contract_id` = g.`contract_id` AND a.`user_id` = g.`user_id` AND a.`by_name` = 1)',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
 -- CLM execution evidence: rescission (asked for by one legal user, confirmed by another) and its own assurance value.
 SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
    AND table_name = 'contract_execution_evidence' AND column_name = 'rescind_reason') = 0,

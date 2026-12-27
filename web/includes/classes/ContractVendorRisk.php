@@ -276,6 +276,13 @@ final class ContractVendorRisk
             if ($iUs === null && $iThem !== null && in_array($iThem, $firms, true)) $iUs = array_values(array_diff($firms, [$iThem]))[0];
             elseif ($iThem === null && $iUs !== null && in_array($iUs, $firms, true)) $iThem = array_values(array_diff($firms, [$iUs]))[0];
         }
+        // Neither name is on record: two companies, and one alone carries a role word ("Client"). It settles both sides.
+        if (count($firms) === 2 && $iUs === null && $iThem === null) {
+            $role = fn(array $words) => array_values(array_filter($firms, fn($i) => in_array($defs[$i][0], $words, true)));
+            [$ours, $theirs] = [$role(self::OUR_TERMS), $role(self::THEIR_TERMS)];
+            if (count($ours) === 1) [$iUs, $iThem] = [$ours[0], array_values(array_diff($firms, $ours))[0]];
+            elseif (!$ours && count($theirs) === 1) [$iThem, $iUs] = [$theirs[0], array_values(array_diff($firms, $theirs))[0]];
+        }
         $us = $iUs !== null ? $defs[$iUs][0] : ''; $them = $iThem !== null ? $defs[$iThem][0] : '';
         if ($us !== '' && $us === $them) $us = $them = '';
         $text = implode("\n", array_map('strval', $paragraphs));

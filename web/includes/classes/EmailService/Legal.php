@@ -74,6 +74,18 @@ trait EmailServiceLegal
         }
     }
 
+    /** The template without the detail rows this message has nothing for (approvals and access requests share it). */
+    private static function withoutEmptyRows(array $tpl, array $plain): array
+    {
+        foreach (['party', 'renewal', 'notice_deadline', 'expiration', 'decision', 'value'] as $f) {
+            if (!in_array(trim((string)($plain[$f] ?? '')), ['', '-'], true)) continue;
+            $cell = '(?:(?!</?tr\b).)*';
+            $tpl['email_body_html'] = preg_replace('~[ \t]*<tr\b[^>]*>' . $cell . '\{\{' . $f . '\}\}' . $cell . '</tr>\R?~su', '', (string)$tpl['email_body_html']) ?? $tpl['email_body_html'];
+            $tpl['email_body_text'] = preg_replace('~^[^\n{]*\{\{' . $f . '\}\}[ \t]*(?:\R|\z)~mu', '', (string)($tpl['email_body_text'] ?? '')) ?? $tpl['email_body_text'];
+        }
+        return $tpl;
+    }
+
     public function sendContractEmail(string $key, array $plain, string $recipientEmail): array
     {
         if (!in_array($key, ['contract_portal_link', 'contract_portal_code', 'contract_portal_activity',
@@ -88,6 +100,7 @@ trait EmailServiceLegal
                 return $d ? ['email_subject' => $d['subject'], 'email_body_html' => $d['html'], 'email_body_text' => $d['text']] : null;
             })();
             if (!$tpl) throw new Exception('Email template legal/' . $key . ' not found.');
+            if ($key === 'contract_renewal_alert') $tpl = self::withoutEmptyRows($tpl, $plain);
             $plain = array_map(fn($v) => str_replace(['{{', '}}'], ['{ {', '} }'], (string)$v), $plain);
             $esc = [];
             foreach ($plain as $k => $v) $esc[$k] = nl2br(htmlspecialchars($v, ENT_QUOTES, 'UTF-8'));

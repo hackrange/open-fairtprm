@@ -1,9 +1,10 @@
 <?php // Legal contract page, inside #signForm: the signers. Row 1 is the vendor's, row 2 ours; every row can change side. Page scope; see legal-contract.php.
-$sgCompany = [(string)($clm['vendor_name'] ?: $clm['counterparty_name']), (string)getAppConfig('company_name', '')];
+// The legal entity named on the contract signs it; the vendor record may carry a brand or a sister company.
+$sgCompany = [trim((string)$clm['counterparty_name']) ?: (string)$clm['vendor_name'], (string)getAppConfig('company_name', '')];
 $sgMe = $db->fetchOne('SELECT full_name, email, job_title FROM users WHERE id = ?', [(int)$user['id']]) ?: [];
 $sgTheirs = t('contracts.sign_side_theirs', $sgCompany[0] !== '' ? $sgCompany[0] : t('contracts.sign_party_theirs'));
 $sgOurs = t('contracts.sign_side_ours', $sgCompany[1] !== '' ? $sgCompany[1] : t('contracts.sign_party_ours')); ?>
-                            <table class="vendor-table clm-sign-rows" style="box-shadow:none;">
+                            <div class="clm-sign-wrap"><table class="vendor-table clm-sign-rows" style="box-shadow:none;">
                                 <thead><tr><th>#</th><th><?php echo e(t('contracts.sign_f_name')); ?></th><th><?php echo e(t('contracts.sign_f_email')); ?></th><th><?php echo e(t('contracts.sign_f_title')); ?></th><th><?php echo e(t('contracts.sign_f_company')); ?></th><th><?php echo e(t('contracts.sign_f_party')); ?></th><?php if ($clmAuthorities): ?><th><?php echo e(t('contracts.sign_f_authority')); ?></th><?php endif; ?></tr></thead>
                                 <tbody>
                                 <?php for ($i = 0; $i < 6; $i++): ?>
@@ -32,6 +33,6 @@ $sgOurs = t('contracts.sign_side_ours', $sgCompany[1] !== '' ? $sgCompany[1] : t
                                 </tr>
                                 <?php endfor; ?>
                                 </tbody>
-                            </table>
+                            </table></div>
                             <p style="margin:8px 0;"><button type="button" class="clm-btn clm-btn-outline" id="signAddRow" hidden><?php echo e(t('contracts.sign_add_row')); ?></button></p>
                             <p class="clm-banner clm-banner-sign" id="signNoOurs" hidden><?php echo e(t('contracts.sign_no_ours')); ?></p>

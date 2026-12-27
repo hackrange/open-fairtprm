@@ -42,7 +42,8 @@ trait ContractReviewServiceApplyDrafts
                 $in = (int)($sg['applied_version'] ?? 0); // undone when that version was left behind by a restore
                 if (!is_array($sg) || empty($sg['applicable']) || ($in && !in_array($in, $gone, true))) continue;
                 $para = isset($sg['clause']) ? '' : ($paras($on)[(int)$sg['paragraph'] - 1] ?? '');
-                $edits[] = ['i' => (int)$i, 'paragraph' => $para, 'before' => (string)$sg['before'], 'after' => (string)$sg['after'], 'why' => (string)($sg['why'] ?? ''), 'not' => '', 'whole' => !empty($sg['whole'])]
+                $edits[] = ['i' => (int)$i, 'paragraph' => $para, 'before' => (string)$sg['before'], 'after' => (string)$sg['after'], 'why' => (string)($sg['why'] ?? ''), 'not' => '', 'whole' => !empty($sg['whole']),
+                            'missing' => array_map('strval', (array)($sg['missing'] ?? []))]
                            + (isset($sg['clause']) ? ['clause' => (string)$sg['clause'], 'at' => (string)($sg['at'] ?? '')] : []);
             }
             $bytes ??= $this->contracts->versionBytes($this->contracts->version($contractId, (int)$versions[0]['id']));

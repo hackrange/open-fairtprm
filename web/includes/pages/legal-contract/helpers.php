@@ -114,7 +114,9 @@ function clmEventText(array $ev, array $userNames): string
         case 'access_read_declined': return t('contracts.ev_access_read_declined', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['note'] ?? ''));
         case 'access_read_ended': return t('contracts.ev_access_read_ended', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_granted': return t('contracts.ev_acc_granted', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['reason'] ?? ''));
-        case 'access_revoked': return t('contracts.ev_acc_revoked', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
+        case 'access_kept': return t('contracts.ev_acc_kept', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
+        case 'legal_review_notified': return t('contracts.ev_portal_notified', (int)($d['sent'] ?? 0));
+        case 'access_revoked': return t(($d['cause'] ?? '') === 'task_closed' ? 'contracts.ev_acc_task_ended' : 'contracts.ev_acc_revoked', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))));
         case 'access_exceptional': return t('contracts.ev_acc_exceptional', ContractService::localTime($d['until'] ?? null), (string)($d['reason'] ?? ''));
         case 'access_exceptional_reviewed':
             return t('contracts.ev_acc_exceptional_reviewed', (string)($userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0))), (string)($d['note'] ?? ''));

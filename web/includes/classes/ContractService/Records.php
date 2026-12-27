@@ -184,5 +184,32 @@ trait ContractServiceRecords
         }
         Auth::recordEvent($c['uid'] ?: null, 'contract_status', 'contracts', $id,
                           ['old' => ['status' => $contract['status']], 'new' => $detail]);
+        if ($to === 'legal_review' && !self::isLegalSide($c)) $this->tellLegal($c, $this->get($id) ?? $contract, $note);
+    }
+
+    /** A contract reached Legal: its owner, or the legal group, hears about it. Best effort; the status stands either way. */
+    private function tellLegal(array $c, array $k, string $note): void
+    {
+        try {
+            if (!class_exists('ContractPortalService')) require_once __DIR__ . '/../ContractPortalService.php';
+            $mail = new EmailService($this->db, new Encryption());
+            if (!$mail->isEnabled()) return;
+            $who = trim((string)($c['name'] ?? '')) ?: 'A colleague';
+            $sent = 0;
+            foreach ((new ContractPortalService($this->db, $this))->legalRecipients($k) as $to) {
+                $r = $mail->sendContractEmail('contract_renewal_alert', [
+                    'headline' => 'Ready for legal review', 'contract_title' => (string)$k['title'],
+                    'what' => $who . ' sent this contract to Legal for review.' . ($note !== '' ? "\nNote: " . $note : ''),
+                    'party' => (string)($k['counterparty_name'] ?: ($k['vendor_name'] ?? '')), 'renewal' => '-', 'notice_deadline' => (string)($k['notice_deadline'] ?: '-'),
+                    'expiration' => (string)($k['expiration_date'] ?: '-'), 'decision' => '-',
+                    'value' => ($k['contract_value'] ?? null) !== null ? number_format((float)$k['contract_value'], 2) . ' ' . $k['currency'] : '-',
+                    'contract_url' => baseUrl('legal-contract.php?id=' . (int)$k['id']),
+                ], $to);
+                if (!empty($r['success'])) $sent++;
+            }
+            $this->logEvent((int)$k['id'], ['uid' => 0, 'name' => 'system'], 'legal_review_notified', ['sent' => $sent]);
+        } catch (Throwable $e) {
+            error_log('Legal review email: ' . $e->getMessage());
+        }
     }
 }

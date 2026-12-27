@@ -467,6 +467,13 @@ trait ContractSignFinalize
         }
     }
 
+    /** How an email greets one of our users: their name, or the address when the account has none. */
+    private function nameOf(string $email): string
+    {
+        $u = $this->db->fetchOne("SELECT full_name FROM users WHERE email = :e AND is_active = 1 ORDER BY id LIMIT 1", [':e' => $email]);
+        return trim((string)($u['full_name'] ?? '')) ?: $email;
+    }
+
     /** Everyone hears the contract is executed: signers get their link back, legal the contract page. */
     private function notifyCompleted(int $requestId): void
     {
@@ -485,7 +492,7 @@ trait ContractSignFinalize
             }
             foreach ((new ContractPortalService($this->db, $this->svc))->legalRecipients($contract) as $to) {
                 $this->mail('contract_sign_completed', [
-                    'recipient_name' => $to, 'contract_title' => (string)$contract['title'],
+                    'recipient_name' => $this->nameOf($to), 'contract_title' => (string)$contract['title'],
                     'download_url' => baseUrl('legal-contract.php?id=' . (int)$contract['id'] . '#signatures'),
                     'executed_sha256' => (string)$req['executed_sha256'],
                 ], $to);

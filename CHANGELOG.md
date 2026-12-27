@@ -86,6 +86,24 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Contracts: access for an approval ends with it.** Someone asked by name to
+  approve a contract loses access to it when their task closes: they decide,
+  the request is rejected or withdrawn, or a newer version is added. Legal can
+  keep them on the contract, when asking or later on the Access card. Access
+  given that way by an earlier 3.1.0 build is ended by the daily job once the
+  approval is over.
+- **Contracts: comments are private until shared.** In a file from the other
+  party every comment now starts internal, also those by people who are not
+  users here. One button shares all comments of one person. **Check open
+  negotiations after the upgrade:** the other party's own comments are left out
+  of the next copy until Legal shares them.
+- **Contracts: two more emails.** The legal owner (or the legal group) hears
+  when procurement sends a contract to Legal Review, and whoever asked for an
+  approval hears its outcome. Contract emails leave out rows that are empty.
+- **Contracts: notes in the online document.** Reviewers, Cyber TPRM included,
+  can leave an internal note while reading a version in the browser.
+- **Contracts: missing exhibits are named.** A drafted edit that points to an
+  exhibit or schedule the contract does not have says so before it is applied.
 - **Contracts: ask anyone to approve.** Legal can ask any active account by
   name, such as a business owner. Someone without a contract role gets access to
   that contract only: they read it in the browser and decide. Approval rules
@@ -93,8 +111,6 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Contracts: a different person per approval rule.** A setting under CLM
   Settings > Approval rules. When it is on, a member of two groups cannot answer
   two rules of the same contract. It is off until switched on.
-- **Contracts: whose comments go out.** The comments card names the people who
-  are not users here and whose comments stay in the other party's copy.
 - **API: renewals without gaps.** `GET /contracts/renewals` returns `next_after`.
   Sent back as `after`, it continues behind the last contract read, so a date
   that changes between two pages no longer hides a contract. `offset` still
@@ -1108,6 +1124,16 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+
+- **Contracts: smaller fixes.** A drafted clause on a topic the contract lacks
+  gets a paragraph of its own. Party names are recognized when the vendor record
+  and the contract name different companies. The signature form fills in the
+  legal entity of the contract. A clause that overrides others no longer has a
+  capital in mid-sentence. A refused signature shows its reason where the page
+  opens. Contract links opened from web mail no longer lead to the sign-in page
+  for someone who is signed in. Old drafts are not the next step while approval
+  is pending, a review left running is shown on return, the signers fit their
+  card, and the logo is readable on the vendor pages.
 - **Contracts: a new clause is a paragraph of its own.** A clause drafted with
   the AI review's wording could end up inside an existing paragraph, although
   "Add it as a new clause" was chosen. It now goes in as its own tracked

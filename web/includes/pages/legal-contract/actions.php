@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
                 case 'approval_request':
                     (new ContractApprovalService($db, $clmSvc))->request($clmCtx, $clmId, (array)($_POST['approvers'] ?? []), (string)($_POST['note'] ?? ''),
-                        array_filter((array)($_POST['rule_pick'] ?? []), fn($v, $k) => is_int($k) && is_string($v) && ctype_digit($v), ARRAY_FILTER_USE_BOTH));
+                        array_filter((array)($_POST['rule_pick'] ?? []), fn($v, $k) => is_int($k) && is_string($v) && ctype_digit($v), ARRAY_FILTER_USE_BOTH), !empty($_POST['keep_access']));
                     $flash = ['ok', 'contracts.ap_requested'];
                     break;
                 case 'approval_decide':
@@ -212,9 +212,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractAccessService($db, $clmSvc))->grant($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0), (string)($_POST['reason'] ?? ''));
                     $flash = ['ok', 'contracts.acc_saved_granted'];
                     break;
-                case 'access_revoke':
-                    (new ContractAccessService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['entry_id'] ?? 0));
-                    $flash = ['ok', 'contracts.acc_saved_revoked'];
+                case 'access_revoke': case 'access_keep':
+                    $acDo = $_POST['op'] === 'access_keep' ? 'keep' : 'revoke';
+                    (new ContractAccessService($db, $clmSvc))->$acDo($clmCtx, $clmId, (int)($_POST['entry_id'] ?? 0));
+                    $flash = ['ok', $acDo === 'keep' ? 'contracts.acc_saved_kept' : 'contracts.acc_saved_revoked'];
                     break;
                 case 'access_read_give':
                     (new ContractAccessService($db, $clmSvc))->delegateRead($clmCtx, $clmId, (int)($_POST['user_id'] ?? 0), (string)($_POST['reason'] ?? ''), (string)($_POST['until'] ?? ''));
@@ -259,7 +260,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $flash = ['ok', ($_POST['visibility'] ?? '') === 'shared' ? 'contracts.comment_shared_added' : 'contracts.note_added'];
                     break;
                 case 'comment_visibility':
-                    $clmSvc->setCommentVisibility($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['comment_id'] ?? ''), (string)($_POST['visibility'] ?? ''));
+                    is_string($_POST['author'] ?? null) ? $clmSvc->shareAuthor($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $_POST['author']) : $clmSvc->setCommentVisibility($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['comment_id'] ?? ''), (string)($_POST['visibility'] ?? ''));
                     $flash = ['ok', 'contracts.comment_visibility_saved'];
                     break;
                 case 'resolve':
@@ -545,10 +546,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (str_starts_with($clmOp, 'exec_')) $clmAnchor = '#execution';
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
     if ($clmOp === 'clauses_batch') $clmAnchor = $flash[0] !== 'ok' ? '#vendorRisk' : (!empty($_POST['draft']) ? '#aiDrafts' : '#versions');
-    if ($clmOp === 'ai_draft_drop') $clmAnchor = '#aiDrafts';
+    $clmAnchor = ['ai_draft_drop' => '#aiDrafts', 'duty_reassign' => '#approvals'][$clmOp] ?? $clmAnchor;
     if ($clmOp === 'ai_apply_drafts') $clmAnchor = $flash[0] === 'ok' ? '#versions' : '#aiDrafts';
     if ($clmOp === 'sign_as_is' && $flash[0] === 'err') $clmAnchor = '#finalReview';
-    if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';
     if (str_starts_with($clmOp, 'coi_')) $clmAnchor = '#insurance';
     if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';
     if (str_starts_with($clmOp, 'hold_')) $clmAnchor = '#hold';

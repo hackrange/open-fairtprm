@@ -96,12 +96,12 @@ class ContractApprovalService
         return 0;
     }
 
-    /** Ask for approval of the newest version. Legal side only; the requester is never one of the approvers. */
     /**
      * Ask for approval of the newest version. $userIds: approvers the legal side adds (step 1). $picked: for each
-     * approval rule that applies, who answers for it (rule id => user id).
+     * approval rule that applies, who answers for it (rule id => user id). Access this gives ends with each person's
+     * task, unless legal keeps them on the contract ($keep). Legal side only; the requester is never an approver.
      */
-    public function request(array $c, int $contractId, array $userIds, string $note = '', array $picked = []): int
+    public function request(array $c, int $contractId, array $userIds, string $note = '', array $picked = [], bool $keep = false): int
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
@@ -142,7 +142,7 @@ class ContractApprovalService
             $acc = new ContractAccessService($this->db, $this->svc);
             $why = 'Asked to approve version ' . (int)$v['version_no'];
             foreach (!empty($k['restricted']) ? $ids : array_keys($named) as $u) {
-                if ($acc->ensureListed($contractId, $u, $why, (int)$c['uid']) && isset($named[$u])) {
+                if ($acc->ensureListed($contractId, $u, $why, (int)$c['uid'], !$keep) && isset($named[$u])) {
                     $this->svc->logEvent($contractId, $c, 'access_granted', ['user_id' => $u, 'reason' => $why, 'policy' => ContractPolicy::revision()]);
                 }
             }
@@ -216,6 +216,7 @@ class ContractApprovalService
                 $this->db->query("UPDATE contract_approvals SET notified_at = UTC_TIMESTAMP() WHERE package_id = :p AND step_no = :s AND notified_at IS NULL", [':p' => $packageId, ':s' => $next]);
                 $this->svc->logEvent($contractId, $c, 'approval_step', ['package' => $packageId, 'step' => $next]);
             }
+            $this->endTaskAccess($contractId);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
@@ -226,7 +227,26 @@ class ContractApprovalService
             $from = (string)($this->db->fetchOne("SELECT full_name FROM users WHERE id = :u", [':u' => (int)$p['requested_by']])['full_name'] ?? '');
             foreach ($ask as $a) $this->tell($kk, (string)$a['email'], $from, (int)$p['version_no']);
         }
+        if ($to !== 'open') $this->tellRequester($kk, $c, (int)$p['requested_by'], $to, (int)$p['version_no']);
         return $to;
+    }
+
+    /** The person who asked hears the outcome once, when the package closes. Never the one who just decided. */
+    private function tellRequester(array $k, array $c, int $requester, string $to, int $versionNo): void
+    {
+        if ($requester < 1 || $requester === (int)$c['uid']) return;
+        $u = $this->db->fetchOne("SELECT email FROM users WHERE id = :u AND is_active = 1", [':u' => $requester]);
+        if (!$u) return;
+        $who = trim((string)($c['name'] ?? '')) ?: 'An approver';
+        $what = $to === 'approved' ? 'Every approver you asked has approved version ' . $versionNo . ' of this contract. ' . $who . ' was the last one.'
+                                   : $who . ' rejected version ' . $versionNo . ' of this contract. Open the contract to read the reason.';
+        $this->mail($k, (string)$u['email'], $to === 'approved' ? 'Contract approved' : 'Approval rejected', $what);
+    }
+
+    /** Access given only for an approval ends when that approval is over. Inside the caller's transaction. */
+    private function endTaskAccess(int $contractId): void
+    {
+        (new ContractAccessService($this->db, $this->svc))->endTaskAccess($contractId, ['uid' => 0, 'name' => 'system']);
     }
 
     /** The step being decided: the lowest one with an approval still owed (a released approval without a replacement counts). 0 = none. */
@@ -253,6 +273,7 @@ class ContractApprovalService
             if ($n === 1) {
                 $this->svc->logEvent((int)$a['contract_id'], $actor, 'approval_released', ['package' => (int)$a['package_id'], 'version' => (int)$a['version_no'],
                                      'user_id' => (int)$a['user_id'], 'cause' => $cause]);
+                $this->endTaskAccess((int)$a['contract_id']);
             }
             $this->db->commit();
         } catch (Throwable $e) {
@@ -281,7 +302,7 @@ class ContractApprovalService
                                       'step_no' => (int)$a['step_no'], 'rule_id' => $a['rule_id'], 'notified_at' => gmdate('Y-m-d H:i:s')]);
         $this->db->query("UPDATE contract_approvals SET replaced_by = :n WHERE id = :id AND replaced_by IS NULL", [':n' => $new, ':id' => $approvalId]);
         $k = $this->svc->get($cid);
-        if ($k && !empty($k['restricted'])) (new ContractAccessService($this->db, $this->svc))->ensureListed($cid, $newUserId, 'Asked to approve version ' . (int)$a['version_no'], (int)$c['uid']);
+        if ($k && !empty($k['restricted'])) (new ContractAccessService($this->db, $this->svc))->ensureListed($cid, $newUserId, 'Asked to approve version ' . (int)$a['version_no'], (int)$c['uid'], true);
         $this->svc->logEvent($cid, $c, 'approval_reassigned', ['package' => (int)$a['package_id'], 'version' => (int)$a['version_no'], 'from' => (int)$a['user_id'],
                              'name' => $formerName, 'user_id' => $newUserId, 'cause' => $cause]);
         if ($k) $this->tell($k, (string)$can[$newUserId]['email'], (string)($c['name'] ?? ''), (int)$a['version_no']);
@@ -306,6 +327,7 @@ class ContractApprovalService
                                    [':u' => (int)$c['uid'], ':r' => $reason, ':p' => $packageId, ':c' => $contractId]);
             if ($st->rowCount() !== 1) throw new RuntimeException('contracts.err_ap_closed');
             $this->svc->logEvent($contractId, $c, 'approval_withdrawn', ['package' => $packageId, 'reason' => $reason]);
+            $this->endTaskAccess($contractId);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollback();
@@ -372,20 +394,25 @@ class ContractApprovalService
     /** Best effort: the request stands even when the email cannot be sent. */
     private function tell(array $k, string $email, string $from, int $versionNo): void
     {
+        $this->mail($k, $email, 'Approval requested', ($from !== '' ? $from : 'Legal') . ' asked you to approve version ' . $versionNo
+                    . ' of this contract. Open the contract, read that version, then approve or reject it. Your decision applies to that version only.');
+    }
+
+    private function mail(array $k, string $email, string $headline, string $what): void
+    {
         try {
             $mail = new EmailService($this->db, new Encryption());
             if ($email === '' || !$mail->isEnabled()) return;
             $mail->sendContractEmail('contract_renewal_alert', [
-                'headline' => 'Approval requested', 'contract_title' => (string)$k['title'],
-                'what' => ($from !== '' ? $from : 'Legal') . ' asked you to approve version ' . $versionNo
-                          . ' of this contract. Open the contract, read that version, then approve or reject it. Your decision applies to that version only.',
+                'headline' => $headline, 'contract_title' => (string)$k['title'],
+                'what' => $what,
                 'party' => (string)($k['counterparty_name'] ?? ''), 'renewal' => '-', 'notice_deadline' => (string)($k['notice_deadline'] ?: '-'),
                 'expiration' => (string)($k['expiration_date'] ?: '-'), 'decision' => '-',
                 'value' => ($k['contract_value'] ?? null) !== null ? number_format((float)$k['contract_value'], 2) . ' ' . $k['currency'] : '-',
                 'contract_url' => baseUrl('legal-contract.php?id=' . (int)$k['id'] . '#approvals'),
             ], $email);
         } catch (Throwable $e) {
-            error_log('Approval request email: ' . $e->getMessage());
+            error_log('Approval email: ' . $e->getMessage());
         }
     }
 }

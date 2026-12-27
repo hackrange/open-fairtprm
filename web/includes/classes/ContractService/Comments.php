@@ -14,7 +14,11 @@ trait ContractServiceComments
         return $n;
     }
 
-    /** Word comments of one version with their visibility. */
+    /**
+     * Word comments of one version with their visibility. A comment goes to the other party only when a person here
+     * shared it: a name in a Word file proves nothing about who wrote it. 'asks' marks one from a name we do not know
+     * that nobody has decided on yet.
+     */
     public function comments(int $contractId, int $versionId): array
     {
         $v = $this->version($contractId, $versionId);
@@ -22,13 +26,17 @@ trait ContractServiceComments
         $list = ContractDocx::listComments($this->versionBytes($v));
         if (!$list) return [];
         $flags = [];
-        foreach ($this->db->fetchAll("SELECT comment_id, visibility FROM contract_comment_visibility WHERE version_id = :v", [':v' => (int)$v['id']]) as $f) $flags[$f['comment_id']] = $f['visibility'];
+        foreach ($this->db->fetchAll("SELECT comment_id, visibility, set_by FROM contract_comment_visibility WHERE version_id = :v", [':v' => (int)$v['id']]) as $f) {
+            // "Shared" without a person behind it is an old default, not a decision.
+            if ($f['visibility'] === 'internal' || $f['set_by'] !== null) $flags[$f['comment_id']] = $f;
+        }
         $ours = $this->ourNames();
         foreach ($list as &$c) {
             $mine = isset($ours[mb_strtolower(trim($c['author']))]);
             $c['ours'] = $mine;
             $c['set'] = isset($flags[$c['id']]);
-            $c['visibility'] = $flags[$c['id']] ?? (($v['source'] === 'internal' || $mine) ? 'internal' : 'shared');
+            $c['visibility'] = $flags[$c['id']]['visibility'] ?? 'internal';
+            $c['asks'] = !$mine && $c['visibility'] === 'internal' && ($flags[$c['id']]['set_by'] ?? null) === null;
         }
         unset($c);
         // A reply to an internal comment cannot be shared on its own.
@@ -38,11 +46,23 @@ trait ContractServiceComments
         return $list;
     }
 
-    /** Names on comments the other party's copy keeps that belong to no user here, "Name (2), Name (1)"; '' = none. */
-    public static function outsideAuthors(array $comments): string
+    /** Names that belong to no user here, on comments kept private until someone shares them: name => how many. */
+    public static function outsideAuthors(array $comments): array
     {
-        $n = array_count_values(array_map(fn($c) => trim((string)$c['author']) ?: '?', array_filter($comments, fn($c) => $c['visibility'] === 'shared' && empty($c['ours']))));
-        return implode(', ', array_map(fn($name, $k) => $name . ' (' . $k . ')', array_keys($n), $n));
+        return array_count_values(array_map(fn($c) => trim((string)$c['author']) ?: '?', array_filter($comments, fn($c) => !empty($c['asks']))));
+    }
+
+    /** Share every undecided comment by one outside author in one version. Returns how many. */
+    public function shareAuthor(array $c, int $contractId, int $versionId, string $author): int
+    {
+        $n = 0;
+        foreach ($this->comments($contractId, $versionId) as $cm) {
+            if (empty($cm['asks']) || (trim((string)$cm['author']) ?: '?') !== $author) continue;
+            $this->setCommentVisibility($c, $contractId, $versionId, (string)$cm['id'], 'shared');
+            $n++;
+        }
+        if (!$n) throw new InvalidArgumentException('contracts.err_not_found');
+        return $n;
     }
 
     public function canComment(array $c, array $contract): bool
@@ -65,13 +85,10 @@ trait ContractServiceComments
         $this->logEvent($contractId, $c, 'comment_visibility', ['version' => (int)$v['version_no'], 'comment_id' => $commentId, 'visibility' => $visibility]);
     }
 
-    /** Carry visibility choices to a version made from another one (same comment ids). */
     /**
      * Carry comment visibility into a version made from another one (restore,
-     * applied suggestions, comment added, changes resolved). The EFFECTIVE
-     * visibility is carried, defaults included: a new version of ours must not
-     * quietly turn the other party's own comments internal (the default for
-     * comments in our versions), nor make an internal one shared.
+     * applied suggestions, comment added, changes resolved), with who decided it.
+     * A comment nobody decided on stays private and undecided in the new version.
      */
     public function copyCommentFlags(int $fromVersionId, int $toVersionId): void
     {
@@ -81,7 +98,7 @@ trait ContractServiceComments
         $row = $this->db->fetchOne("SELECT contract_id FROM contract_versions WHERE id = :v", [':v' => $fromVersionId]);
         if (!$row) return;
         foreach ($this->comments((int)$row['contract_id'], $fromVersionId) as $cm) {
-            if ($cm['set']) continue;
+            if ($cm['set'] || $cm['asks']) continue;
             $this->db->query("INSERT IGNORE INTO contract_comment_visibility (version_id, comment_id, visibility, set_by, set_at)
                               VALUES (:v, :c, :vis, NULL, CURRENT_TIMESTAMP)", [':v' => $toVersionId, ':c' => (string)$cm['id'], ':vis' => $cm['visibility']]);
         }
@@ -179,7 +196,11 @@ trait ContractServiceComments
     /** The wording with the lead-in that puts it above conflicting terms, unless it has one. */
     public static function withOverride(string $text, bool $override): string
     {
-        return $override && !preg_match('/^notwithstanding\b/i', $text) ? 'Notwithstanding anything to the contrary in this Agreement, ' . $text : $text;
+        if (!$override || preg_match('/^notwithstanding\b/i', $text)) return $text;
+        // Mid-sentence now: a common opening word loses its capital, a defined term or a name keeps it.
+        $text = preg_replace_callback('/^(?:a|after|all|an|any|as|at|before|both|by|during|each|either|every|except|for|if|in|neither|no|on|once|subject|the|this|to|unless|until|upon|when|where|within|without)\b/i',
+                                      fn($m) => strtolower($m[0]), $text) ?? $text;
+        return 'Notwithstanding anything to the contrary in this Agreement, ' . $text;
     }
 
     /** Record Word comments of ours as shared, and save notes that stay with us ([body, quote] each), on a version just made. */

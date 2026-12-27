@@ -12,7 +12,19 @@
                     <?php if ($cvWord): ?>
                     <p style="margin:10px 0;"><a class="clm-btn clm-btn-sm" id="externalCopy" href="api/contract-file.php?contract_id=<?php echo (int)$clmId; ?>&amp;version_id=<?php echo (int)$clmCv; ?>&amp;external=1"><?php echo e(t('contracts.external_copy', (int)$cvRow['version_no'])); ?></a>
                         <span class="clm-small"><?php echo e(t('contracts.external_copy_help', $cvInternal, count($clmComments) - $cvInternal)); ?></span></p>
-                    <?php if ($clmCanComment && ($cvOutside = ContractService::outsideAuthors($clmComments)) !== ''): ?><p class="clm-small" id="cmtOutside"><?php echo e(t('contracts.cmt_outside_authors', $cvOutside)); ?></p><?php endif; ?>
+                    <?php $cvOutside = $clmCanComment ? ContractService::outsideAuthors($clmComments) : []; if ($cvOutside): ?>
+                    <div class="clm-banner clm-banner-sign" id="cmtOutside"><?php echo e(t('contracts.cmt_outside_authors')); ?>
+                        <?php foreach ($cvOutside as $coName => $coN): ?>
+                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="margin-top:6px;" data-disable-on-submit>
+                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                            <input type="hidden" name="op" value="comment_visibility">
+                            <input type="hidden" name="version_id" value="<?php echo (int)$clmCv; ?>">
+                            <input type="hidden" name="author" value="<?php echo e((string)$coName); ?>">
+                            <button type="submit" class="clm-btn clm-btn-sm clm-btn-outline"><?php echo e(t('contracts.cmt_share_author', $coN, (string)$coName)); ?></button>
+                        </form>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($clmCommentsErr): ?><div class="clm-banner clm-banner-err"><?php echo e(t('contracts.err_corrupt')); ?></div><?php endif; ?>
                     <h3 style="margin:14px 0 6px; font-size:14px;"><?php echo e(t('contracts.word_comments_heading', count($clmComments))); ?></h3>

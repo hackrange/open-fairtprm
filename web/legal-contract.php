@@ -26,6 +26,9 @@ $user = $auth->getUser();
 $theme = getUserTheme();
 
 $clmCtx = ContractService::ctx();
+$clmId = (int)($_GET['id'] ?? $_POST['contract_id'] ?? 0);
+// Access given only to approve ends with the decision: that person sees that it was recorded, not a refusal.
+if (in_array($session->get('contracts_flash')[1] ?? '', ['contracts.ap_decided_approved', 'contracts.ap_decided_rejected'], true) && !(ContractService::canView($clmCtx) && (new ContractService($db))->get($clmId))) require __DIR__ . '/includes/pages/legal-contract/approval-done.php';
 // Someone who may take exceptional access reaches this page for that purpose, even with no CLM role.
 if (!ContractService::enabled() || !(ContractService::canView($clmCtx) || ContractPolicy::mayBreakGlass($clmCtx))) {
     http_response_code(403);
@@ -41,7 +44,6 @@ $showOnboarding = true;
 $showFairModule = ($isCyberTPRM || $isAdmin);
 $showSRSModule = ($isCyberTPRM || $isAdmin);
 $clmSvc = new ContractService($db);
-$clmId = (int)($_GET['id'] ?? $_POST['contract_id'] ?? 0);
 $clm = $clmId ? $clmSvc->get($clmId) : null;
 // Opened only through temporary read access: from here on this request reads as someone without a contract role.
 if ($clm && ContractPolicy::readOnly($db, $clmCtx, $clm)) {

@@ -42,7 +42,8 @@ class ContractNextStep
         }
         if (in_array('rejected', $kinds, true)) return ['rejected', 'approvals', $f['newest'], true];
         if ($f['theirs'] > 0) return ['theirs', 'theirChanges', $f['theirs'], true];
-        if ($f['drafts'] > 0) return ['drafts', 'aiDrafts', $f['drafts'], true];
+        // Asked for approval, or approved: leftover drafts no longer are the next thing to do.
+        if ($f['drafts'] > 0 && !$f['approved'] && !in_array('approve', $kinds, true)) return ['drafts', 'aiDrafts', $f['drafts'], true];
         $reply = in_array('reply', $kinds, true);
         // Someone else has to act first, unless the other party has already answered.
         if (!$reply && array_intersect($kinds, ['approve', 'portal', 'sign', 'sign_service'])) return $wait;

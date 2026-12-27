@@ -96,10 +96,14 @@ class ContractIdentityService
         $closed = "'" . implode("','", ContractService::CLOSED) . "'";
 
         if (!$can['approve']) {
-            foreach ($this->db->fetchAll("SELECT a.id, a.package_id, a.contract_id, a.by_name FROM contract_approvals a
+            foreach ($this->db->fetchAll("SELECT a.id, a.package_id, a.contract_id, a.by_name,
+                             EXISTS (SELECT 1 FROM contract_versions n JOIN contract_versions v ON v.contract_id = n.contract_id AND n.version_no > v.version_no
+                                      WHERE v.id = p.version_id) AS old_version FROM contract_approvals a
                        JOIN contract_approval_packages p ON p.id = a.package_id AND p.status = 'open'
                       WHERE a.user_id = :u AND a.status = 'pending'", [':u' => $userId]) as $a) {
-                // Asked by name, without a contract role: stands while the account is active and still has access.
+                // Asked by name, without a contract role: stands while the account is active and still has access. About an
+                // older version there is nothing left to decide, and nobody has to take it over.
+                if ($active && (int)$a['by_name'] === 1 && (int)$a['old_version'] === 1) continue;
                 if ($active && (int)$a['by_name'] === 1 && ContractPolicy::onList($this->db, (int)$a['contract_id'], $userId, true)) continue;
                 if ($this->approvals()->release((int)$a['id'], $cause, $sys)) {
                     $out['released']++;

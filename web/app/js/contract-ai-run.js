@@ -13,6 +13,7 @@
     if (!box || !box.showModal) return;
     const part = (n) => box.querySelector('[data-ap="' + n + '"]');
     const list = part('lines');
+    const KEY = 'clm-ai-run-';
     let timer = 0;
 
     const open = (title, note) => {
@@ -60,12 +61,17 @@
         const by = button && button.dataset.aiRun ? button : form;
         if (by === button && button.name) data.append(button.name, button.value);
         open(by.dataset.aiRun, box.dataset.note);
+        const cid = new URL(form.action).searchParams.get('id');
+        const to = new URL(form.action);
+        if (data.get('version_id')) to.searchParams.set('ai', data.get('version_id'));
+        to.hash = by.dataset.aiTo;
+        try { localStorage.setItem(KEY + cid, JSON.stringify({ id, to: to.search + to.hash, at: Date.now() })); } catch (e) { /* only for coming back */ }
         let answered = false;
         let lost = false;
         fetch(form.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin', redirect: 'manual' })
             .then((r) => { if (r.type === 'opaqueredirect' || r.ok || (r.status < 500 && r.status !== 408)) answered = true; else lost = true; })
             .catch(() => { lost = true; });
-        const url = 'api/contract-ai-progress.php?contract_id=' + encodeURIComponent(new URL(form.action).searchParams.get('id')) + '&run=' + id;
+        const url = 'api/contract-ai-progress.php?contract_id=' + encodeURIComponent(cid) + '&run=' + id;
         // The review goes on when the connection drops, so its steps decide then. Given up after 10 quiet minutes.
         for (let misses = 0; !answered && misses < 30;) {
             await new Promise((r) => { setTimeout(r, 1500); });
@@ -76,12 +82,42 @@
             } catch (e) { misses += 1; }
         }
         // Load the page again: it shows the result, or what went wrong.
-        const to = new URL(form.action);
-        if (data.get('version_id')) to.searchParams.set('ai', data.get('version_id'));
-        to.hash = by.dataset.aiTo;
+        try { localStorage.removeItem(KEY + cid); } catch (e) { /* see above */ }
         window.history.replaceState(null, '', to);
         window.location.reload();
     }
+
+    // The page was left while a review ran and is open again: say so, and offer the result when it is there.
+    async function resume() {
+        const cid = new URLSearchParams(window.location.search).get('id');
+        let was = null;
+        try { was = JSON.parse(localStorage.getItem(KEY + cid) || 'null'); } catch (e) { return; }
+        if (!was || !/^[0-9a-f]{32}$/.test(was.id) || !/^\?[\w=&]*#\w*$/.test(was.to) || Date.now() - was.at > 1800000) return;
+        const bar = document.createElement('div');
+        bar.id = 'aiStill';
+        bar.className = 'clm-next clm-next-wait';
+        bar.setAttribute('role', 'status');
+        const tabs = document.querySelector('.clm-tabs');
+        const url = 'api/contract-ai-progress.php?contract_id=' + encodeURIComponent(cid) + '&run=' + was.id;
+        for (let misses = 0; misses < 5;) {
+            let d = null;
+            try { const r = await fetch(url, { credentials: 'same-origin' }); d = r.ok ? await r.json() : null; } catch (e) { d = null; }
+            if (d && !d.ended && d.quiet <= 600) {
+                misses = 0;
+                if (!bar.isConnected && tabs) { bar.textContent = box.dataset.still; tabs.before(bar); }
+            } else if (d) {
+                const a = document.createElement('a');
+                a.href = 'legal-contract.php' + was.to;
+                a.textContent = box.dataset.show;
+                // Finished before this page was loaded: it already shows the result.
+                if (bar.isConnected) bar.replaceChildren(document.createTextNode(box.dataset.ready + ' '), a);
+                break;
+            } else misses += 1;
+            await new Promise((r) => { setTimeout(r, 3000); });
+        }
+        try { localStorage.removeItem(KEY + cid); } catch (e) { /* see above */ }
+    }
+    resume();
 
     // Escape must not close it: the browser lets a second one through if only 'cancel' is stopped.
     box.addEventListener('cancel', (e) => e.preventDefault());

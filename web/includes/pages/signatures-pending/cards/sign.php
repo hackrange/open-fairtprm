@@ -1,6 +1,7 @@
 <?php // Pending Signatures: review and sign one contract with the stored signature. Page scope variables. ?>
                 <section class="sa-card" id="saSign" data-signer="<?php echo (int)$saView['signer_id']; ?>">
                     <h2><?php echo e(t('contracts.sa_sign_heading', $saView['title'])); ?></h2>
+                    <?php if ($saFlashInCard): ?><div class="clm-banner clm-banner-err" id="saFlash" role="alert"><?php echo e(t($saFlash[1])); ?></div><?php endif; ?>
                     <p class="sa-muted"><?php echo e(t('contracts.sa_sign_meta', (int)$saView['version_no'], (int)$saView['pages'], (string)$saView['from'], ContractService::localTime((string)$saView['expires_at']))); ?></p>
                     <?php if ($saView['message'] !== ''): ?><blockquote class="sa-msg"><?php echo nl2br(e($saView['message'])); ?></blockquote><?php endif; ?>
                     <ul class="sa-signers">

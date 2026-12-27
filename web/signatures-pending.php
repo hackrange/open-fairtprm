@@ -81,7 +81,8 @@ $saJobTitle = (string)($saMe['job_title'] ?? '');
             <main class="main-content sa-page" id="saPage">
                 <h1 class="page-title"><?php echo e(t('contracts.sa_title')); ?></h1>
                 <p class="sa-intro"><?php echo e(t('contracts.sa_intro')); ?></p>
-                <?php if ($saFlash): ?>
+                <?php $saFlashInCard = $saFlash && $saFlash[0] !== 'ok' && $saView; // shown in the card the page opens at
+                if ($saFlash && !$saFlashInCard): ?>
                 <div class="clm-banner <?php echo $saFlash[0] === 'ok' ? 'clm-banner-ok' : 'clm-banner-err'; ?>" id="saFlash" role="status"><?php echo e(t($saFlash[1])); ?></div>
                 <?php endif; ?>
                 <?php if ($saView): require __DIR__ . '/includes/pages/signatures-pending/cards/sign.php'; endif; ?>

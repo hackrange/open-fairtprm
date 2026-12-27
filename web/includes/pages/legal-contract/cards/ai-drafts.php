@@ -11,6 +11,7 @@
                         <div class="clm-sug" data-draft-clause="<?php echo e($ad['key']); ?>">
                             <label><input type="checkbox" name="use[]" value="<?php echo $adq; ?>" checked> <strong><?php echo e($ad['title']); ?></strong></label>
                             <span class="clm-small"><?php echo e(t('contracts.dr_count', $ad['fits'], $ad['version'])); ?></span>
+                            <?php $adMiss = array_unique(array_merge([], ...array_column($ad['edits'], 'missing'))); if ($adMiss): ?><div class="clm-banner clm-banner-sign" data-draft-missing><?php echo e(t('contracts.dr_missing_exhibit', implode(', ', $adMiss))); ?></div><?php endif; ?>
                             <?php if ($ad['comment'] !== ''): ?><div class="clm-small" data-draft-comment><?php echo e(t($ad['vis'] === 'shared' ? 'contracts.vr_comment_shared' : 'contracts.vr_comment_internal')); ?>: <?php echo e($ad['comment']); ?></div><?php endif; ?>
                             <details><summary class="clm-small"><?php echo e(t('contracts.dr_show')); ?></summary>
                                 <?php foreach ($ad['edits'] as $ed): ?>

@@ -71,7 +71,12 @@
         .clm-grid .wide { grid-column: 1 / -1; }
         .clm-grid input[type=checkbox] { width:auto; }
         .clm-btn { background: var(--theme-button-color); color:#fff; border:0; border-radius:6px; padding:8px 14px; font-size:13px; cursor:pointer; text-decoration:none; display:inline-block; }
+        .clm-btn:hover, .clm-btn:focus { color:#fff; } /* a link styled as a button: not the color links get */
         .clm-btn-outline { background:#fff; color:#374151; border:1px solid #d1d5db; }
+        .clm-btn-outline:hover, .clm-btn-outline:focus { color:#374151; }
+        .clm-sign-wrap { overflow-x:auto; }
+        .clm-sign-rows th, .clm-sign-rows td { padding:6px; }
+        .clm-sign-rows td input, .clm-sign-rows td select { width:100%; min-width:90px; box-sizing:border-box; }
         .clm-small { font-size:12px; color:#6b7280; }
         .clm-sd-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; position:sticky; top:0; z-index:5; background:#fff; padding:6px 0; border-bottom:1px solid #e5e7eb; }
         .clm-tabbed .clm-sd-bar { top:54px; } /* below the tab bar, which stays at the top too */

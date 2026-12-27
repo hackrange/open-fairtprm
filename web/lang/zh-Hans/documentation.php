@@ -1532,7 +1532,7 @@
     <p><strong>合同生命周期管理</strong>将每份合同、它的每个版本以及发生在它身上的一切集中保存在一处。管理员在 <span class="menu-label">管理</span> &rarr; <span class="menu-label">功能</span> 中启用它；从 <span class="menu-label">TPRM 模块</span> &rarr; <span class="menu-label">法务</span> &rarr; <span class="menu-label">合同 (CLM)</span> 打开。<a href="#legal-clm-access">合同访问策略</a>决定谁阅读和谁管理合同。</p>
 
     <h3>状态以及谁可以编辑</h3>
-    <p>合同依次经历<strong>受理、起草、法务审查、谈判、审批、待签署、已签署</strong>（或<strong>已到期</strong> / <strong>已终止</strong>）。采购发起请求，可在“受理”和“起草”阶段编辑，然后将其送交法务审查。从“法务审查”到“审批”期间，采购只能查看合同，除非法务用户在 <span class="field-label">采购编辑权限</span> 卡片中为指定人员授予该合同的编辑权限。<strong>待签署</strong>会锁定一个最终版本（其中不留任何修订、批注或隐藏文本）：在法务将合同移回之前，无法上传任何新内容。</p>
+    <p>合同依次经历<strong>受理、起草、法务审查、谈判、审批、待签署、已签署</strong>（或<strong>已到期</strong> / <strong>已终止</strong>）。采购发起请求，可在“受理”和“起草”阶段编辑，然后将其送交法务审查。从“法务审查”到“审批”期间，采购只能查看合同，除非法务用户在 <span class="field-label">采购编辑权限</span> 卡片中为指定人员授予该合同的编辑权限。<strong>待签署</strong>会锁定一个最终版本（其中不留任何修订、批注或隐藏文本）：在法务将合同移回之前，无法上传任何新内容。采购将合同提交法务审查时，该合同的法务负责人（或法务组）会收到电子邮件。</p>
 
     <h3>版本、比较以及对每个文件的审查</h3>
     <ul>
@@ -1550,7 +1550,7 @@
     </ol>
 
     <h3>批注与备注</h3>
-    <p>版本中的 Word 批注会被标记为 <strong>内部</strong> 或 <strong>共享</strong>。只有共享批注会进入提供给合同相对方的副本。您还可以向文档添加批注，或添加一条永远不会写入任何文件的内部备注。</p>
+    <p>版本中的 Word 批注会被标记为 <strong>内部</strong> 或 <strong>共享</strong>。只有共享批注会进入提供给合同相对方的副本。您还可以向文档添加批注，或添加一条永远不会写入任何文件的内部备注。在对方发来的文件中，所有批注最初均为内部批注。非本系统用户的批注会列出，并带有一个可共享该人员全部批注的按钮；请共享对方自己的批注，以便对话保留在文件中。</p>
 
     <h3>AI 审查与提问（可选）</h3>
     <p>法务可以对照自己的手册检查某个版本、就其提问并让系统起草修改。请参阅<a href="#legal-clm-ai">手册、AI 审查和运行手册</a>。</p>
@@ -1653,7 +1653,7 @@
 
 <div class="doc-section" id="legal-clm-approval-rules">
     <h2>审批规则和步骤 <span class="new-badge">3.1.0 新功能</span></h2>
-    <p>审批规则规定合同在签署之前必须由谁批准。它们由管理合同的人员在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">审批规则</span> 中维护。如果没有规则，法务在合同的 <span class="field-label">审批</span> 卡片上选择审批人，且仅在提出审批请求后才需要审批。法务还可以指名请任何人审批，例如业务负责人。没有合同角色的人只能访问该合同，在浏览器中阅读并作出决定；不能请审计员审批。</p>
+    <p>审批规则规定合同在签署之前必须由谁批准。它们由管理合同的人员在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">审批规则</span> 中维护。如果没有规则，法务在合同的 <span class="field-label">审批</span> 卡片上选择审批人，且仅在提出审批请求后才需要审批。法务还可以指名请任何人审批，例如业务负责人。没有合同角色的人只能访问该合同，在浏览器中阅读并作出决定；不能请审计员审批。其审批任务关闭后，该访问权限即结束：该人员已作出决定、请求被拒绝或撤回，或添加了更新的版本。若要让某人继续访问该合同，请在请求审批时勾选<span class="field-label">任务关闭后保留由此授予的访问权限</span>，或在访问权限卡片上点击<span class="btn-label">保留访问权限</span>。请求审批的人会收到包含结果的电子邮件。</p>
     <p>一条规则的含义是：<em>某一类型</em>（或任何类型）且价值<em>至少达到某一金额</em>（或任何金额）的合同，需要在第 1 到第 5 步中的<em>某一步</em>，由<em>一位指名的人员</em>或<em>某个组的任意一名成员</em>审批。</p>
     <ol class="steps">
         <li>在审批规则卡片的“添加规则”下，为规则填写 <span class="field-label">名称</span>，然后选择 <span class="field-label">合同类型</span>、金额（<span class="field-label">最低金额</span>）及其 <span class="field-label">币种</span>、<span class="field-label">步骤</span> 以及由谁审批（<span class="field-label">审批人</span>：个人或组）。然后点击 <span class="btn-label">添加规则</span>。</li>

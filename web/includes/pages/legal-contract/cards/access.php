@@ -11,6 +11,15 @@
                                 ? t('contracts.acc_exceptional_until', ContractService::localTime($ag['expires_at']))
                                 : t('contracts.acc_added_by', (string)($ag['granted_by_name'] ?? '-'), ContractService::localTime($ag['created_at']))); ?></span>
                             <?php if ($ag['reason'] !== ''): ?><span class="clm-small">&middot; <?php echo e($ag['reason']); ?></span><?php endif; ?>
+                            <?php if (!empty($ag['ends_with_task'])): ?><span class="clm-pill clm-warn" data-ends-with-task><?php echo e(t('contracts.acc_ends_with_task')); ?></span><?php endif; ?>
+                            <?php if ($clmLegalSide && !empty($ag['ends_with_task'])): ?>
+                            <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                <input type="hidden" name="op" value="access_keep">
+                                <input type="hidden" name="entry_id" value="<?php echo (int)$ag['id']; ?>">
+                                <button type="submit" class="clm-btn clm-btn-outline" style="padding:3px 10px;"><?php echo e(t('contracts.acc_keep')); ?></button>
+                            </form>
+                            <?php endif; ?>
                             <?php if ($clmLegalSide): ?>
                             <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="display:inline;">
                                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">

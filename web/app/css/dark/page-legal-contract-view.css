@@ -6,5 +6,6 @@ html[data-theme="dark"] .ed-btn { color: #ffffff }
 html[data-theme="dark"] .ed-btn-outline { background: #161616; color: #aeb6c1; border: 1px solid #3c3e41 }
 html[data-theme="dark"] .ed-error { background: #1d1919; border-bottom: 1px solid #4e3535; color: #ff9386 }
 html[data-theme="dark"] .rv-decide { background: #161616; border-bottom: 1px solid #363739 }
+html[data-theme="dark"] #rvNote input[type=text], html[data-theme="dark"] #rvNote textarea { border: 1px solid #3c3e41 }
 html[data-theme="dark"] .rv-decide textarea { border: 1px solid #3c3e41 }
 html[data-theme="dark"] #edBox { background: #161616; color: #c5cbd8 }

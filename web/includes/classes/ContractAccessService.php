@@ -56,20 +56,65 @@ class ContractAccessService
     public function accessList(int $contractId): array
     {
         return $this->db->fetchAll(
-            "SELECT g.id, g.user_id, g.kind, g.reason, g.created_at, g.expires_at, g.granted_by, u.full_name, u.username, u.is_active, b.full_name AS granted_by_name
+            "SELECT g.id, g.user_id, g.kind, g.reason, g.created_at, g.expires_at, g.ends_with_task, g.granted_by, u.full_name, u.username, u.is_active, b.full_name AS granted_by_name
                FROM contract_access_grants g JOIN users u ON u.id = g.user_id LEFT JOIN users b ON b.id = g.granted_by
               WHERE g.contract_id = :c AND g.revoked_at IS NULL AND (g.expires_at IS NULL OR g.expires_at > UTC_TIMESTAMP())
               ORDER BY g.kind, u.full_name, g.id", [':c' => $contractId]);
     }
 
     /** Put a user on the list if not there already. Returns true when a row was added. No permission check: callers decide. */
-    public function ensureListed(int $contractId, int $userId, string $why, ?int $by): bool
+    public function ensureListed(int $contractId, int $userId, string $why, ?int $by, bool $endsWithTask = false): bool
     {
         // Temporary read access does not count: someone who needs to act (an approver, a delegate) gets a full entry.
-        if ($userId <= 0 || ContractPolicy::onList($this->db, $contractId, $userId, true)) return false;
+        if ($userId <= 0) return false;
+        if (ContractPolicy::onList($this->db, $contractId, $userId, true)) {
+            // Here through an approval task and now needed for something lasting: the entry no longer ends with the task.
+            if (!$endsWithTask) $this->db->query("UPDATE contract_access_grants SET ends_with_task = 0 WHERE contract_id = :c AND user_id = :u AND kind = 'grant' AND revoked_at IS NULL",
+                                                 [':c' => $contractId, ':u' => $userId]);
+            return false;
+        }
         $this->db->insert('contract_access_grants', ['contract_id' => $contractId, 'user_id' => $userId, 'kind' => 'grant',
-            'reason' => mb_substr($why, 0, self::REASON_MAX), 'granted_by' => $by ?: null, 'created_at' => self::now()]);
+            'reason' => mb_substr($why, 0, self::REASON_MAX), 'granted_by' => $by ?: null, 'created_at' => self::now(), 'ends_with_task' => $endsWithTask ? 1 : 0]);
         return true;
+    }
+
+    /**
+     * End access that was given only for an approval task, once that task is closed: decided, released, withdrawn, or
+     * about a version that is no longer the newest. Access given in any other way is never touched. Called where a
+     * task closes, and by the daily job for every contract ($contractId null). Returns how many entries ended.
+     */
+    public function endTaskAccess(?int $contractId, array $actor): int
+    {
+        $n = 0;
+        $rows = $this->db->fetchAll(
+            "SELECT g.id, g.contract_id, g.user_id, k.restricted, k.legal_owner_id FROM contract_access_grants g JOIN contracts k ON k.id = g.contract_id
+              WHERE g.kind = 'grant' AND g.ends_with_task = 1 AND g.revoked_at IS NULL" . ($contractId ? ' AND g.contract_id = :c' : '') . "
+                AND NOT EXISTS (SELECT 1 FROM contract_approvals a JOIN contract_approval_packages p ON p.id = a.package_id AND p.status = 'open'
+                                  JOIN contract_versions v ON v.id = p.version_id
+                                 WHERE a.contract_id = g.contract_id AND a.user_id = g.user_id AND a.status = 'pending'
+                                   AND v.version_no = (SELECT MAX(n.version_no) FROM contract_versions n WHERE n.contract_id = g.contract_id))",
+            $contractId ? [':c' => $contractId] : []);
+        foreach ($rows as $g) {
+            $end = fn(?string $at) => $this->db->query("UPDATE contract_access_grants SET revoked_at = :t, revoked_by = NULL WHERE id = :g", [':t' => $at, ':g' => (int)$g['id']]);
+            $end(self::now());
+            // A restricted contract always keeps someone who manages it.
+            if ((int)$g['restricted'] === 1 && !$this->hasManager(['id' => (int)$g['contract_id']] + $g)) { $end(null); continue; }
+            $this->svc->logEvent((int)$g['contract_id'], $actor, 'access_revoked', ['user_id' => (int)$g['user_id'], 'kind' => 'grant', 'cause' => 'task_closed']);
+            $n++;
+        }
+        return $n;
+    }
+
+    /** Legal keeps someone on the contract whose access would end with their approval task. */
+    public function keep(array $c, int $contractId, int $grantId): void
+    {
+        $this->managed($c, $contractId);
+        $g = $this->db->fetchOne("SELECT id, user_id FROM contract_access_grants WHERE id = :g AND contract_id = :c AND kind = 'grant' AND ends_with_task = 1 AND revoked_at IS NULL",
+                                 [':g' => $grantId, ':c' => $contractId]);
+        $st = $g ? $this->db->query("UPDATE contract_access_grants SET ends_with_task = 0 WHERE id = :g AND ends_with_task = 1 AND revoked_at IS NULL", [':g' => $grantId]) : null;
+        if (!$st || $st->rowCount() !== 1) throw new InvalidArgumentException('contracts.err_acc_entry');
+        $this->svc->logEvent($contractId, $c, 'access_kept', ['user_id' => (int)$g['user_id'], 'policy' => ContractPolicy::revision()]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_access_keep', 'contracts', $contractId, ['new' => ['user_id' => (int)$g['user_id']]]);
     }
 
     /**

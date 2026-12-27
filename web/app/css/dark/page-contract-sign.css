@@ -1,6 +1,7 @@
 /* Generated dark mode stylesheet. Do not edit by hand: regenerate. */
 html[data-theme="dark"] body { background: #1a1a1b; color: #bbc3ce }
 html[data-theme="dark"] .cp-head { background: var(--hdr); color: #ffffff }
+html[data-theme="dark"] .cp-head img { background: #161616 }
 html[data-theme="dark"] .cp-card { background: #161616; border: 1px solid #363739 }
 html[data-theme="dark"] .cp-sub { color: #9a9ea7 }
 html[data-theme="dark"] .cp-small { color: #9a9ea7 }

@@ -105,7 +105,8 @@
                         <div style="margin:0 0 8px; max-width:520px;"><label class="clm-small" for="ap_people"><?php echo e(t($clmApRules ? 'contracts.ap_extra_pick' : 'contracts.ap_pick')); ?></label>
                             <?php $pp = ['id' => 'ap_people', 'name' => 'approvers[]', 'role' => 'approver', 'contract' => $clmId, 'multi' => ContractApprovalService::MAX_APPROVERS, 'required' => !$clmApRules];
                             require __DIR__ . '/../people-picker.php'; ?>
-                            <p class="clm-small" id="apNamed"><?php echo e(t('contracts.ap_pick_named')); ?></p></div>
+                            <p class="clm-small" id="apNamed"><?php echo e(t('contracts.ap_pick_named')); ?></p>
+                            <label class="clm-small"><input type="checkbox" name="keep_access" value="1" id="apKeep"> <?php echo e(t('contracts.ap_keep_access')); ?></label></div>
                         <label for="ap_note" style="display:block; font-size:12px; font-weight:600; color:#555;"><?php echo e(t('contracts.ap_note')); ?></label>
                         <textarea id="ap_note" name="note" maxlength="1000" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
                         <button type="submit" class="clm-btn" id="apRequestBtn"><?php echo e(t('contracts.ap_request_btn')); ?></button>

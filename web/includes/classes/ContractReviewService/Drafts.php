@@ -128,6 +128,9 @@ trait ContractReviewServiceDrafts
             // Ready wording for a new clause goes in as it reads. The AI is asked only when there is an instruction to follow.
             if ($new && !self::looksLikeInstruction($change)) $d = ['summary' => t('contracts.draft_new_clause', $pb['title']), 'edits' => [['before' => '', 'after' => $change]]];
             else $d = $this->draftAnswerWhole($input + ($new ? ['new_clause' => true] : []), $system, $marker, $options, $row, $flags);
+            // The contract has nothing on this topic: a clause of its own, not a sentence in an unrelated paragraph.
+            $own = array_filter($d['edits'], fn($e) => is_array($e) && !empty($e['own_clause']) && trim((string)(is_string($e['before'] ?? null) ? $e['before'] : '')) === '');
+            if (!$new && $own && count($own) === count($d['edits'])) { $new = true; $note['place'] = ''; }
             if ($new) $d['edits'] = self::asClause($d['edits']);
         } catch (RuntimeException $e) {
             $id = (int)$this->db->insert('contract_ai_questions', $row + ['status' => 'failed', 'error' => $e->getMessage(), 'flags' => implode(',', $flags)]);
@@ -139,6 +142,9 @@ trait ContractReviewServiceDrafts
         if ($new) foreach ($answer['suggestions'] as &$sg) {
             $sg = ['clause' => (string)$pb['title'], 'at' => (string)$note['place'], 'paragraph' => 0, 'applicable' => true] + $sg;
         }
+        unset($sg);
+        // An exhibit the contract does not have is named on the draft, for Legal to settle before it goes in.
+        foreach ($answer['suggestions'] as &$sg) if ($miss = self::missingExhibits($sg['after'], $sg['before'], array_column($paras, 'text'))) $sg['missing'] = $miss;
         unset($sg);
         // Never instructions as contract text.
         foreach ($answer['suggestions'] as &$sg) if (self::looksLikeInstruction($sg['after'])) $sg['applicable'] = false;
@@ -160,6 +166,21 @@ trait ContractReviewServiceDrafts
         Auth::recordEvent($c['uid'] ?: null, 'contract_ai_edits_drafted', 'contracts', $contractId,
                           ['new' => ['version' => (int)$v['version_no'], 'question_id' => $id, 'key' => $key, 'model' => $row['model']]]);
         return $id;
+    }
+
+    /** Exhibits, schedules and the like that $after points to and neither the contract nor the replaced text has. */
+    public static function missingExhibits(string $after, string $before, array $paras): array
+    {
+        $rx = '/\b(Exhibit|Schedule|Annex|Appendix|Attachment|Addendum)\s+([A-Z]{1,2}|\d{1,2})(?:-\d{1,2})?\b/u';
+        $have = implode("\n", [$before, ...array_map('strval', $paras)]);
+        $out = [];
+        if (preg_match_all($rx, $after, $m, PREG_SET_ORDER)) {
+            foreach ($m as $x) if (!preg_match('/\b' . $x[1] . '\s+' . $x[2] . '\b/iu', $have)) $out[$x[1] . ' ' . $x[2]] = true;
+        }
+        // "in the form attached to this Agreement as an exhibit": no letter, so nothing the contract can be checked for.
+        if (preg_match('/\b(?:attached|annexed|appended)\s+(?:hereto|to\s+this\s+agreement)\s+as\s+an?\s+(exhibit|schedule|annex|appendix|attachment|addendum)\b/iu', $after, $a)
+            && !str_contains(mb_strtolower($before), mb_strtolower($a[0]))) $out['"' . $a[0] . '"'] = true;
+        return array_keys($out);
     }
 
     /** The wording of a new clause as one piece, however many edits it came in. */

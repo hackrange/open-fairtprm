@@ -29,6 +29,27 @@ function getEffectiveLoginUrl($returnTo = '') {
 }
 
 /**
+ * A link in an email opened from a web mailbox: the browser holds the session cookie back (SameSite=Strict), so someone
+ * who is signed in looks signed out. The contract pages our emails link to load once more from our own site, where the
+ * cookie comes along. Nothing is read or changed first, and no new session cookie may replace the one the browser has.
+ */
+function sameSiteReload(): void {
+    $page = basename((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !in_array($page, ['legal-contract.php', 'legal-contracts.php', 'signatures-pending.php'], true)
+        || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') !== 'cross-site' || ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') !== 'navigate'
+        || ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') !== 'document' || isset($_GET['again']) || headers_sent()) return;
+    header_remove('Set-Cookie');
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: same-origin');
+    // Built from the known page name and the query, never from the raw address.
+    $to = $page . '?' . http_build_query(['again' => 1] + $_GET);
+    echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>...</title><noscript><meta http-equiv="refresh" content="0;url=' . e($to) . '"></noscript></head>'
+        . '<body><a id="go" href="' . e($to) . '">' . e(t('chrome.access_denied_back')) . '</a>'
+        . '<script nonce="' . cspNonce() . '">location.replace(document.getElementById("go").href + location.hash);</script></body></html>';
+    exit;
+}
+
+/**
  * Checks if the user is logged in. If not, bounces them to the login page.
  * Call this at the top of any page that requires authentication.
  * Simple, effective, no-nonsense.
@@ -36,6 +57,7 @@ function getEffectiveLoginUrl($returnTo = '') {
 function requireAuth() {
     $auth = Auth::getInstance();
     if (!$auth->isAuthenticated()) {
+        sameSiteReload();
         // Preserve the original URL so the user lands back here after login
         $returnTo = $_SERVER['REQUEST_URI'] ?? '';
         header('Location: ' . getEffectiveLoginUrl($returnTo));

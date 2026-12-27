@@ -144,7 +144,9 @@ $hidden = function () use ($csrfToken, $token) {
         * { box-sizing: border-box; }
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f4f4f5; color: #1f2937; }
         .cp-head { background: var(--hdr); color: #fff; padding: 24px 16px; text-align: center; }
-        .cp-head img { max-width: 200px; max-height: 60px; }
+        .cp-head img { max-width: 220px; max-height: 76px; padding: 8px 14px; background: #fff; border-radius: 8px; }
+        /* A company logo keeps its white plate in dark mode too; the default logo turns white there. */
+        .cp-head img:not([src*="logo-default"]):not(.keep-colors) { background: #fff; }
         .cp-head h1 { margin: 10px 0 0; font-size: 20px; font-weight: 600; }
         .cp-wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
         .cp-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 22px 24px; margin-bottom: 16px; }
