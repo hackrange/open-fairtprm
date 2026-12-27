@@ -32,10 +32,10 @@ trait ContractDocxTrackedOnly
         return $a;
     }
 
-    /** The copy the editor opens: Track Changes on and locked with a password nobody knows. Never stored. */
-    public static function editorCopy(string $bytes): string
+    /** The copy the editor opens: Track Changes on and locked ($edit 'comments': comments only) with a password nobody knows. Never stored. */
+    public static function editorCopy(string $bytes, string $edit = 'trackedChanges'): string
     {
-        return self::rewrite(self::trackingOn($bytes), function (ZipArchive $z, array $names) {
+        return self::rewrite(self::trackingOn($bytes), function (ZipArchive $z, array $names) use ($edit) {
             $put = [];
             // A table of contents marked to be made again when opened would be changed by opening it.
             foreach (preg_grep(self::TEXT_PARTS, $names) as $n) {
@@ -46,7 +46,7 @@ trait ContractDocxTrackedOnly
             $d = self::dom((string)self::part($z, 'word/settings.xml')); $x = self::xp($d);
             foreach (iterator_to_array($x->query('/w:settings/w:documentProtection | /w:settings/w:writeProtection | /w:settings/w:updateFields')) as $n) $n->parentNode->removeChild($n);
             $lock = $d->createElementNS(self::W, 'w:documentProtection');
-            foreach (['edit' => 'trackedChanges', 'enforcement' => '1', 'cryptProviderType' => 'rsaAES', 'cryptAlgorithmClass' => 'hash', 'cryptAlgorithmType' => 'typeAny',
+            foreach (['edit' => $edit === 'comments' ? 'comments' : 'trackedChanges', 'enforcement' => '1', 'cryptProviderType' => 'rsaAES', 'cryptAlgorithmClass' => 'hash', 'cryptAlgorithmType' => 'typeAny',
                       'cryptAlgorithmSid' => '14', 'cryptSpinCount' => '100000', 'hash' => base64_encode(random_bytes(64)), 'salt' => base64_encode(random_bytes(16))] as $k => $v) {
                 $lock->setAttributeNS(self::W, 'w:' . $k, $v);
             }
@@ -81,14 +81,17 @@ trait ContractDocxTrackedOnly
             if (!preg_match(self::TEXT_PARTS, $n)) continue;
             if (!isset($old[$n], $new[$n])) throw new ContractDocxException('contracts.ed_err_content');
             if ($old[$n] === $new[$n]) continue;
+            $sentDom = self::dom($new[$n]); self::shape($sentDom); self::rootSame(self::dom($old[$n]), $sentDom);
             $new[$n] = self::ownSplits($old[$n], $new[$n], $as);
             $d = self::dom($new[$n]); $found = self::undoEditor($d, $as, $oldIds);
             if (self::canonicalPart($d, $oldIds) !== self::canonicalPart(self::dom($old[$n]), $oldIds)) throw new ContractDocxException('contracts.ed_err_untracked');
             $changes += $found;
-            if ($found || ($comments && self::newAnchors($new[$n], $oldIds))) $put[$n] = self::signEditor($new[$n], $as, $name, $dateUtc);
+            if ($found || ($comments && self::newAnchors($new[$n], $oldIds))) $put[$n] = self::signEditor(self::asCompared($old[$n], $new[$n]), $as, $name, $dateUtc);
         }
         if (!$changes && !$comments) return [$base, 0, 0];
         if ($comments) {
+            // Ids, times and people of comments are not needed for a new one, and could say something else about an old one.
+            $new = array_diff_key($new, array_flip(array_diff(self::EDITOR_COMMENT_PARTS, ['word/comments.xml', 'word/commentsExtended.xml'])));
             foreach (self::EDITOR_COMMENT_PARTS as $n) if (isset($new[$n])) $put[$n] = self::signEditor($new[$n], $as, $name, $dateUtc);
             $put += self::commentLinks($old, $new);
         }
@@ -113,10 +116,15 @@ trait ContractDocxTrackedOnly
     /** [how many new comments, ids that were there]. Comments that were there keep their id, author, date and words. */
     private static function editorComments(?string $old, ?string $new, string $as): array
     {
-        $read = function (?string $xml): array {
+        $read = function (?string $xml, bool $check): array {
             $out = [];
             if ($xml === null) return $out;
             $d = self::dom($xml);
+            if ($check) {
+                self::shape($d);
+                foreach ($d->documentElement->childNodes as $k) if ($k instanceof DOMElement && ($k->localName !== 'comment' || $k->namespaceURI !== self::W)) throw new ContractDocxException('contracts.ed_err_comment');
+                if (self::xp($d)->query('/w:comments/w:comment//w:comment')->length) throw new ContractDocxException('contracts.ed_err_comment');
+            }
             foreach (self::xp($d)->query('/w:comments/w:comment') as $c) {
                 $id = self::wattr($c, 'id');
                 if (isset($out[$id])) throw new ContractDocxException('contracts.err_corrupt');
@@ -127,7 +135,7 @@ trait ContractDocxTrackedOnly
             }
             return $out;
         };
-        $was = $read($old); $is = $read($new); $added = 0;
+        $was = $read($old, false); $is = $read($new, $new !== $old); $added = 0;
         foreach ($was as $id => $c) {
             if (!isset($is[$id]) || array_slice($is[$id], 0, 3) !== array_slice($c, 0, 3)
                 || (implode('', $c[4]) !== '' && $is[$id][4] !== $c[4])) throw new ContractDocxException('contracts.ed_err_comment');
@@ -135,7 +143,7 @@ trait ContractDocxTrackedOnly
         foreach (array_diff_key($is, $was) as $c) {
             if ($c[0] !== $as) throw new ContractDocxException('contracts.ed_err_comment');
             foreach ($c[3]->getElementsByTagName('*') as $e) {
-                if ($e->namespaceURI !== self::W || in_array($e->localName, ['hyperlink', 'drawing', 'pict', 'object', 'instrText', 'fldSimple', 'fldChar', 'altChunk'], true)) throw new ContractDocxException('contracts.ed_err_content');
+                if ($e->namespaceURI !== self::W || $e->hasAttributeNS(self::W, 'author') || in_array($e->localName, ['hyperlink', 'drawing', 'pict', 'object', 'instrText', 'fldSimple', 'fldChar', 'altChunk'], true)) throw new ContractDocxException('contracts.ed_err_content');
             }
             $added++;
         }
@@ -179,6 +187,7 @@ trait ContractDocxTrackedOnly
             if (!$mine($c)) continue;
             $n++; $p = $c->parentNode; self::plainOnly($p, $x, $as, $oldIds);
             $was = $x->query('./w:rPr | ./w:pPr', $c)->item(0);
+            if ($c->localName === 'pPrChange' && !self::calm($p) && self::settings($p) !== self::settings($was)) throw new ContractDocxException('contracts.ed_err_content');
             foreach (iterator_to_array($p->childNodes) as $k) {
                 // The mark's own formatting and the section are not part of what a paragraph change remembers.
                 if ($c->localName === 'pPrChange' && $k instanceof DOMElement && in_array($k->localName, ['rPr', 'sectPr'], true)) continue;
@@ -197,6 +206,9 @@ trait ContractDocxTrackedOnly
                 // A paragraph mark: an added one joins its paragraph to the next again (below).
                 if ($added && ($p = $e->parentNode->parentNode->parentNode) && $p->localName === 'p') $join[spl_object_id($p)] = $p;
                 $e->parentNode->removeChild($e);
+            } elseif (!self::inLine($e)) {
+                // Around whole paragraphs or rows: the editor marks those one by one.
+                throw new ContractDocxException('contracts.ed_err_content');
             } elseif ($added) {
                 self::plainOnly($e, $x, $as, $oldIds);
                 $e->parentNode->removeChild($e);
@@ -216,6 +228,10 @@ trait ContractDocxTrackedOnly
             // No paragraph to join, or a section that ends here: not something the editor does. Stays, and is refused.
             if (!$next || $next->localName !== 'p' || $x->query('./w:pPr/w:sectPr', $p)->length) continue;
             if ($pPr = $x->query('./w:pPr', $p)->item(0)) self::plainOnly($pPr, $x, $as, $oldIds);
+            // Text that was there looks as it did, also in the part before the new break: that part's settings go unseen below.
+            // An empty one may look different, but it stays in the flow of the text: a frame could lie over other text.
+            $like = self::settings($pPr) === self::settings($x->query('./w:pPr', $next)->item(0));
+            if (!$like && (self::holdsMore($p) || !self::calm($pPr))) continue;
             $at = $next->firstChild;
             while ($at && ($at->nodeType !== XML_ELEMENT_NODE || $at->localName === 'pPr')) $at = $at->nextSibling;
             foreach (iterator_to_array($p->childNodes) as $k) if (!($k instanceof DOMElement && $k->localName === 'pPr')) $next->insertBefore($k, $at);
@@ -251,7 +267,15 @@ trait ContractDocxTrackedOnly
             if (!isset($new[$n])) { if (isset($old[$n])) throw new ContractDocxException('contracts.ed_err_comment'); continue; }
             $d = self::dom($new[$n]);
             if (trim($d->documentElement->textContent) !== '') throw new ContractDocxException('contracts.ed_err_content');
-            if ($n !== 'word/commentsExtended.xml' || !isset($old[$n])) continue;
+            if ($n !== 'word/commentsExtended.xml') continue;
+            $seen = [];
+            foreach ($d->documentElement->childNodes as $k) {
+                if (!$k instanceof DOMElement) continue;
+                $id = $k->getAttributeNS(self::W15, 'paraId');
+                if ($k->localName !== 'commentEx' || $k->namespaceURI !== self::W15 || $k->firstElementChild || isset($seen[$id])) throw new ContractDocxException('contracts.ed_err_comment');
+                $seen[$id] = true;
+            }
+            if (!isset($old[$n])) continue;
             $threads = function (DOMDocument $d): array {
                 $t = [];
                 foreach ($d->getElementsByTagNameNS(self::W15, 'commentEx') as $e) $t[$e->getAttributeNS(self::W15, 'paraId')] = $e->getAttributeNS(self::W15, 'paraIdParent');
@@ -421,7 +445,8 @@ trait ContractDocxTrackedOnly
                     return;
             }
         }
-        $out[] = [null, "\x05" . $e->namespaceURI . '|' . $ln . self::attrs($e) . "\x06"];
+        // What stands in someone's change is part of it, also when it is no text.
+        $out[] = [null, ($e->namespaceURI === self::W && in_array($ln, self::SHAPE_RANGES, true) ? '' : $in) . "\x05" . $e->namespaceURI . '|' . $ln . self::attrs($e) . "\x06"];
         foreach ($e->childNodes as $k) self::canonical($k, $oldIds, $in, $out);
         $out[] = [null, "\x05/$ln\x06"];
     }
@@ -467,8 +492,10 @@ trait ContractDocxTrackedOnly
             // Ids and the stacking number a drawing is given anew, and the note that a field's result is to be worked out again.
             if (in_array($k->localName, ['anchorId', 'editId', 'relativeHeight'], true) || ($k->localName === 'dirty' && in_array($e->localName, ['fldChar', 'fldSimple'], true))) continue;
             $v = $k->value;
+            // Names of namespaces by their short form: what counts is what they stand for.
+            if ($k->localName === 'Requires') $v = implode(' ', array_map(fn($p) => (string)$e->lookupNamespaceURI($p), preg_split('/\s+/', trim($v)) ?: []));
             if ($k->localName === 'val' && $k->namespaceURI === self::W) {
-                $v = ['0' => 'false', 'off' => 'false', '1' => 'true', 'on' => 'true'][$v] ?? $v;
+                if (in_array($e->localName, self::ON_OFF, true)) $v = ['0' => 'false', 'off' => 'false', '1' => 'true', 'on' => 'true'][$v] ?? $v;
                 // Said or left out, these mean the same.
                 if (($v === 'true' && in_array($e->localName, self::ON_OFF, true)) || ($v === 'continue' && $e->localName === 'vMerge')) continue;
             }

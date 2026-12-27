@@ -36,13 +36,16 @@ trait ContractServiceComments
             $c['ours'] = $mine;
             $c['set'] = isset($flags[$c['id']]);
             $c['visibility'] = $flags[$c['id']]['visibility'] ?? 'internal';
+            $c['own'] = $c['visibility'];
             $c['asks'] = !$mine && $c['visibility'] === 'internal' && ($flags[$c['id']]['set_by'] ?? null) === null;
         }
         unset($c);
-        // A reply to an internal comment cannot be shared on its own.
-        $vis = array_column($list, 'visibility', 'id');
-        foreach ($list as &$c) if ($c['parent'] !== '' && ($vis[$c['parent']] ?? '') === 'internal') $c['visibility'] = 'internal';
-        unset($c);
+        // A reply to an internal comment cannot be shared on its own, and neither can a reply to that reply.
+        do {
+            $vis = array_column($list, 'visibility', 'id'); $more = false;
+            foreach ($list as &$c) if ($c['visibility'] !== 'internal' && $c['parent'] !== '' && ($vis[$c['parent']] ?? '') === 'internal') { $c['visibility'] = 'internal'; $more = true; }
+            unset($c);
+        } while ($more);
         return $list;
     }
 
@@ -52,17 +55,41 @@ trait ContractServiceComments
         return array_count_values(array_map(fn($c) => trim((string)$c['author']) ?: '?', array_filter($comments, fn($c) => !empty($c['asks']))));
     }
 
-    /** Share every undecided comment by one outside author in one version. Returns how many. */
-    public function shareAuthor(array $c, int $contractId, int $versionId, string $author): int
+    /** What the share preview shows, as one value: sharing is refused when the comments are no longer the ones shown. */
+    public static function shareKey(int $versionId, array $comments): string
     {
-        $n = 0;
-        foreach ($this->comments($contractId, $versionId) as $cm) {
-            if (empty($cm['asks']) || (trim((string)$cm['author']) ?: '?') !== $author) continue;
-            $this->setCommentVisibility($c, $contractId, $versionId, (string)$cm['id'], 'shared');
-            $n++;
-        }
-        if (!$n) throw new InvalidArgumentException('contracts.err_not_found');
-        return $n;
+        return hash('sha256', (string)json_encode([$versionId, array_values(array_map(fn($c) => [(string)$c['id'], (string)$c['author'], (string)($c['full'] ?? $c['text'])], $comments))],
+                                                  JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    /** The undecided comments of one outside author. */
+    public static function undecidedBy(array $comments, string $author): array
+    {
+        return array_values(array_filter($comments, fn($c) => !empty($c['asks']) && (trim((string)$c['author']) ?: '?') === $author));
+    }
+
+    /** These comments and every reply that was marked as shared but waits for one of them: all that goes out with them. */
+    public static function withReplies(array $all, array $what): array
+    {
+        $go = array_fill_keys(array_map('strval', array_column($what, 'id')), true);
+        do {
+            $grew = false;
+            foreach ($all as $c) {
+                if (isset($go[$c['id']]) || !isset($go[$c['parent']]) || ($c['own'] ?? '') !== 'shared' || $c['visibility'] === 'shared') continue;
+                $go[$c['id']] = $grew = true;
+            }
+        } while ($grew);
+        return array_values(array_filter($all, fn($c) => isset($go[$c['id']])));
+    }
+
+    /** Share comments after the person saw exactly what goes out: one comment, or all of one outside author. */
+    public function shareSeen(array $c, int $contractId, int $versionId, string $commentId, ?string $author, string $key): void
+    {
+        $all = $this->comments($contractId, $versionId);
+        $what = $author !== null ? self::undecidedBy($all, $author) : array_values(array_filter($all, fn($x) => (string)$x['id'] === $commentId));
+        if (!$what) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!hash_equals(self::shareKey($versionId, self::withReplies($all, $what)), $key)) throw new RuntimeException('contracts.err_share_changed');
+        foreach ($what as $x) $this->setCommentVisibility($c, $contractId, $versionId, (string)$x['id'], 'shared');
     }
 
     public function canComment(array $c, array $contract): bool

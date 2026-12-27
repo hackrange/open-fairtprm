@@ -23,9 +23,11 @@
  *   - Every action is in the contract's hash-chained activity log.
  */
 
+require_once __DIR__ . '/ContractPortalEdit.php';
+
 class ContractPortalService
 {
-    use ContractOtp;
+    use ContractOtp, ContractPortalEdit;
 
     const MIN_DAYS = 1;
     const MAX_DAYS = 60;
@@ -40,6 +42,10 @@ class ContractPortalService
     const UPLOAD_GAP = 15;         // seconds between uploads
     const MAX_MESSAGES = 50;       // per link
     const MESSAGE_MAX = 4000;
+    const MAX_DRAFT_SAVES = 500;   // per link, in the browser editor
+    const MAX_EDIT_CALLS = 240;    // opening, saving, checking, per link and hour
+    const SENDING_TTL = 300;       // seconds a draft counts as being sent
+    const DRAFT_GAP = 2;           // seconds between saved drafts
     const SESSION_KEY = 'clm_portal_verified';
 
     private Database $db;
@@ -109,7 +115,7 @@ class ContractPortalService
      * link again later with reveal(); every reveal is logged.
      */
     public function create(array $c, int $contractId, int $versionId, string $email, string $name, int $days,
-                           bool $allowUpload, string $message, bool $sendEmail): array
+                           bool $allowUpload, string $message, bool $sendEmail, string $editMode = 'none'): array
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         $contract = $this->svc->get($contractId);
@@ -122,6 +128,8 @@ class ContractPortalService
             throw new InvalidArgumentException('contracts.err_portal_email');
         }
         if ($days < self::MIN_DAYS || $days > self::MAX_DAYS) throw new InvalidArgumentException('contracts.err_portal_days');
+        if (!in_array($editMode, self::editModes(), true)) throw new InvalidArgumentException('contracts.err_portal_mode');
+        if (!$allowUpload || $v['mime_type'] === ContractService::PDF) $editMode = 'none'; // nothing to edit, or no way back
         $name = self::clean(str_replace(["\r", "\n"], ' ', $name), 200);
         $message = self::clean($message, self::MESSAGE_MAX);
         // A Word version must produce a clean copy before anyone gets a link to it.
@@ -146,12 +154,13 @@ class ContractPortalService
                 'token_enc' => $this->enc()->encrypt($token),
                 'recipient_email' => $email, 'recipient_name' => $name,
                 'message' => $message !== '' ? $this->enc()->encrypt($message) : null,
-                'allow_upload' => $allowUpload ? 1 : 0, 'created_by' => $c['uid'] ?: null,
+                'allow_upload' => $allowUpload ? 1 : 0, 'edit_mode' => $editMode, 'created_by' => $c['uid'] ?: null,
                 'created_at' => $now, 'expires_at' => $expires,
             ]);
+            if ($editMode !== 'none') $this->carryDraft(array_column($old, 'id'), $id, (int)$v['id'], $name, $editMode);
             $this->svc->logEvent($contractId, $c, 'portal_link_created', [
                 'link' => $id, 'version' => (int)$v['version_no'], 'email' => $email, 'expires' => $expires,
-                'upload' => $allowUpload, 'superseded' => array_map(fn($o) => (int)$o['id'], $old),
+                'upload' => $allowUpload, 'edit' => $editMode, 'superseded' => array_map(fn($o) => (int)$o['id'], $old),
             ]);
             $this->db->commit();
         } catch (Throwable $e) {
@@ -227,7 +236,7 @@ class ContractPortalService
     public function links(int $contractId): array
     {
         $rows = $this->db->fetchAll(
-            "SELECT l.id, l.contract_id, l.version_id, l.recipient_email, l.recipient_name, l.allow_upload, l.created_at, l.expires_at,
+            "SELECT l.id, l.contract_id, l.version_id, l.recipient_email, l.recipient_name, l.allow_upload, l.edit_mode, l.created_at, l.expires_at,
                     l.revoked_at, l.revoke_reason, l.first_opened_at, l.last_opened_at, l.open_count, l.verified_at, l.upload_count,
                     (l.token_enc IS NOT NULL) AS can_reveal, v.version_no, u.full_name AS created_by_name
                FROM contract_portal_links l
@@ -307,6 +316,7 @@ class ContractPortalService
             'from' => (string)($from['full_name'] ?? ''),
             'expires_at' => (string)$l['expires_at'],
             'can_upload' => $this->canUploadVia($l, $contract),
+            'edit' => $this->editInfo($l),
             'upload_blocked' => (int)$l['allow_upload'] === 1 && !$this->canUploadVia($l, $contract),
             'uploads' => $uploads,
             'sent' => $sent,

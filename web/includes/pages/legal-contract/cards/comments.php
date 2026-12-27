@@ -15,13 +15,7 @@
                     <?php $cvOutside = $clmCanComment ? ContractService::outsideAuthors($clmComments) : []; if ($cvOutside): ?>
                     <div class="clm-banner clm-banner-sign" id="cmtOutside"><?php echo e(t('contracts.cmt_outside_authors')); ?>
                         <?php foreach ($cvOutside as $coName => $coN): ?>
-                        <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" style="margin-top:6px;" data-disable-on-submit>
-                            <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                            <input type="hidden" name="op" value="comment_visibility">
-                            <input type="hidden" name="version_id" value="<?php echo (int)$clmCv; ?>">
-                            <input type="hidden" name="author" value="<?php echo e((string)$coName); ?>">
-                            <button type="submit" class="clm-btn clm-btn-sm clm-btn-outline"><?php echo e(t('contracts.cmt_share_author', $coN, (string)$coName)); ?></button>
-                        </form>
+                        <?php $csWhat = ContractService::undecidedBy($clmComments, (string)$coName); $csAuthor = (string)$coName; $csLabel = t('contracts.cmt_share_author', $coN, $csAuthor); include __DIR__ . '/comment-share.php'; ?>
                         <?php endforeach; ?>
                     </div>
                     <?php endif; ?>
@@ -36,14 +30,16 @@
                         <strong><?php echo e($cm['author'] ?: '?'); ?></strong> <span class="clm-small"><?php echo e(ContractService::localTime($cm['date'])); ?></span>
                         <div><?php echo nl2br(e($cm['text'])); ?></div>
                         <?php if ($clmCanComment): ?>
+                        <?php if ($cm['visibility'] === 'internal'): $csWhat = [$cm]; $csAuthor = null; $csLabel = t('contracts.make_shared'); include __DIR__ . '/comment-share.php'; else: ?>
                         <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-vis-form" data-disable-on-submit>
                             <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                             <input type="hidden" name="op" value="comment_visibility">
                             <input type="hidden" name="version_id" value="<?php echo (int)$clmCv; ?>">
                             <input type="hidden" name="comment_id" value="<?php echo e($cm['id']); ?>">
-                            <input type="hidden" name="visibility" value="<?php echo $cm['visibility'] === 'internal' ? 'shared' : 'internal'; ?>">
-                            <button type="submit" class="clm-btn clm-btn-sm clm-btn-outline"><?php echo e($cm['visibility'] === 'internal' ? t('contracts.make_shared') : t('contracts.make_internal')); ?></button>
+                            <input type="hidden" name="visibility" value="internal">
+                            <button type="submit" class="clm-btn clm-btn-sm clm-btn-outline"><?php echo e(t('contracts.make_internal')); ?></button>
                         </form>
+                        <?php endif; ?>
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>

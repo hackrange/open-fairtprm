@@ -147,6 +147,10 @@ function clmEventText(array $ev, array $userNames): string
         case 'portal_link_revoked': return t('contracts.ev_portal_revoked', (string)($d['email'] ?? ''));
         case 'portal_code_sent': return t('contracts.ev_portal_code_sent');
         case 'portal_code_failed': return t('contracts.ev_portal_code_failed');
+        case 'portal_mode': return t('contracts.ev_portal_mode', (string)($d['email'] ?? ''), t('contracts.portal_mode_' . (in_array($d['to'] ?? '', ['comment', 'redline'], true) ? $d['to'] : 'none')));
+        case 'portal_edit_opened': return t('contracts.ev_portal_edit_opened', (int)($d['version'] ?? 0));
+        case 'portal_edit_refused': return t('contracts.ev_portal_edit_refused');
+        case 'portal_edit_submitted': return t('contracts.ev_portal_edit_submitted', (int)($d['version'] ?? 0), (int)($d['changes'] ?? 0), (int)($d['comments'] ?? 0));
         case 'portal_verified': return t('contracts.ev_portal_verified');
         case 'portal_code_wrong': return t('contracts.ev_portal_code_wrong', (int)($d['failed'] ?? 0));
         case 'portal_locked': return t('contracts.ev_portal_locked');

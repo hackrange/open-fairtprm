@@ -30,7 +30,16 @@
                         <tr data-portal-link="<?php echo (int)$pl['id']; ?>" data-state="<?php echo e($pl['state']); ?>">
                             <td><?php echo e($pl['recipient_name'] !== '' ? $pl['recipient_name'] . ' <' . $pl['recipient_email'] . '>' : $pl['recipient_email']); ?>
                                 <div class="clm-small"><?php echo e(t('contracts.portal_sent_by', (string)($pl['created_by_name'] ?? '-'), ContractService::localTime($pl['created_at']))); ?></div></td>
-                            <td>v<?php echo (int)$pl['version_no']; ?><?php if (!(int)$pl['allow_upload']): ?><div class="clm-small"><?php echo e(t('contracts.portal_no_upload')); ?></div><?php endif; ?></td>
+                            <td>v<?php echo (int)$pl['version_no']; ?><?php if (!(int)$pl['allow_upload']): ?><div class="clm-small"><?php echo e(t('contracts.portal_no_upload')); ?></div><?php endif; ?>
+                                <?php if ((int)$pl['allow_upload'] && $pl['state'] === 'open' && $clmPortalCan): ?>
+                                <form method="post" action="legal-contract.php?id=<?php echo (int)$clmId; ?>" class="clm-portal-mode" style="margin-top:4px;" data-disable-on-submit>
+                                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                                    <input type="hidden" name="op" value="portal_mode">
+                                    <input type="hidden" name="link_id" value="<?php echo (int)$pl['id']; ?>">
+                                    <select name="edit_mode" aria-label="<?php echo e(t('contracts.portal_f_edit')); ?>"><?php foreach (['redline', 'comment', 'none'] as $pm): ?><option value="<?php echo e($pm); ?>"<?php echo $pl['edit_mode'] === $pm ? ' selected' : ''; ?>><?php echo e(t('contracts.portal_mode_' . $pm)); ?></option><?php endforeach; ?></select>
+                                    <button type="submit" class="clm-btn clm-btn-sm clm-btn-outline"><?php echo e(t('contracts.portal_mode_save')); ?></button>
+                                </form>
+                                <?php endif; ?></td>
                             <td><span class="clm-pill"><?php echo e(t('contracts.portal_state_' . $pl['state'])); ?></span>
                                 <div class="clm-small"><?php echo e(t('contracts.portal_expires', ContractService::localTime($pl['expires_at']))); ?></div></td>
                             <td class="clm-small"><?php echo e(t('contracts.portal_activity', (int)$pl['open_count'], (int)$pl['upload_count'])); ?>
@@ -73,6 +82,9 @@
                                 <div class="wide"><label for="p_msg"><?php echo e(t('contracts.portal_f_message')); ?></label><textarea id="p_msg" name="message" rows="3" maxlength="<?php echo ContractPortalService::MESSAGE_MAX; ?>"></textarea></div>
                                 <div class="wide">
                                     <label style="font-weight:normal;"><input type="checkbox" name="allow_upload" value="1" id="p_upload" checked> <?php echo e(t('contracts.portal_f_upload')); ?></label>
+                                    <label for="p_edit" style="margin-top:6px;"><?php echo e(t('contracts.portal_f_edit')); ?></label>
+                                    <select id="p_edit" name="edit_mode"><?php foreach (['redline', 'comment', 'none'] as $pm): ?><option value="<?php echo e($pm); ?>"><?php echo e(t('contracts.portal_mode_' . $pm)); ?></option><?php endforeach; ?></select>
+                                    <p class="clm-small"><?php echo e(t('contracts.portal_f_edit_help')); ?></p>
                                     <label style="font-weight:normal;"><input type="checkbox" name="send_email" value="1" id="p_send" checked> <?php echo e(t('contracts.portal_f_send')); ?></label>
                                 </div>
                             </div>

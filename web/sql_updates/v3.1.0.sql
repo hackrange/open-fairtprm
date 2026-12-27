@@ -7929,6 +7929,29 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
   'ALTER TABLE `contract_versions` ADD COLUMN `portal_link_id` int(10) unsigned DEFAULT NULL AFTER `uploaded_by`', 'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
+-- What the other party may do in the browser: nothing, comments, or tracked changes and comments. Existing links: nothing.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_portal_links' AND column_name = 'edit_mode') = 0,
+  'ALTER TABLE `contract_portal_links` ADD COLUMN `edit_mode` varchar(10) NOT NULL DEFAULT ''none'' COMMENT ''none, comment or redline'' AFTER `allow_upload`', 'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+CREATE TABLE IF NOT EXISTS `contract_portal_drafts` (
+  `link_id` int(10) unsigned NOT NULL,
+  `mode` varchar(10) NOT NULL COMMENT 'comment or redline, as it was when the draft was begun',
+  `base_key` char(64) NOT NULL DEFAULT '' COMMENT 'which copy was opened',
+  `base` longblob NOT NULL COMMENT 'encrypted: the copy that was opened',
+  `draft` longblob DEFAULT NULL COMMENT 'encrypted: private until submitted, shown on no internal page',
+  `rev` int(10) unsigned NOT NULL DEFAULT 1,
+  `saves` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `saved_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `sending_at` datetime DEFAULT NULL COMMENT 'UTC: being sent since',
+  `calls` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `calls_at` datetime DEFAULT NULL COMMENT 'UTC: the hour calls are counted in',
+  PRIMARY KEY (`link_id`),
+  CONSTRAINT `fk_cpd_link` FOREIGN KEY (`link_id`) REFERENCES `contract_portal_links` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='CLM vendor portal: drafts of the browser editor';
+
 -- CLM e-signature. A request sends the version locked by Ready for
 -- Signature, as one fixed PDF, to one or more signers. Each signer gets an
 -- emailed link (only its SHA-256 is stored) and signs after an emailed

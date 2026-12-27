@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:f16d7a20-f17e-55d8-80a5-5581dd2bc1e7",
+ "serialNumber": "urn:uuid:21791b18-7602-5a21-80ee-36f30ec22cc5",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-27T13:17:20Z",
+  "timestamp": "2026-12-27T14:34:18Z",
   "tools": {
    "components": [
     {
@@ -25,12 +25,12 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3Aed1f2d0825043925dd11d959a108d59e6377686da1b8cf8aae0ec8b6966a5f44?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3A39ba378406654eb801800fc518db03548fdf8e4fefa5dcf77fd780ed540e4200?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:ed1f2d0825043925dd11d959a108d59e6377686da1b8cf8aae0ec8b6966a5f44"
+    "value": "sha256:39ba378406654eb801800fc518db03548fdf8e4fefa5dcf77fd780ed540e4200"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
@@ -2896,7 +2896,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -4817,7 +4817,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -26106,11 +26106,11 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "called in app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "called in app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     }
    ],
    "licenses": [
@@ -26285,7 +26285,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -26383,7 +26383,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29208,7 +29208,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29245,7 +29245,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29282,7 +29282,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29319,7 +29319,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29356,7 +29356,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29393,7 +29393,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29430,7 +29430,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -29467,7 +29467,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -30183,7 +30183,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -31609,7 +31609,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",
@@ -31824,7 +31824,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by app/js/contract-edit.js, app/js/contract-view.js"
+     "value": "referenced by app/js/contract-edit.js, app/js/contract-portal-edit.js, app/js/contract-view.js"
     },
     {
      "name": "fairtprm:note",

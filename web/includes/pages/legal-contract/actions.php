@@ -260,7 +260,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $flash = ['ok', ($_POST['visibility'] ?? '') === 'shared' ? 'contracts.comment_shared_added' : 'contracts.note_added'];
                     break;
                 case 'comment_visibility':
-                    is_string($_POST['author'] ?? null) ? $clmSvc->shareAuthor($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $_POST['author']) : $clmSvc->setCommentVisibility($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), (string)($_POST['comment_id'] ?? ''), (string)($_POST['visibility'] ?? ''));
+                    $cvAuthor = is_string($_POST['author'] ?? null) ? $_POST['author'] : null; $cvOne = (string)($_POST['comment_id'] ?? '');
+                    if ($cvAuthor !== null || ($_POST['visibility'] ?? '') === 'shared') $clmSvc->shareSeen($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $cvOne, $cvAuthor, (string)($_POST['seen'] ?? ''));
+                    else $clmSvc->setCommentVisibility($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $cvOne, (string)($_POST['visibility'] ?? ''));
                     $flash = ['ok', 'contracts.comment_visibility_saved'];
                     break;
                 case 'resolve':
@@ -382,7 +384,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'portal_create':
                     $pRes = (new ContractPortalService($db, $clmSvc))->create($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0),
                         (string)($_POST['recipient_email'] ?? ''), (string)($_POST['recipient_name'] ?? ''), (int)($_POST['days'] ?? 0),
-                        ($_POST['allow_upload'] ?? '') === '1', (string)($_POST['message'] ?? ''), ($_POST['send_email'] ?? '') === '1');
+                        ($_POST['allow_upload'] ?? '') === '1', (string)($_POST['message'] ?? ''), ($_POST['send_email'] ?? '') === '1', is_string($_POST['edit_mode'] ?? null) ? $_POST['edit_mode'] : 'none');
                     // The link is shown once, to copy; only its hash is stored.
                     $session->set('contracts_portal_new', ['id' => $pRes['id'], 'url' => (new Encryption())->encrypt($pRes['url']), 'emailed' => $pRes['emailed']]);
                     $flash = ['ok', ($_POST['send_email'] ?? '') !== '1' ? 'contracts.portal_created' : ($pRes['emailed'] ? 'contracts.portal_emailed' : 'contracts.portal_email_failed')];
@@ -392,10 +394,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $session->set('contracts_portal_new', ['id' => (int)($_POST['link_id'] ?? 0), 'url' => (new Encryption())->encrypt($pUrl), 'emailed' => false, 'revealed' => true]);
                     $flash = ['ok', 'contracts.portal_revealed'];
                     break;
-                case 'portal_revoke':
-                    (new ContractPortalService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0));
-                    $flash = ['ok', 'contracts.portal_revoked'];
-                    break;
+                case 'portal_mode': (new ContractPortalService($db, $clmSvc))->setEditMode($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0), (string)($_POST['edit_mode'] ?? '')); $flash = ['ok', 'contracts.portal_mode_saved']; break;
+                case 'portal_revoke': (new ContractPortalService($db, $clmSvc))->revoke($clmCtx, $clmId, (int)($_POST['link_id'] ?? 0)); $flash = ['ok', 'contracts.portal_revoked']; break;
                 case 'sign_create':
                     $rows = [];
                     foreach ((array)($_POST['signers'] ?? []) as $r) {
@@ -533,7 +533,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                : ($clmOp === 'comment_visibility' || ($clmOp === 'comment_add' && ($_POST['visibility'] ?? '') !== 'shared') ? '&cv=' . (int)($_POST['version_id'] ?? 0) . '#comments'
                : ((str_starts_with($clmOp, 'm365_') && !($clmOp === 'm365_return' && $flash[0] === 'ok')) || ($clmOp === 'review_return' && $flash[0] !== 'ok') ? '#m365'
                : ($clmOp === 'pqc_check' || ($clmOp === 'protections_add' && ($_POST['mode'] ?? '') === 'runbook') ? '#runbooks'
-               : (in_array($clmOp, ['portal_create', 'portal_revoke', 'portal_reveal', 'protections_add'], true) ? ($clmOp === 'protections_add' ? '#vendorRisk' : '#portal')
+               : (in_array($clmOp, ['portal_create', 'portal_mode', 'portal_revoke', 'portal_reveal', 'protections_add'], true) ? ($clmOp === 'protections_add' ? '#vendorRisk' : '#portal')
                : ($clmOp === 'sign_layout_save' ? ($flash[0] === 'ok' ? '#signSend' : '#signDesign')
                : ($clmOp === 'sign_external' && $flash[0] !== 'ok' ? '#signExternal'
                : (str_starts_with($clmOp, 'sign_') || $clmOp === 'cert_mode' || ($clmOp === 'prepare_agreed' && $flash[0] === 'ok') ? '#signatures'

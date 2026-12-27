@@ -135,7 +135,9 @@ trait ContractDocxAnalyze
 
     private static function dom(string $xml): DOMDocument
     {
-        if (stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
+        // Also when the file is written in another encoding, with a zero byte beside each letter.
+        $plain = str_contains($xml, "\0") ? str_replace("\0", '', $xml) : $xml;
+        if (stripos($plain, '<!DOCTYPE') !== false || stripos($plain, '<!ENTITY') !== false) {
             throw new ContractDocxException('contracts.err_corrupt');
         }
         $prev = libxml_use_internal_errors(true);
@@ -143,7 +145,7 @@ trait ContractDocxAnalyze
         $ok = $d->loadXML($xml, LIBXML_NONET | LIBXML_COMPACT);
         libxml_clear_errors();
         libxml_use_internal_errors($prev);
-        if (!$ok) throw new ContractDocxException('contracts.err_corrupt');
+        if (!$ok || $d->doctype) throw new ContractDocxException('contracts.err_corrupt');
         return $d;
     }
 
@@ -215,6 +217,8 @@ trait ContractDocxAnalyze
 
         foreach ($x->query('//w:ins | //w:moveTo') as $e) {
             if ($x->query('.//w:t', $e)->length || $e->parentNode->localName === 'trPr') { $result['stats'][$e->localName === 'ins' ? 'insertions' : 'moves']++; }
+            // A new paragraph break without new text in that paragraph: a split, or an empty line.
+            elseif ($e->localName === 'ins' && $e->parentNode->localName === 'rPr' && $x->query('../../../self::w:p[not(.//w:ins//w:t)]', $e)->length) $result['stats']['insertions']++;
             self::noteAuthor($e, $result);
         }
         foreach ($x->query('//w:del | //w:moveFrom') as $e) {

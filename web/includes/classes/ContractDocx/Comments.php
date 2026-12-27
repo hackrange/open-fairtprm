@@ -70,10 +70,10 @@ trait ContractDocxComments
             $byPara = [];
             foreach ($x->query('//w:comment') as $c) {
                 $id = self::wattr($c, 'id');
-                $text = trim(preg_replace('/\s+/u', ' ', implode(' ', array_map(fn($t) => $t->textContent, iterator_to_array($x->query('.//w:t', $c))))));
+                $text = trim(preg_replace('/\s+/u', ' ', implode(' ', array_map(fn($t) => in_array($t->localName, ['drawing', 'pict', 'object'], true) ? '[picture]' : $t->textContent, iterator_to_array($x->query('.//w:t | .//w:delText | .//w:drawing | .//w:pict | .//w:object', $c))))));
                 foreach ($x->query('.//w:p/@w14:paraId', $c) as $pid) $byPara[$pid->value] = $id;
                 $out[$id] = ['id' => $id, 'author' => mb_substr(self::wattr($c, 'author'), 0, 120), 'initials' => mb_substr(self::wattr($c, 'initials'), 0, 20),
-                             'date' => mb_substr(self::wattr($c, 'date'), 0, 25), 'text' => mb_substr($text, 0, 4000), 'parent' => ''];
+                             'date' => mb_substr(self::wattr($c, 'date'), 0, 25), 'text' => mb_substr($text, 0, 4000), 'full' => $text, 'parent' => ''];
             }
             $ex = self::part($z, 'word/commentsExtended.xml');
             if ($ex !== null) {
@@ -159,6 +159,104 @@ trait ContractDocxComments
             return $ch;
         });
         return [$out, array_keys($drop)];
+    }
+
+    /**
+     * Are all comments of the file where listComments() looks, each under an id of its own? A file that keeps them
+     * elsewhere, or two under one id, would show us fewer than it hands out.
+     */
+    public static function commentsInPlace(string $bytes): bool
+    {
+        $ok = true;
+        self::rewrite($bytes, function (ZipArchive $z, array $names) use (&$ok) {
+            foreach ($names as $n) {
+                if (preg_match('~comments[^/]*\.xml$~i', $n) && !in_array($n, self::EDITOR_COMMENT_PARTS, true)) $ok = false;
+                if (!str_ends_with(strtolower($n), '.rels')) continue;
+                foreach (self::dom((string)self::part($z, $n))->documentElement->childNodes as $k) {
+                    if ($k instanceof DOMElement && preg_match('~/comments$~i', $k->getAttribute('Type'))
+                        && ($n !== 'word/_rels/document.xml.rels' || !in_array($k->getAttribute('Target'), ['comments.xml', '/word/comments.xml', './comments.xml'], true))) $ok = false;
+                }
+            }
+            if (($ct = self::part($z, '[Content_Types].xml')) !== null) {
+                foreach (self::dom($ct)->documentElement->childNodes as $k) {
+                    if ($k instanceof DOMElement && str_ends_with($k->getAttribute('ContentType'), 'wordprocessingml.comments+xml') && $k->getAttribute('PartName') !== '/word/comments.xml') $ok = false;
+                }
+            }
+            if (($xml = self::part($z, 'word/comments.xml')) !== null) {
+                $d = self::dom($xml); $ids = array_map(fn($c) => self::wattr($c, 'id'), iterator_to_array(self::xp($d)->query('//w:comment')));
+                if (count($ids) !== count(array_unique($ids)) || count($ids) !== self::xp($d)->query('/w:comments/w:comment')->length) $ok = false;
+                foreach ($d->documentElement->childNodes as $k) if ($k instanceof DOMElement && $k->localName !== 'comment') $ok = false;
+            }
+            return null;
+        });
+        return $ok;
+    }
+
+    /** Names that are in the file for no reason the reader can see: people without a change or comment left, author, company. */
+    public static function withoutNames(string $bytes): string
+    {
+        return self::rewrite($bytes, function (ZipArchive $z, array $names) {
+            $put = []; $have = [];
+            foreach (preg_grep('~^word/[^/]+\.xml$~', $names) as $n) {
+                if ($n === 'word/people.xml') continue;
+                if (preg_match_all('/:author="([^"]*)"/', (string)self::part($z, $n), $m)) foreach ($m[1] as $a) $have[html_entity_decode($a, ENT_QUOTES | ENT_XML1, 'UTF-8')] = true;
+            }
+            if (($xml = self::part($z, 'word/people.xml')) !== null) {
+                $d = self::dom($xml);
+                foreach (iterator_to_array($d->getElementsByTagNameNS(self::W15, 'person')) as $p) {
+                    if (!isset($have[$p->getAttributeNS(self::W15, 'author')])) { $p->parentNode->removeChild($p); continue; }
+                    // The account behind the name: an email address or an internal id.
+                    foreach (iterator_to_array($p->getElementsByTagNameNS(self::W15, 'presenceInfo')) as $i) $p->removeChild($i);
+                }
+                $put['word/people.xml'] = (string)$d->saveXML();
+            }
+            // What the text shows through a field or a bound control stays: without it, that place would be empty.
+            $shown = '';
+            foreach (preg_grep(self::TEXT_PARTS, $names) as $n) {
+                $d = self::dom((string)self::part($z, $n));
+                foreach (self::xp($d)->query('//w:instrText | //w:fldSimple/@w:instr | //w:dataBinding/@w:xpath') as $k) $shown .= ($k instanceof DOMAttr ? ' ' : '') . $k->nodeValue;
+            }
+            $field = ['creator' => 'AUTHOR', 'lastModifiedBy' => 'LASTSAVEDBY', 'description' => 'COMMENTS'];
+            foreach (['docProps/core.xml' => ['creator', 'lastModifiedBy', 'description', 'keywords', 'category', 'contentStatus'], 'docProps/app.xml' => ['Manager', 'Company', 'Template', 'HyperlinkBase']] as $n => $drop) {
+                if (($xml = self::part($z, $n)) === null) continue;
+                $drop = array_filter($drop, fn($w) => stripos($shown, $w) === false && (!isset($field[$w]) || stripos($shown, $field[$w]) === false));
+                $d = self::dom($xml);
+                foreach (iterator_to_array($d->documentElement->childNodes) as $k) if ($k instanceof DOMElement && in_array($k->localName, $drop, true)) $k->parentNode->removeChild($k);
+                $put[$n] = (string)$d->saveXML();
+            }
+            // Labels of a document system: who set them, who owns the file. Other properties may be shown in the text.
+            if (($xml = self::part($z, 'docProps/custom.xml')) !== null) {
+                $d = self::dom($xml);
+                foreach (iterator_to_array($d->documentElement->childNodes) as $k) {
+                    if ($k instanceof DOMElement && $k->getAttribute('name') !== self::STAMP_PROP && stripos($shown, $k->getAttribute('name')) === false
+                        && (str_contains($k->textContent, '@') || preg_match('/^MSIP_|owner|author|editor|manager|shared|person|user/i', $k->getAttribute('name')))) $k->parentNode->removeChild($k);
+                }
+                $put['docProps/custom.xml'] = (string)$d->saveXML();
+            }
+            // Data and tasks beside the text, and the path of the template on someone's computer.
+            $gone = array_values(array_filter($names, fn($n) => preg_match('~^(?:customXml/|word/documenttasks/)~i', $n) && !str_ends_with($n, '/')));
+            foreach ($gone as $n) $put[$n] = null;
+            foreach (preg_grep('~\.rels$~', $names) as $n) {
+                if (array_key_exists($n, $put)) continue;
+                $d = self::dom((string)self::part($z, $n)); $was = false;
+                foreach (iterator_to_array($d->documentElement->childNodes) as $k) {
+                    if (!$k instanceof DOMElement || !preg_match('~/(?:attachedTemplate|customXml|documenttasks)$~i', $k->getAttribute('Type'))) continue;
+                    $k->parentNode->removeChild($k); $was = true;
+                }
+                if ($was) $put[$n] = (string)$d->saveXML();
+            }
+            if (($xml = self::part($z, 'word/settings.xml')) !== null && str_contains($xml, 'attachedTemplate')) {
+                $d = self::dom($xml);
+                foreach (iterator_to_array(self::xp($d)->query('/w:settings/w:attachedTemplate')) as $k) $k->parentNode->removeChild($k);
+                $put['word/settings.xml'] = (string)$d->saveXML();
+            }
+            if ($gone) {
+                $d = self::dom((string)self::part($z, '[Content_Types].xml'));
+                foreach (iterator_to_array($d->documentElement->childNodes) as $k) if ($k instanceof DOMElement && in_array(ltrim($k->getAttribute('PartName'), '/'), $gone, true)) $k->parentNode->removeChild($k);
+                $put['[Content_Types].xml'] = (string)$d->saveXML();
+            }
+            return $put;
+        });
     }
 
     /**

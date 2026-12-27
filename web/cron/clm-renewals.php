@@ -68,6 +68,8 @@ try {
     if (!$dryRun) {
         $ended = (new ContractAccessService($db, new ContractService($db)))->endTaskAccess(null, ['uid' => 0, 'name' => 'system']);
         if ($ended) CronHelper::info(sprintf('Access given for an approval that is over: %d entries ended', $ended));
+        $gone = (new ContractPortalService($db))->purgeDrafts();
+        if ($gone) CronHelper::info(sprintf('Drafts of links that no longer work: %d deleted', $gone));
         $idn = (new ContractIdentityService($db))->sweep();
         if ($idn['tasks'] || $idn['released'] || $idn['removed'] || $idn['closed']) {
             CronHelper::info(sprintf('Account changes: %d accounts, %d duties queued, %d approvals released, %d access entries removed, %d tasks closed',

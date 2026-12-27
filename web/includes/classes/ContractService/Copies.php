@@ -121,12 +121,14 @@ trait ContractServiceCopies
     public function shareableCopy(int $contractId, array $v): array
     {
         if ($v['mime_type'] === self::PDF) throw new InvalidArgumentException('contracts.err_apply_pdf');
+        if (!ContractDocx::commentsInPlace($this->versionBytes($v))) throw new RuntimeException('contracts.err_comments_place');
         $list = $this->comments($contractId, (int)$v['id']);
         $internal = array_column(array_filter($list, fn($x) => $x['visibility'] === 'internal'), 'id');
         [$bytes, $removed] = ContractDocx::removeComments($this->versionBytes($v), $internal);
         $left = ContractDocx::listComments($bytes);
         // Never hand out a file that still holds an internal comment.
         if (array_intersect(array_column($left, 'id'), $internal)) throw new RuntimeException('contracts.err_generic');
+        $bytes = ContractDocx::withoutNames($bytes);
         // Track Changes on, so every edit the other party makes shows as a tracked change.
         $bytes = ContractDocx::trackingOn($bytes);
         // Stamp it, so the copy the other party sends back is matched to this version.

@@ -36,12 +36,14 @@ require_once __DIR__ . '/ContractDocx/Comments.php';
 require_once __DIR__ . '/ContractDocx/Stamps.php';
 require_once __DIR__ . '/ContractDocx/Redline.php';
 require_once __DIR__ . '/ContractDocx/TrackedOnly.php';
+require_once __DIR__ . '/ContractDocx/Shape.php';
 
 
 class ContractDocx
 {
     use ContractDocxAnalyze,
         ContractDocxTrackedOnly,
+        ContractDocxShape,
         ContractDocxRevisions,
         ContractDocxComments,
         ContractDocxStamps,

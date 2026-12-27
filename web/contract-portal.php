@@ -228,6 +228,10 @@ $hidden = function () use ($csrfToken, $token) {
                 <a class="cp-btn" id="downloadBtn" href="<?php echo e($self); ?>&amp;download=1"><?php echo e(t($view['is_pdf'] ? 'contract-portal.download_pdf' : 'contract-portal.download_word')); ?></a>
                 <span class="cp-small"><?php echo e($view['filename']); ?></span>
             </div>
+            <?php if ($view['edit']): ?>
+            <div class="cp-row"><a class="cp-btn cp-btn-outline" id="editBtn" href="contract-portal-edit.php?t=<?php echo e(rawurlencode($token)); ?>"><?php echo e(t($view['edit']['draft_at'] !== '' ? 'contract-portal.edit_continue' : 'contract-portal.edit_open_' . $view['edit']['mode'])); ?></a>
+                <span class="cp-small" id="editHelp"><?php echo e($view['edit']['draft_at'] !== '' ? t('contract-portal.edit_draft_at', ContractService::localTime($view['edit']['draft_at'])) : t('contract-portal.edit_help')); ?></span></div>
+            <?php endif; ?>
             <?php if (!$view['is_pdf']): ?><p class="cp-small" style="margin-top:10px;"><?php echo e(t('contract-portal.download_help')); ?></p><?php endif; ?>
             <p class="cp-small"><?php echo e(t('contract-portal.expires', ContractService::localTime($view['expires_at']))); ?></p>
         </div>

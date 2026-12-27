@@ -86,6 +86,18 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Contracts: the other party can edit in the browser.** A secure link can now
+  offer an editor on the page, so nobody needs a Word license to answer. The
+  sender chooses: suggest changes and comment, comment only, or Word only; it
+  can be changed on the card while the link is open. Existing links stay Word
+  only. Every change is tracked and carries the recipient's name; the server
+  refuses anything else, and accepting or rejecting changes. Internal comments
+  are never in the copy. Drafts are encrypted and private until sent, and are
+  deleted once sent or after the link stops working. PDF files and documents
+  the editor cannot keep exactly stay with Word.
+- **Contracts: see what is shared before it is shared.** Sharing an internal
+  comment first shows its exact text and the people whose open link will show
+  it. If the comment changed meanwhile, nothing is shared.
 - **Contracts: access for an approval ends with it.** Someone asked by name to
   approve a contract loses access to it when their task closes: they decide,
   the request is rejected or withdrawn, or a newer version is added. Legal can
@@ -919,6 +931,12 @@ project adheres to [Semantic Versioning](https://semver.org/).
   accepted as a signature. Copies recorded earlier keep their recorded result.
 
 ### Security
+- **Contracts: no hidden names in the copy for the other party.** A Word copy
+  sent or downloaded for the other party no longer lists people whose comments
+  were left out, their account addresses, or the file's author and company.
+- **Contracts: stricter check of documents from the browser editor.** Content
+  put where Word does not show it, or behind marks that are not real tracked
+  changes, is refused. So is a document type declared in another encoding.
 - **Uploads by file name.** The wider CSV check accepts text only. A web page
   or a script with a .csv name is refused, so the name is no way around the
   required virus scan for web pages.
