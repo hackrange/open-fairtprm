@@ -61,6 +61,7 @@ trait ContractReviewServiceBatch
     {
         $can = self::pickable($st);
         $items = []; $left = []; $swapped = [];
+        $at = fn(string $i): string => ctype_digit($i) ? trim((string)($st['paras'][(int)$i] ?? '')) : '';
         foreach (array_unique(array_filter((array)($in['pick'] ?? []), 'is_string')) as $key) {
             $p = $can[$key] ?? null;
             if (!$p) continue;
@@ -79,6 +80,8 @@ trait ContractReviewServiceBatch
             $quote = self::field($set, 'place') !== 'add' && $p['verified'] ? (string)$p['quote'] : '';
             $items[$key] = ['title' => (string)$p['title'], 'text' => $text, 'quote' => $quote, 'add_if_missing' => true, 'override' => $quote === '' && !empty($set['override']),
                             'after' => self::field($set, 'after'), 'place' => self::field($set, 'place'), 'paras' => $st['paras'],
+                            // Asked for as a new clause, or the review found none to change: a paragraph of its own.
+                            'at' => $at(self::field($set, 'after')), 'new' => self::field($set, 'place') === 'add' || $p['status'] === 'missing',
                             'comment' => self::field($set, 'comment'), 'comment_vis' => self::field($set, 'comment_vis') ?: 'shared'];
         }
         return [$items, $left, $swapped];
@@ -95,7 +98,8 @@ trait ContractReviewServiceBatch
                 @set_time_limit(600);
                 $this->progress?->lines([$key => [null, 'run']]);
                 try {
-                    $id = $this->draftEdits($c, $contractId, 'risk', 0, (string)$key, self::draftRequest($it), ['body' => $it['comment'], 'vis' => $it['comment_vis']]);
+                    $id = $this->draftEdits($c, $contractId, 'risk', 0, (string)$key, $it['new'] ? ContractService::withOverride($it['text'], $it['override']) : self::draftRequest($it),
+                                            ['body' => $it['comment'], 'vis' => $it['comment_vis']] + ($it['new'] ? ['place' => $it['at']] : []));
                     $n = count(array_filter($this->draftAnswer($contractId, $id)['answer']['suggestions'] ?? [], fn($x) => !empty($x['applicable'])));
                     $this->progress?->lines([$key => [null, 'done', $n ? t('contracts.ba_edits', $n) : t('contracts.vr_draft_none_pill'), $n ? 'good' : 'warn']]);
                     $done++;
@@ -117,13 +121,33 @@ trait ContractReviewServiceBatch
         return [$done, self::reasons($left)];
     }
 
-    /** What the AI is asked to do for one clause: the wording, and where it goes when it is a new clause. */
+    /** Draft one clause with the settings of its own form, the same way as in a batch. Returns the question id. */
+    public function draftClause(array $c, int $contractId, array $in): int
+    {
+        if (!self::canRun($c) || !ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        $contract = $this->contracts->get($contractId);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        $st = ContractVendorRisk::forContract($this->db, $this->contracts, $this, $contract);
+        $key = self::field($in, 'clause'); $after = self::field($in, 'after');
+        $p = array_column($st['prot'], null, 'key')[$key] ?? null;
+        if (!$p) throw new InvalidArgumentException('contracts.err_not_found');
+        // The place is a paragraph of the version the form showed.
+        if ($after !== '' && (int)($st['newest']['id'] ?? 0) !== (int)($in['version_id'] ?? 0)) throw new InvalidArgumentException('contracts.err_apply_stale');
+        $text = self::field($in, self::field($in, 'wording') === 'ai' ? 'text_ai' : 'text_standard');
+        $new = self::field($in, 'place') === 'add' || $p['status'] === 'missing';
+        $change = $new ? ContractService::withOverride($text, !empty($in['override']))
+                       : self::draftRequest(['text' => $text, 'override' => !empty($in['override']), 'after' => $after, 'paras' => $st['paras']]);
+        return $this->draftEdits($c, $contractId, 'risk', 0, $key, trim($text) === '' ? '' : $change, ['body' => self::field($in, 'comment'), 'vis' => self::field($in, 'comment_vis')]
+                                 + ($new ? ['place' => ctype_digit($after) ? trim((string)($st['paras'][(int)$after] ?? '')) : ''] : []));
+    }
+
+    /** What the AI is asked to do for a clause that is in the contract. */
     private static function draftRequest(array $it): string
     {
         $text = ContractService::withOverride($it['text'], $it['override']);
-        if (self::looksLikeInstruction($it['text']) || ($it['place'] !== 'add' && $it['after'] === '')) return $text;
+        if (self::looksLikeInstruction($it['text']) || $it['after'] === '') return $text;
         $at = ctype_digit($it['after']) ? trim((string)($it['paras'][(int)$it['after']] ?? '')) : '';
         $where = $at !== '' ? 'at the end of the paragraph that reads "' . mb_strimwidth($at, 0, 200, '') . '"' : 'where it fits best';
-        return ($it['place'] === 'add' ? 'Add this as new wording ' : 'Change the existing clause to this; if the contract has none, add it ') . $where . ":\n" . $text;
+        return 'Change the existing clause to this; if the contract has none, add it ' . $where . ":\n" . $text;
     }
 }

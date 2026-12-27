@@ -28,7 +28,8 @@ document.querySelectorAll('#rvDecide button').forEach((b) => b.addEventListener(
         if (!res.ok || !(res.headers.get('Content-Type') || '').includes('wordprocessingml')) throw new Error();
         await viewer.open(await res.arrayBuffer(), data.name);
         viewer.setReadOnly(true);
-        // Changes shown in the line, as in a redline.
+        // Changes shown in the line, as in a redline. Read only, the editor hides them all on the box around the page.
+        byId('edBox').classList.remove('odx-no-markup');
         const markup = document.querySelector('.odx-markupsel');
         if (markup) { markup.value = 'all'; markup.dispatchEvent(new Event('change', { bubbles: true })); }
         document.body.dataset.ready = '1';

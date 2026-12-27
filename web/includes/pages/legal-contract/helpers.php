@@ -169,6 +169,7 @@ function clmEventText(array $ev, array $userNames): string
         case 'sign_rechecked': return t('contracts.ev_sign_rechecked');
         case 'review_copy_returned': return t('contracts.ev_rc_returned', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));
         case 'ai_edits_drafted': return t('contracts.ev_edits_drafted', (int)($d['applicable'] ?? 0), (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['title'] ?? ($d['key'] ?? ''))), (int)($d['version'] ?? 0));
+        case 'ai_draft_dropped': return t('contracts.ev_draft_dropped', (string)($GLOBALS['clmPlaybook'][(string)($d['key'] ?? '')]['title'] ?? ($d['key'] ?? '')), (int)($d['version'] ?? 0));
         case 'final_review': return ($d['status'] ?? '') === 'failed' ? t('contracts.ev_final_failed', (int)($d['version'] ?? 0))
             : t(($d['verdict'] ?? '') === 'ready' ? 'contracts.ev_final_ready' : 'contracts.ev_final_not_ready', (int)($d['version'] ?? 0), (int)($d['items'] ?? 0), (int)($d['blocking'] ?? 0));
         case 'ai_suggestions_applied': return t('contracts.ev_applied', (int)($d['count'] ?? 0), (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));

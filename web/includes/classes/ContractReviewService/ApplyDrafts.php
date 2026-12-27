@@ -5,11 +5,12 @@
 trait ContractReviewServiceApplyDrafts
 {
     private array $draftsRead = [];
+    private array $draftsLeft = [];
 
     /**
      * Drafted edits that are waiting: the newest draft of each clause, not applied. A draft made on an earlier version
      * still counts while only our own versions came after it. Each edit was tried on the newest version: "not" is empty
-     * when it can go in, else the text key that says why not. A draft none of whose edits can go in is left out.
+     * when it can go in, else the text key that says why not. A draft none of whose edits can go in is in leftDrafts().
      * clause key => [key, title, question_id, version (drafted on), edits: [i, paragraph, before, after, why, not], fits (how many)].
      */
     public function pendingDrafts(int $contractId): array
@@ -25,6 +26,8 @@ trait ContractReviewServiceApplyDrafts
         $since = max([0, ...array_map(fn($v) => (int)$v['version_no'], array_filter($versions, fn($v) => $v['source'] !== 'internal'))]);
         $byNo = array_column($versions, null, 'version_no');
         $read = []; $bytes = null;
+        $dropped = $this->contracts->draftsDropped($contractId);
+        $this->draftsLeft[$contractId] = [];
         $paras = function (array $v) use (&$read, $contractId): array {
             return $read[(int)$v['id']] ??= $this->paragraphs($this->contracts->version($contractId, (int)$v['id']));
         };
@@ -38,8 +41,9 @@ trait ContractReviewServiceApplyDrafts
             foreach ($q['answer']['suggestions'] ?? [] as $i => $sg) {
                 $in = (int)($sg['applied_version'] ?? 0); // undone when that version was left behind by a restore
                 if (!is_array($sg) || empty($sg['applicable']) || ($in && !in_array($in, $gone, true))) continue;
-                $para = $paras($on)[(int)$sg['paragraph'] - 1] ?? '';
-                $edits[] = ['i' => (int)$i, 'paragraph' => $para, 'before' => (string)$sg['before'], 'after' => (string)$sg['after'], 'why' => (string)($sg['why'] ?? ''), 'not' => '', 'whole' => !empty($sg['whole'])];
+                $para = isset($sg['clause']) ? '' : ($paras($on)[(int)$sg['paragraph'] - 1] ?? '');
+                $edits[] = ['i' => (int)$i, 'paragraph' => $para, 'before' => (string)$sg['before'], 'after' => (string)$sg['after'], 'why' => (string)($sg['why'] ?? ''), 'not' => '', 'whole' => !empty($sg['whole'])]
+                           + (isset($sg['clause']) ? ['clause' => (string)$sg['clause'], 'at' => (string)($sg['at'] ?? '')] : []);
             }
             $bytes ??= $this->contracts->versionBytes($this->contracts->version($contractId, (int)$versions[0]['id']));
             if (self::whyNot($bytes, $edits) !== '') foreach ($edits as &$e) $e['not'] = self::whyNot($bytes, [$e]);
@@ -47,10 +51,36 @@ trait ContractReviewServiceApplyDrafts
             foreach ($edits as &$e) if (self::cutEdit($e)) $e['not'] = 'contracts.dr_cut';
             unset($e);
             $fits = count(array_filter($edits, fn($e) => $e['not'] === ''));
-            if ($fits) $out[$key] = ['key' => (string)$key, 'title' => (string)($q['answer']['draft']['title'] ?? $key), 'question_id' => $d['question_id'], 'version' => $d['version'],
+            if (!$edits) continue;
+            $wait = ['key' => (string)$key, 'title' => (string)($q['answer']['draft']['title'] ?? $key), 'question_id' => $d['question_id'], 'version' => $d['version'],
                                       'edits' => $edits, 'fits' => $fits, 'comment' => (string)($q['answer']['draft']['comment'] ?? ''), 'vis' => (string)($q['answer']['draft']['vis'] ?? 'internal')];
+            if ($fits) $out[$key] = $wait;
+            elseif (!in_array($d['question_id'], $dropped, true)) $this->draftsLeft[$contractId][$key] = $wait;
         }
         return $this->draftsRead[$contractId] = $out;
+    }
+
+    /**
+     * Drafts that never made it into the document and can no longer go in: the text they change is different now. Same
+     * rows as pendingDrafts(). They stay listed until the clause is drafted again, added, or taken off the list.
+     */
+    public function leftDrafts(int $contractId): array
+    {
+        $this->pendingDrafts($contractId);
+        return $this->draftsLeft[$contractId] ?? [];
+    }
+
+    /** Legal takes a draft that can no longer go in off the list. The draft itself and the log keep their record. */
+    public function dropDraft(array $c, int $contractId, int $questionId): void
+    {
+        if (!self::canRun($c) || !ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
+        $contract = $this->contracts->get($contractId);
+        if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
+        if (!$this->contracts->canUpload($c, $contract)) throw new RuntimeException('contracts.err_denied');
+        $d = array_column($this->leftDrafts($contractId), null, 'question_id')[$questionId] ?? null;
+        if (!$d) throw new InvalidArgumentException('contracts.err_not_found');
+        $this->contracts->logEvent($contractId, $c, 'ai_draft_dropped', ['question_id' => $questionId, 'key' => $d['key'], 'version' => $d['version']]);
+        unset($this->draftsRead[$contractId]);
     }
 
     /**
@@ -74,7 +104,7 @@ trait ContractReviewServiceApplyDrafts
         $base = $this->contracts->versionBytes($v);
         $author = mb_substr((string)($c['name'] ?? '') ?: 'Legal', 0, 120);
         $when = gmdate('Y-m-d\TH:i:s\Z');
-        $edits = []; $done = []; $left = []; $bytes = null;
+        $edits = []; $done = []; $left = []; $bytes = null; $spots = [];
         foreach ($this->pendingDrafts($contractId) as $key => $d) {
             $want = array_map('intval', array_filter((array)($picks[$d['question_id']] ?? []), 'is_scalar'));
             $mine = array_filter($d['edits'], fn($e) => in_array($e['i'], $want, true));
@@ -87,7 +117,9 @@ trait ContractReviewServiceApplyDrafts
             }
             try {
                 foreach ($try as $e) if ($e['not'] !== '' || self::sameWords($e, $edits)) throw new ContractDocxException('contracts.err_apply_not_found');
-                $bytes = ContractDocx::applyEdits($base, [...$edits, ...$try], $author, $when);
+                $placed = [];
+                $bytes = self::applyAll($base, [...$edits, ...$try], $author, $when, $placed);
+                $spots = $placed;
             } catch (ContractDocxException $e) {
                 $left[] = $d['title'];
                 continue;
@@ -97,10 +129,12 @@ trait ContractReviewServiceApplyDrafts
         }
         if (!$done) throw new InvalidArgumentException($left ? 'contracts.dr_err_none_fit' : 'contracts.err_apply_none');
         // The comment of each draft, on the paragraph its first edit changed; ours only when it cannot be placed in Word.
-        $shared = []; $notes = [];
+        $shared = []; $notes = []; $n = 0;
         foreach ($done as $x) {
+            $first = $n;
+            $n += count($x['edits']);
             if ($x['draft']['comment'] === '') continue;
-            $at = self::paragraphAfter($x['edits'][0]['paragraph'], $edits);
+            $at = $spots[$first] ?? self::paragraphAfter($x['edits'][0]['paragraph'], $edits);
             if ($x['draft']['vis'] === 'shared') {
                 try {
                     [$bytes, $cid] = ContractDocx::addComment($bytes, $at, $x['draft']['comment'], $author, $when);
@@ -130,11 +164,37 @@ trait ContractReviewServiceApplyDrafts
     private static function whyNot(string $bytes, array $edits): string
     {
         try {
-            ContractDocx::applyEdits($bytes, $edits, 'x', '2000-01-01T00:00:00Z');
+            self::applyAll($bytes, $edits, 'x', '2000-01-01T00:00:00Z');
             return '';
         } catch (ContractDocxException $e) {
             return $e->getMessage() === 'contracts.err_apply_not_found' ? 'contracts.dr_changed' : $e->getMessage();
         }
+    }
+
+    /**
+     * All edits of a list in one go: changes to existing paragraphs first, then the new clauses, each a paragraph of its
+     * own at its place. $placed: index of a new clause in $edits => the paragraph as it reads in the document.
+     */
+    private static function applyAll(string $bytes, array $edits, string $author, string $when, array &$placed = []): string
+    {
+        $new = array_filter($edits, fn($e) => isset($e['clause']));
+        $in = array_values(array_diff_key($edits, $new));
+        if ($in) $bytes = ContractDocx::applyEdits($bytes, $in, $author, $when);
+        foreach (array_unique(array_column($new, 'at')) as $at) {
+            $group = array_filter($new, fn($e) => $e['at'] === $at);
+            $clauses = array_map(fn($e) => ['heading' => $e['clause'], 'text' => self::withoutTitle($e['after'], $e['clause'])], array_values($group));
+            [$bytes, $texts] = ContractDocx::insertClauses($bytes, $at === '' ? '' : self::paragraphAfter($at, $in), $clauses, $author, $when);
+            $placed += array_combine(array_keys($group), $texts);
+        }
+        return $bytes;
+    }
+
+    /** Clause wording without its own title in front: the title is put there once, in bold. */
+    private static function withoutTitle(string $text, string $title): string
+    {
+        $t = rtrim(trim($title), '.: ');
+        $rest = $t === '' ? $text : preg_replace('/^(?:\d+(?:\.\d+)*\.?\s+)?' . preg_quote($t, '/') . '\s*[.:]\s*(?=\S)/iu', '', $text, 1);
+        return is_string($rest) && $rest !== '' ? $rest : $text;
     }
 
     /** Was this wording cut off by an earlier release, which kept only the first 2,000 characters? */

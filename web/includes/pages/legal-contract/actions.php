@@ -310,9 +310,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'protections_add':
                     if (!empty($_POST['draft'])) {
                         @set_time_limit(600);
-                        $prChoice = (string)($_POST['wording'] ?? 'standard') === 'ai' ? 'ai' : 'standard';
-                        (new ContractReviewService($db))->draftEdits($clmCtx, $clmId, 'risk', 0, (string)($_POST['clause'] ?? ''),
-                            ContractService::withOverride((string)($_POST['text_' . $prChoice] ?? ''), !empty($_POST['override'])), ['body' => (string)($_POST['comment'] ?? ''), 'vis' => (string)($_POST['comment_vis'] ?? '')]);
+                        (new ContractReviewService($db))->draftClause($clmCtx, $clmId, $_POST);
                         $flash = ['ok', 'contracts.draft_done'];
                         break;
                     }
@@ -321,14 +319,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $prItems = [];
                     $prMode = (string)($_POST['mode'] ?? '');
                     if ($prMode === 'runbook') {
-                        // A runbook adds only its own clauses.
+                        // A runbook adds only its own clauses: rewritten in place when found in the document, else added.
                         $prPrefix = (string)(ContractRunbooks::DEFS[(string)($_POST['runbook'] ?? '')]['prefix'] ?? '');
                         if ($prPrefix === '') throw new InvalidArgumentException('contracts.err_generic');
                         foreach ($prSt['prot'] as $pr) {
-                            if (!ContractVendorRisk::addable($pr)) continue;
-                            if (!str_starts_with((string)$pr['key'], $prPrefix)) continue;
+                            if (!ContractVendorRisk::addable($pr) || !str_starts_with((string)$pr['key'], $prPrefix)) continue;
                             $w = ContractVendorRisk::defaultWording($pr, $prSt['terms']);
-                            // Found in the document: rewritten in place (added if it can no longer be found).
                             $q = ($pr['verified'] && $pr['quote'] !== '') ? $pr['quote'] : '';
                             if ($w !== '' && !ContractReviewService::looksLikeInstruction($w)) $prItems[$pr['key']] = ['text' => $w, 'override' => $q === '' && $pr['status'] === 'deviates', 'quote' => $q, 'add_if_missing' => true];
                         }
@@ -372,6 +368,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $apPick = array_intersect_key((array)($_POST['pick'] ?? []), array_flip(array_filter((array)($_POST['use'] ?? []), 'is_string')));
                     [, , $apLeft] = (new ContractReviewService($db))->applyDrafts($clmCtx, $clmId, (int)($_POST['version_id'] ?? 0), $apPick, array_filter((array)($_POST['after'] ?? []), 'is_array'));
                     $flash = $apLeft ? ['ok', 'contracts.dr_partly', implode(', ', $apLeft)] : ['ok', 'contracts.applied'];
+                    break;
+                case 'ai_draft_drop':
+                    (new ContractReviewService($db))->dropDraft($clmCtx, $clmId, (int)($_POST['question_id'] ?? 0));
+                    $flash = ['ok', 'contracts.dr_left_dropped'];
                     break;
                 case 'ai_ask':
                     @set_time_limit(600); // one answer, retried once shorter if it was cut off
@@ -545,6 +545,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (str_starts_with($clmOp, 'exec_')) $clmAnchor = '#execution';
     if (str_starts_with($clmOp, 'access_')) $clmAnchor = '#access';
     if ($clmOp === 'clauses_batch') $clmAnchor = $flash[0] !== 'ok' ? '#vendorRisk' : (!empty($_POST['draft']) ? '#aiDrafts' : '#versions');
+    if ($clmOp === 'ai_draft_drop') $clmAnchor = '#aiDrafts';
     if ($clmOp === 'ai_apply_drafts') $clmAnchor = $flash[0] === 'ok' ? '#versions' : '#aiDrafts';
     if ($clmOp === 'sign_as_is' && $flash[0] === 'err') $clmAnchor = '#finalReview';
     if ($clmOp === 'duty_reassign') $clmAnchor = '#approvals';

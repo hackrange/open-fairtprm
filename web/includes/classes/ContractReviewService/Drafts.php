@@ -38,6 +38,8 @@ trait ContractReviewServiceDrafts
      * that version, ready to apply with applySuggestions(). The clause and
      * what the review found come from the stored review or the vendor risk
      * card; only the change text comes from the form. Returns the question id.
+     * $note: body and vis of our comment. With 'place' the change is a new clause, kept as a paragraph of its own:
+     * '' = before the signature block, else the text of the paragraph it follows (from the document, never the form).
      */
     public function draftEdits(array $c, int $contractId, string $source, int $reviewId, string $key, string $change, array $note = []): int
     {
@@ -121,8 +123,12 @@ trait ContractReviewServiceDrafts
         $row = ['contract_id' => $contractId, 'version_id' => (int)$v['id'], 'asked_by' => $c['uid'] ?: null,
                 'question' => $this->enc()->encrypt($title), 'model' => 'test', 'cost_usd' => null];
         $flags = ['draft'];
+        $new = isset($note['place']);
         try {
-            $d = $this->draftAnswerWhole($input, $system, $marker, $options, $row, $flags);
+            // Ready wording for a new clause goes in as it reads. The AI is asked only when there is an instruction to follow.
+            if ($new && !self::looksLikeInstruction($change)) $d = ['summary' => t('contracts.draft_new_clause', $pb['title']), 'edits' => [['before' => '', 'after' => $change]]];
+            else $d = $this->draftAnswerWhole($input + ($new ? ['new_clause' => true] : []), $system, $marker, $options, $row, $flags);
+            if ($new) $d['edits'] = self::asClause($d['edits']);
         } catch (RuntimeException $e) {
             $id = (int)$this->db->insert('contract_ai_questions', $row + ['status' => 'failed', 'error' => $e->getMessage(), 'flags' => implode(',', $flags)]);
             $this->contracts->logEvent($contractId, $c, 'ai_question', ['version' => (int)$v['version_no'], 'question_id' => $id, 'status' => 'failed', 'draft' => $key]);
@@ -130,6 +136,10 @@ trait ContractReviewServiceDrafts
         }
         $summary = is_string($d['summary'] ?? null) && trim($d['summary']) !== '' ? $d['summary'] : t('contracts.draft_none');
         $answer = $this->groundAnswer(['answer' => $summary, 'basis' => 'found', 'quotes' => [], 'suggestions' => $d['edits']], $paras, self::DRAFT_MAX_EDITS * 3);
+        if ($new) foreach ($answer['suggestions'] as &$sg) {
+            $sg = ['clause' => (string)$pb['title'], 'at' => (string)$note['place'], 'paragraph' => 0, 'applicable' => true] + $sg;
+        }
+        unset($sg);
         // Never instructions as contract text.
         foreach ($answer['suggestions'] as &$sg) if (self::looksLikeInstruction($sg['after'])) $sg['applicable'] = false;
         unset($sg);
@@ -143,12 +153,20 @@ trait ContractReviewServiceDrafts
         $ok = count(array_filter($answer['suggestions'], fn($x) => $x['applicable']));
         $id = (int)$this->db->insert('contract_ai_questions', $row + ['status' => 'answered', 'answer' => $this->enc()->encrypt($answer),
                                      'unverified_count' => count($answer['suggestions']) - $ok, 'flags' => implode(',', $flags)]);
+        unset($this->draftsRead[$contractId]);
         $this->contracts->logEvent($contractId, $c, 'ai_edits_drafted', ['version' => (int)$v['version_no'], 'question_id' => $id, 'key' => $key]
                                    + ($source === 'final' ? ['title' => mb_substr((string)$pb['title'], 0, 200)] : []) + [
                                    'edits' => count($answer['suggestions']), 'applicable' => $ok]);
         Auth::recordEvent($c['uid'] ?: null, 'contract_ai_edits_drafted', 'contracts', $contractId,
                           ['new' => ['version' => (int)$v['version_no'], 'question_id' => $id, 'key' => $key, 'model' => $row['model']]]);
         return $id;
+    }
+
+    /** The wording of a new clause as one piece, however many edits it came in. */
+    private static function asClause(array $edits): array
+    {
+        $text = implode(' ', array_filter(array_map(fn($e) => is_array($e) && is_string($e['after'] ?? null) ? trim($e['after']) : '', $edits), 'strlen'));
+        return $text === '' ? [] : [['paragraph' => 1, 'before' => '', 'after' => $text, 'why' => (string)(is_string($edits[0]['why'] ?? null) ? $edits[0]['why'] : '')]];
     }
 
     /**

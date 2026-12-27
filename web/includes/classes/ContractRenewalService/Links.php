@@ -36,6 +36,12 @@ trait ContractRenewalServiceLinks
         return $rows;
     }
 
+    /** Where a row of upcoming() stands in its order, as a date that does not move with the day it is read. */
+    public static function pageKey(array $r): string
+    {
+        return (string)($r['standing']['date'] ?? '') ?: '9999-12-31';
+    }
+
     public function countUpcoming(?string $today = null): int
     {
         [$due, $dp] = self::due((new DateTime($today ?: self::today()))->modify('+' . self::WINDOW_DAYS . ' days')->format('Y-m-d'));

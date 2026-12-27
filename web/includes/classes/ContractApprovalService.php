@@ -112,10 +112,15 @@ class ContractApprovalService
         if (!$v) throw new InvalidArgumentException('contracts.err_ap_no_version');
         $ids = array_values(array_unique(array_filter(array_map('intval', array_filter($userIds, 'is_scalar')))));
         $can = $this->candidates();
-        $plan = (new ContractApprovalRouting($this->db))->plan($k, array_map('intval', array_filter($picked, 'is_scalar')), $ids, $can, (int)$c['uid']);
+        $routing = new ContractApprovalRouting($this->db);
+        $plan = $routing->plan($k, array_map('intval', array_filter($picked, 'is_scalar')), $ids, $can, (int)$c['uid']);
         $ids = array_keys($plan);
         if (!$ids || count($ids) > self::MAX_APPROVERS) throw new InvalidArgumentException('contracts.err_ap_approvers');
         $first = min(array_column($plan, 'step'));
+        // Rules are answered by people with the role. Besides them, legal may ask anyone by name.
+        $named = array_diff_key(ContractPeople::all($this->db, 'named', $ids), $can);
+        if ($named && ContractPolicy::approvalRequired() && count($named) === count($ids)) throw new InvalidArgumentException('contracts.err_ap_needs_role');
+        $can += $named;
         foreach ($ids as $u) if ($u === (int)$c['uid'] || !isset($can[$u])) throw new InvalidArgumentException('contracts.err_ap_approvers');
         $note = mb_substr(trim($note), 0, 1000);
         $this->db->beginTransaction();
@@ -126,15 +131,20 @@ class ContractApprovalService
                 throw new RuntimeException('contracts.err_ap_open');
             }
             $pid = (int)$this->db->insert('contract_approval_packages', ['contract_id' => $contractId, 'version_id' => (int)$v['id'], 'sha256' => (string)$v['sha256'],
-                'status' => 'open', 'note' => $note, 'requested_by' => (int)$c['uid'] ?: null, 'terms_hash' => ContractApprovalRouting::termsHash($k)]);
+                'status' => 'open', 'note' => $note, 'requested_by' => (int)$c['uid'] ?: null, 'terms_hash' => ContractApprovalRouting::termsHash($k),
+                'risk_keys' => $routing->riskKeys($contractId)]);
             foreach ($plan as $u => $pl) {
                 $this->db->insert('contract_approvals', ['package_id' => $pid, 'contract_id' => $contractId, 'user_id' => $u, 'status' => 'pending',
-                    'step_no' => $pl['step'], 'rule_id' => $pl['rule'], 'notified_at' => $pl['step'] === $first ? gmdate('Y-m-d H:i:s') : null]);
+                    'step_no' => $pl['step'], 'rule_id' => $pl['rule'], 'notified_at' => $pl['step'] === $first ? gmdate('Y-m-d H:i:s') : null,
+                    'by_name' => isset($named[$u]) ? 1 : 0]);
             }
-            // An approver of a restricted contract must be able to open it.
-            if (!empty($k['restricted'])) {
-                $acc = new ContractAccessService($this->db, $this->svc);
-                foreach ($ids as $u) $acc->ensureListed($contractId, $u, 'Asked to approve version ' . (int)$v['version_no'], (int)$c['uid']);
+            // An approver must be able to open the contract: a restricted one, or any when they hold no contract role.
+            $acc = new ContractAccessService($this->db, $this->svc);
+            $why = 'Asked to approve version ' . (int)$v['version_no'];
+            foreach (!empty($k['restricted']) ? $ids : array_keys($named) as $u) {
+                if ($acc->ensureListed($contractId, $u, $why, (int)$c['uid']) && isset($named[$u])) {
+                    $this->svc->logEvent($contractId, $c, 'access_granted', ['user_id' => $u, 'reason' => $why, 'policy' => ContractPolicy::revision()]);
+                }
             }
             $this->svc->logEvent($contractId, $c, 'approval_requested', ['package' => $pid, 'version' => (int)$v['version_no'], 'sha256' => (string)$v['sha256'], 'approvers' => $ids,
                                  'steps' => array_map(fn($pl) => $pl['step'], $plan), 'rules' => array_values(array_filter(array_column($plan, 'rule')))]);
@@ -162,7 +172,7 @@ class ContractApprovalService
         $comment = mb_substr(trim($comment), 0, 1000);
         if ($decision === 'rejected' && mb_strlen($comment) < self::REASON_MIN) throw new InvalidArgumentException('contracts.err_ap_reason');
         $p = $this->db->fetchOne(
-            "SELECT p.id, p.version_id, p.sha256, p.status, p.terms_hash, p.requested_by, v.version_no, v.sha256 AS version_sha256 FROM contract_approval_packages p
+            "SELECT p.id, p.version_id, p.sha256, p.status, p.terms_hash, p.risk_keys, p.requested_by, v.version_no, v.sha256 AS version_sha256 FROM contract_approval_packages p
                JOIN contract_versions v ON v.id = p.version_id WHERE p.id = :p AND p.contract_id = :c", [':p' => $packageId, ':c' => $contractId]);
         if (!$p || $p['status'] !== 'open') throw new RuntimeException('contracts.err_ap_closed');
         // The approval is for one file: it must still be the newest version, byte for byte.
@@ -173,6 +183,7 @@ class ContractApprovalService
         if ($routing->bound($kk, $packageId) && (string)($p['terms_hash'] ?? '') !== '' && !hash_equals((string)$p['terms_hash'], ContractApprovalRouting::termsHash($kk))) {
             throw new RuntimeException('contracts.err_ap_stale_terms');
         }
+        if ($routing->bound($kk, $packageId) && $routing->riskGrew($contractId, $p)) throw new RuntimeException('contracts.err_ap_stale_risk');
         $ask = [];
         $this->db->beginTransaction();
         try {

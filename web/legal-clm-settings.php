@@ -79,6 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($op === 'aprule_add') {
                     $aprSvc->add($clmCtx, $_POST, (new ContractApprovalService($db))->candidates());
                     $flash = ['ok', 'contracts.apr_saved_added', ''];
+                } elseif ($op === 'aprule_distinct') {
+                    $aprSvc->setDistinct($clmCtx, ($_POST['distinct'] ?? '') === '1');
+                    $flash = ['ok', 'contracts.apr_saved_distinct', ''];
                 } elseif ($op === 'aprule_toggle' || $op === 'aprule_delete') {
                     $aprSvc->change($clmCtx, (int)($_POST['rule_id'] ?? 0), substr($op, 7));
                     $flash = ['ok', $op === 'aprule_delete' ? 'contracts.apr_saved_deleted' : 'contracts.apr_saved_toggled', ''];

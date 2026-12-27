@@ -137,12 +137,13 @@ trait APIServiceSwaggerPaths
             '/contracts/renewals' => [
                 'get' => [
                     'summary' => 'Contracts coming up for renewal',
-                    'description' => 'Signed contracts whose notice deadline or expiration falls within within_days, or has passed, soonest first. total counts them all; next_offset is the offset of the next page, or null.',
+                    'description' => 'Signed contracts whose notice deadline or expiration falls within within_days, or has passed, soonest first. total counts them all. To read every page, send next_after of the last answer as after until it is null: a contract is then never skipped because another one\'s date changed. next_offset is the offset of the next page, or null.',
                     'tags' => ['CLM'],
                     'parameters' => [['name' => 'within_days', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 120, 'minimum' => 1, 'maximum' => 365]],
                                      ['name' => 'limit', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 500, 'minimum' => 1, 'maximum' => 500]],
-                                     ['name' => 'offset', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 0, 'minimum' => 0]]],
-                    'responses' => ['200' => ['description' => 'data[], total, next_offset']],
+                                     ['name' => 'offset', 'in' => 'query', 'schema' => ['type' => 'integer', 'default' => 0, 'minimum' => 0]],
+                                     ['name' => 'after', 'in' => 'query', 'schema' => ['type' => 'string'], 'description' => 'next_after of the page before. Used instead of offset.']],
+                    'responses' => ['200' => ['description' => 'data[], total, next_after, next_offset']],
                 ],
             ],
             '/contracts/{id}' => [

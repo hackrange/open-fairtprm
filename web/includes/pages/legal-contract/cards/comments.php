@@ -12,6 +12,7 @@
                     <?php if ($cvWord): ?>
                     <p style="margin:10px 0;"><a class="clm-btn clm-btn-sm" id="externalCopy" href="api/contract-file.php?contract_id=<?php echo (int)$clmId; ?>&amp;version_id=<?php echo (int)$clmCv; ?>&amp;external=1"><?php echo e(t('contracts.external_copy', (int)$cvRow['version_no'])); ?></a>
                         <span class="clm-small"><?php echo e(t('contracts.external_copy_help', $cvInternal, count($clmComments) - $cvInternal)); ?></span></p>
+                    <?php if ($clmCanComment && ($cvOutside = ContractService::outsideAuthors($clmComments)) !== ''): ?><p class="clm-small" id="cmtOutside"><?php echo e(t('contracts.cmt_outside_authors', $cvOutside)); ?></p><?php endif; ?>
                     <?php endif; ?>
                     <?php if ($clmCommentsErr): ?><div class="clm-banner clm-banner-err"><?php echo e(t('contracts.err_corrupt')); ?></div><?php endif; ?>
                     <h3 style="margin:14px 0 6px; font-size:14px;"><?php echo e(t('contracts.word_comments_heading', count($clmComments))); ?></h3>

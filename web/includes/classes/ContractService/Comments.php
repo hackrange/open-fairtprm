@@ -38,6 +38,13 @@ trait ContractServiceComments
         return $list;
     }
 
+    /** Names on comments the other party's copy keeps that belong to no user here, "Name (2), Name (1)"; '' = none. */
+    public static function outsideAuthors(array $comments): string
+    {
+        $n = array_count_values(array_map(fn($c) => trim((string)$c['author']) ?: '?', array_filter($comments, fn($c) => $c['visibility'] === 'shared' && empty($c['ours']))));
+        return implode(', ', array_map(fn($name, $k) => $name . ' (' . $k . ')', array_keys($n), $n));
+    }
+
     public function canComment(array $c, array $contract): bool
     {
         return self::canView($c) && ContractPolicy::sees($this->db, $c, $contract) && (self::canReview($c) || $this->canUpload($c, $contract));

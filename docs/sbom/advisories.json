@@ -1,8 +1,8 @@
 {
  "summary": {
-  "checked": "2026-12-27T01:48:48Z",
-  "database_built": "2026-12-26T06:18:44Z",
-  "image": "sha256:62b0bad0b002c9798072627b1134802d9bea74919fd1923b1582cb5ab4120135",
+  "checked": "2026-12-27T10:00:14Z",
+  "database_built": "2026-12-27T06:18:46Z",
+  "image": "sha256:3c1bbcfd737cafbc71107406a24e2e95a828b86793b06dd471f0c1d4320d4bd8",
   "version": "v3.1.0",
   "result": "pass",
   "problems": [],
@@ -42,8 +42,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261227T014848Z-62b0bad0b002",
-  "snapshot_id": "041e0ce67d2d8b19abf0",
+  "scan_id": "20261227T100014Z-3c1bbcfd737c",
+  "snapshot_id": "a6a93cc514aaa1b272ce",
   "unique_cves": 218
  },
  "advisories": [
@@ -32901,24 +32901,24 @@
   }
  ],
  "snapshot": {
-  "id": "041e0ce67d2d8b19abf0",
-  "scan_id": "20261227T014848Z-62b0bad0b002",
+  "id": "a6a93cc514aaa1b272ce",
+  "scan_id": "20261227T100014Z-3c1bbcfd737c",
   "product": "fairtprm",
   "version": "v3.1.0",
-  "image_id": "sha256:62b0bad0b002c9798072627b1134802d9bea74919fd1923b1582cb5ab4120135",
+  "image_id": "sha256:3c1bbcfd737cafbc71107406a24e2e95a828b86793b06dd471f0c1d4320d4bd8",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:62b0bad0b002c9798072627b1134802d9bea74919fd1923b1582cb5ab4120135"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:3c1bbcfd737cafbc71107406a24e2e95a828b86793b06dd471f0c1d4320d4bd8"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "image_built": "2026-12-27T01:47:10Z",
-  "scanned": "2026-12-27T01:48:48Z",
+  "image_built": "2026-12-27T09:56:55Z",
+  "scanned": "2026-12-27T10:00:14Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
   },
   "database": {
-   "built": "2026-12-26T06:18:44Z",
+   "built": "2026-12-27T06:18:46Z",
    "schema": "v6.1.11",
    "age_days": 0
   },
@@ -33152,17 +33152,17 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-27T01:48:48Z",
-   "published": "2026-12-26T06:18:44Z",
+   "retrieved": "2026-12-27T10:00:14Z",
+   "published": "2026-12-27T06:18:46Z",
    "records": null,
    "sha256": null,
-   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:54Z_1798265924.tar.zst"
+   "url": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.11_2026-12-23T00:18:54Z_1798352326.tar.zst"
   },
   {
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-27T01:48:48Z",
+   "retrieved": "2026-12-27T10:00:14Z",
    "published": "2026-12-23T17:48:01Z",
    "version": "2026.12.23",
    "records": 1867,
@@ -33174,7 +33174,7 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-27T01:48:48Z",
+   "retrieved": "2026-12-27T10:00:14Z",
    "published": "2026-12-26",
    "version": null,
    "records": 217,
@@ -33229,7 +33229,7 @@
    "mode": "enforced",
    "result": "pass",
    "count": 0,
-   "detail": "built 2026-12-26T06:18:44Z, 0 whole days before the check",
+   "detail": "built 2026-12-27T06:18:46Z, 0 whole days before the check",
    "exceptions": []
   },
   {
@@ -33283,7 +33283,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 48 now, 48 at 20261226T215944Z-9e1b4f2a8f71 (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 48 now, 48 at 20261227T014848Z-62b0bad0b002 (image changed (same tag, new digest))",
    "exceptions": []
   },
   {
@@ -33325,7 +33325,7 @@
  ],
  "kev": {
   "status": "ok",
-  "retrieved": "2026-12-27T01:48:48Z",
+  "retrieved": "2026-12-27T10:00:14Z",
   "published": "2026-12-23T17:48:01Z",
   "version": "2026.12.23",
   "records": 1867,
@@ -33337,7 +33337,7 @@
  },
  "epss": {
   "status": "ok",
-  "retrieved": "2026-12-27T01:48:48Z",
+  "retrieved": "2026-12-27T10:00:14Z",
   "published": "2026-12-26",
   "records": 217,
   "sha256": "61fabb83d9d4af09b4ff091ec0ae8940d941a138f31201187133c77830bfb7a6",
@@ -35030,9 +35030,9 @@
   "expired": 0
  },
  "changes": {
-  "baseline": "20261226T215944Z-9e1b4f2a8f71",
-  "baseline_image": "sha256:9e1b4f2a8f71b89eebd6c35905a731af8100966f3215009f02c4c5e752dd971a",
-  "baseline_checked": "2026-12-26T21:59:44Z",
+  "baseline": "20261227T014848Z-62b0bad0b002",
+  "baseline_image": "sha256:62b0bad0b002c9798072627b1134802d9bea74919fd1923b1582cb5ab4120135",
+  "baseline_checked": "2026-12-27T01:48:48Z",
   "basis": "image changed (same tag, new digest)",
   "comparable": true,
   "image_changed": true,
@@ -35068,7 +35068,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261227T014848Z-62b0bad0b002.json",
+  "record": "history/20261227T100014Z-3c1bbcfd737c.json",
   "repeat_of_recorded_snapshot": false
  }
 }

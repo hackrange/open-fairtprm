@@ -15,7 +15,13 @@ $aprWhen = function (array $r): string {
                 <section class="cs-card" id="approvalRules">
                     <h2><?php echo e(t('contracts.apr_heading')); ?></h2>
                     <p class="clm-small"><?php echo e(t('contracts.apr_intro')); ?></p>
-                    <p class="clm-small"><?php echo e(t('contracts.apr_safe')); ?></p>
+                    <p class="clm-small"><?php echo e(t('contracts.apr_safe')); ?> <?php echo e(t('contracts.apr_safe_risk')); ?></p>
+                    <form method="post" action="legal-clm-settings.php" id="aprDistinct">
+                        <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>"><input type="hidden" name="op" value="aprule_distinct">
+                        <label><input type="checkbox" name="distinct" value="1"<?php echo ContractApprovalRouting::distinct() ? ' checked' : ''; ?>> <?php echo e(t('contracts.apr_distinct')); ?></label>
+                        <button type="submit" class="clm-btn clm-btn-outline"><?php echo e(t('contracts.apr_distinct_save')); ?></button>
+                        <p class="clm-small"><?php echo e(t('contracts.apr_distinct_help')); ?></p>
+                    </form>
                     <?php if (!$aprRows): ?>
                     <p class="clm-small" id="aprNone"><?php echo e(t('contracts.apr_none')); ?></p>
                     <?php else: ?>

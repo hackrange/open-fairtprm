@@ -102,13 +102,16 @@ class ContractApprovalRouting
      */
     public function plan(array $contract, array $picked, array $extra, array $candidates, int $requester): array
     {
-        $rows = [];
+        $rows = []; $used = [];
+        $distinct = self::distinct();
         foreach ($this->matched($contract) as $r) {
             $uid = (int)($picked[(int)$r['id']] ?? 0);
             // A rule that names one person needs no choice.
             if ($r['approver_user_id'] !== null) $uid = (int)$r['approver_user_id'];
             if ($uid === $requester) throw new ContractApprovalRuleError('contracts.err_ap_rule_self', (string)$r['name']);
             if (!$uid || !isset($candidates[$uid]) || !$this->covers($r, $uid)) throw new ContractApprovalRuleError('contracts.err_ap_rule_unmet', (string)$r['name']);
+            if ($distinct && isset($used[$uid])) throw new ContractApprovalRuleError('contracts.err_ap_rule_distinct', (string)$r['name']);
+            $used[$uid] = true;
             $step = (int)$r['step_no'];
             if (!isset($rows[$uid]) || $rows[$uid]['step'] < $step) $rows[$uid] = ['step' => $step, 'rule' => (int)$r['id']];
         }
@@ -127,12 +130,66 @@ class ContractApprovalRouting
         $ok = array_map('intval', array_column($this->db->fetchAll(
             "SELECT user_id FROM contract_approvals WHERE package_id = :p AND status = 'approved'", [':p' => $packageId]), 'user_id'));
         $out = [];
+        if (self::distinct()) return $this->unmatched($need, $ok);
         foreach ($need as $r) {
             $met = false;
             foreach ($ok as $uid) if ($this->covers($r, $uid)) { $met = true; break; }
             if (!$met) $out[] = $r;
         }
         return $out;
+    }
+
+    /** CLM Settings: must every rule be answered by a different person? Off unless switched on. */
+    public static function distinct(): bool
+    {
+        return (string)getAppConfig('clm_approval_distinct', '0') === '1';
+    }
+
+    /** Switch it on or off. The same people who edit the rules. */
+    public function setDistinct(array $c, bool $on): void
+    {
+        if (!ContractAccessService::mayConfigure($c)) throw new RuntimeException('contracts.err_denied');
+        $was = self::distinct();
+        $this->db->query("INSERT INTO app_config (config_key, config_value) VALUES ('clm_approval_distinct', :v) ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)", [':v' => $on ? '1' : '0']);
+        getAppConfig('x', null, true);
+        Auth::recordEvent($c['uid'] ?: null, 'clm_approval_distinct', 'app_config', null, ['old' => ['distinct' => $was], 'new' => ['distinct' => $on]]);
+    }
+
+    /** The rules left without a person of their own when each approver may answer for one rule only. */
+    private function unmatched(array $rules, array $people): array
+    {
+        $has = []; // person => index of the rule they answer for
+        $place = function (int $i, array &$seen) use (&$place, &$has, $rules, $people): bool {
+            foreach ($people as $uid) {
+                if (isset($seen[$uid]) || !$this->covers($rules[$i], $uid)) continue;
+                $seen[$uid] = true;
+                if (!isset($has[$uid]) || $place($has[$uid], $seen)) { $has[$uid] = $i; return true; }
+            }
+            return false;
+        };
+        $out = [];
+        foreach (array_keys($rules) as $i) { $seen = []; if (!$place($i, $seen)) $out[] = $rules[$i]; }
+        return $out;
+    }
+
+    /**
+     * The vendor's risks as our own records state them, "vendor id:risk,risk". Risks that come from outside feeds (rating,
+     * breach news, policy review) move by themselves and are left out.
+     */
+    public function riskKeys(int $contractId): string
+    {
+        $vid = (int)($this->db->fetchOne("SELECT vendor_request_id FROM contracts WHERE id = :id", [':id' => $contractId])['vendor_request_id'] ?? 0);
+        $f = $vid ? array_keys(ContractVendorRisk::profile($this->db, $vid)['factors'] ?? []) : [];
+        return $vid . ':' . implode(',', array_diff($f, ['weak_security', 'breach', 'privacy_policy']));
+    }
+
+    /** Another vendor, or a risk that was not there when approval was asked for? A risk that went away changes nothing. */
+    public function riskGrew(int $contractId, array $p): bool
+    {
+        if (!str_contains((string)($p['risk_keys'] ?? ''), ':')) return false; // asked for before this was recorded
+        [$v0, $k0] = explode(':', (string)$p['risk_keys'], 2);
+        [$v1, $k1] = explode(':', $this->riskKeys($contractId), 2);
+        return $v0 !== $v1 || (bool)array_diff(array_filter(explode(',', $k1)), explode(',', $k0));
     }
 
     /**
@@ -153,6 +210,7 @@ class ContractApprovalRouting
         // With no rule in play the legal side chose the approvers freely: nothing to hold the package to.
         if (!$this->bound($contract, (int)$p['id'])) return '';
         if (($p['terms_hash'] ?? null) !== null && $p['terms_hash'] !== '' && !hash_equals((string)$p['terms_hash'], self::termsHash($contract))) return 'contracts.err_ap_stale_terms';
+        if ($this->riskGrew((int)$contract['id'], $p)) return 'contracts.err_ap_stale_risk';
         if ($this->gaps($contract, (int)$p['id'])) return 'contracts.err_ap_rule_gap';
         return '';
     }

@@ -86,6 +86,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **Contracts: ask anyone to approve.** Legal can ask any active account by
+  name, such as a business owner. Someone without a contract role gets access to
+  that contract only: they read it in the browser and decide. Approval rules
+  still need a person with the role, and auditors cannot be asked.
+- **Contracts: a different person per approval rule.** A setting under CLM
+  Settings > Approval rules. When it is on, a member of two groups cannot answer
+  two rules of the same contract. It is off until switched on.
+- **Contracts: whose comments go out.** The comments card names the people who
+  are not users here and whose comments stay in the other party's copy.
+- **API: renewals without gaps.** `GET /contracts/renewals` returns `next_after`.
+  Sent back as `after`, it continues behind the last contract read, so a date
+  that changes between two pages no longer hides a contract. `offset` still
+  works.
 - **Contracts: tabs.** The contract page shows one part at a time: Overview,
   Document, AI review and risk, Approve and sign, Terms and renewal, Access and
   activity. Links and saved forms open the right tab; Show all shows the page
@@ -1095,6 +1108,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
   binary are removed from the image.
 
 ### Fixed
+- **Contracts: a new clause is a paragraph of its own.** A clause drafted with
+  the AI review's wording could end up inside an existing paragraph, although
+  "Add it as a new clause" was chosen. It now goes in as its own tracked
+  paragraph at the chosen place. Ready wording goes in as it reads, without an
+  AI request.
+- **Contracts: drafts left out stay in view.** A drafted clause that could not
+  go in with the others disappeared from the list. It is now listed with the
+  reason, and can be drafted again or taken off.
+- **Contracts: tracked changes show in "Review in browser".** The read-only page
+  hid them. Additions are underlined and deletions struck through.
+- **Contract approvals hold when the vendor changes.** Where a rule asks for the
+  approval, a new risk recorded for the vendor, or another vendor on the
+  contract, means asking again.
 - **Signed out during a long request.** The session ID could be renewed at the
   start of a long request, such as an AI review, and the page then used the old
   one. It is now renewed only when a page opens.

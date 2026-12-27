@@ -9325,6 +9325,18 @@ SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schem
   'DO 0');
 PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
 
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_approval_packages' AND column_name = 'risk_keys') = 0,
+  'ALTER TABLE `contract_approval_packages` ADD COLUMN `risk_keys` varchar(500) DEFAULT NULL COMMENT ''vendor id and its recorded risks when approval was asked for''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+   AND table_name = 'contract_approvals' AND column_name = 'by_name') = 0,
+  'ALTER TABLE `contract_approvals` ADD COLUMN `by_name` tinyint(1) NOT NULL DEFAULT 0 COMMENT ''asked by name, holds no contract role''',
+  'DO 0');
+PREPARE _stmt FROM @sql; EXECUTE _stmt; DEALLOCATE PREPARE _stmt;
+
 -- CLM execution evidence: rescission (asked for by one legal user, confirmed by another) and its own assurance value.
 SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
    AND table_name = 'contract_execution_evidence' AND column_name = 'rescind_reason') = 0,

@@ -1589,7 +1589,7 @@
     <ul>
         <li><strong>Review a version:</strong> each playbook clause gets a result (Meets our position, Acceptable fallback, Worse than our fallback, or Missing) with the quote it is based on. Changes since the last version are explained in plain words. A window shows each step and clause while the review runs.</li>
         <li><strong>Ask about this contract:</strong> type a question such as "Can the vendor change its prices without our consent?". The answer comes only from the contract, with quotes.</li>
-        <li><strong>Draft the edits:</strong> the AI turns a suggestion into exact edits. You check them, and the ones you keep become tracked changes in a new version. When several clauses have drafts, <strong>Drafted edits ready to apply</strong> applies the ones you tick together, in one version.</li>
+        <li><strong>Draft the edits:</strong> the AI turns a suggestion into exact edits. You check them, and the ones you keep become tracked changes in a new version. When several clauses have drafts, <strong>Drafted edits ready to apply</strong> applies the ones you tick together, in one version. A clause the contract does not have yet goes in as a paragraph of its own. A draft that can no longer go in, because its text has changed since, stays on the list: draft it again or take it off.</li>
     </ul>
     <p>Every quote is checked against the document, hidden text is never sent, and text in a contract that tries to instruct the AI is not followed but reported to you. AI review is not legal advice and can miss or misread terms.</p><p>Tracked changes made by your own side are marked as our change. You can keep, withdraw or reword them.</p>
     <h3>Vendor risk and "Add to document"</h3>
@@ -1653,7 +1653,7 @@
 
 <div class="doc-section" id="legal-clm-approval-rules">
     <h2>Approval Rules and Steps <span class="new-badge">New in 3.1.0</span></h2>
-    <p>Approval rules say who must approve a contract before it can be signed. They are kept on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Approval rules</span> by the people who manage contracts. With no rules, Legal chooses the approvers on the <span class="field-label">Approvals</span> card of a contract, and approval is needed only once it has been asked for.</p>
+    <p>Approval rules say who must approve a contract before it can be signed. They are kept on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Approval rules</span> by the people who manage contracts. With no rules, Legal chooses the approvers on the <span class="field-label">Approvals</span> card of a contract, and approval is needed only once it has been asked for. Legal can also ask anyone by name, such as the business owner. Someone without a contract role gets access to that contract only, to read it in the browser and decide; auditors cannot be asked.</p>
     <p>A rule reads: contracts of <em>a type</em> (or any type) worth <em>at least an amount</em> (or any amount) need the approval of <em>one named person</em>, or of <em>any one member of a group</em>, at <em>a step</em> from 1 to 5.</p>
     <ol class="steps">
         <li>On the Approval rules card, under Add a rule, give the rule a <span class="field-label">Name</span>, then choose the <span class="field-label">Contract type</span>, the amount (<span class="field-label">Worth at least</span>) and its <span class="field-label">Currency</span>, the <span class="field-label">Step</span> and who approves (<span class="field-label">Approval from</span>: a person or a group). Then click <span class="btn-label">Add rule</span>.</li>
@@ -1665,9 +1665,9 @@
     <ul>
         <li><strong>A rule cannot be skipped.</strong> Without an approver for every rule the request is refused, the requester cannot answer for a rule, and withdrawing a package does not lift what a rule requires.</li>
         <li><strong>Unknown value counts as over the amount.</strong> A contract with no value, or with a value in another currency than the rule's, is treated as needing the approval.</li>
-        <li><strong>Approval is tied to the terms.</strong> It covers the exact version and the contract's type, value and currency. When one of them changes, the package no longer counts and approval is asked for again.</li>
+        <li><strong>Approval is tied to the terms.</strong> It covers the exact version and the contract's type, value and currency. When one of them changes, the package no longer counts and approval is asked for again. The same holds when the contract's vendor changes, or a new risk is recorded for that vendor.</li>
         <li><strong>Checked twice.</strong> The rules are checked when the version is locked for signature and again when it is sent for signature (built-in e-signature, DocuSign or Acrobat Sign), against the contract and the rules as they are at that moment.</li>
-        <li><strong>Replacements keep their place.</strong> A replacement for an approver who left takes over the same step and rule.</li>
+        <li><strong>Replacements keep their place.</strong> A replacement for an approver who left takes over the same step and rule.</li><li><strong>A different person per rule, if you want it.</strong> Someone who belongs to two groups can answer two rules. Turn on <span class="field-label">Every rule needs a different person</span> on the Approval rules card to stop that.</li>
     </ul>
     <p>Adding, switching off and deleting a rule is written to the audit log.</p>
 </div>

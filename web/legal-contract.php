@@ -285,8 +285,13 @@ $clmRiskNewest = $clmRiskSt['newest'];
 $clmRiskCanAdd = $clmLegalSide && $clmCanUpload && $clmRiskNewest && $clmRiskNewest['mime_type'] !== ContractService::PDF;
 $clmRiskPick = ContractReviewService::pickable($clmRiskSt);
 $clmDrafts = $clmAiOn && $clmLegalSide && $clmCanUpload ? $clmAiSvc->pendingDrafts($clmId) : [];
+// Drafts that never went in and no longer fit, unless a later review found the clause covered.
+$clmRiskDone = array_column(array_filter($clmRiskProt, fn($p) => in_array($p['status'], ['meets', 'fallback'], true)), 'key');
+$clmDraftsLeft = $clmAiOn && $clmLegalSide && $clmCanUpload ? array_diff_key($clmAiSvc->leftDrafts($clmId), array_flip($clmRiskDone)) : [];
 $clmRunbooks = ContractRunbooks::forContract($db, $clmSvc, $clmRiskSt, $clm);
 $clmRbDomain = $clmRunbooks ? ContractRunbooks::vendorDomain($db, $clm) : '';
+// Where a drafted new clause goes, in words.
+$clmClausePlace = fn(string $at): string => $at === '' ? t('contracts.vr_after_auto') : t('contracts.sug_after_para', mb_strimwidth($at, 0, 120, '...'));
 $clmRiskAfterOpts = function (string $id) use ($clmRiskSt) {
     $h = '<label for="' . e($id) . '">' . e(t('contracts.vr_after')) . '</label><select id="' . e($id) . '" name="after"><option value="">' . e(t('contracts.vr_after_auto')) . '</option>';
     foreach ($clmRiskSt['paras'] as $i => $ptxt) $h .= '<option value="' . (int)$i . '">' . e(t('contracts.vr_after_para', $i + 1, mb_strimwidth(trim($ptxt), 0, 80, '...'))) . '</option>';
@@ -479,7 +484,7 @@ $fmtBytes = fn(int $b) => $b >= 1048576 ? sprintf('%.1f MB', $b / 1048576) : spr
 <?php require __DIR__ . '/includes/pages/legal-contract/cards/runbooks.php'; ?>
                 <?php endif; ?>
 
-                <?php if ($clmDrafts) require __DIR__ . '/includes/pages/legal-contract/cards/ai-drafts.php'; ?>
+                <?php if ($clmDrafts || $clmDraftsLeft) require __DIR__ . '/includes/pages/legal-contract/cards/ai-drafts.php'; ?>
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/vendor-risk.php'; ?>
                 <?php require __DIR__ . '/includes/pages/legal-contract/cards/insurance.php'; ?>
 

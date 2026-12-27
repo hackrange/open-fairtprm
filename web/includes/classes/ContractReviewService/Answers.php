@@ -63,7 +63,7 @@ trait ContractReviewServiceAnswers
         foreach ($indexes as $i) {
             $sg = $sugs[$i] ?? null;
             if (!is_array($sg) || empty($sg['applicable']) || !empty($sg['applied_version']) || self::cutEdit($sg)) throw new InvalidArgumentException('contracts.err_apply_none');
-            $para = $paras[(int)$sg['paragraph'] - 1] ?? null;
+            $para = isset($sg['clause']) ? '' : ($paras[(int)$sg['paragraph'] - 1] ?? null);
             if ($para === null) throw new RuntimeException('contracts.err_apply_not_found');
             $after = (string)$sg['after'];
             // A drafted edit's new text may be changed by legal before applying; where it goes never can.
@@ -71,10 +71,11 @@ trait ContractReviewServiceAnswers
                 $after = $this->draftWording($afters[$i], (string)$sg['before']);
                 if ($after !== (string)$sg['after']) $answer['suggestions'][$i]['after_applied'] = $after;
             }
-            $edits[] = ['paragraph' => $para, 'before' => (string)$sg['before'], 'after' => $after];
+            $edits[] = ['paragraph' => $para, 'before' => (string)$sg['before'], 'after' => $after]
+                     + (isset($sg['clause']) ? ['clause' => (string)$sg['clause'], 'at' => (string)($sg['at'] ?? '')] : []);
         }
         $author = mb_substr((string)($c['name'] ?? '') ?: 'Legal', 0, 120);
-        $bytes = ContractDocx::applyEdits($this->contracts->versionBytes($v), $edits, $author, gmdate('Y-m-d\TH:i:s\Z'));
+        $bytes = self::applyAll($this->contracts->versionBytes($v), $edits, $author, gmdate('Y-m-d\TH:i:s\Z'));
         $vid = $this->saveApplied($c, $contractId, $v, $bytes, count($edits));
         $no = (int)$this->contracts->version($contractId, $vid)['version_no'];
         foreach ($indexes as $i) $answer['suggestions'][$i]['applied_version'] = $no;

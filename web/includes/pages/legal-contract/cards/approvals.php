@@ -4,8 +4,8 @@
                     <p class="clm-small" style="margin-top:0;"><?php echo e(t('contracts.ap_help')); ?></p>
                     <?php if ($clmApCurrent && $clmApNewest): ?>
                     <?php if ($clmApStanding !== ''): ?>
-                    <div class="clm-banner clm-banner-err" id="apState" data-state="<?php echo $clmApStanding === 'contracts.err_ap_stale_terms' ? 'stale-terms' : 'rule-gap'; ?>"><?php
-                        echo e(t($clmApStanding === 'contracts.err_ap_stale_terms' ? 'contracts.ap_state_stale_terms' : 'contracts.ap_state_rule_gap')); ?></div>
+                    <div class="clm-banner clm-banner-err" id="apState" data-state="<?php echo ['contracts.err_ap_stale_terms' => 'stale-terms', 'contracts.err_ap_stale_risk' => 'stale-risk'][$clmApStanding] ?? 'rule-gap'; ?>"><?php
+                        echo e(t(['contracts.err_ap_stale_terms' => 'contracts.ap_state_stale_terms', 'contracts.err_ap_stale_risk' => 'contracts.ap_state_stale_risk'][$clmApStanding] ?? 'contracts.ap_state_rule_gap')); ?></div>
                     <?php elseif ($clmApCurrent['status'] === 'approved' && (int)$clmApCurrent['version_id'] === (int)$clmApNewest['id']): ?>
                     <div class="clm-banner clm-banner-ok" id="apState" data-state="approved"><?php echo e(t('contracts.ap_state_approved', (int)$clmApCurrent['version_no'])); ?></div>
                     <?php elseif ($clmApCurrent['status'] === 'approved'): ?>
@@ -104,7 +104,8 @@
                         <?php if ($clmPeople->any($clmCtx, 'approver', $clm)): ?>
                         <div style="margin:0 0 8px; max-width:520px;"><label class="clm-small" for="ap_people"><?php echo e(t($clmApRules ? 'contracts.ap_extra_pick' : 'contracts.ap_pick')); ?></label>
                             <?php $pp = ['id' => 'ap_people', 'name' => 'approvers[]', 'role' => 'approver', 'contract' => $clmId, 'multi' => ContractApprovalService::MAX_APPROVERS, 'required' => !$clmApRules];
-                            require __DIR__ . '/../people-picker.php'; ?></div>
+                            require __DIR__ . '/../people-picker.php'; ?>
+                            <p class="clm-small" id="apNamed"><?php echo e(t('contracts.ap_pick_named')); ?></p></div>
                         <label for="ap_note" style="display:block; font-size:12px; font-weight:600; color:#555;"><?php echo e(t('contracts.ap_note')); ?></label>
                         <textarea id="ap_note" name="note" maxlength="1000" rows="2" style="width:100%; margin-bottom:8px;"></textarea>
                         <button type="submit" class="clm-btn" id="apRequestBtn"><?php echo e(t('contracts.ap_request_btn')); ?></button>

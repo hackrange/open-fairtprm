@@ -62,6 +62,13 @@ trait ContractServiceCopies
         return $out;
     }
 
+    /** Drafts (question ids) legal took off the list because they could no longer go in. */
+    public function draftsDropped(int $contractId): array
+    {
+        $rows = $this->db->fetchAll("SELECT detail FROM contract_events WHERE contract_id = :c AND event = 'ai_draft_dropped'", [':c' => $contractId]);
+        return array_map(fn($r) => (int)(json_decode((string)$r['detail'], true)['question_id'] ?? 0), $rows);
+    }
+
     /** Clause keys added as protections (or replaced from the AI review), by the version number they were added in. */
     public function protectionsAdded(int $contractId): array
     {

@@ -24,18 +24,22 @@ class ContractPeople
         $this->svc = $svc ?: new ContractService($this->db);
     }
 
-    /** SQL on users u, fixed text only: active users of this kind (any, approver, legal_owner, procurement, procurement_owner). */
+    /** SQL on users u, fixed text only: active users of this kind (any, named, approver, legal_owner, procurement, procurement_owner). */
     public static function kindSql(string $kind): string
     {
         $ent = ContractPolicy::preset() === 'enterprise';
         $in = fn(array $g) => "EXISTS (SELECT 1 FROM user_acl_groups ug JOIN acl_groups g ON g.id = ug.group_id
                                 WHERE ug.user_id = u.id AND g.is_active = 1 AND g.group_name IN ('" . implode("','", $g) . "'))";
         $owner = $ent ? $in(['legal']) : '(u.is_admin = 1 OR ' . $in(['legal', 'administrator']) . ')';
+        $approver = $ent ? $in(['legal', 'procurement', 'cyber_tprm'])
+                         : '(u.is_admin = 1 OR u.is_super_admin = 1 OR ' . $in(ContractApprovalService::GROUPS) . ')';
         $who = match ($kind) {
             'any' => '1 = 1',
+            // Someone the legal side asks by name, a business owner for example. Auditors only read, and in the enterprise
+            // preset an administrator account alone still does not make an approver.
+            'named' => "($approver OR NOT (u.is_admin = 1 OR u.is_super_admin = 1 OR " . $in(['administrator', 'auditor']) . '))',
             // Enterprise preset: an administrator account alone does not make someone an approver or an owner.
-            'approver' => $ent ? $in(['legal', 'procurement', 'cyber_tprm'])
-                               : '(u.is_admin = 1 OR u.is_super_admin = 1 OR ' . $in(ContractApprovalService::GROUPS) . ')',
+            'approver' => $approver,
             'legal_owner' => $owner,
             'procurement' => $in(['procurement']),
             'procurement_owner' => '(' . $in(['procurement']) . " OR $owner)",
@@ -43,11 +47,13 @@ class ContractPeople
         return "u.is_active = 1 AND $who";
     }
 
-    /** Everyone of a kind, for the checks made when a choice is saved: id => row. */
-    public static function all(Database $db, string $kind): array
+    /** Everyone of a kind, for the checks made when a choice is saved: id => row. $ids: only these people. */
+    public static function all(Database $db, string $kind, ?array $ids = null): array
     {
         $out = [];
-        foreach ($db->fetchAll('SELECT u.id, u.full_name, u.username, u.email FROM users u WHERE ' . self::kindSql($kind) . ' ORDER BY u.full_name, u.username') as $r) $out[(int)$r['id']] = $r;
+        if ($ids === []) return [];
+        $only = $ids === null ? '' : ' AND u.id IN (' . implode(',', array_map('intval', $ids)) . ')';
+        foreach ($db->fetchAll('SELECT u.id, u.full_name, u.username, u.email FROM users u WHERE ' . self::kindSql($kind) . $only . ' ORDER BY u.full_name, u.username') as $r) $out[(int)$r['id']] = $r;
         return $out;
     }
 
@@ -73,7 +79,7 @@ class ContractPeople
     /** The people a field offers for this text, best match first. An empty text matches everyone (used to ask "is there anyone?"). */
     public function find(array $c, string $role, string $q, ?array $k, int $ref = 0, int $limit = self::LIMIT): array
     {
-        $kind = ['access' => 'any', 'read' => 'any', 'delegate' => 'procurement', 'handoff' => 'procurement', 'approver' => 'approver', 'rule' => 'approver', 'rule_setting' => 'approver',
+        $kind = ['access' => 'any', 'read' => 'any', 'delegate' => 'procurement', 'handoff' => 'procurement', 'approver' => 'named', 'rule' => 'approver', 'rule_setting' => 'approver',
                  'legal_owner' => 'legal_owner', 'procurement_owner' => 'procurement_owner'][$role] ?? '';
         $cid = (int)($k['id'] ?? 0); $p = []; $more = [];
         if ($role === 'access') {

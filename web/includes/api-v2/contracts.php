@@ -255,8 +255,23 @@ if ($method === 'GET' && $sub === 'renewals') {
     foreach (['limit' => '500', 'offset' => '0'] as $k => $d) if (!is_string($_GET[$k] ?? $d) || !ctype_digit($_GET[$k] ?? $d)) apiError(400, 'Invalid ' . $k);
     $limit = min(500, max(1, (int)($_GET['limit'] ?? 500)));
     $offset = min(1000000, (int)($_GET['offset'] ?? 0));
-    $all = array_map(fn($r) => (int)$r['id'], $clmRenew->upcoming((int)$within));
-    $ids = array_slice($all, $offset, $limit);
+    // Pages by position (offset) can skip a contract when a date changes in between; 'after' continues behind the last one read.
+    $after = $_GET['after'] ?? '';
+    if ($after !== '' && (!is_string($after) || !preg_match('/^(\d{4}-\d{2}-\d{2})\.(\d{1,10})$/', $after, $am))) apiError(400, 'Invalid after');
+    $keys = [];
+    foreach ($clmRenew->upcoming((int)$within) as $r) $keys[(int)$r['id']] = ContractRenewalService::pageKey($r);
+    $all = array_keys($keys);
+    if ($after !== '') {
+        $from = [$am[1], (int)$am[2]];
+        $rest = array_values(array_filter($all, fn($id) => [$keys[$id], $id] > $from));
+        usort($rest, fn($a, $b) => [$keys[$a], $a] <=> [$keys[$b], $b]);
+        $ids = array_slice($rest, 0, $limit);
+        $more = count($rest) > $limit;
+    } else {
+        $ids = array_slice($all, $offset, $limit);
+        $more = $offset + $limit < count($all);
+    }
+    $last = $ids ? end($ids) : 0;
     $rows = [];
     if ($ids) {
         [$vis, $vp] = ContractPolicy::actorScope('c');
@@ -264,7 +279,7 @@ if ($method === 'GET' && $sub === 'renewals') {
         foreach ($ids as $id) if (isset($byId[$id])) $rows[] = apiClmOut($byId[$id]);
     }
     apiSuccess(['data' => $rows, 'total' => count($all), 'within_days' => (int)$within, 'limit' => $limit, 'offset' => $offset,
-                'next_offset' => $offset + $limit < count($all) ? $offset + $limit : null]);
+                'next_offset' => $after === '' && $more ? $offset + $limit : null, 'next_after' => $more ? $keys[$last] . '.' . $last : null]);
 }
 
 if ($sub !== null && !ctype_digit((string)$sub)) apiError(404, 'Contract resource not found');
