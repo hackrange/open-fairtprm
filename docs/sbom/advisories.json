@@ -1,8 +1,8 @@
 {
  "summary": {
-  "checked": "2026-12-28T14:22:08Z",
+  "checked": "2026-12-28T16:37:07Z",
   "database_built": "2026-12-28T06:27:11Z",
-  "image": "sha256:930e3b4b876e36bab9047e6d547a1118ec1ab807cdec1eb345d7ae3776283e8f",
+  "image": "sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931",
   "version": "v3.1.0",
   "result": "pass",
   "problems": [],
@@ -42,8 +42,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261228T142208Z-930e3b4b876e",
-  "snapshot_id": "4300317641d29d0d409a",
+  "scan_id": "20261228T163707Z-8305678aa5ae",
+  "snapshot_id": "5522ba6a45a09491431f",
   "unique_cves": 218
  },
  "advisories": [
@@ -30256,7 +30256,7 @@
    "id": "CVE-2026-155025",
    "severity": "Medium",
    "component": "sudo",
-   "version": "1.9.17p2-1ubuntu3.3",
+   "version": "1.9.17p2-1ubuntu3.4",
    "kind": "os",
    "reachability": "direct",
    "fixed_in": [],
@@ -30277,7 +30277,7 @@
    "epss_percentile": 0.20399,
    "kev": false,
    "source_package": "sudo",
-   "purl": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04",
+   "purl": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.4?arch=amd64&distro=ubuntu-26.04",
    "gate": null,
    "gate_id": null,
    "status": "affected-no-fix"
@@ -30286,7 +30286,7 @@
    "id": "CVE-2026-155918",
    "severity": "Medium",
    "component": "sudo",
-   "version": "1.9.17p2-1ubuntu3.3",
+   "version": "1.9.17p2-1ubuntu3.4",
    "kind": "os",
    "reachability": "direct",
    "fixed_in": [],
@@ -30307,7 +30307,7 @@
    "epss_percentile": 0.21362,
    "kev": false,
    "source_package": "sudo",
-   "purl": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04",
+   "purl": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.4?arch=amd64&distro=ubuntu-26.04",
    "gate": null,
    "gate_id": null,
    "status": "affected-no-fix"
@@ -32901,18 +32901,18 @@
   }
  ],
  "snapshot": {
-  "id": "4300317641d29d0d409a",
-  "scan_id": "20261228T142208Z-930e3b4b876e",
+  "id": "5522ba6a45a09491431f",
+  "scan_id": "20261228T163707Z-8305678aa5ae",
   "product": "fairtprm",
   "version": "v3.1.0",
-  "image_id": "sha256:930e3b4b876e36bab9047e6d547a1118ec1ab807cdec1eb345d7ae3776283e8f",
+  "image_id": "sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:930e3b4b876e36bab9047e6d547a1118ec1ab807cdec1eb345d7ae3776283e8f"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "image_built": "2026-12-28T14:20:27Z",
-  "scanned": "2026-12-28T14:22:08Z",
+  "image_built": "2026-12-28T16:35:28Z",
+  "scanned": "2026-12-28T16:37:07Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
@@ -33152,7 +33152,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-28T14:22:08Z",
+   "retrieved": "2026-12-28T16:37:07Z",
    "published": "2026-12-28T06:27:11Z",
    "records": null,
    "sha256": null,
@@ -33283,7 +33283,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 48 now, 48 at 20261228T112230Z-67dd4da75d04 (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 48 now, 48 at 20261228T154314Z-bbe89ae1f8fc (image changed (same tag, new digest))",
    "exceptions": []
   },
   {
@@ -34328,7 +34328,7 @@
    ],
    "next_action": "no distribution fix to install; applicability under investigation",
    "packages": [
-    "sudo 1.9.17p2-1ubuntu3.3"
+    "sudo 1.9.17p2-1ubuntu3.4"
    ],
    "source_packages": [
     "sudo"
@@ -34347,7 +34347,7 @@
    ],
    "next_action": "no distribution fix to install; applicability under investigation",
    "packages": [
-    "sudo 1.9.17p2-1ubuntu3.3"
+    "sudo 1.9.17p2-1ubuntu3.4"
    ],
    "source_packages": [
     "sudo"
@@ -35030,9 +35030,9 @@
   "expired": 0
  },
  "changes": {
-  "baseline": "20261228T112230Z-67dd4da75d04",
-  "baseline_image": "sha256:67dd4da75d040bb54260c579bd52af7e1d6b9a6b17bdada4f74860bfe81fe6a6",
-  "baseline_checked": "2026-12-28T11:22:30Z",
+  "baseline": "20261228T154314Z-bbe89ae1f8fc",
+  "baseline_image": "sha256:bbe89ae1f8fcad99b451fb48731178390d04611dc11280062a7c891a529193c8",
+  "baseline_checked": "2026-12-28T15:43:14Z",
   "basis": "image changed (same tag, new digest)",
   "comparable": true,
   "image_changed": true,
@@ -35068,7 +35068,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261228T142208Z-930e3b4b876e.json",
+  "record": "history/20261228T163707Z-8305678aa5ae.json",
   "repeat_of_recorded_snapshot": false
  }
 }

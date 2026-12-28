@@ -112,6 +112,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - **Improved: Clean copies for signature (CLM).** A clean copy is compared with
   the version it was made from, tables, headers and notes included, and is not
   locked when a word differs. The message shows the first difference.
+- **Fixed: a clean copy that lost a space passed the comparison (CLM).** "Now
+  here" and "nowhere" counted as the same wording, because words were compared
+  without the spaces between them. They are now compared word by word. Wider
+  spaces and other paragraph breaks still do not count as a difference.
+- **Fixed: script errors from sidebar icons.** Leaving a page before its menu
+  icons were loaded wrote errors to the browser console. The menu was never
+  affected.
 - **New: Search contracts by term (CLM).** Legal > Search by term finds signed
   contracts by what they say: who has to tell us about a security incident
   within 48 hours, which liability caps are below an amount, which contracts

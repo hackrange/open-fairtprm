@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:4c21cb19-bbbe-51fa-a7f4-bec9c2341481",
+ "serialNumber": "urn:uuid:5d650151-f413-5449-ab57-1c1148652658",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-28T14:20:27Z",
+  "timestamp": "2026-12-28T16:35:28Z",
   "tools": {
    "components": [
     {
@@ -25,16 +25,16 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3A930e3b4b876e36bab9047e6d547a1118ec1ab807cdec1eb345d7ae3776283e8f?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3A8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:930e3b4b876e36bab9047e6d547a1118ec1ab807cdec1eb345d7ae3776283e8f"
+    "value": "sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "6aaea549b6cc0b5a21390c50876184aa461f8c2c7fedd78b9dcd4c56c402b693"
+    "value": "ab8e9bdb8c0ba4fc0506434a62c74c4259f0d83434492a6baf8921ee87f43c7b"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
@@ -30750,11 +30750,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04&package-id=c7add75aa724553c",
+   "bom-ref": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.4?arch=amd64&distro=ubuntu-26.04&package-id=f58dcbd16934afdc",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "sudo",
-   "version": "1.9.17p2-1ubuntu3.3",
+   "version": "1.9.17p2-1ubuntu3.4",
    "licenses": [
     {
      "license": {
@@ -30797,8 +30797,8 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:sudo:sudo:1.9.17p2-1ubuntu3.3:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04",
+   "cpe": "cpe:2.3:a:sudo:sudo:1.9.17p2-1ubuntu3.4:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.4?arch=amd64&distro=ubuntu-26.04",
    "properties": [
     {
      "name": "fairtprm:reachability",
@@ -32456,7 +32456,7 @@
     "pkg:deb/ubuntu/sensible-utils@0.0.26build1?arch=all&distro=ubuntu-26.04&package-id=5928d565ec7bed39",
     "pkg:deb/ubuntu/socat@1.8.1.1-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=e278c4c20e368e81",
     "pkg:deb/ubuntu/sudo-common@1.2ubuntu?arch=all&distro=ubuntu-26.04&package-id=ec29b68e5c60e756",
-    "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04&package-id=c7add75aa724553c",
+    "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.4?arch=amd64&distro=ubuntu-26.04&package-id=f58dcbd16934afdc",
     "pkg:deb/ubuntu/systemd@259.9-0ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=37b40456fe0dd781",
     "pkg:deb/ubuntu/sysvinit-utils@3.15-5ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=2efa561f590b237d&upstream=sysvinit",
     "pkg:deb/ubuntu/tar@1.35%2Bdfsg-4ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=56718c8614b6bb4b",
@@ -35160,7 +35160,7 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.3?arch=amd64&distro=ubuntu-26.04&package-id=c7add75aa724553c",
+   "ref": "pkg:deb/ubuntu/sudo@1.9.17p2-1ubuntu3.4?arch=amd64&distro=ubuntu-26.04&package-id=f58dcbd16934afdc",
    "dependsOn": [
     "pkg:deb/ubuntu/libapparmor1@5.0.2-0ubuntu1~26.04.1?arch=amd64&distro=ubuntu-26.04&package-id=aca053b31a76d10f&upstream=apparmor",
     "pkg:deb/ubuntu/libaudit1@1%3A4.1.2-1ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=8e11b230a2fb228c&upstream=audit",

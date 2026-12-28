@@ -1,5 +1,5 @@
 {
- "image": "sha256:930e3b4b876e36bab9047e6d547a1118ec1ab807cdec1eb345d7ae3776283e8f",
+ "image": "sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -2663,7 +2663,7 @@
    "source": "socat"
   },
   "sudo": {
-   "version": "1.9.17p2-1ubuntu3.3",
+   "version": "1.9.17p2-1ubuntu3.4",
    "class": "direct",
    "evidence": [
     "/usr/bin/sudo: crontab install and Apache reload (cron-jobs.php, version helpers)"

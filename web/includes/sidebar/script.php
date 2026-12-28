@@ -5,7 +5,7 @@
 <script nonce="<?php echo cspNonce(); ?>">
 // Inline sidebar SVG icons so stroke="currentColor" inherits --nav-font-color
 document.querySelectorAll('.sidebar .icon img').forEach(function(img) {
-    fetch(img.getAttribute('src')).then(function(r){return r.text()}).then(function(svg) {
+    fetch(img.getAttribute('src')).then(function(r){return r.ok ? r.text() : ''}).then(function(svg) {
         var span = document.createElement('span');
         span.innerHTML = svg.trim();
         var el = span.querySelector('svg');
@@ -15,7 +15,7 @@ document.querySelectorAll('.sidebar .icon img').forEach(function(img) {
             el.removeAttribute('class');
             img.parentNode.replaceChild(el, img);
         }
-    });
+    }).catch(function() { /* the plain picture stays, for example when the page is left meanwhile */ });
 });
 
 // Module collapse state — persists via localStorage

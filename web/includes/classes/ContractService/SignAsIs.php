@@ -118,8 +118,8 @@ trait ContractServiceSignAsIs
     }
 
     /**
-     * Two texts with the same words in the same order, or an error that shows where they part. Spaces and paragraph breaks
-     * do not count: accepting a deleted break joins two paragraphs. A header or footer that repeats another is read once.
+     * Two texts with the same words in the same order, or an error that shows where they part. How wide a space is and where
+     * a paragraph ends do not count; a space that is gone does ("now here", "nowhere"). A header or footer that repeats another is read once.
      */
     public static function sameWording(array $from, array $copy): void
     {
@@ -134,7 +134,7 @@ trait ContractServiceSignAsIs
             return $out;
         };
         [$a, $b] = [$words($from), $words($copy)];
-        if (implode('', $a) === implode('', $b)) return;
+        if ($a === $b) return;
         for ($i = 0; isset($a[$i], $b[$i]) && $a[$i] === $b[$i]; $i++);
         $show = fn(array $w) => '"' . mb_substr(implode(' ', array_slice($w, max(0, $i - 6), 16)), 0, 160) . '"';
         throw new ContractCleanCopyError($show($a) . ' / ' . $show($b));
