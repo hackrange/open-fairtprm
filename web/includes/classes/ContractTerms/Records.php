@@ -226,7 +226,12 @@ trait ContractTermsRecords
         foreach ($this->db->fetchAll("SELECT DISTINCT term_key FROM contract_terms WHERE voided_at IS NULL AND contract_id IN ($in)
                                         AND (scope_contract_id IS NULL OR scope_contract_id = :x) ORDER BY term_key", [':x' => $contractId]) as $r) {
             $res = $this->resolve($c, $contractId, $r['term_key'], $asOf);
-            if ($res['state'] !== 'hidden') $keys[$r['term_key']] = $res;
+            if ($c !== null && !self::toldRestricted($c)) {
+                // Somebody who is not told about restricted agreements sees what they would see if there were none.
+                if (!$res['unconfirmed'] && in_array($res['state'], ['hidden', 'none'], true)) continue;
+                if ($res['state'] === 'hidden') $res['state'] = 'none';
+            }
+            $keys[$r['term_key']] = $res;
         }
         return $keys;
     }

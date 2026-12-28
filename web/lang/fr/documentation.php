@@ -1930,6 +1930,17 @@
     <p>Le service juridique peut mettre un texte hors service, pour que personne ne puisse plus le choisir, ou le retirer avec un motif lorsqu'il n'aurait pas dû être utilisé. Les contrats qui le contiennent restent tels quels : ouvrez la liste des contrats sous le texte et vérifiez-les.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-term-search">
+    <h2>Rechercher des contrats par condition <span class="new-badge">Nouveau en 3.1.0</span></h2>
+    <p><strong>Juridique &rarr; Recherche par condition</strong> répond à des questions sur tous les contrats signés à la fois, par exemple qui doit nous signaler un incident de sécurité dans les 48 heures. Choisissez une condition, puis un critère comme "au plus 48", et qui doit s'en charger. La recherche utilise les conditions que le service juridique a enregistrées et confirmées sur la page du contrat. Elle ne lit pas les documents et ne recherche pas les obligations.</p>
+    <ul>
+        <li><strong>Correspondances.</strong> La condition qui régit le contrat aujourd'hui répond à la recherche. Une commande sans condition propre suit son contrat-cadre, et un avenant remplace ce qu'il modifie, exactement comme sur la carte des conditions en vigueur.</li>
+        <li><strong>À vérifier à la main.</strong> Les données ne permettent pas de trancher : des mentions différentes sans rien qui indique laquelle s'applique, un accord restreint que vous ne pouvez pas ouvrir, un montant dans une autre devise, ou aucun responsable indiqué.</li>
+        <li><strong>Aucune condition confirmée.</strong> Rien de confirmé n'est enregistré. Lisez cette liste comme un travail à faire, pas comme un "non".</li>
+    </ul>
+    <p>La recherche porte sur les contrats en vigueur. Cochez la case pour inclure les contrats terminés. Vous ne voyez que les contrats que vous pouvez ouvrir. "CSV" exporte la liste affichée, avec le passage cité et son emplacement, et l'export est inscrit au journal d'audit.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politique d'accès aux contrats <span class="new-badge">Nouveau dans 3.1.0</span></h2>
     <p>Une seule politique détermine qui peut lire, examiner et gérer les contrats. Chaque page, liste, téléchargement de fichier, chiffre du tableau de bord, e-mail et appel API interroge cette même politique, de sorte qu'une personne ne voit jamais à un endroit ce qui lui est refusé à un autre. Définissez-la sur la page Contrats sous <span class="menu-label">Paramètres CLM</span> &rarr; <span class="menu-label">Politique d'accès</span>.</p>
@@ -2615,6 +2626,7 @@
                     <a href="#legal-clm-obligations">Obligations après la signature</a>
                     <a href="#legal-clm-credits">Crédits de service en cas d'indisponibilité</a>
                     <a href="#legal-clm-library">Modèles et clauses approuvées</a>
+                    <a href="#legal-clm-term-search">Rechercher des contrats par condition</a>
                     <a href="#legal-clm-access">Politique d'accès aux contrats</a>
                     <a href="#legal-clm-account-changes">Tâches lors d'un changement de compte</a>
                     <a href="#legal-clm-import">Importation de contrats</a>

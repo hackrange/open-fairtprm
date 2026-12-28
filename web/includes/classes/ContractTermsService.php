@@ -25,10 +25,12 @@
  *    entirely, so they cannot tell that a restricted agreement exists.
  */
 require_once __DIR__ . '/ContractTerms/Records.php';
+require_once __DIR__ . '/ContractTerms/Portfolio.php';
 
 class ContractTermsService
 {
     use ContractTermsRecords;
+    use ContractTermsPortfolio;
 
     const KINDS = ['amends', 'supersedes', 'incorporates', 'renews', 'applies_to'];
     // Kinds through which the acting agreement's terms take precedence over the target's.
@@ -142,19 +144,31 @@ class ContractTermsService
                    AND (t.scope_contract_id IS NULL OR t.scope_contract_id = :x)
                    AND (t.effective_from IS NULL OR t.effective_from <= :d1) AND (t.effective_to IS NULL OR t.effective_to >= :d2)
                  ORDER BY t.id", [':k' => $key, ':x' => $contractId, ':d1' => $asOf, ':d2' => $asOf]);
-        $cand = []; $unconfirmed = 0;
+        $sees = fn(array $r): bool => ContractPolicy::sees($this->db, $ctx, ['id' => (int)$r['contract_id'], 'restricted' => (int)$r['restricted'], 'legal_owner_id' => $r['legal_owner_id']]);
+        return $this->decide($ctx, $contractId, $rows, $rels, $this->lineCut($lineage) || self::circle($reach, $rels, $contractId), $sees, $asOf);
+    }
+
+    /**
+     * The rules themselves, for one contract: $rows are the terms that reach it (by id), $rels the relations in effect, $cut whether
+     * the line of agreements could not be read to its end, $sees whether the user may open the agreement a row comes from.
+     */
+    private function decide(?array $ctx, int $contractId, array $rows, array $rels, bool $cut, callable $sees, string $asOf): array
+    {
+        $out = ['state' => 'none', 'value' => null, 'standing' => [], 'overridden' => [], 'unconfirmed' => 0, 'as_of' => $asOf, 'cut' => $cut];
+        $told = $ctx === null || self::toldRestricted($ctx);
+        $cand = [];
         foreach ($rows as $r) {
             if (!in_array($r['source_status'], self::SIGNED, true)) continue;
-            if ($r['status'] !== 'confirmed') { $unconfirmed++; continue; }
-            $cand[(int)$r['id']] = $r;
+            if ($r['status'] === 'confirmed') $cand[(int)$r['id']] = $r;
+            // Somebody who is not told about a restricted agreement does not learn of its drafts either.
+            elseif ($told || $sees($r)) $out['unconfirmed']++;
         }
-        $out = $none; $out['unconfirmed'] = $unconfirmed;
-        $out['cut'] = $this->lineCut($lineage) || self::circle($reach, $rels, $contractId);
-        if (!$cand && !$out['cut']) return $out;
-        foreach ($cand as $r) {
-            if (!ContractPolicy::sees($this->db, $ctx, ['id' => (int)$r['contract_id'], 'restricted' => (int)$r['restricted'], 'legal_owner_id' => $r['legal_owner_id']])) {
-                return ['state' => self::toldRestricted($ctx) ? 'restricted' : 'hidden'] + $out;
-            }
+        if (!$cand && !$cut) return $out;
+        $open = array_filter($cand, $sees);
+        if (count($open) < count($cand)) {
+            // "Not confirmed yet" is only true for a reader when no confirmed term is open to them.
+            if (!$told && $open) $out['unconfirmed'] = 0;
+            return ['state' => $told ? 'restricted' : 'hidden'] + $out;
         }
         $over = [];
         foreach ($cand as $i => $a) {
@@ -175,7 +189,7 @@ class ContractTermsService
         $out['overridden'] = array_values(array_intersect_key($cand, $over));
         $sig = array_unique(array_map(fn($r) => self::valueKey($r), $standing));
         // The line of agreements is not complete or runs in a circle: whatever was found may not be the whole answer.
-        if ($out['cut']) $out['state'] = 'conflict';
+        if ($cut) $out['state'] = 'conflict';
         elseif (count($sig) === 1) { $out['state'] = 'ok'; $out['value'] = $standing[0]; }
         else $out['state'] = 'conflict';
         return $out;

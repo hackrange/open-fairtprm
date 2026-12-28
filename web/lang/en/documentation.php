@@ -1930,6 +1930,17 @@
     <p>Legal can retire a text, so that nobody can choose it any more, or withdraw it with a reason when it should not have been used. Contracts that have it stay as they are: open the list of contracts under the text and check them.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-term-search">
+    <h2>Search contracts by term <span class="new-badge">New in 3.1.0</span></h2>
+    <p><strong>Legal &rarr; Search by term</strong> answers questions about all signed contracts at once, such as who has to tell us about a security incident within 48 hours. Choose a term, then a condition such as "at most 48", and who must do it. The search uses the terms that Legal has recorded and confirmed on the contract page. It does not read the documents, and it does not search obligations.</p>
+    <ul>
+        <li><strong>Matches.</strong> The term that governs the contract today meets the search. An order without a term of its own is answered by its master agreement, and an amendment replaces what it amends, exactly as on the Effective terms card.</li>
+        <li><strong>To check by hand.</strong> The record does not settle the question: different statements with nothing that says which one governs, a restricted agreement you cannot open, an amount in another currency, or nobody named as responsible.</li>
+        <li><strong>No confirmed term.</strong> Nothing confirmed is on record. Read this list as work to do, not as a "no".</li>
+    </ul>
+    <p>The search covers contracts in force. Tick the box to include contracts that have ended. You only see contracts you may open. "CSV" exports the list you are looking at, with the quoted passage and where it is, and the export is written to the audit log.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Contract Access Policy <span class="new-badge">New in 3.1.0</span></h2>
     <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Access policy</span>.</p>
@@ -2615,6 +2626,7 @@
                     <a href="#legal-clm-obligations">Obligations after signature</a>
                     <a href="#legal-clm-credits">Service credits for downtime</a>
                     <a href="#legal-clm-library">Templates and approved clauses</a>
+                    <a href="#legal-clm-term-search">Search contracts by term</a>
                     <a href="#legal-clm-access">Contract Access Policy</a>
                     <a href="#legal-clm-account-changes">Duties When Accounts Change</a>
                     <a href="#legal-clm-import">Importing Contracts</a>

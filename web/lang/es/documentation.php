@@ -1930,6 +1930,17 @@
     <p>El departamento jurídico puede dejar un texto fuera de uso, para que nadie más lo elija, o retirarlo con un motivo cuando no debería haberse usado. Los contratos que lo contienen no cambian: abra la lista de contratos debajo del texto y revíselos.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-term-search">
+    <h2>Buscar contratos por término <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p><strong>Jurídico &rarr; Buscar por término</strong> responde preguntas sobre todos los contratos firmados a la vez, como quién debe avisarnos de un incidente de seguridad en 48 horas. Elija un término, luego una condición como "como máximo 48" y quién debe hacerlo. La búsqueda usa los términos que Legal ha registrado y confirmado en la página del contrato. No lee los documentos ni busca obligaciones.</p>
+    <ul>
+        <li><strong>Coincidencias.</strong> El término que rige hoy el contrato cumple la búsqueda. Un pedido sin término propio se responde con su acuerdo marco, y una enmienda reemplaza lo que modifica, igual que en la tarjeta de términos vigentes.</li>
+        <li><strong>Para revisar a mano.</strong> El registro no resuelve la pregunta: declaraciones distintas sin nada que indique cuál rige, un acuerdo restringido que no puede abrir, un importe en otra moneda o nadie indicado como responsable.</li>
+        <li><strong>Sin término confirmado.</strong> No hay nada confirmado en el registro. Lea esta lista como trabajo pendiente, no como un "no".</li>
+    </ul>
+    <p>La búsqueda abarca los contratos vigentes. Marque la casilla para incluir los que han terminado. Solo ve los contratos que puede abrir. "CSV" exporta la lista que está viendo, con el pasaje citado y su ubicación, y la exportación queda en el registro de auditoría.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Política de acceso a los contratos <span class="new-badge">Nuevo en 3.1.0</span></h2>
     <p>Una sola política decide quién puede leer, revisar y gestionar los contratos. Cada página, lista, descarga de archivo, cifra del panel, correo y llamada a la API consulta la misma política, de modo que una persona nunca ve en un lugar lo que se le niega en otro. Configúrela en la página Contratos, en <span class="menu-label">Configuración de CLM</span> &rarr; <span class="menu-label">Política de acceso</span>.</p>
@@ -2615,6 +2626,7 @@
                     <a href="#legal-clm-obligations">Obligaciones después de la firma</a>
                     <a href="#legal-clm-credits">Créditos de servicio por interrupciones</a>
                     <a href="#legal-clm-library">Plantillas y cláusulas aprobadas</a>
+                    <a href="#legal-clm-term-search">Buscar contratos por término</a>
                     <a href="#legal-clm-access">Política de acceso a los contratos</a>
                     <a href="#legal-clm-account-changes">Tareas cuando cambian las cuentas</a>
                     <a href="#legal-clm-import">Importar contratos</a>

@@ -86,6 +86,26 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **New: Search contracts by term (CLM).** Legal > Search by term finds signed
+  contracts by what they say: who has to tell us about a security incident
+  within 48 hours, which liability caps are below an amount, which contracts
+  name a governing law. Choose a term, a condition and who must do it. Each
+  contract is answered with the term that governs it today, as on the contract
+  page: an order follows its master agreement, and an amendment replaces what
+  it amends. The answer comes in three lists, so that a gap is never read as a
+  "no": matches; contracts to check by hand (statements that disagree, a
+  restricted agreement, another currency, nobody named as responsible); and
+  contracts with no confirmed term. Every row quotes its passage, and each list
+  can be exported. Only terms that Legal has confirmed are searched, and only
+  contracts the user may open.
+- **Fixed: Dark mode on contract pages.** Search by term, Obligations, Service
+  credits, Templates and clauses, NDAs, employee NDAs, My CLM Tasks and the
+  pages behind them, and the "Access denied" page, kept white cards with pale
+  text in dark mode.
+- **Fixed: Unconfirmed terms of a restricted agreement.** The Effective terms
+  card told readers outside Legal and Procurement that an unconfirmed term was
+  on record when it came from a restricted agreement above the contract. It now
+  says nothing, as it already did for confirmed terms.
 - **Contracts: self-service NDAs for other companies.** Procurement, Cyber TPRM
   and Legal invite a company to a mutual NDA before it is a vendor. The contact
   confirms an emailed code, enters the company's name and address, reads the

@@ -74,6 +74,7 @@ trait LockdownSafePaths
         '/legal-service-credits.php',
         '/legal-templates.php',
         '/contract-library.php',
+        '/contract-terms.php',
         '/contract-portal.php',
         '/contract-portal-edit.php',
         '/nda.php',

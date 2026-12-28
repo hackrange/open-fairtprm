@@ -10,13 +10,7 @@ $tmStated = $tmSvc->stated($clmId);
 $tmRels = $tmSvc->relationsOf($clmCtx, $clmId);
 $tmFamily = $tmSvc->family($clmCtx, $clmId);
 $tmBelow = $clmLegalSide ? array_intersect_key($tmFamily, array_flip($tmSvc->below($clmId))) : [];
-$tmVal = function (array $r): string {
-    if ($r['value_num'] === null) return (string)$r['value_text'];
-    $n = rtrim(rtrim(number_format((float)$r['value_num'], 4, '.', ','), '0'), '.');
-    $u = (string)$r['unit'];
-    $label = in_array($u, ['hours', 'days', 'percent'], true) ? t('contracts.tm_u_' . $u, $n) : $n . ' ' . $u;
-    return $label . ((string)$r['value_text'] !== '' ? ' (' . $r['value_text'] . ')' : '');
-};
+$tmVal = fn(array $r): string => ContractTermSearch::show($r);
 $tmSrc = function (array $r) use ($clmId): string {
     $title = (int)$r['contract_id'] === $clmId ? t('contracts.tm_this_contract') : (string)$r['source_title'];
     return '<a href="legal-contract.php?id=' . (int)$r['contract_id'] . '#terms">' . e($title) . '</a>, ' . e((string)$r['source_locator']);

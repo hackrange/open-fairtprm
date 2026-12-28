@@ -21,6 +21,9 @@ html[data-theme="dark"] code, html[data-theme="dark"] pre, html[data-theme="dark
 html[data-theme="dark"] ::-webkit-scrollbar-track { background: #16181d; }
 html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a404c; }
 html[data-theme="dark"] iframe { color-scheme: light; }
+/* The "Access denied" page, whose styles are built in PHP (accessDeniedPage). */
+html[data-theme="dark"] body > .denied { background: #161616; border-left-color: #363739; border-right-color: #363739; border-bottom-color: #363739; }
+html[data-theme="dark"] body > .denied p { color: #a9adb5; }
 
 html[data-theme="dark"] .sidebar .sb-group-head { color: var(--nav-font-color) }
 html[data-theme="dark"] .sidebar .sb-group-head:hover { background: rgba(255, 255, 255, 0.1) }

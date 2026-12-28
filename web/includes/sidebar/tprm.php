@@ -180,7 +180,7 @@
         $_legalNav = $_legalCcpaOn || $_legalClmOn;
     ?>
     <?php if ($_legalNav): ?>
-    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts', 'legal_clm_dashboard']) ? ' open' : ''; ?>>
+    <details class="sidebar-section"<?php echo $_isActive(['legal_ccpa', 'legal_contracts', 'legal_clm_dashboard', 'contract_terms', 'legal_obligations', 'legal_service_credits', 'legal_templates']) ? ' open' : ''; ?>>
         <summary class="sidebar-section-title"><?php echo e(t('nav.section.legal')); ?><?php if (($_ctReview ?? 0) > 0): ?><span class="nav-inside" data-n="<?php echo (int)$_ctReview; ?>" title="<?php echo e(t('nav.contracts_waiting', $_ctReview)); ?>"></span><?php endif; ?><?php echo navSettingsGear('nav.section.legal'); ?></summary>
         <ul class="sidebar-nav">
             <?php if ($_legalClmOn): ?>
@@ -195,6 +195,12 @@
                 <a href="legal-clm-dashboard.php"<?php echo $_isActive('legal_clm_dashboard') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/bar-chart-square-02.svg" alt="" width="18" height="18"></span>
                     <span><?php echo e(t('nav.clm_dashboard')); ?></span>
+                </a>
+            </li>
+            <li>
+                <a href="contract-terms.php" id="navContractTerms"<?php echo $_isActive('contract_terms') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/search-refraction.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('contracts.ts_heading')); ?></span>
                 </a>
             </li>
             <li>

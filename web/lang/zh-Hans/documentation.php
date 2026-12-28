@@ -1930,6 +1930,17 @@
     <p>法务部可以停用文本，使任何人都不能再选择它；如果本不应使用，也可以注明原因后撤回。已包含它的合同保持不变：请打开文本下方的合同列表并逐一检查。</p>
 </div>
 
+<div class="doc-section" id="legal-clm-term-search">
+    <h2>按条款搜索合同 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p><strong>法务 &rarr; 按条款搜索</strong> 可一次回答有关所有已签署合同的问题，例如谁必须在 48 小时内向我们通知安全事件。先选择条款，再选择条件（例如"最多 48"）以及负责方。搜索使用法务在合同页面上记录并确认的条款。它不读取文档，也不搜索义务。</p>
+    <ul>
+        <li><strong>符合。</strong>当前适用于该合同的条款符合搜索。没有自身条款的订单以其主协议作答，修订协议取代其所修改的内容，与生效条款卡片完全一致。</li>
+        <li><strong>需人工核对。</strong>记录无法给出答案：有不同的表述且没有说明以哪一个为准、有您无法打开的受限协议、金额使用其他货币，或没有指明负责方。</li>
+        <li><strong>没有已确认的条款。</strong>记录中没有已确认的内容。请把此列表视为待办工作，而不是"没有"。</li>
+    </ul>
+    <p>搜索涵盖有效合同。勾选复选框可包括已结束的合同。您只能看到自己有权打开的合同。"CSV" 导出当前列表，包括引用的段落及其位置，导出操作会写入审计日志。</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
     <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、电子邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">访问策略</span> 中设置。</p>
@@ -2615,6 +2626,7 @@
                     <a href="#legal-clm-obligations">签署后的义务</a>
                     <a href="#legal-clm-credits">停机的服务抵扣</a>
                     <a href="#legal-clm-library">模板和已批准的条款</a>
+                    <a href="#legal-clm-term-search">按条款搜索合同</a>
                     <a href="#legal-clm-access">合同访问策略</a>
                     <a href="#legal-clm-account-changes">账户变更时的职责</a>
                     <a href="#legal-clm-import">导入合同</a>
