@@ -88,8 +88,7 @@ trait ContractFollowUp
     {
         if ($this->db->inTransaction()) return $fn();
         // What is read after waiting for the lock of the contract has to be what the person before us wrote.
-        $this->db->query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $r = $fn();
             $this->db->commit();

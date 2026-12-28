@@ -41,7 +41,7 @@ trait ContractAccessRequests
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!empty($who['api']) || empty($who['uid'])) throw new RuntimeException('contracts.err_denied');
         $reason = $this->reason($reason);
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             // Only a contract the vendor page lists: restricted, signed, and of the vendor the request came from.
             $k = $this->db->fetchOne("SELECT id, title, restricted, legal_owner_id, counterparty_name, notice_deadline, expiration_date FROM contracts

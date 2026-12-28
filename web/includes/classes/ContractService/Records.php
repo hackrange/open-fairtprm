@@ -61,7 +61,7 @@ trait ContractServiceRecords
         $row['status'] = 'intake';
         $row['requested_by'] = $c['uid'] ?: null;
         $row['status_changed_at'] = gmdate('Y-m-d H:i:s');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $id = (int)$this->db->insert('contracts', $row);
             $this->logEvent($id, $c, 'created', ['title' => $row['title'], 'type' => $row['contract_type'],
@@ -87,7 +87,7 @@ trait ContractServiceRecords
         $old = array_intersect_key($contract, $row);
         $changed = array_filter($row, fn($v, $k) => (string)($old[$k] ?? '') !== (string)($v ?? ''), ARRAY_FILTER_USE_BOTH);
         if (!$changed) return;
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             // On legal hold the vendor stays: another one would leave the first without protection.
             if (array_key_exists('vendor_request_id', $changed)) {
@@ -163,7 +163,7 @@ trait ContractServiceRecords
         }
         if ($note !== '') $detail['note'] = $note;
         if ($exec !== null) $detail += ['execution' => 'exception', 'execution_reason' => $exec];
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $this->db->update('contracts', $set, 'id = :id', [':id' => $id]);
             $this->logEvent($id, $c, 'status_changed', $detail);

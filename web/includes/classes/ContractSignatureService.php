@@ -178,9 +178,8 @@ class ContractSignatureService
         $spots = array_merge($cache['spots'], ContractSignSpots::placedSpots($this->layoutFields($v, $cache['sizes']), $cache['sizes']));
         $groups = ContractSignSpots::assign($spots, $list, $spotChoice);
 
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             // The PDF took a while: everything that allowed this is asked again.
             $contract = $this->svc->get($contractId) ?? ['status' => ''];
             $block = $this->blocker($contract);
@@ -345,7 +344,7 @@ class ContractSignatureService
         if ($req['status'] !== 'out') throw new RuntimeException('contracts.err_sign_closed');
         $reason = self::clean($reason, 1000);
         if ($reason === '') throw new InvalidArgumentException('contracts.err_sign_reason');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $this->voidLocked($c, $requestId, $contractId, $reason);
             $this->db->commit();

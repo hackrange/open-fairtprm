@@ -47,7 +47,7 @@ class ContractNoticeService
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
         $row = $this->checked($this->closedContract($contractId), $in, false);
         if ($proofPath !== null) $row += self::proof($proofPath, $proofName);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $id = $this->insert($c, $row);
             $this->db->commit();
@@ -106,7 +106,7 @@ class ContractNoticeService
     private function closeLetter(array $c, array $k, int $letterId, array $in, array $proof, array $states): int
     {
         $contractId = (int)$k['id'];
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $l = $this->letterFor($c, $contractId, $letterId, $states, true);
             $row = $this->checked($k, ['kind' => $l['kind']] + $in, true) + $proof + ['letter_id' => $letterId];
@@ -197,7 +197,7 @@ class ContractNoticeService
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
         $reason = self::clean($reason, 500);
         if (mb_strlen($reason) < self::VOID_MIN) throw new InvalidArgumentException('contracts.err_nt_void_reason');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $n = $this->db->fetchOne("SELECT id, kind, sent_on, voided_at FROM contract_notices WHERE id = :id AND contract_id = :c FOR UPDATE",
                                      [':id' => $noticeId, ':c' => $contractId]);

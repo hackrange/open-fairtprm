@@ -51,7 +51,7 @@ trait ContractRenewalServiceJob
                         $exp = self::addMonths((string)$k['expiration_date'], $rolls * $term);
                         $nd = self::noticeDeadline($exp, $k['notice_period_days']);
                         if (!$dryRun) {
-                            $this->db->beginTransaction();
+                            $this->db->beginFresh();
                             try {
                                 $n = $this->db->update('contracts', ['expiration_date' => $exp, 'notice_deadline' => $nd, 'renewal_decision' => null,
                                                                 'renewal_decision_note' => null, 'renewal_decided_by' => null, 'renewal_decided_at' => null, 'renewal_decided_by_legal' => 0],
@@ -80,7 +80,7 @@ trait ContractRenewalServiceJob
                         continue;
                     }
                     if (!$dryRun) {
-                        $this->db->beginTransaction();
+                        $this->db->beginFresh();
                         try {
                             $n = $this->db->update('contracts', ['status' => 'expired', 'status_changed_at' => gmdate('Y-m-d H:i:s')], $guard, $gp);
                             if ($n !== 1) { $this->db->rollback(); $stats['skipped']++; continue; }

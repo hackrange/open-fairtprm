@@ -173,9 +173,8 @@ class ContractDocuSignService
                 'events' => ['envelope-sent', 'envelope-delivered', 'envelope-completed', 'envelope-declined', 'envelope-voided', 'recipient-completed', 'recipient-declined'],
                 'eventData' => ['version' => 'restv2.1']];
         }
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             if ($sig->connectorOpen($contractId) || $sig->openRequest($contractId)) throw new RuntimeException('contracts.err_ds_open');
             $id = (int)$this->db->insert('contract_docusign_envelopes', [
                 'contract_id' => $contractId, 'version_id' => (int)$pk['version']['id'], 'document_sha256' => $pk['sha256'], 'transaction_id' => $tx, 'status' => 'creating',

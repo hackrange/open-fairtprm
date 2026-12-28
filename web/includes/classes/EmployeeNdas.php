@@ -120,7 +120,7 @@ class EmployeeNdas
         // The unique key below still decides when two people send at the same moment.
         if ($this->db->fetchOne("SELECT id FROM employee_ndas WHERE open_key = :k", [':k' => $this->openKey($email, $t)])) throw new RuntimeException('employee-nda.err_open');
         $token = bin2hex(random_bytes(32));
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $id = (int)$this->db->insert('employee_ndas', ['template_id' => $templateId, 'hr_user_id' => $c['uid'], 'employee_user_id' => $u['id'] ?? null, 'email' => $this->enc()->encrypt($email),
                 'open_key' => $this->openKey($email, $t), 'mode' => $mode, 'given' => $this->json($given), 'token_hash' => hash('sha256', $token),
@@ -398,7 +398,7 @@ class EmployeeNdas
     private function together(callable $do): void
     {
         $own = !$this->db->inTransaction();
-        if ($own) $this->db->beginTransaction();
+        if ($own) $this->db->beginFresh();
         try {
             $do();
             if ($own) $this->db->commit();
@@ -423,7 +423,7 @@ class EmployeeNdas
     private function log(int $id, ?array $c, string $event, array $detail): void
     {
         $own = !$this->db->inTransaction();
-        if ($own) $this->db->beginTransaction();
+        if ($own) $this->db->beginFresh();
         try {
             $this->db->fetchOne("SELECT id FROM employee_ndas WHERE id = :i FOR UPDATE", [':i' => $id]);
             $prev = (string)($this->db->fetchOne("SELECT hash FROM employee_nda_events WHERE nda_id = :i ORDER BY id DESC LIMIT 1", [':i' => $id])['hash'] ?? str_repeat('0', 64));

@@ -75,7 +75,7 @@ trait ContractRenewalServiceTerms
             $changed = array_filter($row, fn($v, $f) => (string)($k[$f] ?? '') !== (string)($v ?? ''), ARRAY_FILTER_USE_BOTH);
             if (!$changed) return [];
             $this->assertTermsAllowed($c, $k, $row);
-            $this->db->beginTransaction();
+            $this->db->beginFresh();
             try {
                 $this->db->update('contracts', $changed, 'id = :id', [':id' => $id]);
                 $this->svc->logEvent($id, $c, 'renewal_updated', ['old' => array_intersect_key($k, $changed), 'new' => $changed]);
@@ -162,7 +162,7 @@ trait ContractRenewalServiceTerms
         $row = ['renewal_decision' => $decision, 'renewal_decision_note' => $note === '' ? null : $note,
                 'renewal_decided_by' => $decision ? ((int)$c['uid'] ?: null) : null, 'renewal_decided_at' => $decision ? gmdate('Y-m-d H:i:s') : null,
                 'renewal_decided_by_legal' => $decision && ContractService::isLegalSide($c) ? 1 : 0];
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $this->db->update('contracts', $row, 'id = :id', [':id' => $id]);
             $this->svc->logEvent($id, $c, 'renewal_decided', ['from' => $k['renewal_decision'], 'to' => $decision, 'note' => $row['renewal_decision_note']]);

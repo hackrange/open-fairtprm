@@ -359,7 +359,7 @@ trait ContractReviewServiceDrafts
         $unverified = count(array_filter($answer['quotes'], fn($q) => !$q['verified']));
         if ($injection) $flags[] = 'doc_injection';
         $row['cost_usd'] = $cost;
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $id = (int)$this->db->insert('contract_ai_questions', $row + [
                 'status' => 'answered', 'answer' => $this->enc()->encrypt($answer),

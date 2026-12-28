@@ -263,7 +263,7 @@ trait ContractPortalEdit
         if (!$l || $this->state($l, $contract) !== 'open') throw new InvalidArgumentException('contracts.err_portal_link');
         if (!in_array($mode, self::editModes(), true) || ($mode !== 'none' && !(int)$l['allow_upload'])) throw new InvalidArgumentException('contracts.err_portal_mode');
         if ($mode === (string)$l['edit_mode']) return;
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $this->db->update('contract_portal_links', ['edit_mode' => $mode], 'id = :id', [':id' => $linkId]);
             $this->svc->logEvent($contractId, $c, 'portal_mode', ['link' => $linkId, 'email' => (string)$l['recipient_email'], 'from' => (string)$l['edit_mode'], 'to' => $mode]);

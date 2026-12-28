@@ -69,7 +69,7 @@ class ContractDeletionService
         if (!$accepted) throw new InvalidArgumentException('contracts.del_err_disclaimer');
         if (mb_strlen($reason) < ContractPolicy::REASON_MIN) throw new InvalidArgumentException('contracts.del_err_reason');
         if (!ContractService::enabled() || !self::mayDeleteNow($c)) throw new RuntimeException('contracts.err_denied');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $k = $this->db->fetchOne("SELECT id, title, restricted, legal_owner_id, requested_by, inactive, status FROM contracts WHERE id = :c FOR UPDATE", [':c' => $cid]);
             if (!$k || !ContractPolicy::sees($this->db, $c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
@@ -153,7 +153,7 @@ class ContractDeletionService
         if (!$accepted) throw new InvalidArgumentException('contracts.del_err_disclaimer');
         if (mb_strlen($reason) < ContractPolicy::REASON_MIN) throw new InvalidArgumentException('contracts.del_err_reason');
         $this->expireDue();
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $k = $this->db->fetchOne("SELECT id, title, restricted, legal_owner_id, requested_by, inactive, status FROM contracts WHERE id = :c FOR UPDATE", [':c' => $cid]);
             if (!$k || !ContractPolicy::sees($this->db, $c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
@@ -184,7 +184,7 @@ class ContractDeletionService
     {
         if (!$accepted) throw new InvalidArgumentException('contracts.del_err_disclaimer');
         $this->expireDue();
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             [$r, $k] = $this->lockRequest($reqId);
             if (!$this->mayDecide($c, $r, $k)) throw new RuntimeException('contracts.err_denied');
@@ -219,7 +219,7 @@ class ContractDeletionService
     private function decideOther(array $c, int $reqId, string $to, string $note, callable $may): void
     {
         $this->expireDue();
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             [$r, $k] = $this->lockRequest($reqId);
             if (!$may($r, $k) || !ContractPolicy::sees($this->db, $c, $k)) throw new RuntimeException('contracts.err_denied');
@@ -238,6 +238,8 @@ class ContractDeletionService
     /** [request, contract] locked for update; the request must still be pending. */
     private function lockRequest(int $reqId): array
     {
+        // The contract first, like everywhere: two people never wait for each other.
+        $this->db->fetchOne("SELECT k.id FROM contracts k WHERE k.id = (SELECT contract_id FROM contract_deletion_requests WHERE id = :i) FOR UPDATE", [':i' => $reqId]);
         $r = $this->db->fetchOne("SELECT * FROM contract_deletion_requests WHERE id = :i FOR UPDATE", [':i' => $reqId]);
         if (!$r) throw new InvalidArgumentException('contracts.err_not_found');
         if ($r['status'] !== 'pending') throw new RuntimeException('contracts.del_err_state');

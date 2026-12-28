@@ -91,7 +91,7 @@ trait ContractTermsRecords
                 'scope_contract_id' => $scope ?: null, 'effective_from' => $from, 'effective_to' => $to, 'version_id' => $vid ?: null, 'source_sha256' => $sha,
                 'source_locator' => $loc, 'source_quote' => $quote, 'method' => 'manual', 'predecessor_id' => $pred ?: null, 'status' => 'proposed',
                 'created_by' => (int)($c['uid'] ?? 0) ?: null, 'created_at' => gmdate('Y-m-d H:i:s')];
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $id = (int)$this->db->insert('contract_terms', $row);
             $this->svc()->logEvent($contractId, $c, 'term_added', ['term' => $id, 'key' => $key, 'value' => $num ?? $text, 'unit' => $unit, 'scope' => $scope ?: null,

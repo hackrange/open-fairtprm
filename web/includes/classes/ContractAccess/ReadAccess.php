@@ -39,7 +39,7 @@ trait ContractAccessRead
         if (ContractPolicy::sees($this->db, $who, $k)) throw new RuntimeException('contracts.err_acc_read_sees');
         // End of that day in the app's time zone, stored in UTC like every other expiry.
         $end = gmdate('Y-m-d H:i:s', (int)strtotime($until . ' 23:59:59'));
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $gid = (int)$this->db->insert('contract_access_grants', ['contract_id' => $contractId, 'user_id' => $userId, 'kind' => 'read', 'reason' => $reason,
                 'granted_by' => (int)$c['uid'], 'created_at' => self::now(), 'expires_at' => $end]);

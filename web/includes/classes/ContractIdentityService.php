@@ -261,7 +261,8 @@ class ContractIdentityService
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
         $note = mb_substr(trim($note), 0, 1000);
         $this->tidy();
-        $this->db->beginTransaction();
+        $of = $this->db->fetchOne("SELECT contract_id FROM contract_identity_tasks WHERE id = :id", [':id' => $taskId]);
+        $this->db->beginFresh('contracts', (int)($of['contract_id'] ?? 0));
         try {
             $t = $this->db->fetchOne("SELECT * FROM contract_identity_tasks WHERE id = :id FOR UPDATE", [':id' => $taskId]);
             if (!$t || $t['status'] !== 'open') throw new RuntimeException('contracts.err_id_task');

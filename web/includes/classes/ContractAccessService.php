@@ -133,7 +133,7 @@ class ContractAccessService
                                        WHERE a.contract_id = :c AND a.status = 'pending'", [':c' => $contractId]) as $r) $keep[] = (int)$r['user_id'];
         $keep = array_values(array_unique(array_diff($keep, [(int)$k['legal_owner_id']])));
         $active = $keep ? array_map('intval', array_column($this->db->fetchAll("SELECT id FROM users WHERE is_active = 1 AND id IN (" . implode(',', $keep) . ")"), 'id')) : [];
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $st = $this->db->query("UPDATE contracts SET restricted = 1, restricted_by = :u, restricted_at = :t WHERE id = :id AND restricted = 0",
                                    [':u' => (int)$c['uid'] ?: null, ':t' => self::now(), ':id' => $contractId]);
@@ -158,7 +158,7 @@ class ContractAccessService
         $k = $this->managed($c, $contractId);
         if ((int)$k['restricted'] !== 1) throw new RuntimeException('contracts.err_acc_state');
         $reason = $this->reason($reason);
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $st = $this->db->query("UPDATE contracts SET restricted = 0, restricted_by = NULL, restricted_at = NULL WHERE id = :id AND restricted = 1", [':id' => $contractId]);
             if ($st->rowCount() !== 1) throw new RuntimeException('contracts.err_acc_state');
@@ -179,8 +179,9 @@ class ContractAccessService
         $u = $this->db->fetchOne("SELECT id, full_name FROM users WHERE id = :id AND is_active = 1", [':id' => $userId]);
         if (!$u) throw new InvalidArgumentException('contracts.err_acc_user');
         if (ContractPolicy::onList($this->db, $contractId, $userId, true)) throw new RuntimeException('contracts.err_acc_listed');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
+            if (ContractPolicy::onList($this->db, $contractId, $userId, true)) throw new RuntimeException('contracts.err_acc_listed');
             $this->ensureListed($contractId, $userId, $reason, (int)$c['uid']);
             $this->svc->logEvent($contractId, $c, 'access_granted', ['user_id' => $userId, 'reason' => $reason, 'policy' => ContractPolicy::revision()]);
             $this->db->commit();
@@ -200,8 +201,9 @@ class ContractAccessService
         $k = $this->managed($c, $contractId);
         $g = $this->db->fetchOne("SELECT id, user_id, kind FROM contract_access_grants WHERE id = :g AND contract_id = :c AND revoked_at IS NULL", [':g' => $grantId, ':c' => $contractId]);
         if (!$g) throw new InvalidArgumentException('contracts.err_acc_entry');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
+            $k = $this->managed($c, $contractId);
             $st = $this->db->query("UPDATE contract_access_grants SET revoked_at = :t, revoked_by = :u WHERE id = :g AND revoked_at IS NULL",
                                    [':t' => self::now(), ':u' => (int)$c['uid'] ?: null, ':g' => $grantId]);
             if ($st->rowCount() !== 1) throw new InvalidArgumentException('contracts.err_acc_entry');
@@ -261,7 +263,7 @@ class ContractAccessService
         $reason = $this->reason($reason);
         $hours = ContractPolicy::exceptionalHours();
         $until = gmdate('Y-m-d H:i:s', time() + $hours * 3600);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $gid = (int)$this->db->insert('contract_access_grants', ['contract_id' => $contractId, 'user_id' => (int)$c['uid'], 'kind' => 'exceptional',
                 'reason' => $reason, 'granted_by' => (int)$c['uid'], 'created_at' => self::now(), 'expires_at' => $until]);
@@ -303,7 +305,7 @@ class ContractAccessService
         $g = $this->db->fetchOne("SELECT id, contract_id, user_id FROM contract_access_grants WHERE id = :g AND kind = 'exceptional' AND reviewed_at IS NULL", [':g' => $grantId]);
         if (!$g) throw new InvalidArgumentException('contracts.err_acc_entry');
         if ((int)$g['user_id'] === (int)$c['uid']) throw new RuntimeException('contracts.err_acc_own');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', (int)$g['contract_id']);
         try {
             $st = $this->db->query("UPDATE contract_access_grants SET reviewed_at = :t, reviewed_by = :u, review_note = :n WHERE id = :g AND reviewed_at IS NULL",
                                    [':t' => self::now(), ':u' => (int)$c['uid'], ':n' => $note, ':g' => $grantId]);

@@ -56,7 +56,7 @@ trait ContractImportSettle
         $this->must($c);
         $answers = $this->answers($in);
         if (!$answers) throw new InvalidArgumentException('contracts.imp_err_answer');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $b = $this->db->fetchOne("SELECT id, status, created_by FROM contract_import_batches WHERE id = :b FOR UPDATE", [':b' => $batchId]);
             if (!$b || $b['status'] !== 'preview' || (int)$b['created_by'] !== (int)$c['uid']) throw new RuntimeException('contracts.imp_err_state');

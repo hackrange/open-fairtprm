@@ -15,7 +15,7 @@ trait ContractDeletionPurge
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         $done = []; $err = [];
         foreach ($this->childrenFirst($ids) as $id) {
-            $this->db->beginTransaction();
+            $this->db->beginFresh();
             try {
                 $k = $this->db->fetchOne("SELECT id, title, status, restricted, legal_owner_id, requested_by, inactive FROM contracts WHERE id = :c FOR UPDATE", [':c' => $id]);
                 if (!$k || !ContractPolicy::handlesInactive($c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
@@ -41,7 +41,7 @@ trait ContractDeletionPurge
     /** A row of an import failed half way: the inactive contract it made goes, with a record. System action. */
     public function purgeFailedImport(int $id, string $why): void
     {
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $k = $this->db->fetchOne("SELECT id, inactive FROM contracts WHERE id = :c FOR UPDATE", [':c' => $id]);
             if (!$k || empty($k['inactive']) || $this->blocker($id) !== '') { $this->db->commit(); return; }

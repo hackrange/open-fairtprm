@@ -103,9 +103,8 @@ trait ContractSignFinalize
             $this->notifyLegal($req, null, 'seal_failed', '');
             return false;
         }
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             $n = $this->db->query(
                 "UPDATE contract_signature_requests SET status = 'completed', completed_at = :n, executed_pdf = :p, executed_sha256 = :s,
                         certificate_mode = :cm, certificate_pdf = :cp, certificate_sha256 = :cs,
@@ -222,9 +221,8 @@ trait ContractSignFinalize
             "SELECT id FROM contract_versions WHERE contract_id = :c ORDER BY version_no DESC LIMIT 1", [':c' => $contractId])['id'] ?? 0));
         if (!$vid) throw new RuntimeException('contracts.err_ext_no_version');
         $now = gmdate('Y-m-d H:i:s');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             $cur = $this->svc->get($contractId);
             if (!$late && in_array($cur['status'], ContractService::CLOSED, true)) throw new RuntimeException('contracts.err_ext_closed');
             if ($late && (!in_array($cur['status'], ['executed', 'expired'], true) || !$this->execution()->lacksCopy($contractId))) throw new RuntimeException('contracts.err_exec_late_state');
@@ -283,7 +281,7 @@ trait ContractSignFinalize
     {
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!self::canManage($c)) throw new RuntimeException('contracts.err_denied');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $r = $this->db->fetchOne("SELECT id, method, external_verdict, executed_pdf, executed_sha256 FROM contract_signature_requests
                                       WHERE id = :id AND contract_id = :c FOR UPDATE", [':id' => $requestId, ':c' => $contractId]);
@@ -325,7 +323,7 @@ trait ContractSignFinalize
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         $system = (int)($c['uid'] ?? 0) === 0 && ($c['name'] ?? '') === 'system';
         if (!$system && !$this->connectorCall && !self::canManage($c)) throw new RuntimeException('contracts.err_denied');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $req = $this->db->fetchOne("SELECT * FROM contract_signature_requests WHERE id = :id FOR UPDATE", [':id' => $requestId]);
             if (!$req || (int)$req['contract_id'] !== $contractId) throw new InvalidArgumentException('contracts.err_not_found');

@@ -170,7 +170,7 @@ trait ContractImportRun
     private function executedWithoutCopy(array $c, int $cid, string $tag): void
     {
         $now = gmdate('Y-m-d H:i:s');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $this->db->update('contracts', ['status' => 'executed', 'status_changed_at' => $now], 'id = :id', [':id' => $cid]);
             $this->svc->logEvent($cid, $c, 'status_changed', ['from' => 'intake', 'to' => 'executed', 'by' => 'import', 'note' => $tag]);

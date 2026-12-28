@@ -149,9 +149,8 @@ class ContractAdobeSignService
         $fields = self::fieldList($pk);
         if ($fields) $body = ['state' => 'AUTHORING', 'clm_fields' => $fields] + $body;
         $cfg = AdobeSignClient::config();
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             if ($sig->connectorOpen($contractId) || $sig->openRequest($contractId)) throw new RuntimeException('contracts.err_ds_open');
             $id = (int)$this->db->insert('contract_adobesign_agreements', [
                 'contract_id' => $contractId, 'version_id' => (int)$pk['version']['id'], 'document_sha256' => $pk['sha256'], 'external_id' => $ext, 'status' => 'creating',

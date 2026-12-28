@@ -47,7 +47,7 @@ trait ContractImportActivate
         $done = []; $err = [];
         foreach ($this->families($ids) as $family) {
             $at = 0;
-            $this->db->beginTransaction();
+            $this->db->beginFresh();
             try {
                 $in = implode(',', $family);
                 // Locked in one order, so that two people activating at once wait for each other

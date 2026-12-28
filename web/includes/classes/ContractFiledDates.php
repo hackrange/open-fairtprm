@@ -113,7 +113,7 @@ class ContractFiledDates
                  WHERE NOT (vd.contract_expiration_date <=> c.expiration_date) AND $w", $p), 'contract_id'));
         $n = 0;
         foreach ($ids as $cid) {
-            $this->db->beginTransaction();
+            $this->db->beginFresh('contracts', $cid);
             try {
                 $n += count($this->sync($c, $cid, 'reconciled'));
                 $this->db->commit();

@@ -202,7 +202,7 @@ trait ContractReviewServiceRun
             if (!$is['verified']) $unverified++;
         }
 
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $id = (int)$this->db->insert('contract_ai_reviews', $row + [
                 'status' => 'completed', 'result' => $this->enc()->encrypt($result),

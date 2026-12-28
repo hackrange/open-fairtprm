@@ -110,7 +110,7 @@ class ContractImportService
             if ($src['zip']) $src['zip']->close();
         }
         $ready = count(array_filter($checked, fn($r) => $r['status'] === 'ready'));
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $bid = (int)$this->db->insert('contract_import_batches', [
                 'file_name' => $name, 'file_sha256' => (string)hash_file('sha256', $path), 'status' => 'preview',

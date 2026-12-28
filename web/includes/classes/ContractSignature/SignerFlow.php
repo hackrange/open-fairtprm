@@ -286,7 +286,7 @@ trait ContractSignerFlow
         // The statement the signer ticked, as the page showed it.
         $intentText = t('contract-sign.intent', (string)($contractRow['title'] ?? ''), substr($docSha, 0, 12));
         $ua = mb_substr(self::oneLine((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 255), 0, 255);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', (int)$req['contract_id']);
         try {
             $this->db->fetchOne("SELECT id FROM contract_signature_requests WHERE id = :id FOR UPDATE", [':id' => (int)$req['id']]);
             $fresh = $this->request((int)$req['id']);
@@ -328,7 +328,7 @@ trait ContractSignerFlow
         $reason = self::clean($reason, self::REASON_MAX);
         if ($reason === '') throw new InvalidArgumentException('contract-sign.err_reason');
         $ctx = self::signerCtx($s);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', (int)$req['contract_id']);
         try {
             $this->db->fetchOne("SELECT id FROM contract_signature_requests WHERE id = :id FOR UPDATE", [':id' => (int)$req['id']]);
             $n = $this->db->query("UPDATE contract_signers SET declined_at = :n, decline_reason = :r WHERE id = :id AND signed_at IS NULL AND declined_at IS NULL",

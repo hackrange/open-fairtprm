@@ -114,9 +114,8 @@ trait ContractServiceLifecycle
 
         $analysis = $an;
         unset($analysis['accepted'], $analysis['rejected']);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $id);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $id]);
             $no = (int)($this->db->fetchOne("SELECT COALESCE(MAX(version_no), 0) + 1 AS n FROM contract_versions WHERE contract_id = :c", [':c' => $id])['n'] ?? 1);
             $vid = (int)$this->db->insert('contract_versions', [
                 'contract_id' => $id, 'version_no' => $no, 'source' => $source,
@@ -169,7 +168,7 @@ trait ContractServiceLifecycle
             throw new InvalidArgumentException('contracts.err_delegate_user');
         }
         if ($this->isDelegate($id, $userId)) return;
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $id);
         try {
             $this->db->insert('contract_delegations', ['contract_id' => $id, 'user_id' => $userId, 'granted_by' => $c['uid'] ?: null]);
             // A delegate of a restricted contract must be able to open it.
@@ -189,7 +188,7 @@ trait ContractServiceLifecycle
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!self::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
         if (!$this->isDelegate($id, $userId)) return;
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $id);
         try {
             $this->db->update('contract_delegations', ['revoked_at' => gmdate('Y-m-d H:i:s'), 'revoked_by' => $c['uid'] ?: null],
                               'contract_id = :c AND user_id = :u AND revoked_at IS NULL', [':c' => $id, ':u' => $userId]);
@@ -215,7 +214,7 @@ trait ContractServiceLifecycle
     public function logEvent(int $contractId, array $c, string $event, array $detail): void
     {
         $own = !$this->db->inTransaction();
-        if ($own) $this->db->beginTransaction();
+        if ($own) $this->db->beginFresh();
         try {
             $k = $this->db->fetchOne("SELECT id, restricted, legal_owner_id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             // Every change of a contract is logged here: someone who only has temporary read access changes nothing.

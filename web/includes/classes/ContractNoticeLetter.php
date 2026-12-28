@@ -112,11 +112,10 @@ class ContractNoticeLetter
                 'body' => $this->enc()->encrypt($body !== '' ? $body : $tpl['body']), 'letter_date' => $date !== '' ? $date : date('Y-m-d'),
                 'signer_name' => $signer, 'signer_title' => self::line((string)($in['signer_title'] ?? ''), 200) ?: null,
                 'updated_at' => gmdate('Y-m-d H:i:s'), 'updated_by' => ((int)$c['uid']) ?: null];
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             if ($letterId === 0) {
-                // Lock the contract row so two requests cannot both pass the limits.
-                $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
+                // The contract row is locked, so two requests cannot both pass the limits.
                 $n = $this->db->fetchOne("SELECT COUNT(*) AS total, COALESCE(SUM(status IN ('draft', 'handed_off', 'sending')), 0) AS open
                                             FROM contract_notice_letters WHERE contract_id = :c", [':c' => $contractId]);
                 if ((int)$n['open'] >= self::MAX_OPEN || (int)$n['total'] >= self::MAX_TOTAL) throw new InvalidArgumentException('contracts.err_nl_too_many');
@@ -280,7 +279,7 @@ class ContractNoticeLetter
         $to = null;
         foreach ($this->handoffCandidates() as $u) if ((int)$u['id'] === $userId) $to = $u;
         if (!$to) throw new InvalidArgumentException('contracts.err_nl_handoff_user');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $l = $this->row($contractId, $letterId, true);
             if ($l['status'] !== 'draft') throw new InvalidArgumentException('contracts.err_nl_state');
@@ -336,7 +335,7 @@ class ContractNoticeLetter
 
     private function move(array $c, int $contractId, int $letterId, string $to, string $event): void
     {
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $l = $this->row($contractId, $letterId, true);
             $stuck = $l['status'] === 'sending' && strtotime((string)$l['updated_at'] . ' UTC') < time() - self::STUCK_MINUTES * 60;

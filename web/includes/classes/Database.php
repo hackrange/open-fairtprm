@@ -287,6 +287,28 @@ class Database {
     }
 
     /**
+     * Begin a transaction that always reads what is stored at that moment. By default MariaDB shows a transaction the
+     * state of its first read: after waiting for somebody else's lock it would go on with values from before.
+     * With a table and an id that row is locked first. Everybody who changes a record and its parts starts with the
+     * record itself: then nobody waits for somebody who waits for them.
+     */
+    public function beginFresh(?string $table = null, int $id = 0) {
+        if ($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+            $this->query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+        }
+        $this->pdo->beginTransaction();
+        if ($table !== null) {
+            $this->validateIdentifier($table);
+            try {
+                $this->fetchOne("SELECT id FROM $table WHERE id = :id FOR UPDATE", [':id' => $id]);
+            } catch (Throwable $e) {
+                $this->rollback();
+                throw $e;
+            }
+        }
+    }
+
+    /**
      * Commit the current transaction. Makes all changes permanent.
      * The moment of truth. No take-backs after this.
      */

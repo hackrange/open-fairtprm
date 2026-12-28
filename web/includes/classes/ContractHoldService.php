@@ -115,7 +115,7 @@ class ContractHoldService
         $reason = trim($reason);
         if ($matter === '' || mb_strlen($matter) > self::MATTER_MAX) throw new InvalidArgumentException('contracts.hold_err_matter');
         if (mb_strlen($reason) < self::REASON_MIN || mb_strlen($reason) > 2000) throw new InvalidArgumentException('contracts.hold_err_reason');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $k = $this->locked($contractId);
             if (!ContractPolicy::sees($this->db, $c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
@@ -140,7 +140,7 @@ class ContractHoldService
     {
         $reason = trim($reason);
         if (mb_strlen($reason) < self::REASON_MIN || mb_strlen($reason) > 2000) throw new InvalidArgumentException('contracts.hold_err_reason');
-        $this->db->beginTransaction();
+        $this->db->beginFresh();
         try {
             $k = $this->locked($contractId);
             if (!ContractPolicy::sees($this->db, $c, $k)) throw new InvalidArgumentException('contracts.err_not_found');

@@ -120,7 +120,7 @@ class ContractExecutionService
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!$svc->get($contractId)) throw new InvalidArgumentException('contracts.err_not_found');
         $note = mb_substr(trim(preg_replace('/\s+/u', ' ', $note)), 0, self::REASON_MAX);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $ev = $this->db->fetchOne("SELECT * FROM contract_execution_evidence WHERE id = :id AND contract_id = :c FOR UPDATE",
                                       [':id' => $evidenceId, ':c' => $contractId]);
@@ -182,7 +182,7 @@ class ContractExecutionService
         $ref = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($in['reference'] ?? '')));
         if ($signers === '') throw new InvalidArgumentException('contracts.err_ext_signers');
         if (mb_strlen($ref) > 200 || mb_strlen($signers) > 1000) throw new InvalidArgumentException('contracts.err_ext_long');
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $ev = $this->legalEvidence($c, $svc, $contractId, $evidenceId);
             $r = $ev['signature_request_id'] ? $this->db->fetchOne("SELECT id, method, external_signed_on, external_signers, external_ref FROM contract_signature_requests
@@ -209,7 +209,7 @@ class ContractExecutionService
     public function requestRescind(array $c, ContractService $svc, int $contractId, int $evidenceId, string $reason): void
     {
         $reason = self::plainReason($reason);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $ev = $this->legalEvidence($c, $svc, $contractId, $evidenceId);
             if ($ev['rescind_requested_by'] !== null) throw new RuntimeException('contracts.err_exec_rescind_open');
@@ -227,9 +227,8 @@ class ContractExecutionService
     /** Step 2: another legal-side user confirms, or anyone on the legal side drops the request. */
     public function decideRescind(array $c, ContractService $svc, int $contractId, int $evidenceId, bool $confirm): void
     {
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             $ev = $this->legalEvidence($c, $svc, $contractId, $evidenceId);
             if ($ev['rescind_requested_by'] === null) throw new RuntimeException('contracts.err_exec_rescind_none');
             if (!$confirm) {

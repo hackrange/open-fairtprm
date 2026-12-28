@@ -138,9 +138,8 @@ class ContractPortalService
         $token = bin2hex(random_bytes(32));
         $now = self::now();
         $expires = gmdate('Y-m-d H:i:s', time() + $days * 86400);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
-            $this->db->fetchOne("SELECT id FROM contracts WHERE id = :id FOR UPDATE", [':id' => $contractId]);
             // One live link per person per contract: older ones stop working.
             $old = $this->db->fetchAll(
                 "SELECT id FROM contract_portal_links WHERE contract_id = :c AND recipient_email = :e AND revoked_at IS NULL",
@@ -196,7 +195,7 @@ class ContractPortalService
         $l = $this->db->fetchOne("SELECT * FROM contract_portal_links WHERE id = :id AND contract_id = :c", [':id' => $linkId, ':c' => $contractId]);
         if (!$l) throw new InvalidArgumentException('contracts.err_portal_link');
         if ($l['revoked_at'] !== null) return;
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $this->db->update('contract_portal_links', ['revoked_at' => self::now(), 'revoked_by' => $c['uid'] ?: null, 'revoke_reason' => 'revoked'],
                               'id = :id', [':id' => $linkId]);
@@ -473,7 +472,7 @@ class ContractPortalService
         if ($n >= self::MAX_MESSAGES) throw new RuntimeException('contract-portal.err_message_limit');
         $ctx = self::portalCtx($l);
         $v = $this->svc->version((int)$l['contract_id'], (int)$l['version_id']);
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', (int)$l['contract_id']);
         try {
             $mid = (int)$this->db->insert('contract_portal_messages', [
                 'link_id' => (int)$l['id'], 'contract_id' => (int)$l['contract_id'], 'version_id' => (int)$l['version_id'],

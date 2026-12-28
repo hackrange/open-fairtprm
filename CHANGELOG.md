@@ -112,6 +112,13 @@ project adheres to [Semantic Versioning](https://semver.org/).
   > Obligations lists everything with a CSV export, the API adds
   `GET /contracts/{id}/obligations`, and the vendor page names overdue vendor
   obligations as a fact that changes no score.
+- **Contracts: two people at the same moment.** When the last two approvers
+  decided at the same moment, both answers were saved but the approval stayed
+  open. It now closes. An approval is no longer recorded for a version that
+  was rejected, withdrawn or replaced a moment before. Simultaneous changes of
+  one contract no longer make its activity log look broken, and no longer end
+  in an error for one of the two people. If an old approval is still open
+  although everybody answered, Legal withdraws it and asks again.
 - **Service credits for downtime.** A signed contract now records the uptime it
   promises: target per month, credit steps, the fee, limits per month and per
   contract year, and the days to claim. The owner of a service records downtime

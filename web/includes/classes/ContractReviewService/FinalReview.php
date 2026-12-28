@@ -329,7 +329,7 @@ trait ContractReviewServiceFinalReview
                    'hidden_excluded' => count($view['hidden'])];
         $high = count(array_filter($fv['items'], fn($x) => $x['severity'] === 'high'));
 
-        $this->db->beginTransaction();
+        $this->db->beginFresh('contracts', $contractId);
         try {
             $id = (int)$this->db->insert('contract_final_reviews', $row + [
                 'status' => 'completed', 'verdict' => $fv['verdict'], 'result' => $this->enc()->encrypt($result),
