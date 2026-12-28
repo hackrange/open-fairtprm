@@ -10673,3 +10673,65 @@ CREATE TABLE IF NOT EXISTS `contract_sla_alerts` (
   CONSTRAINT `fk_cslal_chain` FOREIGN KEY (`chain_id`) REFERENCES `contract_sla_rules` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Reminders sent about service credits: each step once';
+
+-- Library of approved texts: templates a contract starts from, and clauses for later.
+CREATE TABLE IF NOT EXISTS `contract_templates` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_type` varchar(20) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `revision` int(10) unsigned NOT NULL DEFAULT 1,
+  `based_on_id` int(10) unsigned DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'draft' COMMENT 'draft, published, retired, withdrawn',
+  `document` longblob NOT NULL COMMENT 'encrypted .docx',
+  `sha256` char(64) NOT NULL COMMENT 'of the original bytes',
+  `labels` text NOT NULL COMMENT 'JSON: own field => what people read next to it',
+  `date_format` varchar(4) NOT NULL DEFAULT 'us' COMMENT 'us, eu, iso',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `published_by` int(10) unsigned DEFAULT NULL,
+  `published_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC, retired or withdrawn',
+  `close_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_clib_template` (`name`, `revision`),
+  KEY `idx_clib_template` (`contract_type`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Contract templates, one row per revision';
+
+CREATE TABLE IF NOT EXISTS `contract_clauses` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_types` varchar(200) NOT NULL DEFAULT '' COMMENT 'comma list of contract types; empty = all',
+  `name` varchar(150) NOT NULL COMMENT 'also the heading in the contract',
+  `revision` int(10) unsigned NOT NULL DEFAULT 1,
+  `based_on_id` int(10) unsigned DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'draft' COMMENT 'draft, published, retired, withdrawn',
+  `body` mediumtext NOT NULL COMMENT 'encrypted; one paragraph per line',
+  `guidance` varchar(500) NOT NULL DEFAULT '' COMMENT 'when to use it; never goes into a contract',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `published_by` int(10) unsigned DEFAULT NULL,
+  `published_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC, retired or withdrawn',
+  `close_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_clib_clause` (`name`, `revision`),
+  KEY `idx_clib_clause` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Approved clauses, one row per revision';
+
+CREATE TABLE IF NOT EXISTS `contract_text_uses` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `kind` varchar(10) NOT NULL COMMENT 'template, clause',
+  `text_id` int(10) unsigned NOT NULL,
+  `contract_id` int(10) unsigned NOT NULL,
+  `version_id` int(10) unsigned NOT NULL COMMENT 'the version it went into',
+  `used_by` int(10) unsigned DEFAULT NULL,
+  `used_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_clib_use` (`kind`, `text_id`, `contract_id`),
+  KEY `idx_clib_use_contract` (`contract_id`),
+  CONSTRAINT `fk_clib_use_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Which approved text went into which contract';

@@ -1918,6 +1918,18 @@
     <p><strong>Legale &rarr; Crediti di servizio</strong> elenca ciò che è ancora dovuto, richiesto e ricevuto in ogni valuta per tutti i contratti che puoi aprire, con esportazione CSV. Un'attività oraria invia ogni promemoria una sola volta: un mese da chiudere, un credito da richiedere e gli ultimi sette giorni per richiederlo. L'API fornisce i dati con <code>GET /contracts/{id}/service-credits</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-library">
+    <h2>Modelli e clausole approvate <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p><strong>Legale &rarr; Modelli e clausole</strong> contiene i testi approvati dall'ufficio legale: modelli di contratti interi e singole clausole. Una persona dell'ufficio aggiunge un testo come bozza, una seconda lo legge e lo pubblica. Un testo pubblicato non cambia mai. Una nuova revisione prende il suo posto e la pagina mostra quali contratti hanno usato quale revisione.</p>
+    <ul>
+        <li><strong>Aggiungere un modello.</strong> Carica un file Word pulito per un tipo di contratto e scrivi un campo come <code>{{name}}</code> dove c'è qualcosa da compilare. I nomi delle due aziende, il titolo, le date e il valore vengono dai dati del contratto. Tutti gli altri campi vengono chiesti, con un'etichetta che l'ufficio legale può cambiare finché il testo è una bozza.</li>
+        <li><strong>Iniziare un contratto da un modello.</strong> In un contratto in fase di ricezione o stesura che non ha ancora versioni, scegli "Parti da un modello" nella scheda Versioni, compila i campi e leggi il testo finito. Viene salvato solo il testo che hai letto, come versione 1.</li>
+        <li><strong>Aggiungere una clausola approvata.</strong> Quando il contratto ha una versione Word, "Aggiungi una clausola approvata" la inserisce parola per parola, come modifica tracciata in una nuova versione. Indica il numero del paragrafo dopo il quale va messa, o lascia vuoto il campo per metterla prima delle firme.</li>
+    </ul>
+    <p>Chi può aggiungere una versione a un contratto può usare i testi pubblicati per quel tipo. Il testo si può poi cambiare come ogni altro, quindi ogni contratto passa comunque per le normali revisioni e approvazioni. Il registro delle attività indica il testo e la sua revisione.</p>
+    <p>L'ufficio legale può mettere un testo fuori uso, così nessuno può più sceglierlo, o ritirarlo con un motivo quando non avrebbe dovuto essere usato. I contratti che lo contengono restano come sono: apri l'elenco dei contratti sotto il testo e controllali.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politica di accesso ai contratti <span class="new-badge">Novità in 3.1.0</span></h2>
     <p>Un'unica politica stabilisce chi può leggere, esaminare e gestire i contratti. Ogni pagina, elenco, download di file, valore della dashboard, email e chiamata API interroga la stessa politica, quindi una persona non vede mai in un punto ciò che le viene negato in un altro. La imposti nella pagina Contratti in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">Politica di accesso</span>.</p>
@@ -2602,6 +2614,7 @@
                     <a href="#legal-clm-terms">Condizioni vigenti</a>
                     <a href="#legal-clm-obligations">Obblighi dopo la firma</a>
                     <a href="#legal-clm-credits">Crediti di servizio per le interruzioni</a>
+                    <a href="#legal-clm-library">Modelli e clausole approvate</a>
                     <a href="#legal-clm-access">Politica di accesso ai contratti</a>
                     <a href="#legal-clm-account-changes">Compiti quando cambiano gli account</a>
                     <a href="#legal-clm-import">Importazione dei contratti</a>

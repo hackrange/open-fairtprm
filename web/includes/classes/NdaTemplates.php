@@ -22,6 +22,9 @@ class NdaTemplates
     const FIELDS = ['our_company' => [200, true], 'their_company' => [200, true], 'their_legal_form' => [100, false], 'their_address' => [250, true],
                     'purpose' => [200, true], 'effective_date' => [40, true]];
 
+    /** A mark of a signature service, also in the middle of a word: /sn1/ \s1\ [sig|req|signer1] [companySignerDate_1]. */
+    const MARK = '~/[sidnt]n\d{1,2}/|\\\\[sidnt]\d{1,2}\\\\|\[[^\[\]]*signer[^\[\]]*\]~i';
+
     private Database $db;
     private ?Encryption $enc = null;
 
@@ -153,7 +156,7 @@ class NdaTemplates
     }
 
     /** Only clean text with known fields: anything a reader cannot see, or that is still open, has no place in a standard text. */
-    public static function check(string $bytes, array $fields = self::FIELDS): void
+    public static function check(string $bytes, ?array $fields = self::FIELDS): void
     {
         $f = tempnam(sys_get_temp_dir(), 'nda_');
         try {
@@ -167,9 +170,11 @@ class NdaTemplates
             @unlink($f);
         }
         if (array_sum($an['stats']) || $an['comments'] || $an['hidden'] || $an['risks'] || !ContractDocx::commentsInPlace($bytes)) throw new InvalidArgumentException('contracts.nda_err_clean');
+        if ($fields !== [] && ContractDocx::hasBoundText($bytes)) throw new InvalidArgumentException('contracts.nda_err_bound');
         $have = ContractDocx::fieldNames($bytes);
-        if (array_diff($have, array_keys($fields))) throw new InvalidArgumentException('contracts.nda_err_unknown_field');
-        foreach ($fields as $k => [, $must]) if ($must && !in_array($k, $have, true)) throw new InvalidArgumentException('contracts.nda_err_missing_field');
+        // null: any field with a well-formed name; the caller decides what each one means.
+        if ($fields === null ? in_array('?', $have, true) : array_diff($have, array_keys($fields))) throw new InvalidArgumentException('contracts.nda_err_unknown_field');
+        foreach ($fields ?? [] as $k => [, $must]) if ($must && !in_array($k, $have, true)) throw new InvalidArgumentException('contracts.nda_err_missing_field');
         $words = array_column((new ContractSeal(Database::getInstance()))->words(ContractOffice::pdf($bytes)), 5);
         if (array_filter(ContractDocx::printedDiff($bytes, $words))) throw new InvalidArgumentException('contracts.nda_err_pdf');
     }
@@ -193,7 +198,7 @@ class NdaTemplates
             // Marks that print nothing.
             || preg_match('/[\x{34F}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{3164}\x{FE00}-\x{FE0F}\x{FFA0}\x{E0100}-\x{E01EF}]/u', $v)
             // A slash only inside a word: between spaces it can be a signature anchor.
-            || preg_match('~(?<![\p{L}\p{N}])/|/(?![\p{L}\p{N}])~u', $v) || array_filter(explode(' ', $v), fn($w) => ContractSignSpots::parseTag(trim($w, " \t,.;:")) !== null)) {
+            || preg_match('~(?<![\p{L}\p{N}])/|/(?![\p{L}\p{N}])~u', $v) || preg_match(self::MARK, $v) || array_filter(explode(' ', $v), fn($w) => ContractSignSpots::parseTag(trim($w, " \t,.;:")) !== null)) {
             throw new InvalidArgumentException('contracts.nda_err_value');
         }
         return $v;

@@ -119,6 +119,22 @@ project adheres to [Semantic Versioning](https://semver.org/).
   one contract no longer make its activity log look broken, and no longer end
   in an error for one of the two people. If an old approval is still open
   although everybody answered, Legal withdraws it and asks again.
+- **Templates and approved clauses.** The new page Legal > Templates and
+  clauses holds the texts Legal has approved. One person in Legal adds a Word
+  template or a clause as a draft, a second person reads and publishes it. A
+  published text never changes; a new revision replaces it, and Legal sees which
+  contracts used which revision. A contract without a version can start from a
+  template: names, dates and value come from the contract record, other fields
+  are asked for, and the finished text is shown before it becomes version 1. An
+  approved clause goes into the newest Word version word for word, as a tracked
+  change. Every contract still goes through the normal approvals.
+- **Contracts: locked while a file is being checked.** When a contract was
+  locked for signature or closed while a new version was still being scanned,
+  that version was added all the same. The lock is now checked again right
+  before the version is saved. The approved version was never replaced.
+- **NDA templates: text from the document properties.** A template with a text
+  that Word takes from the document properties is refused with an explanation:
+  Word could show that text instead of the one that was filled in.
 - **Service credits for downtime.** A signed contract now records the uptime it
   promises: target per month, credit steps, the fee, limits per month and per
   contract year, and the days to claim. The owner of a service records downtime

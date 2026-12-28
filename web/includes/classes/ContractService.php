@@ -8,6 +8,7 @@ require_once __DIR__ . '/ContractService/Copies.php';
 require_once __DIR__ . '/ContractService/SignAsIs.php';
 require_once __DIR__ . '/ContractService/BrowserEdit.php';
 require_once __DIR__ . '/ContractService/Lifecycle.php';
+require_once __DIR__ . '/ContractService/Library.php';
 
 /**
  * ContractService - Contract Lifecycle Management (Legal > Contracts).
@@ -47,7 +48,7 @@ class ContractService
         ContractServiceComments,
         ContractServiceCopies, ContractServiceSignAsIs,
         ContractServiceBrowserEdit,
-        ContractServiceLifecycle;
+        ContractServiceLifecycle, ContractServiceLibrary;
 
     const TYPES = ['msa', 'psa', 'sow', 'order_form', 'dpa', 'nda', 'baa', 'amendment', 'renewal', 'side_letter', 'license', 'other'];
     const STATUSES = ['intake', 'drafting', 'legal_review', 'negotiation', 'approval', 'ready_for_signature', 'executed', 'expired', 'terminated'];
@@ -63,6 +64,9 @@ class ContractService
     private ?Encryption $enc = null;
     /** The contract whose browser edit by an asked approver is being saved right now (BrowserEdit.php), else 0. */
     private int $savingReview = 0;
+    /** For one addVersion(): [number the new version must get, error if not], and what is stored with it. See Library.php. */
+    private ?array $nextMustBe = null;
+    private ?Closure $withVersion = null;
 
     public function __construct(?Database $db = null)
     {

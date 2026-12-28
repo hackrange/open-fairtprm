@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:12dbe2c9-6c3a-5251-aaf9-70d57755aa86",
+ "serialNumber": "urn:uuid:ff7efb41-1d0c-583c-8387-a23c2fc8a93b",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-28T03:39:16Z",
+  "timestamp": "2026-12-28T05:20:10Z",
   "tools": {
    "components": [
     {
@@ -25,12 +25,12 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3A56c4ccd942c86cc2192e76a280e477143924298fba4bca8d4166a8015083d6d6?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3A44602da94d47b5f128505a25eb8f18a395c8a7491e557282f766f0f177c120ea?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:56c4ccd942c86cc2192e76a280e477143924298fba4bca8d4166a8015083d6d6"
+    "value": "sha256:44602da94d47b5f128505a25eb8f18a395c8a7491e557282f766f0f177c120ea"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
@@ -3094,7 +3094,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
+     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-library.php"
     }
    ],
    "licenses": [
@@ -24263,7 +24263,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
+     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-library.php"
     }
    ],
    "licenses": [
@@ -24310,7 +24310,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
+     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-library.php"
     }
    ],
    "licenses": [
@@ -25479,7 +25479,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
+     "value": "referenced by admin-users-import.php, breach-alerts.php, contract-library.php"
     }
    ],
    "licenses": [
@@ -31861,7 +31861,7 @@
     },
     {
      "name": "fairtprm:reachability:evidence",
-     "value": "script.js starts it for markup found in admin-users-import.php, contract-obligation.php, contract-sla.php"
+     "value": "script.js starts it for markup found in admin-users-import.php, contract-library.php, contract-obligation.php"
     },
     {
      "name": "fairtprm:reachability:evidence",

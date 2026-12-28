@@ -1918,6 +1918,18 @@
     <p><strong>Jurídico &rarr; Créditos de serviço</strong> lista o que ainda é devido, o que foi solicitado e o que foi recebido em cada moeda para todos os contratos que você pode abrir, com exportação em CSV. Uma tarefa executada a cada hora envia cada lembrete uma só vez: um mês a fechar, um crédito a solicitar e os últimos sete dias para solicitá-lo. A API fornece os números em <code>GET /contracts/{id}/service-credits</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-library">
+    <h2>Modelos e cláusulas aprovadas <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p><strong>Jurídico &rarr; Modelos e cláusulas</strong> reúne os textos aprovados pelo departamento jurídico: modelos de contratos inteiros e cláusulas avulsas. Uma pessoa do departamento adiciona um texto como rascunho, e outra lê e publica. Um texto publicado nunca muda. Uma nova revisão toma o seu lugar, e a página mostra quais contratos usaram cada revisão.</p>
+    <ul>
+        <li><strong>Adicionar um modelo.</strong> Envie um arquivo do Word limpo para um tipo de contrato e escreva um campo como <code>{{name}}</code> onde algo precisa ser preenchido. Os nomes das duas empresas, o título, as datas e o valor vêm dos dados do contrato. Os outros campos são perguntados, com um rótulo que o departamento jurídico pode mudar enquanto o texto for um rascunho.</li>
+        <li><strong>Começar um contrato com um modelo.</strong> Em um contrato em recebimento ou redação que ainda não tem versão, escolha "Começar com um modelo" no cartão Versões, preencha os campos e leia o texto pronto. Só o texto que você leu é salvo, como versão 1.</li>
+        <li><strong>Adicionar uma cláusula aprovada.</strong> Quando o contrato já tem uma versão em Word, "Adicionar uma cláusula aprovada" insere a cláusula palavra por palavra, como alteração controlada em uma nova versão. Informe o número do parágrafo depois do qual ela entra ou deixe o campo vazio para colocá-la antes das assinaturas.</li>
+    </ul>
+    <p>Quem pode adicionar uma versão a um contrato pode usar os textos publicados para esse tipo. O texto pode ser alterado depois como qualquer outro, por isso cada contrato continua a passar pelas revisões e aprovações normais. O registro de atividades informa o texto e a sua revisão.</p>
+    <p>O departamento jurídico pode colocar um texto fora de uso, para que ninguém mais o escolha, ou retirá-lo com um motivo quando ele não deveria ter sido usado. Os contratos que o contêm ficam como estão: abra a lista de contratos abaixo do texto e verifique-os.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Política de acesso a contratos <span class="new-badge">Novo em 3.1.0</span></h2>
     <p>Uma única política decide quem pode ler, revisar e gerenciar contratos. Cada página, lista, download de arquivo, número do painel, e-mail e chamada de API consulta a mesma política, de modo que uma pessoa nunca vê em um lugar o que lhe é negado em outro. Defina-a na página Contratos, em <span class="menu-label">Configurações de CLM</span> &rarr; <span class="menu-label">Política de acesso</span>.</p>
@@ -2602,6 +2614,7 @@
                     <a href="#legal-clm-terms">Condições vigentes</a>
                     <a href="#legal-clm-obligations">Obrigações depois da assinatura</a>
                     <a href="#legal-clm-credits">Créditos de serviço por interrupções</a>
+                    <a href="#legal-clm-library">Modelos e cláusulas aprovadas</a>
                     <a href="#legal-clm-access">Política de acesso a contratos</a>
                     <a href="#legal-clm-account-changes">Atribuições quando contas mudam</a>
                     <a href="#legal-clm-import">Importação de contratos</a>

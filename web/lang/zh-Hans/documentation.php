@@ -1918,6 +1918,18 @@
     <p><strong>法务 &rarr; 服务抵扣</strong>按币种列出您可以打开的所有合同中仍欠、已索赔和已收的金额，并可导出 CSV。每小时运行一次的任务对每个提醒只发送一次：待月结的月份、待索赔的抵扣，以及索赔期限的最后七天。API 通过 <code>GET /contracts/{id}/service-credits</code> 提供这些数据。</p>
 </div>
 
+<div class="doc-section" id="legal-clm-library">
+    <h2>模板和已批准的条款 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p><strong>法务 &rarr; 模板和条款</strong>保存法务部批准的文本：整份合同的模板和单独的条款。法务部的一人将文本添加为草稿，另一人阅读后发布。已发布的文本不会再改变。新的修订版会取代它，页面会显示哪些合同使用了哪个修订版。</p>
+    <ul>
+        <li><strong>添加模板。</strong>为一种合同类型上传干净的 Word 文件，并在需要填写的地方将字段写成 <code>{{name}}</code>。双方公司名称、标题、日期和金额来自合同记录。其他字段都会询问，在文本仍为草稿时，法务部可以修改其标签。</li>
+        <li><strong>从模板开始合同。</strong>对于处于接收或起草阶段且尚无版本的合同，请在版本卡片上选择"从模板开始"，填写字段并阅读完成的文本。只有您阅读过的文本会保存为版本 1。</li>
+        <li><strong>添加已批准的条款。</strong>合同有了 Word 版本后，"添加已批准的条款"会将条款逐字加入，并在新版本中显示为修订。请填写它应位于哪个段落编号之后，或留空以将其放在签名之前。</li>
+    </ul>
+    <p>凡是可以向合同添加版本的人，都可以使用适用于该类型的已发布文本。之后可以像修改其他文本一样修改它，因此每份合同仍需经过正常的审查和审批。活动日志会记录文本及其修订版。</p>
+    <p>法务部可以停用文本，使任何人都不能再选择它；如果本不应使用，也可以注明原因后撤回。已包含它的合同保持不变：请打开文本下方的合同列表并逐一检查。</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
     <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、电子邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">访问策略</span> 中设置。</p>
@@ -2602,6 +2614,7 @@
                     <a href="#legal-clm-terms">生效条款</a>
                     <a href="#legal-clm-obligations">签署后的义务</a>
                     <a href="#legal-clm-credits">停机的服务抵扣</a>
+                    <a href="#legal-clm-library">模板和已批准的条款</a>
                     <a href="#legal-clm-access">合同访问策略</a>
                     <a href="#legal-clm-account-changes">账户变更时的职责</a>
                     <a href="#legal-clm-import">导入合同</a>

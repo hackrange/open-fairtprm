@@ -7,6 +7,20 @@ trait ContractDocxFields
     /** A signature tag of an e-signature service (ContractSignSpots), not a field. */
     private const SIGN_TAG = '/\{\{[^{}]*_es_:[^{}]*\}\}/';
 
+    /** Does Word take a text of this document from its properties or a data part? It would show that one, not what we fill in. */
+    public static function hasBoundText(string $bytes): bool
+    {
+        $found = false;
+        self::rewrite($bytes, function (ZipArchive $z, array $names) use (&$found) {
+            foreach (preg_grep(self::TEXT_PARTS, $names) as $n) {
+                $x = new DOMXPath(self::dom((string)self::part($z, $n)));
+                if ($x->query('//*[local-name() = "dataBinding"]')->length) $found = true;
+            }
+            return null;
+        });
+        return $found;
+    }
+
     /** Names of the fields in this document, each once, in reading order. */
     public static function fieldNames(string $bytes): array
     {

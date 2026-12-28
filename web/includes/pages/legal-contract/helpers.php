@@ -205,6 +205,8 @@ function clmEventText(array $ev, array $userNames): string
         case 'sla_replaced': case 'sla_closed': case 'sla_refused': case 'sla_dropped': case 'sla_repeat_seen':
             return t('contracts.ev_' . $ev['event'], (string)($d['title'] ?? ''), trim(($d['month'] ?? '') . (isset($d['state']) ? ', ' . t('contracts.sl_st_' . $d['state']) : '') . ' ' . ($d['ref'] ?? '') . ' ' . ($d['reason'] ?? '')) ?: '-');
         // The log is read by people who can open the contract; they see amounts on the service page as well.
+        case 'started_from_template': return t('contracts.ev_lib_template', (string)($d['template'] ?? ''), (int)($d['revision'] ?? 0));
+        case 'clause_from_library': return t('contracts.ev_lib_clause', (string)($d['clause'] ?? ''), (int)($d['revision'] ?? 0));
         case 'sla_booked': return t('contracts.ev_sla_booked', (string)($d['title'] ?? ''), ($d['month'] ?? '') . ', ' . t('contracts.sl_e_' . ($d['kind'] ?? 'settlement')) . ' ' . ($d['amount'] ?? '') . ', ' . ($d['ref'] ?? ''));
         case 'obligations_searched': return t('contracts.ev_obligations_searched');
         case 'obligation_reassigned': case 'obligation_added': case 'obligation_confirmed': case 'obligation_dismissed': case 'obligation_event': case 'obligation_start': case 'obligation_sent':

@@ -209,6 +209,12 @@
                     <span><?php echo e(t('contracts.sl_heading')); ?></span>
                 </a>
             </li>
+            <li>
+                <a href="legal-templates.php" id="navTemplates"<?php echo $_isActive('legal_templates') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/file-07.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('contracts.lib_heading')); ?></span>
+                </a>
+            </li>
             <?php endif; ?>
             <?php if ($_legalCcpaOn): ?>
             <li>

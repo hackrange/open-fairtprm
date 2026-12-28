@@ -1,6 +1,8 @@
 <?php // Legal contract page, card #versions. Page scope variables; see legal-contract.php. ?>
                 <div class="clm-card" id="versions">
                     <h2><?php echo e(t('contracts.versions')); ?></h2>
+                    <?php if ($clmCanUpload && !$clmInactive && empty($clmCtx['read_only']) && empty($clmCtx['impersonated']) && ($clmVersions ? $clmVersions[0]['mime_type'] !== ContractService::PDF : in_array($clm['status'], ContractTemplates::START, true))): ?>
+                    <p><a class="clm-btn clm-btn-outline" id="clmLibrary" href="contract-library.php?id=<?php echo (int)$clmId; ?>"><?php echo e(t($clmVersions ? 'contracts.lib_clause_h' : 'contracts.lib_start_h')); ?></a></p><?php endif; ?>
                     <?php if (!$clmVersions): ?>
                     <p class="clm-small"><?php echo e(t('contracts.no_versions_yet')); ?></p>
                     <?php else: ?>

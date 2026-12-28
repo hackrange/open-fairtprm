@@ -2,18 +2,18 @@
  "schema_version": 1,
  "product": "fairtprm",
  "version": "v3.1.0",
- "snapshot_id": "7cc73bbfd36d3743355a",
- "scan_id": "20261228T034052Z-56c4ccd942c8",
+ "snapshot_id": "69ea4085c41d2bd7468b",
+ "scan_id": "20261228T052158Z-44602da94d47",
  "image": {
-  "id": "sha256:56c4ccd942c86cc2192e76a280e477143924298fba4bca8d4166a8015083d6d6",
+  "id": "sha256:44602da94d47b5f128505a25eb8f18a395c8a7491e557282f766f0f177c120ea",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:56c4ccd942c86cc2192e76a280e477143924298fba4bca8d4166a8015083d6d6"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:44602da94d47b5f128505a25eb8f18a395c8a7491e557282f766f0f177c120ea"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "built": "2026-12-28T03:39:16Z"
+  "built": "2026-12-28T05:20:10Z"
  },
- "assessed": "2026-12-28T03:40:52Z",
+ "assessed": "2026-12-28T05:21:58Z",
  "policy_revision": "2026-12-21.1",
  "decision": "PASS",
  "result": "pass",
@@ -27,7 +27,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-28T03:40:52Z",
+   "retrieved": "2026-12-28T05:21:58Z",
    "published": "2026-12-27T06:18:46Z",
    "records": null,
    "sha256": null,
@@ -37,7 +37,7 @@
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-27T23:20:25Z",
+   "retrieved": "2026-12-28T05:21:58Z",
    "published": "2026-12-23T17:48:01Z",
    "version": "2026.12.23",
    "records": 1867,
@@ -49,7 +49,7 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-27T23:20:25Z",
+   "retrieved": "2026-12-28T05:21:58Z",
    "published": "2026-12-27",
    "version": null,
    "records": 217,
@@ -73,15 +73,15 @@
  "signing": "image and CycloneDX SBOM signed with the release key (docs/signing); no build attestation is published",
  "files": {
   "ADVISORIES.md": {
-   "sha256": "8f11de127bfbc6129a27408be352ccbe17ec881d083b1c7d7a93e508d893fe66",
+   "sha256": "5f381edc5e01a78ccb04ca1e0281600b3de21cdb0f5c9c1ab543001250641a27",
    "bytes": 31721
   },
   "HISTORY.md": {
-   "sha256": "cc458b3154ad27a585a8a45fbeb104a33d90684b5fe8aac7f1e1a69cfd986c03",
-   "bytes": 21147
+   "sha256": "24cfaaafcf87e31a806ebf774ce64244eb6d245d9bb39d63bf58090a9339c6cd",
+   "bytes": 21384
   },
   "README.md": {
-   "sha256": "ea57145da75cd80f2090c82a566982f83694ad621631863765d776310f82701d",
+   "sha256": "dc5779eec0ed778bee07051b19a1fc0b67b8286da112767d37f98c72ec5df2d9",
    "bytes": 11926
   },
   "SECURITY-POLICY.md": {
@@ -89,7 +89,7 @@
    "bytes": 7471
   },
   "advisories.json": {
-   "sha256": "c4d292dcf3c654b8f373ee6cbc68aac40899089892bc433441b15ae2124801ed",
+   "sha256": "7231a03ce09c77c031b06687f77d22aa0b9e53d68d4e2c643530b17009379f53",
    "bytes": 1133366
   },
   "components.json": {
@@ -97,12 +97,12 @@
    "bytes": 8829
   },
   "fairtprm-v3.1.0.cdx.json": {
-   "sha256": "3b26908de760b75aed301a395c456be56d20a1d658aa09a036c0cbeb1b5d9a78",
-   "bytes": 1000577
+   "sha256": "09e9177967837786091283bacbf901f7063c675abc8f6efc606229289b6261a4",
+   "bytes": 1000569
   },
   "fairtprm-v3.1.0.spdx.json": {
-   "sha256": "8f094e597285f26579f1d279ba80cdbfd18a1c3a5d0af8b548e473faf1c9f32b",
-   "bytes": 1124754
+   "sha256": "ff05149ec3a60c2b0e92bd9ff5511a28904d338db9dc194d252eb5af3267295e",
+   "bytes": 1124746
   },
   "history/20261220T235711Z-429d87686753.json": {
    "sha256": "c6e232a1fb658267746665854f7ff631842572b79d882e31efb364f127d00e25",
@@ -452,12 +452,16 @@
    "sha256": "b9ff837b7229d8c3c7b1237727a42791047e7a66c674890770a1f936d1255803",
    "bytes": 28997
   },
+  "history/20261228T052158Z-44602da94d47.json": {
+   "sha256": "eddedaec617383667808f86e4ceaac773ff9d55f60ef3551bd5240b66263af0e",
+   "bytes": 28997
+  },
   "reachability.json": {
-   "sha256": "cd67572d98d310d3341e76d1ac1db808ae639a1bdc94d99e6e4f499e081e84bb",
-   "bytes": 90851
+   "sha256": "a6fb09a0a0fd22ffc59da6aaa7373d7b87a4198019ad150e0513a19b5266785c",
+   "bytes": 90843
   },
   "vex.json": {
-   "sha256": "de98825268e56f9016994b8f15581bb377c953a051fcf69e6d7ae185c62d58ab",
+   "sha256": "deee69ca9d71eeccfb962a518445b9d4afd9bf3772b4b9a3e8a3307aa65d6b76",
    "bytes": 46578
   }
  }

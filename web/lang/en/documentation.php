@@ -1918,6 +1918,18 @@
     <p><strong>Legal &rarr; Service credits</strong> lists what is still owed, claimed and received in each currency for all contracts you may open, with a CSV export. An hourly job sends each reminder once: a month to close, a credit to claim, and the last seven days to claim it. The API gives the figures at <code>GET /contracts/{id}/service-credits</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-library">
+    <h2>Templates and approved clauses <span class="new-badge">New in 3.1.0</span></h2>
+    <p><strong>Legal &rarr; Templates and clauses</strong> holds the texts Legal has approved: templates of whole contracts, and single clauses. One person in Legal adds a text as a draft, and a second person reads it and publishes it. A published text never changes. A new revision takes its place, and the page shows which contracts used which revision.</p>
+    <ul>
+        <li><strong>Add a template.</strong> Upload a clean Word file for one type of contract and write a field as <code>{{name}}</code> where something has to be filled in. The names of both companies, the title, the dates and the value come from the contract record. Every other field is asked for, with a label that Legal can change while the text is a draft.</li>
+        <li><strong>Start a contract from a template.</strong> On a contract in Intake or Drafting that has no version yet, choose "Start from a template" on the Versions card, fill in the fields and read the finished text. Only the text you have read is saved, as version 1.</li>
+        <li><strong>Add an approved clause.</strong> Once the contract has a Word version, "Add an approved clause" puts the clause in word for word, as a tracked change in a new version. Give the number of the paragraph it comes after, or leave the box empty to put it before the signatures.</li>
+    </ul>
+    <p>Anybody who may add a version to a contract can use the published texts for its type. The text can be changed afterwards like any other, so every contract still goes through the normal reviews and approvals. The activity log names the text and its revision.</p>
+    <p>Legal can retire a text, so that nobody can choose it any more, or withdraw it with a reason when it should not have been used. Contracts that have it stay as they are: open the list of contracts under the text and check them.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Contract Access Policy <span class="new-badge">New in 3.1.0</span></h2>
     <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Access policy</span>.</p>
@@ -2602,6 +2614,7 @@
                     <a href="#legal-clm-terms">Effective Terms</a>
                     <a href="#legal-clm-obligations">Obligations after signature</a>
                     <a href="#legal-clm-credits">Service credits for downtime</a>
+                    <a href="#legal-clm-library">Templates and approved clauses</a>
                     <a href="#legal-clm-access">Contract Access Policy</a>
                     <a href="#legal-clm-account-changes">Duties When Accounts Change</a>
                     <a href="#legal-clm-import">Importing Contracts</a>

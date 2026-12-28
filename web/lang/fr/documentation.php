@@ -1918,6 +1918,18 @@
     <p><strong>Juridique &rarr; Crédits de service</strong> liste ce qui reste dû, ce qui est réclamé et ce qui est reçu dans chaque devise pour tous les contrats que vous pouvez ouvrir, avec un export CSV. Une tâche horaire envoie chaque rappel une seule fois : un mois à clore, un crédit à réclamer et les sept derniers jours pour le réclamer. L'API donne les chiffres à <code>GET /contracts/{id}/service-credits</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-library">
+    <h2>Modèles et clauses approuvées <span class="new-badge">Nouveau en 3.1.0</span></h2>
+    <p><strong>Juridique &rarr; Modèles et clauses</strong> contient les textes approuvés par le service juridique : des modèles de contrats entiers et des clauses isolées. Une personne du service ajoute un texte comme brouillon, une deuxième le lit et le publie. Un texte publié ne change jamais. Une nouvelle révision le remplace, et la page montre quels contrats ont utilisé quelle révision.</p>
+    <ul>
+        <li><strong>Ajouter un modèle.</strong> Importez un fichier Word propre pour un type de contrat et écrivez un champ comme <code>{{name}}</code> là où quelque chose doit être rempli. Les noms des deux sociétés, le titre, les dates et la valeur viennent de la fiche du contrat. Les autres champs sont demandés, avec un libellé que le service juridique peut modifier tant que le texte est un brouillon.</li>
+        <li><strong>Créer un contrat à partir d'un modèle.</strong> Sur un contrat en réception ou en rédaction qui n'a pas encore de version, choisissez "Partir d'un modèle" sur la carte Versions, remplissez les champs et lisez le texte final. Seul le texte que vous avez lu est enregistré, comme version 1.</li>
+        <li><strong>Ajouter une clause approuvée.</strong> Dès que le contrat a une version Word, "Ajouter une clause approuvée" l'insère mot pour mot, en modification suivie dans une nouvelle version. Indiquez le numéro du paragraphe qu'elle doit suivre, ou laissez la case vide pour la placer avant les signatures.</li>
+    </ul>
+    <p>Toute personne qui peut ajouter une version à un contrat peut utiliser les textes publiés pour ce type. Le texte peut ensuite être modifié comme tout autre, et chaque contrat passe donc toujours par les relectures et approbations habituelles. Le journal d'activité indique le texte et sa révision.</p>
+    <p>Le service juridique peut mettre un texte hors service, pour que personne ne puisse plus le choisir, ou le retirer avec un motif lorsqu'il n'aurait pas dû être utilisé. Les contrats qui le contiennent restent tels quels : ouvrez la liste des contrats sous le texte et vérifiez-les.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politique d'accès aux contrats <span class="new-badge">Nouveau dans 3.1.0</span></h2>
     <p>Une seule politique détermine qui peut lire, examiner et gérer les contrats. Chaque page, liste, téléchargement de fichier, chiffre du tableau de bord, e-mail et appel API interroge cette même politique, de sorte qu'une personne ne voit jamais à un endroit ce qui lui est refusé à un autre. Définissez-la sur la page Contrats sous <span class="menu-label">Paramètres CLM</span> &rarr; <span class="menu-label">Politique d'accès</span>.</p>
@@ -2602,6 +2614,7 @@
                     <a href="#legal-clm-terms">Conditions en vigueur</a>
                     <a href="#legal-clm-obligations">Obligations après la signature</a>
                     <a href="#legal-clm-credits">Crédits de service en cas d'indisponibilité</a>
+                    <a href="#legal-clm-library">Modèles et clauses approuvées</a>
                     <a href="#legal-clm-access">Politique d'accès aux contrats</a>
                     <a href="#legal-clm-account-changes">Tâches lors d'un changement de compte</a>
                     <a href="#legal-clm-import">Importation de contrats</a>

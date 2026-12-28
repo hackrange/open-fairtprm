@@ -117,6 +117,10 @@ trait ContractServiceLifecycle
         $this->db->beginFresh('contracts', $id);
         try {
             $no = (int)($this->db->fetchOne("SELECT COALESCE(MAX(version_no), 0) + 1 AS n FROM contract_versions WHERE contract_id = :c", [':c' => $id])['n'] ?? 1);
+            // The checks above took a while (virus scan, reading the file). Somebody may have locked the contract meanwhile.
+            $now = $this->get($id);
+            if (!$now || ($portalLink ? in_array((string)$now['status'], self::NO_UPLOAD, true) : !$this->canUpload($c, $now) && $this->savingReview !== $id)) throw new RuntimeException('contracts.err_locked');
+            if ($this->nextMustBe && $no !== $this->nextMustBe[0]) throw new RuntimeException($this->nextMustBe[1]);
             $vid = (int)$this->db->insert('contract_versions', [
                 'contract_id' => $id, 'version_no' => $no, 'source' => $source,
                 'based_on_version_id' => $base ? (int)$base['id'] : null,
@@ -143,6 +147,7 @@ trait ContractServiceLifecycle
                 'returned' => $an['returned']['status'] ?? null,
                 'portal_link' => $portalLink,
             ]);
+            if ($this->withVersion) ($this->withVersion)($vid);
             // Whoever was here only to approve the version before this one is done.
             if (!class_exists('ContractAccessService')) require_once __DIR__ . '/../ContractAccessService.php';
             (new ContractAccessService($this->db, $this))->endTaskAccess($id, ['uid' => 0, 'name' => 'system']);
