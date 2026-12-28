@@ -115,6 +115,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '*/15 * * * *',
             'history_key'     => 'clm-nda-requests',
         ],
+        'clm_obligations' => [
+            'name'            => 'CLM Obligations',
+            'description'     => 'Makes the next due dates of contract obligations, applies amendments to open work, and emails owners and Legal. Does nothing without obligations',
+            'script'          => 'clm-obligations.php',
+            'log'             => '/var/log/php/cron-clm-obligations.log',
+            'default_schedule' => '20 * * * *',
+            'history_key'     => 'clm-obligations',
+        ],
         'clm_import' => [
             'name'            => 'CLM Contract Import',
             'description'     => 'Imports the executed contracts of an import batch confirmed on Legal > Contracts > Import executed contracts',

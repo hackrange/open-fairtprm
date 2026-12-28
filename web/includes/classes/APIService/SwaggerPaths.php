@@ -163,6 +163,15 @@ trait APIServiceSwaggerPaths
                     'responses' => ['200' => ['description' => 'Updated'], '400' => ['description' => 'Invalid field'], '404' => ['description' => 'Not found'], '409' => ['description' => 'Locked, or external_ref taken']],
                 ],
             ],
+            '/contracts/{id}/obligations' => [
+                'get' => [
+                    'summary' => 'Obligations of a contract',
+                    'description' => 'What has to be done under a signed contract, by us or the counterparty, with one item for each date or event: state (open, sent, done, waived), due and performed times, late, overdue. No passages, proof or people.',
+                    'tags' => ['CLM'],
+                    'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]],
+                    'responses' => ['200' => ['description' => 'data[]'], '404' => ['description' => 'Not found']],
+                ],
+            ],
             '/grc/dashboard' => [
                 'get' => [
                     'summary' => 'Get GRC dashboard statistics',

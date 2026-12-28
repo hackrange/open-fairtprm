@@ -1892,6 +1892,19 @@
     <p>“续约与通知”下的简单上级链接（<span class="field-label">隶属于（主协议）</span>）用于导航，例如从订单跳转到其主协议。</p>
 </div>
 
+<div class="doc-section" id="legal-clm-obligations">
+    <h2>签署后的义务 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>已签署的合同要求有关人员完成一些事项：每年发送审计报告、在 48 小时内通知我方事件、在合同结束后删除数据。已签署合同的“条款”选项卡上的“义务”卡片记录由谁、在何时之前完成什么，并附上来源段落。法务可手动添加义务，也可让 AI 阅读最新版本并提出所找到的义务。在法务检查、选择负责人并确认之前，均不生效。</p>
+    <ul>
+        <li><strong>在某一日期</strong>或<strong>定期重复</strong>（每隔若干个月）。从 31 日开始的系列在较短的月份使用当月最后一天。</li>
+        <li><strong>事件发生后</strong>，例如事件发生后 48 小时。法务用编号和我方得知的时间记录该事件。如果尚无人知道时间，义务会要求填写，并且不显示到期日。时间也可以来自生效条款，因此修订会自动更改未完成工作的到期时间。</li>
+        <li>小时按实际小时计算，在调整时钟时也是如此。工作日不包括周末以及“合同”&rarr;“设置”中列出的假日。</li>
+    </ul>
+    <p>负责人在<strong>我的 CLM 任务</strong>中找到义务并报告完成，需要时附上文件作为证明。负责人不需要访问合同：只能看到标题、日期和合同名称。对于受限合同，只能指定能够打开它的人。当负责人的账户不再有效时，由后备负责人接管；没有后备负责人时，会通知法务。</p>
+    <p>由法务中未提交该证明的人员接受或拒绝证明。按时完成的工作仍算按时，即使稍后才核查。法务可在说明原因后将某个日期豁免至某一天；此后重新变为未完成。更改会关闭旧规则并启动新规则：已完成或已逾期的内容保持不变。合同结束后，只有标记为仍须履行的义务继续有效。</p>
+    <p><strong>法务 &rarr; 义务</strong>列出您可以打开的所有合同的义务，并可导出 CSV。每小时运行一次的任务对每个提醒只发送一次：到期前、逾期时以及证明等待核查时。API 通过 <code>GET /contracts/{id}/obligations</code> 提供日期。</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
     <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、电子邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">访问策略</span> 中设置。</p>
@@ -2574,6 +2587,7 @@
                     <a href="#legal-clm-renewals">续约与通知</a>
                     <a href="#legal-clm-insurance">保险证明</a>
                     <a href="#legal-clm-terms">生效条款</a>
+                    <a href="#legal-clm-obligations">签署后的义务</a>
                     <a href="#legal-clm-access">合同访问策略</a>
                     <a href="#legal-clm-account-changes">账户变更时的职责</a>
                     <a href="#legal-clm-import">导入合同</a>

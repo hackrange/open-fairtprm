@@ -68,6 +68,8 @@ trait LockdownSafePaths
         '/legal-clm-dashboard.php',
         '/signatures-pending.php',
         '/my-clm-tasks.php',
+        '/contract-obligation.php',
+        '/legal-obligations.php',
         '/contract-portal.php',
         '/contract-portal-edit.php',
         '/nda.php',

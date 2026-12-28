@@ -4,7 +4,7 @@ $clmTabs = [
     'document' => ['versions', 'theirChanges', 'portal', 'comments', 'compare'],
     'risk' => ['aiReview', 'aiDrafts', 'vendorRisk', 'runbooks', 'insurance', 'aiAsk'],
     'sign' => ['finalReview', 'approvals', 'signatures', 'execution'],
-    'terms' => ['terms', 'renewal'],
+    'terms' => ['terms', 'obligations', 'renewal'],
     'access' => ['delegation', 'access', 'activity'],
 ];
 $clmTabWork = ['risk' => count($clmDrafts)]; ?>

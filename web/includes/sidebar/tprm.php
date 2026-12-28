@@ -197,6 +197,12 @@
                     <span><?php echo e(t('nav.clm_dashboard')); ?></span>
                 </a>
             </li>
+            <li>
+                <a href="legal-obligations.php" id="navObligations"<?php echo $_isActive('legal_obligations') ? ' class="active"' : ''; ?>>
+                    <span class="icon"><img src="app/icons/calendar-date.svg" alt="" width="18" height="18"></span>
+                    <span><?php echo e(t('contracts.ob_heading')); ?></span>
+                </a>
+            </li>
             <?php endif; ?>
             <?php if ($_legalCcpaOn): ?>
             <li>

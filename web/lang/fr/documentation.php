@@ -1892,6 +1892,19 @@
     <p>Le simple lien vers l'accord principal (<span class="field-label">Fait partie de (accord principal)</span>) sous Renouvellement et préavis sert à la navigation, par exemple d'une commande vers son accord-cadre.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-obligations">
+    <h2>Obligations après la signature <span class="new-badge">Nouveau en 3.1.0</span></h2>
+    <p>Un contrat signé demande aux personnes de faire des choses : envoyer un rapport d'audit chaque année, nous signaler un incident dans les 48 heures, supprimer les données à la fin. La carte Obligations, dans l'onglet Conditions d'un contrat signé, indique qui doit faire quoi et pour quand, avec le passage d'origine. Le service juridique ajoute une obligation à la main, ou laisse l'IA lire la version la plus récente et proposer ce qu'elle trouve. Rien ne compte tant que le service juridique ne l'a pas vérifié, n'a pas choisi un responsable et ne l'a pas confirmé.</p>
+    <ul>
+        <li><strong>À une date</strong> ou <strong>à intervalles réguliers</strong> (tous les tant de mois). Une série qui commence le 31 utilise le dernier jour des mois plus courts.</li>
+        <li><strong>Après un événement</strong>, par exemple 48 heures après un incident. Le service juridique enregistre l'événement avec une référence et l'heure à laquelle nous l'avons appris. Si personne ne connaît encore l'heure, l'obligation la demande et n'affiche pas d'échéance. Le délai peut aussi venir des conditions en vigueur : un avenant change alors de lui-même l'échéance du travail ouvert.</li>
+        <li>Les heures sont des heures réelles, même lors du changement d'heure. Les jours ouvrés ne comprennent ni les week-ends ni les jours fériés indiqués sous Contrats &rarr; Paramètres.</li>
+    </ul>
+    <p>Le responsable trouve l'obligation dans <strong>Mes tâches CLM</strong> et la signale comme faite, avec un document comme justificatif lorsqu'il est demandé. Il n'a pas besoin d'accéder au contrat : il voit seulement le titre, la date et le nom du contrat. Pour un contrat restreint, seule une personne qui peut l'ouvrir peut être désignée. Quand le compte du responsable n'est plus actif, le suppléant prend le relais ; sans suppléant, le service juridique est averti.</p>
+    <p>Une personne du service juridique qui n'a pas envoyé le justificatif l'accepte ou le refuse. Un travail fait à temps reste à temps, même s'il est vérifié plus tard. Le service juridique peut se passer d'une date jusqu'à un jour donné, avec un motif ; après ce jour, elle est de nouveau ouverte. Une modification clôt l'ancienne règle et en commence une nouvelle : ce qui est fait ou en retard reste tel quel. Quand le contrat prend fin, seules les obligations marquées comme restant dues continuent.</p>
+    <p><strong>Juridique &rarr; Obligations</strong> liste les obligations de tous les contrats que vous pouvez ouvrir, avec un export CSV. Une tâche horaire envoie chaque rappel une seule fois : avant l'échéance, en cas de retard et quand un justificatif attend d'être vérifié. L'API donne les dates à <code>GET /contracts/{id}/obligations</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politique d'accès aux contrats <span class="new-badge">Nouveau dans 3.1.0</span></h2>
     <p>Une seule politique détermine qui peut lire, examiner et gérer les contrats. Chaque page, liste, téléchargement de fichier, chiffre du tableau de bord, e-mail et appel API interroge cette même politique, de sorte qu'une personne ne voit jamais à un endroit ce qui lui est refusé à un autre. Définissez-la sur la page Contrats sous <span class="menu-label">Paramètres CLM</span> &rarr; <span class="menu-label">Politique d'accès</span>.</p>
@@ -2574,6 +2587,7 @@
                     <a href="#legal-clm-renewals">Renouvellements &amp; préavis</a>
                     <a href="#legal-clm-insurance">Attestations d'assurance</a>
                     <a href="#legal-clm-terms">Conditions en vigueur</a>
+                    <a href="#legal-clm-obligations">Obligations après la signature</a>
                     <a href="#legal-clm-access">Politique d'accès aux contrats</a>
                     <a href="#legal-clm-account-changes">Tâches lors d'un changement de compte</a>
                     <a href="#legal-clm-import">Importation de contrats</a>

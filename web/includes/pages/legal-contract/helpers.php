@@ -199,6 +199,12 @@ function clmEventText(array $ev, array $userNames): string
         case 'notice_recorded': return t('contracts.ev_notice_recorded', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), t('contracts.nt_m_' . (string)($d['method'] ?? 'other')));
         case 'notice_voided': return t('contracts.ev_notice_voided', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')), (string)($d['sent_on'] ?? ''), (string)($d['reason'] ?? ''));
         case 'notice_proof_downloaded': return t('contracts.ev_notice_proof');
+        case 'obligation_replaced': case 'obligation_closed': case 'obligation_refused': case 'obligation_waived':
+            return t('contracts.ev_' . $ev['event'], (string)($d['title'] ?? ''), (string)($d['reason'] ?? ''));
+        case 'obligations_searched': return t('contracts.ev_obligations_searched');
+        case 'obligation_reassigned': case 'obligation_added': case 'obligation_confirmed': case 'obligation_dismissed': case 'obligation_event': case 'obligation_start': case 'obligation_sent':
+        case 'obligation_accepted': case 'obligation_reopened': case 'obligation_moved': case 'obligation_proof_downloaded':
+            return t('contracts.ev_' . $ev['event'], (string)($d['title'] ?? ''), (string)($d['ref'] ?? ''));
         case 'notice_letter_drafted': return t('contracts.ev_nl_drafted', t('contracts.nt_kind_' . (string)($d['kind'] ?? 'other')));
         case 'notice_letter_handed': return t('contracts.ev_nl_handed', $userNames[(int)($d['user_id'] ?? 0)] ?? ('#' . (int)($d['user_id'] ?? 0)));
         case 'notice_letter_recalled': return t('contracts.ev_nl_recalled');

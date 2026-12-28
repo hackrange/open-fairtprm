@@ -1892,6 +1892,19 @@
     <p>The simple parent link (<span class="field-label">Part of (parent agreement)</span>) under Renewal and notice is for navigation, for example from an order to its master agreement.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-obligations">
+    <h2>Obligations after signature <span class="new-badge">New in 3.1.0</span></h2>
+    <p>A signed contract asks people to do things: send an audit report every year, tell us about an incident within 48 hours, delete data after the end. The Obligations card on the Terms tab of a signed contract records who has to do what and by when, with the passage it comes from. Legal adds an obligation by hand, or lets the AI read the newest version and propose what it finds. Nothing counts until Legal has checked it, chosen an owner and confirmed it.</p>
+    <ul>
+        <li><strong>On one date</strong> or <strong>again and again</strong> (every so many months). A series that starts on the 31st uses the last day of shorter months.</li>
+        <li><strong>After an event</strong>, for example 48 hours after an incident. Legal records the event with a reference and the time we learned of it. If nobody knows the time yet, the obligation asks for it and shows no due date. The time can also come from the effective terms, so an amendment changes the due time of open work by itself.</li>
+        <li>Hours are real hours, also when the clocks change. Business days leave out weekends and the holidays listed under Contracts &rarr; Settings.</li>
+    </ul>
+    <p>The owner finds the obligation under <strong>My CLM Tasks</strong> and reports it as done, with a document as proof when that is asked for. The owner needs no access to the contract: they see only the title, the date and the name of the contract. On a restricted contract only somebody who can open it can be named. When the owner's account is no longer active, the backup takes over; without a backup, Legal is told.</p>
+    <p>Somebody in Legal who did not send the proof accepts or refuses it. Work that was done in time stays in time, also when it is checked later. Legal can do without one date until a day, with a reason; after that day it is open again. A change closes the old rule and starts a new one: what is done or overdue stays as it is. When the contract ends, only obligations marked as still owed go on.</p>
+    <p><strong>Legal &rarr; Obligations</strong> lists the obligations of all contracts you may open, with a CSV export. An hourly job sends each reminder once: before the due date, when it is overdue, and when proof waits for a check. The API gives the dates at <code>GET /contracts/{id}/obligations</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Contract Access Policy <span class="new-badge">New in 3.1.0</span></h2>
     <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Access policy</span>.</p>
@@ -2574,6 +2587,7 @@
                     <a href="#legal-clm-renewals">Renewals &amp; Notices</a>
                     <a href="#legal-clm-insurance">Certificates of Insurance</a>
                     <a href="#legal-clm-terms">Effective Terms</a>
+                    <a href="#legal-clm-obligations">Obligations after signature</a>
                     <a href="#legal-clm-access">Contract Access Policy</a>
                     <a href="#legal-clm-account-changes">Duties When Accounts Change</a>
                     <a href="#legal-clm-import">Importing Contracts</a>

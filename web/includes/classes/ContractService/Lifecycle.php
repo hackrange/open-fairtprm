@@ -6,7 +6,9 @@ trait ContractServiceLifecycle
 {
     // Events a reader causes without changing anything: allowed with temporary read access (logEvent).
     const READ_EVENTS = ['downloaded', 'pdf_downloaded', 'redline_downloaded', 'review_copy_downloaded', 'sign_pdf_downloaded',
-                         'notice_letter_downloaded', 'notice_proof_downloaded'];
+                         'notice_letter_downloaded', 'notice_proof_downloaded',
+                         // The named owner of an obligation reports on it, also with temporary read access only.
+                         'obligation_sent', 'obligation_proof_downloaded'];
 
     /**
      * $c from ctx(), or from ContractPortalService::portalCtx() for an upload

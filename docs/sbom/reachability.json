@@ -1,5 +1,5 @@
 {
- "image": "sha256:731966b1d1e34fe7ee032c945c8af2fd424cef5d7920755fbbe01988408f2142",
+ "image": "sha256:df14bff78e075d8ce1ddf2db1eaf6d772de52c236284bd2c97b6fabe215ca6c8",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -3060,7 +3060,7 @@
    "license": "OFL-1.1 AND MIT",
    "class": "called",
    "evidence": [
-    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+    "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
    ],
    "where": "app/fonts/FontAwesome.otf, app/fonts/fontawesome-webfont.eot, app/fonts/fontawesome-webfont.svg, app/fonts/fontawesome-webfont.ttf, app/fonts/fontawesome-webfont.woff, app/fonts/fontawesome-webfont.woff2"
   },
@@ -3070,7 +3070,7 @@
    "license": "OFL-1.1",
    "class": "called",
    "evidence": [
-    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+    "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
    ],
    "where": "app/fonts/materialdesignicons-webfont.eot, app/fonts/materialdesignicons-webfont.svg, app/fonts/materialdesignicons-webfont.ttf, app/fonts/materialdesignicons-webfont.woff, app/fonts/materialdesignicons-webfont.woff2"
   },
@@ -3080,7 +3080,7 @@
    "license": "CC-BY-SA-4.0",
    "class": "called",
    "evidence": [
-    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+    "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
    ],
    "where": "app/fonts/Linearicons.eot, app/fonts/Linearicons.svg, app/fonts/Linearicons.ttf, app/fonts/Linearicons.woff"
   },
@@ -3090,7 +3090,7 @@
    "license": "GPL-3.0-only",
    "class": "called",
    "evidence": [
-    "referenced by admin-users-import.php, breach-alerts.php, documentation.php"
+    "referenced by admin-users-import.php, breach-alerts.php, contract-obligation.php"
    ],
    "where": "app/fonts/lg.eot, app/fonts/lg.svg, app/fonts/lg.ttf, app/fonts/lg.woff"
   },
@@ -3339,7 +3339,7 @@
    "license": "MIT",
    "class": "called",
    "evidence": [
-    "script.js starts it for markup found in admin-users-import.php, documentation.php, employee-ndas.php",
+    "script.js starts it for markup found in admin-users-import.php, contract-obligation.php, documentation.php",
     "inside app/js/core.min.js, loaded by fair-analysis.php, fair_results.php, login.php"
    ],
    "where": "app/js/core.min.js (bundle)"

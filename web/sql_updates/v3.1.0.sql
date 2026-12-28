@@ -10453,3 +10453,102 @@ CREATE TABLE IF NOT EXISTS `employee_nda_signins` (
   CONSTRAINT `fk_enda_signin` FOREIGN KEY (`nda_id`) REFERENCES `employee_ndas` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Single sign-on for one employee NDA: gives no account and no session';
+
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- Obligations: what has to be done under a signed contract, by whom and by when, with proof
+-- ---------------------------------------------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `contract_obligations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `who` varchar(6) NOT NULL COMMENT 'us, them',
+  `owner_id` int(10) unsigned DEFAULT NULL,
+  `backup_id` int(10) unsigned DEFAULT NULL,
+  `kind` varchar(8) NOT NULL COMMENT 'once, repeat, event',
+  `first_due` date DEFAULT NULL COMMENT 'once and repeat: the (first) local date',
+  `every_months` smallint(5) unsigned DEFAULT NULL COMMENT 'repeat',
+  `offset_n` int(10) unsigned DEFAULT NULL COMMENT 'event: time after it',
+  `offset_unit` varchar(14) DEFAULT NULL COMMENT 'hours, days, business_days, months',
+  `term_key` varchar(40) DEFAULT NULL COMMENT 'event: the time comes from the governing term',
+  `zone` varchar(64) NOT NULL,
+  `remind_days` smallint(5) unsigned NOT NULL DEFAULT 14,
+  `proof_needed` tinyint(1) NOT NULL DEFAULT 1,
+  `survives_end` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'still owed after the contract ended',
+  `version_id` int(10) unsigned DEFAULT NULL,
+  `source_locator` varchar(120) NOT NULL DEFAULT '',
+  `source_quote` varchar(2000) NOT NULL DEFAULT '',
+  `method` varchar(8) NOT NULL DEFAULT 'manual' COMMENT 'manual, ai',
+  `status` varchar(10) NOT NULL DEFAULT 'proposed' COMMENT 'proposed, confirmed, closed',
+  `predecessor_id` int(10) unsigned DEFAULT NULL,
+  `items_after` date DEFAULT NULL COMMENT 'repeat: dates up to this one belong to the predecessor',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `confirmed_by` int(10) unsigned DEFAULT NULL,
+  `confirmed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `close_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_cob_contract` (`contract_id`, `status`),
+  KEY `idx_cob_owner` (`owner_id`, `status`),
+  KEY `idx_cob_backup` (`backup_id`, `status`),
+  CONSTRAINT `fk_cob_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Obligations under signed contracts: the rules';
+
+CREATE TABLE IF NOT EXISTS `contract_obligation_items` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `obligation_id` int(10) unsigned NOT NULL,
+  `item_key` varchar(80) NOT NULL COMMENT 'the local due date, or the reference of the event',
+  `trigger_at` datetime DEFAULT NULL COMMENT 'UTC; event: when it became known, NULL = not known yet',
+  `due_at` datetime DEFAULT NULL COMMENT 'UTC; NULL until the start is known',
+  `state` varchar(10) NOT NULL DEFAULT 'open' COMMENT 'open, sent, done, waived, replaced',
+  `performed_at` datetime DEFAULT NULL COMMENT 'UTC; when it was done, as reported',
+  `late` tinyint(1) DEFAULT NULL COMMENT 'performed after the due time of that moment',
+  `sent_by` int(10) unsigned DEFAULT NULL,
+  `sent_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `checked_by` int(10) unsigned DEFAULT NULL,
+  `checked_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `note` text DEFAULT NULL COMMENT 'encrypted',
+  `waived_until` date DEFAULT NULL COMMENT 'the obligation is open again after this day',
+  `unclear` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'the agreements disagree about the time',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cobi_key` (`obligation_id`, `item_key`),
+  KEY `idx_cobi_due` (`state`, `due_at`),
+  CONSTRAINT `fk_cobi_obligation` FOREIGN KEY (`obligation_id`) REFERENCES `contract_obligations` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='One row for each date or event of an obligation';
+
+CREATE TABLE IF NOT EXISTS `contract_obligation_proofs` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `item_id` int(10) unsigned NOT NULL,
+  `proof_name` varchar(255) NOT NULL,
+  `proof_mime` varchar(100) NOT NULL,
+  `proof_size` int(10) unsigned NOT NULL,
+  `proof_sha256` char(64) NOT NULL,
+  `proof_data` longblob NOT NULL COMMENT 'encrypted',
+  `valid_to` date DEFAULT NULL COMMENT 'last day the document covers',
+  `status` varchar(8) NOT NULL DEFAULT 'sent' COMMENT 'sent, accepted, refused',
+  `reason` varchar(500) NOT NULL DEFAULT '',
+  `sent_by` int(10) unsigned DEFAULT NULL,
+  `sent_at` datetime NOT NULL COMMENT 'UTC',
+  `checked_by` int(10) unsigned DEFAULT NULL,
+  `checked_at` datetime DEFAULT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_cobp_item` (`item_id`, `status`),
+  CONSTRAINT `fk_cobp_item` FOREIGN KEY (`item_id`) REFERENCES `contract_obligation_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Documents that prove an obligation was met';
+
+CREATE TABLE IF NOT EXISTS `contract_obligation_alerts` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `item_id` int(10) unsigned NOT NULL,
+  `step` varchar(40) NOT NULL COMMENT 'which reminder, for which due time',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_coba_step` (`item_id`, `step`),
+  CONSTRAINT `fk_coba_item` FOREIGN KEY (`item_id`) REFERENCES `contract_obligation_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Reminders sent for obligations: each step once';

@@ -8,6 +8,7 @@
  *   GET   /contracts             list, filtered; delta sync with updated_since
  *   GET   /contracts/renewals    signed contracts with a notice deadline or expiration coming up
  *   GET   /contracts/{id}        one contract with its renewal terms and related agreements
+ *   GET   /contracts/{id}/obligations  what has to be done under a signed contract
  *   POST  /contracts             create a contract record (intake), idempotent by external_ref
  *   PATCH /contracts/{id}        update details and renewal terms
  *
@@ -283,8 +284,18 @@ if ($method === 'GET' && $sub === 'renewals') {
 }
 
 if ($sub !== null && !ctype_digit((string)$sub)) apiError(404, 'Contract resource not found');
-if (isset($segments[2])) apiError(404, 'Contract resource not found');
 $cid = $sub !== null ? (int)$sub : 0;
+if ($method === 'GET' && $cid && ($segments[2] ?? '') === 'obligations' && !isset($segments[3])) {
+    [$vis, $vp] = ContractPolicy::actorScope('c');
+    if (!$db->fetchOne("SELECT c.id FROM contracts c WHERE c.id = :id AND $vis", [':id' => $cid] + $vp)) apiError(404, 'Contract not found');
+    // Facts and dates only: no notes, no proof documents, no people.
+    apiSuccess(['data' => array_map(fn($o) => ['id' => (int)$o['id'], 'title' => $o['title'], 'responsible' => $o['who'] === 'us' ? 'us' : 'counterparty', 'kind' => $o['kind'], 'status' => $o['status'],
+        'first_due' => $o['first_due'], 'every_months' => $o['every_months'] !== null ? (int)$o['every_months'] : null, 'source_locator' => $o['source_locator'], 'proof_needed' => (bool)$o['proof_needed'],
+        'items' => array_map(fn($i) => ['id' => (int)$i['id'], 'reference' => $i['item_key'], 'state' => $i['state'], 'due_at' => apiClmIso($i['due_at']), 'performed_at' => apiClmIso($i['performed_at']),
+                                        'late' => $i['late'] !== null ? (bool)$i['late'] : null, 'overdue' => (bool)$i['overdue']], $o['items'])],
+        (new ContractObligations($db, $clmSvc))->forContract($clmCtx, $cid))]);
+}
+if (isset($segments[2])) apiError(404, 'Contract resource not found');
 
 if ($method === 'GET' && $cid) {
     [$vis, $vp] = ContractPolicy::actorScope('c');

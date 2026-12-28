@@ -46,7 +46,7 @@ class ContractNoticeService
         if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
         if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
         $row = $this->checked($this->closedContract($contractId), $in, false);
-        if ($proofPath !== null) $row += $this->proof($proofPath, $proofName);
+        if ($proofPath !== null) $row += self::proof($proofPath, $proofName);
         $this->db->beginTransaction();
         try {
             $id = $this->insert($c, $row);
@@ -72,7 +72,7 @@ class ContractNoticeService
         // "sending" is a letter whose email went out but was never recorded: only the legal side gets that far.
         $states = ContractService::isLegalSide($c) ? ['draft', 'handed_off', 'sending'] : ['handed_off'];
         $this->letterFor($c, $contractId, $letterId, $states, false);
-        $proof = $proofPath !== null ? $this->proof($proofPath, $proofName) : [];
+        $proof = $proofPath !== null ? self::proof($proofPath, $proofName) : [];
         return $this->closeLetter($c, $k, $letterId, $in, $proof, $states);
     }
 
@@ -169,8 +169,8 @@ class ContractNoticeService
                           ['new' => ['notice' => $id, 'kind' => $row['kind'], 'sent_on' => $row['sent_on'], 'method' => $row['method'], 'letter' => $row['letter_id'] ?? null]]);
     }
 
-    /** Checked, scanned and encrypted proof columns. */
-    private function proof(string $path, string $name): array
+    /** Checked, scanned and encrypted proof columns (also for the proof of an obligation). */
+    public static function proof(string $path, string $name): array
     {
         $size = @filesize($path);
         if (!$size) throw new InvalidArgumentException('contracts.err_file');

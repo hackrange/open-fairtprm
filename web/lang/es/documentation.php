@@ -1892,6 +1892,19 @@
     <p>El vínculo simple con el acuerdo principal (<span class="field-label">Parte de (acuerdo principal)</span>), en Renovación y preaviso, sirve para la navegación, por ejemplo de un pedido a su acuerdo marco.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-obligations">
+    <h2>Obligaciones después de la firma <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>Un contrato firmado pide a las personas que hagan cosas: enviar un informe de auditoría cada año, avisarnos de un incidente en 48 horas, borrar datos al terminar. La tarjeta Obligaciones, en la pestaña Términos de un contrato firmado, registra quién tiene que hacer qué y para cuándo, con el pasaje del que procede. Legal añade una obligación a mano o deja que la IA lea la versión más reciente y proponga lo que encuentra. Nada cuenta hasta que Legal lo ha revisado, ha elegido un responsable y lo ha confirmado.</p>
+    <ul>
+        <li><strong>En una fecha</strong> o <strong>una y otra vez</strong> (cada cierto número de meses). Una serie que empieza el día 31 usa el último día de los meses más cortos.</li>
+        <li><strong>Después de un evento</strong>, por ejemplo 48 horas después de un incidente. Legal registra el evento con una referencia y la hora en que lo supimos. Si nadie conoce todavía la hora, la obligación la pide y no muestra fecha de vencimiento. El plazo también puede venir de los términos vigentes, de modo que una modificación cambia por sí sola el vencimiento del trabajo abierto.</li>
+        <li>Las horas son horas reales, también cuando cambia la hora oficial. Los días hábiles no incluyen los fines de semana ni los festivos indicados en Contratos &rarr; Configuración.</li>
+    </ul>
+    <p>El responsable encuentra la obligación en <strong>Mis tareas de CLM</strong> y la comunica como hecha, con un documento como prueba cuando se pide. No necesita acceso al contrato: ve solo el título, la fecha y el nombre del contrato. En un contrato restringido solo se puede nombrar a alguien que pueda abrirlo. Cuando la cuenta del responsable ya no está activa, el suplente se hace cargo; sin suplente, se avisa a Legal.</p>
+    <p>Alguien de Legal que no haya enviado la prueba la acepta o la rechaza. El trabajo hecho a tiempo sigue siendo puntual aunque se revise más tarde. Legal puede prescindir de una fecha hasta un día determinado, con un motivo; después de ese día vuelve a estar abierta. Un cambio cierra la regla anterior e inicia una nueva: lo hecho o vencido queda como está. Cuando termina el contrato, solo continúan las obligaciones marcadas como todavía exigibles.</p>
+    <p><strong>Legal &rarr; Obligaciones</strong> muestra las obligaciones de todos los contratos que usted puede abrir, con exportación a CSV. Una tarea que se ejecuta cada hora envía cada recordatorio una sola vez: antes del vencimiento, cuando está vencida y cuando una prueba espera revisión. La API ofrece las fechas en <code>GET /contracts/{id}/obligations</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Política de acceso a los contratos <span class="new-badge">Nuevo en 3.1.0</span></h2>
     <p>Una sola política decide quién puede leer, revisar y gestionar los contratos. Cada página, lista, descarga de archivo, cifra del panel, correo y llamada a la API consulta la misma política, de modo que una persona nunca ve en un lugar lo que se le niega en otro. Configúrela en la página Contratos, en <span class="menu-label">Configuración de CLM</span> &rarr; <span class="menu-label">Política de acceso</span>.</p>
@@ -2574,6 +2587,7 @@
                     <a href="#legal-clm-renewals">Renovaciones y avisos</a>
                     <a href="#legal-clm-insurance">Certificados de seguro</a>
                     <a href="#legal-clm-terms">Términos vigentes</a>
+                    <a href="#legal-clm-obligations">Obligaciones después de la firma</a>
                     <a href="#legal-clm-access">Política de acceso a los contratos</a>
                     <a href="#legal-clm-account-changes">Tareas cuando cambian las cuentas</a>
                     <a href="#legal-clm-import">Importar contratos</a>

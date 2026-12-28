@@ -1892,6 +1892,19 @@
     <p>Il semplice collegamento all'accordo principale (<span class="field-label">Parte di (accordo principale)</span>) in Rinnovo e preavviso serve per la navigazione, per esempio da un ordine al relativo accordo quadro.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-obligations">
+    <h2>Obblighi dopo la firma <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Un contratto firmato chiede alle persone di fare delle cose: inviare un rapporto di audit ogni anno, comunicarci un incidente entro 48 ore, cancellare i dati alla fine. La scheda Obblighi, nella sezione Condizioni di un contratto firmato, registra chi deve fare che cosa ed entro quando, con il passaggio da cui deriva. L'ufficio legale aggiunge un obbligo a mano oppure lascia che l'IA legga la versione più recente e proponga ciò che trova. Nulla conta finché l'ufficio legale non lo ha verificato, ha scelto un responsabile e lo ha confermato.</p>
+    <ul>
+        <li><strong>In una data</strong> o <strong>a intervalli regolari</strong> (ogni tanti mesi). Una serie che inizia il 31 usa l'ultimo giorno dei mesi più corti.</li>
+        <li><strong>Dopo un evento</strong>, per esempio 48 ore dopo un incidente. L'ufficio legale registra l'evento con un riferimento e l'ora in cui lo abbiamo saputo. Se nessuno conosce ancora l'ora, l'obbligo la chiede e non mostra alcuna scadenza. Il termine può venire anche dalle condizioni vigenti: così una modifica contrattuale cambia da sola la scadenza del lavoro aperto.</li>
+        <li>Le ore sono ore reali, anche quando cambia l'ora legale. I giorni lavorativi escludono i fine settimana e le festività elencate in Contratti &rarr; Impostazioni.</li>
+    </ul>
+    <p>Il responsabile trova l'obbligo in <strong>Le mie attività CLM</strong> e lo comunica come fatto, con un documento come prova quando è richiesto. Non gli serve l'accesso al contratto: vede solo il titolo, la data e il nome del contratto. Per un contratto riservato si può indicare solo chi può aprirlo. Quando l'account del responsabile non è più attivo, subentra il sostituto; senza sostituto viene avvisato l'ufficio legale.</p>
+    <p>Una persona dell'ufficio legale che non ha inviato la prova la accetta o la rifiuta. Il lavoro fatto in tempo resta in tempo, anche se viene verificato più tardi. L'ufficio legale può fare a meno di una data fino a un certo giorno, con un motivo; dopo quel giorno è di nuovo aperta. Una modifica chiude la vecchia regola e ne avvia una nuova: ciò che è fatto o scaduto resta com'è. Quando il contratto finisce, proseguono solo gli obblighi indicati come ancora dovuti.</p>
+    <p><strong>Legale &rarr; Obblighi</strong> elenca gli obblighi di tutti i contratti che puoi aprire, con esportazione CSV. Un'attività oraria invia ogni promemoria una sola volta: prima della scadenza, quando è scaduto e quando una prova attende la verifica. L'API fornisce le date con <code>GET /contracts/{id}/obligations</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politica di accesso ai contratti <span class="new-badge">Novità in 3.1.0</span></h2>
     <p>Un'unica politica stabilisce chi può leggere, esaminare e gestire i contratti. Ogni pagina, elenco, download di file, valore della dashboard, email e chiamata API interroga la stessa politica, quindi una persona non vede mai in un punto ciò che le viene negato in un altro. La imposti nella pagina Contratti in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">Politica di accesso</span>.</p>
@@ -2574,6 +2587,7 @@
                     <a href="#legal-clm-renewals">Rinnovi e comunicazioni</a>
                     <a href="#legal-clm-insurance">Certificati di assicurazione</a>
                     <a href="#legal-clm-terms">Condizioni vigenti</a>
+                    <a href="#legal-clm-obligations">Obblighi dopo la firma</a>
                     <a href="#legal-clm-access">Politica di accesso ai contratti</a>
                     <a href="#legal-clm-account-changes">Compiti quando cambiano gli account</a>
                     <a href="#legal-clm-import">Importazione dei contratti</a>

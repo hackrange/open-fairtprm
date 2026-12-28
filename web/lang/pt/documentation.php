@@ -1892,6 +1892,19 @@
     <p>O vínculo simples com o acordo principal (<span class="field-label">Parte de (acordo principal)</span>), em Renovação e aviso prévio, serve para navegação, por exemplo de um pedido para o respectivo acordo principal.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-obligations">
+    <h2>Obrigações depois da assinatura <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>Um contrato assinado pede que as pessoas façam coisas: enviar um relatório de auditoria todo ano, avisar-nos de um incidente em até 48 horas, excluir dados no fim. O cartão Obrigações, na aba Condições de um contrato assinado, registra quem precisa fazer o quê e até quando, com o trecho de origem. O Jurídico adiciona uma obrigação manualmente ou deixa a IA ler a versão mais recente e propor o que encontra. Nada conta até que o Jurídico tenha verificado, escolhido um responsável e confirmado.</p>
+    <ul>
+        <li><strong>Em uma data</strong> ou <strong>repetidamente</strong> (a cada tantos meses). Uma série que começa no dia 31 usa o último dia dos meses mais curtos.</li>
+        <li><strong>Depois de um evento</strong>, por exemplo 48 horas após um incidente. O Jurídico registra o evento com uma referência e a hora em que soubemos dele. Se ninguém souber a hora ainda, a obrigação pede essa informação e não mostra vencimento. O prazo também pode vir das condições vigentes; assim, um aditivo muda sozinho o vencimento do trabalho aberto.</li>
+        <li>As horas são horas reais, também quando muda o horário oficial. Os dias úteis deixam de fora os fins de semana e os feriados listados em Contratos &rarr; Configurações.</li>
+    </ul>
+    <p>O responsável encontra a obrigação em <strong>Minhas tarefas de CLM</strong> e a informa como feita, com um documento como comprovante quando for pedido. Ele não precisa de acesso ao contrato: vê apenas o título, a data e o nome do contrato. Em um contrato restrito, só pode ser indicado alguém que possa abri-lo. Quando a conta do responsável não está mais ativa, o suplente assume; sem suplente, o Jurídico é avisado.</p>
+    <p>Alguém do Jurídico que não enviou o comprovante o aceita ou recusa. O trabalho feito no prazo continua no prazo, mesmo que seja verificado depois. O Jurídico pode dispensar uma data até certo dia, com um motivo; depois desse dia, ela fica aberta de novo. Uma alteração encerra a regra antiga e inicia uma nova: o que está feito ou vencido fica como está. Quando o contrato termina, só continuam as obrigações marcadas como ainda devidas.</p>
+    <p><strong>Jurídico &rarr; Obrigações</strong> lista as obrigações de todos os contratos que você pode abrir, com exportação em CSV. Uma tarefa executada a cada hora envia cada lembrete uma só vez: antes do vencimento, quando está vencida e quando um comprovante aguarda verificação. A API fornece as datas em <code>GET /contracts/{id}/obligations</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Política de acesso a contratos <span class="new-badge">Novo em 3.1.0</span></h2>
     <p>Uma única política decide quem pode ler, revisar e gerenciar contratos. Cada página, lista, download de arquivo, número do painel, e-mail e chamada de API consulta a mesma política, de modo que uma pessoa nunca vê em um lugar o que lhe é negado em outro. Defina-a na página Contratos, em <span class="menu-label">Configurações de CLM</span> &rarr; <span class="menu-label">Política de acesso</span>.</p>
@@ -2574,6 +2587,7 @@
                     <a href="#legal-clm-renewals">Renovações e avisos</a>
                     <a href="#legal-clm-insurance">Certificados de seguro</a>
                     <a href="#legal-clm-terms">Condições vigentes</a>
+                    <a href="#legal-clm-obligations">Obrigações depois da assinatura</a>
                     <a href="#legal-clm-access">Política de acesso a contratos</a>
                     <a href="#legal-clm-account-changes">Atribuições quando contas mudam</a>
                     <a href="#legal-clm-import">Importação de contratos</a>

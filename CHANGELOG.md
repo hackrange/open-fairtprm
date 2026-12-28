@@ -101,6 +101,17 @@ project adheres to [Semantic Versioning](https://semver.org/).
   The page shows no agreement and no names, and requests are limited for each
   mailbox, network address and day. Off by default (Admin > Features, "Reusable
   NDA link").
+- **Obligations after signature.** A signed contract now records what has to be
+  done, by whom and by when: on one date, again and again, or within a time
+  after an event such as an incident. Legal adds obligations by hand or lets
+  the AI propose them from the newest version, each with its passage; nothing
+  counts until Legal confirms it. Owners report their work under My CLM Tasks
+  with proof, and somebody else in Legal checks it. Business days leave out the
+  company holidays set by an administrator, an amendment changes the due time
+  of open work, and an hourly job sends each reminder once. The new page Legal
+  > Obligations lists everything with a CSV export, the API adds
+  `GET /contracts/{id}/obligations`, and the vendor page names overdue vendor
+  obligations as a fact that changes no score.
 - **Employee NDAs.** HR asks an employee to read and sign a confidentiality
   agreement on a private page: emailed code or the company's single sign-on,
   their own details and state, the agreement, questions, comments and, when

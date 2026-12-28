@@ -166,6 +166,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_final_review_settings_saved', 'app_config', null,
                                   ['old' => ['required' => $frOld], 'new' => ['required' => $frNew]]);
                 $flash = ['ok', 'contracts.fr_settings_saved', ''];
+            } elseif ($op === 'holidays') {
+                $hdN = ContractObligations::saveHolidays($db, is_string($_POST['holidays'] ?? null) ? $_POST['holidays'] : '');
+                Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_holidays_saved', 'app_config', null, ['new' => ['days' => $hdN]]);
+                $flash = ['ok', 'contracts.ob_hd_saved', ''];
             } elseif ($op === 'test') {
                 $res = (new ContractSharePoint($db))->testConnection();
                 $flash = $res['ok'] ? ['ok', 'contracts.cs_test_ok', ''] : ['err', (string)$res['error'], (string)$res['detail']];
@@ -174,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ContractSharePoint::clearCredentials($db);
                 Auth::recordEvent($clmCtx['uid'] ?: null, 'clm_m365_credentials_cleared', 'app_config', null, []);
                 $flash = ['ok', 'contracts.cs_cleared', ''];
-            } elseif (!in_array($op, ['save', 'renewals', 'final', 'coi'], true)) {
+            } elseif (!in_array($op, ['save', 'renewals', 'final', 'coi', 'holidays'], true)) {
                 $flash = ['err', 'contracts.err_generic', ''];
             }
         } catch (Throwable $e) {
@@ -342,6 +346,7 @@ function csMsg(string $key, string $detail): string
                 </section>
 
 <?php require __DIR__ . '/includes/pages/legal-clm-settings/coi-card.php'; ?>
+<?php if ($csAdmin) require __DIR__ . '/includes/pages/legal-clm-settings/holidays-card.php'; ?>
 
                 <section class="cs-card" id="finalSettings">
                     <h2><?php echo e(t('contracts.fr_settings_heading')); ?></h2>

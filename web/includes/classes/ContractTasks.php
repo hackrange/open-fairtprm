@@ -2,7 +2,7 @@
 /**
  * ContractTasks: what the signed-in person has to do in contracts, on one list. Works without email.
  *
- * It shows only contracts the person may open anyway, plus signatures asked of them. A task ends when the work is done
+ * It shows only contracts the person may open anyway, plus signatures asked of them and obligations they own. A task ends when the work is done
  * in the contract; there is nothing to tick off here.
  *
  * Author: Tim Rice
@@ -56,6 +56,13 @@ class ContractTasks
             $mine[] = ['kind' => 'sign', 'title' => (string)$s['title'], 'party_name' => (string)$s['party'], 'since' => ContractTimeline::ts($s['sent_at']),
                        'due' => ContractTimeline::ts($s['expires_at']), 'href' => 'signatures-pending.php?s=' . (int)$s['signer_id'] . '#saSign'];
         }
+        // Obligations: the named owner has them without any access to the contract
+        [$own, $check, $lost] = (new ContractObligations($this->db))->tasks($c);
+        $ob = fn(string $kind, array $r): array => ['kind' => $kind, 'title' => $r['title'] . ' (' . $r['contract_title'] . ')', 'party_name' => (string)$r['party_name'], 'status' => '',
+            'since' => ContractTimeline::ts($r['since']), 'due' => $r['due_at'] ? ContractTimeline::ts($r['due_at']) : null, 'href' => 'contract-obligation.php?id=' . (int)$r['id']];
+        foreach ($own as $r) $mine[] = $ob('obligation', $r);
+        foreach ($check as $r) $mine[] = $ob('ob_check', $r);
+        foreach ($lost as $r) $unowned[] = $ob('obligation', $r);
         if (ContractService::canView($c)) {
             $manages = ContractService::isLegalSide($c);
             [$vis, $p] = ContractPolicy::scope($c, 'k');

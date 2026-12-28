@@ -13,7 +13,7 @@ class ContractPeople
 {
     const LIMIT = 15;
     /** What a people field can ask for. 'ref' names the approval rule or the open duty. */
-    const ROLES = ['access', 'read', 'delegate', 'approver', 'rule', 'duty', 'legal_owner', 'procurement_owner', 'rule_setting', 'handoff'];
+    const ROLES = ['access', 'read', 'delegate', 'approver', 'rule', 'duty', 'legal_owner', 'procurement_owner', 'rule_setting', 'handoff', 'obligation'];
 
     private Database $db;
     private ContractService $svc;
@@ -79,7 +79,7 @@ class ContractPeople
     /** The people a field offers for this text, best match first. An empty text matches everyone (used to ask "is there anyone?"). */
     public function find(array $c, string $role, string $q, ?array $k, int $ref = 0, int $limit = self::LIMIT): array
     {
-        $kind = ['access' => 'any', 'read' => 'any', 'delegate' => 'procurement', 'handoff' => 'procurement', 'approver' => 'named', 'rule' => 'approver', 'rule_setting' => 'approver',
+        $kind = ['access' => 'any', 'read' => 'any', 'obligation' => 'any', 'delegate' => 'procurement', 'handoff' => 'procurement', 'approver' => 'named', 'rule' => 'approver', 'rule_setting' => 'approver',
                  'legal_owner' => 'legal_owner', 'procurement_owner' => 'procurement_owner'][$role] ?? '';
         $cid = (int)($k['id'] ?? 0); $p = []; $more = [];
         if ($role === 'access') {
@@ -119,6 +119,13 @@ class ContractPeople
                             WHERE a.id = :ap AND (ap.requested_by = u.id OR o.user_id = u.id))';
                 $p[':ap'] = (int)$t['ref_id'];
             }
+        }
+        if ($role === 'obligation') $more[] = ContractObligations::NO_AUDITOR;
+        if ($role === 'obligation' && !empty($k['restricted'])) {
+            // The owner of an obligation learns what the contract asks: on a restricted one only people who can open it.
+            $more[] = "(u.id = :own OR EXISTS (SELECT 1 FROM contract_access_grants x WHERE x.contract_id = :cid AND x.user_id = u.id
+                        AND x.revoked_at IS NULL AND (x.expires_at IS NULL OR x.expires_at > UTC_TIMESTAMP())))";
+            $p += [':own' => (int)($k['legal_owner_id'] ?? 0), ':cid' => $cid];
         }
         if ($kind === '') return [];
         $order = 'u.full_name, u.username';

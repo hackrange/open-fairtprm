@@ -7,6 +7,7 @@ require_once __DIR__ . '/ContractReviewService/Drafts.php';
 require_once __DIR__ . '/ContractReviewService/Answers.php';
 require_once __DIR__ . '/ContractReviewService/ApplyDrafts.php';
 require_once __DIR__ . '/ContractReviewService/Batch.php';
+require_once __DIR__ . '/ContractReviewService/Obligations.php';
 require_once __DIR__ . '/ContractReviewService/Progress.php';
 
 /**
@@ -53,7 +54,8 @@ class ContractReviewService
         ContractReviewServiceFinalReview,
         ContractReviewServiceDrafts,
         ContractReviewServiceAnswers,
-        ContractReviewServiceApplyDrafts;
+        ContractReviewServiceApplyDrafts,
+        ContractReviewServiceObligations;
 
     const SEVERITIES = ['low', 'medium', 'high'];
     const CLAUSE_STATUS = ['meets', 'fallback', 'deviates', 'missing', 'not_applicable'];
