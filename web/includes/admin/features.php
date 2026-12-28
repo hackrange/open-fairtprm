@@ -52,6 +52,10 @@ $featureModules = [
                 'title' => t('nda.start_feature_title'),
                 'desc'  => t('nda.start_feature_desc'),
             ],
+            'clm_employee_nda_enabled' => [
+                'title' => t('employee-nda.feature_title'),
+                'desc'  => t('employee-nda.feature_desc'),
+            ],
         ],
     ],
 ];
@@ -125,6 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['features_save'])) {
             getAppConfig('ccpa_module_enabled', '0', true); // drop the cached values
             // The Signing Authorities role exists only while CLM is on.
             ContractSigningAuthority::ensureRole($db, getAppConfig('clm_module_enabled', '0') === '1');
+            EmployeeNdaAccess::ensureRoles($db, EmployeeNdaAccess::enabled());
             if (!$error) $success = $changed ? t('admin_features.saved') : t('admin_features.no_change');
         } catch (Exception $e) {
             error_log('Feature toggle save failed: ' . $e->getMessage());

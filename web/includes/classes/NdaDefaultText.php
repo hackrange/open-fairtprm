@@ -48,6 +48,12 @@ class NdaDefaultText
             $b .= self::p($who, '<w:keepNext/><w:spacing w:before="360" w:after="240"/>', '<w:b/>');
             foreach (['Signature', 'Name', 'Title', 'Date'] as $k) $b .= self::p("$k: [{$side}{$k}_1]", '<w:keepNext/><w:spacing w:after="160"/>');
         }
+        return self::package($b);
+    }
+
+    /** A Word file around these paragraphs. */
+    public static function package(string $b): string
+    {
         $head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
         $office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
         $pkg = 'http://schemas.openxmlformats.org/package/2006';
@@ -73,7 +79,7 @@ class NdaDefaultText
         }
     }
 
-    private static function p(string $text, string $para = '', string $run = ''): string
+    public static function p(string $text, string $para = '', string $run = ''): string
     {
         return '<w:p>' . ($para !== '' ? "<w:pPr>$para</w:pPr>" : '') . '<w:r>' . ($run !== '' ? "<w:rPr>$run</w:rPr>" : '')
             . '<w:t xml:space="preserve">' . htmlspecialchars($text, ENT_XML1 | ENT_NOQUOTES, 'UTF-8') . '</w:t></w:r></w:p>';

@@ -4,6 +4,12 @@
 
 trait SAMLHandlerAttributes
 {
+    /** Profile fields of a user => names identity providers commonly send them under, after the configured mapping. */
+    private const PROFILE = [
+        'job_title'  => ['title', 'jobTitle', 'urn:oid:2.5.4.12'],
+        'department' => ['department', 'urn:oid:2.16.840.1.113730.3.1.2'],
+    ];
+
     /**
      * Extract attribute statements from the assertion.
      */
@@ -55,10 +61,8 @@ trait SAMLHandlerAttributes
         }
 
         foreach ($mapping as $userField => $samlAttr) {
-            if (!empty($samlAttr) && isset($attributes[$samlAttr])) {
-                $val = $attributes[$samlAttr];
-                $user[$userField] = is_array($val) ? $val[0] : $val;
-            }
+            $val = is_string($samlAttr) && $samlAttr !== '' ? self::textValue($attributes[$samlAttr] ?? null) : '';
+            if ($val !== '') $user[$userField] = $val;
         }
 
         // If full_name not found via mapping, try common alternative attribute names
@@ -69,9 +73,8 @@ trait SAMLHandlerAttributes
                 'urn:oid:2.5.4.3',                    // cn (LDAP)
             ];
             foreach ($nameAttrs as $attr) {
-                if (isset($attributes[$attr])) {
-                    $val = $attributes[$attr];
-                    $user['full_name'] = is_array($val) ? $val[0] : $val;
+                if (($val = self::textValue($attributes[$attr] ?? null)) !== '') {
+                    $user['full_name'] = $val;
                     break;
                 }
             }
@@ -86,19 +89,13 @@ trait SAMLHandlerAttributes
             if (empty($firstName)) {
                 $fnAttrs = ['givenName', 'firstName', 'urn:oid:2.5.4.42'];
                 foreach ($fnAttrs as $attr) {
-                    if (isset($attributes[$attr])) {
-                        $firstName = is_array($attributes[$attr]) ? $attributes[$attr][0] : $attributes[$attr];
-                        break;
-                    }
+                    if (($firstName = self::textValue($attributes[$attr] ?? null)) !== '') break;
                 }
             }
             if (empty($lastName)) {
                 $lnAttrs = ['sn', 'surname', 'lastName', 'urn:oid:2.5.4.4'];
                 foreach ($lnAttrs as $attr) {
-                    if (isset($attributes[$attr])) {
-                        $lastName = is_array($attributes[$attr]) ? $attributes[$attr][0] : $attributes[$attr];
-                        break;
-                    }
+                    if (($lastName = self::textValue($attributes[$attr] ?? null)) !== '') break;
                 }
             }
 
@@ -113,7 +110,44 @@ trait SAMLHandlerAttributes
             $user['email'] = $nameId;
         }
 
+        foreach (self::PROFILE as $field => $names) {
+            if (!empty($user[$field])) continue;
+            foreach ($names as $attr) {
+                if (($val = self::textValue($attributes[$attr] ?? null)) !== '') { $user[$field] = $val; break; }
+            }
+        }
+
         return $user;
+    }
+
+    /** The first usable text of an attribute. An empty list, a blank or anything that is not text counts as not sent. */
+    private static function textValue($value): string
+    {
+        foreach (is_array($value) ? $value : [$value] as $v) {
+            if (!is_string($v)) continue;
+            $v = trim((string)preg_replace('/[\x00-\x1F\x7F]+/', ' ', mb_scrub($v, 'UTF-8')));
+            if ($v !== '') return $v;
+        }
+        return '';
+    }
+
+    /**
+     * Keeps job title and department current from the identity provider. What was not sent stays as it is, and a
+     * failure here never stops the sign-in. Neither field gives access to anything.
+     */
+    public static function saveProfile($db, array $user, array $mapped): void
+    {
+        $set = [];
+        foreach (array_keys(self::PROFILE) as $field) {
+            $val = mb_substr((string)($mapped[$field] ?? ''), 0, 100);
+            if ($val !== '' && $val !== (string)($user[$field] ?? '')) $set[$field] = $val;
+        }
+        if (!$set) return;
+        try {
+            $db->update('users', $set, 'id = :id', [':id' => (int)$user['id']]);
+        } catch (Throwable $e) {
+            error_log('SAML profile fields not saved: ' . $e->getMessage());
+        }
     }
 
     /**

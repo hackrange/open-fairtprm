@@ -243,6 +243,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
+            // A role whose feature is switched off is not in the window: its absence is no removal, and it cannot be given.
+            $__hidden = array_column($db->fetchAll('SELECT id FROM acl_groups WHERE is_active = 0'), 'id');
+            $toAdd = array_diff($toAdd, $__hidden);
+            $toRemove = array_diff($toRemove, $__hidden);
+
             if ($__postureGroupId && !$__gripOn) {
                 $toAdd = array_diff($toAdd, [$__postureGroupId]);
                 $toRemove = array_diff($toRemove, [$__postureGroupId]);

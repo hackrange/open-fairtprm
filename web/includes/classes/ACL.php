@@ -46,6 +46,7 @@ class ACL {
         'administrator', 'cyber_tprm', 'procurement', 'stakeholder',
         'auditor', 'cyber_grc', 'grc_contributors', 'legal', 'posture_management',
         'super_admin', 'superadmin', 'admin', 'root',
+        'employee_nda_hr', 'employee_nda_legal',
     ];
 
     // Permission actions considered "read-like". Everything else is treated as a

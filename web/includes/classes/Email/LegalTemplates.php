@@ -115,6 +115,74 @@ The code expires in {{minutes}} minutes. If you did not ask for it, you can igno
 ==========================================
 This is an automated message from {{system_title}}. Please do not reply to this email.',
                 ],
+                'employee_nda_notice' => [
+                    'subject' => 'Employee NDAs: {{activity}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">Employee NDAs</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;"><strong>{{activity}}</strong></p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">{{text}}</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;"><a href="{{contract_url}}" style="color: #2563EB;">Open employee NDAs</a></p>
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+{{activity}}
+
+{{text}}
+
+{{contract_url}}
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
+                'employee_nda_person' => [
+                    'subject' => '{{activity}}: {{employer}}',
+                    'html' => '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4; padding: 20px;">
+        <tr><td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <tr><td style="background-color: {{header_color}}; padding: 30px; text-align: center;">{{logo_img}}<h1 style="margin: 10px 0 0 0; color: #ffffff; font-size: 20px;">{{system_title}}</h1></td></tr>
+                <tr><td style="background-color: #EFF6FF; border-left: 4px solid #2563EB; padding: 15px 30px;"><p style="margin: 0; color: #1E3A8A; font-size: 16px; font-weight: bold;">{{activity}}</p></td></tr>
+                <tr><td style="padding: 30px;">
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">Hello {{recipient_name}},</p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;"><strong>{{employer}}</strong></p>
+                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;">{{text}}</p>
+{{#portal_url}}                    <p style="margin: 0 0 16px 0; color: #333333; font-size: 15px; line-height: 1.6;"><a href="{{portal_url}}" style="color: #2563EB;">Open the agreement</a></p>{{/portal_url}}{{#expires_at}} <p style="margin: 0 0 16px 0; color: #6b7280; font-size: 13px;">This link is only for you and works until {{expires_at}}. A one-time code is sent to this address when you open it.</p>{{/expires_at}}
+                </td></tr>
+                <tr><td style="background-color: {{footer_color}}; padding: 20px 30px;"><p style="margin: 0; color: #ffffff; font-size: 12px;">This is an automated message from {{system_title}}. Please do not reply to this email.</p></td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>',
+                    'text' => 'Hello {{recipient_name}},
+
+{{activity}}
+
+{{text}}
+
+{{portal_url}}
+
+==========================================
+This is an automated message from {{system_title}}. Please do not reply to this email.',
+                ],
                 'contract_portal_activity' => [
                     'subject' => 'Contract portal: {{activity}} ({{contract_title}})',
                     'html' => '<!DOCTYPE html>

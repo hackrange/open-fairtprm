@@ -11,8 +11,10 @@ if ($_saOn) {
 // My CLM tasks: for everyone who works in contracts, and for anyone else while something waits for them.
 [$_ctCount, $_ctOn, $_ctReview] = isset($user['id']) && class_exists('ContractTasks') ? ContractTasks::forMenu(Database::getInstance()) : [0, false, 0];
 $_ctOn = $_ctOn || $_ctCount > 0;
+// Employee NDAs: only for the roles HR and Employment Legal.
+try { $_enOn = class_exists('EmployeeNdaAccess') && EmployeeNdaAccess::ctx() !== null; } catch (Throwable $e) { $_enOn = false; }
 ?>
-<?php if ($_saOn || $_ctOn): ?>
+<?php if ($_saOn || $_ctOn || $_enOn): ?>
     <ul class="sidebar-nav">
         <?php if ($_ctOn): ?>
         <li>
@@ -29,6 +31,14 @@ $_ctOn = $_ctOn || $_ctCount > 0;
                 <span class="icon"><img src="app/icons/edit-04.svg" alt="" width="18" height="18"></span>
                 <span><?php echo e(t('nav.pending_signatures')); ?></span>
                 <?php if ($_saCount > 0): ?><span class="badge" id="navPendingSignaturesCount"><?php echo (int)$_saCount; ?></span><?php endif; ?>
+            </a>
+        </li>
+        <?php endif; ?>
+        <?php if ($_enOn): ?>
+        <li>
+            <a href="employee-ndas.php" id="navEmployeeNdas"<?php echo $_isActive('employee_ndas') ? ' class="active"' : ''; ?>>
+                <span class="icon"><img src="app/icons/file-shield-02.svg" alt="" width="18" height="18"></span>
+                <span><?php echo e(t('employee-nda.feature_title')); ?></span>
             </a>
         </li>
         <?php endif; ?>

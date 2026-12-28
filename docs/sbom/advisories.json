@@ -1,8 +1,8 @@
 {
  "summary": {
-  "checked": "2026-12-27T20:04:33Z",
+  "checked": "2026-12-27T23:20:25Z",
   "database_built": "2026-12-27T06:18:46Z",
-  "image": "sha256:43d141ed373fe5357e63c10c36c3091a567333035f00d969ebd4de56292ff24e",
+  "image": "sha256:731966b1d1e34fe7ee032c945c8af2fd424cef5d7920755fbbe01988408f2142",
   "version": "v3.1.0",
   "result": "pass",
   "problems": [],
@@ -42,8 +42,8 @@
   "decision": "PASS",
   "decision_with_reporting_gates": "REVIEW",
   "policy_revision": "2026-12-21.1",
-  "scan_id": "20261227T200433Z-43d141ed373f",
-  "snapshot_id": "a1498e7170dbdb8d111b",
+  "scan_id": "20261227T232025Z-731966b1d1e3",
+  "snapshot_id": "2c501d140f0ebea66dfa",
   "unique_cves": 218
  },
  "advisories": [
@@ -32901,18 +32901,18 @@
   }
  ],
  "snapshot": {
-  "id": "a1498e7170dbdb8d111b",
-  "scan_id": "20261227T200433Z-43d141ed373f",
+  "id": "2c501d140f0ebea66dfa",
+  "scan_id": "20261227T232025Z-731966b1d1e3",
   "product": "fairtprm",
   "version": "v3.1.0",
-  "image_id": "sha256:43d141ed373fe5357e63c10c36c3091a567333035f00d969ebd4de56292ff24e",
+  "image_id": "sha256:731966b1d1e34fe7ee032c945c8af2fd424cef5d7920755fbbe01988408f2142",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:43d141ed373fe5357e63c10c36c3091a567333035f00d969ebd4de56292ff24e"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:731966b1d1e34fe7ee032c945c8af2fd424cef5d7920755fbbe01988408f2142"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "image_built": "2026-12-27T20:02:48Z",
-  "scanned": "2026-12-27T20:04:33Z",
+  "image_built": "2026-12-27T23:18:39Z",
+  "scanned": "2026-12-27T23:20:25Z",
   "scanner": {
    "name": "grype",
    "version": "0.124.0"
@@ -33152,7 +33152,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-27T20:04:33Z",
+   "retrieved": "2026-12-27T23:20:25Z",
    "published": "2026-12-27T06:18:46Z",
    "records": null,
    "sha256": null,
@@ -33162,7 +33162,7 @@
    "name": "CISA KEV",
    "provider": "CISA Known Exploited Vulnerabilities catalog",
    "status": "ok",
-   "retrieved": "2026-12-27T16:30:22Z",
+   "retrieved": "2026-12-27T23:20:25Z",
    "published": "2026-12-23T17:48:01Z",
    "version": "2026.12.23",
    "records": 1867,
@@ -33174,7 +33174,7 @@
    "name": "FIRST EPSS",
    "provider": "FIRST Exploit Prediction Scoring System",
    "status": "ok",
-   "retrieved": "2026-12-27T16:30:22Z",
+   "retrieved": "2026-12-27T23:20:25Z",
    "published": "2026-12-27",
    "version": null,
    "records": 217,
@@ -33283,7 +33283,7 @@
    "mode": "reporting",
    "result": "pass",
    "count": 0,
-   "detail": "Critical and High (NVD): 48 now, 48 at 20261227T163022Z-abe40849eb73 (image changed (same tag, new digest))",
+   "detail": "Critical and High (NVD): 48 now, 48 at 20261227T200433Z-43d141ed373f (image changed (same tag, new digest))",
    "exceptions": []
   },
   {
@@ -33325,7 +33325,7 @@
  ],
  "kev": {
   "status": "ok",
-  "retrieved": "2026-12-27T16:30:22Z",
+  "retrieved": "2026-12-27T23:20:25Z",
   "published": "2026-12-23T17:48:01Z",
   "version": "2026.12.23",
   "records": 1867,
@@ -33337,7 +33337,7 @@
  },
  "epss": {
   "status": "ok",
-  "retrieved": "2026-12-27T16:30:22Z",
+  "retrieved": "2026-12-27T23:20:25Z",
   "published": "2026-12-27",
   "records": 217,
   "sha256": "a7a229cfda538307e441939010a7652f7367b038886dcb99d575ccaebf066c4c",
@@ -35030,9 +35030,9 @@
   "expired": 0
  },
  "changes": {
-  "baseline": "20261227T163022Z-abe40849eb73",
-  "baseline_image": "sha256:abe40849eb73757ce4128cbd142ac113405361158b8bfc4f2b4aeb68f68082be",
-  "baseline_checked": "2026-12-27T16:30:22Z",
+  "baseline": "20261227T200433Z-43d141ed373f",
+  "baseline_image": "sha256:43d141ed373fe5357e63c10c36c3091a567333035f00d969ebd4de56292ff24e",
+  "baseline_checked": "2026-12-27T20:04:33Z",
   "basis": "image changed (same tag, new digest)",
   "comparable": true,
   "image_changed": true,
@@ -35068,7 +35068,7 @@
   "reason": null
  },
  "history": {
-  "record": "history/20261227T200433Z-43d141ed373f.json",
+  "record": "history/20261227T232025Z-731966b1d1e3.json",
   "repeat_of_recorded_snapshot": false
  }
 }

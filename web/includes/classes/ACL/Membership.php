@@ -202,6 +202,7 @@ trait ACLMembership
 
             // Bust the cache for this user since their permissions just changed
             $this->clearCache($userId);
+            EmployeeNdaAccess::roleGiven($this->db, (int)$userId, (int)$groupId, $assignedBy !== null ? (int)$assignedBy : null);
 
             return true;
         } catch (Exception $e) {

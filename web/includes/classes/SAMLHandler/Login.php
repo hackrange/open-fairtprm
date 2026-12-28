@@ -91,7 +91,7 @@ XML;
      * Returns extracted user attributes on success, throws on failure.
      *
      * @param string $samlResponse Base64-encoded SAMLResponse from POST
-     * @return array ['nameId' => string, 'attributes' => array, 'sessionIndex' => string|null]
+     * @return array ['nameId' => string, 'attributes' => array, 'sessionIndex' => string|null, 'inResponseTo' => string]
      * @throws Exception on validation failure
      */
     public function processResponse($samlResponse) {
@@ -150,6 +150,7 @@ XML;
             'nameId'       => $nameId,
             'attributes'   => $this->normalizeAttributes($response->getAttributes()),
             'sessionIndex' => $response->getSessionIndex(),
+            'inResponseTo' => (string)$response->getXMLDocument()->documentElement->getAttribute('InResponseTo'),
         ];
     }
 

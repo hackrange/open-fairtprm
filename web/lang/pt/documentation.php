@@ -1654,6 +1654,20 @@
     <p>O visitante informa nome, e-mail de trabalho, empresa e o e-mail de trabalho da pessoa com quem fala na sua empresa, e confirma o código que enviamos por e-mail. A solicitação então aguarda na página NDAs. O Jurídico vê todas as solicitações; a pessoa indicada também a vê, se puder enviar NDAs. Verifique se você conhece a empresa: apenas o endereço de e-mail está confirmado. <span class="btn-label">Enviar o convite</span> inicia um convite normal, e <span class="btn-label">Descartar, não enviar nada</span> encerra a solicitação. Novas solicitações são avisadas por e-mail à pessoa indicada, ou ao Jurídico, no máximo uma vez por hora. O e-mail precisa estar ativado. O número de solicitações por caixa de correio, por endereço de rede e por dia é limitado, e solicitações que ninguém confirmou são excluídas após dois dias; as já tratadas, após 90 dias.</p>
 </div>
 
+<div class="doc-section" id="employee-ndas">
+    <h2>Acordos de confidencialidade de funcionários <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>O RH pode pedir a um funcionário que leia e assine um acordo de confidencialidade em uma página privada. Um administrador ativa <span class="field-label">Acordos de confidencialidade de funcionários</span> em Admin &rarr; Recursos. Ninguém pode usar até que alguém tenha o grupo <strong>HR</strong> ou <strong>Employment Legal</strong>, atribuídos na conta do usuário como qualquer outro grupo. Administradores e o Jurídico não entram automaticamente.</p>
+    <p>O Jurídico Trabalhista adiciona o texto do acordo na página Acordos de confidencialidade de funcionários: um arquivo Word próprio ou o texto inicial recomendado. Ele informa o empregador, os estados em que o texto pode ser usado e o que os funcionários podem fazer: só perguntar, também comentar ou também propor alterações. Uma segunda pessoa do Jurídico Trabalhista o publica. <strong>Peça ao seu advogado trabalhista que revise o texto para cada estado em que o usar.</strong> O texto recomendado é um ponto de partida, não aconselhamento jurídico.</p>
+    <ol class="steps">
+        <li>O RH envia o convite por e-mail.</li>
+        <li>O funcionário confirma quem é com um código por e-mail ou, se o login único estiver configurado, com a conta da empresa. Isso não dá acesso ao restante do FairTPRM.</li>
+        <li>O funcionário confere nome, cargo e departamento e escolhe o estado em que trabalha. O login único preenche o que sabe, e nada para se ele não enviar nada. O RH vê o que foi alterado.</li>
+        <li>O funcionário lê o acordo, pode baixá-lo e assina digitando seu nome. Os dois lados recebem um PDF selado com um certificado.</li>
+    </ol>
+    <p>Uma pergunta, um comentário ou uma alteração proposta suspende a assinatura até o Jurídico Trabalhista responder. O RH vê que algo está aberto, não o que foi escrito. Quando o texto muda, o funcionário o lê de novo antes de assinar. Se nenhum texto cobrir o estado, o Jurídico Trabalhista é avisado.</p>
+    <p>Os acordos são criptografados e não aparecem em nenhum outro lugar: nem em Contratos, nem na busca, nos relatórios ou na API. Ninguém vê o seu por dentro. Em uma emergência, um administrador pode pedir algumas horas de acesso de leitura com um motivo por escrito. O Jurídico Trabalhista é avisado na hora, e cada NDA aberto é registrado.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revisão final antes da assinatura</h2>
     <p>O cartão <span class="field-label">Revisão final</span> é a última verificação da versão mais recente antes de ela sair para concordância ou assinatura. Ele exige que a Revisão com IA esteja ativada. Procura alterações e comentários não resolvidos, marcadores de posição e notas de redação deixados no texto, cláusulas do playbook ausentes ou que pioraram, e valores, datas, definições, referências cruzadas e nomes das partes que não conferem entre si. O jurídico também pode pulá-la: abra <strong>Pular a revisão final e enviar vN para assinatura como está</strong>, informe um motivo e a versão mais recente é bloqueada para assinatura. As alterações controladas são aceitas em uma cópia limpa. As aprovações exigidas continuam necessárias e o motivo fica no histórico.</p>
@@ -2549,6 +2563,7 @@
                     <a href="#legal-clm-word">Word para a Web</a>
                     <a href="#legal-contract-portal">Link seguro</a>
                     <a href="#legal-nda">NDAs de autoatendimento</a>
+                    <a href="#employee-ndas">Acordos de confidencialidade de funcionários</a>
                     <a href="#legal-clm-final-review">Revisão final</a>
                     <a href="#legal-clm-approval-rules">Regras de aprovação</a>
                     <a href="#legal-contract-signature">Assinatura eletrônica</a>

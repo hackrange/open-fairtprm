@@ -1654,6 +1654,20 @@
     <p>El visitante indica su nombre, su correo de trabajo, su empresa y el correo de trabajo de la persona con la que habla en su empresa, y confirma el código que enviamos por correo. La solicitud espera entonces en la página NDA. Legal ve todas las solicitudes; la persona indicada también la ve, si puede enviar NDA. Compruebe que conoce a la empresa: solo está confirmada la dirección de correo. <span class="btn-label">Enviar la invitación</span> inicia una invitación normal y <span class="btn-label">Descartar, no enviar nada</span> cierra la solicitud. Las solicitudes nuevas se comunican por correo a la persona indicada, o a Legal, como máximo una vez por hora. El correo electrónico debe estar activado. El número de solicitudes por buzón, por dirección de red y por día está limitado, y las solicitudes que nadie confirmó se eliminan a los dos días; las ya tramitadas, a los 90 días.</p>
 </div>
 
+<div class="doc-section" id="employee-ndas">
+    <h2>Acuerdos de confidencialidad de empleados <span class="new-badge">Nuevo en 3.1.0</span></h2>
+    <p>RR. HH. puede pedir a un empleado que lea y firme un acuerdo de confidencialidad en una página privada. Un administrador activa <span class="field-label">Acuerdos de confidencialidad de empleados</span> en Admin &rarr; Funciones. Nadie puede usarlo hasta que alguien tenga el grupo <strong>HR</strong> o <strong>Employment Legal</strong>, que se asignan en la cuenta del usuario como cualquier otro grupo. Los administradores y Legal no entran automáticamente.</p>
+    <p>Legal Laboral agrega el texto del acuerdo en la página Acuerdos de confidencialidad de empleados: un archivo de Word propio o el texto inicial recomendado. Indica el empleador, los estados en que puede usarse el texto y qué pueden hacer los empleados: solo preguntar, también comentar o también proponer cambios. Una segunda persona de Legal Laboral lo publica. <strong>Pida a su abogado laboralista que revise el texto para cada estado en que lo use.</strong> El texto recomendado es un punto de partida, no asesoramiento legal.</p>
+    <ol class="steps">
+        <li>RR. HH. envía la invitación por correo.</li>
+        <li>El empleado confirma quién es con un código enviado por correo o, si el inicio de sesión único está configurado, con la cuenta de la empresa. Esto no da acceso al resto de FairTPRM.</li>
+        <li>El empleado comprueba el nombre, el cargo y el departamento y elige el estado en que trabaja. El inicio de sesión único completa lo que sabe, y nada se detiene si no envía nada. RR. HH. ve lo que se cambió.</li>
+        <li>El empleado lee el acuerdo, puede descargarlo y firma escribiendo su nombre. Ambas partes reciben un PDF sellado con un certificado.</li>
+    </ol>
+    <p>Una pregunta, un comentario o un cambio propuesto detiene la firma hasta que Legal Laboral responda. RR. HH. ve que hay algo abierto, no lo que se escribió. Cuando el texto cambia, el empleado lo lee de nuevo antes de firmar. Si ningún texto cubre el estado, se avisa a Legal Laboral.</p>
+    <p>Los acuerdos están cifrados y no aparecen en ningún otro lugar: ni en Contratos, ni en la búsqueda, los informes o la API. Nadie ve el suyo desde dentro. En una emergencia, un administrador puede pedir unas horas de acceso de lectura con un motivo escrito. Se avisa de inmediato a Legal Laboral y se registra cada NDA que se abre.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revisión final antes de la firma</h2>
     <p>La tarjeta <span class="field-label">Revisión final</span> es la última comprobación de la versión más reciente antes de que salga para conformidad o firma. Necesita que la revisión con IA esté activada. Busca cambios y comentarios sin resolver, marcadores de posición y notas de redacción que hayan quedado en el texto, cláusulas del playbook que falten o hayan empeorado, e importes, fechas, definiciones, referencias cruzadas y nombres de las partes que no coincidan entre sí. El equipo legal también puede omitirla: abra <strong>Omitir la revisión final y enviar vN a firma tal como está</strong>, indique un motivo y la versión más reciente queda bloqueada para firma. Los cambios con seguimiento se aceptan en una copia limpia. Las aprobaciones exigidas siguen siendo necesarias y el motivo queda en el historial.</p>
@@ -2549,6 +2563,7 @@
                     <a href="#legal-clm-word">Word para la Web</a>
                     <a href="#legal-contract-portal">Enlace seguro</a>
                     <a href="#legal-nda">NDA de autoservicio</a>
+                    <a href="#employee-ndas">Acuerdos de confidencialidad de empleados</a>
                     <a href="#legal-clm-final-review">Revisión final</a>
                     <a href="#legal-clm-approval-rules">Reglas de aprobación</a>
                     <a href="#legal-contract-signature">Firma electrónica</a>

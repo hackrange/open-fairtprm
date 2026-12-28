@@ -107,6 +107,6 @@ $data = [
     <div class="ed-error" id="edError" role="alert" hidden></div>
     <main id="edBox"></main>
     <script type="application/json" id="edData"><?php echo json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); ?></script>
-    <script type="module" src="app/js/contract-portal-edit.js?v=1" nonce="<?php echo cspNonce(); ?>"></script>
+    <script type="module" src="app/js/contract-portal-edit.js?v=2" nonce="<?php echo cspNonce(); ?>"></script>
 </body>
 </html>

@@ -1654,6 +1654,20 @@
     <p>The visitor enters their name, work email, company and the work email of the person they talk to at your company, and confirms the code we email. The request then waits on the NDAs page. Legal sees all requests; the person they named sees it too, if that person may send NDAs. Check that you know the company: only the email address is confirmed. <span class="btn-label">Send the invitation</span> starts a normal invitation, and <span class="btn-label">Dismiss, send nothing</span> closes the request. New requests are emailed to the named person, or to Legal, at most once an hour. Email has to be on. The number of requests for each mailbox, each network address and each day is limited, and requests nobody confirmed are deleted after two days, handled ones after 90 days.</p>
 </div>
 
+<div class="doc-section" id="employee-ndas">
+    <h2>Employee NDAs <span class="new-badge">New in 3.1.0</span></h2>
+    <p>HR can ask an employee to read and sign a confidentiality agreement on a private page. An administrator switches on <span class="field-label">Employee NDAs</span> under Admin &rarr; Features. Nobody can use it until someone has the group <strong>HR</strong> or <strong>Employment Legal</strong>, which are given on the user's account like any other group. Administrators and Legal do not get in automatically.</p>
+    <p>Employment Legal adds the agreement text on the Employee NDAs page: a Word file of its own or the recommended starting text. It names the employer, the states the text may be used in, and what employees may do with it: ask questions only, also comment, or also propose changes. A second person in Employment Legal publishes it. <strong>Have your employment counsel review the text for every state you use.</strong> The recommended text is a starting point, not legal advice.</p>
+    <ol class="steps">
+        <li>HR sends the invitation by email.</li>
+        <li>The employee confirms who they are with an emailed code or, when single sign-on is set up, with the company account. This gives no access to the rest of FairTPRM.</li>
+        <li>The employee checks the name, job title and department and chooses the state they work in. Single sign-on fills in what it knows, and nothing stops when it sends nothing. HR sees what was changed.</li>
+        <li>The employee reads the agreement, can download it, and signs by typing their name. Both sides get a sealed PDF with a certificate.</li>
+    </ol>
+    <p>A question, a comment or a proposed change stops signing until Employment Legal answers. HR sees that something is open, not what was written. When the text changes, the employee reads it again before signing. If no text covers the state, Employment Legal is told.</p>
+    <p>The agreements are encrypted and appear nowhere else: not in Contracts, search, reports or the API. Nobody sees their own from the inside. In an emergency an administrator can ask for a few hours of read access with a written reason. Employment Legal is told at once, and every NDA that is opened is logged.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Final Review Before Signature</h2>
     <p>The <span class="field-label">Final review</span> card is the last check of the newest version before it goes out for agreement or signature. It needs AI review to be on. It looks for unresolved changes and comments, placeholders and drafting notes left in the text, playbook clauses that are missing or got worse, and amounts, dates, definitions, cross-references and party names that do not match each other. Legal can also skip it: open <strong>Skip the final review and send vN for signature as it is</strong>, give a reason, and the newest version is locked for signature. Tracked changes are accepted in a clean copy. Approvals that are required still apply, and the reason stays in the history.</p>
@@ -2549,6 +2563,7 @@
                     <a href="#legal-clm-word">Word for the Web</a>
                     <a href="#legal-contract-portal">Secure Link</a>
                     <a href="#legal-nda">Self-Service NDAs</a>
+                    <a href="#employee-ndas">Employee NDAs</a>
                     <a href="#legal-clm-final-review">Final Review</a>
                     <a href="#legal-clm-approval-rules">Approval Rules</a>
                     <a href="#legal-contract-signature">Electronic Signature</a>

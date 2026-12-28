@@ -4,6 +4,9 @@
 
 trait SCIMHandlerUsers
 {
+    /** SCIM enterprise extension: identity providers such as Okta send the department here. */
+    private const ENTERPRISE = 'urn:ietf:params:scim:schemas:extension:enterprise:2.0:User';
+
     // ========================================================================
     // User CRUD
     // ========================================================================
@@ -123,8 +126,8 @@ trait SCIMHandlerUsers
             'password_hash' => $randomPassword,
             'is_active'     => $isActive,
             'is_admin'      => 0,
-            'department'    => $input['department'] ?? null,
-            'job_title'     => $input['title'] ?? null,
+            'department'    => self::profileText(self::departmentOf($input)),
+            'job_title'     => self::profileText($input['title'] ?? null),
             'created_at'    => date('Y-m-d H:i:s'),
         ]);
 
@@ -154,6 +157,21 @@ trait SCIMHandlerUsers
         $this->sendJson(201, $this->formatUser($user));
     }
 
+    /** Department as sent: at the top level, or in the enterprise extension, where the standard puts it. */
+    private static function departmentOf(array $input)
+    {
+        $ext = $input[self::ENTERPRISE] ?? null;
+        return $input['department'] ?? (is_array($ext) ? ($ext['department'] ?? null) : null)
+            ?? $input[self::ENTERPRISE . ':department'] ?? null;
+    }
+
+    /** Text that fits the column, or null: a list, a blank or an over-long value must not fail the request. */
+    private static function profileText($value): ?string
+    {
+        $value = is_scalar($value) && !is_bool($value) ? trim(mb_scrub((string)$value, 'UTF-8')) : '';
+        return $value === '' ? null : mb_substr($value, 0, 100);
+    }
+
     private function replaceUser($id) {
         $user = $this->db->fetchOne(
             'SELECT * FROM users WHERE id = :id AND departed_at IS NULL',
@@ -177,11 +195,11 @@ trait SCIMHandlerUsers
             'is_active' => $isActive,
         ];
 
-        if (isset($input['department'])) {
-            $updateData['department'] = $input['department'];
+        if (self::departmentOf($input) !== null) {
+            $updateData['department'] = self::profileText(self::departmentOf($input));
         }
         if (isset($input['title'])) {
-            $updateData['job_title'] = $input['title'];
+            $updateData['job_title'] = self::profileText($input['title']);
         }
 
         // One account per email, also through the identity provider's channel.
@@ -242,11 +260,11 @@ trait SCIMHandlerUsers
                             $updateData['email'] = strtolower($email);
                         }
                     }
-                    if (isset($value['department'])) {
-                        $updateData['department'] = $value['department'];
+                    if (self::departmentOf($value) !== null) {
+                        $updateData['department'] = self::profileText(self::departmentOf($value));
                     }
                     if (isset($value['title'])) {
-                        $updateData['job_title'] = $value['title'];
+                        $updateData['job_title'] = self::profileText($value['title']);
                     }
                 } elseif ($path === 'userName' || $path === 'emails[type eq \"work\"].value') {
                     // Don't change username to avoid breaking existing references
@@ -267,13 +285,15 @@ trait SCIMHandlerUsers
                     $updateData['full_name'] = trim($given . ' ' . $family);
                 } elseif ($path === 'name.formatted') {
                     $updateData['full_name'] = $value;
-                } elseif ($path === 'department') {
-                    $updateData['department'] = $value;
+                } elseif ($path === self::ENTERPRISE && is_array($value)) {
+                    if (isset($value['department'])) $updateData['department'] = self::profileText($value['department']);
+                } elseif ($path === 'department' || $path === self::ENTERPRISE . ':department') {
+                    $updateData['department'] = self::profileText($value);
                 } elseif ($path === 'title') {
-                    $updateData['job_title'] = $value;
+                    $updateData['job_title'] = self::profileText($value);
                 }
             } elseif ($operation === 'remove') {
-                if ($path === 'department') {
+                if ($path === 'department' || $path === self::ENTERPRISE . ':department') {
                     $updateData['department'] = null;
                 } elseif ($path === 'title') {
                     $updateData['job_title'] = null;

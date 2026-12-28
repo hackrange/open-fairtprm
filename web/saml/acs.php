@@ -26,6 +26,8 @@ if (empty($_POST['SAMLResponse'])) {
     die('Missing SAMLResponse');
 }
 
+$relay = is_string($_POST['RelayState'] ?? null) ? $_POST['RelayState'] : '';
+
 try {
     $saml = new SAMLHandler();
 
@@ -49,6 +51,13 @@ try {
 
     if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         throw new Exception('Invalid email address from SAML assertion: ' . $email);
+    }
+
+    // An employee proving who they are for one NDA: no account, no session and no groups come from this.
+    if (EmployeeNdaSignin::concerns($db, (string)$relay, $result['inResponseTo'])) {
+        $go = EmployeeNdaSignin::receive($db, $result['inResponseTo'], $email, $mappedUser, $attributes);
+        echo '<!DOCTYPE html><html><head><meta name="referrer" content="no-referrer"><meta http-equiv="refresh" content="0;url=' . htmlspecialchars($go, ENT_QUOTES, 'UTF-8') . '"></head><body><p>Continue...</p></body></html>';
+        exit;
     }
 
     // The one account with this email. An email that matches more than one account signs in nobody.
@@ -129,6 +138,8 @@ try {
         throw new Exception($loginResult['message'] ?? 'Failed to establish session');
     }
 
+    SAMLHandler::saveProfile($db, $user, $mappedUser);
+
     // Store SAML session data for SLO
     $session->set('saml_name_id', $nameId);
     $session->set('saml_session_index', $sessionIndex);
@@ -178,6 +189,12 @@ try {
 
 } catch (Exception $e) {
     error_log('SAML ACS Error: ' . $e->getMessage());
+
+    // The NDA page offers the emailed code instead.
+    if ($relay === EmployeeNdaSignin::RELAY) {
+        echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=/employee-nda.php?s=none"></head><body><p>Continue...</p></body></html>';
+        exit;
+    }
 
     // Use client-side redirect for error case too
     $session->set('saml_error', 'SSO login failed: ' . $e->getMessage());

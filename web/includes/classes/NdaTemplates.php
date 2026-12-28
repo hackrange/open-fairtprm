@@ -153,7 +153,7 @@ class NdaTemplates
     }
 
     /** Only clean text with known fields: anything a reader cannot see, or that is still open, has no place in a standard text. */
-    public static function check(string $bytes): void
+    public static function check(string $bytes, array $fields = self::FIELDS): void
     {
         $f = tempnam(sys_get_temp_dir(), 'nda_');
         try {
@@ -168,8 +168,8 @@ class NdaTemplates
         }
         if (array_sum($an['stats']) || $an['comments'] || $an['hidden'] || $an['risks'] || !ContractDocx::commentsInPlace($bytes)) throw new InvalidArgumentException('contracts.nda_err_clean');
         $have = ContractDocx::fieldNames($bytes);
-        if (array_diff($have, array_keys(self::FIELDS))) throw new InvalidArgumentException('contracts.nda_err_unknown_field');
-        foreach (self::FIELDS as $k => [, $must]) if ($must && !in_array($k, $have, true)) throw new InvalidArgumentException('contracts.nda_err_missing_field');
+        if (array_diff($have, array_keys($fields))) throw new InvalidArgumentException('contracts.nda_err_unknown_field');
+        foreach ($fields as $k => [, $must]) if ($must && !in_array($k, $have, true)) throw new InvalidArgumentException('contracts.nda_err_missing_field');
         $words = array_column((new ContractSeal(Database::getInstance()))->words(ContractOffice::pdf($bytes)), 5);
         if (array_filter(ContractDocx::printedDiff($bytes, $words))) throw new InvalidArgumentException('contracts.nda_err_pdf');
     }
@@ -181,6 +181,12 @@ class NdaTemplates
     public static function value(string $field, string $v): string
     {
         [$max] = self::FIELDS[$field] ?? throw new InvalidArgumentException('contracts.nda_err_unknown_field');
+        return self::text($v, $max);
+    }
+
+    /** The same rules for any other short text that goes into a document. */
+    public static function text(string $v, int $max): string
+    {
         if (!mb_check_encoding($v, 'UTF-8')) throw new InvalidArgumentException('contracts.nda_err_value');
         $v = trim(Normalizer::normalize($v, Normalizer::FORM_C) ?: '');
         if ($v === '' || mb_strlen($v) > $max || !preg_match('~^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,&\'’()/#+:-]*$~u', $v) || preg_match('/ {2}/', $v)

@@ -1,6 +1,6 @@
 /**
  * Contract portal > Edit in the browser: the shared Word document in an editor on the page, for the other party.
- * Track Changes, or "comments only", is locked on. The server checks every call (api/contract-portal-edit.php);
+ * Track Changes, or "comments only", is locked on. The server checks every call (api/contract-portal-edit.php, for employee NDAs api/employee-nda-edit.php);
  * what is switched off here is only to keep the page simple. Nothing is sent to Legal before "Send".
  *
  * Author: Tim Rice
@@ -28,7 +28,7 @@ async function call(op, bytes, extra = {}, again = false) {
     form.append('rev', String(rev));
     Object.entries(extra).forEach(([k, v]) => form.append(k, v));
     if (bytes) form.append('document', new Blob([bytes], { type: DOCX }), 'document.docx');
-    const res = await fetch('api/contract-portal-edit.php', { method: 'POST', body: form, credentials: 'same-origin' });
+    const res = await fetch(data.api || 'api/contract-portal-edit.php', { method: 'POST', body: form, credentials: 'same-origin' });
     if (res.ok && res.headers.get('X-Form-Key')) {
         csrf = res.headers.get('X-Form-Key');
         rev = Number(res.headers.get('X-Rev'));

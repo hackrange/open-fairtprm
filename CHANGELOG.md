@@ -101,6 +101,21 @@ project adheres to [Semantic Versioning](https://semver.org/).
   The page shows no agreement and no names, and requests are limited for each
   mailbox, network address and day. Off by default (Admin > Features, "Reusable
   NDA link").
+- **Employee NDAs.** HR asks an employee to read and sign a confidentiality
+  agreement on a private page: emailed code or the company's single sign-on,
+  their own details and state, the agreement, questions, comments and, when
+  allowed, proposed wording in the browser with every change tracked. Signing
+  waits until Employment Legal has answered. Two new groups, HR and Employment
+  Legal, are the only ones who see these agreements; nobody gets them
+  automatically, not even administrators, who have a logged emergency access
+  with a written reason. A recommended text without a noncompete is included
+  as a draft: have your employment counsel review it for every state you use.
+  The agreements are encrypted and kept apart from contracts, search, reports
+  and the API. Off by default (Admin > Features).
+- **Single sign-on: an empty email attribute no longer blocks sign-in.** When
+  the identity provider sent a mapped email attribute without a value, the
+  sign-in was refused. The name ID is used instead. Job title and department
+  are filled in when the provider sends them, and left alone when it does not.
 - **Contracts: the other party can edit in the browser.** A secure link can now
   offer an editor on the page, so nobody needs a Word license to answer. The
   sender chooses: suggest changes and comment, comment only, or Word only; it

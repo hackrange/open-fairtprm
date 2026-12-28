@@ -201,15 +201,8 @@
                         // Assign the user to their groups
                         $assignedGroups = [];
                         foreach ($validGroups as $group) {
-                            try {
-                                $db->insert('user_acl_groups', [
-                                    'user_id' => $newUserId,
-                                    'group_id' => $group['id'],
-                                    'assigned_by' => $user['id']
-                                ]);
+                            if (ACL::getInstance()->assignUserToGroup((int)$newUserId, (int)$group['id'], (int)$user['id'])) {
                                 $assignedGroups[] = $group['group_name'];
-                            } catch (Exception $e) {
-                                // Group assignment failed -- maybe a duplicate. Move on.
                             }
                         }
 

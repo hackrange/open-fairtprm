@@ -1654,6 +1654,20 @@
     <p>Le visiteur saisit son nom, son e-mail professionnel, son entreprise et l'e-mail professionnel de son interlocuteur chez vous, puis confirme le code que nous envoyons. La demande attend ensuite sur la page NDA. Le service juridique voit toutes les demandes ; l'interlocuteur indiqué la voit aussi, s'il peut envoyer des NDA. Assurez-vous de connaître l'entreprise : seule l'adresse e-mail est confirmée. <span class="btn-label">Envoyer l'invitation</span> lance une invitation normale, et <span class="btn-label">Écarter, ne rien envoyer</span> ferme la demande. Les nouvelles demandes sont signalées par e-mail à l'interlocuteur indiqué, ou au service juridique, au plus une fois par heure. L'e-mail doit être activé. Le nombre de demandes par boîte aux lettres, par adresse réseau et par jour est limité, et les demandes que personne n'a confirmées sont supprimées après deux jours, celles déjà traitées après 90 jours.</p>
 </div>
 
+<div class="doc-section" id="employee-ndas">
+    <h2>Accords de confidentialité des employés <span class="new-badge">Nouveau dans 3.1.0</span></h2>
+    <p>Les RH peuvent demander à un employé de lire et de signer un accord de confidentialité sur une page privée. Un administrateur active <span class="field-label">Accords de confidentialité des employés</span> sous Admin &rarr; Fonctionnalités. Personne ne peut l'utiliser tant que quelqu'un n'a pas le groupe <strong>HR</strong> ou <strong>Employment Legal</strong>, attribué sur le compte de l'utilisateur comme tout autre groupe. Les administrateurs et le service juridique n'y ont pas accès automatiquement.</p>
+    <p>Le Juridique social ajoute le texte de l'accord sur la page Accords de confidentialité des employés : son propre fichier Word ou le texte de départ recommandé. Il indique l'employeur, les États où le texte peut être utilisé et ce que les employés peuvent faire : poser des questions, aussi commenter, ou aussi proposer des modifications. Une deuxième personne du Juridique social le publie. <strong>Faites relire le texte par votre avocat en droit du travail pour chaque État où vous l'utilisez.</strong> Le texte recommandé est un point de départ, pas un conseil juridique.</p>
+    <ol class="steps">
+        <li>Les RH envoient l'invitation par e-mail.</li>
+        <li>L'employé confirme son identité avec un code reçu par e-mail ou, si l'authentification unique est configurée, avec le compte de l'entreprise. Cela ne donne aucun accès au reste de FairTPRM.</li>
+        <li>L'employé vérifie le nom, la fonction et le service et choisit l'État où il travaille. L'authentification unique remplit ce qu'elle connaît, et rien ne bloque si elle n'envoie rien. Les RH voient ce qui a été modifié.</li>
+        <li>L'employé lit l'accord, peut le télécharger et signe en saisissant son nom. Les deux parties reçoivent un PDF scellé avec un certificat.</li>
+    </ol>
+    <p>Une question, un commentaire ou une modification proposée suspend la signature jusqu'à la réponse du Juridique social. Les RH voient qu'un point est ouvert, pas ce qui a été écrit. Si le texte change, l'employé le relit avant de signer. Si aucun texte ne couvre l'État, le Juridique social est averti.</p>
+    <p>Les accords sont chiffrés et n'apparaissent nulle part ailleurs : ni dans les contrats, ni dans la recherche, les rapports ou l'API. Personne ne voit le sien de l'intérieur. En cas d'urgence, un administrateur peut demander quelques heures d'accès en lecture avec un motif écrit. Le Juridique social est averti aussitôt et chaque NDA ouvert est journalisé.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-final-review">
     <h2>Revue finale avant signature</h2>
     <p>La carte <span class="field-label">Revue finale</span> constitue le dernier contrôle de la version la plus récente avant son envoi pour accord ou signature. Elle nécessite que l'analyse IA soit activée. Elle recherche les modifications et commentaires non résolus, les espaces réservés et notes de rédaction restés dans le texte, les clauses du playbook manquantes ou devenues moins favorables, ainsi que les montants, dates, définitions, renvois et noms des parties qui ne concordent pas entre eux. Le service juridique peut aussi la passer : ouvrez <strong>Passer la revue finale et envoyer vN à la signature telle quelle</strong>, indiquez un motif, et la version la plus récente est verrouillée pour signature. Les modifications suivies sont acceptées dans une copie propre. Les approbations exigées restent nécessaires et le motif reste dans l'historique.</p>
@@ -2549,6 +2563,7 @@
                     <a href="#legal-clm-word">Word pour le web</a>
                     <a href="#legal-contract-portal">Lien sécurisé</a>
                     <a href="#legal-nda">NDA en libre-service</a>
+                    <a href="#employee-ndas">Accords de confidentialité des employés</a>
                     <a href="#legal-clm-final-review">Revue finale</a>
                     <a href="#legal-clm-approval-rules">Règles d'approbation</a>
                     <a href="#legal-contract-signature">Signature électronique</a>

@@ -90,7 +90,7 @@ trait EmailServiceLegal
     {
         if (!in_array($key, ['contract_portal_link', 'contract_portal_code', 'contract_portal_activity',
                              'contract_sign_request', 'contract_sign_code', 'contract_sign_completed', 'contract_sign_activity',
-                             'contract_renewal_alert', 'contract_coi_alert'], true)) {
+                             'contract_renewal_alert', 'contract_coi_alert', 'employee_nda_notice', 'employee_nda_person'], true)) {
             return ['success' => false, 'error' => 'Unknown contract email ' . $key];
         }
         if (!$this->isEnabled()) return ['success' => false, 'error' => 'Email is disabled.'];

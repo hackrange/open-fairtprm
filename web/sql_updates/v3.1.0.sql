@@ -10286,3 +10286,170 @@ CREATE TABLE IF NOT EXISTS `nda_start_requests` (
   CONSTRAINT `fk_nda_start_link` FOREIGN KEY (`link_id`) REFERENCES `nda_start_links` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Requests from the reusable link; unconfirmed ones are deleted after two days';
+
+-- Employee NDAs: own tables, read only by the roles HR and Employment Legal. Off until clm_employee_nda_enabled is 1.
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`) VALUES
+('clm_employee_nda_enabled', '0', 'CLM: NDAs for employees, handled by the roles HR and Employment Legal');
+
+CREATE TABLE IF NOT EXISTS `employee_nda_access` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(10) unsigned NOT NULL COMMENT 'an administrator',
+  `reason` text NOT NULL COMMENT 'encrypted',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `until_at` datetime NOT NULL COMMENT 'UTC',
+  `ended_at` datetime DEFAULT NULL COMMENT 'UTC, ended early by Employment Legal',
+  `ended_by` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_enda_access` (`user_id`, `until_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Emergency access of administrators to employee NDAs';
+
+CREATE TABLE IF NOT EXISTS `employee_nda_templates` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `revision` int(10) unsigned NOT NULL DEFAULT 1,
+  `based_on_id` int(10) unsigned DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'draft' COMMENT 'draft, published, retired, withdrawn',
+  `employer` varchar(200) NOT NULL COMMENT 'legal name that goes into the text',
+  `states` varchar(400) NOT NULL COMMENT 'JSON list of state codes it may be used in',
+  `mode` varchar(10) NOT NULL DEFAULT 'comment' COMMENT 'the most HR may allow: sign, comment, redline',
+  `document` longblob NOT NULL COMMENT 'encrypted .docx',
+  `sha256` char(64) NOT NULL COMMENT 'of the original bytes',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `published_by` int(10) unsigned DEFAULT NULL,
+  `published_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC, retired or withdrawn',
+  `close_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_enda_template` (`name`, `revision`),
+  KEY `idx_enda_template_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Employee NDA templates, one row per revision';
+
+CREATE TABLE IF NOT EXISTS `employee_ndas` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `template_id` int(10) unsigned NOT NULL,
+  `hr_user_id` int(10) unsigned DEFAULT NULL COMMENT 'who sent it',
+  `employee_user_id` int(10) unsigned DEFAULT NULL COMMENT 'the account of the same person, if there is one',
+  `email` text NOT NULL COMMENT 'encrypted',
+  `open_key` char(64) DEFAULT NULL COMMENT 'keyed digest of person and template while it is open: one at a time',
+  `state` varchar(12) NOT NULL DEFAULT 'invited' COMMENT 'invited, preview, held, signed, declined, cancelled',
+  `hold` varchar(12) NOT NULL DEFAULT '' COMMENT 'state, details, question, change',
+  `hold_before` varchar(12) NOT NULL DEFAULT '' COMMENT 'what waited for HR when a question came in between',
+  `mode` varchar(10) NOT NULL DEFAULT 'comment' COMMENT 'sign, comment, redline',
+  `work_state` char(2) NOT NULL DEFAULT '',
+  `generation` int(10) unsigned NOT NULL DEFAULT 1 COMMENT 'raised by every change of the details or the text',
+  `given` mediumtext NOT NULL COMMENT 'encrypted JSON: what HR or single sign-on supplied',
+  `fields` mediumtext DEFAULT NULL COMMENT 'encrypted JSON: what the employee confirmed',
+  `preview` longblob DEFAULT NULL COMMENT 'encrypted .docx',
+  `preview_digest` char(64) DEFAULT NULL,
+  `preview_pdf` longblob DEFAULT NULL COMMENT 'encrypted, the same document as PDF',
+  `custom` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Employment Legal approved other wording for this person',
+  `token_hash` char(64) NOT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `sent_at` datetime NOT NULL COMMENT 'UTC, last invitation',
+  `sends` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `expires_at` datetime NOT NULL COMMENT 'UTC',
+  `verified_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `verified_by` varchar(10) NOT NULL DEFAULT '' COMMENT 'code, sso',
+  `otp_hash` char(64) DEFAULT NULL,
+  `otp_expires_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_tries` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `otp_sent_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_window_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `otp_sends` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `failed_total` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `signed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `signed_pdf` longblob DEFAULT NULL COMMENT 'encrypted, sealed',
+  `signed_sha256` char(64) DEFAULT NULL COMMENT 'of the sealed PDF',
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_reason` text DEFAULT NULL COMMENT 'encrypted',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_enda_token` (`token_hash`),
+  UNIQUE KEY `uq_enda_open` (`open_key`),
+  KEY `idx_enda_state` (`state`),
+  CONSTRAINT `fk_enda_template` FOREIGN KEY (`template_id`) REFERENCES `employee_nda_templates` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='NDAs of employees (token stored as SHA-256 only)';
+
+CREATE TABLE IF NOT EXISTS `employee_nda_events` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `nda_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned DEFAULT NULL COMMENT 'NULL: the employee or the system',
+  `actor` varchar(255) NOT NULL DEFAULT '',
+  `event` varchar(40) NOT NULL,
+  `detail` text NOT NULL COMMENT 'JSON, never the text of a message',
+  `ip_address` varchar(45) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `prev_hash` char(64) NOT NULL,
+  `hash` char(64) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_enda_event` (`nda_id`, `id`),
+  CONSTRAINT `fk_enda_event` FOREIGN KEY (`nda_id`) REFERENCES `employee_ndas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Hash-chained log of employee NDAs';
+
+CREATE TABLE IF NOT EXISTS `employee_nda_messages` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `nda_id` int(10) unsigned NOT NULL,
+  `user_id` int(10) unsigned DEFAULT NULL COMMENT 'NULL: the employee',
+  `audience` varchar(8) NOT NULL DEFAULT 'private' COMMENT 'private (Employment Legal only), shared (also the employee)',
+  `body` mediumtext NOT NULL COMMENT 'encrypted',
+  `quote` text DEFAULT NULL COMMENT 'encrypted, the paragraph it is about',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_enda_message` (`nda_id`, `id`),
+  CONSTRAINT `fk_enda_message` FOREIGN KEY (`nda_id`) REFERENCES `employee_ndas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Questions, comments and answers on employee NDAs';
+
+CREATE TABLE IF NOT EXISTS `employee_nda_versions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `nda_id` int(10) unsigned NOT NULL,
+  `generation` int(10) unsigned NOT NULL COMMENT 'of the text it changes',
+  `status` varchar(10) NOT NULL DEFAULT 'sent' COMMENT 'sent, accepted, refused, replaced',
+  `document` longblob NOT NULL COMMENT 'encrypted .docx with tracked changes',
+  `sha256` char(64) NOT NULL,
+  `changes` int(10) unsigned NOT NULL DEFAULT 0,
+  `comments` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `decided_by` int(10) unsigned DEFAULT NULL,
+  `decided_at` datetime DEFAULT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  KEY `idx_enda_version` (`nda_id`, `status`),
+  CONSTRAINT `fk_enda_version` FOREIGN KEY (`nda_id`) REFERENCES `employee_ndas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Changes employees propose to the wording of their NDA';
+
+CREATE TABLE IF NOT EXISTS `employee_nda_drafts` (
+  `nda_id` int(10) unsigned NOT NULL,
+  `generation` int(10) unsigned NOT NULL,
+  `draft` longblob DEFAULT NULL COMMENT 'encrypted, private to the employee',
+  `rev` int(10) unsigned NOT NULL DEFAULT 1,
+  `saved_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `calls` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `calls_at` datetime DEFAULT NULL COMMENT 'UTC',
+  PRIMARY KEY (`nda_id`),
+  CONSTRAINT `fk_enda_draft` FOREIGN KEY (`nda_id`) REFERENCES `employee_ndas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Private drafts of employees in the browser editor';
+
+CREATE TABLE IF NOT EXISTS `employee_nda_signins` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `nda_id` int(10) unsigned NOT NULL,
+  `request_hash` char(64) NOT NULL COMMENT 'of the ID of our sign-in request',
+  `result_hash` char(64) DEFAULT NULL COMMENT 'of the one-time id handed to the browser',
+  `result` varchar(10) NOT NULL DEFAULT '' COMMENT 'ok, mismatch',
+  `details` text DEFAULT NULL COMMENT 'encrypted JSON from the identity provider',
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `expires_at` datetime NOT NULL COMMENT 'UTC',
+  `used_at` datetime DEFAULT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_enda_signin_request` (`request_hash`),
+  UNIQUE KEY `uq_enda_signin_result` (`result_hash`),
+  KEY `idx_enda_signin_expires` (`expires_at`),
+  CONSTRAINT `fk_enda_signin` FOREIGN KEY (`nda_id`) REFERENCES `employee_ndas` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Single sign-on for one employee NDA: gives no account and no session';
