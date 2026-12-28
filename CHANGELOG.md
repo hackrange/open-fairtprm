@@ -112,6 +112,24 @@ project adheres to [Semantic Versioning](https://semver.org/).
   > Obligations lists everything with a CSV export, the API adds
   `GET /contracts/{id}/obligations`, and the vendor page names overdue vendor
   obligations as a fact that changes no score.
+- **Service credits for downtime.** A signed contract now records the uptime it
+  promises: target per month, credit steps, the fee, limits per month and per
+  contract year, and the days to claim. The owner of a service records downtime
+  by hand or from a CSV file and closes each month; only then the credit is
+  worked out. A month without a complete record counts as not measured, never as
+  100 percent. Legal and Procurement record the claim, what was received and
+  corrections; a reference counts once, and nobody can book more than is owed.
+  An owner without access to the contract is shown no amount. New terms apply
+  from a later month, closed months keep theirs. My CLM Tasks and an hourly job
+  remind of months to close, credits to claim and misses that repeat. The new
+  page Legal > Service credits lists what is owed, claimed and received in each
+  currency with a CSV export, and the API adds
+  `GET /contracts/{id}/service-credits`. No score or risk figure changes.
+- **Obligations: two people at the same moment.** When two people changed the
+  obligations of one contract at the same moment, the second one could work on
+  the state from before. It now always sees what the first one saved. An owner
+  who has become an auditor no longer keeps the work: the backup or Legal is
+  told. The CSV export holds every row, also above 5,000.
 - **Employee NDAs.** HR asks an employee to read and sign a confidentiality
   agreement on a private page: emailed code or the company's single sign-on,
   their own details and state, the agreement, questions, comments and, when

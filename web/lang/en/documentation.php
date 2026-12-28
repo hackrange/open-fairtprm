@@ -1905,6 +1905,19 @@
     <p><strong>Legal &rarr; Obligations</strong> lists the obligations of all contracts you may open, with a CSV export. An hourly job sends each reminder once: before the due date, when it is overdue, and when proof waits for a check. The API gives the dates at <code>GET /contracts/{id}/obligations</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-credits">
+    <h2>Service credits for downtime <span class="new-badge">New in 3.1.0</span></h2>
+    <p>Some contracts promise that a service is up for a certain part of each month, and give money back when it is not. The Service credits card on the Terms tab of a signed contract records that promise: the uptime, the credit steps, the fee, the limits, the days to claim, and the passage it comes from. Legal adds and confirms it. New terms apply from the month you enter; closed months keep the terms they were closed under.</p>
+    <ul>
+        <li><strong>Record downtime.</strong> The owner of the service enters each outage with start, end and a reference, or imports a CSV file. Outages that overlap are counted once, and the same reference counts once. Time that the contract leaves out, such as announced maintenance, is recorded as "does not count" with a reason.</li>
+        <li><strong>Close the month.</strong> When a month is over, the owner states that its record is complete and closes it. Only then the uptime and the credit are worked out. A month nobody could measure is closed as "not measured"; it never counts as 100 percent.</li>
+        <li><strong>Claim and book.</strong> Legal or Procurement records the claim, the answer, and what was received, each with a reference. An amount counts as received only when it is booked, and nobody can book more than is owed. A booking is never changed: a receipt that was taken back and a correction are bookings of their own.</li>
+    </ul>
+    <p>The owner needs no access to the contract: they see the service, the target and the downtime, but no amount and no passage. A closed month can be opened again with a reason, as long as nothing was claimed or booked. Months are closed and money is booked only under your own name, not while you are signed in as somebody else.</p>
+    <p>When the contract gives a further right after several missed months, Legal gets a task to look at it. The product ends no contract and sends no claim by itself, and no score or risk figure changes.</p>
+    <p><strong>Legal &rarr; Service credits</strong> lists what is still owed, claimed and received in each currency for all contracts you may open, with a CSV export. An hourly job sends each reminder once: a month to close, a credit to claim, and the last seven days to claim it. The API gives the figures at <code>GET /contracts/{id}/service-credits</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Contract Access Policy <span class="new-badge">New in 3.1.0</span></h2>
     <p>One policy decides who may read, review and manage contracts. Every page, list, file download, dashboard figure, email and API call asks the same policy, so a person never sees in one place what they are refused in another. Set it on the Contracts page under <span class="menu-label">CLM Settings</span> &rarr; <span class="menu-label">Access policy</span>.</p>
@@ -2588,6 +2601,7 @@
                     <a href="#legal-clm-insurance">Certificates of Insurance</a>
                     <a href="#legal-clm-terms">Effective Terms</a>
                     <a href="#legal-clm-obligations">Obligations after signature</a>
+                    <a href="#legal-clm-credits">Service credits for downtime</a>
                     <a href="#legal-clm-access">Contract Access Policy</a>
                     <a href="#legal-clm-account-changes">Duties When Accounts Change</a>
                     <a href="#legal-clm-import">Importing Contracts</a>

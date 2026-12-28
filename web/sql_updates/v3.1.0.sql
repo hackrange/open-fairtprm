@@ -10552,3 +10552,124 @@ CREATE TABLE IF NOT EXISTS `contract_obligation_alerts` (
   CONSTRAINT `fk_coba_item` FOREIGN KEY (`item_id`) REFERENCES `contract_obligation_items` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Reminders sent for obligations: each step once';
+
+-- Service credits: what the vendor promised about the time a service is up, what was measured, and the money owed for a miss.
+CREATE TABLE IF NOT EXISTS `contract_sla_rules` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `contract_id` int(10) unsigned NOT NULL,
+  `chain_id` int(10) unsigned DEFAULT NULL COMMENT 'the first rule for this service; months, downtime and money belong to it',
+  `title` varchar(200) NOT NULL COMMENT 'the service',
+  `target` int(10) unsigned NOT NULL COMMENT 'ten-thousandths of a percent',
+  `tiers` varchar(500) NOT NULL DEFAULT '[]' COMMENT 'JSON [[below, credit], ...], ten-thousandths of a percent',
+  `fee_minor` bigint(20) unsigned NOT NULL DEFAULT 0 COMMENT 'smallest unit of the currency',
+  `currency` char(3) NOT NULL,
+  `fee_months` tinyint(3) unsigned NOT NULL DEFAULT 1 COMMENT 'months the fee covers: 1, 3, 12',
+  `cap_month` int(10) unsigned DEFAULT NULL COMMENT 'limit per month, ten-thousandths of a percent of the monthly fee',
+  `cap_year` bigint(20) unsigned DEFAULT NULL COMMENT 'limit per contract year, smallest unit',
+  `claim_days` smallint(5) unsigned DEFAULT NULL COMMENT 'days after the end of the month to claim',
+  `zone` varchar(64) NOT NULL,
+  `first_month` char(7) NOT NULL,
+  `last_month` char(7) DEFAULT NULL,
+  `year_from` char(7) NOT NULL COMMENT 'first month of the first contract year, for the yearly limit',
+  `repeat_n` tinyint(3) unsigned DEFAULT NULL COMMENT 'this many missed months ...',
+  `repeat_m` tinyint(3) unsigned DEFAULT NULL COMMENT '... within this many give a right Legal has to look at',
+  `repeat_seen` char(7) DEFAULT NULL COMMENT 'Legal has looked at it up to this month',
+  `owner_id` int(10) unsigned DEFAULT NULL,
+  `backup_id` int(10) unsigned DEFAULT NULL,
+  `version_id` int(10) unsigned DEFAULT NULL,
+  `source_locator` varchar(120) NOT NULL DEFAULT '',
+  `source_quote` varchar(2000) NOT NULL DEFAULT '',
+  `status` varchar(10) NOT NULL DEFAULT 'proposed' COMMENT 'proposed, confirmed, closed',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `confirmed_by` int(10) unsigned DEFAULT NULL,
+  `confirmed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `close_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_csla_contract` (`contract_id`, `status`),
+  KEY `idx_csla_chain` (`chain_id`, `first_month`),
+  KEY `idx_csla_owner` (`owner_id`, `status`),
+  CONSTRAINT `fk_csla_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Availability a contract promises, with the credits for missing it';
+
+CREATE TABLE IF NOT EXISTS `contract_sla_times` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `chain_id` int(10) unsigned NOT NULL,
+  `kind` varchar(8) NOT NULL COMMENT 'down, excluded',
+  `start_at` datetime NOT NULL COMMENT 'UTC',
+  `end_at` datetime NOT NULL COMMENT 'UTC, the first second after it',
+  `ref` varchar(80) NOT NULL,
+  `ref_key` varchar(80) DEFAULT NULL COMMENT 'the reference while the entry counts; NULL once voided',
+  `reason` varchar(500) NOT NULL DEFAULT '',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  `voided_by` int(10) unsigned DEFAULT NULL,
+  `voided_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `void_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cslt_ref` (`chain_id`, `ref_key`),
+  KEY `idx_cslt_time` (`chain_id`, `start_at`),
+  CONSTRAINT `fk_cslt_chain` FOREIGN KEY (`chain_id`) REFERENCES `contract_sla_rules` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Downtime and excluded times of a service; voided, never deleted';
+
+CREATE TABLE IF NOT EXISTS `contract_sla_months` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `chain_id` int(10) unsigned NOT NULL,
+  `rule_id` int(10) unsigned NOT NULL COMMENT 'the rule it was judged by',
+  `month` char(7) NOT NULL,
+  `state` varchar(10) NOT NULL COMMENT 'open (again), met, missed, unmeasured',
+  `eligible_s` int(10) unsigned DEFAULT NULL,
+  `down_s` int(10) unsigned DEFAULT NULL,
+  `target` int(10) unsigned NOT NULL,
+  `credit_pct` int(10) unsigned NOT NULL DEFAULT 0,
+  `full_minor` bigint(20) unsigned NOT NULL DEFAULT 0 COMMENT 'before the limits',
+  `credit_minor` bigint(20) unsigned NOT NULL DEFAULT 0 COMMENT 'after the limits',
+  `currency` char(3) NOT NULL,
+  `note` text DEFAULT NULL COMMENT 'encrypted',
+  `closed_by` int(10) unsigned DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `claim` varchar(8) NOT NULL DEFAULT 'none' COMMENT 'none, due, sent, refused, dropped',
+  `claim_due` date DEFAULT NULL COMMENT 'last local day to claim',
+  `claim_on` date DEFAULT NULL,
+  `claim_ref` varchar(80) NOT NULL DEFAULT '',
+  `claim_reason` varchar(500) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_cslm_month` (`chain_id`, `month`),
+  KEY `idx_cslm_claim` (`claim`, `claim_due`),
+  CONSTRAINT `fk_cslm_chain` FOREIGN KEY (`chain_id`) REFERENCES `contract_sla_rules` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='One row for each judged month: the figures as they were when it was closed';
+
+CREATE TABLE IF NOT EXISTS `contract_sla_entries` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `month_id` int(10) unsigned NOT NULL,
+  `chain_id` int(10) unsigned NOT NULL,
+  `kind` varchar(10) NOT NULL COMMENT 'settlement, reversal, adjustment',
+  `amount_minor` bigint(20) NOT NULL COMMENT 'only an adjustment may be negative',
+  `ref` varchar(80) NOT NULL COMMENT 'credit note, invoice or receipt; counts once',
+  `reverses_id` int(10) unsigned DEFAULT NULL,
+  `booked_on` date NOT NULL,
+  `reason` varchar(500) NOT NULL DEFAULT '',
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_csle_ref` (`chain_id`, `ref`),
+  KEY `idx_csle_month` (`month_id`),
+  CONSTRAINT `fk_csle_month` FOREIGN KEY (`month_id`) REFERENCES `contract_sla_months` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Money received for a missed month, reversals and corrections; never edited';
+
+CREATE TABLE IF NOT EXISTS `contract_sla_alerts` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `chain_id` int(10) unsigned NOT NULL,
+  `step` varchar(40) NOT NULL,
+  `created_at` datetime NOT NULL COMMENT 'UTC',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_csla_step` (`chain_id`, `step`),
+  CONSTRAINT `fk_cslal_chain` FOREIGN KEY (`chain_id`) REFERENCES `contract_sla_rules` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Reminders sent about service credits: each step once';

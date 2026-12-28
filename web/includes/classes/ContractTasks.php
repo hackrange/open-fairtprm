@@ -63,6 +63,15 @@ class ContractTasks
         foreach ($own as $r) $mine[] = $ob('obligation', $r);
         foreach ($check as $r) $mine[] = $ob('ob_check', $r);
         foreach ($lost as $r) $unowned[] = $ob('obligation', $r);
+        // Service credits: months to close (also without access to the contract), credits to claim, misses that repeat
+        $sla = (new ContractSla($this->db))->tasks($c);
+        $sl = fn(string $kind, array $r, int $since, ?string $due = null): array => ['kind' => $kind, 'title' => $r['title'] . ' (' . $r['contract_title'] . ')', 'party_name' => (string)$r['party_name'], 'status' => '',
+            'since' => $since, 'due' => $due ? (int)(new DateTime($due . ' 23:59:59'))->format('U') : null, 'href' => 'contract-sla.php?id=' . (int)$r['chain_id']];
+        $over = fn(array $r): int => (int)(new DateTime($r['waiting'][0] . '-01'))->modify('+1 month')->format('U');
+        foreach ($sla['month'] as $r) $mine[] = $sl('sla_month', $r, $over($r));
+        foreach ($sla['lost'] as $r) $unowned[] = $sl('sla_month', $r, $over($r));
+        foreach ($sla['claim'] as $r) $mine[] = $sl('sla_claim', ['title' => $r['title'] . ' ' . $r['month']] + $r, ContractTimeline::ts($r['closed_at']), $r['claim_due']);
+        foreach ($sla['exit'] as $r) $mine[] = ['href' => 'legal-contract.php?id=' . (int)$r['id'] . '#serviceCredits'] + $sl('sla_exit', $r, (int)(new DateTime($r['repeated'][0] . '-01'))->format('U'));
         if (ContractService::canView($c)) {
             $manages = ContractService::isLegalSide($c);
             [$vis, $p] = ContractPolicy::scope($c, 'k');

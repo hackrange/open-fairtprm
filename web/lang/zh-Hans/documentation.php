@@ -1905,6 +1905,19 @@
     <p><strong>法务 &rarr; 义务</strong>列出您可以打开的所有合同的义务，并可导出 CSV。每小时运行一次的任务对每个提醒只发送一次：到期前、逾期时以及证明等待核查时。API 通过 <code>GET /contracts/{id}/obligations</code> 提供日期。</p>
 </div>
 
+<div class="doc-section" id="legal-clm-credits">
+    <h2>停机的服务抵扣 <span class="new-badge">3.1.0 新功能</span></h2>
+    <p>有些合同承诺服务在每月的一定比例时间内可用，未做到时会退还部分费用。已签署合同的“条款”选项卡上的“服务抵扣”卡片记录这一承诺：可用率、抵扣档次、费用、上限、索赔期限以及来源段落。由法务添加并确认。新条款从您输入的月份起适用；已月结的月份仍适用月结时的条款。</p>
+    <ul>
+        <li><strong>记录停机时间。</strong>服务负责人录入每次中断的开始时间、结束时间和编号，或导入 CSV 文件。重叠的中断只计一次，同一编号也只计一次。合同排除的时间（例如已公告的维护）记录为“不计入”，并说明原因。</li>
+        <li><strong>月结。</strong>一个月结束后，负责人声明该月记录完整并进行月结。此时才会计算可用率和抵扣。无人能够测量的月份按“未测量”月结，绝不会算作 100%。</li>
+        <li><strong>索赔与入账。</strong>法务或采购记录索赔、对方答复和收到的金额，每项都附编号。金额入账后才算已收，任何人都不能入账超过所欠的金额。入账记录永不更改：被收回的款项和更正都单独入账。</li>
+    </ul>
+    <p>负责人不需要访问合同：可看到服务、目标和停机时间，但看不到金额和合同段落。只要尚未索赔或入账，就可在说明原因后重新打开已月结的月份。只能以您本人的名义进行月结和款项入账，以他人身份登录时不可以。</p>
+    <p>如果合同规定多个月未达标后产生进一步权利，法务会收到一项查看任务。产品不会自行终止合同或发送索赔，也不会改变任何评分或风险数值。</p>
+    <p><strong>法务 &rarr; 服务抵扣</strong>按币种列出您可以打开的所有合同中仍欠、已索赔和已收的金额，并可导出 CSV。每小时运行一次的任务对每个提醒只发送一次：待月结的月份、待索赔的抵扣，以及索赔期限的最后七天。API 通过 <code>GET /contracts/{id}/service-credits</code> 提供这些数据。</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>合同访问策略 <span class="new-badge">3.1.0 新功能</span></h2>
     <p>由一项策略决定谁可以阅读、审查和管理合同。每个页面、列表、文件下载、仪表板数字、电子邮件和 API 调用都查询同一项策略，因此一个人绝不会在一处看到自己在另一处被拒绝访问的内容。请在“合同”页面的 <span class="menu-label">CLM 设置</span> &rarr; <span class="menu-label">访问策略</span> 中设置。</p>
@@ -2588,6 +2601,7 @@
                     <a href="#legal-clm-insurance">保险证明</a>
                     <a href="#legal-clm-terms">生效条款</a>
                     <a href="#legal-clm-obligations">签署后的义务</a>
+                    <a href="#legal-clm-credits">停机的服务抵扣</a>
                     <a href="#legal-clm-access">合同访问策略</a>
                     <a href="#legal-clm-account-changes">账户变更时的职责</a>
                     <a href="#legal-clm-import">导入合同</a>

@@ -41,7 +41,7 @@ if (isset($_GET['csv'])) {
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
     csvPutRow($out, array_map(fn($k) => t($k), ['contracts.ob_f_title', 'contracts.ob_event', 'contracts.tk_col_contract', 'contracts.ob_party', 'contracts.ob_who', 'contracts.ob_owner', 'contracts.ob_due', 'contracts.ob_state', 'contracts.ob_performed']));
-    foreach ($loSvc->all($clmCtx, $loShow, $loQ, 1, 5000)['rows'] as $r) {
+    for ($loAt = 1; $loAt === 1 || count($loRows) === 5000; $loAt++) foreach ($loRows = $loSvc->all($clmCtx, $loShow, $loQ, $loAt, 5000)['rows'] as $r) {
         csvPutRow($out, [$r['title'], $r['kind'] === 'event' ? $r['item_key'] : '', $r['contract_title'], (string)$r['party_name'], t('contracts.ob_who_' . $r['who']), (string)$r['owner_name'],
                          $loDue($r), $loState($r), ContractService::localTime($r['performed_at'])]);
     }

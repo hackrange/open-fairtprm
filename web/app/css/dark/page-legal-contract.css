@@ -149,5 +149,6 @@ html[data-theme="dark"] .clm-risk-medium { background: #201b09; color: #f89c70 }
 html[data-theme="dark"] .clm-risk-low { background: #1a1a1b; color: #a5acb6 }
 html[data-theme="dark"] .clm-quote { border-left: 3px solid #3a3f45; color: #acb6c5 }
 html[data-theme="dark"] .clm-quote-bad { border-left-color: #f59e0b; background: #191812 }
+html[data-theme="dark"] .clm-sl-table th { color: #9a9ea7 }
 html[data-theme="dark"] .clm-ai-list > li { border-top: 1px solid #313233 }
 html[data-theme="dark"] .clm-ai-summary { background: #171819 }

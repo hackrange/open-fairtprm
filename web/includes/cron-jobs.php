@@ -123,6 +123,14 @@ function cronJobDefinitions(): array
             'default_schedule' => '20 * * * *',
             'history_key'     => 'clm-obligations',
         ],
+        'clm_sla' => [
+            'name'            => 'CLM Service Credits',
+            'description'     => 'Emails owners about service months to close, and Legal and Procurement about credits to claim. Does nothing without service credit rules',
+            'script'          => 'clm-sla.php',
+            'log'             => '/var/log/php/cron-clm-sla.log',
+            'default_schedule' => '35 * * * *',
+            'history_key'     => 'clm-sla',
+        ],
         'clm_import' => [
             'name'            => 'CLM Contract Import',
             'description'     => 'Imports the executed contracts of an import batch confirmed on Legal > Contracts > Import executed contracts',

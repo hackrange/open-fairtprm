@@ -9,6 +9,7 @@
  *   GET   /contracts/renewals    signed contracts with a notice deadline or expiration coming up
  *   GET   /contracts/{id}        one contract with its renewal terms and related agreements
  *   GET   /contracts/{id}/obligations  what has to be done under a signed contract
+ *   GET   /contracts/{id}/service-credits  promised uptime, judged months and what the vendor owes for them
  *   POST  /contracts             create a contract record (intake), idempotent by external_ref
  *   PATCH /contracts/{id}        update details and renewal terms
  *
@@ -294,6 +295,17 @@ if ($method === 'GET' && $cid && ($segments[2] ?? '') === 'obligations' && !isse
         'items' => array_map(fn($i) => ['id' => (int)$i['id'], 'reference' => $i['item_key'], 'state' => $i['state'], 'due_at' => apiClmIso($i['due_at']), 'performed_at' => apiClmIso($i['performed_at']),
                                         'late' => $i['late'] !== null ? (bool)$i['late'] : null, 'overdue' => (bool)$i['overdue']], $o['items'])],
         (new ContractObligations($db, $clmSvc))->forContract($clmCtx, $cid))]);
+}
+if ($method === 'GET' && $cid && ($segments[2] ?? '') === 'service-credits' && !isset($segments[3])) {
+    [$vis, $vp] = ContractPolicy::actorScope('c');
+    if (!$db->fetchOne("SELECT c.id FROM contracts c WHERE c.id = :id AND $vis", [':id' => $cid] + $vp)) apiError(404, 'Contract not found');
+    // Figures only: no notes, no reasons, no people. Amounts are text in units of the currency.
+    $amt = fn($n, string $cur): string => str_replace(',', '', strtok(ContractSla::money((int)$n, $cur), ' '));
+    apiSuccess(['data' => array_map(fn($s) => ['id' => (int)$s['chain'], 'service' => $s['rule']['title'], 'status' => $s['rule']['status'], 'target_percent' => ContractSla::pct((int)$s['rule']['target']), 'time_zone' => $s['rule']['zone'],
+        'first_month' => $s['rules'][0]['first_month'], 'last_month' => $s['rule']['last_month'], 'months_to_close' => $s['waiting'],
+        'months' => array_map(fn($m) => ['month' => $m['month'], 'state' => $m['state'], 'uptime_percent' => $m['eligible_s'] !== null ? ContractSlaMath::shown((int)$m['eligible_s'], (int)$m['down_s']) : null,
+            'downtime_seconds' => $m['down_s'] !== null ? (int)$m['down_s'] : null, 'currency' => $m['currency'], 'credit' => $amt($m['credit_minor'], $m['currency']), 'received' => $amt($m['received'], $m['currency']),
+            'outstanding' => $amt($m['owed'], $m['currency']), 'claim' => $m['claim'], 'claim_by' => $m['claim_due']], $s['months'])], (new ContractSla($db, $clmSvc))->forContract($clmCtx, $cid))]);
 }
 if (isset($segments[2])) apiError(404, 'Contract resource not found');
 

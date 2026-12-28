@@ -222,6 +222,7 @@
         .clm-risk-low { background:#f3f4f6; color:#4b5563; }
         .clm-quote { border-left:3px solid #cbd5e1; padding:4px 10px; margin:6px 0; color:#334155; font-size:13px; }
         .clm-quote-bad { border-left-color:#f59e0b; background:#fffbeb; }
+        .clm-sl-table { margin-top: 6px; border-collapse: collapse; } .clm-sl-table th, .clm-sl-table td { padding: 3px 18px 3px 0; text-align: left; } .clm-sl-table th { font-size: 12px; font-weight: 500; color: #6b7280; }
         .clm-ai-table td { vertical-align:top; font-size:13px; }
         .clm-ai-list { list-style:none; padding:0; margin:0; }
         .clm-ai-list > li { border-top:1px solid #f3f4f6; padding:10px 0; font-size:13px; }

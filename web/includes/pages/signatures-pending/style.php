@@ -21,6 +21,8 @@
         .sa-msg { border-left: 3px solid #d1d5db; margin: 8px 0; padding: 4px 10px; color: #374151; font-size: 13px; }
         .sa-form label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
         .sa-form input[type=text], .sa-form input[type=password], .sa-form input:not([type]), .sa-form textarea { width: 100%; max-width: 420px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; box-sizing: border-box; }
+        .sa-form select, .sa-form input[type=date], .sa-form input[type=datetime-local], .sa-form input[type=file] { max-width: 420px; padding: 7px 9px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; font-size: 13px; background: #fff; color: #111827; box-sizing: border-box; }
+        .sa-form p { margin: 10px 0 0; }
         .sa-form label.sa-check { font-weight: normal; display: flex; gap: 8px; align-items: flex-start; }
         .sa-auth { display: flex; gap: 12px; flex-wrap: wrap; }
         .sa-consent { font-size: 12px; color: #374151; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 10px; margin: 10px 0; }

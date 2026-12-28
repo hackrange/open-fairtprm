@@ -1905,6 +1905,19 @@
     <p><strong>Jurídico &rarr; Obrigações</strong> lista as obrigações de todos os contratos que você pode abrir, com exportação em CSV. Uma tarefa executada a cada hora envia cada lembrete uma só vez: antes do vencimento, quando está vencida e quando um comprovante aguarda verificação. A API fornece as datas em <code>GET /contracts/{id}/obligations</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-credits">
+    <h2>Créditos de serviço por interrupções <span class="new-badge">Novo em 3.1.0</span></h2>
+    <p>Alguns contratos prometem que um serviço fique disponível durante certa parte de cada mês e devolvem dinheiro quando isso não acontece. O cartão Créditos de serviço, na aba Condições de um contrato assinado, registra essa promessa: a disponibilidade, as faixas de crédito, o preço, os limites, os dias para solicitar e o trecho de origem. O Jurídico a adiciona e confirma. As novas condições valem a partir do mês que você informar; os meses fechados mantêm as condições com que foram fechados.</p>
+    <ul>
+        <li><strong>Registrar as interrupções.</strong> O responsável pelo serviço informa cada interrupção com início, fim e uma referência, ou importa um arquivo CSV. Interrupções que se sobrepõem são contadas uma só vez, e a mesma referência conta uma só vez. O tempo que o contrato deixa de fora, como manutenção anunciada, é registrado como "não conta", com um motivo.</li>
+        <li><strong>Fechar o mês.</strong> Quando um mês termina, o responsável declara que o registro está completo e o fecha. Só então a disponibilidade e o crédito são calculados. Um mês que ninguém conseguiu medir é fechado como "não medido"; ele nunca conta como 100 por cento.</li>
+        <li><strong>Solicitar e contabilizar.</strong> O Jurídico ou Compras registra a solicitação, a resposta e o que foi recebido, cada item com uma referência. Um valor só conta como recebido depois de contabilizado, e ninguém pode contabilizar mais do que é devido. Um lançamento nunca é alterado: um recebimento estornado e uma correção são lançamentos próprios.</li>
+    </ul>
+    <p>O responsável não precisa de acesso ao contrato: ele vê o serviço, a meta e as interrupções, mas nenhum valor e nenhum trecho. Um mês fechado pode ser reaberto com um motivo, desde que nada tenha sido solicitado ou contabilizado. Os meses são fechados e o dinheiro é contabilizado somente em seu próprio nome, não enquanto você estiver conectado como outra pessoa.</p>
+    <p>Quando o contrato dá um direito adicional depois de vários meses descumpridos, o Jurídico recebe uma tarefa para analisar isso. O produto não encerra nenhum contrato nem envia nenhuma solicitação sozinho, e nenhuma pontuação ou número de risco muda.</p>
+    <p><strong>Jurídico &rarr; Créditos de serviço</strong> lista o que ainda é devido, o que foi solicitado e o que foi recebido em cada moeda para todos os contratos que você pode abrir, com exportação em CSV. Uma tarefa executada a cada hora envia cada lembrete uma só vez: um mês a fechar, um crédito a solicitar e os últimos sete dias para solicitá-lo. A API fornece os números em <code>GET /contracts/{id}/service-credits</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Política de acesso a contratos <span class="new-badge">Novo em 3.1.0</span></h2>
     <p>Uma única política decide quem pode ler, revisar e gerenciar contratos. Cada página, lista, download de arquivo, número do painel, e-mail e chamada de API consulta a mesma política, de modo que uma pessoa nunca vê em um lugar o que lhe é negado em outro. Defina-a na página Contratos, em <span class="menu-label">Configurações de CLM</span> &rarr; <span class="menu-label">Política de acesso</span>.</p>
@@ -2588,6 +2601,7 @@
                     <a href="#legal-clm-insurance">Certificados de seguro</a>
                     <a href="#legal-clm-terms">Condições vigentes</a>
                     <a href="#legal-clm-obligations">Obrigações depois da assinatura</a>
+                    <a href="#legal-clm-credits">Créditos de serviço por interrupções</a>
                     <a href="#legal-clm-access">Política de acesso a contratos</a>
                     <a href="#legal-clm-account-changes">Atribuições quando contas mudam</a>
                     <a href="#legal-clm-import">Importação de contratos</a>

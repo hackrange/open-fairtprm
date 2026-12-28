@@ -175,13 +175,6 @@ trait ContractObligationsWork
     /** From when an open item is on somebody's list: its reminder, or at once when its start is not known. */
     private const NEAR = "(i.due_at IS NULL OR i.due_at <= DATE_ADD(:n, INTERVAL o.remind_days DAY))";
 
-    /** SQL: user $u ('u' or 'b') cannot do the work any more: no active account, or no way into a restricted contract. */
-    private static function goneSql(string $u): string
-    {
-        return "(COALESCE($u.is_active, 0) = 0 OR (k.restricted = 1 AND COALESCE(k.legal_owner_id, 0) <> $u.id AND NOT EXISTS (SELECT 1 FROM contract_access_grants g$u
-                   WHERE g$u.contract_id = k.id AND g$u.user_id = $u.id AND g$u.revoked_at IS NULL AND (g$u.expires_at IS NULL OR g$u.expires_at > UTC_TIMESTAMP()))))";
-    }
-
     /**
      * Open items this person has to do. The backup gets them only when the owner cannot do them any more. Unlike
      * the lists of contracts this needs no contract role; a restricted contract must be one the person can open.

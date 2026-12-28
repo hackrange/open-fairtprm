@@ -13,13 +13,14 @@
  * Author: Tim Rice
  * Disclaimer: Use this software at your own risk. No warranty provided.
  */
+require_once __DIR__ . '/ContractFollowUp.php';
 require_once __DIR__ . '/ContractObligations/Items.php';
 require_once __DIR__ . '/ContractObligations/Work.php';
 require_once __DIR__ . '/ContractObligations/Remind.php';
 
 class ContractObligations
 {
-    use ContractObligationsItems, ContractObligationsWork, ContractObligationsRemind;
+    use ContractFollowUp, ContractObligationsItems, ContractObligationsWork, ContractObligationsRemind;
 
     const WHO = ['us', 'them'];
     const KINDS = ['once', 'repeat', 'event'];
@@ -29,66 +30,11 @@ class ContractObligations
     const TERMS = ['incident_notice' => 'hours', 'breach_notice' => 'hours', 'data_deletion' => 'days'];
     const HOLIDAYS_KEY = 'clm_holidays';
 
-    private Database $db;
-    private ContractService $svc;
-    /** The time "now" (UTC), so that a test can move it. */
-    private ?string $clock = null;
-
-    public function __construct(?Database $db = null, ?ContractService $svc = null)
-    {
-        $this->db = $db ?? Database::getInstance();
-        $this->svc = $svc ?? new ContractService($this->db);
-    }
-
-    public function setNow(?string $utc): void { $this->clock = $utc; }
-
-    /** SQL: user u is not in the auditor group. */
-    const NO_AUDITOR = "NOT EXISTS (SELECT 1 FROM user_acl_groups ag JOIN acl_groups gr ON gr.id = ag.group_id WHERE ag.user_id = u.id AND gr.group_name = 'auditor')";
-
-    private function now(): string { return $this->clock ?? gmdate('Y-m-d H:i:s'); }
-
-    private static function text(string $s, int $max, bool $lines = false): string
-    {
-        $s = preg_replace('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u', '', mb_scrub($s, 'UTF-8')) ?? '';
-        if (!$lines) $s = preg_replace('/\s+/u', ' ', $s) ?? '';
-        return mb_substr(trim($s), 0, $max);
-    }
-
     /** Company holidays (local dates) that business days leave out. */
     public static function holidays(): array
     {
         preg_match_all('/\b\d{4}-\d{2}-\d{2}\b/', (string)getAppConfig(self::HOLIDAYS_KEY, ''), $m);
         return array_values(array_unique($m[0]));
-    }
-
-    /** The contract for the legal side, or an error that never says whether it exists. */
-    private function forLegal(array $c, int $contractId, bool $lock = false): array
-    {
-        if (!ContractService::enabled()) throw new RuntimeException('contracts.err_module_off');
-        $k = $this->contract($contractId, $lock);
-        if (!$k || !ContractPolicy::sees($this->db, $c, $k)) throw new InvalidArgumentException('contracts.err_not_found');
-        if (!ContractService::isLegalSide($c)) throw new RuntimeException('contracts.err_denied');
-        if (ContractPolicy::readOnly($this->db, $c, $k)) throw new RuntimeException('contracts.err_read_only');
-        if (!empty($k['inactive'])) throw new RuntimeException('contracts.err_denied');
-        return $k;
-    }
-
-    private function contract(int $id, bool $lock = false): ?array
-    {
-        return $this->db->fetchOne("SELECT id, title, status, status_changed_at, restricted, legal_owner_id, inactive, requested_by FROM contracts WHERE id = :id"
-                                   . ($lock ? ' FOR UPDATE' : ''), [':id' => $id]) ?: null;
-    }
-
-    /** An active person who may be named: on a restricted contract only someone who can open it. */
-    private function person(array $k, $id): ?int
-    {
-        $id = (int)$id;
-        if ($id <= 0) return null;
-        // Auditors only read, so they are never given work.
-        if (!$this->db->fetchOne("SELECT u.id FROM users u WHERE u.id = :u AND u.is_active = 1 AND " . self::NO_AUDITOR, [':u' => $id]) || !ContractPolicy::mayNotify($this->db, $k, [$id])) {
-            throw new InvalidArgumentException('contracts.err_ob_person');
-        }
-        return $id;
     }
 
     /** The checked columns of a rule. $found: a proposal of the AI review, whose missing dates Legal fills in when confirming. */
@@ -136,13 +82,6 @@ class ContractObligations
         $row['source_locator'] = self::text((string)($in['source_locator'] ?? ''), 120);
         $row['source_quote'] = self::text((string)($in['source_quote'] ?? ''), 2000, true);
         return $row;
-    }
-
-    private static function day(string $d): string
-    {
-        $dt = DateTime::createFromFormat('!Y-m-d', $d);
-        if (!$dt || $dt->format('Y-m-d') !== $d || $d < '2000-01-01' || $d > '2100-12-31') throw new InvalidArgumentException('contracts.err_date');
-        return $d;
     }
 
     /** Record a proposed obligation of a signed contract. $method: who found it, a person or the AI review. */
@@ -271,32 +210,5 @@ class ContractObligations
         $o = $this->db->fetchOne("SELECT * FROM contract_obligations WHERE id = :id AND contract_id = :c FOR UPDATE", [':id' => $id, ':c' => $contractId]);
         if (!$o) throw new InvalidArgumentException('contracts.err_not_found');
         return $o;
-    }
-
-    private function reason(string $s): string
-    {
-        $s = self::text($s, 500);
-        if (mb_strlen($s) < self::REASON_MIN) throw new InvalidArgumentException('contracts.err_void_reason');
-        return $s;
-    }
-
-    private function log(array $c, int $contractId, string $event, array $detail): void
-    {
-        $this->svc->logEvent($contractId, $c, $event, $detail);
-        Auth::recordEvent((int)($c['uid'] ?? 0) ?: null, 'contract_' . $event, 'contracts', $contractId, ['new' => $detail]);
-    }
-
-    private function inOne(callable $fn)
-    {
-        if ($this->db->inTransaction()) return $fn();
-        $this->db->beginTransaction();
-        try {
-            $r = $fn();
-            $this->db->commit();
-            return $r;
-        } catch (Throwable $e) {
-            $this->db->rollback();
-            throw $e;
-        }
     }
 }

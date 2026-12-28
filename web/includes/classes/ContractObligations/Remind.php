@@ -55,17 +55,6 @@ trait ContractObligationsRemind
         return $st;
     }
 
-    /** Email of the person who has to do it: the owner, or the backup when the owner cannot do it any more. */
-    private function doer(array $k, array $i): ?string
-    {
-        foreach ([$i['owner_id'], $i['backup_id']] as $id) {
-            if (!$id) continue;
-            $u = $this->db->fetchOne("SELECT id, email FROM users WHERE id = :u AND is_active = 1", [':u' => (int)$id]);
-            if ($u && ContractPolicy::mayNotify($this->db, $k, [(int)$id])) return filter_var((string)$u['email'], FILTER_VALIDATE_EMAIL) ? (string)$u['email'] : null;
-        }
-        return null;
-    }
-
     /** The Legal owner of the contract, else everyone in Legal; without the person who sent the proof to check. */
     private function legalFor(array $k, int $not): array
     {

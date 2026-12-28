@@ -1905,6 +1905,19 @@
     <p><strong>Juridique &rarr; Obligations</strong> liste les obligations de tous les contrats que vous pouvez ouvrir, avec un export CSV. Une tâche horaire envoie chaque rappel une seule fois : avant l'échéance, en cas de retard et quand un justificatif attend d'être vérifié. L'API donne les dates à <code>GET /contracts/{id}/obligations</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-credits">
+    <h2>Crédits de service en cas d'indisponibilité <span class="new-badge">Nouveau en 3.1.0</span></h2>
+    <p>Certains contrats promettent qu'un service est disponible pendant une certaine part de chaque mois, et rendent de l'argent quand ce n'est pas le cas. La carte Crédits de service, dans l'onglet Conditions d'un contrat signé, enregistre cette promesse : la disponibilité, les paliers de crédit, la redevance, les limites, les jours pour réclamer et le passage d'origine. Le service juridique l'ajoute et la confirme. Les nouvelles conditions s'appliquent à partir du mois que vous saisissez ; les mois clos gardent les conditions sous lesquelles ils ont été clos.</p>
+    <ul>
+        <li><strong>Enregistrer les indisponibilités.</strong> Le responsable du service saisit chaque panne avec le début, la fin et une référence, ou importe un fichier CSV. Les pannes qui se chevauchent sont comptées une seule fois, et la même référence ne compte qu'une fois. Le temps que le contrat laisse de côté, comme une maintenance annoncée, est enregistré comme "ne compte pas", avec un motif.</li>
+        <li><strong>Clore le mois.</strong> Quand un mois est terminé, le responsable déclare que son relevé est complet et le clôt. C'est seulement alors que la disponibilité et le crédit sont calculés. Un mois que personne n'a pu mesurer est clos comme "non mesuré" ; il ne compte jamais comme 100 pour cent.</li>
+        <li><strong>Réclamer et comptabiliser.</strong> Le service juridique ou les achats enregistrent la réclamation, la réponse et ce qui a été reçu, chaque fois avec une référence. Un montant ne compte comme reçu qu'une fois comptabilisé, et personne ne peut comptabiliser plus que ce qui est dû. Une écriture n'est jamais modifiée : une somme reçue puis reprise et une correction sont des écritures à part.</li>
+    </ul>
+    <p>Le responsable n'a pas besoin d'accéder au contrat : il voit le service, l'objectif et les indisponibilités, mais aucun montant ni passage. Un mois clos peut être rouvert avec un motif, tant que rien n'a été réclamé ni comptabilisé. Les mois sont clos et l'argent est comptabilisé uniquement sous votre propre nom, pas pendant que vous êtes connecté sous l'identité d'une autre personne.</p>
+    <p>Quand le contrat donne un droit supplémentaire après plusieurs mois manqués, le service juridique reçoit une tâche pour l'examiner. Le produit ne met fin à aucun contrat et n'envoie aucune réclamation de lui-même, et aucun score ni chiffre de risque ne change.</p>
+    <p><strong>Juridique &rarr; Crédits de service</strong> liste ce qui reste dû, ce qui est réclamé et ce qui est reçu dans chaque devise pour tous les contrats que vous pouvez ouvrir, avec un export CSV. Une tâche horaire envoie chaque rappel une seule fois : un mois à clore, un crédit à réclamer et les sept derniers jours pour le réclamer. L'API donne les chiffres à <code>GET /contracts/{id}/service-credits</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politique d'accès aux contrats <span class="new-badge">Nouveau dans 3.1.0</span></h2>
     <p>Une seule politique détermine qui peut lire, examiner et gérer les contrats. Chaque page, liste, téléchargement de fichier, chiffre du tableau de bord, e-mail et appel API interroge cette même politique, de sorte qu'une personne ne voit jamais à un endroit ce qui lui est refusé à un autre. Définissez-la sur la page Contrats sous <span class="menu-label">Paramètres CLM</span> &rarr; <span class="menu-label">Politique d'accès</span>.</p>
@@ -2588,6 +2601,7 @@
                     <a href="#legal-clm-insurance">Attestations d'assurance</a>
                     <a href="#legal-clm-terms">Conditions en vigueur</a>
                     <a href="#legal-clm-obligations">Obligations après la signature</a>
+                    <a href="#legal-clm-credits">Crédits de service en cas d'indisponibilité</a>
                     <a href="#legal-clm-access">Politique d'accès aux contrats</a>
                     <a href="#legal-clm-account-changes">Tâches lors d'un changement de compte</a>
                     <a href="#legal-clm-import">Importation de contrats</a>

@@ -1905,6 +1905,19 @@
     <p><strong>Legale &rarr; Obblighi</strong> elenca gli obblighi di tutti i contratti che puoi aprire, con esportazione CSV. Un'attività oraria invia ogni promemoria una sola volta: prima della scadenza, quando è scaduto e quando una prova attende la verifica. L'API fornisce le date con <code>GET /contracts/{id}/obligations</code>.</p>
 </div>
 
+<div class="doc-section" id="legal-clm-credits">
+    <h2>Crediti di servizio per le interruzioni <span class="new-badge">Novità in 3.1.0</span></h2>
+    <p>Alcuni contratti promettono che un servizio sia disponibile per una certa parte di ogni mese e restituiscono denaro quando non lo è. La scheda Crediti di servizio, nella sezione Condizioni di un contratto firmato, registra questa promessa: la disponibilità, le fasce di credito, il canone, i limiti, i giorni per la richiesta e il passaggio da cui deriva. L'ufficio legale la aggiunge e la conferma. Le nuove condizioni valgono dal mese che inserisci; i mesi chiusi mantengono le condizioni con cui sono stati chiusi.</p>
+    <ul>
+        <li><strong>Registrare le interruzioni.</strong> Il responsabile del servizio inserisce ogni interruzione con inizio, fine e un riferimento, oppure importa un file CSV. Le interruzioni che si sovrappongono sono contate una sola volta, e lo stesso riferimento conta una sola volta. Il tempo che il contratto esclude, come la manutenzione annunciata, si registra come "non conta", con un motivo.</li>
+        <li><strong>Chiudere il mese.</strong> Quando un mese è finito, il responsabile dichiara che la registrazione è completa e lo chiude. Solo allora vengono calcolati la disponibilità e il credito. Un mese che nessuno ha potuto misurare si chiude come "non misurato"; non conta mai come 100 per cento.</li>
+        <li><strong>Richiedere e contabilizzare.</strong> L'ufficio legale o l'ufficio acquisti registra la richiesta, la risposta e ciò che è stato ricevuto, ogni volta con un riferimento. Un importo conta come ricevuto solo quando è stato contabilizzato, e nessuno può contabilizzare più di quanto è dovuto. Una registrazione contabile non viene mai modificata: un incasso stornato e una correzione sono registrazioni a sé.</li>
+    </ul>
+    <p>Al responsabile non serve l'accesso al contratto: vede il servizio, l'obiettivo e le interruzioni, ma nessun importo e nessun passaggio. Un mese chiuso si può riaprire con un motivo, purché non sia stato richiesto o contabilizzato nulla. I mesi si chiudono e il denaro si contabilizza solo a tuo nome, non mentre hai effettuato l'accesso come un'altra persona.</p>
+    <p>Quando il contratto dà un ulteriore diritto dopo diversi mesi mancati, l'ufficio legale riceve un'attività per esaminarlo. Il prodotto non pone fine ad alcun contratto e non invia alcuna richiesta da solo, e nessun punteggio o valore di rischio cambia.</p>
+    <p><strong>Legale &rarr; Crediti di servizio</strong> elenca ciò che è ancora dovuto, richiesto e ricevuto in ogni valuta per tutti i contratti che puoi aprire, con esportazione CSV. Un'attività oraria invia ogni promemoria una sola volta: un mese da chiudere, un credito da richiedere e gli ultimi sette giorni per richiederlo. L'API fornisce i dati con <code>GET /contracts/{id}/service-credits</code>.</p>
+</div>
+
 <div class="doc-section" id="legal-clm-access">
     <h2>Politica di accesso ai contratti <span class="new-badge">Novità in 3.1.0</span></h2>
     <p>Un'unica politica stabilisce chi può leggere, esaminare e gestire i contratti. Ogni pagina, elenco, download di file, valore della dashboard, email e chiamata API interroga la stessa politica, quindi una persona non vede mai in un punto ciò che le viene negato in un altro. La imposti nella pagina Contratti in <span class="menu-label">Impostazioni CLM</span> &rarr; <span class="menu-label">Politica di accesso</span>.</p>
@@ -2588,6 +2601,7 @@
                     <a href="#legal-clm-insurance">Certificati di assicurazione</a>
                     <a href="#legal-clm-terms">Condizioni vigenti</a>
                     <a href="#legal-clm-obligations">Obblighi dopo la firma</a>
+                    <a href="#legal-clm-credits">Crediti di servizio per le interruzioni</a>
                     <a href="#legal-clm-access">Politica di accesso ai contratti</a>
                     <a href="#legal-clm-account-changes">Compiti quando cambiano gli account</a>
                     <a href="#legal-clm-import">Importazione dei contratti</a>

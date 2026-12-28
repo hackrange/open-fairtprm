@@ -131,18 +131,6 @@ trait ContractObligationsItems
         });
     }
 
-    /** A local 'Y-m-dTH:i' as UTC; '' is null. Never in the future. */
-    private function localToUtc(string $at): ?string
-    {
-        $at = str_replace(' ', 'T', trim($at));
-        if ($at === '') return null;
-        $d = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $at);
-        if (!$d || $d->format('Y-m-d\TH:i') !== $at || $at < '2000') throw new InvalidArgumentException('contracts.err_date');
-        $utc = $d->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-        if ($utc > $this->now()) throw new InvalidArgumentException('contracts.err_nt_future');
-        return $utc;
-    }
-
     /**
      * For the job: missing dates, ended waivers, and due times that an amendment changed. Finished items never
      * change. Returns ['made' => n, 'moved' => n, 'reopened' => n, 'errors' => [...]].

@@ -172,6 +172,15 @@ trait APIServiceSwaggerPaths
                     'responses' => ['200' => ['description' => 'data[]'], '404' => ['description' => 'Not found']],
                 ],
             ],
+            '/contracts/{id}/service-credits' => [
+                'get' => [
+                    'summary' => 'Service credits of a contract',
+                    'description' => 'The uptime a signed contract promises, and for each judged month: uptime, downtime, credit, what was received, what is outstanding, and the state of the claim. An amount is received only once it was booked. No notes, reasons or people.',
+                    'tags' => ['CLM'],
+                    'parameters' => [['name' => 'id', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]],
+                    'responses' => ['200' => ['description' => 'data[]'], '404' => ['description' => 'Not found']],
+                ],
+            ],
             '/grc/dashboard' => [
                 'get' => [
                     'summary' => 'Get GRC dashboard statistics',

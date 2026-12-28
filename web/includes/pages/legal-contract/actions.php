@@ -173,8 +173,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (new ContractNoticeService($db, $clmSvc))->void($clmCtx, $clmId, (int)($_POST['notice_id'] ?? 0), (string)($_POST['void_reason'] ?? ''));
                     $flash = ['ok', 'contracts.nt_voided'];
                     break;
-                case 'obligation_add': case 'obligation_confirm': case 'obligation_dismiss': case 'obligation_replace': case 'obligation_close': case 'obligation_reassign': case 'obligation_event': case 'obligation_find':
-                    require __DIR__ . '/obligation-actions.php';
+                case 'sla': case 'obligation_add': case 'obligation_confirm': case 'obligation_dismiss': case 'obligation_replace': case 'obligation_close': case 'obligation_reassign': case 'obligation_event': case 'obligation_find':
+                    require __DIR__ . ($_POST['op'] === 'sla' ? '/sla-actions.php' : '/obligation-actions.php');
                     break;
                 case 'letter_save': case 'letter_email': case 'letter_handoff': case 'letter_recall': case 'letter_cancel': case 'letter_complete':
                     require __DIR__ . '/letter-actions.php';
@@ -552,7 +552,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($clmOp === 'ai_apply_drafts') $clmAnchor = $flash[0] === 'ok' ? '#versions' : '#aiDrafts';
     if ($clmOp === 'sign_as_is' && $flash[0] === 'err') $clmAnchor = '#finalReview';
     if (str_starts_with($clmOp, 'term_') || str_starts_with($clmOp, 'relation_')) $clmAnchor = '#terms';
-    $clmAnchor = ['access' => '#access', 'coi' => '#insurance', 'hold' => '#hold', 'delete' => '#deletion', 'obligation' => '#obligations'][strtok($clmOp, '_')] ?? $clmAnchor;
+    $clmAnchor = ['access' => '#access', 'coi' => '#insurance', 'hold' => '#hold', 'delete' => '#deletion', 'obligation' => '#obligations', 'sla' => '#serviceCredits'][strtok($clmOp, '_')] ?? $clmAnchor;
     // Deleted: the contract page is gone, the list says so.
     if (in_array($clmOp, ['delete_approve', 'delete_now'], true) && $flash[0] === 'ok') { header('Location: legal-contracts.php'); exit; }
     header('Location: legal-contract.php?id=' . $clmId . $clmAnchor);
