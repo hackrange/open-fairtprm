@@ -1716,6 +1716,7 @@
         <li>Clique em <span class="btn-label">Enviar para assinatura</span>. Cada signatário cuja vez chegou recebe um e-mail com seu próprio link. Os links também são mostrados a você <strong>uma única vez</strong>, para copiar caso um e-mail não chegue.</li>
     </ol>
     <p><strong>Antes do envio,</strong> o aplicativo compara o PDF a ser assinado com o texto do arquivo do Word. As palavras que só um deles tem, por exemplo de um campo ou rótulo de lista, aparecem acima do botão de envio; verifique-as e marque a caixa para enviar. A maioria dos contratos não mostra nenhuma lista.</p>
+    <p><strong>Um lembrete</strong> aparece no cartão Assinaturas quando um seguro exigido por este contrato está ausente, é insuficiente ou venceu, ou quando o texto ainda tem endereços fictícios como name@company.example. Você ainda pode enviar. A revisão final também aponta endereços fictícios. Uma cópia limpa só é bloqueada quando diz exatamente o mesmo que a versão da qual foi feita.</p>
     <h3>O que o signatário faz</h3>
     <ol class="steps">
         <li><strong>Confirma sua identidade:</strong> ao abrir o link, é solicitado um código de 6 dígitos, enviado a ele por e-mail. Um link encaminhado não serve para nada sem acesso à caixa de correio dele.</li>

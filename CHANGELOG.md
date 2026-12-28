@@ -13,6 +13,10 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > its own branch.
 
 ### Upgrade notes
+- **Downloads come from GitHub.** The one-command setup, the clone commands and
+  the installer now use `github.com/hackrange/open-fairtprm`. Running the
+  installer again moves an earlier install to that address. An install that you
+  update by hand is moved with `git remote set-url` (see the README).
 - **Back up before you upgrade.** The first start on the 3.1.0 image upgrades
   the database folder for MariaDB 11.8, once and automatically. This cannot be
   reversed: an older image (3.0.1 or earlier) can no longer open that folder.
@@ -86,6 +90,28 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **New: Reminder before a contract is sent for signature (CLM).** The
+  Signatures card says when insurance the contract requires is missing, too low
+  or expired, and when the text still has made-up addresses such as
+  name@company.example. Sending stays possible. The final review lists made-up
+  addresses as well, as placeholders left in the text.
+- **Fixed: Two people changing a contract at the same moment (CLM).** When two
+  people added clauses, comments or edits at the same moment, the newer version
+  could leave out the other person's change although it was shown as added.
+  Now the second person is told that a newer version exists and nothing is
+  saved over it. This covers drafted clauses, protections, replaced clauses,
+  shared comments, answers to the other party's changes, restored versions,
+  the browser editor and clean copies. A clause counts as added only together
+  with the version that has it. A version that arrives while a contract is
+  being locked for signature stops the lock, and a copy brought back from
+  SharePoint by two clicks is added once.
+- **Fixed: "We agree" on the secure link (CLM).** Agreeing twice is recorded
+  once. A link that was withdrawn a moment before takes no agreement, message
+  or version any more. The activity log names the fingerprint of the file they
+  agreed to and of the copy they last downloaded.
+- **Improved: Clean copies for signature (CLM).** A clean copy is compared with
+  the version it was made from, tables, headers and notes included, and is not
+  locked when a word differs. The message shows the first difference.
 - **New: Search contracts by term (CLM).** Legal > Search by term finds signed
   contracts by what they say: who has to tell us about a security incident
   within 48 hours, which liability caps are below an amount, which contracts

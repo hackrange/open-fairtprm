@@ -328,21 +328,21 @@ trait ContractServiceCopies
                 throw new InvalidArgumentException(in_array($e->getMessage(), ['contracts.err_apply_not_found', 'contracts.err_apply_complex', 'contracts.err_apply_theirs'], true) ? 'contracts.err_revert_complex' : $e->getMessage());
             }
         }
+        $detail = ['version' => (int)$v['version_no'] + 1, 'from' => (int)$v['version_no'],
+                   'accepted' => $acc, 'rejected' => $rej, 'proposed' => $pro, 'reverted' => count($edits)];
         $tmp = tempnam(sys_get_temp_dir(), 'crv_');
         try {
             file_put_contents($tmp, $bytes);
-            $vid = $this->addVersion($c, $id, $tmp, $this->versionName($id, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                     $pro ? t('contracts.resolved_note_proposed', (int)$v['version_no'], $acc, $rej, $pro, count($edits))
-                                          : t('contracts.resolved_note', (int)$v['version_no'], $acc, $rej, count($edits)));
+            $vid = $this->addNext($c, $id, $tmp, $v, $pro ? t('contracts.resolved_note_proposed', (int)$v['version_no'], $acc, $rej, $pro, count($edits))
+                                                          : t('contracts.resolved_note', (int)$v['version_no'], $acc, $rej, count($edits)),
+                function (int $new) use ($c, $id, $v, $detail) {
+                    $this->copyCommentFlags((int)$v['id'], $new);
+                    $this->logEvent($id, $c, 'changes_resolved', $detail);
+                });
         } finally {
             @unlink($tmp);
         }
-        $this->copyCommentFlags((int)$v['id'], $vid);
-        $new = $this->version($id, $vid);
-        $this->logEvent($id, $c, 'changes_resolved', ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'],
-                        'accepted' => $acc, 'rejected' => $rej, 'proposed' => $pro, 'reverted' => count($edits)]);
-        Auth::recordEvent($c['uid'] ?: null, 'contract_changes_resolved', 'contracts', $id,
-                          ['new' => ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'accepted' => $acc, 'rejected' => $rej, 'proposed' => $pro, 'reverted' => count($edits)]]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_changes_resolved', 'contracts', $id, ['new' => $detail]);
         return $vid;
     }
 
@@ -399,16 +399,16 @@ trait ContractServiceCopies
             return (int)$v['id'];
         }
         if ($vid = $this->earlierCleanCopy($contract, (int)$v['version_no'])) {
+            self::sameWording(self::wordsOf($this->versionBytes($v)), self::wordsOf($this->versionBytes($this->version($id, $vid))));
             $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id']);
             return $vid;
         }
         // Refused for a missing approval: say so before a copy is made that nobody asked for.
         if (($issue = $this->approvalIssue($contract, $v)) !== null) throw $issue;
-        [$vid, $removed] = $this->addCleanCopy($c, $id, $v, t('contracts.agreed_clean_note', (int)$v['version_no'], $who));
-        $this->logEvent($id, $c, 'agreed_prepared', ['from' => (int)$v['version_no'], 'version' => (int)$this->version($id, $vid)['version_no'],
-                        'agreement' => (int)$a['id'], 'comments_removed' => $removed]);
+        [$vid] = $this->addCleanCopy($c, $id, $v, t('contracts.agreed_clean_note', (int)$v['version_no'], $who), false, fn(array $made) =>
+            $this->logEvent($id, $c, 'agreed_prepared', ['from' => (int)$v['version_no'], 'version' => $made[1], 'agreement' => (int)$a['id'], 'comments_removed' => $made[2]]));
         // Anything a clean copy cannot fix (hidden text, outside content) still stops the lock, with the reasons shown.
-        $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id']);
+        $this->changeStatus($c, $id, 'ready_for_signature', $vid, t('contracts.agreed_lock_note', (int)$v['version_no'], $who), $finalOverride, (int)$v['id'], null, $vid);
         return $vid;
     }
 
@@ -445,16 +445,17 @@ trait ContractServiceCopies
         $tmp = tempnam(sys_get_temp_dir(), 'crs_');
         try {
             file_put_contents($tmp, $bytes);
-            $vid = $this->addVersion($c, $id, $tmp, (string)$from['original_filename'], 'internal', (int)$from['id'],
-                                     t('contracts.restored_note', (int)$from['version_no']));
+            // Somebody else's new version would be left behind without anyone having seen it.
+            $no = (int)($latest['version_no'] ?? 0) + 1;
+            $vid = $this->guardedVersion($no, 'contracts.err_sas_newer', function (int $new) use ($c, $id, $from, $no) {
+                $this->copyCommentFlags((int)$from['id'], $new);
+                $this->logEvent($id, $c, 'version_restored', ['version' => $no, 'from' => (int)$from['version_no'], 'sha256' => (string)$from['sha256']]);
+            }, fn() => $this->addVersion($c, $id, $tmp, (string)$from['original_filename'], 'internal', (int)$from['id'], t('contracts.restored_note', (int)$from['version_no'])));
         } finally {
             @unlink($tmp);
         }
-        $this->copyCommentFlags((int)$from['id'], $vid);
-        $new = $this->version($id, $vid);
-        $this->logEvent($id, $c, 'version_restored', ['version' => (int)$new['version_no'], 'from' => (int)$from['version_no'], 'sha256' => (string)$from['sha256']]);
         Auth::recordEvent($c['uid'] ?: null, 'contract_version_restore', 'contracts', $id,
-                          ['new' => ['version' => (int)$new['version_no'], 'from' => (int)$from['version_no']]]);
+                          ['new' => ['version' => $no, 'from' => (int)$from['version_no']]]);
         return $vid;
     }
 }

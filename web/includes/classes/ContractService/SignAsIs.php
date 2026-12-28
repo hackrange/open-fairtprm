@@ -65,29 +65,78 @@ trait ContractServiceSignAsIs
         if ($issue !== '') throw $this->approvalIssue($contract, $v) ?? new RuntimeException($issue);
         $note = t('contracts.sas_note', (int)$v['version_no']);
         if (!$this->finalityIssues($v)) {
-            $this->changeStatus($c, $id, 'ready_for_signature', $versionId, $note, $reason);
+            $this->changeStatus($c, $id, 'ready_for_signature', $versionId, $note, $reason, null, null, $versionId);
             return $versionId;
         }
         if (!$acceptChanges) throw new InvalidArgumentException('contracts.err_sas_accept');
-        [$vid] = $this->addCleanCopy($c, $id, $v, t('contracts.sas_clean_note', (int)$v['version_no']));
-        $this->changeStatus($c, $id, 'ready_for_signature', $vid, $note, $reason, $versionId);
+        [$vid] = $this->addCleanCopy($c, $id, $v, t('contracts.sas_clean_note', (int)$v['version_no']), true);
+        $this->changeStatus($c, $id, 'ready_for_signature', $vid, $note, $reason, $versionId, null, $vid);
         return $vid;
     }
 
-    /** Add a clean copy of a version: every tracked change accepted, every Word comment removed. [version id, comments removed] */
-    private function addCleanCopy(array $c, int $id, array $v, string $note): array
+    /**
+     * Add a clean copy of a version: every tracked change accepted, every Word comment removed. [version id, comments removed]
+     * It must read exactly like the version it is made from, tables, headers and notes included. $v is the newest one when
+     * $newest says so; an agreed version may have others after it. $then([version id, its number, comments removed]) is
+     * stored in the same step.
+     */
+    private function addCleanCopy(array $c, int $id, array $v, string $note, bool $newest = false, ?Closure $then = null): array
     {
+        $no = $newest ? (int)$v['version_no'] : (int)($this->versions($id)[0]['version_no'] ?? 0);
         $bytes = $this->versionBytes($v);
         if (!hash_equals((string)$v['sha256'], hash('sha256', $bytes))) throw new RuntimeException('contracts.err_integrity');
-        $flat = ContractDocx::flatten($bytes);
+        $flat = $this->cleanBytes($bytes);
         $ids = array_column(ContractDocx::listComments($flat), 'id');
         if ($ids) [$flat] = ContractDocx::removeComments($flat, $ids);
         $tmp = tempnam(sys_get_temp_dir(), 'cag_');
         try {
             file_put_contents($tmp, $flat);
-            return [$this->addVersion($c, $id, $tmp, $this->versionName($id, (string)$v['original_filename'], 190), 'internal', (int)$v['id'], $note), count($ids)];
+            self::sameWording(self::wordsOf($bytes), self::wordsOf($flat));
+            return [$this->guardedVersion($no + 1, 'contracts.err_sas_newer', $then ? fn(int $vid) => $then([$vid, $no + 1, count($ids)]) : null,
+                fn() => $this->addVersion($c, $id, $tmp, $this->versionName($id, (string)$v['original_filename'], 190), 'internal', (int)$v['id'], $note)), count($ids)];
         } finally {
             @unlink($tmp);
         }
+    }
+
+    /** The document with every tracked change accepted. */
+    protected function cleanBytes(string $bytes): string
+    {
+        return ContractDocx::flatten($bytes);
+    }
+
+    /** What a Word file says with its changes accepted, read from the file itself and not from what was stored about it. */
+    private static function wordsOf(string $bytes): array
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'cwo_');
+        try {
+            file_put_contents($tmp, $bytes);
+            return ContractDocx::analyze($tmp)['accepted'];
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
+    /**
+     * Two texts with the same words in the same order, or an error that shows where they part. Spaces and paragraph breaks
+     * do not count: accepting a deleted break joins two paragraphs. A header or footer that repeats another is read once.
+     */
+    public static function sameWording(array $from, array $copy): void
+    {
+        $words = function (array $paras): array {
+            $out = []; $seen = []; $part = '';
+            foreach ($paras as $p) {
+                $p = trim((string)preg_replace('/\s+/u', ' ', (string)$p));
+                if (in_array($p, ['[Headers]', '[Footers]', '[Footnotes]', '[Endnotes]'], true)) { $part = $p; continue; }
+                if ($part === '[Headers]' || $part === '[Footers]') { if (isset($seen[$part . $p])) continue; $seen[$part . $p] = true; }
+                if ($p !== '') array_push($out, ...explode(' ', $p));
+            }
+            return $out;
+        };
+        [$a, $b] = [$words($from), $words($copy)];
+        if (implode('', $a) === implode('', $b)) return;
+        for ($i = 0; isset($a[$i], $b[$i]) && $a[$i] === $b[$i]; $i++);
+        $show = fn(array $w) => '"' . mb_substr(implode(' ', array_slice($w, max(0, $i - 6), 16)), 0, 160) . '"';
+        throw new ContractCleanCopyError($show($a) . ' / ' . $show($b));
     }
 }

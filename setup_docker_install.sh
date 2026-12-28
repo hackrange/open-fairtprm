@@ -11,7 +11,7 @@
 #   4. Pulls the published application image and starts the container
 #
 # Usage (pick one):
-#   curl -fsSL https://git.hackrange.com/trice/open-fairtprm/-/raw/3.1.0/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
+#   curl -fsSL https://raw.githubusercontent.com/hackrange/open-fairtprm/refs/heads/master/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
 #   -- or --
 #   chmod +x setup_docker_install.sh && sudo ./setup_docker_install.sh
 #
@@ -36,7 +36,7 @@ DEFAULT_VERSION="v3.1.0"
 DEFAULT_PORT="8080"
 
 INSTALL_DIR="${FAIRTPRM_DIR:-/data/docker/fairtprm}"
-REPO_URL="https://git.hackrange.com/trice/open-fairtprm.git"
+REPO_URL="https://github.com/hackrange/open-fairtprm.git"
 REGISTRY_HOST="dockerregistry.fairtprm.com"
 REGISTRY_REPO="fairtprm"
 LOG_FILE="/tmp/fairtprm-setup-$(date +%Y%m%d-%H%M%S).log"
@@ -724,6 +724,10 @@ clone_repo() {
     if [ -d "$INSTALL_DIR/.git" ]; then
         info "Repository already cloned. Fetching $BRANCH..."
         cd "$INSTALL_DIR"
+        # Installs made before the project moved to GitHub; any other address, such as a fork, stays.
+        case "$(git remote get-url origin 2>/dev/null || true)" in
+            *://git.hackrange.com/*|*@git.hackrange.com[:/]*) git remote set-url origin "$REPO_URL" ;;
+        esac
         git fetch --depth 1 origin "$BRANCH" </dev/null
         # -f discards any local edits (an earlier run may have used the sed
         # fallback in write_override) so switching versions always succeeds.

@@ -109,3 +109,12 @@ class ContractNotFinalError extends RuntimeException
         parent::__construct('contracts.err_not_final');
     }
 }
+
+/** A clean copy that does not read like the version it was made from; detail shows both places. */
+class ContractCleanCopyError extends RuntimeException
+{
+    public function __construct(public string $detail = '')
+    {
+        parent::__construct('contracts.err_clean_differs');
+    }
+}

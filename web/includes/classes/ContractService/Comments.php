@@ -207,17 +207,14 @@ trait ContractServiceComments
         $tmp = tempnam(sys_get_temp_dir(), 'ccm_');
         try {
             file_put_contents($tmp, $bytes);
-            $newVid = $this->addVersion($c, $contractId, $tmp, $this->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                        t('contracts.comment_note', (int)$v['version_no']));
+            return $this->addNext($c, $contractId, $tmp, $v, t('contracts.comment_note', (int)$v['version_no']), function (int $newVid) use ($c, $contractId, $v, $cid) {
+                $this->copyCommentFlags((int)$v['id'], $newVid);
+                $this->attachNotes($c, $contractId, $newVid, [$cid], []);
+                $this->logEvent($contractId, $c, 'comment_added', ['version' => (int)$v['version_no'] + 1, 'from' => (int)$v['version_no'], 'comment_id' => $cid]);
+            });
         } finally {
             @unlink($tmp);
         }
-        $this->copyCommentFlags((int)$v['id'], $newVid);
-        $this->db->query("INSERT INTO contract_comment_visibility (version_id, comment_id, visibility, set_by) VALUES (:v, :c, 'shared', :u)
-                          ON DUPLICATE KEY UPDATE visibility = 'shared'", [':v' => $newVid, ':c' => $cid, ':u' => $c['uid'] ?: null]);
-        $new = $this->version($contractId, $newVid);
-        $this->logEvent($contractId, $c, 'comment_added', ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'comment_id' => $cid]);
-        return $newVid;
     }
 
     /** The wording with the lead-in that puts it above conflicting terms, unless it has one. */
@@ -341,20 +338,20 @@ trait ContractServiceComments
             [$bytes, $cid] = ContractDocx::addComment($bytes, $byKey[$key], $n['body'], $author, $when);
             $shared[] = $cid;
         }
+        $detail = ['version' => (int)$v['version_no'] + 1, 'from' => (int)$v['version_no'], 'keys' => array_keys($clauses),
+                   'replaced' => array_keys($edits), 'comments' => count($shared), 'notes' => count($notes) - count($shared)];
         $tmp = tempnam(sys_get_temp_dir(), 'cpr_');
         try {
             file_put_contents($tmp, $bytes);
-            $newVid = $this->addVersion($c, $contractId, $tmp, $this->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                        t('contracts.prot_note', count($clauses), (int)$v['version_no']));
+            $newVid = $this->addNext($c, $contractId, $tmp, $v, t('contracts.prot_note', count($clauses), (int)$v['version_no']),
+                function (int $vid) use ($c, $contractId, $v, $shared, $ours, $detail) {
+                    $this->copyCommentFlags((int)$v['id'], $vid);
+                    $this->attachNotes($c, $contractId, $vid, $shared, $ours);
+                    $this->logEvent($contractId, $c, 'protections_added', $detail);
+                });
         } finally {
             @unlink($tmp);
         }
-        $this->copyCommentFlags((int)$v['id'], $newVid);
-        $this->attachNotes($c, $contractId, $newVid, $shared, $ours);
-        $new = $this->version($contractId, $newVid);
-        $detail = ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'keys' => array_keys($clauses),
-                   'replaced' => array_keys($edits), 'comments' => count($shared), 'notes' => count($notes) - count($shared)];
-        $this->logEvent($contractId, $c, 'protections_added', $detail);
         Auth::recordEvent($c['uid'] ?: null, 'contract_protections_added', 'contracts', $contractId, ['new' => $detail]);
         return $newVid;
     }
@@ -388,27 +385,22 @@ trait ContractServiceComments
         $bytes = ContractDocx::applyEdits($this->versionBytes($v), [['paragraph' => $at['para'], 'before' => $at['before'], 'after' => $text]], $author, $when);
         $shared = null;
         if ($comment !== '' && $vis === 'shared') [$bytes, $shared] = ContractDocx::addComment($bytes, $at['prefix'] . $text . $at['suffix'], $comment, $author, $when);
+        $detail = ['version' => (int)$v['version_no'] + 1, 'from' => (int)$v['version_no'], 'key' => $key, 'edited' => $edited,
+                   'comment' => $comment === '' ? 'none' : $vis];
         $tmp = tempnam(sys_get_temp_dir(), 'crc_');
         try {
             file_put_contents($tmp, $bytes);
             $title = (string)($this->db->fetchOne("SELECT title FROM contract_playbook WHERE clause_key = :k", [':k' => $key])['title'] ?? $key);
-            $newVid = $this->addVersion($c, $contractId, $tmp, $this->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                        t('contracts.sug_ins_note', $title, (int)$v['version_no']));
+            $ours = $comment !== '' && $shared === null ? [['body' => $comment, 'quote' => $text]] : [];
+            $newVid = $this->addNext($c, $contractId, $tmp, $v, t('contracts.sug_ins_note', $title, (int)$v['version_no']),
+                function (int $vid) use ($c, $contractId, $v, $shared, $ours, $detail) {
+                    $this->copyCommentFlags((int)$v['id'], $vid);
+                    $this->attachNotes($c, $contractId, $vid, $shared === null ? [] : [$shared], $ours);
+                    $this->logEvent($contractId, $c, 'clause_replaced', $detail);
+                });
         } finally {
             @unlink($tmp);
         }
-        $this->copyCommentFlags((int)$v['id'], $newVid);
-        if ($shared !== null) {
-            $this->db->query("INSERT INTO contract_comment_visibility (version_id, comment_id, visibility, set_by) VALUES (:v, :c, 'shared', :u)
-                              ON DUPLICATE KEY UPDATE visibility = 'shared'", [':v' => $newVid, ':c' => $shared, ':u' => $c['uid'] ?: null]);
-        } elseif ($comment !== '') {
-            $this->db->insert('contract_notes', ['contract_id' => $contractId, 'version_id' => $newVid, 'body' => $this->enc()->encrypt($comment),
-                'quote' => $this->enc()->encrypt(mb_substr($text, 0, 600)), 'created_by' => $c['uid'] ?: null]);
-        }
-        $new = $this->version($contractId, $newVid);
-        $detail = ['version' => (int)$new['version_no'], 'from' => (int)$v['version_no'], 'key' => $key, 'edited' => $edited,
-                   'comment' => $comment === '' ? 'none' : $vis];
-        $this->logEvent($contractId, $c, 'clause_replaced', $detail);
         Auth::recordEvent($c['uid'] ?: null, 'contract_clause_replaced', 'contracts', $contractId, ['new' => $detail]);
         return $newVid;
     }
@@ -510,12 +502,14 @@ trait ContractServiceComments
         if (!$from) throw new InvalidArgumentException('contracts.err_version');
         $fh = @fopen($tmpPath, 'rb'); $magic = $fh ? (string)fread($fh, 4) : ''; if ($fh) fclose($fh);
         if ($magic !== "PK\x03\x04") throw new InvalidArgumentException('contracts.rc_err_word');
-        $vid = $this->addVersion($c, $contractId, $tmpPath, $this->versionName($contractId, (string)$from['original_filename']), 'internal', (int)$from['id'],
-                                 t('contracts.rc_note', (int)$from['version_no']));
-        $this->copyCommentFlags((int)$from['id'], $vid);
-        $nv = $this->version($contractId, $vid);
-        $this->logEvent($contractId, $c, 'review_copy_returned', ['version' => (int)$nv['version_no'], 'from' => (int)$from['version_no']]);
-        Auth::recordEvent($c['uid'] ?: null, 'contract_review_copy_returned', 'contracts', $contractId, ['new' => ['version' => (int)$nv['version_no'], 'from' => (int)$from['version_no']]]);
+        $detail = [];
+        $vid = $this->addAfter($c, $contractId, $tmpPath, $this->versionName($contractId, (string)$from['original_filename']), $from, t('contracts.rc_note', (int)$from['version_no']),
+            function (int $vid) use ($c, $contractId, $from, &$detail) {
+                $this->copyCommentFlags((int)$from['id'], $vid);
+                $detail = ['version' => (int)$this->version($contractId, $vid)['version_no'], 'from' => (int)$from['version_no']];
+                $this->logEvent($contractId, $c, 'review_copy_returned', $detail);
+            });
+        Auth::recordEvent($c['uid'] ?: null, 'contract_review_copy_returned', 'contracts', $contractId, ['new' => $detail]);
         return $vid;
     }
 }

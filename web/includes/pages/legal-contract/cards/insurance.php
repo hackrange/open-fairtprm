@@ -19,10 +19,7 @@ $coiLvl = ['current' => 'later', 'expiring' => 'urgent', 'expired' => 'overdue',
                     <div class="clm-banner clm-banner-err" id="coiGaps"><strong><?php echo e(t('contracts.coi_gaps', count($coiBlock))); ?></strong>
                         <ul style="margin:4px 0 0 18px; padding:0;">
                         <?php foreach ($coiBlock as $g): ?>
-                            <li data-gap="<?php echo e($g['code'] . (isset($g['coverage']) ? ':' . $g['coverage'] : '')); ?>"><?php
-                                echo e(isset($g['coverage'])
-                                    ? t('contracts.coi_gap_' . $g['code'], t('contracts.coi_cov_' . $g['coverage']), $coiMoney($g['need']), $coiMoney($g['have'] ?? 0))
-                                    : t('contracts.coi_gap_' . $g['code'], (string)($g['date'] ?? ''))); ?></li>
+                            <li data-gap="<?php echo e($g['code'] . (isset($g['coverage']) ? ':' . $g['coverage'] : '')); ?>"><?php echo e(clmCoiGap($g)); ?></li>
                         <?php endforeach; ?>
                         </ul></div>
                     <?php elseif ($coiReqs && $coiGaps): ?>

@@ -33,6 +33,15 @@ function clmRiskText(string $code): string
     return $code;
 }
 
+/** One insurance gap in words. */
+function clmCoiGap(array $g): string
+{
+    $money = fn($v) => '$' . number_format((float)$v, 0);
+    return isset($g['coverage'])
+        ? t('contracts.coi_gap_' . $g['code'], t('contracts.coi_cov_' . $g['coverage']), $money($g['need']), $money($g['have'] ?? 0))
+        : t('contracts.coi_gap_' . $g['code'], (string)($g['date'] ?? ''));
+}
+
 /** Stored duty and cause codes, limited to the ones that have a label. */
 function clmDutyKey($v): string
 {
@@ -162,7 +171,7 @@ function clmEventText(array $ev, array $userNames): string
                                                   t('contracts.ext_verdict_' . (string)($d['verdict'] ?? 'none')), substr((string)($d['executed_sha256'] ?? ''), 0, 12))
                                                   . (!empty($d['late']) ? ' ' . t('contracts.ev_exec_late') : '');
         case 'executed_file_failed': return t('contracts.ev_executed_file_failed');
-        case 'portal_agreed': return t('contracts.ev_portal_agreed', (int)($d['version'] ?? 0));
+        case 'portal_agreed': return t('contracts.ev_portal_agreed', (int)($d['version'] ?? 0)) . (!empty($d['file_sha256']) ? ' (SHA-256 ' . substr((string)$d['file_sha256'], 0, 12) . ')' : '');
         case 'agreed_prepared': return t('contracts.ev_agreed_prepared', (int)($d['from'] ?? 0), (int)($d['version'] ?? 0));
         case 'portal_legal_notified': return t('contracts.ev_portal_notified', (int)($d['sent'] ?? 0));
         case 'version_restored': return t('contracts.ev_restored', (int)($d['version'] ?? 0), (int)($d['from'] ?? 0));

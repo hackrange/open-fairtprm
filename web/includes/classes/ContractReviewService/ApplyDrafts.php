@@ -145,18 +145,20 @@ trait ContractReviewServiceApplyDrafts
             }
             $notes[] = ['body' => $x['draft']['comment'], 'quote' => $at];
         }
-        $vid = $this->saveApplied($c, $contractId, $v, $bytes, count($edits));
-        $this->contracts->attachNotes($c, $contractId, $vid, $shared, $notes);
-        $no = (int)$this->contracts->version($contractId, $vid)['version_no'];
-        foreach ($done as $key => $x) {
-            $qid = $x['draft']['question_id'];
-            $answer = $this->draftAnswer($contractId, $qid)['answer'];
-            foreach ($x['edits'] as $e) {
-                if ($e['after'] !== (string)$answer['suggestions'][$e['i']]['after']) $answer['suggestions'][$e['i']]['after_applied'] = $e['after'];
-                $answer['suggestions'][$e['i']]['applied_version'] = $no;
+        $no = (int)$v['version_no'] + 1;
+        // Stored together with the version: a draft is never in the document and still waiting, nor marked as added without it.
+        $vid = $this->saveApplied($c, $contractId, $v, $bytes, count($edits), function (int $vid) use ($c, $contractId, $v, $done, $shared, $notes, $no) {
+            $this->contracts->attachNotes($c, $contractId, $vid, $shared, $notes);
+            foreach ($done as $key => $x) {
+                $qid = $x['draft']['question_id'];
+                $answer = $this->draftAnswer($contractId, $qid)['answer'];
+                foreach ($x['edits'] as $e) {
+                    if ($e['after'] !== (string)$answer['suggestions'][$e['i']]['after']) $answer['suggestions'][$e['i']]['after_applied'] = $e['after'];
+                    $answer['suggestions'][$e['i']]['applied_version'] = $no;
+                }
+                $this->markApplied($c, $contractId, $qid, $answer, $no, (int)$v['version_no'], count($x['edits']), (string)$key);
             }
-            $this->markApplied($c, $contractId, $qid, $answer, $no, (int)$v['version_no'], count($x['edits']), (string)$key);
-        }
+        });
         unset($this->draftsRead[$contractId]);
         return [$vid, array_values(array_map(fn($x) => $x['draft']['title'], $done)), $left];
     }
@@ -213,19 +215,19 @@ trait ContractReviewServiceApplyDrafts
         return $after;
     }
 
-    /** Save the edited document as a new version of ours, made from $v. Returns its id. */
-    private function saveApplied(array $c, int $contractId, array $v, string $bytes, int $count): int
+    /** Save the edited document as the version after $v, the newest one. $then($id) is stored in the same step. Returns its id. */
+    private function saveApplied(array $c, int $contractId, array $v, string $bytes, int $count, Closure $then): int
     {
         $tmp = tempnam(sys_get_temp_dir(), 'cas_');
         try {
             file_put_contents($tmp, $bytes);
-            $vid = $this->contracts->addVersion($c, $contractId, $tmp, $this->contracts->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                                t('contracts.applied_note', $count, (int)$v['version_no']));
+            return $this->contracts->addNext($c, $contractId, $tmp, $v, t('contracts.applied_note', $count, (int)$v['version_no']), function (int $vid) use ($v, $then) {
+                $this->contracts->copyCommentFlags((int)$v['id'], $vid);
+                $then($vid);
+            }, 'contracts.dr_err_newer');
         } finally {
             @unlink($tmp);
         }
-        $this->contracts->copyCommentFlags((int)$v['id'], $vid);
-        return $vid;
     }
 
     /** Store which edits of an answer went into which version, and record it. */

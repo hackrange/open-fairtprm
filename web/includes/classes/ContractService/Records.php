@@ -75,6 +75,11 @@ trait ContractServiceRecords
         return $id;
     }
 
+    private function newestId(int $id): int
+    {
+        return (int)($this->db->fetchOne("SELECT id FROM contract_versions WHERE contract_id = :c ORDER BY version_no DESC LIMIT 1", [':c' => $id])['id'] ?? 0);
+    }
+
     public function updateDetails(array $c, int $id, array $in): void
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
@@ -109,13 +114,15 @@ trait ContractServiceRecords
     }
 
     public function changeStatus(array $c, int $id, string $to, ?int $signatureVersionId = null, string $note = '', ?string $finalOverride = null,
-                                 ?int $finalCoveredBy = null, ?string $execReason = null): void
+                                 ?int $finalCoveredBy = null, ?string $execReason = null, ?int $newest = null): void
     {
         if (!self::enabled()) throw new RuntimeException('contracts.err_module_off');
         $contract = $this->get($id);
         if (!$contract) throw new InvalidArgumentException('contracts.err_not_found');
         if (!in_array($to, $this->allowedTransitions($c, $contract), true)) throw new RuntimeException('contracts.err_transition');
         $note = mb_substr(trim($note), 0, 1000);
+        // The version that was the newest when this was decided: another one added since has not been looked at.
+        $newest ??= $this->newestId($id);
         // An envelope out through a connector is for the locked version: void it first (that is a call to the service).
         if ($contract['status'] === 'ready_for_signature' && $to !== 'ready_for_signature') {
             require_once __DIR__ . '/../ContractSignatureService.php';
@@ -163,8 +170,12 @@ trait ContractServiceRecords
         }
         if ($note !== '') $detail['note'] = $note;
         if ($exec !== null) $detail += ['execution' => 'exception', 'execution_reason' => $exec];
-        $this->db->beginFresh();
+        $this->db->beginFresh('contracts', $id);
         try {
+            // The checks above took a moment. Behind the lock: still the same status, the same locked version and the same newest one.
+            $now = $this->db->fetchOne("SELECT status, signature_version_id FROM contracts WHERE id = :id", [':id' => $id]);
+            if (!$now || $now['status'] !== $contract['status'] || (int)$now['signature_version_id'] !== (int)$contract['signature_version_id']) throw new RuntimeException('contracts.err_transition');
+            if (in_array($to, ['ready_for_signature', 'executed'], true) && $this->newestId($id) !== $newest) throw new RuntimeException('contracts.err_sas_newer');
             $this->db->update('contracts', $set, 'id = :id', [':id' => $id]);
             $this->logEvent($id, $c, 'status_changed', $detail);
             if ($exec !== null) {

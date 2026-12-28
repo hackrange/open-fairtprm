@@ -76,12 +76,11 @@ trait ContractReviewServiceAnswers
         }
         $author = mb_substr((string)($c['name'] ?? '') ?: 'Legal', 0, 120);
         $bytes = self::applyAll($this->contracts->versionBytes($v), $edits, $author, gmdate('Y-m-d\TH:i:s\Z'));
-        $vid = $this->saveApplied($c, $contractId, $v, $bytes, count($edits));
-        $no = (int)$this->contracts->version($contractId, $vid)['version_no'];
+        $no = (int)$v['version_no'] + 1;
         foreach ($indexes as $i) $answer['suggestions'][$i]['applied_version'] = $no;
         $draftKey = is_string($answer['draft']['key'] ?? null) && preg_match('/^[a-z0-9_]{1,64}$/', $answer['draft']['key']) ? $answer['draft']['key'] : null;
-        $this->markApplied($c, $contractId, $questionId, $answer, $no, (int)$v['version_no'], count($edits), $draftKey);
-        return $vid;
+        return $this->saveApplied($c, $contractId, $v, $bytes, count($edits),
+            fn(int $vid) => $this->markApplied($c, $contractId, $questionId, $answer, $no, (int)$v['version_no'], count($edits), $draftKey));
     }
 
     /** The answer JSON, or null when it is missing or cut off. */

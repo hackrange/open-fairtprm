@@ -24,10 +24,11 @@
  */
 
 require_once __DIR__ . '/ContractPortalEdit.php';
+require_once __DIR__ . '/ContractPortalReply.php';
 
 class ContractPortalService
 {
-    use ContractOtp, ContractPortalEdit;
+    use ContractOtp, ContractPortalEdit, ContractPortalReply;
 
     const MIN_DAYS = 1;
     const MAX_DAYS = 60;
@@ -458,35 +459,6 @@ class ContractPortalService
         $v = $this->svc->version((int)$l['contract_id'], $vid);
         $this->notifyLegal($l, 'upload', $note, (int)($v['version_no'] ?? 0));
         return $vid;
-    }
-
-    /** A message, or "we agree to this version" ($kind 'agreed'). */
-    public function post(array $l, string $kind, string $body): void
-    {
-        $this->requireOpen($l);
-        if (!$this->isVerified($l)) throw new RuntimeException('contract-portal.err_verify');
-        if (!in_array($kind, ['message', 'agreed'], true)) throw new InvalidArgumentException('contract-portal.err_generic');
-        $body = self::clean($body, self::MESSAGE_MAX);
-        if ($kind === 'message' && $body === '') throw new InvalidArgumentException('contract-portal.err_message_empty');
-        $n = (int)($this->db->fetchOne("SELECT COUNT(*) AS n FROM contract_portal_messages WHERE link_id = :l", [':l' => (int)$l['id']])['n'] ?? 0);
-        if ($n >= self::MAX_MESSAGES) throw new RuntimeException('contract-portal.err_message_limit');
-        $ctx = self::portalCtx($l);
-        $v = $this->svc->version((int)$l['contract_id'], (int)$l['version_id']);
-        $this->db->beginFresh('contracts', (int)$l['contract_id']);
-        try {
-            $mid = (int)$this->db->insert('contract_portal_messages', [
-                'link_id' => (int)$l['id'], 'contract_id' => (int)$l['contract_id'], 'version_id' => (int)$l['version_id'],
-                'kind' => $kind, 'body' => $this->enc()->encrypt($body), 'ip_address' => mb_substr($ctx['ip'], 0, 45), 'created_at' => self::now(),
-            ]);
-            $this->svc->logEvent((int)$l['contract_id'], $ctx, $kind === 'agreed' ? 'portal_agreed' : 'portal_message', [
-                'link' => (int)$l['id'], 'message' => $mid, 'version' => (int)$v['version_no'], 'sha256' => hash('sha256', $body),
-            ]);
-            $this->db->commit();
-        } catch (Throwable $e) {
-            $this->db->rollback();
-            throw $e;
-        }
-        $this->notifyLegal($l, $kind, $body, (int)$v['version_no']);
     }
 
     // ------------------------------------------------------------------

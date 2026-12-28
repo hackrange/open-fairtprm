@@ -274,13 +274,15 @@ trait ContractDocxAnalyze
         // view where the mark does not exist (deleted mark: accepted view;
         // inserted mark: rejected view). A tracked table row exists only in
         // the view where it was not deleted / inserted.
-        $paraIndex = 0; $carryA = null; $carryR = null; $carryV = null;
+        // $carries: text waiting for the paragraph it joins, [text, visible text, its place, that paragraph]. The joined
+        // paragraph stands where the first one began, before a text box anchored in that one.
+        $paraIndex = 0; $carryR = null; $carries = [];
         foreach ($x->query('//w:p[not(ancestor::mc:Fallback)]') as $p) {
             $paraIndex++;
             $markDel = $x->query('w:pPr/w:rPr/w:del | w:pPr/w:rPr/w:moveFrom', $p)->length > 0;
             $markIns = $x->query('w:pPr/w:rPr/w:ins | w:pPr/w:rPr/w:moveTo', $p)->length > 0;
-            $rowDel = $x->query('ancestor::w:tr[1][w:trPr/w:del]', $p)->length > 0;
-            $rowIns = $x->query('ancestor::w:tr[1][w:trPr/w:ins]', $p)->length > 0;
+            $rowDel = $x->query('ancestor::w:tr[w:trPr/w:del] | ancestor::w:tc[w:tcPr/w:cellDel] | ancestor::w:del | ancestor::w:moveFrom', $p)->length > 0;
+            $rowIns = $x->query('ancestor::w:tr[w:trPr/w:ins] | ancestor::w:tc[w:tcPr/w:cellIns] | ancestor::w:ins | ancestor::w:moveTo', $p)->length > 0;
             $pStyle = $x->query('w:pPr/w:pStyle', $p)->item(0);
             $pFlags = ($pStyle instanceof DOMElement) ? ($styles[self::wattr($pStyle, 'val')] ?? []) : [];
             $a = ''; $r = ''; $vis = ''; $hidden = [];
@@ -321,8 +323,15 @@ trait ContractDocxAnalyze
                 if (!$del && !$isHidden) $vis .= $txt;
             }
             if (!$rowDel) {
-                if ($carryA !== null) { $a = $carryA . $a; $vis = $carryV . $vis; $carryA = null; $carryV = null; }
-                if ($markDel) { $carryA = $a; $carryV = $vis; } else { $acc[] = $a; $visible[] = $vis; }
+                $at = count($acc);
+                foreach ($carries as $k => [$ca, $cv, $place, $into]) {
+                    if (!$into->isSameNode($p)) continue;
+                    [$a, $vis, $at] = [$ca . $a, $cv . $vis, $place];
+                    unset($carries[$k]);
+                }
+                $into = $markDel ? $x->query('following-sibling::*[1][self::w:p]', $p)->item(0) : null;
+                if ($into) $carries[] = [$a, $vis, $at, $into];
+                else { array_splice($acc, $at, 0, [$a]); array_splice($visible, $at, 0, [$vis]); }
             }
             if (!$rowIns) {
                 if ($carryR !== null) { $r = $carryR . $r; $carryR = null; }
@@ -334,7 +343,7 @@ trait ContractDocxAnalyze
                                        'text' => mb_substr(trim($t), 0, 300)];
             }
         }
-        if ($carryA !== null) { $acc[] = $carryA; $visible[] = $carryV; }
+        foreach ($carries as [$a, $vis]) { $acc[] = $a; $visible[] = $vis; }
         if ($carryR !== null) $rej[] = $carryR;
     }
 

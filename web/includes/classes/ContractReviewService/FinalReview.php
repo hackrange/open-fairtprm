@@ -72,7 +72,7 @@ trait ContractReviewServiceFinalReview
     /** Placeholders and drafting notes in the visible text, as found items. */
     public static function openTextItems(array $paras): array
     {
-        $out = [];
+        $out = []; $found = 0;
         foreach (['placeholder' => self::PLACEHOLDER, 'drafting_note' => self::DRAFTING_NOTE] as $src => $re) {
             $n = 0;
             foreach ($paras as $p) {
@@ -88,7 +88,27 @@ trait ContractReviewServiceFinalReview
                 $n++;
             }
         }
+        foreach ($paras as $p) {
+            if (!$made = self::madeUpAddresses($p['text'])) continue;
+            $out[] = ['source' => 'placeholder', 'severity' => 'high', 'code' => 'contracts.fr_test_address', 'title' => '', 'detail' => implode(', ', array_slice($made, 0, 5)),
+                      'quote' => mb_substr(trim($p['text']), 0, 300), 'verified' => true, 'paragraphs' => [(int)$p['n']], 'key' => '', 'fix' => ''];
+            if (++$found >= self::FINAL_MAX_FOUND) break;
+        }
         return $out;
+    }
+
+    /** Email and web addresses under names reserved for examples and tests (RFC 2606): nobody gets a notice sent there. */
+    public static function madeUpAddresses(string $text): array
+    {
+        // Whole words first, then the name in them: one simple pattern, so no text is too long or too odd for it.
+        preg_match_all('~(?:(?<![a-z0-9._%+-])([a-z0-9._%+-]++)(@)|(https?://))?([a-z0-9.-]++)~i', $text, $m, PREG_SET_ORDER);
+        $out = [];
+        foreach ($m as [$all, , $at, $web, $host]) {
+            $all = rtrim($all, '.-'); $host = strtolower(trim($host, '.-'));
+            $sure = $at !== '' || $web !== '' || str_starts_with($host, 'www.');
+            if (preg_match('/(?:^|\.)example\.(?:com|net|org)$/', $host) || ($sure && preg_match('/\.(?:example|test|invalid|localhost)$/', $host))) $out[mb_substr($all, 0, 120)] = true;
+        }
+        return array_keys($out);
     }
 
     /** The consistency answer in our shapes, every quote checked. */

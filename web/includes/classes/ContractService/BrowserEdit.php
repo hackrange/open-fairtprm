@@ -140,13 +140,13 @@ trait ContractServiceBrowserEdit
             if (!$changes && !$comments) throw new InvalidArgumentException('contracts.ed_err_nothing');
             file_put_contents($tmp, $bytes);
             $this->savingReview = $contractId; // forBrowserEdit() above has checked the right to save
-            $vid = $this->addVersion($c, $contractId, $tmp, $this->versionName($contractId, (string)$v['original_filename']), 'internal', (int)$v['id'],
-                                     t('contracts.ed_note', (int)$v['version_no']));
-            $this->copyCommentFlags((int)$v['id'], $vid);
+            $detail = ['version' => (int)$v['version_no'] + 1, 'from' => (int)$v['version_no'], 'changes' => $changes, 'comments' => $comments];
+            $vid = $this->addNext($c, $contractId, $tmp, $v, t('contracts.ed_note', (int)$v['version_no']), function (int $new) use ($c, $contractId, $v, $detail) {
+                $this->copyCommentFlags((int)$v['id'], $new);
+                $this->logEvent($contractId, $c, 'browser_edit_saved', $detail);
+            }, 'contracts.ed_err_newer');
             $nv = $this->version($contractId, $vid);
-            $this->logEvent($contractId, $c, 'browser_edit_saved', ['version' => (int)$nv['version_no'], 'from' => (int)$v['version_no'], 'changes' => $changes, 'comments' => $comments]);
-            Auth::recordEvent($c['uid'] ?: null, 'contract_browser_edit', 'contracts', $contractId,
-                              ['new' => ['version' => (int)$nv['version_no'], 'from' => (int)$v['version_no'], 'changes' => $changes, 'comments' => $comments]]);
+            Auth::recordEvent($c['uid'] ?: null, 'contract_browser_edit', 'contracts', $contractId, ['new' => $detail]);
             return $nv;
         } finally {
             $this->savingReview = 0;

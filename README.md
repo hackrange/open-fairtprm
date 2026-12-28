@@ -112,7 +112,7 @@ everything (Git, Docker, Docker Compose), clones the repository to
 application:
 
 ```bash
-curl -fsSL https://git.hackrange.com/trice/open-fairtprm/-/raw/3.1.0/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
+curl -fsSL https://raw.githubusercontent.com/hackrange/open-fairtprm/refs/heads/master/setup_docker_install.sh -o /tmp/setup.sh && sudo bash /tmp/setup.sh
 ```
 
 Or, if you already have the repository cloned:
@@ -327,7 +327,7 @@ Now download the project files to your machine:
 cd ~
 
 # Clone the repository and check out the v3.1.0 branch
-git clone -b 3.1.0 https://git.hackrange.com/trice/open-fairtprm.git
+git clone -b 3.1.0 https://github.com/hackrange/open-fairtprm.git
 
 # Move into the project directory
 cd open-fairtprm
@@ -336,6 +336,8 @@ cd open-fairtprm
 > **What does `git clone` do?** It downloads a complete copy of the project
 > files from the server to your computer. You only need to do this once.
 > To get updates later, run `git pull` from inside the project directory.
+> If you cloned it earlier from another address, point it to GitHub once:
+> `git remote set-url origin https://github.com/hackrange/open-fairtprm.git`.
 > The `-b 3.1.0` flag checks out the current v3.1.0 line; `master` points to the
 > same release, so omitting the flag gives you the same code. The previous v3.0.1
 > line is on the `3.0.1` branch and receives security fixes only.
@@ -671,7 +673,7 @@ manual execution.
 > to your server. If you haven't, run:
 > ```bash
 > sudo apt-get update && sudo apt-get install -y git
-> git clone -b 3.1.0 https://git.hackrange.com/trice/open-fairtprm.git
+> git clone -b 3.1.0 https://github.com/hackrange/open-fairtprm.git
 > cd open-fairtprm
 > ```
 

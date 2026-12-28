@@ -1716,6 +1716,7 @@
         <li>Haga clic en <span class="btn-label">Enviar para firma</span>. Cada firmante al que le toca firmar recibe un correo con su propio enlace. Los enlaces también se le muestran a usted <strong>una sola vez</strong>, para que los copie si un correo no llega.</li>
     </ol>
     <p><strong>Antes de enviar,</strong> la aplicación compara el PDF que se firma con el texto del archivo de Word. Las palabras que solo tiene uno de los dos, por ejemplo de un campo o de la etiqueta de una lista, aparecen sobre el botón de envío; revíselas y marque la casilla para enviar. En la mayoría de los contratos no aparece ninguna lista.</p>
+    <p><strong>Un recordatorio</strong> aparece en la tarjeta Firmas cuando falta, es insuficiente o ha vencido un seguro que exige este contrato, o cuando el texto todavía tiene direcciones ficticias como name@company.example. Aun así puede enviarlo. La revisión final también señala las direcciones ficticias. Una copia limpia solo se bloquea si dice exactamente lo mismo que la versión de la que se hizo.</p>
     <h3>Lo que hace un firmante</h3>
     <ol class="steps">
         <li><strong>Confirma su identidad:</strong> al abrir el enlace se le pide un código de 6 dígitos, que se le envía por correo. Un enlace reenviado no sirve de nada sin acceso a su buzón.</li>

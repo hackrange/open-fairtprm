@@ -137,6 +137,7 @@
 <?php require __DIR__ . '/docusign.php'; ?>
 <?php require __DIR__ . '/adobesign.php'; ?>
                     <?php if ($clmSigCan && $clmSigBlock === ''): ?>
+<?php require __DIR__ . '/sign-check.php'; ?>
                     <?php $clmDesign = $clmSigSvc->designer($clm); ?>
                     <?php if ($clmDesign): ?>
                     <details id="signDesign" class="clm-sd"<?php echo $clmDesign['fields'] ? '' : ' open'; ?> style="margin-top:10px;">

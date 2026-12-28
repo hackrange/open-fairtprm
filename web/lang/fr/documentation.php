@@ -1716,6 +1716,7 @@
         <li>Cliquez sur <span class="btn-label">Envoyer pour signature</span>. Chaque signataire dont c'est le tour reçoit un e-mail contenant son propre lien. Les liens vous sont aussi affichés <strong>une seule fois</strong>, pour que vous les copiiez si un e-mail n'arrive pas.</li>
     </ol>
     <p><strong>Avant l'envoi,</strong> l'application compare le PDF à signer avec le texte du fichier Word. Les mots présents dans un seul des deux, par exemple à partir d'un champ ou d'un libellé de liste, sont affichés au-dessus du bouton d'envoi ; vérifiez-les et cochez la case pour envoyer. La plupart des contrats n'affichent aucune liste.</p>
+    <p><strong>Un rappel</strong> apparaît dans la carte Signatures lorsqu’une assurance exigée par ce contrat manque, est insuffisante ou a expiré, ou lorsque le texte contient encore des adresses fictives comme name@company.example. Vous pouvez tout de même envoyer. La révision finale signale aussi les adresses fictives. Une copie propre n’est verrouillée que si elle dit exactement la même chose que la version dont elle est issue.</p>
     <h3>Ce que fait un signataire</h3>
     <ol class="steps">
         <li><strong>Il confirme son identité :</strong> à l'ouverture du lien, un code à 6 chiffres lui est demandé, qui lui est envoyé par e-mail. Un lien transféré est inutilisable sans accès à sa boîte aux lettres.</li>

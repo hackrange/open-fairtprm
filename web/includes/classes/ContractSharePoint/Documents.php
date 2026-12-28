@@ -115,16 +115,21 @@ trait ContractSharePointDocuments
         try {
             file_put_contents($tmp, $bytes);
             $note = $by !== '' ? t('contracts.m365_note_by', (int)$l['version_no'], $by) : t('contracts.m365_note', (int)$l['version_no']);
-            $vid = $svc->addVersion($c, $contractId, $tmp, (string)$l['file_name'], 'internal', (int)$l['version_id'], mb_substr($note, 0, 500));
+            $no = 0;
+            $vid = $svc->addAfter($c, $contractId, $tmp, (string)$l['file_name'], ['id' => (int)$l['version_id']], mb_substr($note, 0, 500),
+                function (int $vid) use ($svc, $c, $contractId, $linkId, $l, $it, &$no) {
+                    // Brought back once: a second click finds the copy already returned.
+                    $st = $this->db->query("UPDATE contract_m365_links SET status = 'returned', returned_version_id = :v, remote_ctag = :t, closed_by = :by, closed_at = UTC_TIMESTAMP()
+                                             WHERE id = :id AND status = 'open'", [':v' => $vid, ':t' => (string)($it['cTag'] ?? ''), ':by' => $c['uid'] ?: null, ':id' => $linkId]);
+                    if ($st->rowCount() !== 1) throw new RuntimeException('contracts.m365_err_not_open');
+                    $svc->copyCommentFlags((int)$l['version_id'], $vid);
+                    $no = (int)($svc->version($contractId, $vid)['version_no'] ?? 0);
+                    $svc->logEvent($contractId, $c, 'm365_returned', ['version' => $no, 'from' => (int)$l['version_no']]);
+                });
         } finally {
             @unlink($tmp);
         }
-        $svc->copyCommentFlags((int)$l['version_id'], $vid);
-        $this->db->query("UPDATE contract_m365_links SET status = 'returned', returned_version_id = :v, remote_ctag = :t, closed_by = :by, closed_at = UTC_TIMESTAMP()
-                           WHERE id = :id", [':v' => $vid, ':t' => (string)($it['cTag'] ?? ''), ':by' => $c['uid'] ?: null, ':id' => $linkId]);
-        $nv = $svc->version($contractId, $vid);
-        $svc->logEvent($contractId, $c, 'm365_returned', ['version' => (int)($nv['version_no'] ?? 0), 'from' => (int)$l['version_no']]);
-        Auth::recordEvent($c['uid'] ?: null, 'contract_m365_returned', 'contracts', $contractId, ['version' => (int)($nv['version_no'] ?? 0)]);
+        Auth::recordEvent($c['uid'] ?: null, 'contract_m365_returned', 'contracts', $contractId, ['version' => $no]);
         return $vid;
     }
 

@@ -1716,6 +1716,7 @@
         <li>Fai clic su <span class="btn-label">Invia per la firma</span>. Ogni firmatario di turno riceve un'email con il proprio link. I link vengono mostrati anche a te <strong>una sola volta</strong>, da copiare nel caso in cui un'email non arrivi.</li>
     </ol>
     <p><strong>Prima dell'invio,</strong> l'app confronta il PDF da firmare con il testo del file Word. Le parole presenti solo in uno dei due, ad esempio da un campo o dall'etichetta di un elenco, sono elencate sopra il pulsante di invio; controllale e spunta la casella per inviare. La maggior parte dei contratti non mostra alcun elenco.</p>
+    <p><strong>Un promemoria</strong> compare nella scheda Firme quando un'assicurazione richiesta da questo contratto manca, è insufficiente o è scaduta, oppure quando il testo contiene ancora indirizzi fittizi come name@company.example. Può comunque inviare. Anche la revisione finale segnala gli indirizzi fittizi. Una copia pulita viene bloccata solo se riporta esattamente lo stesso testo della versione da cui è stata creata.</p>
     <h3>Cosa fa un firmatario</h3>
     <ol class="steps">
         <li><strong>Conferma la propria identità:</strong> all'apertura del link viene richiesto un codice di 6 cifre, inviato al firmatario via email. Un link inoltrato è inutile senza accesso alla sua casella di posta.</li>

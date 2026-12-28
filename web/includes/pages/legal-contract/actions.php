@@ -520,7 +520,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             $msg = $e->getMessage();
             if (!str_starts_with($msg, 'contracts.')) { error_log('legal-contract: ' . $msg); $msg = 'contracts.err_generic'; }
-            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException || $e instanceof ContractApprovalRuleError || $e instanceof ContractNotFinalError) ? $e->detail : ''];
+            $flash = ['err', $msg, ($e instanceof ContractSharePointException || $e instanceof DocuSignException || $e instanceof ContractApprovalRuleError || $e instanceof ContractNotFinalError || $e instanceof ContractCleanCopyError) ? $e->detail : ''];
         }
     }
     $session->set('contracts_flash', $flash);

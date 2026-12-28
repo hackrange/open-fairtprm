@@ -1716,6 +1716,7 @@
         <li>Click <span class="btn-label">Send for signature</span>. Each signer whose turn it is gets an email with their own link. The links are also shown to you <strong>once</strong>, to copy if an email does not arrive.</li>
     </ol>
     <p><strong>Before sending,</strong> the app compares the PDF that is signed with the text of the Word file. Words that only one of them has, for example from a field or a list label, are listed above the Send button; check them and tick the box to send. Most contracts show no list.</p>
+    <p><strong>A reminder</strong> appears in the Signatures card when insurance this contract requires is missing, too low or expired, or when the text still has made-up addresses such as name@company.example. You can still send. The final review lists made-up addresses too. A clean copy is locked only when it reads exactly like the version it was made from.</p>
     <h3>What a signer does</h3>
     <ol class="steps">
         <li><strong>Confirms it is them:</strong> opening the link asks for a 6-digit code, which is emailed to them. A forwarded link is useless without access to their mailbox.</li>

@@ -120,6 +120,7 @@ trait ContractServiceLifecycle
             // The checks above took a while (virus scan, reading the file). Somebody may have locked the contract meanwhile.
             $now = $this->get($id);
             if (!$now || ($portalLink ? in_array((string)$now['status'], self::NO_UPLOAD, true) : !$this->canUpload($c, $now) && $this->savingReview !== $id)) throw new RuntimeException('contracts.err_locked');
+            if ($portalLink && $this->db->fetchOne("SELECT 1 FROM contract_portal_links WHERE id = :l AND revoked_at IS NOT NULL", [':l' => $portalLink])) throw new RuntimeException('contract-portal.err_closed');
             if ($this->nextMustBe && $no !== $this->nextMustBe[0]) throw new RuntimeException($this->nextMustBe[1]);
             $vid = (int)$this->db->insert('contract_versions', [
                 'contract_id' => $id, 'version_no' => $no, 'source' => $source,
