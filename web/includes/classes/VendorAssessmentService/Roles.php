@@ -102,7 +102,7 @@ trait VendorAssessmentServiceRoles
      * A template's sections with their questions, as the signed-in viewer's roles may see them: the rule of the
      * form page and of the report. For the fillable exports.
      */
-    public function sectionsForViewer(int $templateId): array
+    public function sectionsForViewer(int $templateId, ?int $assessmentId = null): array
     {
         $groups = ACL::getInstance()->getUserGroups();
         $groups = is_array($groups) ? $groups : [];
@@ -111,7 +111,7 @@ trait VendorAssessmentServiceRoles
         $out = [];
         foreach ($this->getSections($templateId) as $sec) {
             if (!self::roleCanSee($sec['visible_roles'] ?? null, $sec['editable_roles'] ?? null, $groups, $super, isset($maps['sections'][(int)$sec['id']]))) continue;
-            $sec['questions'] = array_values(array_filter($this->getQuestions($sec['id']), function ($q) use ($groups, $super, $maps) {
+            $sec['questions'] = array_values(array_filter($this->getQuestions($sec['id'], $assessmentId), function ($q) use ($groups, $super, $maps) {
                 return self::roleCanSee($q['visible_roles'] ?? null, $q['editable_roles'] ?? null, $groups, $super, isset($maps['questions'][(int)$q['id']]));
             }));
             $out[] = $sec;
@@ -128,11 +128,11 @@ trait VendorAssessmentServiceRoles
     public function questionOpenTo(array $assessment, int $questionId): bool
     {
         $row = $this->db->fetchOne(
-            'SELECT q.id, q.visible_roles, q.editable_roles, s.id AS sid, s.visible_roles AS s_vis, s.editable_roles AS s_edit
+            'SELECT q.*, s.id AS sid, s.visible_roles AS s_vis, s.editable_roles AS s_edit
                FROM assessment_questions q JOIN assessment_sections s ON s.id = q.section_id
               WHERE q.id = :q AND s.template_id = :t',
             [':q' => $questionId, ':t' => (int)$assessment['template_id']]);
-        if (!$row) return false;
+        if (!$row || !self::questionAppliesTo($row, (int)$assessment['id'])) return false;
         $groups = ACL::getInstance()->getUserGroups();
         $groups = is_array($groups) ? $groups : [];
         $super = (bool)Session::getInstance()->get('is_super_admin');

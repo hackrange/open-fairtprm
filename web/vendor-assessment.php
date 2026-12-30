@@ -180,7 +180,7 @@ $currentSection = null;
 $currentQuestions = [];
 if ($currentSectionIndex >= 0 && isset($sections[$currentSectionIndex])) {
     $currentSection = $sections[$currentSectionIndex];
-    $currentQuestions = $assessmentService->getQuestions($currentSection['id']);
+    $currentQuestions = $assessmentService->getQuestions($currentSection['id'], $assessment['id']);
     // Drop role-restricted questions this viewer can't see (section already passed).
     $currentQuestions = array_values(array_filter($currentQuestions, function($q) use ($vaViewerGroups, $vaViewerSuper, $vaCustomMaps) {
         return VendorAssessmentService::roleCanSee($q['visible_roles'] ?? null, $q['editable_roles'] ?? null, $vaViewerGroups, $vaViewerSuper, isset($vaCustomMaps['questions'][(int)$q['id']]));

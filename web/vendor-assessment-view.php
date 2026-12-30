@@ -321,7 +321,7 @@ $csrfToken = $security->generateCSRFToken();
         <?php foreach ($sections as $section): ?>
         <?php
             // Load questions for this section and check completion
-            $questions = $assessmentService->getQuestions($section['id']);
+            $questions = $assessmentService->getQuestions($section['id'], $assessment['id']);
             // Drop role-restricted questions this reviewer can't see.
             $questions = array_values(array_filter($questions, function($q) use ($avViewerGroups, $avViewerSuper, $avCustomMaps) {
                 return VendorAssessmentService::roleCanSee($q['visible_roles'] ?? null, $q['editable_roles'] ?? null, $avViewerGroups, $avViewerSuper, isset($avCustomMaps['questions'][(int)$q['id']]));

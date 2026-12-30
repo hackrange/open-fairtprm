@@ -136,7 +136,7 @@
                 $totalQuestions = 0;
                 $sectionCount = count($sections);
                 foreach ($sections as $section) {
-                    $questions = $procAssessmentService->getQuestions($section['id']);
+                    $questions = $procAssessmentService->getQuestions($section['id'], $ca['id']);
                     $totalQuestions += count($questions);
                     $sectionName = strtolower($section['name'] ?? '');
                     foreach ($questions as $q) {

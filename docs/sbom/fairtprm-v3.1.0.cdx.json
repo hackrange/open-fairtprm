@@ -2,10 +2,10 @@
  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
- "serialNumber": "urn:uuid:5d650151-f413-5449-ab57-1c1148652658",
+ "serialNumber": "urn:uuid:fa97b095-d11f-52b1-ad07-451f99d5e919",
  "version": 1,
  "metadata": {
-  "timestamp": "2026-12-28T16:35:28Z",
+  "timestamp": "2026-12-30T14:39:14Z",
   "tools": {
    "components": [
     {
@@ -25,20 +25,20 @@
    "type": "container",
    "name": "fairtprm",
    "version": "v3.1.0",
-   "purl": "pkg:oci/fairtprm@sha256%3A8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
+   "purl": "pkg:oci/fairtprm@sha256%3Ab43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048?repository_url=dockerregistry.fairtprm.com/fairtprm&tag=v3.1.0"
   },
   "properties": [
    {
     "name": "fairtprm:image:id",
-    "value": "sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931"
+    "value": "sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048"
    },
    {
     "name": "fairtprm:inputs:dpkg-sha256",
-    "value": "ab8e9bdb8c0ba4fc0506434a62c74c4259f0d83434492a6baf8921ee87f43c7b"
+    "value": "932eab9fc0219d8a1f9a3b163375f19ac961d4d725fe951ddffa51de03234757"
    },
    {
     "name": "fairtprm:inputs:composer-lock-sha256",
-    "value": "947bf33c6793178e09e73483dc76fc218f8110d2ff98e29aa9e6de786bb237f4"
+    "value": "2524d1e900638781f4a327604b4ee290c85e8ff9277e909ba074464fc6af6329"
    },
    {
     "name": "fairtprm:inputs:bundled-sha256",
@@ -20429,11 +20429,11 @@
    ]
   },
   {
-   "bom-ref": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
+   "bom-ref": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3",
    "type": "library",
    "publisher": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
    "name": "libsqlite3-0",
-   "version": "3.46.1-9ubuntu0.5",
+   "version": "3.46.1-9ubuntu0.7",
    "licenses": [
     {
      "license": {
@@ -20451,11 +20451,11 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:libsqlite3-0:libsqlite3-0:3.46.1-9ubuntu0.5:*:*:*:*:*:*:*",
-   "purl": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&upstream=sqlite3",
+   "cpe": "cpe:2.3:a:libsqlite3-0:libsqlite3-0:3.46.1-9ubuntu0.7:*:*:*:*:*:*:*",
+   "purl": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&upstream=sqlite3",
    "externalReferences": [
     {
-     "url": "pkg:deb/ubuntu/sqlite3@3.46.1-9ubuntu0.5?arch=source&distro=ubuntu-26.04",
+     "url": "pkg:deb/ubuntu/sqlite3@3.46.1-9ubuntu0.7?arch=source&distro=ubuntu-26.04",
      "type": "source-distribution"
     }
    ],
@@ -20470,23 +20470,23 @@
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libsqlite3-0:libsqlite3_0:3.46.1-9ubuntu0.5:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libsqlite3-0:libsqlite3_0:3.46.1-9ubuntu0.7:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libsqlite3:libsqlite3-0:3.46.1-9ubuntu0.5:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libsqlite3:libsqlite3-0:3.46.1-9ubuntu0.7:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libsqlite3:libsqlite3_0:3.46.1-9ubuntu0.5:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libsqlite3:libsqlite3_0:3.46.1-9ubuntu0.7:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libsqlite3_0:libsqlite3-0:3.46.1-9ubuntu0.5:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libsqlite3_0:libsqlite3-0:3.46.1-9ubuntu0.7:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:cpe23",
-     "value": "cpe:2.3:a:libsqlite3_0:libsqlite3_0:3.46.1-9ubuntu0.5:*:*:*:*:*:*:*"
+     "value": "cpe:2.3:a:libsqlite3_0:libsqlite3_0:3.46.1-9ubuntu0.7:*:*:*:*:*:*:*"
     },
     {
      "name": "syft:package:foundBy",
@@ -28887,10 +28887,10 @@
    ]
   },
   {
-   "bom-ref": "pkg:composer/phpmailer/phpmailer@v7.5.0?package-id=581412c3b0eedde5",
+   "bom-ref": "pkg:composer/phpmailer/phpmailer@v7.5.3?package-id=0a804df71b6d38e4",
    "type": "library",
    "name": "phpmailer/phpmailer",
-   "version": "v7.5.0",
+   "version": "v7.5.3",
    "licenses": [
     {
      "license": {
@@ -28898,8 +28898,8 @@
      }
     }
    ],
-   "cpe": "cpe:2.3:a:phpmailer\\/phpmailer:phpmailer\\/phpmailer:v7.5.0:*:*:*:*:*:*:*",
-   "purl": "pkg:composer/phpmailer/phpmailer@v7.5.0",
+   "cpe": "cpe:2.3:a:phpmailer\\/phpmailer:phpmailer\\/phpmailer:v7.5.3:*:*:*:*:*:*:*",
+   "purl": "pkg:composer/phpmailer/phpmailer@v7.5.3",
    "properties": [
     {
      "name": "fairtprm:reachability",
@@ -32123,7 +32123,7 @@
     "pkg:composer/dompdf/php-svg-lib@1.0.2?package-id=2f29cbd35dfa9d37",
     "pkg:composer/masterminds/html5@2.10.0?package-id=88e38a1de7bff43b",
     "pkg:composer/onelogin/php-saml@4.3.2?package-id=ec54a149c2707e17",
-    "pkg:composer/phpmailer/phpmailer@v7.5.0?package-id=581412c3b0eedde5",
+    "pkg:composer/phpmailer/phpmailer@v7.5.3?package-id=0a804df71b6d38e4",
     "pkg:composer/robrichards/xmlseclibs@3.1.5?package-id=589b5ec9016fb9fb",
     "pkg:composer/sabberworm/php-css-parser@v9.3.0?package-id=3296adac70a3c09c",
     "pkg:composer/thecodingmachine/safe@v3.4.0?package-id=0f87d53ce99a7561",
@@ -32354,7 +32354,7 @@
     "pkg:deb/ubuntu/libsm6@2%3A1.2.6-1build1?arch=amd64&distro=ubuntu-26.04&package-id=34b5212d123b26db&upstream=libsm",
     "pkg:deb/ubuntu/libsmartcols1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=7fd8d22959e4c74e&upstream=util-linux",
     "pkg:deb/ubuntu/libsodium23@1.0.18-2?arch=amd64&distro=ubuntu-26.04&package-id=c11cb3eb051849ef&upstream=libsodium",
-    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
+    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3",
     "pkg:deb/ubuntu/libss2@1.47.2-3ubuntu4?arch=amd64&distro=ubuntu-26.04&package-id=3e9b8673526e6d78&upstream=e2fsprogs",
     "pkg:deb/ubuntu/libssh2-1t64@1.11.1-1ubuntu0.26.04.4?arch=amd64&distro=ubuntu-26.04&package-id=70b0c8994dab28d7&upstream=libssh2",
     "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04&package-id=71a19c825f252f4f&upstream=openssl",
@@ -32800,7 +32800,7 @@
     "pkg:deb/ubuntu/libksba8@1.6.7-2build1?arch=amd64&distro=ubuntu-26.04&package-id=6032924ee5e3f698&upstream=libksba",
     "pkg:deb/ubuntu/libnpth0t64@1.8-3build1?arch=amd64&distro=ubuntu-26.04&package-id=7e0afa60aebc20eb&upstream=npth",
     "pkg:deb/ubuntu/libreadline8t64@8.3-4?arch=amd64&distro=ubuntu-26.04&package-id=78a425aad92b4f2d&upstream=readline",
-    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
+    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3",
     "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04&package-id=4069f51e66648e22&upstream=zlib"
    ]
   },
@@ -32946,7 +32946,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libaprutil1t64@1.6.3-3ubuntu3.1?arch=amd64&distro=ubuntu-26.04&package-id=992cc1c9aaf7e18c&upstream=apr-util",
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
-    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3"
+    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3"
    ]
   },
   {
@@ -33858,7 +33858,7 @@
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
     "pkg:deb/ubuntu/libnspr4@2%3A4.38.2-1ubuntu1?arch=amd64&distro=ubuntu-26.04&package-id=dfe7f1844f06282e&upstream=nspr",
-    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3"
+    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3"
    ]
   },
   {
@@ -34064,7 +34064,7 @@
     "pkg:deb/ubuntu/libncursesw6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=404bc95618485439&upstream=ncurses",
     "pkg:deb/ubuntu/libpython3.14-minimal@3.14.4-1ubuntu0.2?arch=amd64&distro=ubuntu-26.04&package-id=d52116fcb0484365&upstream=python3.14",
     "pkg:deb/ubuntu/libreadline8t64@8.3-4?arch=amd64&distro=ubuntu-26.04&package-id=78a425aad92b4f2d&upstream=readline",
-    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
+    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3",
     "pkg:deb/ubuntu/libtinfo6@6.6%2B20251231-1?arch=amd64&distro=ubuntu-26.04&package-id=89f21c972704ada4&upstream=ncurses",
     "pkg:deb/ubuntu/libuuid1@2.41.3-3ubuntu2.4?arch=amd64&distro=ubuntu-26.04&package-id=2453c3103b110a34&upstream=util-linux",
     "pkg:deb/ubuntu/libzstd1@1.5.7%2Bdfsg-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04&package-id=98aabe57dc2b5b9a&upstream=libzstd",
@@ -34338,7 +34338,7 @@
    ]
   },
   {
-   "ref": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
+   "ref": "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc"
    ]
@@ -34994,7 +34994,7 @@
    "ref": "pkg:deb/ubuntu/php8.5-sqlite3@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=51c8d84d3ecbb5ca&upstream=php8.5",
    "dependsOn": [
     "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=amd64&distro=ubuntu-26.04&package-id=56a92456b1227d99&upstream=glibc",
-    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.5?arch=amd64&distro=ubuntu-26.04&package-id=f5ff929f79d6f7e5&upstream=sqlite3",
+    "pkg:deb/ubuntu/libsqlite3-0@3.46.1-9ubuntu0.7?arch=amd64&distro=ubuntu-26.04&package-id=38254afd8371ba31&upstream=sqlite3",
     "pkg:deb/ubuntu/php-common@2%3A99ubuntu1?arch=all&distro=ubuntu-26.04&package-id=4388138b90429f99&upstream=php-defaults%4099ubuntu1",
     "pkg:deb/ubuntu/php8.5-common@8.5.4-0ubuntu1.9?arch=amd64&distro=ubuntu-26.04&package-id=b69d92706e86d9ea&upstream=php8.5",
     "pkg:deb/ubuntu/ucf@3.0052ubuntu1?arch=all&distro=ubuntu-26.04&package-id=1fa2d03836ba6680"

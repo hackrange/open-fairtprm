@@ -10735,3 +10735,42 @@ CREATE TABLE IF NOT EXISTS `contract_text_uses` (
   CONSTRAINT `fk_clib_use_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Which approved text went into which contract';
+
+-- Automated penetration tests: five optional questions in the two security questionnaires (begin).
+-- Added once for each questionnaire: an administrator who changes or removes a question does not get it back.
+-- They are asked only in assessments created from now on (first_assessment_id): one that was already sent, started or
+-- completed keeps the questions it had. An assessment id only ever goes up, so no clock or time zone is involved.
+-- Do not write "penetration testing" in these questions: FairEvidence and FairClaims read that phrase as the general penetration test answer.
+SET @c = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'assessment_questions'
+  AND COLUMN_NAME = 'first_assessment_id');
+SET @s = IF(@c = 0, 'ALTER TABLE `assessment_questions` ADD COLUMN `first_assessment_id` int(11) NOT NULL DEFAULT 0
+  COMMENT ''First assessment that asks this question (0 = all), older ones never show it''', 'DO 0');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @ptq_first = (SELECT COALESCE(MAX(id), 0) + 1 FROM vendor_assessments);
+SET @ptq_sec = (SELECT s.id FROM assessment_sections s JOIN assessment_templates t ON t.id = s.template_id
+  WHERE t.slug = 'iso-27001-2022' ORDER BY (s.name = 'Operations Security') DESC, s.sort_order DESC LIMIT 1);
+SET @ptq_pos = (SELECT COALESCE(MAX(sort_order), 0) FROM assessment_questions WHERE section_id = @ptq_sec);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, first_assessment_id)
+SELECT @ptq_sec, q.t, q.ty, q.op, 0, q.h, @ptq_pos + q.o, @ptq_first FROM (
+    SELECT 'Do you use an automated platform to run penetration tests or attack simulations? Which one?' t, 'text' ty, NULL op, 'Name the platform, or write No. Examples for penetration tests: Horizon3 NodeZero, Pentera, Picus, RidgeBot and XBOW. Examples for breach and attack simulation (BAS): Cymulate, Picus and SafeBreach. Other platforms are fine too.' h, 1 o
+    UNION ALL SELECT 'How often do these tests run, and do they cover the service we use?', 'textarea', NULL, 'For example: every week, on all internet-facing systems and the cloud service you provide to us.', 2
+    UNION ALL SELECT 'When attackers start using a new flaw, how soon do you test your systems for it?', 'select', '["Within 24 hours","Within 7 days","Within 30 days","At the next planned test","We do not test for it"]', 'CISA lists flaws that attackers are using in its Known Exploited Vulnerabilities catalog.', 3
+    UNION ALL SELECT 'Do you test again after a fix to make sure it worked?', 'radio', '["Always","Sometimes","No"]', NULL, 4
+    UNION ALL SELECT 'Can you share a summary of your latest test results?', 'radio', '["Yes","Yes, under an NDA","No"]', 'A summary is enough. Please do not send details of open flaws.', 5
+) q WHERE @ptq_sec IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'pentest_platform_questions_iso');
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT 'pentest_platform_questions_iso', '1', 'Marker: the questionnaire iso-27001-2022 got its automated penetration test questions' FROM DUAL WHERE @ptq_sec IS NOT NULL;
+SET @ptq_sec = (SELECT s.id FROM assessment_sections s JOIN assessment_templates t ON t.id = s.template_id
+  WHERE t.slug = 'tier-2-vendor' ORDER BY (s.name = 'Security Basics') DESC, s.sort_order DESC LIMIT 1);
+SET @ptq_pos = (SELECT COALESCE(MAX(sort_order), 0) FROM assessment_questions WHERE section_id = @ptq_sec);
+INSERT INTO assessment_questions (section_id, question_text, question_type, options, is_required, help_text, sort_order, first_assessment_id)
+SELECT @ptq_sec, q.t, q.ty, q.op, 0, q.h, @ptq_pos + q.o, @ptq_first FROM (
+    SELECT 'Do you use an automated platform to run penetration tests or attack simulations? Which one?' t, 'text' ty, NULL op, 'Name the platform, or write No. Examples for penetration tests: Horizon3 NodeZero, Pentera, Picus, RidgeBot and XBOW. Examples for breach and attack simulation (BAS): Cymulate, Picus and SafeBreach. Other platforms are fine too.' h, 1 o
+    UNION ALL SELECT 'How often do these tests run, and do they cover the service we use?', 'textarea', NULL, 'For example: every week, on all internet-facing systems and the cloud service you provide to us.', 2
+    UNION ALL SELECT 'When attackers start using a new flaw, how soon do you test your systems for it?', 'select', '["Within 24 hours","Within 7 days","Within 30 days","At the next planned test","We do not test for it"]', 'CISA lists flaws that attackers are using in its Known Exploited Vulnerabilities catalog.', 3
+    UNION ALL SELECT 'Do you test again after a fix to make sure it worked?', 'radio', '["Always","Sometimes","No"]', NULL, 4
+    UNION ALL SELECT 'Can you share a summary of your latest test results?', 'radio', '["Yes","Yes, under an NDA","No"]', 'A summary is enough. Please do not send details of open flaws.', 5
+) q WHERE @ptq_sec IS NOT NULL AND NOT EXISTS (SELECT 1 FROM `app_config` WHERE `config_key` = 'pentest_platform_questions_tier2');
+INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
+SELECT 'pentest_platform_questions_tier2', '1', 'Marker: the questionnaire tier-2-vendor got its automated penetration test questions' FROM DUAL WHERE @ptq_sec IS NOT NULL;
+-- Automated penetration tests (end).

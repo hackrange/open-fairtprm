@@ -1,5 +1,5 @@
 {
- "image": "sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931",
+ "image": "sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048",
  "version": "v3.1.0",
  "os": "Ubuntu 26.04",
  "classes": {
@@ -1846,7 +1846,7 @@
    "source": "libsodium"
   },
   "libsqlite3-0": {
-   "version": "3.46.1-9ubuntu0.5",
+   "version": "3.46.1-9ubuntu0.7",
    "class": "loaded",
    "evidence": [
     "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6 mapped by running /usr/sbin/apache2"
@@ -2802,7 +2802,7 @@
    ]
   },
   "phpmailer/phpmailer": {
-   "version": "v7.5.0",
+   "version": "v7.5.3",
    "class": "direct",
    "evidence": [
     "namespace PHPMailer\\PHPMailer used in includes/classes/EmailService.php, includes/classes/EmailService/AdminSends.php, includes/classes/EmailService/Alerts.php"

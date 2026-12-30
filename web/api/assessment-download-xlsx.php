@@ -103,7 +103,7 @@ if (!$template) {
 }
 
 // Sections and questions as this viewer's roles may see them: the rule of the form page and of the report.
-$sections = $service->sectionsForViewer($templateId);
+$sections = $service->sectionsForViewer($templateId, $assessment ? (int)$assessment['id'] : null);
 
 $vendorName = $assessment['vendor_name'] ?? ($_GET['vendor_name'] ?? '');
 // The reference is the assessment's link. A copy for someone who may not send the assessment carries none: it

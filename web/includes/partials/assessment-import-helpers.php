@@ -34,7 +34,7 @@ function importFromSpreadsheet($service, $assessment, $parsed, $expectedUuid, $f
     $singleTypes = ['select', 'radio', 'button_group'];
 
     foreach ($service->getSections($assessment['template_id']) as $section) {
-        foreach ($service->getQuestions($section['id']) as $q) {
+        foreach ($service->getQuestions($section['id'], $assessment['id']) as $q) {
             $qid = (int)$q['id'];
             if (!array_key_exists($qid, $answers)) { continue; }
             $raw = trim((string)$answers[$qid]);
@@ -351,7 +351,7 @@ function importFromPdf($service, $assessment, $pdfBytes, $expectedUuid) {
 
     $imported = 0; $skipped = 0; $errors = [];
     foreach ($service->getSections($assessment['template_id']) as $section) {
-        foreach ($service->getQuestions($section['id']) as $q) {
+        foreach ($service->getQuestions($section['id'], $assessment['id']) as $q) {
             $qid = (int)$q['id'];
             $type = $q['question_type'] ?? 'text';
             $options = is_array($q['options'] ?? null) ? array_values($q['options']) : [];

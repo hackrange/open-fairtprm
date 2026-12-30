@@ -90,6 +90,19 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **New: Questions about automated penetration tests.** The ISO 27001:2022 and
+  Tier 2 vendor assessments ask five more questions: which automated platform
+  the vendor uses for penetration tests or attack simulations, how often it
+  runs and what it covers, how soon a flaw that attackers are using is tested
+  for, whether fixes are tested again, and whether a summary can be shared.
+  They are optional; to make one required, edit it under Admin > Template
+  Builder. Questions you change or remove stay that way after an update.
+- **Older assessments keep their questions.** The new questions are asked only
+  in assessments created after the update. One that was already sent, started
+  or completed does not show them, in the form, the reports, the downloads or
+  the progress figure.
+- **Updated: PHPMailer 7.5.3 and current Ubuntu packages** (sqlite security
+  update).
 - **New: Reminder before a contract is sent for signature (CLM).** The
   Signatures card says when insurance the contract requires is missing, too low
   or expired, and when the text still has made-up addresses such as

@@ -15,7 +15,7 @@ What is inside the `fairtprm:v3.1.0` image, in the two common formats, with a la
 | [HISTORY.md](HISTORY.md) | Earlier assessments, one line each; the records are in `history/` |
 | [manifest.json](manifest.json) | Provenance, feed timestamps and the SHA-256 of every file in this directory |
 
-Image: `sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931` (built 2026-12-28T16:35:28Z).
+Image: `sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048` (built 2026-12-30T14:39:14Z).
 
 ## What is counted
 
@@ -120,7 +120,7 @@ Limits: this is reachability of a component, not of a single vulnerable function
 | dompdf/php-svg-lib | 1.0.2 | `dependency` | required by dompdf/dompdf |
 | masterminds/html5 | 2.10.0 | `dependency` | required by dompdf/dompdf |
 | onelogin/php-saml | 4.3.2 | `direct` | namespace OneLogin used in includes/classes/SAMLHandler/Login.php |
-| phpmailer/phpmailer | v7.5.0 | `direct` | namespace PHPMailer\PHPMailer used in includes/classes/EmailService.php, includes/classes/EmailService/AdminSends.php, includes/classes/EmailService/Alerts.php |
+| phpmailer/phpmailer | v7.5.3 | `direct` | namespace PHPMailer\PHPMailer used in includes/classes/EmailService.php, includes/classes/EmailService/AdminSends.php, includes/classes/EmailService/Alerts.php |
 | robrichards/xmlseclibs | 3.1.5 | `dependency` | required by onelogin/php-saml |
 | sabberworm/php-css-parser | v9.3.0 | `dependency` | required by dompdf/php-svg-lib |
 | thecodingmachine/safe | v3.4.0 | `dependency` | required by sabberworm/php-css-parser |
@@ -133,7 +133,7 @@ The files here describe one image, identified by its digest. Before you apply th
 docker image inspect --format '{{.Id}} {{json .RepoDigests}}' dockerregistry.fairtprm.com/fairtprm:v3.1.0
 ```
 
-The output must contain `sha256:8305678aa5aefcab6b2d05541195f18f7b91c932d44d2e3216b155d9a4d44931`. A different digest is a different build: these files do not describe it.
+The output must contain `sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048`. A different digest is a different build: these files do not describe it.
 To check that a file was not altered after it was published, compare its SHA-256 (`sha256sum <file>`) with the value in `manifest.json`. The CycloneDX file is signed with the release key and attached to the image ([docs/signing](../signing/README.md)). No build attestation is published.
 
 Nothing here needs anything from an installation: no scanner, service, API key or outbound connection. The files are made when the image is built.

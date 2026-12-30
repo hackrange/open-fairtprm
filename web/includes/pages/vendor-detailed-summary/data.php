@@ -206,7 +206,7 @@ if ($showVendorEvidence) try {
         $sectionCount = count($sections);
         foreach ($sections as $section) {
             if (!VendorAssessmentService::roleCanSee($section['visible_roles'] ?? null, $section['editable_roles'] ?? null, $dsViewerGroups, $dsViewerSuper, isset($dsCustomMaps['sections'][(int)$section['id']]))) continue;
-            $questions = $assessmentService->getQuestions($section['id']);
+            $questions = $assessmentService->getQuestions($section['id'], $ca['id']);
             $totalQuestions += count($questions);
             $sectionName = strtolower($section['name'] ?? '');
             foreach ($questions as $q) {

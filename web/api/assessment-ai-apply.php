@@ -105,12 +105,12 @@ $toCheck = [];
 $filled = $applies = $waiting = 0;
 $saved = $assessmentService->getResponses($assessmentId);
 foreach ($assessmentService->getSections($applyTemplateId) as $section) {
-    foreach ($assessmentService->getQuestions($section['id']) as $q) {
+    foreach ($assessmentService->getQuestions($section['id'], $assessmentId) as $q) {
         $qid = (int)$q['id'];
         if ($q['question_type'] === 'file' || (string)($saved[$qid]['response_value'] ?? '') !== '') continue;
         $visible = $assessmentService->isQuestionVisible($q, $saved);
         if ($visible) $applies++;
-        if (!array_key_exists($qid, $given) || !$assessmentService->questionBelongsToTemplate($qid, $applyTemplateId)) continue;
+        if (!array_key_exists($qid, $given) || !$assessmentService->questionBelongsToTemplate($qid, $applyTemplateId, $assessmentId)) continue;
         // Its opening question has an answer that rules it out. Without an answer yet, ours waits for the reviewer.
         if (!$visible && (string)($saved[(int)$q['depends_on_question_id']]['response_value'] ?? '') !== '') continue;
         $assessmentService->saveResponse($assessmentId, $qid, $given[$qid]);

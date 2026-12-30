@@ -89,7 +89,7 @@ $sections = [];
 foreach ($service->getSections((int)$assessment['template_id']) as $sec) {
     if (!VendorAssessmentService::roleCanSee($sec['visible_roles'] ?? null, $sec['editable_roles'] ?? null, $viewerGroups, $viewerSuper, isset($customMaps['sections'][(int)$sec['id']]))) continue;
     $qs = [];
-    foreach ($service->getQuestions($sec['id']) as $qq) {
+    foreach ($service->getQuestions($sec['id'], $assessment['id']) as $qq) {
         if (!$service->isQuestionVisible($qq, $responses)) continue;
         if (!VendorAssessmentService::roleCanSee($qq['visible_roles'] ?? null, $qq['editable_roles'] ?? null, $viewerGroups, $viewerSuper, isset($customMaps['questions'][(int)$qq['id']]))) continue;
         $qs[] = $qq;

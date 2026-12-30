@@ -114,7 +114,7 @@ if (!$assessmentService->canAccess($assessment)) {
 // question_id arrives separately from the client. Reject any question that does
 // not belong to this assessment's template so a token holder cannot write
 // off-template / cross-template responses.
-if (!$assessmentService->questionBelongsToTemplate($questionId, $assessment['template_id'])
+if (!$assessmentService->questionBelongsToTemplate($questionId, $assessment['template_id'], $assessment['id'])
     || !$assessmentService->questionOpenTo($assessment, $questionId)) {
     echo json_encode([
         'success' => false,

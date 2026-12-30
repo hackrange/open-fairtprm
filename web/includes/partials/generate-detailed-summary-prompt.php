@@ -198,7 +198,7 @@ try {
         $sections = $assessmentService->getSections($ca['template_id']);
         $responses = $assessmentService->getResponses($ca['id']);
         foreach ($sections as $section) {
-            $questions = $assessmentService->getQuestions($section['id']);
+            $questions = $assessmentService->getQuestions($section['id'], $ca['id']);
             $answered = 0;
             $total = count($questions);
             foreach ($questions as $q) {

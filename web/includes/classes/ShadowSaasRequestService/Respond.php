@@ -251,7 +251,7 @@ trait ShadowSaasRequestServiceRespond
         $responses = $svc->getResponses($assessmentId);
         $out = [];
         foreach ($svc->getSections((int)$a['template_id']) as $s) {
-            foreach ($svc->getQuestions((int)$s['id']) as $q) {
+            foreach ($svc->getQuestions((int)$s['id'], $assessmentId) as $q) {
                 if (!$svc->isQuestionVisible($q, $responses)) continue;
                 $raw = $responses[$q['id']]['response_value'] ?? null;
                 if ($raw === null || $raw === '') continue;

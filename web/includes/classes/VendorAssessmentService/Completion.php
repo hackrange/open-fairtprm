@@ -71,7 +71,7 @@ trait VendorAssessmentServiceCompletion
         // Walk through each section and count required vs. answered questions.
         // Questions with unmet conditional dependencies are excluded from the count.
         foreach ($sections as $section) {
-            $questions = $this->getQuestions($section['id']);
+            $questions = $this->getQuestions($section['id'], $assessmentId);
             $sectionRequired = 0;
             $sectionAnswered = 0;
             $anyAnswer = false;
@@ -155,7 +155,7 @@ trait VendorAssessmentServiceCompletion
         $totalAnswered = 0;
 
         foreach ($sections as $section) {
-            $questions = $this->getQuestions($section['id']);
+            $questions = $this->getQuestions($section['id'], $assessment['id']);
             $sectionRequired = 0;
             $sectionAnswered = 0;
 

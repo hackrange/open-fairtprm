@@ -112,7 +112,7 @@ $responses = $assessmentService->getResponses($assessment['id']);
 
 $unansweredQuestions = [];
 foreach ($sections as $section) {
-    $questions = $assessmentService->getQuestions($section['id']);
+    $questions = $assessmentService->getQuestions($section['id'], $assessment['id']);
     foreach ($questions as $q) {
         // Skip file-type questions
         if ($q['question_type'] === 'file' || (int)$q['id'] === (int)($policyQuestion['id'] ?? 0)) continue;

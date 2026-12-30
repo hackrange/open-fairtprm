@@ -50,7 +50,7 @@ trait VendorAssessmentServiceCustomOnboarding
                 // Section-level role gate (only enforced when a viewer is supplied).
                 $secCustom = isset($maps['sections'][(int)$sec['id']]);
                 $secVisible = ($viewer === null) || self::roleCanSee($sec['visible_roles'] ?? null, $sec['editable_roles'] ?? null, $vg, $vs, $secCustom);
-                foreach ($this->getQuestions($sec['id']) as $q) {
+                foreach ($this->getQuestions($sec['id'], $a['id']) as $q) {
                     $fn = trim((string)($q['field_name'] ?? ''));
                     // Skip unmapped questions and built-in (real column) fields.
                     if ($fn === '' || isset($known[strtolower($fn)])) continue;

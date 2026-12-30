@@ -147,7 +147,7 @@ $skipped = 0;
 $errors = [];
 
 foreach ($sections as $section) {
-    $questions = $service->getQuestions($section['id']);
+    $questions = $service->getQuestions($section['id'], $assessment['id']);
     foreach ($questions as $q) {
         $qid = (int)$q['id'];
         $type = $q['question_type'] ?? 'text';

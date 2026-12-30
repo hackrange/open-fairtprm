@@ -410,7 +410,7 @@ if (!empty($linkedAssessments)) {
             foreach ($sections as $sec) {
                 // Section role gate — restricted sections are hidden from viewers who lack the role.
                 if (!VendorAssessmentService::roleCanSee($sec['visible_roles'] ?? null, $sec['editable_roles'] ?? null, $viewerGroups, $viewerSuper, isset($extraMaps['sections'][(int)$sec['id']]))) continue;
-                $questions = $vasForExtras->getQuestions($sec['id']);
+                $questions = $vasForExtras->getQuestions($sec['id'], $la['id']);
                 $responses = $vasForExtras->getResponses($la['id']);
                 $sectionExtras = [];
                 foreach ($questions as $q) {

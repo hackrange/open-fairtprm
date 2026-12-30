@@ -132,7 +132,7 @@ foreach ($completionStatus['sections'] as $sectionId => $section) {
         $missingQuestions[] = $section['name'] . ' (' . $section['answered'] . '/' . $section['required'] . ' answered)';
 
         // Collect ALL unanswered required questions in this section
-        $questions = $assessmentService->getQuestions($sectionId);
+        $questions = $assessmentService->getQuestions($sectionId, $assessment['id']);
         foreach ($questions as $q) {
             // Skip conditional questions whose dependency is not met
             if (!$assessmentService->isQuestionVisible($q, $responses)) {

@@ -206,7 +206,7 @@ trait VendorAssessmentServiceVendorSync
         } catch (Exception $e) { /* table missing before the schema update */ }
         $gaps = [];
         foreach ($this->getSections((int)$assessment['template_id']) as $sec) {
-            foreach ($this->getQuestions($sec['id']) as $qq) {
+            foreach ($this->getQuestions($sec['id'], $assessmentId) as $qq) {
                 $compliant = self::dependsValues($qq['compliant_values'] ?? '');
                 $ifUnanswered = !empty($qq['gap_if_unanswered']);
                 if (!$compliant && !$ifUnanswered) continue;

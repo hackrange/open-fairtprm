@@ -115,12 +115,18 @@ trait VendorAssessmentServiceTemplates
      * Get all questions within a section, sorted by display order.
      * JSON-decodes the options field since some question types (dropdowns,
      * checkboxes) store their possible answers as JSON. Because of course they do.
+     *
+     * With an assessment id, questions added to the template after that assessment
+     * was created are left out: it keeps the questions it was sent with.
      */
-    public function getQuestions($sectionId) {
+    public function getQuestions($sectionId, $assessmentId = null) {
         $questions = $this->db->fetchAll(
             'SELECT * FROM assessment_questions WHERE section_id = :section_id ORDER BY sort_order',
             [':section_id' => $sectionId]
         );
+        if ($assessmentId !== null) {
+            $questions = array_values(array_filter($questions, fn($q) => self::questionAppliesTo($q, (int)$assessmentId)));
+        }
 
         // Decode JSON options for multi-choice questions
         foreach ($questions as &$q) {
@@ -130,6 +136,15 @@ trait VendorAssessmentServiceTemplates
         }
 
         return $questions;
+    }
+
+    /**
+     * Whether a question belongs to an assessment: first_assessment_id is the first
+     * assessment it is asked in (0 = every one). Read from the row, so that a
+     * database without the column yet behaves as before.
+     */
+    public static function questionAppliesTo(array $question, int $assessmentId): bool {
+        return (int)($question['first_assessment_id'] ?? 0) <= $assessmentId;
     }
 
     /**
@@ -150,14 +165,14 @@ trait VendorAssessmentServiceTemplates
      * questions (and abuse field-mapped questions like vendor_name). The
      * relationship is assessment_questions.section_id -> assessment_sections.template_id.
      */
-    public function questionBelongsToTemplate($questionId, $templateId) {
+    public function questionBelongsToTemplate($questionId, $templateId, $assessmentId = null) {
         $row = $this->db->fetchOne(
-            'SELECT q.id FROM assessment_questions q
+            'SELECT q.* FROM assessment_questions q
                JOIN assessment_sections s ON q.section_id = s.id
               WHERE q.id = :qid AND s.template_id = :tid',
             [':qid' => (int)$questionId, ':tid' => (int)$templateId]
         );
-        return !empty($row);
+        return !empty($row) && ($assessmentId === null || self::questionAppliesTo($row, (int)$assessmentId));
     }
 
     /**
