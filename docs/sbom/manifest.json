@@ -2,19 +2,18 @@
  "schema_version": 1,
  "product": "fairtprm",
  "version": "v3.1.0",
- "snapshot_id": "f63103d3d3ac675e3b8e",
- "scan_id": "20261230T144243Z-b43b0031bd21",
+ "snapshot_id": "65c3e58509e42911b4dd",
+ "scan_id": "20261230T174257Z-c931e2c0a0c6",
  "image": {
-  "id": "sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048",
+  "id": "sha256:c931e2c0a0c6694ca9ff200a65dec190c40a3ee13e254e5cd3fe8705796ea331",
   "repo_digests": [
-   "dockerregistry.fairtprm.com/fairtprm@sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048",
-   "fairtprm-local@sha256:b43b0031bd21ed3577f70b9c8787f78666da6043ea53cae550794e5fe6256048"
+   "dockerregistry.fairtprm.com/fairtprm@sha256:c931e2c0a0c6694ca9ff200a65dec190c40a3ee13e254e5cd3fe8705796ea331"
   ],
   "platform": "linux/amd64",
   "os": "Ubuntu 26.04",
-  "built": "2026-12-30T14:39:14Z"
+  "built": "2026-12-30T17:40:58Z"
  },
- "assessed": "2026-12-30T14:42:43Z",
+ "assessed": "2026-12-30T17:42:57Z",
  "policy_revision": "2026-12-21.1",
  "decision": "PASS",
  "result": "pass",
@@ -28,7 +27,7 @@
    "name": "Advisory database",
    "provider": "Anchore grype database (Ubuntu, NVD and other providers)",
    "status": "ok",
-   "retrieved": "2026-12-30T14:42:43Z",
+   "retrieved": "2026-12-30T17:42:57Z",
    "published": "2026-12-30T06:20:26Z",
    "records": null,
    "sha256": null,
@@ -74,15 +73,15 @@
  "signing": "image and CycloneDX SBOM signed with the release key (docs/signing); no build attestation is published",
  "files": {
   "ADVISORIES.md": {
-   "sha256": "c3333d93e269e46c0d159307662e432f7f9c99bc31558bdc45e945816d514814",
-   "bytes": 31820
+   "sha256": "c71495186cc2297e6f094a954e686bdfd933b0daf867d7534aa33292c290cdb6",
+   "bytes": 31727
   },
   "HISTORY.md": {
-   "sha256": "3294cbb57c6e0e4037035c704aebffa54e109b61ff2cec0c74972ddc91d5446a",
-   "bytes": 22571
+   "sha256": "9c9251f1bf83826f3a8c0ea985c368cdddee7c14029e972b42ce2c164c4038da",
+   "bytes": 23282
   },
   "README.md": {
-   "sha256": "ed0981d13562fde5cd006d3376d321e27cad722a5e4c320d32ae221f669e4b5d",
+   "sha256": "8ccda7f954eef3f14227bd15eaff0d98c3e9bbbfaff259bbe1f7680e23e1ceee",
    "bytes": 11926
   },
   "SECURITY-POLICY.md": {
@@ -90,19 +89,19 @@
    "bytes": 7471
   },
   "advisories.json": {
-   "sha256": "305adc2aadb1f5d42df4477ebd0228ac173636047c6ff947512d86bd63b2185e",
-   "bytes": 1154828
+   "sha256": "6ae822013a2a4e4ec2bc702107adaec39b7aefaddcb1b83042a73c027bd76d3c",
+   "bytes": 1154732
   },
   "components.json": {
    "sha256": "4f3c3157c7427c4ee62cd5a9d7323c9d323a5731d7397eee35e707a313ced901",
    "bytes": 8829
   },
   "fairtprm-v3.1.0.cdx.json": {
-   "sha256": "eb5c7fa4cda010b40d1a4710fa7289b3e30db2dd3ab5df6e4084013d23df21f0",
+   "sha256": "a0bf2a373232b0985b147dfffa755730d59a7b7ae8d0e0cd4af62c0b64270e4d",
    "bytes": 1000569
   },
   "fairtprm-v3.1.0.spdx.json": {
-   "sha256": "07a59e964e429cdb9e23bd39ab1552d08f8d7fdc9920836d27bb88d2ae3b612b",
+   "sha256": "e82a3cda66847008cf7d60521b6187cc968fa074967deef8ea6dbf719da279c9",
    "bytes": 1124746
   },
   "history/20261220T235711Z-429d87686753.json": {
@@ -477,12 +476,24 @@
    "sha256": "4202bfa0975feb61ea7243d0019ccc0bae7122020994568b061ddb4066e1f630",
    "bytes": 29483
   },
+  "history/20261230T172920Z-5fd205ac2e5e.json": {
+   "sha256": "65f2420c2158334702650b045ade1dce4a1f52dc496ae759661acd3aec46cd91",
+   "bytes": 29483
+  },
+  "history/20261230T173859Z-21cca083e46d.json": {
+   "sha256": "0643915932fdc2c58433d9a7b885c29fece2d970c8b7c599c5240336117d978d",
+   "bytes": 29483
+  },
+  "history/20261230T174257Z-c931e2c0a0c6.json": {
+   "sha256": "a98622bb1446b6abbea12d2091d89986c85cc1917505a3eced91da181d289a6f",
+   "bytes": 29483
+  },
   "reachability.json": {
-   "sha256": "aebaf7b0616b5e54fe55c37d8e045e156b0a2fe26c9e3490d71c512bcfc5f512",
+   "sha256": "45d0df39e8869c0d2251b13e8f3e37e138472ee92aec85dfca74b8ddc6fb9eae",
    "bytes": 90843
   },
   "vex.json": {
-   "sha256": "3b498c6bbe9a8273ea45f6bc9a1529c7777ae07435cb00fea766f077e49d75f1",
+   "sha256": "782529b74a5c876200bc49c8ad525d233eb361628268e564019778c40793583f",
    "bytes": 46997
   }
  }

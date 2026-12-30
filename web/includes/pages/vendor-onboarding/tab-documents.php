@@ -335,7 +335,7 @@
                         <?php endif; ?>
                     </div>
 
-                    <?php if (empty($vendorSubprocessors)): ?>
+                    <?php if ($isAdmin || $isCyberTPRM) require __DIR__ . '/dns-services.php'; if (empty($vendorSubprocessors)): ?>
                     <div style="text-align: center; padding: 40px 20px; color: #9ca3af;">
                         <p style="font-size: 15px; font-weight: 600; margin: 0 0 6px 0;"><?php echo e(t('vendor-onboarding.no_subprocessors_heading')); ?></p>
                         <p style="font-size: 13px; margin: 0;"><?php echo e(t('vendor-onboarding.no_subprocessors_intro')); ?></p>

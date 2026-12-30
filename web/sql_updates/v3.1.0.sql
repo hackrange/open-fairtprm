@@ -271,7 +271,7 @@ CREATE TABLE IF NOT EXISTS `ai_job_queue` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS `cyber_todo_activities` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `todo_type` enum('cert_expiry','srs_rescore','score_drop','annual_review','not_approved','not_tiered','custom','user_import','vendor_import','contract_expiry') NOT NULL,
+  `todo_type` enum('cert_expiry','srs_rescore','score_drop','annual_review','not_approved','not_tiered','custom','user_import','vendor_import','contract_expiry','fourth_party') NOT NULL,
   `reference_type` varchar(50) NOT NULL,
   `reference_id` int(10) unsigned NOT NULL,
   `activity_type` enum('note','action','status_change','reminder','import','revert') DEFAULT 'note',
@@ -10774,3 +10774,46 @@ SELECT @ptq_sec, q.t, q.ty, q.op, 0, q.h, @ptq_pos + q.o, @ptq_first FROM (
 INSERT IGNORE INTO `app_config` (`config_key`, `config_value`, `description`)
 SELECT 'pentest_platform_questions_tier2', '1', 'Marker: the questionnaire tier-2-vendor got its automated penetration test questions' FROM DUAL WHERE @ptq_sec IS NOT NULL;
 -- Automated penetration tests (end).
+
+-- Fourth parties seen in public DNS (begin).
+CREATE TABLE IF NOT EXISTS `vendor_fourth_party_signals` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_onboarding_id` int(10) unsigned NOT NULL,
+  `service_key` varchar(60) NOT NULL COMMENT 'key in FourthPartyCatalog',
+  `confidence` varchar(10) NOT NULL COMMENT 'high, medium, low',
+  `evidence` text NOT NULL COMMENT 'JSON: the DNS records',
+  `first_seen_at` datetime NOT NULL COMMENT 'UTC',
+  `last_seen_at` datetime NOT NULL COMMENT 'UTC',
+  `is_current` tinyint(1) NOT NULL DEFAULT 1 COMMENT 'seen in the last complete check',
+  `is_news` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'first seen at a domain that was seen in full before',
+  `dismissed_at` datetime DEFAULT NULL COMMENT 'UTC',
+  `dismissed_by` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_fps_vendor_service` (`vendor_onboarding_id`, `service_key`),
+  KEY `idx_fps_service` (`service_key`, `is_current`),
+  CONSTRAINT `fk_fps_vendor` FOREIGN KEY (`vendor_onboarding_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Outside services of a vendor seen in public DNS, one row per vendor and service';
+
+CREATE TABLE IF NOT EXISTS `vendor_fourth_party_checks` (
+  `vendor_onboarding_id` int(10) unsigned NOT NULL,
+  `checked_at` datetime NOT NULL COMMENT 'UTC',
+  `first_checked_at` datetime DEFAULT NULL COMMENT 'UTC, first check with answers',
+  `rules` char(12) NOT NULL DEFAULT '' COMMENT 'the service rules of the last complete check',
+  `known_domains` text DEFAULT NULL COMMENT 'JSON: domains seen in full with these rules',
+  `complete` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'the main domain answered',
+  `lookups` int(10) unsigned NOT NULL DEFAULT 0,
+  `failures` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'lookups without an answer',
+  `found` int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`vendor_onboarding_id`),
+  KEY `idx_fpc_checked` (`checked_at`),
+  CONSTRAINT `fk_fpc_vendor` FOREIGN KEY (`vendor_onboarding_id`) REFERENCES `vendor_onboarding_requests` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='When a vendor was last checked for fourth parties in public DNS';
+
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE table_schema = DATABASE() AND table_name = 'cyber_todo_activities'
+     AND column_name = 'todo_type' AND COLUMN_TYPE LIKE '%''fourth_party''%') = 0,
+  'ALTER TABLE `cyber_todo_activities` MODIFY COLUMN `todo_type` enum(''cert_expiry'',''srs_rescore'',''score_drop'',''annual_review'',''not_approved'',''not_tiered'',''custom'',''user_import'',''vendor_import'',''contract_expiry'',''fourth_party'') NOT NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+-- Fourth parties seen in public DNS (end).

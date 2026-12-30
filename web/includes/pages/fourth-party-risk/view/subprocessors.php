@@ -11,6 +11,7 @@
                     </div>
                 </div>
 
+<?php require __DIR__ . '/subprocessor-tabs.php'; ?>
                 <?php if (!empty($bulkAssessmentMessage)): ?>
                 <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 12px 16px; margin-bottom: 15px; font-size: 13px; color: #166534;">
                     <?php echo e($bulkAssessmentMessage); ?>

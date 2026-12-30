@@ -1075,6 +1075,10 @@
     <p>打开 <span class="menu-label">Subprocessors</span> 可查看<strong>子处理方集中度（Subprocessor Concentration）</strong>视图：您的供应商声明的每个子处理方，以及有多少家供应商在使用每个子处理方。被多家供应商共用的子处理方会被突出显示——这种共享依赖就是供应链集中度风险。（子处理方是在供应商的详情页面上添加到该供应商的。）</p>
     <p>要一次添加多个，请打开供应商的子处理方选项卡并点击<span class="btn-label">导入 CSV</span>。对话框提供 CSV 模板，包含 Subprocessor name、Domain 和 Description 列。域名已存在的子处理方会关联到该供应商，而不会重复新增；结果会列出每一行。</p>
 
+    <h3>在公开 DNS 中查找第四方</h3>
+    <p>供应商的公开 DNS 记录会显示其使用的许多服务，例如电子邮件、服务台或单点登录。管理员在 <span class="menu-label">Admin</span> &rarr; <span class="menu-label">Scheduler</span> 中启用任务 <strong>Fourth Party Discovery</strong>。该任务每周检查每个供应商一次，只发送 DNS 查询，不会联系供应商。随后，<span class="menu-label">次级处理方</span> &rarr; <span class="menu-label">DNS 中发现</span> 会列出这些服务及其依据的记录。点击<span class="btn-label">添加到子处理方</span>或<span class="btn-label">忽略</span>；已登记的公司会被重复使用，不会新增第二次。发现结果只是线索，不是证据，也不会改变任何评分。</p>
+    <p><span class="menu-label">网络安全待办</span>列表会提示有内容需要审核：首轮检查在 1 级供应商中发现的全部内容合为一项；之后，每当有 1 级供应商开始使用新服务时，为其单独添加一项。所有发现均已添加或忽略后，该项即消失。<span class="menu-label">次级处理方</span>旁的数字是所有级别中仍待处理的供应商数量。未决定的发现也会显示在供应商自己的<span class="menu-label">子处理方</span>选项卡中。</p>
+
     <h3>向使用某个子处理方的所有供应商发送评估</h3>
     <p>当某个子处理方集中了风险时，您可以通过一个操作对依赖它的供应商进行问卷调查：</p>
     <ol class="steps">

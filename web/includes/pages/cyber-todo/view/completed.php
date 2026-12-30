@@ -145,6 +145,7 @@
                                         'annual_review' => [t('cyber-todo.type_annual_review'), '#8b5cf6'],
                                         'not_approved' => [t('cyber-todo.type_not_approved'), '#3b82f6'],
                                         'not_tiered' => [t('cyber-todo.type_not_tiered'), '#dc2626'],
+                                        'fourth_party' => [t('cyber-todo.type_fourth_party'), '#0e7490'],
                                         'custom' => [t('cyber-todo.type_custom'), '#10b981']
                                     ];
                                     $typeInfo = $typeLabels[$action['todo_type']] ?? [t('cyber-todo.type_other'), '#6b7280'];
@@ -200,7 +201,8 @@
                                             'score_drop' => [t('cyber-todo.type_score_drop'), '#dc2626', t('cyber-todo.status_was_addressed')],
                                             'annual_review' => [t('cyber-todo.status_annual_review_due'), '#8b5cf6', t('cyber-todo.status_was_completed')],
                                             'not_approved' => [t('cyber-todo.status_pending_approval'), '#3b82f6', t('cyber-todo.status_was_processed')],
-                                            'not_tiered' => [t('cyber-todo.type_not_tiered'), '#dc2626', t('cyber-todo.status_was_completed')]
+                                            'not_tiered' => [t('cyber-todo.type_not_tiered'), '#dc2626', t('cyber-todo.status_was_completed')],
+                                            'fourth_party' => [t('cyber-todo.type_fourth_party'), '#0e7490', t('cyber-todo.status_was_completed')]
                                         ];
                                         $statusInfo = $statusLabels[$action['todo_type']] ?? [t('cyber-todo.status_todo_item'), '#6b7280', t('cyber-todo.status_was_closed')];
                                         ?>

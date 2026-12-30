@@ -6,8 +6,8 @@
  * Disclaimer: Use this software at your own risk. No warranty provided.
  *
  * A subprocessor whose domain is already known is linked to the vendor, never created again. Without a domain match
- * the name decides; a known name with a different domain is another company, and the row is reported. What is already
- * linked stays as it is. Rows that cannot be read are reported and the others are imported.
+ * the name decides ("Acme, Inc." = "Acme"); a known name with a different domain is another company, and the row is
+ * reported. What is already linked stays as it is. Rows that cannot be read are reported and the others are imported.
  */
 class SubprocessorImport
 {
@@ -81,6 +81,11 @@ class SubprocessorImport
     /** Import the rows for a vendor. Returns [['row' =>, 'name' =>, 'result' => added|linked|already|error, 'why' => key], ...]. */
     public function run(int $vendorId, array $rows, int $userId): array
     {
+        return SubprocessorMatcher::alone($this->db, fn() => $this->import($vendorId, $rows, $userId));
+    }
+
+    private function import(int $vendorId, array $rows, int $userId): array
+    {
         $out = [];
         $this->db->beginTransaction();
         try {
@@ -88,30 +93,21 @@ class SubprocessorImport
             if (!$this->db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = :v FOR UPDATE", [':v' => $vendorId])) {
                 throw new InvalidArgumentException('vendor-onboarding.spi_err_vendor');
             }
-            [$byDomain, $byName] = $this->known();
+            $match = SubprocessorMatcher::load($this->db);
             foreach ($rows as $r) {
                 $domain = normalizeVendorDomain($r['domain']);
                 $why = $this->problem($r, $domain);
                 if ($why !== '') { $out[] = $this->line($r, 'error', $why); continue; }
-                $key = mb_strtolower($r['name']);
-                $same = $byName[$key] ?? null;
-                $hit = $domain === '' ? null : ($byDomain[$domain] ?? null);
-                $id = 0;
-                if ($hit) $id = $same && isset($hit[$same['id']]) ? $same['id'] : (int)array_key_first($hit);
-                elseif ($same) {
-                    if ($domain !== '' && $same['domain'] !== '') { $out[] = $this->line($r, 'error', 'spi_row_name_taken'); continue; }
-                    $id = $same['id'];
-                }
+                $id = $match->find($r['name'], $domain);
                 $new = $id === 0;
                 if ($new) {
-                    // Names the database holds equal although they are written differently (accents, spaces at the end).
+                    // The same name with another domain. The database also holds names equal that differ in accents only.
                     if ($this->db->fetchOne("SELECT id FROM vendor_subprocessors WHERE subprocessor_name = :n", [':n' => $r['name']])) {
                         $out[] = $this->line($r, 'error', 'spi_row_name_taken');
                         continue;
                     }
                     $id = (int)$this->db->insert('vendor_subprocessors', ['subprocessor_name' => $r['name'], 'subprocessor_domain' => $domain ?: null, 'created_by' => $userId]);
-                    $byName[$key] = ['id' => $id, 'domain' => $domain];
-                    if ($domain !== '') $byDomain[$domain][$id] = true;
+                    $match->remember($id, $r['name'], $domain);
                 }
                 if (!$new && $this->db->fetchOne("SELECT id FROM vendor_subprocessor_mappings WHERE vendor_onboarding_id = :v AND subprocessor_id = :s", [':v' => $vendorId, ':s' => $id])) {
                     $out[] = $this->line($r, 'already');
@@ -145,17 +141,5 @@ class SubprocessorImport
         $ascii = function_exists('idn_to_ascii') ? (string)idn_to_ascii($domain) : $domain;
         if (strlen($ascii) > 253 || !preg_match('/^(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/D', $ascii)) return 'spi_row_domain';
         return preg_match('/(^|\.)example\.(com|org|net)$/D', $ascii) ? 'spi_row_example' : '';
-    }
-
-    /** Known subprocessors: [domain => [id => true], oldest first; lower-case name => [id, domain]]. */
-    private function known(): array
-    {
-        $byDomain = $byName = [];
-        foreach ($this->db->fetchAll("SELECT id, subprocessor_name, subprocessor_domain FROM vendor_subprocessors ORDER BY id") as $s) {
-            $d = normalizeVendorDomain((string)$s['subprocessor_domain']);
-            if ($d !== '') $byDomain[$d][(int)$s['id']] = true;
-            $byName[mb_strtolower(trim((string)$s['subprocessor_name']))] ??= ['id' => (int)$s['id'], 'domain' => $d];
-        }
-        return [$byDomain, $byName];
     }
 }

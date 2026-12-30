@@ -90,6 +90,23 @@ project adheres to [Semantic Versioning](https://semver.org/).
   create them with this update.
 
 ### Added
+- **New: Fourth parties seen in public DNS.** Subprocessors has a new tab, Seen
+  in DNS. It lists outside services your vendors use, such as mail, help desk
+  and single sign-on, judging by their public DNS records. It knows about 150
+  services and shows the records behind each finding and how sure it is. Add
+  findings to the subprocessors, one or many at once, or dismiss them. The list
+  can be filtered and exported, and a vendor's own Subprocessors tab shows what
+  is not decided yet. A finding is a hint and changes no score.
+- **New: Scheduled job Fourth Party Discovery.** It checks each vendor once a
+  week and sends only DNS questions; vendors are not contacted. It is off until
+  you switch it on under Admin > Scheduler.
+- **New: Fourth parties in the Cyber To-Do list.** One item covers what the
+  first round found at Tier 1 vendors. Later, a Tier 1 vendor gets an item when
+  a new service shows up. Items can be assigned, snoozed and closed.
+- **Improved: No second entry for the same subprocessor.** Adding one by hand,
+  from a CSV file or from DNS now finds the company that is already on record by
+  its domain, or by its name in another legal form ("Acme, Inc." and "Acme").
+  Two people adding at the same moment no longer create it twice.
 - **New: Questions about automated penetration tests.** The ISO 27001:2022 and
   Tier 2 vendor assessments ask five more questions: which automated platform
   the vendor uses for penetration tests or attack simulations, how often it

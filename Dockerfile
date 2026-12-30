@@ -467,6 +467,9 @@ RUN --mount=type=bind,from=base,source=/,target=/mnt/base \
         /var/www/html/profile.php \
         /var/www/html/includes/classes/AssessmentTranslationService.php \
         /var/www/html/includes/classes/CyberTodoService.php \
+        /var/www/html/includes/classes/FourthPartyCatalog.php /var/www/html/includes/classes/FourthPartyDetector.php \
+        /var/www/html/includes/classes/FourthPartyService.php /var/www/html/includes/classes/SubprocessorMatcher.php \
+        /var/www/html/includes/partials/fourth-party-dns.php /var/www/html/cron/fourth-party-dns.php \
         /var/www/html/includes/i18n/en.php \
         /var/www/html/includes/i18n/es.php \
         /var/www/html/includes/i18n/it.php \

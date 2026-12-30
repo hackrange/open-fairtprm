@@ -1,6 +1,6 @@
 <?php
 // CyberTodoService: Gathering to-do items: certificates, rescores, score drops, reviews, approvals, tiers, custom
-// items, contracts; reassigning a case. A trait of CyberTodoService: methods only; its constants and properties stay on
+// items, contracts, fourth parties; reassigning a case. A trait of CyberTodoService: methods only; its constants and properties stay on
 // the class.
 
 trait CyberTodoServiceSources
@@ -21,6 +21,7 @@ trait CyberTodoServiceSources
         $items = array_merge($items, $this->getUntiredVendors());
         $items = array_merge($items, $this->getCustomTodos());
         $items = array_merge($items, $this->getExpiringContracts());
+        $items = array_merge($items, $this->getFourthPartiesToReview());
 
         return $items;
     }
@@ -429,6 +430,53 @@ trait CyberTodoServiceSources
             ];
         }
 
+        return $items;
+    }
+
+    /**
+     * SOURCE 9: Fourth Parties Seen in DNS
+     * Tier 1 vendors only. What the first round found is one item for all of them; later a vendor gets its own item
+     * when a new service shows up. An item goes away when every finding was added or dismissed.
+     */
+    public function getFourthPartiesToReview(): array
+    {
+        try {
+            $waiting = array_filter((new FourthPartyService($this->db))->waiting(), fn($w) => $w['tier'] === '1');
+        } catch (Exception $e) {
+            error_log('Fourth parties to review: ' . $e->getMessage()); // the tables come with the next update of the database
+            return [];
+        }
+        $base = ['type' => 'fourth_party', 'type_label' => 'Fourth Parties', 'priority' => 3, 'badge_color' => '#0e7490'];
+        $items = [];
+        $first = array_filter($waiting, fn($w) => $w['old'] > 0);
+        if ($first) {
+            $n = array_sum(array_column($first, 'old'));
+            $items[] = $base + [
+                'title' => count($first) . (count($first) === 1 ? ' Tier 1 vendor has' : ' Tier 1 vendors have') . ' fourth parties to review',
+                'description' => $n . ($n === 1 ? ' service was' : ' services were') . ' seen in public DNS records and not decided yet. Add each one to the vendor\'s subprocessors or dismiss it.',
+                'link' => 'fourth-party-risk.php?mode=subprocessors&view=dns&d_c=high&d_t=1',
+                'reference_type' => FourthPartyService::ITEM_FIRST,
+                'reference_id' => 1,
+                'badge' => 'Review',
+                'date' => null
+            ];
+        }
+        foreach ($waiting as $vendorId => $w) {
+            $n = count($w['new']);
+            if (!$n) continue;
+            $items[] = $base + [
+                'title' => $w['name'],
+                'description' => ($n === 1 ? 'New fourth party' : $n . ' new fourth parties') . ' seen in DNS: ' . implode(', ', array_slice($w['new'], 0, 10)) . ($n > 10 ? ', ...' : '')
+                    . '. Add to the vendor\'s subprocessors or dismiss.',
+                'link' => 'vendor-onboarding.php?id=' . $vendorId . '&tab=subprocessors',
+                'reference_type' => FourthPartyService::ITEM_VENDOR,
+                'reference_id' => $vendorId,
+                'badge' => 'New',
+                'date' => null,
+                'vendor_id' => $vendorId,
+                'vendor_name' => $w['name']
+            ];
+        }
         return $items;
     }
 

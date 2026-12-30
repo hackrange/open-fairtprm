@@ -298,6 +298,9 @@
                 <a href="fourth-party-risk.php?mode=subprocessors"<?php echo $_isActive('subprocessors') ? ' class="active"' : ''; ?>>
                     <span class="icon"><img src="app/icons/users-01.svg" alt="" width="18" height="18"></span>
                     <span><?php echo e(t('nav.subprocessors')); ?></span>
+                    <?php if ($fourthPartyWaitingCount > 0): ?>
+                    <span class="badge" title="<?php echo e(t('fourth-party-risk.fp_waiting')); ?>"><?php echo $fourthPartyWaitingCount; ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
             <?php endif; ?>

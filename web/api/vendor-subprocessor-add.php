@@ -71,6 +71,8 @@ $db = Database::getInstance();
 $user = $auth->getUser();
 
 try {
+    // Nobody else adds one while we look, so that the same company is not created twice
+    $answer = SubprocessorMatcher::alone($db, function () use ($db, $auth, $user, $security, $vendorId, $subprocessorId, $subprocessorName, $subprocessorDomain, $country, $linkedVendorId, $serviceDescription, $dataShared): array {
     // A linked vendor that was deleted meanwhile is left out
     if ($linkedVendorId && !$db->fetchOne("SELECT id FROM vendor_onboarding_requests WHERE id = ?", [$linkedVendorId])) {
         $linkedVendorId = 0;
@@ -81,18 +83,21 @@ try {
         // Verify it exists
         $existing = $db->fetchOne("SELECT id FROM vendor_subprocessors WHERE id = ?", [$subprocessorId]);
         if (!$existing) {
-            echo json_encode(['success' => false, 'message' => 'Subprocessor not found', 'csrf_token' => $security->getCSRFToken()]);
-            exit;
+            return ['success' => false, 'message' => 'Subprocessor not found'];
         }
     } else {
-        // Look up by exact name first
+        // The exact name first, then the same domain or the same name in another form ("Acme, Inc." = "Acme")
         $existing = $db->fetchOne(
             "SELECT id FROM vendor_subprocessors WHERE subprocessor_name = ?",
             [$subprocessorName]
         );
-        if ($existing) {
-            $subprocessorId = (int)$existing['id'];
-        } else {
+        $match = SubprocessorMatcher::load($db);
+        $subprocessorId = $existing ? (int)$existing['id'] : $match->find($subprocessorName, $subprocessorDomain);
+        // Another name on the same domain can be the same company or another product of it: the user decides.
+        if ($subprocessorId && !$existing && !$match->sameName($subprocessorId, $subprocessorName)) {
+            return ['success' => false, 'message' => t('fourth-party-risk.fp_same_domain', $match->name($subprocessorId))];
+        }
+        if (!$subprocessorId) {
             // Create new subprocessor entity
             $insertData = [
                 'subprocessor_name' => $subprocessorName,
@@ -105,14 +110,16 @@ try {
         }
     }
 
+    // The name on record, which can be written differently from the one that was typed
+    $onRecord = (string)($db->fetchOne("SELECT subprocessor_name n FROM vendor_subprocessors WHERE id = ?", [$subprocessorId])['n'] ?? '');
+
     // Check if mapping already exists
     $existingMapping = $db->fetchOne(
         "SELECT id FROM vendor_subprocessor_mappings WHERE vendor_onboarding_id = ? AND subprocessor_id = ?",
         [$vendorId, $subprocessorId]
     );
     if ($existingMapping) {
-        echo json_encode(['success' => false, 'message' => 'This subprocessor is already linked to this vendor', 'csrf_token' => $security->getCSRFToken()]);
-        exit;
+        return ['success' => false, 'message' => 'This subprocessor is already linked to this vendor' . ($onRecord !== $subprocessorName && $subprocessorName !== '' ? ': ' . $onRecord : '')];
     }
 
     // Create the mapping
@@ -125,14 +132,12 @@ try {
     ]);
 
     $auth->audit($user['id'], 'subprocessor_add', 'vendor_subprocessor_mappings', $mappingId, [
-        'new' => ['vendor_id' => $vendorId, 'subprocessor_name' => $subprocessorName ?: "ID:$subprocessorId"]
+        'new' => ['vendor_id' => $vendorId, 'subprocessor_id' => $subprocessorId, 'subprocessor_name' => $onRecord]
     ]);
 
-    echo json_encode([
-        'success' => true,
-        'subprocessor_id' => $subprocessorId,
-        'csrf_token' => $security->getCSRFToken()
-    ]);
+    return ['success' => true, 'subprocessor_id' => $subprocessorId];
+    });
+    echo json_encode($answer + ['csrf_token' => $security->getCSRFToken()]);
 } catch (Exception $e) {
     error_log('Vendor subprocessor add error: ' . $e->getMessage());
     echo json_encode(['success' => false, 'message' => 'Failed to add subprocessor', 'csrf_token' => $security->getCSRFToken()]);

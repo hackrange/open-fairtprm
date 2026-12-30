@@ -181,6 +181,16 @@ function cronJobDefinitions(): array
             'history_key'     => 'public-registries',
             'default_enabled' => '0',
         ],
+        'fourth_party_dns' => [
+            'name'            => 'Fourth Party Discovery',
+            'description'     => "Looks up vendors' public DNS records once a week each and lists the outside services they show. Sends only DNS questions",
+            'script'          => 'fourth-party-dns.php',
+            'log'             => '/var/log/php/cron-fourth-party-dns.log',
+            'default_schedule' => '10 5 * * *',
+            'timeout'         => 1800,
+            'history_key'     => 'fourth-party-dns',
+            'default_enabled' => '0',
+        ],
         'assessment_reminders' => [
             'name'            => 'Assessment Reminders',
             'description'     => 'Sends reminder emails for pending vendor assessments',

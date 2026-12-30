@@ -174,6 +174,7 @@ class Pagination
                      'mode', 'q', 'export', 'id', 'vendor_id', 'tab',
                      'c_sort', 'c_order', 'c_page', 'c_cat', 'c_q',
                      'sp_sort', 'sp_order', 'sp_page', 'sp_q',
+                     'd_page', 'd_per_page', 'd_q', 'd_s', 'd_c', 'd_t',
                      'section', 'view', 'scope_id', 'framework_id',
                      'year', 'type', 'severity', 'risk_level',
                      'api_tab', 'edit_token', 'new',

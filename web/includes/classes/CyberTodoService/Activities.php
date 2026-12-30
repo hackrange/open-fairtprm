@@ -247,7 +247,7 @@ trait CyberTodoServiceActivities
             LEFT JOIN users u ON a.created_by = u.id
             LEFT JOIN users cu ON a.closed_by = cu.id
             LEFT JOIN vendor_onboarding_requests v
-                ON a.reference_type = 'vendor_onboarding_requests' AND a.reference_id = v.id
+                ON a.reference_type IN ('vendor_onboarding_requests', 'fourth_party_vendor') AND a.reference_id = v.id
             LEFT JOIN vendor_assessments va
                 ON a.reference_type = 'vendor_assessments' AND a.reference_id = va.id
             LEFT JOIN vendor_documents vd

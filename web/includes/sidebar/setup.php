@@ -170,6 +170,16 @@ if (!isset($_sidebarDataLoaded)) {
     if (!isset($closedCasesCount)) $closedCasesCount = 0;
     if (!isset($assignedToMeCasesCount)) $assignedToMeCasesCount = 0;
 
+    // Vendors with fourth parties seen in DNS that nobody decided about
+    if (!isset($fourthPartyWaitingCount)) {
+        $fourthPartyWaitingCount = 0;
+        if ($showSRSModule && ($isAdmin || $isCyberTPRM || $isAuditor)) {
+            try {
+                $fourthPartyWaitingCount = count((new FourthPartyService($db))->waiting());
+            } catch (Exception $e) {}
+        }
+    }
+
     // Shadow SaaS pending count
     if (!isset($shadowSaasCount)) {
         $shadowSaasCount = 0;

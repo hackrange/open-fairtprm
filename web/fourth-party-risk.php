@@ -50,11 +50,16 @@ $showOutside = $srsService->hasOutsideRatings();
 $techTableExists = $shodanService->hasTechnologiesTable();
 
 require __DIR__ . '/includes/pages/fourth-party-risk/actions.php';
+require_once __DIR__ . '/includes/partials/fourth-party-dns.php';
+require __DIR__ . '/includes/pages/fourth-party-risk/dns-actions.php';
 
 // Generate CSRF token for the page (after POST validation so it doesn't invalidate the submitted token)
 $csrfToken = $security->generateCSRFToken();
 
 require __DIR__ . '/includes/pages/fourth-party-risk/data.php';
+
+$spView = ($_GET['view'] ?? '') === 'dns' ? 'dns' : '';
+require __DIR__ . '/includes/pages/fourth-party-risk/dns-data.php';
 
 require __DIR__ . '/includes/pages/fourth-party-risk/export-csv.php';
 
@@ -98,7 +103,7 @@ function renderCveBadges($cvesRaw): string {
                 <?php if ($isAdmin): ?>
                 <a href="admin.php" class="btn-configure"><?php echo e(t('fourth-party-risk.admin')); ?></a>
                 <?php endif; ?>
-                <a href="?export=csv<?php echo $searchMode === 'subprocessors' ? e('&mode=subprocessors&sp_q=' . urlencode($spSearchFilter)) : (!empty($searchQuery) ? '&mode=' . urlencode($searchMode) . '&q=' . urlencode($searchQuery) : ''); ?>"><?php echo e(t('fourth-party-risk.export_csv')); ?></a>
+                <a href="?export=csv<?php echo $searchMode === 'subprocessors' ? e('&mode=subprocessors' . ($spView === 'dns' ? '&view=dns&' . http_build_query($fpFilter) : '&sp_q=' . urlencode($spSearchFilter))) : (!empty($searchQuery) ? '&mode=' . urlencode($searchMode) . '&q=' . urlencode($searchQuery) : ''); ?>"><?php echo e(t('fourth-party-risk.export_csv')); ?></a>
                 <a href="profile.php"><?php echo e(t('chrome.profile')); ?></a>
                 <a href="logout.php"><?php echo e(t('chrome.logout')); ?></a>
             </div>
@@ -150,7 +155,8 @@ function renderCveBadges($cvesRaw): string {
                 </div>
 
                 <?php elseif ($searchMode === 'subprocessors'): ?>
-<?php require __DIR__ . '/includes/pages/fourth-party-risk/view/subprocessors.php'; ?>
+<?php if ($spView === 'dns') require __DIR__ . '/includes/pages/fourth-party-risk/view/dns-services.php';
+else require __DIR__ . '/includes/pages/fourth-party-risk/view/subprocessors.php'; ?>
 
                 <?php else: ?>
                 <!-- ============================================================ -->
@@ -231,7 +237,7 @@ function renderCveBadges($cvesRaw): string {
 
 <?php require __DIR__ . '/includes/pages/fourth-party-risk/view/results.php'; ?>
 
-<?php require __DIR__ . '/includes/pages/fourth-party-risk/view/concentration.php'; ?>
+<?php if ($spView !== 'dns' || $searchMode !== 'subprocessors') require __DIR__ . '/includes/pages/fourth-party-risk/view/concentration.php'; ?>
 
             </main>
         </div>
