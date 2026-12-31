@@ -18,6 +18,12 @@ trait ContractSlaMonths
         $s = str_replace(' ', 'T', trim($s));
         if (!preg_match('/^(20\d\d-\d\d-\d\dT\d\d:\d\d)(:\d\d)?(Z|[+-]\d\d:\d\d)?$/', $s, $m)) throw new InvalidArgumentException('contracts.err_date');
         $local = $m[1] . (($m[2] ?? '') ?: ':00'); $off = $m[3] ?? '';
+        // PHP normalises an offset like +05:99 into +06:39 instead of refusing it, and throws an
+        // uncaught exception for +99:99. Only a real UTC offset may pass.
+        if ($off !== '' && $off !== 'Z') {
+            $mins = (int)substr($off, 1, 2) * 60 + (int)substr($off, 4, 2);
+            if ((int)substr($off, 4, 2) > 59 || $mins > ($off[0] === '-' ? 720 : 840)) throw new InvalidArgumentException('contracts.err_date');
+        }
         $d = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s', $local, new DateTimeZone($off === '' ? $zone : ($off === 'Z' ? 'UTC' : $off)));
         // Also refuses the hour that a clock change leaves out.
         if (!$d || $d->format('Y-m-d\TH:i:s') !== $local) throw new InvalidArgumentException('contracts.err_date');
